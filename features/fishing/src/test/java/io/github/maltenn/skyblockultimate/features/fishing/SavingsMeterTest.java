@@ -1,4 +1,4 @@
-package io.github.maltenn.skyblockultimate.features.performance;
+package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

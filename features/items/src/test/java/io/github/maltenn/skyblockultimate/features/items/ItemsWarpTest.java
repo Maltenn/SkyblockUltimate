@@ -204,16 +204,16 @@ class ItemsWarpTest {
 
     @Test
     void craftPlanCountsOnAndStaysReady() {
-        settings.set(SupercraftPresets.TARGETS, "Frozen Scythe");
+        settings.set(ShoppingList.ITEMS, "Frozen Scythe");
         SlotItem[] recipe = {slot(10, "Ice", "ICE", 4), slot(25, "Frozen Scythe", "SCYTHE", 1),
                 slot(32, "Supercraft", null, 1, "✔ 12/4 Ice")};
         menu("Frozen Scythe Recipe", recipe);
         chat("You Supercrafted Frozen Scythe x3!");
         assertEquals(1, fired("items.supercraft_plan_ready"));
         warp(1);
-        assertEquals(3L, get(SupercraftPresets.CRAFTED_SESSION));
+        assertEquals(3L, get(CraftSteps.CRAFTED_SESSION));
         menu("Frozen Scythe Recipe", recipe);
-        assertEquals(1L, get(SupercraftPresets.TARGETS_READY));
+        assertEquals(1L, get(CraftSteps.TARGETS_READY));
         assertEquals(1, fired("items.supercraft_plan_ready"));
         // Used up, then ready again: that is news.
         recipe[2] = slot(32, "Supercraft", null, 1, "✖ 1/4 Ice");
@@ -222,7 +222,7 @@ class ItemsWarpTest {
         menu("Frozen Scythe Recipe", recipe);
         assertEquals(2, fired("items.supercraft_plan_ready"));
         warp(2);
-        assertEquals(0L, get(SupercraftPresets.CRAFTED_SESSION));
+        assertEquals(0L, get(CraftSteps.CRAFTED_SESSION));
     }
 
     @Test

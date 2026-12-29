@@ -31,11 +31,14 @@ public final class ModCommandRegistry implements ModCommands {
     }
 
     private final ClipboardText clipboard = new ClipboardText() {
-        @Override public Optional<String> read() {
+        @Override public Optional<String> read() { return read(65536); }
+
+        @Override public Optional<String> read(int mostBytes) {
+            int most = Math.min(mostBytes, 2 * 1024 * 1024);
             if (commandThread != Thread.currentThread() || reader == null) return Optional.empty();
             try {
-                return Optional.ofNullable(reader.get()).filter(s -> s.length() <= 65536
-                        && s.getBytes(StandardCharsets.UTF_8).length <= 65536);
+                return Optional.ofNullable(reader.get()).filter(s -> s.length() <= most
+                        && s.getBytes(StandardCharsets.UTF_8).length <= most);
             } catch (RuntimeException unavailable) {
                 return Optional.empty();
             }

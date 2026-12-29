@@ -25,6 +25,9 @@
   "skyblockultimate.choice.social.discord.timer.off": "None",
   "skyblockultimate.setting.social.discord.away": "Say when I am away",
   "skyblockultimate.setting.social.discord.away.desc": "After 5 minutes without moving, looking around or using an item.",
+  "skyblockultimate.setting.social.discord.skycrypt": "Button to my SkyCrypt profile",
+  "skyblockultimate.setting.social.discord.skycrypt.desc": "Everybody on Discord can then see your Minecraft name and open your profile.",
+  "skyblockultimate.setting.social.discord.skycrypt.words": "link stats website name",
   "skyblockultimate.setting.social.discord.app_id": "My own Discord app id",
   "skyblockultimate.setting.social.discord.app_id.desc": "Only digits. Empty uses the one of the mod.",
   "skyblockultimate.feature.social.real_players.words": "p key npc npcs bots names list social interactions menu fake mute"

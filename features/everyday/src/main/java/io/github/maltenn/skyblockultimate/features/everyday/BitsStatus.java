@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -55,6 +56,7 @@ public final class BitsStatus implements Feature {
     public static final Setting<Boolean> NO_COOKIE_ALERT = Setting.toggle("everyday.bits.no_cookie_alert", true);
     public static final Setting<Boolean> COOKIE_ENDING = Setting.toggle("everyday.bits.cookie_ending", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("everyday.bits.cookie_tooltip", true);
+    public static final Setting<Boolean> SHOP_VALUE = Setting.toggle("everyday.bits.shop_value", true);
     public static final ValueKey<Long> AVAILABLE = ValueKey.of("bits.available", Long.class);
     public static final ValueKey<Boolean> EXACT = ValueKey.of("bits.available_exact", Boolean.class);
     public static final ValueKey<Double> RATE = ValueKey.of("bits.per_hour", Double.class);
@@ -173,9 +175,13 @@ public final class BitsStatus implements Feature {
             publish();
         }));
         context.own(context.service(Tooltips.class).add(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).add(owner, item -> settings.get(SHOP_VALUE)
+                ? BitsShop.coinsPerBit(item, prices, SaleFees.of(values)) : List.of()));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.bits").hiddenByDefault()
-                .name("Bits Available").placement(Placement.below(Id.of("items.cookie_bits"), 4)).rows(1)
-                .content(BitsStatus::content).preview(AVAILABLE, 4800L).preview(EXACT, false)
+                .name("Bits and Booster Cookie").placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
+                .rows(2) // the Bits on hand are on the sidebar already, so they wait for the details key
+                .content(BitsStatus::content).preview(COOKIE, 3L * 86_400 + 4 * 3_600)
+                .preview(SkyblockValues.BITS, 12_500L).preview(AVAILABLE, 4800L).preview(EXACT, false)
                 .preview(HOURS, 12.0).preview(WAITING, false).preview(LIMIT, 500L).build()));
         context.scheduler().every(20, this::refresh);
         publish();
@@ -364,14 +370,26 @@ public final class BitsStatus implements Feature {
     }
 
     static Element content(ValueReader values) {
+        var bits = values.get(SkyblockValues.BITS);
+        var cookie = values.get(COOKIE);
+        Element left = left(values);
+        if (bits.isEmpty() && cookie.isEmpty() && left == Element.EMPTY) return Element.EMPTY;
+        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow("cookie", "Booster Cookie", "Off", Tone.WARNING)
+                : Ui.itemRow("cookie", "Booster Cookie", IslandBeacon.duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
+        return Ui.card(Element.EMPTY, List.of(buff, left,
+                Ui.itemRow("diamond", "Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
+    }
+
+    /** What the Cookies eaten so far still give, or nothing before a menu named it. */
+    static Element left(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits available", "0", Tone.NEUTRAL));
+        if (count == 0) return Ui.itemRow("diamond", "Bits left to earn", "0", Tone.NEUTRAL);
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · no Cookie active" : values.get(HOURS)
-                .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h to earn").orElse("");
+                .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h of play").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
-        return Ui.card(Ui.itemRow("diamond", "Bits available", number + suffix, tone));
+        return Ui.itemRow("diamond", "Bits left to earn", number + suffix, tone);
     }
 }

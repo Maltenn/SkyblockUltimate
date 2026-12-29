@@ -90,6 +90,33 @@ class InventoryTidyTest {
         withdrawn();
     }
 
+    /** Its own switch below the feature, off until asked for, and independent of the book. */
+    @Test
+    void theCraftingGridIsAChoiceOfItsOwn() {
+        assertFalse(InventoryTidy.CRAFTING_GRID.defaultValue());
+        settings.set(InventoryTidy.CRAFTING_GRID, true);
+        withdrawn();
+        enable(true);
+        assertEquals(Set.of(Part.RECIPE_BOOK, Part.CRAFTING_GRID), registry.current());
+        registry.report(Part.RECIPE_BOOK, true);
+        harness.ticks(20);
+        assertFalse(values.get(InventoryTidy.AVAILABLE).orElseThrow());
+        registry.report(Part.CRAFTING_GRID, true);
+        harness.ticks(20);
+        assertTrue(values.get(InventoryTidy.AVAILABLE).orElseThrow());
+        settings.set(InventoryTidy.RECIPE_BOOK, false);
+        assertEquals(Set.of(Part.CRAFTING_GRID), registry.current());
+        assertTrue(values.get(InventoryTidy.ACTIVE).orElseThrow());
+        harness.warp("mini2B", "dynamic", "Apple", "123456781234123412341234567890ab").ticks(20);
+        assertEquals(1, registry.handles());
+        assertEquals(Set.of(Part.CRAFTING_GRID), registry.current());
+        settings.set(InventoryTidy.CRAFTING_GRID, false);
+        assertTrue(registry.current().isEmpty());
+        assertFalse(values.get(InventoryTidy.ACTIVE).orElseThrow());
+        enable(false);
+        withdrawn();
+    }
+
     @Test
     void warpsReplaceTheHandleQuietly() {
         enable(true);

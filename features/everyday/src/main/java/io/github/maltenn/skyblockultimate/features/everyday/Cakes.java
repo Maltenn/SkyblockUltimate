@@ -24,8 +24,8 @@ public final class Cakes implements Feature {
     public static final Setting<Boolean> OWNED = Setting.toggle("everyday.cakes.owned", false);
     public static final Setting<Boolean> AH_PANEL = Setting.toggle("everyday.cakes.ah_panel", true);
     public static final Setting<Boolean> BAG_PANEL = Setting.toggle("everyday.cakes.bag_panel", true);
-    public static final Setting<Boolean> REMINDER = Setting.toggle("everyday.cakes.reminder", true);
-    public static final Setting<Boolean> LAST_CALL = Setting.toggle("everyday.cakes.last_call", true);
+    public static final Setting<Boolean> REMINDER = Setting.toggle("everyday.cakes.reminder", false);
+    public static final Setting<Boolean> LAST_CALL = Setting.toggle("everyday.cakes.last_call", false);
 
     static final ValueKey<Long> COUNT = ValueKey.of("everyday.cakes_owned", Long.class);
     static final ValueKey<Long> MISSING = ValueKey.of("everyday.cakes_missing", Long.class);

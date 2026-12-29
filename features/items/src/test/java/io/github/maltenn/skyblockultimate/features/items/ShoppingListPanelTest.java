@@ -33,9 +33,9 @@ class ShoppingListPanelTest {
         assertTrue(product.contains("Need 2,187") && product.contains("Instant buy") && product.contains("Buy order"));
         assertSame(Element.EMPTY, panel.draw(product("Carrot"), true, 1, true, Element.EMPTY));
         assertSame(Element.EMPTY, panel.draw(other("Storage"), true, 1, true, Element.EMPTY));
-        var row = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Add to buy list");
+        var row = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Add to shopping list");
         var fresh = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
-        assertTrue(fresh.draw(recipe, true, 1, true, row).toString().contains("Add to buy list"));
+        assertTrue(fresh.draw(recipe, true, 1, true, row).toString().contains("Add to shopping list"));
         f.held.put("BALE", 1L);
         var stocked = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
         assertTrue(stocked.draw(recipe, true, 1, true, Element.EMPTY).toString().contains("In stock"));
@@ -47,9 +47,9 @@ class ShoppingListPanelTest {
         var recipe = new Menu("unknown", "Bale Recipe", Optional.empty(), 54, List.of(
                 slot(23, "Crafting Table", null), slot(25, "Bale", "BALE"), slot(32, "Supercraft", null)));
         var panel = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
-        var add = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Add to buy list");
+        var add = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Add to shopping list");
         assertSame(panel.draw(recipe, true, 1, true, add), panel.draw(recipe, true, 1, true, add));
-        var off = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Take off buy list");
-        assertTrue(panel.draw(recipe, true, 1, true, off).toString().contains("Take off buy list"));
+        var off = io.github.maltenn.skyblockultimate.api.ui.Ui.line("Take off shopping list");
+        assertTrue(panel.draw(recipe, true, 1, true, off).toString().contains("Take off shopping list"));
     }
 }

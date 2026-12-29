@@ -43,7 +43,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> EXPECTED = Setting.toggle(ID + ".expected", true).onlyIf(PANEL);
     public static final Setting<Boolean> RARE = Setting.toggle(ID + ".rare", true).onlyIf(PANEL);
     public static final Setting<Boolean> AFTER = Setting.toggle(ID + ".after_collect", true);
-    public static final Setting<Boolean> GUARD = Setting.toggle(ID + ".guard", false);
+    public static final Setting<Boolean> GUARD = Setting.toggle(ID + ".guard", true);
     public static final Setting<String> GRADE = Setting.choice(ID + ".guard_grade", "any", "any", "epic", "legendary").onlyIf(GUARD);
 
     static final ValueKey<String> FUEL = ValueKey.of("items.inferno_fuel", String.class);

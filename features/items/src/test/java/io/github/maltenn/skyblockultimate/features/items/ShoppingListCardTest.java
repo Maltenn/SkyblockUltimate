@@ -18,6 +18,10 @@ class ShoppingListCardTest {
         assertFalse(text.contains("Total"));
         assertFalse(text.contains(" · 0"));
         f.held.put("WHEAT", 729L);
+        // Three hay bales first, then the big one.
+        text = ShoppingListCard.build(f.plan("Bale"), 6, "", "").normal().toString();
+        assertTrue(text.contains("Craft first") && !text.contains("Total"), text);
+        f.held.put("BALE", 1L);
         assertNull(ShoppingListCard.build(f.plan("Bale"), 6, "", ""));
     }
 

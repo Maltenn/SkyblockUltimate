@@ -49,8 +49,8 @@ class PackPolicyTest {
 
     @Test
     void nothingOnlineIsSwitchedOn() {
-        for (String id : List.of("online.account.enabled", "online.account.cosmetics", "social.discord.enabled", "social.discord.privacy",
-                "everyday.streamer_mode.enabled", "combat.player_tags.enabled", "dungeons.run_log.together", "items.protection.enabled", "items.protect_use.enabled",
+        for (String id : List.of("online.account.enabled", "online.account.cosmetics", "social.discord.enabled", "social.discord.privacy", "social.discord.skycrypt",
+                "everyday.streamer_mode.enabled", "combat.player_tags.enabled", "combat.carry.enabled", "combat.carry.lines", "dungeons.run_log.together", "items.protection.enabled", "items.protect_use.enabled",
                 "items.slot_lock.enabled", "world.coord_share.key_at_once", "world.coord_share.key_channel", "items.dungeon_salvage.guard", "items.dungeon_salvage.enabled", "items.dungeon_salvage.keep_starred", "items.dungeon_salvage.safe_value", "combat.vanquisher.share_channel")) {
             assertFalse(travels(id), id);
         }
@@ -64,7 +64,7 @@ class PackPolicyTest {
     @Test
     void noGuardIsTakenOff() {
         for (String feature : List.of("items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "items.sack_guard.",
-                "items.quick_craft.", "foraging.huntrap_guard.", "world.hoppity_fish.hold", "foraging.beacon.stop_done")) {
+                "items.quick_craft.", "foraging.huntrap_guard.", "garden.visitor_guard.", "world.hoppity_fish.hold", "foraging.beacon.stop_done")) {
             assertTrue(ALL.stream().anyMatch(s -> s.id().value().startsWith(feature)), feature);
             assertEquals(List.of(), ALL.stream().filter(PackPolicy::travels).map(s -> s.id().value()).filter(id -> id.startsWith(feature)).toList());
         }

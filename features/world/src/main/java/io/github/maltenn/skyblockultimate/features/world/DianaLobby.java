@@ -22,7 +22,7 @@ public final class DianaLobby implements Feature {
     public static final Setting<Long> WINDOW = Setting.wholeNumber(PREFIX + "window_seconds", 60, 15, 300);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(PREFIX + "cooldown_seconds", 180, 30, 900);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> NAMES = Setting.toggle(PREFIX + "names", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", false);
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);

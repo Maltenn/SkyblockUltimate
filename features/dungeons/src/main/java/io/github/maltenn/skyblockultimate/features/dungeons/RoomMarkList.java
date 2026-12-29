@@ -39,7 +39,7 @@ final class RoomMarkList implements EditList {
     @Override public String hint() { return "Look at a block and type /sbu room add <name>"; }
 
     private static String id(RoomMark m) {
-        return (m.learned() ? m.kind() : "placed") + " " + m.x() + " " + m.y() + " " + m.z();
+        return (m.learned() ? m.kind() : m.waiting() ? "waiting" : "placed") + " " + m.x() + " " + m.y() + " " + m.z();
     }
 
     @Override public List<Entry> entries() {
@@ -48,7 +48,7 @@ final class RoomMarkList implements EditList {
     }
 
     private Entry entry(RoomMark m) {
-        String kind = RoomMark.kindName(m.kind()), at = m.x() + " " + m.y() + " " + m.z();
+        String kind = RoomMark.kindName(m.kind()), at = m.waiting() ? "Shows once you enter the room" : m.x() + " " + m.y() + " " + m.z();
         int argb = m.look().rgb() < 0 ? RoomMarkLook.kindColor(m.kind()) : 0xff000000 | m.look().rgb();
         if (m.learned()) return new Entry(id(m), kind, m.hits() == 1 ? "Found once" : "Found " + m.hits() + " times",
                 FOUND, secrets.getAsBoolean(), argb, List.of());

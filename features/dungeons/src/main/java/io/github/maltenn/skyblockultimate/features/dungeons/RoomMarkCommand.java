@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 final class RoomMarkCommand implements ModCommands.Command {
     private static final List<String> WORDS = List.of("add", "warp", "set", "edit", "remove", "pack", "clear mine", "clear mine all",
             "clear learned", "clear learned all", "clear imported", "clear imported all",
-            "copy", "copy all", "import", "import confirm", "import cancel", "route", "route copy", "route copy all", "route import",
+            "copy", "copy all", "import", "import confirm", "import cancel", "import undo", "route", "route copy", "route copy all", "route import",
             "route import confirm", "route import cancel", "route remove", "route remove all");
     private static final List<String> PACK_WORDS = List.of("use", "move", "on", "off", "copy", "remove");
     private static final List<String> LOOKS = Stream.of(RoomMarkLook.COLORS.keySet().stream(), RoomMarkLook.SHAPES.stream(),
@@ -35,13 +35,27 @@ final class RoomMarkCommand implements ModCommands.Command {
     private final ListEditor editor;
     private final Function<String, EditList> list;
     private final RoomRoutes routes;
+    private final LastImport last;
+    private final Offer offer;
     private List<RoomMark> preview;
+    /** The preview is a pack of another mod. */
+    private boolean foreign;
     private long expires, repeatUntil;
     private String repeat;
 
+    /** What the last import added, for taking it back. */
+    static final class LastImport {
+        List<RoomMark> marks = List.of();
+    }
+
+    /** A chat line with a button that runs a form of this command. */
+    interface Offer {
+        void say(String line, String button, String input);
+    }
+
     /** @param now whether a mark belongs to this moment of a boss fight, true in every other room */
     RoomMarkCommand(RoomMarkBook book, Supplier<RoomInfo> current, Supplier<BossRoom.Place> boss, Predicate<RoomMark> now, PlayerPosition player, ClipboardText clipboard,
-                    InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list, RoomRoutes routes) {
+                    InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list, RoomRoutes routes, LastImport last, Offer offer) {
         this.book = book;
         this.current = current;
         this.boss = boss;
@@ -53,6 +67,8 @@ final class RoomMarkCommand implements ModCommands.Command {
         this.editor = editor;
         this.list = list;
         this.routes = routes;
+        this.last = last;
+        this.offer = offer;
     }
 
     @Override public List<String> suggest(String typed) {
@@ -246,32 +262,81 @@ final class RoomMarkCommand implements ModCommands.Command {
         return pack + " is " + word;
     }
 
-    private String copy(List<RoomMark> placed) {
+    private String copy(List<RoomMark> chosen) {
+        // The heights of those that wait are not ours yet.
+        var placed = chosen.stream().filter(m -> !m.waiting()).toList();
+        int waiting = chosen.size() - placed.size();
+        if (placed.isEmpty() && waiting > 0) return "These marks can be copied once you have been in their rooms";
         if (placed.isEmpty()) return "No marks to copy. Add one with /sbu room add <name>";
         if (!clipboard.write(RoomMarkCode.write(placed))) throw new IllegalArgumentException("Cannot write to the clipboard");
-        return "Copied " + placed.size() + " marks from " + rooms(placed) + " rooms";
+        return "Copied " + placed.size() + " marks from " + rooms(placed) + " rooms"
+                + (waiting == 0 ? "" : ". " + waiting + " more once you have been in their rooms");
     }
 
     private String imported(String word) {
         if (word.isEmpty()) {
-            var read = RoomMarkCode.read(clipboard.read().orElseThrow(() ->
-                    new IllegalArgumentException("Cannot read the clipboard, or the text is too long")).strip());
+            String text = clipboard.read(OdinPack.LIMIT).orElseThrow(() ->
+                    new IllegalArgumentException("Cannot read the clipboard, or the text is too long")).strip();
+            if (OdinPack.is(text)) return odin(OdinPack.read(text));
+            if (text.startsWith("https://")) throw new IllegalArgumentException("Open the link yourself and copy the text behind it");
+            var read = RoomMarkCode.read(text);
             int added = book.merge(read.marks(), false);
             preview = read.marks();
+            foreign = false;
             expires = time.millis() + 60000;
             var packs = preview.stream().map(RoomMark::pack).distinct().toList();
             return (packs.isEmpty() || packs.equals(List.of(RoomMark.IMPORTED)) ? "" : String.join(", ", packs) + ": ")
                     + preview.size() + " marks in " + rooms(preview) + " rooms, " + (preview.size() - added)
                     + " you have, " + read.skipped() + " skipped. /sbu room import confirm";
         }
-        if (!word.equals("confirm") && !word.equals("cancel")) throw new IllegalArgumentException("Use import, import confirm or import cancel");
+        if (word.equals("undo")) {
+            if (last.marks.isEmpty()) throw new IllegalArgumentException("No import to undo");
+            int gone = book.undo(last.marks);
+            last.marks = List.of();
+            if (gone > 0) save.run();
+            return "Import undone, " + gone + (gone == 1 ? " mark" : " marks") + " removed";
+        }
+        if (!word.equals("confirm") && !word.equals("cancel"))
+            throw new IllegalArgumentException("Use import, import confirm, import cancel or import undo");
         var pending = preview;
         preview = null;
         if (pending == null || time.millis() >= expires) throw new IllegalArgumentException("Nothing to import. Copy the marks, then type /sbu room import");
         if (word.equals("cancel")) return "Import canceled";
-        int added = book.merge(pending, true);
-        if (added > 0) save.run();
-        return "Imported " + added + " marks";
+        var added = foreign ? book.bring(pending, true).added() : book.stage(pending, true);
+        if (!added.isEmpty()) {
+            last.marks = List.copyOf(added);
+            save.run();
+        }
+        if (!foreign || added.isEmpty()) return "Imported " + added.size() + " marks";
+        offer.say("Imported " + added.size() + " marks as the pack " + added.getFirst().pack(), "Undo", "import undo");
+        return "";
+    }
+
+    /** Says what is in the pack, and what of it has no place here, before anything is added. */
+    private String odin(OdinPack.Read read) {
+        var brought = book.bring(read.marks(), false);
+        var added = brought.added();
+        var parts = new ArrayList<String>();
+        if (brought.have() > 0) parts.add(brought.have() + " you have");
+        if (!read.kinds().isEmpty()) parts.add(sum(read.kinds()) + " of an unknown kind come as notes (" + names(read.kinds()) + ")");
+        if (!read.rooms().isEmpty()) parts.add(sum(read.rooms()) + " in unknown rooms are left out (" + names(read.rooms()) + ")");
+        if (brought.over() > 0) parts.add(brought.over() + " do not fit (at most " + RoomMarkBook.FOREIGN_ROOM + " in a room)");
+        if (read.damaged() > 0) parts.add(read.damaged() + " are damaged");
+        String rest = parts.isEmpty() ? "" : ". " + String.join(", ", parts);
+        if (added.isEmpty()) return "Odin pack: nothing new" + rest;
+        preview = read.marks();
+        foreign = true;
+        expires = time.millis() + 60000;
+        long warps = added.stream().filter(RoomMark::warp).count(), secrets = added.stream().filter(RoomMark::secret).count();
+        offer.say("Odin pack: " + added.size() + " marks in " + rooms(added) + " rooms, " + warps + " warp spots and " + secrets
+                + " secrets among them" + rest, "Add them", "import confirm");
+        return "";
+    }
+
+    private static int sum(Map<String, Integer> counts) { return counts.values().stream().mapToInt(Integer::intValue).sum(); }
+
+    private static String names(Map<String, Integer> counts) {
+        return counts.keySet().stream().limit(3).collect(Collectors.joining(", ")) + (counts.size() > 3 ? " and " + (counts.size() - 3) + " more" : "");
     }
 
     /** The mark at the crosshair, or the closest within three blocks. */

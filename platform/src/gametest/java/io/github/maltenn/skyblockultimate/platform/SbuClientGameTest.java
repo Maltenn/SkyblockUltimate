@@ -262,6 +262,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("command_offer", 6, () -> new CommandOfferGameTest(context, world, mod, this::check).run()),
                 new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
                 new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
+                new Section("page_keys", 5, () -> new PageKeysGameTest(context, world, mod, this::check).run()),
                 new Section("chest_close", 5, () -> new ChestCloseGameTest(context, world, mod, this::check).run()),
                 new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
                 new Section("head_size", 3, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
@@ -297,6 +298,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
                 new Section("figures", 20, () -> new FigureGameTest(context, world, mod, this::check).run()),
                 new Section("mouse_lock", 4, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("farm_keys", 4, () -> new FarmKeysGameTest(context, world, mod, this::check).run()),
                 new Section("zoom", 4, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
                 new Section("held_item", 12, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
@@ -325,7 +327,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("waypoint_transfer", 1, () -> waypointTransfer(context, mod)),
                 new Section("guide_line", 1, () -> guideLine(context, mod)),
                 new Section("world_shapes", 5, () -> worldShapes(context, mod)),
-                new Section("editor", 41, () -> editor(context, mod)),
+                new Section("editor", 41, () -> editor(context, world, mod)),
                 new Section("tab_widgets", 3, () -> tabWidgets(context, mod)),
                 new Section("carpets", 7, () -> carpets(context, mod)),
                 new Section("island_sky", 2, () -> islandSky(context, mod)),
@@ -391,7 +393,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // Not the editor's first open: its hint and drawer would lie over the cards.
             mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
             mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
-            resetLayout(mod);
+            usualCards(mod);
             mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
             mod.hud().runtime().wake();
         });
@@ -619,7 +621,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** The HUD editor as a new player finds it, its activities, and dragging a card. */
-    private void editor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+    private void editor(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        // The boss bar of vanilla_hud, where that ran before: with it, all dungeon cards at once need more room than there is.
+        world.getServer().runCommand("bossbar set sbu:test visible false");
+        context.waitTicks(5);
         context.computeOnClient(client -> {
             // As a new player: the first open shows the hint and the list at the side (round 11).
             mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
@@ -646,6 +651,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         activities(context, mod);
         hudEditor(context, mod);
         context.setScreen(() -> null);
+        world.getServer().runCommand("bossbar set sbu:test visible true");
     }
 
     /** The settings screen, and clicks on it. */
@@ -1252,7 +1258,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The cards a Garden player keeps on: a HUD someone could really have, not every card at once. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"),
             Id.of("everyday.coin_tracker"), Id.of("everyday.skill_tracker"), Id.of("garden.hud"),
-            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("items.cookie_bits"));
+            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("everyday.bits"));
 
     private static void garden(TestSingleplayerContext world) {
         sidebar(world, SIDEBAR_GARDEN);
@@ -1273,7 +1279,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         context.runOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             var hud = mod.hud().runtime();
             for (Id id : hud.widgets()) {
                 if (!SCENE.contains(id)) {
@@ -1371,7 +1377,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             context.computeOnClient(client -> {
-                resetLayout(mod);
+                usualCards(mod);
                 mod.hud().runtime().preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
                 mod.hud().runtime().wake();
                 return null;
@@ -1434,6 +1440,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         for (Id id : mod.hud().runtime().widgets()) {
             mod.hud().layout().put(null, id, null);
         }
+    }
+
+    /** The default layout with the Skill XP card added, as a player does in the editor: the cards these tests work with. */
+    static void usualCards(SkyblockUltimateClient mod) {
+        resetLayout(mod);
+        mod.hud().layout().put(null, SKILL, mod.hud().runtime().defaultLayout(SKILL).withHidden(false));
     }
 
     private void hollowsShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -1550,7 +1562,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
         context.runOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             hud.preview(Set.of());
         });
         // The cards the scene woke rest again after ten quiet seconds; one that never does fails below.
@@ -1648,7 +1660,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         // When active: the clock unpinned leaves; with no XP for 10 s the skill card fades; the
         // Garden card stays while the farming goes on.
         context.computeOnClient(client -> {
-            resetLayout(mod);
+            usualCards(mod);
             return null;
         });
         java.util.Set<Id> stays = java.util.Set.of(GARDEN);

@@ -102,6 +102,8 @@ class CalendarNotesTest {
     }
 
     @Test void theReminderNamesThePet() {
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                "everyday.event_timers.remind.traveling_zoo", false), true);
         now = Instant.parse("2026-12-26T20:53:00Z");
         game.ticks(20);
         assertEquals("Lion", game.session().values().get(EventTimers.ZOO_PET_NAME).orElseThrow());

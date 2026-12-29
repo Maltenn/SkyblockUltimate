@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
 import java.util.function.Function;
@@ -27,8 +28,12 @@ final class FusionPlan {
                     : OptionalLong.of(stock.owned.getAsLong() / required);
         }
     }
-    /** @param makes shards one fusion gives, or 0 when the player never did this fusion */
-    record Preview(List<Ingredient> inputs, Optional<Stock> output, Value value, OptionalLong repeats, int makes) {
+    /**
+     * @param makes shards one fusion gives, or 0 when the player never did this fusion
+     * @param listed from the list that comes with the mod: the player never did it, so nobody saw it in this game
+     */
+    record Preview(List<Ingredient> inputs, Optional<Stock> output, Value value, OptionalLong repeats, int makes,
+                   boolean listed) {
         int gain() { return Math.max(1, makes); }
 
         OptionalLong all() {
@@ -43,20 +48,26 @@ final class FusionPlan {
     private final BoxBook.Rules level;
     private final boolean complete;
     private final String age;
+    private final SaleFees fees;
+    private final FusionList list;
     final boolean noMarket;
     final boolean noBox;
 
     FusionPlan(FusionBook book, BoxBook box, long now, long staleHours, Prices prices, String source) {
-        this(book, box, rows(box), now, staleHours, prices, source, -1);
+        this(book, box, rows(box), now, staleHours, prices, source, -1, SaleFees.NONE, null);
     }
 
     /**
      * @param rows {@link #rows(BoxBook)} of this box, kept while the box is the same
      * @param hunting the player's Hunting level, or -1 while it is not known
+     * @param fees what a sale costs, for the choice which fusion is worth it
+     * @param list fusions the player did not do yet, or null to leave them out
      */
     FusionPlan(FusionBook book, BoxBook box, Map<String, BoxBook.Row> rows, long now, long staleHours, Prices prices,
-               String source, long hunting) {
+               String source, long hunting, SaleFees fees, FusionList list) {
         this.book = book;
+        this.fees = fees;
+        this.list = list;
         level = new BoxBook.Rules(0, Set.of(), false, true, hunting);
         this.rows = rows;
         var coverage = box.coverage(now);
@@ -132,6 +143,11 @@ final class FusionPlan {
     }
 
     Preview preview(FusionRead.Plan plan) {
+        return preview(plan, plan.output().flatMap(o -> book.recipe(plan.inputs(), o.name()))
+                .map(FusionBook.Recipe::count).orElse(0), false);
+    }
+
+    private Preview preview(FusionRead.Plan plan, int makes, boolean listed) {
         var inputs = new ArrayList<Ingredient>(plan.inputs().size());
         long least = Long.MAX_VALUE;
         boolean known = true;
@@ -145,13 +161,54 @@ final class FusionPlan {
         var output = plan.output().map(o -> stock(new FusionRead.Icon(-1, o.name(), OptionalLong.empty()), o.fresh()));
         var repeats = !known || inputs.isEmpty() ? OptionalLong.empty() : OptionalLong.of(least);
         var name = plan.output().map(FusionRead.Output::name);
-        int makes = name.flatMap(o -> book.recipe(plan.inputs(), o)).map(FusionBook.Recipe::count).orElse(0);
-        return new Preview(inputs, output, value(plan.inputs(), name, Math.max(1, makes)), repeats, makes);
+        return new Preview(inputs, output, value(plan.inputs(), name, Math.max(1, makes)), repeats, makes, listed);
+    }
+
+    /** What is left of both sides after the tax: the shards could be sold instead of fused. */
+    private Preview afterTax(Preview p) {
+        var value = p.value();
+        return new Preview(p.inputs(), p.output(), new Value(afterTax(value.used()), afterTax(value.made()), value.missing()),
+                p.repeats(), p.makes(), p.listed());
+    }
+
+    private OptionalLong afterTax(OptionalLong coins) {
+        return coins.isEmpty() ? coins : OptionalLong.of(Math.round(fees.afterBazaar(coins.getAsLong())));
+    }
+
+    private boolean worthIt(Preview p) {
+        return p.repeats().orElse(0) > 0 && (pricing ? p.value().profit().orElse(0) > 0
+                : p.output().flatMap(Stock::attribute).filter(BoxShard::maxed).isEmpty());
+    }
+
+    /**
+     * Fusions the player never did, the cheapest way to each result. One the player did wins over the list. Without a
+     * market only shards of finished attributes are used: the others are still to be syphoned.
+     */
+    private void listed(List<FusionRead.Icon> icons, List<Preview> found) {
+        var own = new HashSet<String>();
+        for (var p : found) own.add(p.output().orElseThrow().icon().id());
+        var open = new HashMap<String, FusionRead.Icon>();
+        for (var icon : icons) open.put(icon.id(), icon);
+        var ways = list.possible(shard -> {
+            var row = rows.get(shard.id());
+            if (!pricing && (row == null || !row.shard().maxed())) return 0;
+            var icon = open.get(shard.id());
+            return icon != null && icon.owned().isPresent() ? icon.owned().getAsLong() : stored(shard.id());
+        }, shard -> FusionList.need(shard, book), shard -> pricing ? price.apply(shard.id()).orElse(Double.NaN) : 1);
+        for (var way : ways) {
+            if (own.contains(way.result().id())) continue;
+            var inputs = FusionList.inputs(way, book);
+            if (book.recipe(inputs, way.result().name()).isPresent()) continue;
+            var preview = afterTax(preview(new FusionRead.Plan(inputs.stream().map(i ->
+                    new FusionRead.Input(open.getOrDefault(i.icon().id(), i.icon()), i.required())).toList(),
+                    Optional.of(new FusionRead.Output(way.result().name(), false))), way.makes(), true));
+            if (worthIt(preview)) found.add(preview);
+        }
     }
 
     /**
      * Known fusions the stock allows now, best first: by what all repeats earn, or without a market by whether the
-     * result still has a level to gain. A fusion that loses coins is not worth a line.
+     * result still has a level to gain. A fusion that loses coins after the Bazaar tax is not worth a line.
      *
      * @param icons shards on the open page, whose own counts win over the saved box
      */
@@ -165,10 +222,10 @@ final class FusionPlan {
                 if (owned >= i.required()) inputs.add(new FusionRead.Input(icon, i.required()));
             }
             if (inputs.size() < recipe.inputs().size()) continue;
-            var preview = preview(new FusionRead.Plan(inputs, Optional.of(new FusionRead.Output(recipe.output(), false))));
-            if (preview.repeats().orElse(0) > 0 && (pricing ? preview.value().profit().orElse(0) > 0
-                    : preview.output().flatMap(Stock::attribute).filter(BoxShard::maxed).isEmpty())) found.add(preview);
+            var preview = afterTax(preview(new FusionRead.Plan(inputs, Optional.of(new FusionRead.Output(recipe.output(), false)))));
+            if (worthIt(preview)) found.add(preview);
         }
+        if (list != null) listed(icons, found);
         found.sort(Comparator.comparingLong((Preview p) -> pricing ? p.all().orElse(0) : p.repeats().orElse(0)).reversed()
                 .thenComparing(p -> p.output().orElseThrow().icon().name()));
         return found;

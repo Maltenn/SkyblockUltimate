@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -43,8 +42,7 @@ class ChatRepeatTest {
     }
 
     private void enable() {
-        settings.set(Setting.toggle("everyday.chat_repeat.enabled", false), true);
-        harness.kernel().features().refresh();
+        settings.set(ChatRepeat.ON, true);
     }
 
     @Test
@@ -67,6 +65,22 @@ class ChatRepeatTest {
         assertTrue(filter.decide("ok").keeps());
         assertTrue(filter.decide("ok").keeps());
         assertEquals(Optional.of(2L), values.get(ChatRepeat.HIDDEN));
+    }
+
+    @Test
+    void theSwitchTurnsItOffAgain() {
+        enable();
+        var filter = harness.services().chatFilter();
+        settings.set(ChatRepeat.ADJACENT, true);
+        assertTrue(filter.decide("alpha").keeps());
+        assertTrue(filter.decide("alpha").hide());
+        settings.set(ChatRepeat.ON, false);
+        assertTrue(filter.decide("alpha").keeps());
+        assertTrue(values.get(ChatRepeat.HIDDEN).isEmpty());
+        enable();
+        assertTrue(filter.decide("alpha").keeps(), "a new count");
+        assertTrue(filter.decide("alpha").hide());
+        assertEquals(Optional.of(1L), values.get(ChatRepeat.HIDDEN));
     }
 
     @Test

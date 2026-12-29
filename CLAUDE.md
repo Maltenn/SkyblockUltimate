@@ -292,6 +292,12 @@ Read the last one before picking up anything the other side started.
   shared reading `BossRoom` says which phase runs), `/sbu runs` lists the last runs, the Next card counts who leaped to you and reminds of
   Maxor's crystal, and the Goldor card shows who is on Melody. A new dungeon notice goes on the Next card (`CopilotRules`), not on a card of its own.
 
+- **Batch 13 (#1577, 2026-12-28), Marc's catch-up answers built:** quieter from the start (Skill XP card hidden, Party card only while someone needs help, no event reminder until it is turned on), one Bits card,
+  one shopping list, one fishing clutter feature. New: `/sbu carry`, own keys with a farming tool, page keys, visitor guard, `/sbu room import` for a player's own Odin pack, fixed Attribute fusions. Rules: a feature that
+  hides chat lines is a switch of Chat filter. One key press is at most one click or one movement of the player's own: only the experimental `MenuKeys` and `ToolKeys` ([rules](docs/research/hypixel-rules.md), section 5).
+  A changed default for somebody who had set the thing up goes into `SettingMoves.once`. An MIT licence on a program says nothing about its data: SkyShards' list came from a non-commercial wiki page, so ours is built from
+  NotEnoughUpdates-REPO ([fusion-list.md](docs/research/fusion-list.md)). Names of other players (carry customers) stay on the PC: never in a value, a setting, a pack or Discord.
+
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.

@@ -24,6 +24,8 @@ record HudShareGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         String clipboard = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
         String layout = layout();
         try {
+            // The Skill XP card is hidden until a player adds it (#1577): added here, as SbuClientGameTest.usualCards does.
+            context.runOnClient(c -> mod.hud().layout().put(null, SKILL, mod.hud().runtime().defaultLayout(SKILL).withHidden(false)));
             context.runOnClient(c -> c.getConnection().sendCommand("sbu hud"));
             for (int i = 0; i < 40 && context.computeOnClient(c -> screen(c) == null); i++) context.waitTick();
             context.waitTicks(10);

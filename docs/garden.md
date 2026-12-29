@@ -47,7 +47,7 @@ source in use, never `auto`. Without an NPC price a crop or drop shows **No pric
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
-| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any). `garden.contest.medal` (off) adds the crops whose best medal is below the one you pick, see [Medals](#medals-and-turbo-crop). **Flash the taskbar too** in Alert sounds (`everyday.sounds.flash`, off) also flashes the taskbar icon while the game is in the background, until you come back |
+| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | With `garden.contest.remind` (off): a notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any). `garden.contest.medal` (off) adds the crops whose best medal is below the one you pick, see [Medals](#medals-and-turbo-crop). **Flash the taskbar too** in Alert sounds (`everyday.sounds.flash`, off) also flashes the taskbar icon while the game is in the background, until you come back |
 
 Switching off `garden.pests`, `garden.visitors` or `garden.contest` ends its alerts and its rows on the
 panel. The values stay, as the pest finder, plot map, visitor marks and spray advice read them.
@@ -669,6 +669,33 @@ Try Rancher's Boots, Squeaky Mousemat snaps and lag against the eight-block thre
 Check short `/plottp` jumps, Barn, path and Greenhouse boundaries, and compatibility
 with SkyHanni, Skyblocker and Skysoft wrapping the same turn.
 
+## Farming keys (`garden.farm_keys`)
+
+A second set of keys for walking, jumping, sneaking and breaking that counts only while you hold a farming tool in your own Garden
+(Marc, 2026-12-28). Set them in Controls under Skyblock Ultimate: seven keys named **Farming: ...**, all empty at first. Setting
+the first one turns the feature on; `garden.farm_keys.enabled` is off by default and turns all of them off again. Your usual keys
+keep working beside them, and an empty farming key changes nothing.
+
+A farming tool is any tool made for crops, also a plain hoe, and the empty hand with Sun's Grasp. Vacuums, rods and weapons are not.
+One key stands for one of the game's own actions and only as long as you hold it. Nothing is toggled, repeated or combined.
+
+### When a key stops
+
+At once when the tool leaves your hand, another slot is selected, a menu or the chat opens, you leave the Garden, die or change
+worlds, or the window loses focus. A key that was down then stays without a job until you let go of it: it starts nothing by itself
+when the menu closes, and does not fall back to its usual job halfway through a press.
+Each tick also asks the keyboard and the mouse whether the key is really down, in case a release got lost.
+
+### Shared keys
+
+A farming key may be a key that already does something, such as the left mouse button or E. While you farm it does only the farming
+action, and chat says once after you leave Controls what it replaces. Two farming actions on one key: neither works, and chat says so.
+
+### Not verified yet
+
+The client game test plays keyboard keys. Mouse buttons as farming keys, other mods that read the keyboard on their own and the feel
+on the live server need the playtest step `farm_keys`. Diagnostics shows **Farming keys** when a hook is missing; then all are off.
+
 ## Straight crops (`garden.steady_crops`)
 
 Off by default, SAFE, in the Garden, or on every island with `everywhere` (off). Turning it on changes drawing locally. There is no
@@ -1085,6 +1112,20 @@ Record visitor tag text, the offset of `CLICK` and whether both appear on the sa
 mob. Check the barn bounds and Jacob and Anita at their desks before and after
 a skin change. Capture rune and enchanted book lore, `Offers Accepted`, arrival,
 partial delivery and barn skin chat. The `◆ Music Rune I` spelling is unverified.
+
+## Visitor guard (`garden.visitor_guard`)
+
+Off until you turn it on (Marc, 2026-12-28). It stops your **first** click on **Refuse Offer** or **Accept Offer** when you
+may regret it, and chat says why. Click again within 3 seconds and it goes through. Nothing is clicked or sent for you.
+
+- **Refuse** (`refuse`): the offer has a rare reward, by the same list and value as the visitor markers, or the visitor is new
+  to you (`new_visitors`).
+- **Accept** (`loss`): the items cost more than the rewards bring after tax and fees, at the price source of the visitor offers.
+  `loss_from` sets the smallest loss that counts (10,000 coins). An offer with any unknown price is never a loss, nor is a first
+  visit or one with a rare reward.
+
+It works with the offer panel and the markers switched off. Trigger: `garden.visitor_stopped` (`name`, `button`). Packs never change it.
+**Not verified live:** both button names come from SkyHanni.
 
 ## Greenhouse (#596, `garden.greenhouse`)
 

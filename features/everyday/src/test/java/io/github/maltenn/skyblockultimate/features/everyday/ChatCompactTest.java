@@ -94,14 +94,21 @@ class ChatCompactTest {
     @Test
     void separateCountsDeltasRepeatsAndMinimum() {
         settings.set(ChatCompact.STASH, true);
-        settings.set(ChatCompact.STASH_MIN, 1000L);
+        settings.set(ChatFilters.STASH_MIN, 1000L);
         assertEquals(List.of(""), fold("", ITEMS.replace("1,000", "999"), TYPES, PICKUP, ""));
         assertTrue(fold("", ITEMS, TYPES, PICKUP, "").getFirst().contains("(+1)"));
         assertEquals(List.of(""), fold("", ITEMS, TYPES, PICKUP, ""));
-        settings.set(ChatCompact.STASH_REPEATS, false);
+        settings.set(ChatFilters.STASH_REPEATS, false);
         assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
-        settings.set(ChatCompact.STASH_MIN, 0L);
+        settings.set(ChatFilters.STASH_MIN, 0L);
         assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        // Chat filter hides, or nothing does.
+        var filter = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("everyday.chat_filter.enabled", true);
+        settings.set(ChatFilters.STASH_REPEATS, true);
+        assertTrue(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        settings.set(filter, false);
+        assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        settings.set(filter, true);
         assertEquals(List.of("Stash · 1 material · 1 type · Pick up"),
                 fold(" ", " You have 1 material stashed away!", "(This totals 1 type of material stashed!)",
                         ">>> CLICK HERE to pick it up! <<<", ""));
@@ -154,14 +161,13 @@ class ChatCompactTest {
 
     @Test void filtersInEitherOrderRequireAnExactVisibleSuffix(@TempDir Path folder) {
         String compact = "everyday.chat_compact";
-        String repeat = "everyday.chat_repeat";
         String filter = "everyday.chat_filter";
         for (boolean first : List.of(true, false)) {
-            replay(folder.resolve("order" + first), first ? new String[]{compact, repeat, filter}
-                    : new String[]{filter, repeat, compact});
+            replay(folder.resolve("order" + first), first ? new String[]{compact, filter}
+                    : new String[]{filter, compact});
             settings.set(ChatCompact.HOVER, false);
             settings.set(ChatFilters.BLANK_LINES_ON, true);
-            settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(repeat + ".enabled", false), true);
+            settings.set(ChatRepeat.ON, true);
             settings.set(ChatRepeat.ADJACENT, true);
             if (!first) settings.set(ChatCompact.ENABLED, false);
             game.kernel().features().refresh();

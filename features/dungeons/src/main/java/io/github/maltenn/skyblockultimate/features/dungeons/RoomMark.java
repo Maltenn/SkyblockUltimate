@@ -16,7 +16,13 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
     /** A Redstone Key and the block it belongs on: built in only, nobody places or learns these. */
     static final String KEY = "key", KEYHOLE = "keyhole";
 
-    private static final Set<String> SOURCES = Set.of("own", "learned", "imported");
+    /**
+     * From a pack of another mod. While it is waiting, its height is the world's: the height of the roof, from which ours
+     * count, is known once the player stands in the room.
+     */
+    static final String FOREIGN = "pack", WAITING = "waiting";
+
+    private static final Set<String> SOURCES = Set.of("own", "learned", "imported", FOREIGN, WAITING);
 
     /** Boss rooms use world coordinates. */
     private static boolean inBoss(int x, int y, int z) {
@@ -27,12 +33,17 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
         return x >= -140 && x <= 140 && z >= -140 && z <= 140 && y >= -140 && y <= 10;
     }
 
+    private static boolean fits(String source, boolean boss, int x, int y, int z) {
+        if (boss) return inBoss(x, y, z);
+        return source.equals(WAITING) ? inBounds(x, 0, z) && y >= -64 && y <= 320 : inBounds(x, y, z);
+    }
+
     RoomMark {
         boolean learned = source.equals("learned"), boss = BossRoom.is(room);
-        if (boss ? learned : !phase.isEmpty() || !cls.isEmpty()) throw new IllegalArgumentException("Invalid room mark");
+        if (boss ? learned || foreign(source) : !phase.isEmpty() || !cls.isEmpty()) throw new IllegalArgumentException("Invalid room mark");
         if (!phase.isEmpty() && !BossRoom.phases(room).contains(phase)) throw new IllegalArgumentException("No such phase here");
         if (!cls.isEmpty() && DungeonClass.of(cls).filter(c -> c.id.equals(cls)).isEmpty()) throw new IllegalArgumentException("No such class");
-        if (room.isBlank() || !KINDS.contains(kind) && !(learned && extra(kind)) || !(boss ? inBoss(x, y, z) : inBounds(x, y, z)) || hits < 0 || !SOURCES.contains(source)
+        if (room.isBlank() || !KINDS.contains(kind) && !(learned && extra(kind)) || !fits(source, boss, x, y, z) || hits < 0 || !SOURCES.contains(source)
                 || learned && (kind.equals("mark") || kind.equals(WARP) || hits == 0 || !pack.isEmpty() || !look.equals(RoomMarkLook.PLAIN)))
             throw new IllegalArgumentException("Invalid room mark");
         label = clean(label, 24);
@@ -58,7 +69,7 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
         return clean;
     }
 
-    private static String clean(String text, int limit) {
+    static String clean(String text, int limit) {
         var clean = new StringBuilder();
         text.replace("Â§", "").codePoints()
                 .filter(c -> c != ';' && c != '|' && c != '§' && !Character.isISOControl(c))
@@ -81,6 +92,11 @@ record RoomMark(String room, String kind, int x, int y, int z, String label, int
     }
 
     Vec3 position() { return new Vec3(x, y, z); }
+    private static boolean foreign(String source) { return source.equals(FOREIGN) || source.equals(WAITING); }
+    boolean foreign() { return foreign(source); }
+    boolean waiting() { return source.equals(WAITING); }
+    /** Whether it came from somebody else. */
+    boolean imported() { return source.equals("imported") || foreign(); }
     boolean learned() { return source.equals("learned"); }
     boolean approximate() { return kind.equals("item") || kind.equals("bat"); }
     boolean known() { return learned() && (!approximate() || hits >= 2); }

@@ -166,3 +166,6 @@ A run ends with its score, not with the warp away. Do not keep a list of busy is
 
 Measured 2026-12-23: 501 features (459 on by default), 3,411 settings. In the recordings a new player sees no card
 about half the time, one card most of the rest, three for ten seconds.
+
+After the quieter defaults of 2026-12-28 (#1577), the same recordings before and after: a card on screen for 355 seconds of
+17 minutes, now 137; never more than two at once, before three; no banner, line or sound in either.

@@ -44,6 +44,7 @@ class FarmStartTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(ContestWatch.REMIND, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island("garden");
         settings.set(PlotBorders.BORDERS, "off");

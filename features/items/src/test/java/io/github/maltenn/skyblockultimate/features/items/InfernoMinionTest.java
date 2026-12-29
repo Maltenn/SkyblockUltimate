@@ -234,16 +234,13 @@ class InfernoMinionTest {
         assertTrue(values.get(PROFIT).isEmpty());
     }
 
-    @Test void optInRepeatAndOnlyMenu() {
+    @Test void onByDefaultRepeatAndOnlyMenu() {
         var guard = game.services().itemGuard();
         var fuel = ItemReader.read(Map.of("id", HOT), "Fuel", List.of(), 1).orElseThrow();
         var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
         var collect = GuardMenus.iconItem(new GuardMenus.Icon("Collect All", List.of()), 1);
         open();
         contents(HOT, 1, 5);
-        assertTrue(guard.check(fuel, Action.MENU).isEmpty());
-        assertTrue(guard.check(pickup, Action.MENU).isEmpty());
-        game.kernel().settings().set(GUARD, true);
         for (var action : List.of(Action.MOVE, Action.DROP, Action.SELL)) assertTrue(guard.check(fuel, action).isEmpty());
         assertTrue(guard.check(collect, Action.MENU).isEmpty());
         for (var item : List.of(fuel, pickup)) {
@@ -253,6 +250,65 @@ class InfernoMinionTest {
         assertEquals(List.of(Map.of("what", "fuel"), Map.of("what", "minion")), guarded);
     }
 
+    /** The guard is on for everybody, so it has to stay out of every other menu, and of this one without fuel. */
+    @Test void quietWithoutAFuelledInfernoMinion() {
+        var guard = game.services().itemGuard();
+        var fuel = ItemReader.read(Map.of("id", HOT), "Fuel", List.of(), 1).orElseThrow();
+        var coal = ItemReader.read(Map.of("id", "COAL"), "Coal", List.of("Minion Fuel", ""), 64).orElseThrow();
+        var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
+        Runnable silent = () -> {
+            for (var item : List.of(fuel, coal, pickup)) {
+                for (var action : Action.values()) {
+                    // The Quick Craft guard speaks up for coal, wherever it is.
+                    if (action != Action.CRAFT) assertTrue(guard.check(item, action).isEmpty(), item.name() + " " + action);
+                }
+            }
+        };
+        silent.run();
+        game.accept(new Facts.MenuOpened(1, GameText.of("Cobblestone Minion V"), 54));
+        contents(HOT, 1, 1);
+        silent.run();
+        open();
+        silent.run();
+        contents(null, 0, 1);
+        silent.run();
+        contents(HOT, 1, 1);
+        game.accept(new Facts.MenuClosed(1));
+        silent.run();
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        open();
+        contents(HOT, 1, 1);
+        silent.run();
+        assertTrue(guarded.isEmpty());
+    }
+
+    /** A redraw between the two clicks changes nothing, and each stop is worth one click. */
+    @Test void theSecondClickAlwaysWorks() {
+        var guard = game.services().itemGuard();
+        var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
+        open();
+        contents(HOT, 1, 5);
+        for (int round = 0; round < 3; round++) {
+            assertTrue(guard.check(pickup, Action.MENU).isPresent());
+            contents(HOT, 1, 5 + round);
+            now += 2_900;
+            assertTrue(guard.check(pickup, Action.MENU).isEmpty());
+        }
+    }
+
+    @Test void whoTurnedTheGuardOffKeepsItOff() {
+        var guard = game.services().itemGuard();
+        var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
+        game.kernel().settings().set(GUARD, false);
+        open();
+        contents(HOT, 1, 5);
+        assertTrue(guard.check(pickup, Action.MENU).isEmpty());
+        game.warp("mini2", "dynamic", "Profile1", "00000000-0000-0000-0000-000000000001");
+        open();
+        contents(HOT, 1, 5);
+        assertTrue(guard.check(pickup, Action.MENU).isEmpty());
+    }
+
     @Test void aShiftClickWithAnotherFuelAsksFirst() {
         var guard = game.services().itemGuard();
         var same = ItemReader.read(Map.of("id", HOT), "Fuel", List.of("Minion Fuel", ""), 1).orElseThrow();
@@ -260,8 +316,6 @@ class InfernoMinionTest {
         var stone = ItemReader.read(Map.of("id", "COBBLESTONE"), "Cobblestone", List.of("Collection Item"), 64).orElseThrow();
         open();
         contents(HOT, 1, 5);
-        assertTrue(guard.check(coal, Action.MOVE).isEmpty(), "off unless asked for");
-        game.kernel().settings().set(GUARD, true);
         assertTrue(guard.check(same, Action.MOVE).isEmpty());
         assertTrue(guard.check(stone, Action.MOVE).isEmpty());
         assertEquals("would replace fuel worth ≈ 100", guard.check(coal, Action.MOVE).orElseThrow());
@@ -274,7 +328,6 @@ class InfernoMinionTest {
     @Test void gradeAndMenuScope() {
         var guard = game.services().itemGuard();
         var pickup = GuardMenus.iconItem(new GuardMenus.Icon("Take this minion", List.of()), 1);
-        game.kernel().settings().set(GUARD, true);
         open();
         contents(null, 0, 1);
         assertTrue(guard.check(pickup, Action.MENU).isEmpty());

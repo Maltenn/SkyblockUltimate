@@ -85,9 +85,13 @@ public final class ChatStyle {
 
     static {
         for (ChatFold fold : ChatFold.values()) {
-            FOLDS.put(fold, Setting.toggle("appearance.chat.fold_" + fold.key(), true));
+            // Listed under Chat filter, the one place that hides lines (features/everyday, ChatFilters).
+            FOLDS.put(fold, Setting.toggle("everyday.chat_filter.tab_" + fold.key(), true));
         }
     }
+
+    /** With Chat filter off nothing is hidden from a tab. */
+    private static final Setting<Boolean> FILTER = Setting.toggle("everyday.chat_filter.enabled", true);
 
     /** Where the chat's panel shows: behind new lines too ({@code always}), or only behind the open chat. */
     public static final Setting<String> BACKGROUND = Setting.choice("appearance.chat.background", "always",
@@ -212,7 +216,6 @@ public final class ChatStyle {
     public static FeatureDescriptor feature() {
         List<Setting<?>> list = new ArrayList<>(List.of(SIZE, WIDTH, LINES, PANEL_OPACITY, BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
                 STAT_BARS, BAR_NUMBERS));
-        list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
@@ -224,6 +227,8 @@ public final class ChatStyle {
                 }
             }
             context.own(settings.onChange(VanillaStyle.CHAT, value -> relayout()));
+            for (Setting<Boolean> fold : FOLDS.values()) context.own(settings.onChange(fold, value -> relayout()));
+            context.own(settings.onChange(FILTER, value -> relayout()));
             dropOldWidth(settings);
             // The theme and font decide whether the calm chat and Oxanium apply at all.
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME,
@@ -380,6 +385,10 @@ public final class ChatStyle {
     /** Whether the calm chat is on (feature on, our chat look on, no failure this session). */
     public static boolean on() {
         return active && settings != null && VanillaStyle.on(VanillaStyle.Area.CHAT);
+    }
+
+    private static boolean folds(ChatFold fold) {
+        return setting(FILTER) && setting(FOLDS.get(fold));
     }
 
     private static boolean setting(Setting<Boolean> setting) {
@@ -610,7 +619,7 @@ public final class ChatStyle {
             return kind.channel() == ChatChannel.SYSTEM || kind.channel() == ChatChannel.NPC || kind.fold().isPresent();
         }
         Optional<ChatFold> fold = kind.fold();
-        if (fold.isPresent() && setting(FOLDS.get(fold.get()))) {
+        if (fold.isPresent() && folds(fold.get())) {
             return false;
         }
         return switch (tab) {
@@ -631,7 +640,7 @@ public final class ChatStyle {
         try {
             ChatClassifier.Classified kind = classify(content);
             if (kind != null && tabsOn() && selected != Tab.ALL && !in(selected, kind)) {
-                boolean folded = kind.fold().isPresent() && setting(FOLDS.get(kind.fold().get()));
+                boolean folded = kind.fold().isPresent() && folds(kind.fold().get());
                 for (Tab tab : Tab.values()) {
                     if (tab != selected && !folded && in(tab, kind)) {
                         UNREAD[tab.ordinal()] = true;
@@ -697,7 +706,7 @@ public final class ChatStyle {
 
     /** The wrapped lines without separator lines (when that fold is on and anything else is left). */
     public static List<FormattedCharSequence> lines(List<FormattedCharSequence> lines) {
-        if (!on() || lines.size() < 2 || !setting(FOLDS.get(ChatFold.SEPARATORS))) {
+        if (!on() || lines.size() < 2 || !folds(ChatFold.SEPARATORS)) {
             return lines;
         }
         List<FormattedCharSequence> kept = new ArrayList<>(lines.size());

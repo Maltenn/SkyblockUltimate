@@ -18,6 +18,11 @@ final class FactoryCards {
         return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
+    /** The shared form without seconds: 3d 4h, 2h 5m, 7m. */
+    static String shortTime(long seconds) {
+        return seconds < 60 ? "0m" : SkyblockCalendar.countdown(seconds / 60 * 60);
+    }
+
     private static String amount(Ranking r) {
         return r.balance() == null ? "" : "~" + shortNumber(r.balance());
     }
