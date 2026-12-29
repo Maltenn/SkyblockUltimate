@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.ui.Symbols;
@@ -23,8 +24,12 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -116,6 +121,7 @@ public final class VanillaStyle {
 
     private static HudHost host;
     private static Settings settings;
+    private static SkyblockState state;
     private static boolean active;
     private static final boolean[] BROKEN = new boolean[Area.values().length];
     private static final MinecraftPainter PAINTER = new MinecraftPainter();
@@ -128,6 +134,7 @@ public final class VanillaStyle {
         Feature feature = context -> {
             host = hud.get();
             settings = context.service(Settings.class);
+            state = context.service(SkyblockState.class);
             PAINTER.setAmbient(host.ambient());
             active = true;
             context.own(() -> active = false);
@@ -144,6 +151,25 @@ public final class VanillaStyle {
     private static void symbols(boolean only) {
         Symbols.only(only);
         host.runtime().invalidateAll();
+    }
+
+    /** You and, once Hypixel said who is in it, your party, by name. Asks nobody. */
+    static Set<String> company() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.getConnection() == null) {
+            return Set.of();
+        }
+        Set<String> out = new HashSet<>();
+        out.add(client.player.getGameProfile().name());
+        if (state != null) {
+            state.party().filter(PartyInfo::inParty).ifPresent(party -> party.members().forEach(member -> {
+                var info = client.getConnection().getPlayerInfo(UUID.fromString(member.uuid()));
+                if (info != null) {
+                    out.add(info.getProfile().name());
+                }
+            }));
+        }
+        return out;
     }
 
     /** Whether an area is drawn in our style now. */

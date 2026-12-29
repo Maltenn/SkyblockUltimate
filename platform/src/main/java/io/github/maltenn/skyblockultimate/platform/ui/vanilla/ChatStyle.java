@@ -435,6 +435,17 @@ public final class ChatStyle {
         return new Rect(0, top, Math.min(reach(), guiWidth / 2f), guiHeight - 37 - lift - top);
     }
 
+    /** Everything the closed chat may cover, in GUI pixels: its lines come and go within it. */
+    public static Rect closedPlace(int guiWidth, int guiHeight) {
+        var options = Minecraft.getInstance().options;
+        int line = (int) (9 * (options.chatLineSpacing().get() + 1.0));
+        float tall = closedHeight(net.minecraft.client.gui.components.ChatComponent.getHeight(options.chatHeightUnfocused().get()), line)
+                * options.chatScale().get().floatValue();
+        float bottom = guiHeight - 40 - io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.closedChatLift(guiWidth);
+        float top = Math.max(0, bottom - tall);
+        return new Rect(0, top, Math.min(reach(), guiWidth), Math.max(0, bottom - top));
+    }
+
     /** How far the closed chat reaches over the screen, in GUI pixels. */
     static float reach() {
         return width() + TEXT_ROOM + ChatBacking.inset();

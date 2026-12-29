@@ -1360,9 +1360,18 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   this place first, then skills and stats, then events. Each group has its colour down the side and on
   its name; the panel is 80 %. Every line keeps a place, a widget we do not know counts as part of
   this place. Dungeon lists, lists that do not fit and lists with Hypixel's header on use the sheet below.
-- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: one strip down the left edge,
-  sliding in from it: the place and who you are, the groups under each other, and the players as heads at its foot. `numbers`: up to three large numbers (`TabFigures` picks
+- **Round 17: `appearance.game_ui.tab_design`.** `halves` is the default. `strip`: a strip at the left edge,
+  sliding in from it. `numbers`: up to three large numbers (`TabFigures` picks
   them from the groups) over the rest. Both fall back to the two halves when the screen has no room.
+- **Round 18: the strip names everybody** (Marc: "player heads aren't as useful as usernames"). Place and server, profile and pet, the
+  groups packed into one to four columns, and under them the names in columns as wide as their names: small head, name in its rank's
+  colour, level. You and your party come first, on a faint ground, then players you marked. The strip is as tall as what it says. `TabStrip`
+  tries every number of columns, row height and width, and takes the one that shows everybody, stays off the bars at the bottom and covers the
+  least; levels go first when room is short, then heads. Two other ways (`beside`, `flow`) exist only to compare pictures: `-Dsbu.tabNames=beside`.
+- **Everybody counted is shown or counted as more.** Hypixel's number runs about a second ahead of its rows when somebody joins, and
+  its two columns hold 38 names: "+5 more" says the rest, in every design.
+- **Nothing of ours shows through the list, in any design.** World labels, bars and item marks that touch it are not drawn, the chat leaves when its
+  lines would touch it, the crosshair leaves under it, and the bars around the hotbar leave together when it covers part of them. The world still shows through.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a

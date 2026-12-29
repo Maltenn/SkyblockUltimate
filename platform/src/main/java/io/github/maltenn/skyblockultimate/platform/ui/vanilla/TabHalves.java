@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -25,6 +26,8 @@ final class TabHalves {
     static final int GROUP_GAP = 6;
     /** How wide the sheet was drawn last, for the game test. */
     static float drawnWidth;
+    /** What the list covers, in GUI pixels: what is ours steps aside under it ({@link TabListStyle#panel()}). */
+    static Rect panel = Rect.EMPTY;
     static final int COLUMN_GAP = 10;
     /** The narrow list (the player's choice): columns closer together and no wider than what they say. */
     static final int COLUMN_GAP_NARROW = 6;
@@ -83,7 +86,7 @@ final class TabHalves {
      */
     static boolean draw(GuiGraphicsExtractor graphics, TabSheet.Plan plan, IntFunction<TabListStyle.Row> rows,
             int screenWidth, int screenHeight, Theme theme, boolean narrow, boolean playersRight, boolean bare) {
-        List<Block> players = blocks(plan.players(), rows);
+        List<Block> players = everyone(blocks(plan.players(), rows));
         List<Block> groups = blocks(plan.groups(), rows);
         Layout layout = null;
         for (int line : narrow ? new int[] {TabListStyle.LINE_COMPACT} : new int[] {TabListStyle.LINE, TabListStyle.LINE_COMPACT}) {
@@ -98,6 +101,7 @@ final class TabHalves {
         float x = Math.round((screenWidth - layout.width()) / 2);
         drawnWidth = layout.width();
         float y = 8;
+        panel = new Rect(x, y, layout.width(), layout.height());
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             int background = theme.color(ThemeTokens.HUD_BACKGROUND);
@@ -127,6 +131,29 @@ final class TabHalves {
             painter.end();
         }
         return true;
+    }
+
+    /** How many players a list says it has, from what stands behind its heading, and never fewer than it names. */
+    static int count(String value, int named) {
+        return !value.isEmpty() && value.length() < 5 && value.chars().allMatch(c -> c >= '0' && c <= '9')
+                ? Math.max(Integer.parseInt(value), named) : named;
+    }
+
+    /** Hypixel counts somebody who joins about a second before it sends their name: until then a line says how many. */
+    static List<Block> everyone(List<Block> players) {
+        List<Block> out = new ArrayList<>(players.size());
+        for (Block block : players) {
+            int unseen = count(block.value(), block.rows().size()) - block.rows().size();
+            if (unseen == 0) {
+                out.add(block);
+                continue;
+            }
+            List<TabListStyle.Row> rows = new ArrayList<>(block.rows());
+            String more = "+" + unseen + " more";
+            rows.add(new TabListStyle.Row(TabListStyle.Kind.LABELLED, more, "", null, null, MEASURE.width(more, TextStyle.BODY)));
+            out.add(new Block(block.title(), block.value(), block.colour(), rows));
+        }
+        return out;
     }
 
     /** The colour of the group at this index, the same one {@link #blocks} gives it. */

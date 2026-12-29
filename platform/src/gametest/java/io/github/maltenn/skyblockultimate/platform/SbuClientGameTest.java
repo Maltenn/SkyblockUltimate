@@ -3803,12 +3803,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("the tab list draws as " + design + ": " + drawn, drawn.equals(design));
             context.takeScreenshot("sbu-gametest-ui-tablist-" + design);
         }
-        context.runOnClient(client -> mod().kernel().settings().reset(VanillaStyle.TAB_DESIGN));
-        context.getInput().releaseKey(options -> options.keyPlayerList);
         context.computeOnClient(client -> {
             removeTabEntries(client, fakes);
             return null;
         });
+        // Hypixel counts a player about a second before it sends the name: the strip names everybody it has and counts the rest.
+        for (int unseen : List.of(0, 5)) {
+            context.runOnClient(client -> mod().kernel().settings().set(VanillaStyle.TAB_DESIGN, "strip"));
+            var lobby = context.computeOnClient(client -> addTabEntries(client, miningTab(23, unseen)));
+            context.waitTicks(10);
+            String names = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.drawnDesign()
+                    + ", " + io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.names());
+            check("the strip shows everybody it counts, or how many more: " + names, names.equals("strip, " + (23 - unseen) + " of 23"));
+            context.runOnClient(client -> removeTabEntries(client, lobby));
+        }
+        context.runOnClient(client -> mod().kernel().settings().reset(VanillaStyle.TAB_DESIGN));
+        context.getInput().releaseKey(options -> options.keyPlayerList);
         context.waitTicks(3);
         for (VanillaStyle.Area area : VanillaStyle.Area.values()) {
             check("game UI " + area + " never failed", !VanillaStyle.broken(area));
@@ -5157,8 +5167,38 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return Integer.parseInt(report.substring(report.lastIndexOf(' ') + 1));
     }
 
-    @SuppressWarnings("unchecked")
     static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client) {
+        return addTabEntries(client, TAB);
+    }
+
+    private static final String[] NAMES = {"Oakstep", "BlueWisp", "Mallow", "Sunfinch", "Corvid", "Lumen", "Pinecone_Pirate", "Tam", "RiverOtter88",
+        "Quillfeather", "NoxVale", "Bramble", "xX_Lanternfly_Xx", "Juno", "Copperleaf", "SaltAndStone", "Moss", "Tidepool_Tess", "Ferrow", "Wren_",
+        "Kettleblack", "Aster", "Dunlin", "Hazelnutty"};
+
+    /** A mining island's list with this many made-up players, of whom the last {@code unseen} are counted only. */
+    static String[][] miningTab(int count, int unseen) {
+        String heading = "         §a§lPlayers §f(" + count + ")";
+        List<List<String>> players = List.of(new ArrayList<>(List.of(heading)), new ArrayList<>(List.of(heading)));
+        String[] ranks = {"§b", "§6", "§a", "§7", "§b"};
+        for (int i = 0; i < count - unseen; i++) {
+            int level = Math.max(1, 402 - i * 17);
+            String name = NAMES[i % NAMES.length];
+            name = i < NAMES.length ? name : name.substring(0, Math.min(14, name.length())) + i;
+            players.get(i / 19).add("§8[§" + (level > 240 ? "9" : level > 120 ? "b" : "f") + level + "§8] " + ranks[i % ranks.length]
+                    + name + (i % 6 == 1 ? " §6☀" : ""));
+        }
+        return new String[][] {players.get(0).toArray(String[]::new), players.get(1).toArray(String[]::new),
+            {"               §3§lInfo", "§b§lArea: §7Dwarven Mines", " Server: §8mini12AB", " Gems: §a148", " Fairy Souls: §d15§f/§d15",
+                " Breeze: §ein 14m", "§e§lProfile: §aKiwi", " SB Level: §8[§b246§8] §b64§3/§b100 §bXP", " Bank: §624.6M", " Interest: §e26 Hours",
+                "§e§lPet:", " §7[Lvl 100] §6Bee", " §b§lMAX LEVEL", "§e§lDaily Quests:", " Fetchur: §aAvailable", " Puzzler: §aAvailable",
+                "§9§lCommissions:", " Peridot Gemstone Collector: §c0%", " Umber Collector: §c0%", " Mineshaft Explorer: §e45%"},
+            {"               §3§lInfo", "§6§lForges:", " 1) §7EMPTY", " 2) §7EMPTY", " 3) §7EMPTY", " 4) §7EMPTY", " 5) §7EMPTY",
+                " 6) §7EMPTY", " 7) §7EMPTY", "§9§lPowders:", " Mithril: §26,847", " Gemstone: §d360,611", " Glacite: §b297,579",
+                "§9§lPickaxe Ability:", " Pickobulus: §aAvailable", "§9§lPity:", " Glacite Mineshafts: §b0/2,000"}};
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client, String[][] tab) {
         List<net.minecraft.client.multiplayer.PlayerInfo> added = new ArrayList<>();
         try {
             var connection = client.getConnection();
@@ -5173,7 +5213,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     String name = "!" + (char) ('A' + column) + "-" + (char) ('a' + row);
                     java.util.UUID id = java.util.UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
                     var info = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(id, name), false);
-                    String text = row < TAB[column].length ? TAB[column][row] : "";
+                    String text = row < tab[column].length ? tab[column][row] : "";
                     info.setTabListDisplayName(net.minecraft.network.chat.Component.literal(text));
                     map.put(id, info);
                     listed.add(info);

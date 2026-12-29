@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.domain.tab.TabFigures;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
@@ -24,6 +26,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -62,6 +65,8 @@ public final class TabListStyle {
     private static final int SHEET_ALPHA = 0xF7;
     private static final int GAP = 4;
     private static final int HEAD = 8;
+    /** The numbers over the health and mana bars. */
+    private static final int NUMBERS = 10;
     /** {@code [214] Name}, with whatever Hypixel puts after it (rank, emblem) kept in the name. */
     private static final Pattern PLAYER = Pattern.compile("^\\[(\\d{1,9})\\]\\s+(\\S.*?)\\s*$");
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,30}):\\s*(.+?)\\s*$");
@@ -72,6 +77,8 @@ public final class TabListStyle {
     /** The list is read again this often; it is on screen every frame while the key is held. */
     private static final long READ_NANOS = 50_000_000L;
     private static Read read;
+    /** You and your party, by name. */
+    private static Set<String> near = Set.of();
     /** Hypixel's usual list as it was sorted last (drawn or asked for), before the player's choice of sections: what the editor offers. */
     private static TabSheet.Plan seen;
     private static final Arrival ARRIVAL = new Arrival();
@@ -95,6 +102,70 @@ public final class TabListStyle {
     /** The design the list was drawn in last, for the game test. */
     public static String drawnDesign() {
         return drawnDesign;
+    }
+
+    /**
+     * What our list covers now, in GUI pixels, or null while it is closed. Nothing of ours is drawn under it (labels in the
+     * world, the chat, the bars): the list is see-through to the world, and text under text cannot be read.
+     */
+    public static Rect panel() {
+        return open() ? TabHalves.panel : null;
+    }
+
+    /** Whether the list covers some of this part of the HUD now; null for a part that is not on screen. */
+    public static boolean covers(Rect part) {
+        Rect panel = part == null ? null : panel();
+        return panel != null && panel.intersects(part);
+    }
+
+    /** {@link #covers(Rect)} for a part of the game's own HUD, where it stands now. */
+    public static boolean covers(VanillaElement part) {
+        var host = VanillaStyle.host();
+        var window = Minecraft.getInstance().getWindow();
+        return open() && host != null && covers(host.vanilla().at(window.getGuiScaledWidth(), window.getGuiScaledHeight()).get(part));
+    }
+
+    /** Whether the list covers some of the bars around the hotbar: then all of them leave, half a bar says nothing. */
+    public static boolean coversBars() {
+        return open() && covers(bars());
+    }
+
+    /** The hotbar, the experience bar and the health and mana over them, with their numbers, or null. */
+    private static Rect bars() {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return null;
+        }
+        var window = Minecraft.getInstance().getWindow();
+        var places = host.vanilla().at(window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        Rect all = null;
+        for (VanillaElement part : List.of(VanillaElement.HOTBAR, VanillaElement.EXPERIENCE_BAR, VanillaElement.HEALTH_AND_FOOD)) {
+            Rect one = places.get(part);
+            if (one == null) {
+                continue;
+            }
+            if (part == VanillaElement.HEALTH_AND_FOOD) {
+                one = new Rect(one.x(), one.y() - NUMBERS, one.width(), one.height() + NUMBERS);
+            }
+            if (all == null) {
+                all = one;
+            } else {
+                float x = Math.min(all.x(), one.x());
+                float y = Math.min(all.y(), one.y());
+                all = new Rect(x, y, Math.max(all.right(), one.right()) - x, Math.max(all.bottom(), one.bottom()) - y);
+            }
+        }
+        return all;
+    }
+
+    /** "23 of 23" for the side strip drawn last: names shown, and players the list counts. For the game test. */
+    public static String names() {
+        return TabStrip.drawnNames;
+    }
+
+    /** Another way for the strip's names to stand, for pictures to compare: "under", which is the design, "beside" or "flow". */
+    public static void sampleNames(String way) {
+        TabStrip.way = TabStrip.sample(way);
     }
 
     /** Whether our list is asking for the rows right now; it draws the marks behind names itself. */
@@ -171,10 +242,11 @@ public final class TabListStyle {
         HEADING, PLAYER, LABELLED, TEXT, GAP
     }
 
+    /** One line. For a player: {@code rank} is the colour of the name, 0 for none, {@code near} is you or your party. */
     record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
-            float width, NameTagText.Span mark) {
+            float width, NameTagText.Span mark, int rank, boolean near) {
         Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head, float width) {
-            this(kind, left, right, text, head, width, null);
+            this(kind, left, right, text, head, width, null, 0, false);
         }
 
         int height(int line) {
@@ -374,6 +446,7 @@ public final class TabListStyle {
         } finally {
             painter.end();
         }
+        TabHalves.panel = new Rect(x, y, sheetWidth, sheetHeight);
         VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
         return true;
     }
@@ -394,6 +467,7 @@ public final class TabListStyle {
                 return false;
             }
             seen = plan.get();
+            near = VanillaStyle.company();
             // With nothing chosen this is the same plan.
             TabSheet.Plan chosen = VanillaStyle.tabChoice().apply(seen);
             list = new Read(now, chosen, TabFigures.pick(chosen, lines, TabNumbers.MOST), List.copyOf(infos), new Row[infos.size()], look,
@@ -415,7 +489,7 @@ public final class TabListStyle {
         String design = VanillaStyle.choice(VanillaStyle.TAB_DESIGN);
         // A design without room for all of the list leaves it to the two halves, which hold the most.
         if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(),
-                        theme, narrow, bare)
+                        theme, narrow, bare, bars())
                 || design.equals("numbers") && TabNumbers.draw(graphics, shown.plan(), shown.figures(), rows, screenWidth,
                         graphics.guiHeight(), theme, narrow, bare)) {
             drawnDesign = design;
@@ -482,7 +556,7 @@ public final class TabListStyle {
             return known[slot];
         };
         return switch (design) {
-            case "strip" -> TabStrip.draw(graphics, plan, rows, width, height, theme, false, false);
+            case "strip" -> TabStrip.draw(graphics, plan, rows, width, height, theme, false, false, null);
             case "numbers" -> TabNumbers.draw(graphics, plan, TabFigures.pick(plan, lines, TabNumbers.MOST), rows, width,
                     height, theme, false, false);
             default -> TabHalves.draw(graphics, plan, rows, width, height, theme, false, false, false);
@@ -567,6 +641,20 @@ public final class TabListStyle {
         return row.kind() == Kind.HEADING || row.kind() == Kind.PLAYER || row.kind() == Kind.LABELLED;
     }
 
+    /** The colour of the letter at this place, or 0 when it has none of its own. */
+    private static int colour(FormattedCharSequence text, int at) {
+        int[] found = {0, 0};
+        text.accept((index, style, codepoint) -> {
+            if (found[0] >= at) {
+                found[1] = style.getColor() == null ? 0 : 0xFF000000 | style.getColor().getValue();
+                return false;
+            }
+            found[0] += Character.charCount(codepoint);
+            return true;
+        });
+        return found[1];
+    }
+
     private static Row classify(Component name, PlayerInfo info, Font font, StyledText.Look look) {
         FormattedCharSequence text = name.getVisualOrderText();
         String plain = StyledText.plain(text);
@@ -595,7 +683,10 @@ public final class TabListStyle {
             if (mark != null) {
                 width += MARK_GAP + MEASURE.width(mark.text(), TextStyle.MEDIUM);
             }
-            return new Row(Kind.PLAYER, who, level, null, heads ? info : null, width, mark);
+            int end = player.group(2).indexOf(' ');
+            String first = end > 0 ? player.group(2).substring(0, end) : player.group(2);
+            return new Row(Kind.PLAYER, who, level, null, heads ? info : null, width, mark,
+                    colour(StyledText.restyle(text, look), plain.indexOf(player.group(2), plain.indexOf(']'))), near.contains(first));
         }
         Matcher labelled = LABELLED.matcher(stripped);
         if (labelled.matches()) {
