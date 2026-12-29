@@ -34,12 +34,13 @@ public final class DrawList implements Painter {
     private static final int LAYER = 15;
     private static final int WORN = 16;
     private static final int LANDING = 17;
+    private static final int REVEAL = 18;
     /** Set on the operation that fills a meter, so {@link ListChange} can ease it. */
     private static final int GAUGE = 1 << 8;
     /** How many floats, ints and objects each operation holds, by its number. */
-    private static final int[] FLOATS = {0, 5, 6, 2, 4, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4, 3};
-    private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0, 1};
-    private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1};
+    private static final int[] FLOATS = {0, 5, 6, 2, 4, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4, 3, 2};
+    private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0, 1, 0};
+    private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1};
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private static final int[] NO_INTS = {};
@@ -58,6 +59,7 @@ public final class DrawList implements Painter {
     private float fade = 1;
     private int mark;
     private String landing;
+    private double landingMs;
 
     /**
      * Records everything that follows at {@code opacity} (0 to 1) of its own, until set back: for a
@@ -78,6 +80,7 @@ public final class DrawList implements Painter {
         fade = 1;
         mark = 0;
         landing = null;
+        landingMs = 0;
         opCount = 0;
         floatCount = 0;
         intCount = 0;
@@ -158,11 +161,26 @@ public final class DrawList implements Painter {
         i(rgb);
         o(itemId);
         landing = itemId;
+        landingMs = Landing.MS;
     }
 
-    /** The item that lands in this list, or null. */
+    /** A drop that is shown off ({@link Reveal}); standing still when replayed without a time. */
+    void reveal(RevealPlan plan, float x, float y) {
+        op(REVEAL);
+        f(x, y);
+        o(plan);
+        landing = plan.key();
+        landingMs = plan.length();
+    }
+
+    /** What lands or is shown off in this list, or null. */
     public String landing() {
         return landing;
+    }
+
+    /** How long that moves, in milliseconds. */
+    public double landingMs() {
+        return landingMs;
     }
 
     @Override
@@ -276,6 +294,7 @@ public final class DrawList implements Painter {
     public void append(DrawList other) {
         if (other.landing != null) {
             landing = other.landing;
+            landingMs = other.landingMs;
         }
         for (int n = 0; n < other.opCount; n++) {
             op(other.ops[n]);
@@ -347,7 +366,7 @@ public final class DrawList implements Painter {
         replay(painter, change, now, Landing.DONE);
     }
 
-    /** @param landed milliseconds since the item of {@link #landing()} began to fall; {@link Landing#DONE} at rest */
+    /** @param landed milliseconds since what {@link #landing()} names began; {@link Landing#DONE} for the still picture */
     @SuppressWarnings("unchecked")
     public void replay(Painter painter, ListChange change, double now, double landed) {
         int texts = 0;
@@ -398,6 +417,11 @@ public final class DrawList implements Painter {
                     Landing.paint(painter, (String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2], in[ii], landed);
                     fi += 3;
                     ii += 1;
+                    oi += 1;
+                }
+                case REVEAL -> {
+                    Reveal.paint(painter, (RevealPlan) objects[oi], fl[fi], fl[fi + 1], landed);
+                    fi += 2;
                     oi += 1;
                 }
                 case CLIP -> {

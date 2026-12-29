@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -271,7 +272,7 @@ class CollectionLogTest {
         assertEquals(banner().itemId(), row.slots().get(row.at()).itemId());
         assertTrue(row.slots().get(row.at()).filled());
         assertEquals(1, row.slots().stream().filter(CollectionBanner.Slot::filled).count());
-        assertTrue(banner().content().toString().contains("land:"), banner().content().toString());
+        assertTrue(banner().content("slot").toString().contains("land:"), banner().content("slot").toString());
         // The window moves with the slot, and a short source shows all it has.
         var items = values.get(CollectionView.VIEW).orElseThrow().tabs().stream().flatMap(t -> t.sources().stream())
                 .filter(s -> s.items().size() > CollectionBanner.ACROSS + 2).findFirst().orElseThrow().items();
@@ -286,6 +287,7 @@ class CollectionLogTest {
     @Test
     void classicKeepsTheCardAndTheSettingWins() {
         settings.set(Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla"), "vanilla");
+        settings.set(CollectionLog.BANNER_LOOK, "look");
         chat("RARE DROP! Undead Catalyst");
         assertNull(banner().row());
         later(7000);
@@ -298,6 +300,22 @@ class CollectionLogTest {
         settings.set(CollectionLog.BANNER_LOOK, "card");
         chat("RARE DROP! Beheaded Horror");
         assertNull(banner().row());
+    }
+
+    @Test
+    void partyAndDoorShowTheItemItsNameAndWhereItCameFrom() {
+        settings.set(CollectionLog.BANNER_LOOK, "door");
+        chat("RARE DROP! Undead Catalyst");
+        assertNull(banner().row());
+        var door = (Element.Reveal) banner().content("door");
+        assertEquals(Element.Reveal.Scene.DOOR, door.scene());
+        assertEquals("Undead Catalyst", door.title());
+        assertEquals("UNDEAD_CATALYST", door.itemId());
+        assertTrue(door.line().startsWith("Revenant Horror 1/"), door.line());
+        assertEquals(6000, door.millis(), "it shuts before the banner goes");
+        assertEquals(Element.Reveal.Scene.PARTY, ((Element.Reveal) banner().content("party")).scene());
+        // One that came with another look still shows, as a card when it has no row.
+        assertFalse(banner().content("slot") instanceof Element.Reveal);
     }
 
     @Test

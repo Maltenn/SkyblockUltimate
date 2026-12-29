@@ -3654,7 +3654,12 @@ holds the difference, above zero when the PC is ahead.
 ## Level up moment (`everyday.level_moment`)
 
 A new skill or SkyBlock level lifts out of the experience bar, turns from the old number to the new one and is gone after
-three seconds. It reads the game's `SKILL LEVEL UP` and `SKYBLOCK LEVEL UP` lines (known from a reference mod, not seen live
+about three seconds. **The closer the level is to the skill's highest, the more is made of it** (`core.hud.LevelGrowth`):
+each one is a little larger, longer and brighter than the last, with more rings and pixels, and its colour goes from green
+over cyan and purple to gold. A level that ends a ten beats twice and has rays. The highest one has a finale of five
+seconds: six small blocks light up in the colours of the climb, run together, and the number lands on them ("Farming
+maxed"). The highest levels are a table in `LevelMoment`; SkyBlock levels and unknown skills have none, so they grow
+slowly without end and each hundred stands out most. It has no sound of its own: the game plays one. It reads the game's `SKILL LEVEL UP` and `SKYBLOCK LEVEL UP` lines (known from a reference mod, not seen live
 yet) and leaves the chat alone; collections show nothing. Several levels at once come one after the other. It stands above the action
 bar, or at the experience bar where the player moved it, and never over the crosshair. Behind a menu it waits up to six
 seconds. `everyday.level_moment.look` is `lift` in Overhaul and Lite, `off` in Vanilla; still with Reduce motion. Features show such a moment through the

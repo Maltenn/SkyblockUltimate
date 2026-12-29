@@ -236,6 +236,7 @@ public final class ElementLayout {
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
             case Element.WornSet s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.Pixels p -> LayoutNode.leaf(p, c.clampWidth(p.width()), c.clampHeight(p.height()));
+            case Element.Reveal r -> LayoutNode.leaf(r, Element.Reveal.WIDTH, Element.Reveal.HEIGHT);
             case Element.Ring r -> LayoutNode.leaf(r, c.clampWidth(r.size()), c.clampHeight(r.size()));
             case Element.Bar b -> {
                 float w = b.width() > 0 ? b.width() : Float.isFinite(c.maxWidth()) ? c.maxWidth() : 0;
@@ -634,6 +635,7 @@ public final class ElementLayout {
             case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));
             case Element.ItemIcon i when i.lands() -> out.landing(i.landingItem(), x, y, node.width(), i.landingColor());
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width(), i.opacity());
+            case Element.Reveal r -> out.reveal(RevealPlan.of(r, theme, measurer, gameFont), x, y);
             case Element.WornSet s -> out.worn(s.pieces(), x, y, node.width(), node.height());
             default -> {
             }

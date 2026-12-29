@@ -620,6 +620,35 @@
           ]
         },
         {
+          "name": "New drop",
+          "options": [
+            {
+              "name": "Into the slot",
+              "set": {
+                "everyday.collection_log.banner_look": "slot"
+              }
+            },
+            {
+              "name": "Party",
+              "set": {
+                "everyday.collection_log.banner_look": "party"
+              }
+            },
+            {
+              "name": "Door",
+              "set": {
+                "everyday.collection_log.banner_look": "door"
+              }
+            },
+            {
+              "name": "Plain card",
+              "set": {
+                "everyday.collection_log.banner_look": "card"
+              }
+            }
+          ]
+        },
+        {
           "name": "Best hit",
           "options": [
             {
@@ -1159,7 +1188,8 @@
       {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]},
       {"setting": "appearance.style.drop_shadow", "bits": 7},
       {"setting": "appearance.style.motion", "bits": 4, "values": ["slide", "snap", "spring", "drop", "page"]},
-      {"setting": "appearance.game_ui.symbols_only", "bits": 1}
+      {"setting": "appearance.game_ui.symbols_only", "bits": 1},
+      {"setting": "everyday.collection_log.banner_look", "bits": 3, "values": ["slot", "card", "party", "door", "look"]}
     ]
   }
 }

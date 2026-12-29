@@ -943,11 +943,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double now = clock.now();
         ListChange change = !ghost && !clock.reducedMotion() && slot.change.moving(now) ? slot.change : null;
         if (ghost || slot.shownWidth.isDone() && slot.shownHeight.isDone()) {
-            list.replay(target, change, now, ghost ? Landing.DONE : landed(slot, now));
+            list.replay(target, change, now, landed(slot, list, now));
         } else {
             Painter sized = sizer.begin(target, slot.size.width(), slot.size.height(), settling(slot.shownWidth),
                     settling(slot.shownHeight));
-            list.replay(sized, change, now, landed(slot, now));
+            list.replay(sized, change, now, landed(slot, list, now));
             sizer.end();
         }
         handle(slot, target);
@@ -961,10 +961,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
-    /** How long ago the item of a card began to fall into its slot. */
-    private double landed(Slot slot, double now) {
-        return slot.drawList.landing() == null || clock.reducedMotion() || now - slot.landsAt >= Landing.MS ? Landing.DONE
-                : now - slot.landsAt;
+    /**
+     * How long ago the item of a card began to fall into its slot, or to be shown off. It goes on counting after the end
+     * and while the card fades: a door that closed stays closed.
+     */
+    private double landed(Slot slot, DrawList list, double now) {
+        return list.landing() == null || clock.reducedMotion() ? Landing.DONE : now - slot.landsAt;
+    }
+
+    private boolean landing(Slot slot, double now) {
+        return slot.drawList.landing() != null && !clock.reducedMotion() && now - slot.landsAt < slot.drawList.landingMs();
     }
 
     /** Where a gliding edge is, in the steps the look moves in; its exact place once it rests. */
@@ -1280,7 +1286,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (slot.presence != null && (!slot.presence.isDone() || slot.uncovered != null && !slot.uncovered.isDone()
                     || !slot.glideX.isDone() || !slot.glideY.isDone()
                     || !slot.shownWidth.isDone() || !slot.shownHeight.isDone() || !slot.away.isDone()
-                    || slot.change.moving(clock.now()) || landed(slot, clock.now()) < Landing.MS)) {
+                    || slot.change.moving(clock.now()) || landing(slot, clock.now()))) {
                 return true;
             }
         }
@@ -2282,7 +2288,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             if (!Objects.equals(lands, drawList.landing())) {
                 lands = drawList.landing();
-                landsAt = now();
+                if (lands != null) {
+                    landsAt = now();
+                }
             }
             if (clock != null && !drawList.isEmpty() && !ghostList.isEmpty() && !wasEmpty) {
                 change.note(ghostList, drawList, now(), Surfaces.pixel(theme));

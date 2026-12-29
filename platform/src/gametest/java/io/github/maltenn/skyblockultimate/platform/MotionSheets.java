@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Kind;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
@@ -66,6 +68,17 @@ final class MotionSheets {
 
     /** Every sheet, in Overhaul and Lite; {@code openChest} opens a SkyBlock menu. Leaves Overhaul on. */
     void run(Runnable openChest, Runnable closeChest) {
+        for (String look : List.of("overhaul", "lite", "classic")) {
+            context.computeOnClient(client -> {
+                Looks.choose(mod.kernel().settings(), look);
+                mod.kernel().settings().set(Looks.LEVEL_MOMENT, "lift");
+                return null;
+            });
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(5);
+            levels(look);
+            drops(look);
+        }
         for (String look : List.of("overhaul", "lite")) {
             context.computeOnClient(client -> {
                 Looks.choose(mod.kernel().settings(), look);
@@ -405,6 +418,180 @@ final class MotionSheets {
                 (self, method, args) -> method.getReturnType() == Optional.class ? Optional.of(view) : null);
     }
 
+    private static final int[] LEVELS = {1, 5, 9, 10, 12, 20, 25, 30, 40, 45, 50, 55, 59, 60};
+
+    private void level(String skill, int level, int top) {
+        context.runOnClient(client -> mod.services().moments().show(new Moment(Kind.LEVEL_UP, skill,
+                Integer.toString(level - 1), Integer.toString(level), level, top)));
+    }
+
+    /** The end of what is on, so that the next one starts at 0. */
+    private void rest(Function<Minecraft, AnimationClock> clock) {
+        jump(clock, 7000);
+        step(clock, 400);
+    }
+
+    /** The way up side by side at one moment, then a low, a round, a high and the highest level as films. */
+    private void levels(String look) {
+        hold(true);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        for (int scale : look.equals("overhaul") ? new int[] {2, 3, 4} : new int[] {2}) {
+            scale(scale);
+            Rect area = context.computeOnClient(client -> {
+                float w = client.getWindow().getGuiScaledWidth();
+                float h = client.getWindow().getGuiScaledHeight();
+                float wide = Math.min(w, 420);
+                return new Rect((w - wide) / 2, h / 2 - 20, wide, h / 2 + 20);
+            });
+            String name = look + (scale == 2 ? "" : "-gui" + scale);
+            List<BufferedImage> frames = new ArrayList<>();
+            for (int each : LEVELS) {
+                level("Farming", each, 60);
+                step(clock, 0);
+                step(clock, each == 60 ? 1700 : 760);
+                frames.add(shot(area));
+                rest(clock);
+            }
+            level("SkyBlock level", 300, 0);
+            step(clock, 0);
+            step(clock, 760);
+            frames.add(shot(area));
+            rest(clock);
+            compose(name + "-levels", frames);
+            level("Farming", 60, 60);
+            film(name + "-level-60", clock, area, 0, 200, 500, 800, 1000, 1120, 1180, 1260, 1400, 1700, 2100, 2350, 3000, 3500, 4200, 4850);
+            rest(clock);
+            if (scale == 2) {
+                for (int each : new int[] {12, 40, 59}) {
+                    level("Farming", each, 60);
+                    film(name + "-level-" + each, clock, area, 0, 100, 250, 400, 550, 700, 850, 1000, 1200, 1500, 2100, 2900);
+                    rest(clock);
+                }
+            }
+        }
+        scale(2);
+        reduced(true);
+        List<BufferedImage> still = new ArrayList<>();
+        Rect all = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() / 2f - 210,
+                client.getWindow().getGuiScaledHeight() / 2f - 20, 420, client.getWindow().getGuiScaledHeight() / 2f + 20));
+        for (int each : new int[] {12, 40, 60}) {
+            level("Farming", each, 60);
+            step(clock, 0);
+            step(clock, 40);
+            still.add(shot(all));
+            rest(clock);
+        }
+        compose(look + "-levels-still", still);
+        reduced(false);
+        hold(false);
+    }
+
+    /** Both ways to show off a new drop, from the first frame to the last, with a second one waiting behind the first. */
+    private void drops(String look) {
+        Id id = Id.of("test.motion_drop");
+        var content = new AtomicReference<Element>(Element.EMPTY);
+        var shown = new AtomicReference<Subscription>();
+        hold(true);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS).rows(2)
+                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24)).content(v -> content.get()).build())));
+        for (var scene : Element.Reveal.Scene.values()) {
+            String name = look + "-" + scene.name().toLowerCase(java.util.Locale.ROOT);
+            say(id, content, drop(scene, "WARDEN_HEART|minecraft:heart_of_the_sea", "Warden Heart", 0xFFAA00));
+            film(name, clock, dropArea(), 0, 130, 280, 430, 520, 640, 760, 900, 1050, 1250, 1400, 1800, 2600, 3300, 3450, 3600, 3740,
+                    3850, 3990, 4100);
+            // The next one takes its place without a pause.
+            say(id, content, drop(scene, "minecraft:totem_of_undying", "Totem", 0xAA00AA));
+            film(name + "-next", clock, dropArea(), 0, 280, 640, 900, 1250, 1600, 2300, 3900);
+            context.runOnClient(client -> say2(id, content));
+            rest(clock);
+            List<BufferedImage> others = new ArrayList<>();
+            for (int scale : new int[] {2, 3, 4}) {
+                scale(scale);
+                for (String title : List.of("Bow", "Hyperion of the Extremely Withered Fragged Wise Dragon ×12")) {
+                    say(id, content, drop(scene, "minecraft:bow", title, 0x5555FF));
+                    step(clock, 0);
+                    step(clock, 1500);
+                    others.add(shot(dropArea()));
+                    context.runOnClient(client -> say2(id, content));
+                    rest(clock);
+                }
+                compose(name + "-gui" + scale, others);
+                others.clear();
+            }
+            scale(2);
+            reduced(true);
+            say(id, content, drop(scene, "minecraft:diamond_chestplate", "Shining Chestplate", 0x55FFFF));
+            for (int i = 0; i < 8; i++) {
+                step(clock, 100);
+            }
+            others.add(shot(dropArea()));
+            step(clock, 5000);
+            others.add(shot(dropArea()));
+            compose(name + "-still", others);
+            reduced(false);
+            context.runOnClient(client -> say2(id, content));
+            rest(clock);
+        }
+        if (look.equals("overhaul")) {
+            List<BufferedImage> colors = new ArrayList<>();
+            for (String item : List.of("minecraft:totem_of_undying", "minecraft:diamond_sword", "minecraft:emerald", "minecraft:redstone_block",
+                    "minecraft:amethyst_shard", "minecraft:golden_apple", "WARDEN_HEART", "SCYTHE_BLADE", "minecraft:glow_berries",
+                    "minecraft:trident", "NECRON_HANDLE", "minecraft:music_disc_pigstep")) {
+                say(id, content, drop(Element.Reveal.Scene.PARTY, item, item.substring(item.indexOf(':') + 1), 0xFF55FF));
+                step(clock, 0);
+                step(clock, 280);
+                context.waitTicks(20);
+                step(clock, 420);
+                colors.add(shot(dropArea()));
+            }
+            compose("party-colors", colors);
+        }
+        context.runOnClient(client -> shown.get().close());
+        context.waitTicks(2);
+        hold(false);
+        // And the log's own banner with each of them.
+        for (String drop : List.of("party", "door")) {
+            context.runOnClient(client -> mod.kernel().settings().set(Looks.NEW_DROP, drop));
+            drop(look + "-" + drop);
+        }
+    }
+
+    private static Element drop(Element.Reveal.Scene scene, String item, String title, int rgb) {
+        return new Element.Reveal(scene, item, title, "Revenant Horror 7/12 · 1,532 kills", rgb, 4000);
+    }
+
+    private void say2(Id id, AtomicReference<Element> content) {
+        content.set(Element.EMPTY);
+        hud().invalidate(id);
+    }
+
+    private Rect dropArea() {
+        return context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() / 2f - 130, 10, 260, 110));
+    }
+
+    private void reduced(boolean on) {
+        context.runOnClient(client -> mod.kernel().settings().set(Appearance.REDUCE_MOTION, on));
+        context.waitTicks(2);
+    }
+
+    private void scale(int scale) {
+        context.runOnClient(client -> {
+            client.options.guiScale().set(scale);
+            client.resizeGui();
+        });
+        context.waitTicks(3);
+    }
+
+    /** Shoots at each of {@code times}, milliseconds from now. */
+    private void film(String name, Function<Minecraft, AnimationClock> clock, Rect area, double... times) {
+        double[] steps = times.clone();
+        for (int i = times.length - 1; i > 0; i--) {
+            steps[i] -= times[i - 1];
+        }
+        sheet(name, clock, area, steps);
+    }
+
     /** A new drop of the collection log falls into its slot. */
     private void drop(String look) {
         Id id = Id.of("everyday.collection_banner");
@@ -523,8 +710,19 @@ final class MotionSheets {
     }
 
     private void step(Function<Minecraft, AnimationClock> clock, double ms) {
+        // A frame for each 100 ms, as in play: after a longer gap the HUD fades in again (Arrival).
+        for (double left = ms; left > 100; left -= 100) {
+            jump(clock, 100);
+        }
+        double last = ms - 100 * Math.max(0, Math.ceil(ms / 100) - 1);
+        jump(clock, last);
+    }
+
+    private void jump(Function<Minecraft, AnimationClock> clock, double ms) {
         context.computeOnClient(client -> {
-            clock.apply(client).advanceMillis(ms);
+            for (double left = ms; left > 0; left -= 100) {
+                clock.apply(client).advanceMillis(Math.min(100, left));
+            }
             return null;
         });
         context.waitTicks(1);

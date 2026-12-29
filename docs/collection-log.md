@@ -21,8 +21,12 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size` and the rate, over the row of the log it belongs to (up to nine slots), and the item falls
-  into its slot. **Look of the drop card** (`banner_look`) brings back the plain card with the whole log's
-  count; Classic has that card anyway. With Reduce motion the item lies in its slot from the start.
+  into its slot. **Look of the drop card** (`banner_look`, also **New drop** in the setup tour) has three more:
+  **Plain card** with the whole log's count (Classic starts with it), **Party** (blocky rays, a large name, and confetti
+  in the colours of the item's own picture; the rarity's colour while a head's skin is not loaded) and **Door** (two stone
+  doors slide apart, the item stands in the light, and they shut before the banner goes). With Reduce motion each of
+  them stands still with everything in its place, the door open. Both are an `Element.Reveal`: 232 x 80, drawn by
+  `core.ui.Reveal` from the time since it began, and never outside of that box (`RevealTest`).
 - Several queue. Nothing shows in a run or boss fight: what fell there comes after it. What still waits at a warp
   comes three seconds after the arrival. An open reward chest shows its drops at once.
 - `/sbu log kc <boss> <kills>` sets a kill count, for kills from before the mod was installed
@@ -30,8 +34,8 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   `/sbu log add <item>` and `/sbu log remove <item>` fill or clear a slot by hand.
   An unknown boss or item is named in the answer and changes nothing.
 
-Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `banner_look` `look` (default),
-`slot` or `card`; `seconds` the
+Settings (`everyday.collection_log.`): `banner` `new` (default), `all` or `off`; `banner_look` `slot` (default),
+`card` (Classic's), `party`, `door` or `look` (slot or card, by the theme); `seconds` the
 banner stays (6); `sound` for a new slot (SoundChoice grammar, default `level_up`, `none` for
 silence); `chat` a local line with the details on hover (off). While the banner is on screen, the rare drop
 notice, slayer and Ghost lines and the corpse notice stay quiet about the same drop. If you hide the banner

@@ -19,17 +19,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * The unlock banner: a card at the top of the screen when a drop fills a new slot of the
  * collection log (or, with {@code banner = all}, any slot). It names the item, its source, how
  * far that source is filled, the kill count it came at and how lucky that was.
  *
- * @param row the row of the log the item falls into, or null for the plain card
+ * @param row the row of the log the item falls into, or null for the other looks
+ * @param rgb the colour of the item's rarity
+ * @param millis how long it stays, 0 for the example in the editor
  */
 record CollectionBanner(String itemId, String item, String source, int filled, int size, String kcLabel,
-                        long kc, Optional<Long> oneIn, boolean first, long count, int logFilled, int logSize, Row row) {
+                        long kc, Optional<Long> oneIn, boolean first, long count, int logFilled, int logSize, Row row, int rgb, long millis) {
     static final ValueKey<CollectionBanner> VIEW = ValueKey.of("collection.banner", CollectionBanner.class);
 
     /** The most slots side by side; a longer row shows the part around the new one. */
@@ -58,8 +60,20 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
     record Slot(String itemId, boolean filled) {
     }
 
-    Element content() {
-        return row == null ? card() : intoTheSlot();
+    /** @param look slot, card, party or door */
+    Element content(String look) {
+        return switch (look) {
+            case "party" -> reveal(Element.Reveal.Scene.PARTY);
+            case "door" -> reveal(Element.Reveal.Scene.DOOR);
+            case "slot" -> row == null ? card() : intoTheSlot();
+            default -> card();
+        };
+    }
+
+    private Element reveal(Element.Reveal.Scene scene) {
+        String where = source + " " + filled + "/" + size;
+        if (kc > 0 && !kcLabel.isEmpty()) where += " · " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT);
+        return new Element.Reveal(scene, itemId, count > 1 ? item + " ×" + number(count) : item, where, rgb, millis);
     }
 
     /** The log's own row: name and source over it, how full it is at the right, and the item falls into its slot. */
@@ -120,8 +134,8 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
         return NumberFormat.getIntegerInstance(Locale.ROOT).format(n);
     }
 
-    /** @param slots whether the look shows the row of the log */
-    static HudWidget widget(BooleanSupplier slots) {
+    /** @param look what the player picked: slot, card, party or door */
+    static HudWidget widget(Supplier<String> look) {
         var row = new ArrayList<CollectionView.Item>();
         for (String id : List.of("REVENANT_FLESH", "FOUL_FLESH", "REVENANT_CATALYST", "UNDEAD_CATALYST", "BEHEADED_HORROR",
                 "SCYTHE_BLADE", "SNAKE_RUNE", "WARDEN_HEART", "SHARD_OF_THE_SHREDDED")) {
@@ -129,12 +143,12 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
                     ? 0 : 1, 0, 0, 0, 0));
         }
         var example = new CollectionBanner("SCYTHE_BLADE", "Scythe Blade", "Revenant Horror", 7, 12, "Kills", 1532,
-                Optional.of(500L), true, 1, 112, 542, Row.of(row, "SCYTHE_BLADE", 0xFFAA00));
+                Optional.of(500L), true, 1, 112, 542, Row.of(row, "SCYTHE_BLADE", 0xFFAA00), 0xFFAA00, 0);
         return HudWidget.builder("everyday.collection_banner").name("Collection log banner")
                 .settings("everyday.collection_log").rows(2)
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24))
                 .activity(VIEW).happening(v -> v.get(VIEW).isPresent())
-                .content(v -> v.get(VIEW).map(b -> slots.getAsBoolean() ? b.content() : b.card()).orElse(Element.EMPTY))
+                .content(v -> v.get(VIEW).map(b -> b.content(look.get())).orElse(Element.EMPTY))
                 .preview(VIEW, example).build();
     }
 }

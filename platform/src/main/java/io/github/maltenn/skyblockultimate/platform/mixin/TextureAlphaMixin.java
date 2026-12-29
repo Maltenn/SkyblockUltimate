@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
+import io.github.maltenn.skyblockultimate.platform.ui.ItemColors;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.texture.TextureResources;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,7 @@ abstract class TextureAlphaMixin implements UnseenWork.AlphaApplied {
             + "Lnet/minecraft/client/renderer/texture/TextureResources;", at = @At("RETURN"))
     private static void sbu$loaded(Supplier<String> label, NativeImage image, GpuSampler sampler,
                                    CallbackInfoReturnable<TextureResources> cir) {
+        ItemColors.loaded(label, image);
         UnseenWork.textureLoaded(label, image, sampler, cir.getReturnValue());
     }
 }

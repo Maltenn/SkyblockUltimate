@@ -199,6 +199,36 @@ public sealed interface Element {
         }
     }
 
+    /**
+     * A drop that is shown off for a moment, in place of a card: always {@value #WIDTH} by {@value #HEIGHT}. On the HUD it
+     * plays from the first time the card shows it; with reduced motion it stands still with everything in
+     * its place.
+     *
+     * @param title the item's name, shortened when it does not fit
+     * @param line what stands under it, or empty
+     * @param rgb the colour of its rarity
+     * @param millis how long it stays, for the way out at the end; 0 when it does not leave by itself
+     */
+    record Reveal(Scene scene, String itemId, String title, String line, int rgb, long millis) implements Element {
+        public static final float WIDTH = 232;
+        public static final float HEIGHT = 80;
+
+        /** How it is shown. */
+        public enum Scene {
+            /** Rays, a large name, and confetti in the colours of the item's own picture. */
+            PARTY,
+            /** Two stone doors slide apart and the item stands in the light behind them. */
+            DOOR
+        }
+
+        public Reveal {
+            Objects.requireNonNull(scene);
+            Objects.requireNonNull(itemId);
+            Objects.requireNonNull(title);
+            Objects.requireNonNull(line);
+        }
+    }
+
     /** Fixed empty space. */
     record Spacer(float width, float height) implements Element {
     }

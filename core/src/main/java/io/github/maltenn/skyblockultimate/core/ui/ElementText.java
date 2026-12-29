@@ -25,6 +25,12 @@ public final class ElementText {
                     lines.add(line);
                 }
             }
+            case Element.Reveal reveal -> {
+                lines.add(reveal.title());
+                if (!reveal.line().isEmpty()) {
+                    lines.add(reveal.line());
+                }
+            }
             case Element.Box box -> collect(box.child(), lines);
             case Element.Flex flex -> collect(flex.child(), lines);
             case Element.Columns row -> {
