@@ -113,6 +113,7 @@
 .st.vanilla :is(.card, .card .tile, .board) { box-shadow: none !important; }
 .cards { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 /* Docked: one panel, a line between the cards, the badge inside. */
+.st .cards.docked.of-tiles { gap: 2px; } .cards.of-bare .card { filter: drop-shadow(1px 1px 1px rgb(0 0 0 / var(--drop))) drop-shadow(0 0 2px rgb(0 0 0 / calc(var(--drop) * .7))); }
 .st .cards.docked { gap: 1px; min-width: 122px; align-items: stretch; } .cards.docked .card { width: auto; } .cards.docked .card .col { flex: 1; }
 .cards.docked .card.badge { margin-left: 0; padding-left: 4px; } .st .cards.docked .card.badge .badge-i { position: static; background: none; box-shadow: none; padding: 0; } .cards.docked .card.badge .snow { left: 0; }
 .card { display: flex; gap: 5px; padding: 4px 6px; position: relative; width: max-content; }
@@ -158,6 +159,8 @@
 .xp { position: relative; width: 182px; height: 4px; background: linear-gradient(90deg, #7fdc3c 62%, #1a2412 0); box-shadow: 0 0 0 1px #0008; } .xp span { position: absolute; left: 50%; bottom: 0; translate: -50%; font: 400 9px/10px "SBU Pixel", monospace; color: #80ff20; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
 .xp.matching { height: 5px; background: linear-gradient(#b6ee5a, #6fae2c) 0 0 / 62% 100% no-repeat, #22232f; box-shadow: 0 0 0 1px #05061a; } .xp.matching span { font: inherit; font-weight: 600; color: #b6ee5a; }
 
+/* The logo and the first button in the color set, as the mod has them. */
+.titled:not(.game) .logo { color: color-mix(in srgb, var(--ac-hi) 45%, #fff); } .titled:not(.row, .words, .game) b.hero { font-size: 11px; line-height: 14px; }
 /* Snow on the cards, for the holidays. */
 .snow { position: absolute; left: 0; right: 0; top: -4px; height: 7px; background: var(--snow) repeat-x; image-rendering: pixelated; } .card.badge .snow { left: 9px; } .cards .card.tiles, .cards .card.bare { position: relative; }
 

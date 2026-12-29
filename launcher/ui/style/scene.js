@@ -111,12 +111,13 @@ const snow = () => css(el("i", "snow"), { "--snow": `url(${snowed ??= (() => {
 })()})` });
 const cards = (v) => {
   const look = v["appearance.style.card_look"];
-  const docked = v["appearance.style.hud_rhythm"] === "docked" && look !== "tiles" && look !== "bare" && !on(v, "appearance.style.text_only");
-  return el("div", `cards ${docked ? "docked" : ""}`, ...CARDS.map((c, i) => {
+  const docked = v["appearance.style.hud_rhythm"] === "docked";
+  const box = el("div", `cards ${docked ? "docked" : ""} of-${look}`, ...CARDS.map((c, i) => {
     const n = card(v, c);
     if (on(v, "appearance.style.season") && !n.classList.contains("bare") && !(docked && i)) n.append(snow());
     return n;
   }));
+  return css(box, { "--drop": v["appearance.style.drop_shadow"] / 100 });
 };
 
 /* ---- scoreboard ---- */
@@ -232,7 +233,7 @@ function title(v) {
   const names = look === "game" ? ["Singleplayer", "Multiplayer", "Minecraft Realms", "Options...", "Quit Game"]
     : look === "row" ? ["Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"] : ["Hypixel", "Singleplayer", "Multiplayer", "Options", "Quit"];
   const logo = look === "game" ? el("div", "logo", "MINECRAFT") : el("div", "logo", "SKYBLOCK", el("small", "", "ULTIMATE"));
-  return el("div", `titled ${look}`, logo, el("div", "keys", ...names.map((name) => el("b", name === "Hypixel" ? "hero" : "", name))));
+  return el("div", `titled ${look} set-${v[ACCENT]}`, logo, el("div", "keys", ...names.map((name) => el("b", name === "Hypixel" ? "hero" : "", name))));
 }
 const rows = (v) => el("div", `rows17 ${v["appearance.style.setting_rows"]}`, el("div", "feature", el("div", "col", S("", "Event timers"), S("soft small", "Counts down to what comes next")), el("i", "sw on")),
   ...["Warn me before", "Play a sound", "Hide in a dungeon"].map((name, i) => el("div", "opt", S("", name), el("i", i < 2 ? "sw on" : "sw"))));

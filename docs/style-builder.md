@@ -63,7 +63,8 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Tab list, boss bars | two halves, name above | two halves, the game's | the game's |
 | New level, best hit | lift, heavy | lift, heavy | off |
 | Title screen, settings rows | left column, branch | left column, branch | the game's, branch |
-| Small notices, holiday edges | off | off | off |
+| Small notices | off | off | off |
+| Holiday edges, drop shadow of No panel | on, 60 % | on, 60 % | on, 60 % |
 | Guide line | dots | dots | dots |
 | Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
 

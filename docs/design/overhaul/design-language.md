@@ -1698,7 +1698,7 @@ sidebar.
 
 ### 9.11 HUD cards
 
-**Holiday edges (round 17, off by default):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
+**Holiday edges (round 17; on by default since round 18):** `appearance.style.season` puts snow, pumpkins or eggs on the edges of cards and
 of our scoreboard, by the PC's calendar (`Season`: 18 October to 1 November, December to New Year's Day, the week before
 Easter to Easter Monday). They are a layer over finished cards (`SeasonEdge`): they take no room, keep to the
 top three rows and the outer five columns inside a card, and stay off whatever stands above it.
@@ -1740,7 +1740,11 @@ Session             1h 12m
   then over the end of the bars, never over another card or the scoreboard. **What the player moved or sized stays where
   it is** and has its own panel; a default card under a moved one follows it, as before. Reset brings a card back.
   Comings and goings glide (160 ms), at once with Reduce motion. A panel that stands is recorded once and replayed.
-  *Separate* is the HUD from before. Styled cards, Tiles and No panel keep their own boxes in the same columns.
+  *Separate* is the HUD from before. Tiles and No panel dock too (round 18): one column of one width, without the shared
+  panel behind it. A card the player styled keeps its own box in the column.
+- *Round 18, No panel:* nothing at all behind the card. **Drop shadow** (`appearance.style.drop_shadow`, 0 to 100 %, 60 at
+  first) darkens the world right around its letters, bars and pictures instead; the setup tour shows this slider in the
+  place of Opacity. `core.ui.DropShadow` casts it from what the card draws.
 - *Round 17, one size for all cards* (`appearance.style.card_size`, 50 to 200 %): the size of every card the player did
   not size by hand, set in Appearance or on top of the editor's card list. Pop-ups and the game's own parts keep theirs.
 - *Round 3 surface:* grain on every HUD card (`grain_hud` 4 %, no minimum height), a 14 % top
@@ -2402,6 +2406,8 @@ to show. Details: [style-builder.md](../../style-builder.md) section 0.
 - **You** are the same white dot with a view on every map of ours.
 - **Next step in a dungeon:** a waypoint, an arrow under the crosshair while it is out of view, a ladder at the top. Role strip, arrow block
   and card are the other choices of `dungeons.copilot.style`.
+
+**2026-12-29, round 18: Marc's notes from the setup tour.** What changed and why: [feedback-round18.md](feedback-round18.md).
 
 **2026-12-28, round 17: three moments.** Holiday edges on cards (9.11), a new drop falls into its slot of the log, and
 blocks in the island's colour between two islands (7). Overhaul and Lite; Classic keeps its card and loading screen.
