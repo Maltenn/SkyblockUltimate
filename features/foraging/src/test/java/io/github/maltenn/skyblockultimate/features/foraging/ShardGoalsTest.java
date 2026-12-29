@@ -121,13 +121,13 @@ class ShardGoalsTest {
     @Test void theCardNamesTheGoalThatMovedAndGoesAfterAMinute() {
         box(3, 5);
         shard("add cinderbat 5");
-        shard("add moss 40");
+        assertEquals("Hideonleaf: 0/40", shard("add hideonleaf 40"));
         chat(CAUGHT);
         String card = GoalCard.render(values).toString();
         assertTrue(card.contains("Cinderbat"), card);
-        assertFalse(card.contains("Moss"), card);
+        assertFalse(card.contains("Hideonleaf"), card);
         values.publish(HudWidget.EXPANDED).set(true);
-        assertTrue(GoalCard.render(values).toString().contains("Moss"), "the details key shows the others");
+        assertTrue(GoalCard.render(values).toString().contains("Hideonleaf"), "the details key shows the others");
         now = now.plusSeconds(61);
         game.ticks(101);
         assertTrue(values.get(GoalCard.KEY).isEmpty());

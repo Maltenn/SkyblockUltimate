@@ -719,6 +719,7 @@ class MiningTest {
 
     @Test
     void abilityFromTheWidget() {
+        harness.kernel().services().get(Settings.class).set(PickaxeAbility.READY_ALERT, true);
         tab("Pickaxe Ability:\n Pickobulus: 34s");
         assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));
         assertEquals(Optional.of(34L), values.get(PickaxeAbility.LEFT));
