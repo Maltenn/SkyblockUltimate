@@ -41,7 +41,7 @@ public final class TrackerPause implements Feature {
             trackers.setPaused(!trackers.paused());
             alerts.urgent(trackers.paused() ? "Trackers paused" : "Trackers go on", 3);
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Trackers paused")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Trackers paused")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .content(TrackerPause::content).activity(PAUSED)
                 .happening(values -> values.get(PAUSED).orElse(false))

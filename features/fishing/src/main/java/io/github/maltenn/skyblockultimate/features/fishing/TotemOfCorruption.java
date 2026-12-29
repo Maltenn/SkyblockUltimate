@@ -347,8 +347,9 @@ public final class TotemOfCorruption implements Feature {
     private static HudWidget widget() {
         return HudWidget.builder("fishing.totem").name("hud.fishing.totem")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
-                .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f)).takesTurns("fishing.tracker", 10)
+                // The label above the totem has the time: the card is for one that runs out or is out of reach.
+                .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).filter(c -> c.tone() == Tone.WARNING).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("1m 42s", .68f, Tone.NEUTRAL, "", true, 8, 4L, 2)).build();
     }

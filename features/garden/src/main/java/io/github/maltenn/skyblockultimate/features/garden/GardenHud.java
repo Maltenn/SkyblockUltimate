@@ -135,6 +135,14 @@ public final class GardenHud implements Feature {
         return values.get(ContestWatch.RUNNING).orElse(false) && values.get(FarmingRate.CROP).isPresent();
     }
 
+    /** Where the next pests are: "plot 5, 48 m". */
+    private static Optional<String> next(ValueReader values) {
+        return values.get(PestFinder.NEXT_PLOT).map(name -> {
+            long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
+            return "plot " + name + ", " + (distance == 0 ? "here" : distance + " m");
+        });
+    }
+
     static Element content(ValueReader values) {
         // No title (the sidebar names the island). Pests and the crop rate lead; a full visitor
         // queue or a stopped composter is a warning and so moves up; the rest waits for the details
@@ -145,7 +153,7 @@ public final class GardenHud implements Feature {
         // never stands alone for a number, the row says what it counts.
         pests.filter(n -> n > 0).ifPresent(n -> {
             String loss = Pests.loss(values);
-            lines.add(Ui.itemRow(PEST_ICON, "Pests", n + loss, loss.isEmpty() ? Tone.WARNING : Tone.DANGER));
+            lines.add(Ui.itemRow(PEST_ICON, "Pests", n + next(values).map(at -> " · " + at).orElse("") + loss, loss.isEmpty() ? Tone.WARNING : Tone.DANGER));
         });
         values.get(Sprays.ENDED).ifPresent(p -> lines.add(Ui.row("Spray ended", p, Tone.WARNING)));
         if (values.get(Greenhouse.READY).orElse(false)) {
@@ -229,12 +237,9 @@ public final class GardenHud implements Feature {
                         : Ui.row("Next one due in", "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
             }
         });
-        values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
-            long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
-            String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
-                    + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
-            lines.add(Ui.row("Next pests", count + " in plot " + name + " · "
-                    + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
+        next(values).ifPresentOrElse(at -> {
+            // Said in the row at the top, unless that one is switched off.
+            if (pests.filter(n -> n > 0).isEmpty()) lines.add(Ui.row("Next pests", at, Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> pestCooldown(values, lines))));

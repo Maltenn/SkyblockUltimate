@@ -85,6 +85,7 @@ public final class Todos implements Feature {
     private InstantSource time;
     private Values values;
     private Alerts alerts;
+    private static final ValueKey<Long> OPEN = ValueKey.of("todos.open", Long.class);
     private ValuePublisher<Long> open, done, total, seconds;
     private ValuePublisher<String> next;
     private ValuePublisher<Card> card;
@@ -114,7 +115,7 @@ public final class Todos implements Feature {
         state = context.service(SkyblockState.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
-        open = context.own(values.publish(ValueKey.of("todos.open", Long.class)));
+        open = context.own(values.publish(OPEN));
         done = context.own(values.publish(ValueKey.of("todos.done", Long.class)));
         total = context.own(values.publish(ValueKey.of("todos.total", Long.class)));
         seconds = context.own(values.publish(ValueKey.of("todos.next_reset_seconds", Long.class)));
@@ -122,8 +123,8 @@ public final class Todos implements Feature {
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).settings(ID)
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 80)).show(Show.WHEN_ACTIVE)
-                .happening(reader -> reader.get(HudWidget.CHAT_OPEN).orElse(false)
-                        || reader.get(CARD).map(c -> c.total > 0).orElse(false))
+                // In the open chat, and for a moment when a task is done, added or open again.
+                .activity(OPEN).happening(reader -> reader.get(HudWidget.CHAT_OPEN).orElse(false))
                 .preview(CARD, PREVIEW).content(Todos::content).build()));
         for (Setting<?> key : List.of(TASKS, ZONE, SHOW_DONE, MAX_ROWS, ALERT, ALL_DONE_ALERT, SOUND))
             context.own(settings.onChange(key, ignored -> configure()));
@@ -414,6 +415,7 @@ public final class Todos implements Feature {
     }
 
     static Element content(ValueReader reader) {
+        reader.get(OPEN); // Read so that the HUD watches the count.
         var c = reader.get(CARD).orElse(null);
         if (c == null || c.total == 0) return Element.EMPTY;
         var rows = new ArrayList<Element>();

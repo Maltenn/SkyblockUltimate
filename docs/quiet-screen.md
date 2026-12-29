@@ -18,6 +18,9 @@ New in place of what left: the small **Pickobulus** card in the top right corner
 chest, a compass or a Mineshaft about to close. Skill XP, drill fuel and Vitality left the line above the hotbar (options under **Chat**), chat stands
 left of the hotbar where there are 150 px for it, and the suggested warp is a key (**Controls, Use the suggested warp**), one command per press.
 
+Cards that cannot matter at once take turns (`takesTurns`): Diana's at `world.diana_burrows`, fishing's at `fishing.tracker`. A card whose facts stand
+in the world as a label (burrows, a totem) rests until there is something the label does not say.
+
 ## Before and after
 
 Counted with `./gradlew :bench:cardCount` on the preset Everything. Before is alpha 35. A busy scene is made up and fuller than real play. Its full

@@ -687,7 +687,7 @@
   "skyblockultimate.setting.everyday.full_inventory.cooldown": "Quiet between warnings, seconds",
   "skyblockultimate.setting.everyday.full_inventory.full_alert": "Extra warning when it is full",
   "skyblockultimate.setting.everyday.full_inventory.title": "Small notice",
-  "skyblockultimate.setting.everyday.full_inventory.hud": "Show card",
+  "skyblockultimate.setting.everyday.full_inventory.hud": "Show card when full",
   "skyblockultimate.setting.everyday.full_inventory.skip_islands": "Not on these islands",
   "skyblockultimate.feature.everyday.beach_ball": "Beach ball helper",
   "skyblockultimate.feature.everyday.beach_ball.desc": "Year of the Seal: your ball's bounces, where to stand, and the Fishy Treats you get.",

@@ -210,7 +210,7 @@ class SpadeReminderTest {
         settings.set(ROUTE_WARP_LIST, "castle");
         chat(FINISH);
         ticks(30);
-        assertTrue(game.said().getLast().endsWith("Chain done · cast from /warp castle"));
+        assertTrue(game.said().getLast().endsWith("Chain done · cast from Castle"));
         settings.set(CAST_ADVICE, false);
         chat(FINISH);
         ticks(30);

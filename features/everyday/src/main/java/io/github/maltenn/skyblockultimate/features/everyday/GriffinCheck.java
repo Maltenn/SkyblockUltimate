@@ -170,7 +170,8 @@ public final class GriffinCheck implements Feature {
         }
         context.own(settings.onChange(EXTRA_SPADES, this::extraSpades));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.griffin_check")
-                .name("Griffin").placement(Placement.below(Id.of("everyday.pet"), 4)).rows(2)
+                .name("Griffin").placement(Placement.below(Id.of("everyday.pet"), 4))
+                .takesTurns("world.diana_burrows", 30).rows(2)
                 .show(Show.ALWAYS).content(GriffinCheck::content)
                 .preview(CARD, new Card("Griffin", "Rare", Verdict.LOW_RARITY, "Legendary")).build()));
     }

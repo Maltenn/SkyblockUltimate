@@ -15,7 +15,7 @@ record SphinxCard(String label, String answer, Tone tone) {
 
     static HudWidget widget() {
         return HudWidget.builder("world.diana_sphinx").name("Sphinx")
-                .placement(Placement.below(Id.of("world.diana_lobby"), 4)).rows(2)
+                .placement(Placement.below(Id.of("world.diana_lobby"), 4)).takesTurns("world.diana_burrows", 50).rows(2)
                 .happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(SphinxCard::render).orElse(Element.EMPTY))
                 .preview(CARD, preview()).build();

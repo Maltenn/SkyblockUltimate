@@ -184,7 +184,7 @@ class PestFinderTest {
         assertEquals(2.1, values.get(NEAREST).orElseThrow());
         assertEquals(10, shapes().size());
         assertFalse(values.get(NEXT_EXACT).orElseThrow());
-        assertTrue(GardenHud.content(values).toString().contains("2+ in plot 3 · here"));
+        assertTrue(GardenHud.content(values).toString().contains("plot 3, here"));
         settings.set(THROUGH_WALLS, true);
         settings.set(LINE, true);
         move(96, tag(1, "fLy", 100));

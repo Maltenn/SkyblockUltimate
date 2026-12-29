@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -197,7 +198,7 @@ class WaitingTest {
         join(APPLE);
         seconds(7);
         assertTrue(card().contains("Composter Empty"), card());
-        assertTrue(card().contains("/warp garden"), card());
+        assertFalse(card().contains("/warp"), "no command without a key: " + card());
     }
 
     @Test
@@ -342,6 +343,7 @@ class WaitingTest {
     }
 
     private void startVisit() {
+        settings.set(Waiting.SECONDS, 60L); // long enough to still stand after the visits
         manage("Buy it now: 870,000,000 coins", "Ends in: 1h 0m 30s");
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 5,000 coins CLICK"), false));
         seconds(5);
@@ -458,6 +460,7 @@ class WaitingTest {
 
     @Test
     void visitsWithoutNewsDoNotBringAnotherCard() {
+        settings.set(Waiting.SECONDS, 60L);
         other("mining.forge_ready", 1L);
         away(60);
         join(APPLE);
@@ -559,7 +562,7 @@ class WaitingTest {
         other("items.minions_next_full_seconds", 10_800L);
         assertEquals("", today());
         assertEquals("Waiting for you | Forge 2 free slots | Before you leave | Best Forge job Golden Plate"
-                + " | Forge next in 2h 5m | Minions next full in ~3h | /warp forge", card());
+                + " | Forge next in 2h 5m | Minions next full in ~3h", card());
         assertEquals("", today(), "again hides it");
         assertEquals(false, shown());
     }
@@ -586,7 +589,7 @@ class WaitingTest {
     }
 
     @Test
-    void eightLinesAtMost() {
+    void threeLinesAndAllOfThemOnDemand() {
         for (String key : List.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
                 "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting",
                 "mining.forge_free", "items.minions_known", "items.minions_full")) other(key, 2L);
@@ -596,8 +599,27 @@ class WaitingTest {
         away(60);
         join(APPLE);
         seconds(7);
-        assertTrue(card().contains("Kat Tiger done"), card());
-        assertTrue(card().contains("+2 more"), card()); // ten: seven ready, three idle
+        // Ten: seven ready, three idle.
+        assertTrue(card().contains("Bazaar") && card().contains("Forge 2 items ready") && card().contains("Croesus"), card());
+        assertFalse(card().contains("Kat"), card());
+        assertTrue(card().contains("+7 more · /sbu today"), card());
+        assertEquals("", today());
+        assertTrue(card().contains("Kat Tiger done") && card().contains("Minions"), card());
+        assertFalse(card().contains("more"), card());
+    }
+
+    @Test
+    void itLeavesAfterTwentySeconds() {
+        other("mining.forge_ready", 1L);
+        seconds(5);
+        away(60);
+        join(APPLE);
+        seconds(7);
+        frame();
+        seconds(15);
+        assertTrue(shown());
+        seconds(8);
+        assertEquals(false, shown());
     }
 
     private void chat(String line) {

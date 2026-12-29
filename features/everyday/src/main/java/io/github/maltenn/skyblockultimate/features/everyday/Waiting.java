@@ -42,7 +42,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The first minute of a session: one card with what is ready to claim, what stands idle and which dailies are open.
+ * The first moments of a session: one card with what is ready to claim, what stands idle and which dailies are open.
  * It comes after a real absence only, half an hour by default: a warp, a crash, Limbo or a look into the lobby are
  * shorter, and somebody back from those knows. {@code /sbu today} shows it at any time, then also with what still runs.
  * While it stands, the notices of the same things stay silent ({@link SessionCard}).
@@ -51,14 +51,14 @@ import java.util.stream.Collectors;
 public final class Waiting implements Feature {
     private static final String ID = "everyday.waiting";
     public static final Setting<Long> AWAY = Setting.wholeNumber(ID + ".away_minutes", 30, 5, 1440);
-    public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".seconds", 60, 10, 600);
+    public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".seconds", 20, 10, 600);
     public static final Setting<Boolean> READY = Setting.toggle(ID + ".ready", true);
     public static final Setting<Boolean> IDLE = Setting.toggle(ID + ".idle", true);
     public static final Setting<Boolean> TODAY = Setting.toggle(ID + ".today", true);
 
     private static final ValueKey<Card> CARD = ValueKey.of("everyday.waiting_card", Card.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of("everyday.waiting_shown", Boolean.class);
-    private static final int MOST = 8, MOST_ASKED = 12;
+    private static final int MOST = 3, MOST_ASKED = 12;
     /** The other features read their saved state, and the sidebar says whose island it is. */
     private static final long SETTLE = 5_000;
     private static final long PROFILE_WAIT = 15_000;
@@ -79,8 +79,11 @@ public final class Waiting implements Feature {
     /** A warp from here ends a run or a paid visit. */
     private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts");
 
-    /** @param go the warp for the first row that has one, and {@code key} what sends it, empty while none is bound */
-    record Card(List<Row> rows, int more, String go, String warp, String key) {
+    /**
+     * @param asked whether the player asked for it: then no line says how to see the rest
+     * @param go the warp for the first row that has one, and {@code key} what sends it, both empty while none is bound
+     */
+    record Card(List<Row> rows, int more, boolean asked, String go, String key) {
         Element draw() {
             List<Element> lines = new ArrayList<>();
             boolean running = false;
@@ -91,10 +94,10 @@ public final class Waiting implements Feature {
                 }
                 lines.add(row.draw());
             }
-            if (more > 0) lines.add(Ui.hint("+" + more + " more"));
-            if (!warp.isEmpty()) lines.add(key.isEmpty() ? Ui.chip("/" + warp, Tone.ACCENT)
-                    : Element.row(Ui.LABEL_GAP, Ui.line(go), Ui.chip(key, Tone.ACCENT)));
-            // One element, so that the card is not folded: it stands for a minute and is there to be read.
+            if (more > 0) lines.add(Ui.hint("+" + more + " more" + (asked ? "" : " · /sbu today")));
+            // Without a key there is nothing to press, and a bare command only takes room.
+            if (!key.isEmpty()) lines.add(Element.row(Ui.LABEL_GAP, Ui.line(go), Ui.chip(key, Tone.ACCENT)));
+            // One element, so that the card is not folded: it stands for a moment and is there to be read.
             return lines.isEmpty() ? Element.EMPTY
                     : Ui.card(Ui.header("Waiting for you"), List.of(Element.column(Ui.ROW_GAP, lines)));
         }
@@ -194,9 +197,7 @@ public final class Waiting implements Feature {
     private static Card sample() {
         return new Card(List.of(new Row(Group.READY, "", "Auctions", "3 to collect · 12.4M", Place.HUB),
                 new Row(Group.READY, "", "Forge", "2 items ready", Place.FORGE),
-                new Row(Group.IDLE, "", "Composter", "Empty", Place.GARDEN),
-                new Row(Group.IDLE, "", "Minions", "~7 of 12 full", Place.HOME),
-                new Row(Group.TODAY, "", "Open today", "Fetchur, Experiments", null)), 0, "Warp to Hub", "warp hub", "");
+                new Row(Group.IDLE, "", "Composter", "Empty", Place.GARDEN)), 2, false, "", "");
     }
 
     private void between() {
@@ -348,12 +349,17 @@ public final class Waiting implements Feature {
             end(visit, now);
             return;
         }
-        visit.news = rows.stream().map(Row::news).filter(news -> !news.isEmpty()).collect(Collectors.toSet());
+        visit.news = rows.stream().map(Row::news).filter(news -> !news.isEmpty())
+                .collect(Collectors.toCollection(java.util.HashSet::new));
         if (later) {
             // What it cannot tell before its minute is over still comes as a notice.
             session.withholds(visit.news);
             hide();
             return;
+        }
+        // A mayor in none of the rows on the card is told in its own line, or a busy player would never hear of it.
+        if (rows.stream().limit(visit.asked ? MOST_ASKED : MOST).noneMatch(row -> row.news().equals(SessionCard.MAYOR))) {
+            visit.news.remove(SessionCard.MAYOR);
         }
         session.carries(visit.news);
         draw(visit, rows);
@@ -397,18 +403,17 @@ public final class Waiting implements Feature {
         int most = visit.asked ? MOST_ASKED : MOST;
         List<Row> shown = List.copyOf(all.subList(0, Math.min(all.size(), most)));
         Place place = shown.stream().map(Row::place).filter(this::helps).findFirst().orElse(null);
-        String go = "", warp = "", key = "";
+        String go = "", key = "";
         if (place == null) {
             help.clear();
         } else {
             var errand = new HelpOffers.Warp(place);
             if (help.set(errand, "", 10_000)) {
-                go = errand.button();
-                warp = "warp " + WARPS.get(place);
                 key = help.key().orElse("");
+                if (!key.isEmpty()) go = errand.button();
             }
         }
-        card.set(new Card(shown, all.size() - shown.size(), go, warp, key));
+        card.set(new Card(shown, all.size() - shown.size(), visit.asked, go, key));
         show.set(!shown.isEmpty());
     }
 

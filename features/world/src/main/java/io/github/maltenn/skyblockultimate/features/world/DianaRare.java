@@ -584,7 +584,7 @@ public final class DianaRare implements Feature {
         if (widget != null) widget.close();
         subject = next;
         widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_rare")
-                .name("Rare Diana mobs").happening(reader -> true).content(this::card)
+                .name("Rare Diana mobs").takesTurns("world.diana_burrows", 40).happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(HEALTH, 12_400_000L).preview(DISTANCE, 8L)
                 .preview(PROGRESS, 64L).preview(PARTY, new PartyLoot.View(2, 3, List.of("Bob"))).preview(OWN, 2L).preview(KILLS, 1L).build());
     }
