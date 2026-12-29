@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+
 /** Small symbols of the item card, drawn in whole GUI pixels so they sit with the game's textures. */
 public final class PixelArt {
     public static final int STAR = 7;
@@ -16,6 +18,18 @@ public final class PixelArt {
         "123355361",
         ".1336661.",
         "..11111.."};
+    /** Sowdust's flower: 1 outline, 2 petal, 3 petal in the light, 4 its shade, 5 the middle. */
+    private static final String[] FLOWER_ROWS = {
+        "...111...",
+        "..13221..",
+        "111321111",
+        "133151221",
+        "122555241",
+        "111555111",
+        ".1321241.",
+        ".1221241.",
+        ".111.111."};
+    private static final int[] FLOWER_COLORS = {0, 0xFF0A3D0C, 0xFF1FA02A, 0xFF5CDB62, 0xFF12741B, 0xFFE9F7C0};
     private static final int[] COIN_COLORS = {0, 0xFF6B3A0C, 0xFFFFF0A0, 0xFFF7B82E, 0xFFFFDC5C, 0xFFC47A14, 0xFFD68F1B};
 
     private PixelArt() {
@@ -32,9 +46,25 @@ public final class PixelArt {
     }
 
     public static void coin(Painter out, float x, float y) {
-        for (int row = 0; row < COIN_ROWS.length; row++) {
-            for (char c = '1'; c <= '6'; c++) {
-                runs(out, COIN_ROWS[row], x, y + row, c, COIN_COLORS[c - '0']);
+        square(out, COIN_ROWS, COIN_COLORS, x, y);
+    }
+
+    /** {@link Ui#COIN} or {@link Ui#SOWDUST}, {@link #COIN} pixels square; anything else draws nothing. */
+    public static boolean symbol(Painter out, String icon, float x, float y) {
+        if (Ui.COIN.equals(icon)) {
+            coin(out, x, y);
+        } else if (Ui.SOWDUST.equals(icon)) {
+            square(out, FLOWER_ROWS, FLOWER_COLORS, x, y);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    private static void square(Painter out, String[] rows, int[] colors, float x, float y) {
+        for (int row = 0; row < rows.length; row++) {
+            for (int color = 1; color < colors.length; color++) {
+                runs(out, rows[row], x, y + row, (char) ('0' + color), colors[color]);
             }
         }
     }

@@ -38,7 +38,7 @@ final class WarpBook {
                     islands.add(new Island(Integer.parseInt(f[1]), f[2], f[3], f[4], new ArrayList<>()));
                 } else if (f[0].equals("warp") && f.length == 6 && !islands.isEmpty()) {
                     boolean bingo = f[5].equals("bingo");
-                    islands.getLast().warps().add(new Warp(List.of(f[1].split(" ")), f[2], f[3], f[4], bingo ? "" : f[5], bingo));
+                    islands.getLast().warps().add(new Warp(List.of(f[1].split(" ")), f[2], f[3], f[4].replace(';', '|'), bingo ? "" : f[5], bingo));
                 }
             }
         } catch (IOException e) {

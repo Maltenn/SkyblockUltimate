@@ -309,7 +309,7 @@ public final class BitsStatus implements Feature {
         var price = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.bazaarBuy("BOOSTER_COOKIE");
         String next = price.isEmpty() ? "" : " · a new one costs " + Format.shortNumber(price.getAsDouble())
                 + (pool.rank.isEmpty() ? "" : " for " + Format.shortNumber(pool.perCookie) + " Bits");
-        alerts.notice("minecraft:cookie", "Booster Cookie ends in " + left + next, 5);
+        alerts.notice("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie ends in " + left + next, 5);
         triggers.fire(Id.of("bits.cookie_ending"), Map.of("minutes_left", minutes));
     }
 
@@ -374,10 +374,10 @@ public final class BitsStatus implements Feature {
         var cookie = values.get(COOKIE);
         Element left = left(values);
         if (bits.isEmpty() && cookie.isEmpty() && left == Element.EMPTY) return Element.EMPTY;
-        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow("cookie", "Booster Cookie", "Off", Tone.WARNING)
-                : Ui.itemRow("cookie", "Booster Cookie", IslandBeacon.duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
+        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie", "Off", Tone.WARNING)
+                : Ui.itemRow("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie", IslandBeacon.duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
         return Ui.card(Element.EMPTY, List.of(buff, left,
-                Ui.itemRow("diamond", "Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
+                Ui.symbolRow("Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
     }
 
     /** What the Cookies eaten so far still give, or nothing before a menu named it. */

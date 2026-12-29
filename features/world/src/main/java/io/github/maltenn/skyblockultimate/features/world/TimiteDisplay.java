@@ -150,7 +150,7 @@ final class TimiteDisplay {
         v.get(OBSOLITE).ifPresent(n -> mined.add("Obsolite " + n));
         v.get(YOUNGITE).ifPresent(n -> mined.add("Youngite " + n));
         if (mined.length() > 0) rows.add(Ui.row("Mined", mined + rate(v, ORES_PER_HOUR)));
-        v.get(MOTES).ifPresent(n -> rows.add(Ui.row("Motes", "+" + numbers.compact(n)
+        v.get(MOTES).ifPresent(n -> rows.add(Ui.symbolRow("Motes", "+" + numbers.compact(n)
                 + rate(v, MOTES_PER_HOUR))));
         v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable")));
         var times = new StringJoiner(" · ");

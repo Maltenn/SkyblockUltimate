@@ -76,7 +76,7 @@ public final class FeverEffects implements Feature {
         driftUntil = 0;
         if (settings.get(CROPS)) {
             String icon = values.get(FarmingRate.CROP_ICON).filter(s -> !s.isBlank())
-                    .orElse("minecraft:glistering_melon_slice");
+                    .orElse("minecraft:enchanted_book");
             effects.drift(new Drift(icon, settings.get(AMOUNT).intValue(), 3));
             driftUntil = clock.millis() + 3000;
         }

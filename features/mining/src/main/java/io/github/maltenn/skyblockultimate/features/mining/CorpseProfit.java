@@ -197,7 +197,7 @@ public final class CorpseProfit implements Feature {
                     "value", reward.value(), "type", type));
             if (settings.get(VALUABLE_ALERT)) {
                 voice.unlessPromised(scheduler, OneVoice.drop(reward.name()),
-                        () -> alerts.notice("minecraft:armor_stand", reward.name() + "!", 3));
+                        () -> alerts.notice("LAPIS_ARMOR_HELMET|minecraft:sea_lantern", reward.name() + "!", 3));
                 alerts.sound(Alerts.Sound.RARE);
             }
         }

@@ -138,7 +138,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             for (var row : chosen.items()) {
                 if (row.count() == 0 || row.value() == 0) continue;
                 if (row.value() > 0 && ++priced > 3) continue;
-                details.add(Ui.row(DianaDrops.title(row.id()) + (row.shared() ? " (shared)" : ""),
+                details.add(Ui.itemRow(row.id(), DianaDrops.title(row.id()) + (row.shared() ? " (shared)" : ""),
                         "×" + count(row.count()) + " · " + (row.value() < 0 ? "no price" : money(row.value(), today))));
             }
             add(details, "No price known", chosen.unpriced());

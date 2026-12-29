@@ -196,8 +196,8 @@ public enum BoardLook {
                         tiles = Math.max(tiles, tile(v));
                         yield 0;
                     }
-                    case Board.Value v when look == HYPIXEL -> pad + wide(v.label() + ": ", body) + wide(v.value(), strong);
-                    case Board.Value v -> pad + (v.icon() == null ? 0 : ICON + ICON_GAP) + wide(v.label(), body) + LEADER
+                    case Board.Value v when look == HYPIXEL -> pad + lead(v) + wide(v.value(), strong);
+                    case Board.Value v -> pad + (v.icon() == null ? 0 : ICON + ICON_GAP) + wide(v.word(), body) + LEADER
                             + wide(v.value(), strong);
                     case Board.Heading h -> tasks() + wide(h.word(), body)
                             + (h.arrow() == null ? 0 : 4 + wide(h.arrow(), body));
@@ -213,7 +213,15 @@ public enum BoardLook {
         }
 
         private float tile(Board.Value v) {
+            if (v.wordless()) {
+                return 12 + ICON + 4 + wide(v.value(), strong);
+            }
             return 12 + Math.max(wide(v.label(), small) + (v.icon() == null ? 0 : ICON + 4), wide(v.value(), strong));
+        }
+
+        /** What stands before a value on Hypixel's own board: the word, or its picture alone. */
+        private float lead(Board.Value v) {
+            return v.wordless() ? ICON + ICON_GAP : wide(v.label() + ": ", body);
         }
 
         private float wide(String text, TextStyle style) {
@@ -315,8 +323,12 @@ public enum BoardLook {
             for (Board.Row row : board.rows()) {
                 switch (row) {
                     case Board.Value v -> {
-                        text(v.label() + ": ", x, y, body, 0xFFFFFFFF);
-                        value(v, x + wide(v.label() + ": ", body), y);
+                        if (v.wordless()) {
+                            icon(v.icon(), x, y);
+                        } else {
+                            text(v.label() + ": ", x, y, body, 0xFFFFFFFF);
+                        }
+                        value(v, x + lead(v), y);
                     }
                     case Board.Heading h -> heading(h, x, width - x, y, 0xFFFFFFFF);
                     case Board.Line l -> line(l, x, width - x, y);
@@ -418,10 +430,18 @@ public enum BoardLook {
                 return y;
             }
             float w = pair.size() == 1 ? width : (float) Math.floor((width - TILE_GAP) / 2);
+            // Without words a tile is one line.
+            float h = pair.stream().allMatch(Board.Value::wordless) ? 15 : 25;
             for (int i = 0; i < pair.size(); i++) {
                 Board.Value v = pair.get(i);
                 float x = i == 0 ? 0 : width - w;
-                block(x, y, w, 25, tileFill());
+                block(x, y, w, h, tileFill());
+                if (v.wordless()) {
+                    float middle = y + (h - 9) / 2;
+                    icon(v.icon(), x + 5, middle);
+                    value(v, x + w - 6 - wide(v.value(), strong), middle);
+                    continue;
+                }
                 text(v.label(), x + 6, y + 3, small, ink.quiet());
                 value(v, x + 6, y + 13);
                 if (v.icon() != null) {
@@ -429,7 +449,7 @@ public enum BoardLook {
                 }
             }
             pair.clear();
-            return y + 25 + TILE_GAP;
+            return y + h + TILE_GAP;
         }
 
         /** The lines that are not a word and a number, together on one wide block. */
@@ -489,10 +509,12 @@ public enum BoardLook {
                         icon(v.icon(), lx, y);
                         lx += ICON + ICON_GAP;
                     }
-                    text(v.label(), lx, y, body, ink.quiet());
+                    if (!v.wordless()) {
+                        text(v.label(), lx, y, body, ink.quiet());
+                    }
                     float vx = right - wide(v.value(), strong);
                     if (dotted) {
-                        dots(lx + wide(v.label(), body) + 2, y + 7, vx - 2);
+                        dots(lx + wide(v.word(), body) + (v.wordless() ? 0 : 2), y + 7, vx - 2);
                     }
                     value(v, vx, y);
                 }
@@ -527,9 +549,7 @@ public enum BoardLook {
         }
 
         private void icon(String icon, float x, float y) {
-            if (Board.COIN.equals(icon)) {
-                PixelArt.coin(out, x, y);
-            } else {
+            if (!PixelArt.symbol(out, icon, x, y)) {
                 out.item(icon, x, y, ICON);
             }
         }

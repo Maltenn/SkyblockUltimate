@@ -164,7 +164,7 @@ public final class MiningEvents implements Feature {
         }
         context.own(triggers.listen(Id.of("mining.worm_type"), fields -> {
             // It never came into sight: then this is all there is to say.
-            if (worm && "unknown".equals(fields.get("kind"))) alerts.notice("minecraft:clock", "Worm or Scatha coming", 2.5);
+            if (worm && "unknown".equals(fields.get("kind"))) alerts.notice("PET:SCATHA", "Worm or Scatha coming", 2.5);
             worm = false;
         }));
         context.scheduler().every(20, () -> {

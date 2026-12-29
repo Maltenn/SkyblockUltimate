@@ -359,11 +359,28 @@ public final class EventTimers implements Feature {
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event)) && AuctionEntry.open(event, reader)) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
                     ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.errand(event, left, reader);
-            alerts.notice("minecraft:clock", name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            alerts.notice(icon(event), name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
             // The cake counter would send the player to the Baker a minute later.
             if (AuctionEntry.cake(event, reader)) voice.tell(OneVoice.NEW_YEAR_CAKE);
         }
+    }
+
+    /** The item the game's own calendar shows for the event. */
+    private static String icon(SkyblockEvent event) {
+        return switch (event) {
+            case JACOBS_CONTEST -> "minecraft:wheat";
+            case DARK_AUCTION -> "minecraft:nether_brick";
+            case SPOOKY_FESTIVAL -> "minecraft:jack_o_lantern";
+            case SEASON_OF_JERRY, JERRYS_WORKSHOP -> "minecraft:snowball";
+            case ELECTION_OPENS, ELECTION_OVER -> "minecraft:jukebox";
+            case HOPPITYS_HUNT -> "PET:RABBIT";
+            case HARVEST_FEAST -> "minecraft:golden_hoe";
+            case FISHING_FESTIVAL -> "minecraft:fishing_rod";
+            case TRAVELING_ZOO -> "PET:ELEPHANT";
+            case NEW_YEAR -> "minecraft:cake";
+            default -> "minecraft:clock";
+        };
     }
 
     /** Whether a long event started longer ago than the card stays open for it, or runs outside its dates (Grand Feast). */

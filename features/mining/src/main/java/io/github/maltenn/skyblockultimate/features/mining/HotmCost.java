@@ -272,7 +272,7 @@ public final class HotmCost implements Feature {
         List<Element> rows = new ArrayList<>();
         var parts = refundParts(values, plans);
         parts.forEach((label, amount) -> {
-            if (!amount.equals("?") && !amount.equals("0")) rows.add(Ui.row(label, amount));
+            if (!amount.equals("?") && !amount.equals("0")) rows.add(Ui.symbolRow(label, amount));
         });
         if (parts.containsValue("?")) rows.add(Ui.hint("Open every page once for the rest"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Reset gives back, without the Core"), rows);
@@ -286,7 +286,7 @@ public final class HotmCost implements Feature {
         Map<String, Long> balances = balances(values);
         for (Powder.Type type : Powder.Type.values()) {
             Long have = balances.get(type.currency());
-            if (have != null) rows.add(Ui.row(type.currency(), format(have)));
+            if (have != null) rows.add(Ui.itemRow(type.icon(), type.currency(), format(have)));
         }
         if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
         for (Plan plan : ranked.subList(0, Math.min(5, ranked.size()))) {

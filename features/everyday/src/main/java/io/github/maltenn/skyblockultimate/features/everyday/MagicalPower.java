@@ -66,7 +66,7 @@ public final class MagicalPower implements Feature {
         context.own(context.service(Triggers.class).listen(AccessoryReading.UNASSIGNED_EVENT, fields -> {
             if (!settings.get(UNASSIGNED_ALERT)) return;
             long left = ((Number) fields.get("points")).longValue();
-            alerts.notice("minecraft:ender_pearl", left + (left == 1 ? " tuning point" : " tuning points") + " to spend · extra stats at Maxwell", 3);
+            alerts.notice("minecraft:comparator", left + (left == 1 ? " tuning point" : " tuning points") + " to spend · extra stats at Maxwell", 3);
             alerts.sound(Alerts.Sound.BELL);
         }));
         AccessoryReading.READING.join(context);

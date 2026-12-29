@@ -145,7 +145,7 @@ public final class FireSale implements Feature {
     }
 
     private void notice(String text) {
-        context.service(Alerts.class).notice("minecraft:blaze_powder", text, 4);
+        context.service(Alerts.class).notice("ENCHANTED_BLAZE_POWDER|minecraft:blaze_powder", text, 4);
     }
 
     private void update(long now) {

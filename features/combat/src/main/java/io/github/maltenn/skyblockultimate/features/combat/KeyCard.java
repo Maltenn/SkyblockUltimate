@@ -57,7 +57,7 @@ final class KeyCard {
             rows.add(Ui.row("Can buy", estimate(p) + p.affordable(), Tone.SUCCESS));
         } else {
             if (p.missingCoins() != null && p.missingCoins() > 0)
-                rows.add(Ui.row("Coins short", compact(p.missingCoins()), Tone.WARNING));
+                rows.add(Ui.itemRow(Ui.COIN, "Coins short", compact(p.missingCoins()), Tone.WARNING));
             if (p.faction() != null && p.missingMaterial() > 0)
                 rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material()));
             if (p.missingStars() > 0)

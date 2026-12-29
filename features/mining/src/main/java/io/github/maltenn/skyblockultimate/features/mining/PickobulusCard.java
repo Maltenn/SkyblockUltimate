@@ -18,7 +18,7 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
         var rows = new ArrayList<Element>();
         if (seconds > 0) rows.add(Ui.row("Ready in", seconds + "s"));
         for (var material : materials) rows.add(Ui.row(material.name(), Integer.toString(material.count())));
-        if (powder > 0) rows.add(Ui.row("Mithril Powder", "~" + MiningTab.compact(powder)));
+        if (powder > 0) rows.add(Ui.symbolRow("Mithril Powder", "~" + MiningTab.compact(powder)));
         if (pity != null) rows.add(Ui.row("Shaft pity", "~+" + pity));
         if (last != null) rows.add(Ui.row("Last", last.actual + "/" + last.predicted + " blocks"));
         // Only visible blocks are counted, so the number is about right, never exact.

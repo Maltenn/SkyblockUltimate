@@ -315,7 +315,7 @@ public final class GreatSpook implements Feature {
         if (left == 0 && identified) tracker.add("completed", count - tracker.session("completed"));
         if (timer.readyOnce(now)) {
             triggers.fire(Id.of(ID + "_ready"), Map.of());
-            if (settings.get(READY_NOTICE)) alerts.notice("minecraft:carved_pumpkin", "Primal Fear ready", 2);
+            if (settings.get(READY_NOTICE)) alerts.notice("GREAT_SPOOK_ARTIFACT|minecraft:carved_pumpkin", "Primal Fear ready", 2);
             switch (settings.get(SOUND)) {
                 case "ping" -> alerts.sound(Alerts.Sound.PING);
                 case "bell" -> alerts.sound(Alerts.Sound.BELL);

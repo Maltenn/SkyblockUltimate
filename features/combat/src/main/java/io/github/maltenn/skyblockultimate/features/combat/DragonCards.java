@@ -101,7 +101,7 @@ final class DragonCards {
                 - (gates.isEmpty() ? 0 : 1);
         for (var e : items(f)) {
             if (details.size() >= room) break;
-            details.add(Ui.row(e.name(), amount(e)));
+            details.add(Ui.itemRow(e.id(), e.name(), amount(e)));
         }
         if (!gates.isEmpty()) details.add(Ui.row("Enough for", gates.reversed().stream().limit(2)
                 .map(g -> g.name() + " " + g.cost()).collect(Collectors.joining(" · "))));

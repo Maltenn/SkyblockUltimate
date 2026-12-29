@@ -97,7 +97,7 @@ public final class SeaCreatureAlerts implements Feature {
     }
 
     private void alert(String name, int caught) {
-        if (settings.get(TITLE)) alerts.notice("minecraft:nautilus_shell", (caught > 1 ? caught + "× " : "") + name + "!", 3);
+        if (settings.get(TITLE)) alerts.notice("minecraft:prismarine_crystals", (caught > 1 ? caught + "× " : "") + name + "!", 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
     }
 }

@@ -85,9 +85,9 @@ record ShoppingListCard(Element normal, Element details) {
         }
         need.forEach((currency, sum) -> {
             var have = balance.apply(currency);
-            if (have.isPresent()) rows.add(Ui.row(names.get(currency), count(have.getAsLong()) + "/" + count(sum),
+            if (have.isPresent()) rows.add(Ui.symbolRow(names.get(currency), count(have.getAsLong()) + "/" + count(sum),
                     have.getAsLong() >= sum ? Tone.SUCCESS : Tone.NEUTRAL));
-            else if (twice.contains(currency)) rows.add(Ui.row(names.get(currency), count(sum)));
+            else if (twice.contains(currency)) rows.add(Ui.symbolRow(names.get(currency), count(sum)));
         });
     }
 
@@ -130,7 +130,7 @@ record ShoppingListCard(Element normal, Element details) {
                 case GATHER -> "Gather";
                 case BAZAAR -> "";
             };
-            var row = Ui.row(leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip));
+            var row = Ui.itemRow(leaf.key(), leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip));
             rows.add(bazaar == null || leaf.price().route() != ShoppingListPrice.Route.BAZAAR ? row : bazaar.row(row, leaf.name()));
             if (!leaf.stored().isEmpty()) rows.add(Ui.hint(leaf.stored()));
         }
