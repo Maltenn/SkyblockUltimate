@@ -1,12 +1,16 @@
-# Live captures (`/sbu capture`)
+# Silent recording (`/sbu record silent`)
 
-A capture records what the server sends while you play, when each part of it arrives, what you did, and when the mod
+A silent recording (a capture) records what the server sends while you play, when each part of it arrives, what you did, and when the mod
 showed something for it. From that we find where the mod waits longer than it has to. Asked for by Marc on 2026-12-29.
 
 ## For the player
 
-1. Type **`/sbu capture on`** once. From then on every visit to SkyBlock is captured, also after a restart.
-2. Play as usual. `/sbu capture off` ends it, `/sbu capture` says whether it is on.
+1. Type **`/sbu record silent`** once. From then on every visit to SkyBlock is recorded, also after a restart, with
+   **nothing on screen**: no checklist, no card, no chat line.
+2. Play as usual. `/sbu record stop` ends it, `/sbu status` says whether it is on.
+
+`/sbu capture on|off` is the same switch under its first name. `/sbu record start` is the other kind: it shows the checklist
+of what we still miss ([recording.md](recording.md)).
 
 **Everything stays on this PC**, in the game folder under `skyblockultimate/captures/`. Nothing is sent anywhere, and the
 mod sends the server nothing extra for it. All captures together take at most 2 GB: the oldest go first.
@@ -14,7 +18,7 @@ mod sends the server nothing extra for it. All captures together take at most 2 
 ## What is in a file
 
 One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a recording like `/sbu record` writes, so
-`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and five more kinds of lines:
+`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and ten more kinds of lines:
 
 | Line | What |
 | --- | --- |
@@ -22,10 +26,15 @@ One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a r
 | `command` | the first word of a command, and the place for `/warp`. Never what is said to somebody |
 | `pose` | where the player stands and looks, up to 5 times a second, only when it changed |
 | `shown` | a card of ours that came, changed its words or went, and every alert, with the feature it is from |
+| `held` | what the player holds: slot, item, name and lore, when one of them changed (so also charges) |
+| `item_try` | a drop, by key or in a menu, and every click our item protection stopped. `sent` is false for a stopped one |
+| `broke` | a block the player broke or mined |
+| `people` | the 30 nearest other players the game has loaded: name, place, direction, item in hand. Twice a second, only when changed |
+| `dungeon_map` | the map in the hotbar during a run: colors (128 x 128 bytes, deflated, Base64; null when only the heads moved) and heads |
 | `guide` | the line along the ground: which feature has it, where it ends, 0 steps while no way is drawn |
 
 Mobs near the player and server ticks are captured all the time, not only while a feature asks for them. **Left out:** what
-players write (party, guild, private and public chat, invites). Names still stand in the tab list, in drops and
+players write (party, guild, private and public chat, invites). Names still stand in the tab list, in `people`, in drops and
 in name tags, so a raw capture never goes into the repository, an issue or a pull request.
 
 ## Reading captures (assistants)
@@ -59,6 +68,9 @@ On the PC that has them:
 | 2026-12-29 | same | After a warp the island is known at once, the tab list knows the area after 0.45 s (slowest tenth 1.0 s) | |
 | 2026-12-29 | same | A menu opens with its items in the same tick (1,228 menus) | Nothing to gain there |
 | 2026-12-29 | same | Whether the claim menu names the next commission before the tab list: **open**, no recording holds a commission | Needs a capture of about 5 commissions |
+| 2026-12-29 | `/sbu record` file of a solo F5 run, and game logs | Our drop protection and SkyBlock's own double tap ("You must double tap the drop button to drop this item!") ask in turn: four presses for one drop | Goes to the item protection rework |
+| 2026-12-29 | same | Fresh dungeon drops carry a reforge and enchantments (25 of 25), so "upgraded" stopped every salvage | Same |
+| 2026-12-29 | same | `/sbu record` holds no clicks, held items, other players' items or dungeon map | Added to the silent recording |
 
 ## For developers
 

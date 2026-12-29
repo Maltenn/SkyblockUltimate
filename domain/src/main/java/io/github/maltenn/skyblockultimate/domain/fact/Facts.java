@@ -222,6 +222,66 @@ public final class Facts {
     }
 
     /**
+     * What the player holds, after it changed: another slot, another item, or new words on it (charges).
+     *
+     * @param slot hotbar slot, from 0
+     * @param item the SkyBlock id, or the vanilla one, empty for an empty hand
+     */
+    public record Held(int slot, String item, String name, List<String> lore) implements Fact {
+        public Held {
+            Objects.requireNonNull(item, "item");
+            Objects.requireNonNull(name, "name");
+            lore = lore == null ? List.of() : List.copyOf(lore);
+        }
+    }
+
+    /**
+     * The player tried to drop an item, or our item protection stopped a click.
+     *
+     * @param how {@code drop} for the key in the world, else the kind of click in a menu
+     * @param slot the menu slot, -1 in the world
+     * @param sent whether it went to the server; false when our protection stopped it
+     */
+    public record ItemTry(String how, int slot, String item, String name, boolean sent) implements Fact {
+        public ItemTry {
+            Objects.requireNonNull(how, "how");
+            Objects.requireNonNull(item, "item");
+            Objects.requireNonNull(name, "name");
+        }
+    }
+
+    /** The player broke a block, by its vanilla id and corner. */
+    public record Broke(String block, int x, int y, int z) implements Fact {
+        public Broke {
+            Objects.requireNonNull(block, "block");
+        }
+    }
+
+    /** The other players the game has loaded, where they are and what they hold, after something changed. */
+    public record People(List<Person> players) implements Fact {
+        public People {
+            players = List.copyOf(players);
+        }
+
+        /** {@code held} is the SkyBlock id or the vanilla one, empty for an empty hand. */
+        public record Person(String name, double x, double y, double z, double yaw, String held) {}
+    }
+
+    /**
+     * The dungeon map in the hotbar after it changed.
+     *
+     * @param colors its 128 x 128 color bytes, deflated, in Base64; null when only the marks moved
+     */
+    public record DungeonMap(int id, String colors, List<Mark> marks) implements Fact {
+        public DungeonMap {
+            marks = List.copyOf(marks);
+        }
+
+        /** One head or arrow: map pixels, and sixteenths of a turn. */
+        public record Mark(String type, double x, double y, int rotation, String name) {}
+    }
+
+    /**
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
