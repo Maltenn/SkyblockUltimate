@@ -80,7 +80,7 @@ public final class InventoryPartsHook {
     public static void begin(ScreenAccess screen) {
         try {
             if (screen instanceof InventoryScreen && screen.sbu$book() instanceof BookAccess book) {
-                book.sbu$snapshot(current.isEmpty() ? null : new Snapshot(current));
+                book.sbu$snapshot(current.contains(Part.RECIPE_BOOK) ? new Snapshot(current) : null);
             }
         } catch (RuntimeException | LinkageError | AssertionError error) {
             fail(error);

@@ -145,6 +145,7 @@ class VisitorGuardTest {
     @Test
     void afterAWarpAndInOtherMenus() {
         on();
+        settings.set(VisitorGuard.LOSS_FROM, 1L);
         offer("5", "+1x Gold Essence");
         game.warp("mini2B", "garden", "Apple", "12345678-1234-1234-1234-123456789ab1");
         assertTrue(click("Accept Offer").isEmpty(), "no menu is open");

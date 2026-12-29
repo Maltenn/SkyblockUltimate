@@ -326,7 +326,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("waypoint_transfer", 1, () -> waypointTransfer(context, mod)),
                 new Section("guide_line", 1, () -> guideLine(context, mod)),
                 new Section("world_shapes", 5, () -> worldShapes(context, mod)),
-                new Section("editor", 41, () -> editor(context, mod)),
+                new Section("editor", 41, () -> editor(context, world, mod)),
                 new Section("tab_widgets", 3, () -> tabWidgets(context, mod)),
                 new Section("carpets", 7, () -> carpets(context, mod)),
                 new Section("island_sky", 2, () -> islandSky(context, mod)),
@@ -620,7 +620,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** The HUD editor as a new player finds it, its activities, and dragging a card. */
-    private void editor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+    private void editor(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        // The boss bar of vanilla_hud, where that ran before: with it, all dungeon cards at once need more room than there is.
+        world.getServer().runCommand("bossbar set sbu:test visible false");
+        context.waitTicks(5);
         context.computeOnClient(client -> {
             // As a new player: the first open shows the hint and the list at the side (round 11).
             mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
@@ -647,6 +650,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         activities(context, mod);
         hudEditor(context, mod);
         context.setScreen(() -> null);
+        world.getServer().runCommand("bossbar set sbu:test visible true");
     }
 
     /** The settings screen, and clicks on it. */
