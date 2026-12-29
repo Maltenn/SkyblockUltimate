@@ -64,8 +64,8 @@ class HudCardsTest {
         assertTrue(cards.size() > 100, cards.size() + " cards");
     }
 
-    /** Not a card: Marc's pick of round 17, an outlined arrow and distance below the crosshair. The ladder names the step. */
-    private static final java.util.Set<String> BARE = java.util.Set.of("dungeons.copilot_aim");
+    /** Not cards: the outlined arrow below the crosshair (Marc, round 17) and the tiny sprint icon (Marc, 2026-12-28). */
+    private static final java.util.Set<String> BARE = java.util.Set.of("dungeons.copilot_aim", "everyday.sprint");
 
     /** Text straight over the world is hard to read and looks like a bug next to the other cards. */
     @Test

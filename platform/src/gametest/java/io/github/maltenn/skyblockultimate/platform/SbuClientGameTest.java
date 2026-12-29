@@ -301,6 +301,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("farm_keys", 4, () -> new FarmKeysGameTest(context, world, mod, this::check).run()),
                 new Section("zoom", 4, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
+                new Section("sprint", 25, () -> new SprintGameTest(context, world, mod, this::check).run()),
                 new Section("held_item", 12, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
                 new Section("smooth_teleport", 2, () -> new SmoothTeleportGameTest(context, world, mod, this::check).run()),
                 new Section("far_terrain", 84, () -> new FarTerrainGameTest(context, world, mod, this::check, report::add).run()),
@@ -1564,16 +1565,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             usualCards(mod);
             hud.preview(Set.of());
         });
+        // The tiny sprint icon is no card and always there (Marc, 2026-12-28); nothing else may be.
+        Id sprint = Id.of("everyday.sprint");
         // The cards the scene woke rest again after ten quiet seconds; one that never does fails below.
         for (long end = System.nanoTime() + 30_000_000_000L; System.nanoTime() < end
-                && !context.computeOnClient(client -> hud.drawnRects().isEmpty()); ) {
+                && !context.computeOnClient(client -> hud.drawnRects().keySet().equals(Set.of(sprint))); ) {
             context.waitTicks(10);
         }
         Map<Id, Rect> idle = context.computeOnClient(client -> hud.drawnRects());
         report.add("idle HUD cards: " + idle);
-        check("idle on the Garden the HUD is empty (" + idle.keySet() + ")", idle.isEmpty());
+        check("idle on the Garden the HUD is empty but for the sprint icon (" + idle.keySet() + ")",
+                idle.keySet().equals(Set.of(sprint)));
+        check("the sprint icon is tiny (" + idle.get(sprint) + ")",
+                idle.get(sprint) != null && idle.get(sprint).width() <= 12 && idle.get(sprint).height() <= 12);
         check("the clock waits when no reminded event is near", !context.computeOnClient(client -> hud.onScreen(CLOCK)));
         context.takeScreenshot("sbu-gametest-hud-idle-empty");
+        // From here on only cards are counted.
+        var sprintKey = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("everyday.sprint.enabled", true);
+        context.runOnClient(client -> {
+            settings.override(sprintKey, false);
+            mod.kernel().features().refresh();
+        });
         coordinateShare(context);
         fishShare(context, mod);
         hollowsShare(context, mod);
@@ -1682,6 +1694,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES);
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.MayorPanel.SOON_MINUTES);
+            settings.clearOverride(sprintKey);
+            mod.kernel().features().refresh();
             return null;
         });
     }
