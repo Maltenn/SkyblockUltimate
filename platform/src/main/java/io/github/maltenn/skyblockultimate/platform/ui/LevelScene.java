@@ -65,7 +65,7 @@ final class LevelScene {
         float w = switch (look) {
             case "band" -> 2 * growth.wide();
             case "crest" -> scene.crestWidth();
-            default -> scene.trackWidth() + 2 * PAD;
+            default -> scene.trackBox();
         };
         float h = switch (look) {
             case "band" -> scene.digits.height() + 27;
@@ -101,13 +101,13 @@ final class LevelScene {
         out.pushClip(x - 90, y - 3, 180, roll);
         if (growth.peak()) {
             String text = Integer.toString(shown);
-            digits.draw(out, text, x - digits.width(text) / 2, y - 2 * beat, tint, scale);
+            digits.draw(out, text, x - digits.width(text) / 2, y - 2 * beat, tint);
         } else {
             float turn = moment.before().isEmpty() ? 1 : motion.flip();
             if (turn < 1) {
-                digits.draw(out, moment.before(), x - digits.width(moment.before()) / 2, y - turn * roll, WHITE, scale);
+                digits.draw(out, moment.before(), x - digits.width(moment.before()) / 2, y - turn * roll, WHITE);
             }
-            digits.draw(out, moment.after(), x - digits.width(moment.after()) / 2, y + (1 - turn) * roll - 2 * beat, tint, scale);
+            digits.draw(out, moment.after(), x - digits.width(moment.after()) / 2, y + (1 - turn) * roll - 2 * beat, tint);
         }
         out.popClip();
     }
@@ -159,6 +159,11 @@ final class LevelScene {
 
     private float trackWidth() {
         return parts() * pitch();
+    }
+
+    /** As wide as the track, or as the name beside a long number. */
+    private float trackBox() {
+        return Math.max(trackWidth() + 2 * PAD, digits.width(moment.after()) + 2 * (MEASURE.width(moment.label(), NAME) + PAD + 8));
     }
 
     /** The whole way as a track of small blocks: the new one drops in, and a ten makes its blocks hop. */

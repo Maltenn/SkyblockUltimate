@@ -167,7 +167,7 @@ public final class MomentLayer {
         }
         // It comes down from the upper right, so its left edge never crosses the crosshair.
         out.pushTransform(left, foot + motion.dy(), size * motion.scale());
-        digits.draw(out, moment.after(), 0, -digits.height(), Colors.mix(GOLD, WHITE, 0.45f), size * motion.scale());
+        digits.draw(out, moment.after(), 0, -digits.height(), Colors.mix(GOLD, WHITE, 0.45f));
         out.popTransform();
         if (motion.label() > 0) {
             fader.wrap(painter, motion.alpha() * motion.label());
@@ -204,16 +204,10 @@ public final class MomentLayer {
             return MEASURE.width(text, style) * scale;
         }
 
-        /** With the top of the digits at {@code y}; {@code outer} is the scale of everything around them. */
-        void draw(Painter out, String text, float x, float y, int color, float outer) {
-            float line = 7;
-            if (UiFonts.smooth()) {
-                // The game sets every font's foot 7 of the font's own units down, and the painter picks the font by
-                // the final size: without this the number would jump while it grows.
-                int raster = UiFonts.closestRaster(style.size(), UiFonts.guiScale() * outer * scale)[0];
-                line = foot(style.size(), raster);
-            }
-            out.pushTransform(x, y + height - line * scale, scale);
+        /** With the top of the digits at {@code y}. */
+        void draw(Painter out, String text, float x, float y, int color) {
+            // Every text stands 7 under its origin, whichever generated font the painter picks for it.
+            out.pushTransform(x, y + height - 7 * scale, scale);
             float step = 1 / scale;
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
@@ -225,11 +219,6 @@ public final class MomentLayer {
             out.text(text, 0, 0, style, color, TextShadow.NONE);
             out.popTransform();
         }
-    }
-
-    /** How far under its origin a text of this size stands, drawn from a font generated at {@code raster}. */
-    private static float foot(float size, int raster) {
-        return 7 * size / raster;
     }
 
     /** Frames with a moment on them so far, for the game test. */

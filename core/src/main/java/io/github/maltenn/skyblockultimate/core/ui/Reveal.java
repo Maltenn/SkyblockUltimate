@@ -293,13 +293,14 @@ final class Reveal {
         float seen = still ? 1 : Easing.EASE_OUT.apply(part(elapsed, SLIDE_AT + 120, 620));
         float size = ICON * (0.7f + 0.3f * seen);
         double into = still ? -1 : elapsed - slotsAt(plan);
-        if (into >= 0) {
-            slots(out, plan, into, cx, cy, 1);
-        } else {
+        if (into < 0) {
             out.item(plan.item(), cx - size / 2, cy - size / 2 + 6 * (1 - seen), size);
         }
         // Shade under the words: light text on light would be lost.
         out.fillGradient(SIDE, LINTEL + TALL - 32, 2 * HALF, 32, 0, 0x00160A06, 0xA0160A06, 0.35f, 0xD0160A06);
+        if (into >= 0) {
+            slots(out, plan, into, cx, cy, 1);
+        }
         int bright = Colors.mix(plan.rgb(), WHITE, 0.45f);
         if (into >= 0) {
             told(out, plan, into, bright, 0xFFFFF1DC, 1);
