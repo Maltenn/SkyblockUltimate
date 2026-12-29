@@ -19,18 +19,19 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The card on the HUD: the goal that just moved, then the closest ones.
+ * The card on the HUD: the goal that just moved. The details key adds the closest other ones.
  *
  * @param moved the shard that just came in
  */
 record GoalCard(GoalPlan plan, String moved) {
     static final ValueKey<GoalCard> KEY = ValueKey.of("foraging.goal_card", GoalCard.class);
-    private static final int ROWS = 4;
+    private static final int DETAIL_ROWS = 4;
 
     static HudWidget widget() {
         return HudWidget.builder("foraging.shard_goals").name("Shard goals").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(reader -> reader.get(KEY).isPresent())
-                .placement(Placement.below(Id.of("foraging.hunting_box"), 4)).content(GoalCard::render)
+                .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).takesTurns("foraging.lasso", -10)
+                .content(GoalCard::render)
                 .preview(KEY, new GoalCard(new GoalPlan(List.of(sample("Cinderbat", 21, 24), sample("Moss", 40, 96)), true),
                         ShardIds.productId("Cinderbat"))).build();
     }
@@ -41,16 +42,16 @@ record GoalCard(GoalPlan plan, String moved) {
 
     static Element render(ValueReader reader) {
         var card = reader.get(KEY).orElse(null);
-        return card == null ? Element.EMPTY : card.draw();
+        return card == null ? Element.EMPTY : card.draw(reader.get(HudWidget.EXPANDED).orElse(false));
     }
 
-    private Element draw() {
+    private Element draw(boolean details) {
         var first = plan.row(moved);
         if (first == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         rows.add(Ui.row(first.goal().name(), text(first), first.enough() ? Tone.SUCCESS : Tone.NEUTRAL));
-        for (var row : plan.rows()) {
-            if (rows.size() >= ROWS) break;
+        if (details) for (var row : plan.rows()) {
+            if (rows.size() >= DETAIL_ROWS) break;
             if (row != first && !row.enough()) rows.add(Ui.row(row.goal().name(), row.count()));
         }
         long open = plan.open();

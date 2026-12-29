@@ -682,12 +682,23 @@ class MiningTest {
         later(100);
         chat("Mining Speed Boost is now available!");
         assertEquals(Optional.of(0L), values.get(PickaxeAbility.LEFT));
-        assertEquals("Mining Speed Boost ready", values.get(LINE).orElseThrow());
+        assertTrue(values.get(LINE).isEmpty(), "the card says it");
         assertEquals(List.of(), harness.alerts());
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
         chat("You used your Maniac Miner Pickaxe Ability!");
         assertEquals(Optional.of(120L), values.get(PickaxeAbility.LEFT));
+        harness.kernel().services().get(Settings.class).set(PickaxeAbility.READY_ALERT, true);
+        later(100);
+        chat("Maniac Miner is now available!");
+        assertEquals("Maniac Miner ready", values.get(LINE).orElseThrow());
+    }
+
+    /** The top right corner holds one card: what you look for, then the cooldown, then an egg in view. */
+    @Test
+    void oneCardInTheCorner() {
+        assertEquals(List.of(Id.of("mining.now"), Id.of("mining.ability"), Id.of("mining.monolith")),
+                harness.hud().turns(Id.of("mining.ability")));
     }
 
     @Test
@@ -708,6 +719,7 @@ class MiningTest {
 
     @Test
     void abilityFromTheWidget() {
+        harness.kernel().services().get(Settings.class).set(PickaxeAbility.READY_ALERT, true);
         tab("Pickaxe Ability:\n Pickobulus: 34s");
         assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));
         assertEquals(Optional.of(34L), values.get(PickaxeAbility.LEFT));

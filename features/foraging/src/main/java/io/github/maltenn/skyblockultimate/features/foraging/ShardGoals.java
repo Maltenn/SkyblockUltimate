@@ -52,7 +52,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     private static final String PREFIX = "foraging.shard_goals.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
-    public static final Setting<Long> STAY = Setting.wholeNumber(PREFIX + "stay", 3, 1, 60);
+    public static final Setting<Long> STAY = Setting.wholeNumber(PREFIX + "stay", 1, 1, 60);
     public static final Setting<Boolean> REACHED = Setting.toggle(PREFIX + "reached", true);
 
     static final ValueKey<Long> OPEN = ValueKey.of("foraging.goals_open", Long.class);

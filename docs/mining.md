@@ -75,7 +75,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
-| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
+| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. The card counts down and ends with Ready; `ready_alert` adds a small line without a sound (off by default) |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, time left. An event that already runs when you join, or that you warp into, is read from the tab list (`Mining Event: …`, `Ends in: …`, needs the Event widget), without an alert. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 | `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
@@ -1600,7 +1600,7 @@ persist in `learned`.
 Only a sight-tested read can outline an egg. The outline disappears on the next
 sample without sight. A quiet notice appears once per cell per server, even across
 warps. Sound defaults off. Known spot labels skip your waypoints within three blocks.
-An egg in view gets its outline and one card row while you see it. The nearest three unchecked spots and
+An egg in view gets its outline and one card row while you see it, in the top right corner. The ability cooldown goes first there. The nearest three unchecked spots and
 the count appear for ten minutes after you collect one, not when you only walk past. Set `show` to `always` to go
 round the spots from the start. Distance is a
 straight line, not a route. If all spots are checked the oldest check comes up first.

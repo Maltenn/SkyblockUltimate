@@ -104,6 +104,7 @@ class MiningWarpTest {
     }
 
     @Test void abilityReadyComesOnceFromChatAndTab() {
+        settings.set(PickaxeAbility.READY_ALERT, true);
         List<String> lines = new ArrayList<>();
         var line = ValueKey.of("sbu.alert.line", String.class);
         values.observe(line, ignored -> values.get(line).ifPresent(lines::add));
