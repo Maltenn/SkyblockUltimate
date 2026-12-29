@@ -122,7 +122,7 @@ class GardenTest {
     }
 
     @Test
-    void theGardenCardIsHappeningOnlyWhileFarmingOrWithPests() {
+    void theGardenCardIsHappeningOnlyWithSomethingToDo() {
         java.util.Map<io.github.maltenn.skyblockultimate.api.value.ValueKey<?>, Object> map = new java.util.HashMap<>();
         io.github.maltenn.skyblockultimate.api.value.ValueReader reader = new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
             @Override
@@ -141,7 +141,17 @@ class GardenTest {
         assertFalse(plain(GardenHud.content(reader)).contains(GardenHud.PEST_ICON), "no Pests 0 row");
         map.put(FarmingRate.CROP, "Wheat");
         map.put(FarmingRate.PER_HOUR, 77_000L);
-        assertTrue(GardenHud.happening(reader), "breaking crops");
+        assertFalse(GardenHud.happening(reader), "breaking crops needs no card");
+        var details = io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED;
+        map.put(details, false);
+        assertEquals("", plain(GardenHud.content(reader)), "quiet farming");
+        map.put(Visitors.FULL, true);
+        assertTrue(GardenHud.happening(reader), "a full queue");
+        assertEquals("Visitors 2 · full", plain(GardenHud.content(reader)));
+        map.put(details, true);
+        assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat/h 77k\n"), plain(GardenHud.content(reader)));
+        map.remove(details);
+        map.remove(Visitors.FULL);
         map.put(ContestWatch.RUNNING, true);
         assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat/h 77k\nContest Now"),
                 plain(GardenHud.content(reader)));
@@ -170,6 +180,34 @@ class GardenTest {
         assertTrue(plain(GardenHud.content(reader)).contains("Pests 1 · plot 5, here"));
         map.remove(Pests.ALIVE);
         assertTrue(plain(GardenHud.content(reader)).contains("Next pests plot 5, here"), "the pest row is off");
+    }
+
+    @Test
+    void aRunningContestShowsWhatTheMedalStillTakes() {
+        var map = new java.util.HashMap<io.github.maltenn.skyblockultimate.api.value.ValueKey<?>, Object>();
+        var reader = new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
+            @Override
+            public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {
+                return Optional.ofNullable(map.get(key)).map(key.type()::cast);
+            }
+
+            @Override
+            public Optional<Object> get(Id id) {
+                return Optional.empty();
+            }
+        };
+        map.put(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED, false);
+        map.put(FarmingRate.CROP, "Wheat");
+        map.put(ContestMedals.CARD, ContestPaceCards.PREVIEW);
+        assertFalse(GardenHud.happening(reader), "no contest runs");
+        map.put(ContestWatch.RUNNING, true);
+        assertTrue(GardenHud.happening(reader));
+        String card = plain(GardenHud.content(reader));
+        assertTrue(card.matches("To \\w+ ~\\S+ crops"), card);
+        assertFalse(GardenHud.happening(reader, true), "the contest card of its own says it");
+        assertEquals("", plain(GardenHud.content(reader, true)));
+        map.remove(FarmingRate.CROP);
+        assertFalse(GardenHud.happening(reader), "not farming in it");
     }
 
     @Test

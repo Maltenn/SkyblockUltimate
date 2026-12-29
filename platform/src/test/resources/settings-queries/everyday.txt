@@ -288,6 +288,8 @@ weekly profit > everyday.earnings
 income this month > everyday.earnings
 skill goal > everyday.skill_tracker
 overflow skill xp > everyday.skill_tracker
+one line for what needs me now > everyday.now
+now line > everyday.now
 remind me later > everyday.reminders
 set a reminder > everyday.reminders
 snooze > everyday.reminders

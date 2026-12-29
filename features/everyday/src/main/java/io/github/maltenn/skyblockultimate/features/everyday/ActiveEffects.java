@@ -53,6 +53,9 @@ public final class ActiveEffects implements Feature {
     public static final ValueKey<String> NEXT_NAME = ValueKey.of("effects.next_name", String.class);
     public static final ValueKey<Long> NEXT_SECONDS = ValueKey.of("effects.next_seconds_left", Long.class);
     public static final ValueKey<String> STATE = ValueKey.of("effects.state", String.class);
+    /** What runs out within {@link Now#SOON_SECONDS} and the player wants to hear of, the shortest first. */
+    record Ending(List<EffectBook.Effect> effects) {}
+    static final ValueKey<Ending> ENDING = ValueKey.of("effects.ending", Ending.class);
     private static final ValueKey<Card> CARD = ValueKey.of("effects.card", Card.class);
     public static final ValueKey<Long> SMOLDERING = ValueKey.of("effects.smoldering_seconds_left", Long.class);
     private ValuePublisher<Long> smoldering;
@@ -70,6 +73,7 @@ public final class ActiveEffects implements Feature {
     private ValuePublisher<Long> nextSeconds;
     private ValuePublisher<String> state;
     private ValuePublisher<Card> card;
+    private ValuePublisher<Ending> ending;
     private List<String> footer = List.of();
     private int expected = -1;
     private boolean known;
@@ -96,6 +100,7 @@ public final class ActiveEffects implements Feature {
         nextSeconds = context.own(values.publish(NEXT_SECONDS));
         state = context.own(values.publish(STATE));
         card = context.own(values.publish(CARD));
+        ending = context.own(values.publish(ENDING));
 
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) reset();
@@ -302,6 +307,7 @@ public final class ActiveEffects implements Feature {
             nextSeconds.clear();
             state.set("idle");
             card.clear();
+            ending.clear();
             return;
         }
         long now = clock.millis();
@@ -315,6 +321,9 @@ public final class ActiveEffects implements Feature {
         long left = 0, gummy = 0;
         EffectBook.Effect first = null;
         var rows = new ArrayList<EffectBook.Effect>();
+        var last = active.stream().filter(e -> e.seconds() > 0 && e.seconds() <= Now.SOON_SECONDS && settings.get(warns(e))).toList();
+        if (last.isEmpty()) ending.clear();
+        else ending.set(new Ending(last));
         for (var effect : active) {
             if (EffectBook.SMOLDERING.equals(effect.name())) gummy = effect.seconds();
             if (effect.group().equals("god")) {
@@ -355,15 +364,19 @@ public final class ActiveEffects implements Feature {
             triggers.fire(Id.of("effects.expiring"), Map.of("name", e.name(), "group", e.group(),
                     "seconds_left", e.seconds()));
         }
-        if (!settings.get(switch (e.group()) {
-            case "god" -> GOD_WARN;
-            case "mixin" -> WARN_MIXINS;
-            default -> WARN_OTHER;
-        })) return;
+        if (!settings.get(warns(e))) return;
         String time = shortTime(e.seconds());
         if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + (change.ended() ? " ended" : " · " + time + " left"), 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
+    }
+
+    private static Setting<Boolean> warns(EffectBook.Effect effect) {
+        return switch (effect.group()) {
+            case "god" -> GOD_WARN;
+            case "mixin" -> WARN_MIXINS;
+            default -> WARN_OTHER;
+        };
     }
 
     static String shortTime(long seconds) {

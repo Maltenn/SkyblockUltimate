@@ -99,6 +99,8 @@ final class QuietScreenGameTest {
     private void chat(int scale) {
         go("mining_3");
         context.runOnClient(c -> {
+            // The Now line says it by default, so the card shows for whoever added it.
+            mod.hud().layout().put(null, BAG, mod.hud().runtime().defaultLayout(BAG).withHidden(false));
             mod.hud().runtime().preview(Set.of(BAG));
             c.gui.hud.getChat().clearMessages(false);
         });

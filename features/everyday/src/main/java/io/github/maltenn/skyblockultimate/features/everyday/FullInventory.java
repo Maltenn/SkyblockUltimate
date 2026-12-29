@@ -50,6 +50,8 @@ public final class FullInventory implements Feature {
     private static final ValueKey<Long> USED_SLOTS = ValueKey.of("inventory.used_slots", Long.class);
     private static final ValueKey<Boolean> LOW = ValueKey.of("inventory.low", Boolean.class);
     private static final ValueKey<Boolean> FULL = ValueKey.of("inventory.full", Boolean.class);
+    /** Nothing fits any more, on an island the player wants to hear it on. */
+    static final ValueKey<Boolean> NO_ROOM = ValueKey.of("inventory.no_room", Boolean.class);
     private static final ValueKey<Integer> CARD = ValueKey.of(PREFIX + "card", Integer.class);
 
     private Values values;
@@ -59,7 +61,7 @@ public final class FullInventory implements Feature {
     private Scheduler scheduler;
     private InstantSource clock;
     private ValuePublisher<Long> empty, used;
-    private ValuePublisher<Boolean> low, full;
+    private ValuePublisher<Boolean> low, full, noRoom;
     private ValuePublisher<Integer> card;
     private static final class Kept {
         SlotSpace space;
@@ -90,9 +92,10 @@ public final class FullInventory implements Feature {
         used = context.own(values.publish(USED_SLOTS));
         low = context.own(values.publish(LOW));
         full = context.own(values.publish(FULL));
+        noRoom = context.own(values.publish(NO_ROOM));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.full_inventory")
-                .name("Inventory space").rows(1).show(Show.WHEN_ACTIVE).activity(EMPTY_SLOTS)
+                .name("Inventory space").hiddenByDefault().rows(1).show(Show.WHEN_ACTIVE).activity(EMPTY_SLOTS)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, 4, -4, 1))
                 .content(FullInventory::content).preview(CARD, 0).build()));
@@ -169,6 +172,7 @@ public final class FullInventory implements Feature {
 
     /** The card waits until nothing fits any more; the early line and sound come before that. */
     private void showCard() {
+        if (space.empty() >= 0) setIfChanged(NO_ROOM, noRoom, !skipped && space.full());
         int visible = !skipped && space.full() && settings.get(HUD) ? space.empty() : -1;
         if (values.get(CARD).orElse(-1) == visible) return;
         if (visible < 0) card.clear();
@@ -222,6 +226,7 @@ public final class FullInventory implements Feature {
         used.clear();
         low.clear();
         full.clear();
+        noRoom.clear();
         card.clear();
     }
 }
