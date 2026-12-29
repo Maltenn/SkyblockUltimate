@@ -249,7 +249,7 @@ class KuudraKeysTest {
         assertEquals("1 coins", values.get(MISSING).orElseThrow());
         purse.set(153_000L);
         assertEquals("1k coins", values.get(MISSING).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().toString().contains(Ui.row("Coins short", "1k", Tone.WARNING).toString()));
+        assertTrue(values.get(CARD).orElseThrow().toString().contains(Ui.itemRow(Ui.COIN, "Coins short", "1k", Tone.WARNING).toString()));
         purse.set(154_000L);
         assertEquals(1L, values.get(AFFORDABLE).orElseThrow());
         assertEquals(before + 1, ready.size());

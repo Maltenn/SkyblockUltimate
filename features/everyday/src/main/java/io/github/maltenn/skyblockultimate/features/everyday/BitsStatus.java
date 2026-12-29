@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Symbols;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -384,12 +385,12 @@ public final class BitsStatus implements Feature {
     static Element left(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.itemRow("diamond", "Bits left to earn", "0", Tone.NEUTRAL);
+        if (count == 0) return Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", "0", Tone.NEUTRAL);
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · no Cookie active" : values.get(HOURS)
                 .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h of play").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
-        return Ui.itemRow("diamond", "Bits left to earn", number + suffix, tone);
+        return Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", number + suffix, tone);
     }
 }

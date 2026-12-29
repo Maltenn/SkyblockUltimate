@@ -116,7 +116,7 @@ public final class CardIcons {
             Map.entry("dungeons.tick_timers", new Icon("minecraft:repeater", 0xFF7A7A)),
             Map.entry("everyday.auctions", new Icon("minecraft:golden_horse_armor", 0xF0C541)),
             Map.entry("everyday.beacon", new Icon("minecraft:beacon", 0x8FE6FF)),
-            Map.entry("everyday.bits", new Icon("minecraft:diamond", 0x8FE6FF)),
+            Map.entry("everyday.bits", new Icon("glint:minecraft:diamond", 0x8FE6FF)),
             Map.entry("everyday.chat_channel", new Icon("minecraft:paper", 0xDFE4FF)),
             Map.entry("everyday.chat_confirm", new Icon("minecraft:oak_sign", 0xC98D4E)),
             Map.entry("everyday.collection_banner", new Icon("minecraft:knowledge_book", 0xF0C541)),

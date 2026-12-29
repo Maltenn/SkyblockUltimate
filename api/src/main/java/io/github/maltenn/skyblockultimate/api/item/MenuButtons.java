@@ -36,7 +36,8 @@ public interface MenuButtons {
     @Experimental
     record MenuButton(String id, String label, String icon, String command, State state, boolean confirm) {
         private static final Pattern ID = Pattern.compile("[a-z][a-z0-9]*(?:_[a-z0-9]+)*");
-        private static final Pattern ICON = Pattern.compile("[A-Z0-9_:]+|minecraft:[a-z0-9_.-]+");
+        private static final Pattern ICON = Pattern.compile(
+                "(?:[A-Z0-9_:]+|minecraft:[a-z0-9_.-]+)(?:\\|(?:[A-Z0-9_:]+|minecraft:[a-z0-9_.-]+))*");
 
         public MenuButton {
             if (id == null || !ID.matcher(id).matches())
