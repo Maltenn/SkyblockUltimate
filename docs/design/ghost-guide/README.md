@@ -2,7 +2,10 @@
 
 **Status:** being built since 2026-12-28 (issue #69). Marc chose it as the first client feature, with the settings
 recommended below. The free mod has the soul markers and the route line. Public parts built: figures in the world
-([section 8](#8-what-has-to-be-built)) and the [route recorder](../../guides/record-a-route.md). Lucas records the Hub (#1584).
+([section 8](#8-what-has-to-be-built)) and the [route recorder](../../guides/record-a-route.md).
+**Changed by Marc on 2026-12-29: no recorded Fairy Soul routes.** A recording cannot start from wherever the player is. The guide
+finds its own way with the open mod's ways over the ground (`WalkedPaths`, #1612). Where this page speaks of recorded routes, that
+is the older plan; sections 4 (joining from anywhere), 6 and 7 are marked.
 The guide itself is closed code and does not go into this repository.
 **Try it:** [interactive mockup](https://claude.ai/artifact/3eaGJWmniqXxYE7UnKDnBY) (Marc shares the
 link with Lucas), or open [mock/index.html](mock/index.html) from a local web server.
@@ -26,8 +29,8 @@ Read in the local reference sources on 2026-12-21 (ideas only, nothing copied).
 
 | | Skyblocker | SkyHanni 9.8.0 | Ghost guide |
 | --- | --- | --- | --- |
-| Shows | A marker on every soul | A line along its walking graph to the next soul ("Fast Fairy Souls", off by default) | A figure walking a route a person recorded |
-| Order | None | A short route, worked out in the game | Planned ahead, then corrected from recordings |
+| Shows | A marker on every soul | A line along its walking graph to the next soul ("Fast Fairy Souls", off by default) | A figure on the best way over the ground from where you are |
+| Order | None | A short route, worked out in the game | A round by walking distance, from where you are |
 | Jumps and climbs | No | The line passes through them | Shown at the edge, repeated until you are across |
 | Found souls | Chat line, per profile | Chat line, plus the island totals in the Fairy Souls Guide menu | Both, plus import from those two mods |
 
@@ -92,7 +95,8 @@ are walked in and out again (Shen's cellar) trapped the guide. Both belong in th
 At SkyBlock speeds (up to 400 and more) 8 blocks is too short. In the module the lead grows with
 speed: about 1.2 seconds of walking, at least 4.5 and at most 20 blocks. The mockup does not show this.
 
-**Joining from anywhere:** the guide does not search for paths through blocks. It leads straight to
+**Joining from anywhere (replaced 2026-12-29):** a new way is worked out from where the player stands. Before, the plan was: the
+guide does not search for paths through blocks. It leads straight to
 the nearest visible part of the route, and if none is visible it shows only the marker. A walking
 graph can come later if recordings show it is needed.
 
@@ -135,10 +139,13 @@ straight lines, not walking distances**, and the start point is an estimate. The
 order to record in; the recording then gives real times, and stretches can be swapped. Going up
 counts 2.5 times and going down half, a guess to tune with the first recording.
 
-**Skipping found souls:** a side trip (in and out by the same way) to a found soul is left out. Where a
+**Skipping found souls (replaced: found souls are not in the round at all):** a side trip (in and out by the same way) to a found soul is left out. Where a
 found soul lies on the way to the next one, the player simply walks past it.
 
 ## 7. Recording and keeping routes
+
+**Replaced on 2026-12-29.** Nothing is recorded for Fairy Souls. Downloaded island maps are Hypixel's work: they may help us to
+check ways on our own disks, but they never go into a repository. The rest of this section is the older plan.
 
 1. **Record.** A developer command stores position and look every tick between two souls, in 81
    short stretches. Any stretch can be redone alone. Today's `/sbu record` captures game text, not
@@ -166,8 +173,8 @@ later put the value of the closed parts on our servers. This design follows the 
 | Soul positions data set, markers, found tracking, route line | Public mod (#103) | L | **Built**: [Fairy Souls](../../combat-fishing.md#fairy-souls-worldfairy_souls) |
 | Draw a figure in the world: model, texture, pose, see-through, outline | Public `api.world` and `platform` | M | **Built**: `Figures`, `FigureModel`, `FigurePose` |
 | Movement recorder and trim tool | Public dev command, private tool | M | Recorder **built**: `/sbu walk`. The trim tool is part of the closed guide |
-| Guide logic (section 4), settings, card, key | Private `SkyblockUltimate-Plus` | M | **First version built**, waits for the recorded route. Pure Java, tested by replaying recorded walks |
-| Route download for signed-in users | `tools/backend` | S | Signed like the data repository |
+| Guide logic (section 4), settings, card, key | Private `SkyblockUltimate-Plus` | M | **Built**, finds its own way. Pure Java, tested without the game. Not tried on Hypixel yet |
+| Route download for signed-in users | `tools/backend` | S | Not needed while nothing is recorded |
 | Mascot model and animations | #79, Lucas's brief | ? | Placeholder until then |
 
 **Order:** soul data and markers in the free mod, drawing a figure, recorder plus the eight Village
@@ -194,7 +201,7 @@ after getting lost, and every soul is reached.
 ## 9. Answers (Marc, 2026-12-28)
 
 1. **The free mod gets** markers and a route line.
-2. **Lucas records** the Hub, on video, which is also launch material.
+2. **Lucas records** the Hub, on video. Changed on 2026-12-29: nobody records it, the guide finds its own way.
 3. **Start with the recommended settings:** trail of dots, marker on the soul, 8 blocks ahead, half see-through, Badge card.
 4. **A stand-in figure** is used until the mascot (#79) is there.
 

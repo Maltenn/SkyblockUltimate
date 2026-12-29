@@ -463,8 +463,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   has one. A real name goes in only once that person sent the pack. Community opens at the beta, with a report button: [README](docs/design/pack-browser/README.md).
 - **Marc's catch-up answers (2026-12-28):** 100 decisions on looks, defaults, rules, the online service and prices, first entry in [decisions.md](docs/decisions.md). Read it before you change a default.
   Work: #160, #1577, #1578, #1579, #69.
-- **Ghost guide (#69, first client feature, Marc 2026-12-28):** [design](docs/design/ghost-guide/README.md). The guide is closed code: never in this repository, and neither are recorded routes.
-  Public parts: the experimental `api.world.Figures` (a small model of our own in the world, posed once per tick) and `/sbu walk`, which records the way from soul to soul ([how](docs/guides/record-a-route.md), for Lucas, #1584).
+- **Ghost guide (#69, first client feature, Marc 2026-12-28):** [design](docs/design/ghost-guide/README.md). The guide is closed code: never in this repository, and neither are recorded routes or downloaded island maps.
+  Since 2026-12-29 (Marc) nothing is recorded for Fairy Souls: the guide finds its own way with `WalkedPaths`. Public parts: the experimental `api.world.Figures` (a small model of our own in the world, posed once per tick) and `/sbu walk`, which records the way from soul to soul ([how](docs/guides/record-a-route.md)), kept for parkours only.
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
