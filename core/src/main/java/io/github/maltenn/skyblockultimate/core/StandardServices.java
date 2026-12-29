@@ -143,6 +143,7 @@ import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BodyFadeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
+import io.github.maltenn.skyblockultimate.core.world.SprintKeyState;
 import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BreakCrackRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
@@ -270,6 +271,7 @@ public final class StandardServices {
     private final ToolKeyRegistry toolKeys;
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
+    private final SprintKeyState sprintKey;
     private final HudFixRegistry hudFixes;
     private final ScreenshotRegistry screenshots;
     private final CameraGlideRegistry cameraGlides;
@@ -733,6 +735,7 @@ public final class StandardServices {
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
+        sprintKey = new SprintKeyState(kernel.clientThread());
         hudFixes = new HudFixRegistry(kernel.clientThread());
         screenshots = new ScreenshotRegistry(kernel.clientThread());
         cameraGlides = new CameraGlideRegistry(kernel.clientThread());
@@ -766,6 +769,7 @@ public final class StandardServices {
         services.register(ToolKeys.class, toolKeys);
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
+        services.register(io.github.maltenn.skyblockultimate.api.world.SprintKey.class, sprintKey);
         services.register(HudFixes.class, hudFixes);
         services.register(Screenshots.class, screenshots);
         services.register(CameraGlides.class, cameraGlides);
@@ -1044,6 +1048,7 @@ public final class StandardServices {
     public BlockLookRegistry blockLooks() { return blockLooks; }
 
     public CameraViewRegistry cameraViews() { return cameraViews; }
+    public SprintKeyState sprintKey() { return sprintKey; }
     public HudFixRegistry hudFixes() { return hudFixes; }
     public ScreenshotRegistry screenshots() { return screenshots; }
     public CameraGlideRegistry cameraGlides() { return cameraGlides; }

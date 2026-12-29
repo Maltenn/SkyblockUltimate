@@ -76,7 +76,7 @@ public final class QueueEstimate implements Feature {
         var hud = context.service(Hud.class);
         context.own(hud.add(HudWidget.builder("everyday.queue").name("Queue")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.TITLE),
-                        Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 8, 1f))
+                        Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 24, 1f))
                 .takesTurns("combat.blaze_fire", 10).rows(1).show(Show.WHEN_ACTIVE)
                 .activity(POSITION).happening(this::visible).content(this::content)
                 .preview(ETA, 360L).preview(SPEED, 12.0).preview(WAITED, 180L).build()));
