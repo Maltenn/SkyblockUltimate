@@ -28,6 +28,7 @@ public final class Fusion implements Feature {
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more().onlyIf(HOVER);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> KNOWN = Setting.toggle(PREFIX + "known", true);
+    public static final Setting<Boolean> LISTED = Setting.toggle(PREFIX + "listed", true).onlyIf(KNOWN);
     public static final Setting<Boolean> LOG = Setting.toggle(PREFIX + "log", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12).onlyIf(PANEL);
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
@@ -110,7 +111,7 @@ public final class Fusion implements Feature {
             closeViews();
             if (!settings.get(enabled)) sessions.clear();
         });
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, KNOWN, LOG, ROWS, PRICE_SOURCE,
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, KNOWN, LISTED, LOG, ROWS, PRICE_SOURCE,
                 HuntingBox.STALE_HOURS)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> {
@@ -136,6 +137,9 @@ public final class Fusion implements Feature {
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
         context.own(values.observe(Attributes.HUNTING, ignored -> publish()));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> {
+            if (menu != null) publish();
+        }));
         // The box saves a shard sent to it without a page being read.
         context.own(values.observe(HuntingBox.SENT_PENDING, sent -> {
             if (profile == null || sent.isEmpty()) return;
@@ -276,7 +280,8 @@ public final class Fusion implements Feature {
 
     private FusionPlan model() {
         return new FusionPlan(book, box, stored, clock.millis(), settings.get(HuntingBox.STALE_HOURS),
-                prices, settings.get(PRICE_SOURCE), values.get(Attributes.HUNTING).orElse(-1L));
+                prices, settings.get(PRICE_SOURCE), values.get(Attributes.HUNTING).orElse(-1L), SaleFees.of(values),
+                settings.get(LISTED) ? FusionList.BUNDLED : null);
     }
 
     private void closeViews() {

@@ -286,7 +286,7 @@ public final class Forge implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.forge")
                 .name("hud.mining.forge")
-                .placement(Placement.below(Id.of("items.cookie_bits"), 4))
+                .placement(Placement.below(Id.of("everyday.bits"), 4))
                 .content(Forge::content)
                 .activity(READY) // a slot finishing; the countdowns tick on their own
                 .hiddenByDefault() // density first: Forge ready alerts come through chat and titles

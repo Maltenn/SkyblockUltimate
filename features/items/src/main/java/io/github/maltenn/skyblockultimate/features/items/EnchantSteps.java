@@ -207,7 +207,7 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
 
     /**
      * A tool takes one Turbo book, and only the one of the crop it cuts does anything. The cheapest of all of them
-     * is a book for another crop, so without a known crop there is no price and nothing to put on the buy list.
+     * is a book for another crop, so without a known crop there is no price and nothing to put on the shopping list.
      */
     private static Missing turbo(Choice choice, SkyblockItem item, Prices prices) {
         for (var crop : CROPS.entrySet()) {

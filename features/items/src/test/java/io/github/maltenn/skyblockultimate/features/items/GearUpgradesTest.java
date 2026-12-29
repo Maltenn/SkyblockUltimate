@@ -257,7 +257,7 @@ class GearUpgradesTest {
         two = ShoppingListBook.adjust(two, "RECOMBOBULATOR_3000", "Recombobulator 3000", -1).orElseThrow();
         assertEquals("Coal:5", two);
         assertEquals("Coal:5", ShoppingListBook.adjust(two, "RECOMBOBULATOR_3000", "Recombobulator 3000", -1).orElseThrow());
-        String full = String.join("; ", java.util.stream.IntStream.range(0, 12).mapToObj(i -> "Item " + (char) ('A' + i)).toList());
+        String full = String.join("; ", java.util.stream.IntStream.range(0, ShoppingListBook.MOST).mapToObj(i -> "Item " + (char) ('A' + i)).toList());
         assertTrue(ShoppingListBook.adjust(full, "COAL", "Coal", 1).isEmpty());
     }
 

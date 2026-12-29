@@ -452,6 +452,10 @@ Design consequences:
 
 1. **Display and information only.** The API has no way to send packets, click, move, rotate, or
    interact with menus. This is a missing capability, not a guideline.
+   Two narrow exceptions start with a real key press (Marc, 2026-12-28), and the platform alone acts: `api.world.ToolKeys` (own
+   movement and break keys while a farming tool is held; a feature only says when they count) and `api.item.MenuKeys` (one press,
+   one left click on one slot of the open menu; a feature only names the slot). One press is at most one action: no series, no
+   toggle, no repeat, nothing held for the player, nothing without a press. Neither api has a method that presses or clicks.
 2. **One outbound gateway** in `platform` for the few legitimate things a client sends because the
    player asked. **Command keybinds are in scope** (Marc, 2026-12-14): a key the player pressed or
    a button the player clicked may send one chat command. At most one server-bound action per

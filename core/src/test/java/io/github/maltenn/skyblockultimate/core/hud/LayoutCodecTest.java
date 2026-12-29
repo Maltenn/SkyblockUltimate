@@ -78,6 +78,39 @@ class LayoutCodecTest {
         assertEquals(1, LayoutCodec.read("{\"format\":1,\"hud_scale\":\"NaN\"}").layout().hudScale());
     }
 
+    private static String card(String id, String target, int x, String more) {
+        return "\"" + id + "\":{\"target\":\"" + target + "\",\"at\":\"top_left\",\"self\":\"top_left\",\"x\":" + x
+                + ",\"y\":4,\"scale\":1.0" + more + "}";
+    }
+
+    private static void cards(String saved, String expected) {
+        String base = "{\"format\":1,\"base\":{%s}}";
+        var loaded = LayoutCodec.read(base.replace("%s", saved));
+        assertTrue(loaded.problems().isEmpty(), loaded.problems().toString());
+        assertEquals(LayoutCodec.read(base.replace("%s", expected)).layout(), loaded.layout());
+        assertEquals(loaded.layout(), LayoutCodec.fromShareString(LayoutCodec.toShareString(loaded.layout())).layout());
+    }
+
+    /** Cookie and Bits and Bits left to earn are one card since 2026-12-28. */
+    @Test
+    void theOneBitsCardStandsWhereThePlayerHadOne() {
+        String old = "items.cookie_bits", now = "everyday.bits", hidden = ",\"hidden\":true";
+        cards(card(old, "screen", 7, ",\"locked\":true"), card(now, "screen", 7, ",\"locked\":true"));
+        cards(card(old, "screen", 7, hidden), card(now, "screen", 7, hidden));
+        cards(card(now, "screen", 9, ""), card(now, "screen", 9, ""));
+        // Both: the one in sight, else the one that is left.
+        cards(card(old, "screen", 7, "") + "," + card(now, "screen", 9, hidden), card(now, "screen", 7, ""));
+        cards(card(old, "screen", 7, hidden) + "," + card(now, "screen", 9, ""), card(now, "screen", 9, ""));
+        cards(card(old, "screen", 7, "") + "," + card(now, "screen", 9, ""), card(now, "screen", 9, ""));
+        // One hung on the other, as it does by default.
+        cards(card(old, "screen", 7, "") + "," + card(now, "widget:" + old, 0, ""), card(now, "screen", 7, ""));
+        cards(card(old, "screen", 7, hidden) + "," + card(now, "widget:" + old, 0, ""), card(now, "screen", 7, ""));
+        cards(card(now, "widget:" + old, 0, ""), card(now, "screen", 0, ",\"default\":true"));
+        // What hung on the old card hangs on the new one.
+        cards(card(old, "screen", 7, "") + "," + card("a", "widget:" + old, 0, ""),
+                card(now, "screen", 7, "") + "," + card("a", "widget:" + now, 0, ""));
+    }
+
     @Test
     void oneBrokenEntryDoesNotLoseTheRest() {
         String json = """

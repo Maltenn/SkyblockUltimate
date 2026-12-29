@@ -57,8 +57,10 @@ chat time > everyday.chat_format
 bold text in chat > everyday.chat_markdown
 spoiler > everyday.chat_markdown
 see chat while walking > everyday.chat_peek
-same message over and over > everyday.chat_repeat
-repeated messages > everyday.chat_repeat
+same message over and over > everyday.chat_filter
+repeated messages > everyday.chat_filter
+hide stash reminders > everyday.chat_filter
+system tab only > everyday.chat_filter
 bank interest > everyday.bank_interest
 when is the next interest > everyday.bank_interest
 remind me to deposit > everyday.bank_interest
@@ -311,6 +313,8 @@ track my own items > everyday.custom_profit
 next event > everyday.event_timers
 what time is it > everyday.event_timers
 jacob contest reminder > everyday.event_timers
+remind me of events > everyday.event_timers
+event reminders > everyday.event_timers
 when can the next jerry spawn > everyday.jerry
 who is winning the election > everyday.mayor
 recently picked up items > everyday.pickup_log

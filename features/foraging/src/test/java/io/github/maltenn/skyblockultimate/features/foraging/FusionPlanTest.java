@@ -55,7 +55,8 @@ class FusionPlanTest {
                 new BoxShard("Molthorn", "SHARD_MOLTHORN", 5, 1, OptionalInt.of(2), Optional.empty(), false, false, 1, 3)), 0), 1);
         var plan = plan("Molthorn", bolt);
         for (long level : new long[]{-1, 19, 20}) {
-            var model = new FusionPlan(book, box, FusionPlan.rows(box), 2, 2, prices, "insta_sell", level);
+            var model = new FusionPlan(book, box, FusionPlan.rows(box), 2, 2, prices, "insta_sell", level,
+                    io.github.maltenn.skyblockultimate.api.price.SaleFees.NONE, null);
             var preview = model.preview(plan);
             assertEquals(level != 19, preview.output().orElseThrow().ready().orElseThrow());
             String card = FusionCard.confirm(model, preview).toString();

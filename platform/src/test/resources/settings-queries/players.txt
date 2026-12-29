@@ -82,7 +82,7 @@ trophy fish counter > fishing.trophy_collection
 sea creature tracker > fishing.species
 sea creature warning > fishing.sea_creatures
 thunder alert > fishing.sea_creatures
-hide other bobbers > performance.fishing
+hide other bobbers > fishing.clutter
 fishing timer > fishing.barn_timer
 hook alert > fishing.bite
 !!! when fish > fishing.bite
@@ -110,8 +110,8 @@ enchant parsing > items.enchant_lore
 experimentation table solver > items.superpairs
 pet display > everyday.pet
 pet overlay > everyday.pet
-cookie timer > items.cookie_bits
-booster cookie > items.cookie_bits
+cookie timer > everyday.bits
+booster cookie > everyday.bits
 god pot timer > everyday.effects
 bz flip > items.bazaar_flip
 outbid > everyday.auctions

@@ -47,7 +47,7 @@ public final class RareHighlight implements Feature {
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
-    public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", true);
+    public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", false);
     public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", true);
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30).onlyIf(BOX);

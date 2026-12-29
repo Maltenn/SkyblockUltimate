@@ -140,7 +140,7 @@ class SupercraftLossTest {
         game.prices().bazaar(result, 11_000, 10_000);
         open(HAVE, AMOUNT);
         assertTrue(stops());
-        game.kernel().settings().set(SupercraftPresets.TARGETS, "ENCHANTED_LAVA_BUCKET:1");
+        game.kernel().settings().set(ShoppingList.ITEMS, "ENCHANTED_LAVA_BUCKET:1");
         assertFalse(stops());
     }
 }

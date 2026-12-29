@@ -81,6 +81,8 @@ public final class IslandChests implements Feature {
     private List<Chest> chests = List.of();
     private final List<ChestSearch.Hit> marks = new ArrayList<>();
     private long expires;
+    /** Until when "forget all" counts as the second time it was typed. */
+    private long forgetUntil;
     private BlockUsed pending;
     private BlockUsed open;
     private Menu latest;
@@ -182,6 +184,7 @@ public final class IslandChests implements Feature {
         if (java.util.Objects.equals(profile, id)) return;
         stop();
         profile = id;
+        forgetUntil = 0;
         whole.clear();
         if (id == null) {
             chests = List.of();
@@ -331,7 +334,15 @@ public final class IslandChests implements Feature {
         if (query.equalsIgnoreCase("clear")) return "Chest outlines removed.";
         if (query.isEmpty()) return "Type what you look for: /sbu find diamond. Remove the outlines: /sbu find clear";
         if (profile == null) return "Your SkyBlock profile is not known yet. Try again in a moment.";
+        boolean again = clock.millis() <= forgetUntil;
+        forgetUntil = 0;
         if (query.equalsIgnoreCase("forget all")) {
+            if (!again) {
+                if (chests.isEmpty()) return "No island chests are remembered on this profile.";
+                forgetUntil = clock.millis() + 10_000;
+                return "Type it again within 10 seconds to forget " + (chests.size() == 1 ? "1 chest" : "all " + chests.size() + " chests")
+                        + " of this profile.";
+            }
             stop();
             book = new ChestBook();
             tracker.removeLabel(LABEL);

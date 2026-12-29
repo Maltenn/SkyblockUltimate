@@ -14,7 +14,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 
 /**
- * Everyday rules, categories and ChatRepeat get first choice. Their hidden or replaced lines
+ * Everyday rules, categories and repeats get first choice. Their hidden or replaced lines
  * bypass this filter. A catch they consume also consumes its hidden announcement via raw dispatch.
  */
 @RegisterFeature(id = "fishing.compact_catch")

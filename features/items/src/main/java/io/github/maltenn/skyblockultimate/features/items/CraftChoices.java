@@ -50,12 +50,10 @@ final class CraftChoices {
         var settings = details.settings();
         if (details.values().get(SkyblockValues.PROFILE_ID).isPresent()
                 && settings.get(Setting.toggle("items.shopping_list.enabled", true))) {
-            var book = ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS),
-                    settings.get(ShoppingList.FOLLOW) ? settings.get(SupercraftPresets.TARGETS) : "",
-                    details.prices(), details.recipes());
+            var book = ShoppingListBook.resolve(settings.get(ShoppingList.ITEMS), details.prices(), details.recipes());
             for (var goal : book.goals())
                 for (var row : details.recipes().producing(goal.key()))
-                    if (row.kind() == RecipeKind.CRAFTING) result.putIfAbsent(row, "Buy list");
+                    if (row.kind() == RecipeKind.CRAFTING) result.putIfAbsent(row, "Shopping list");
         }
         for (var row : recent) result.putIfAbsent(row, "Recent");
         result.keySet().removeIf(row -> !details.recipes().producing(key(row)).contains(row));

@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 378 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 379 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -156,7 +156,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Museum donations | Museum ➜ Weapons, and (2/5) in front on later pages | Open each category of Your Museum, one second page and one search sign (`hub.museum`) | No missing donations beside the page, no suggestions on its search sign |
 | Museum donations | Names and lore of armor sets, donated and not | Open Armor Sets in the Museum (`hub.museum`) | Sets are left out of or wrong in the missing list |
 | Profile viewer | You currently own 1,234 <type> Essence in the essence menus, never recorded | Open a menu that lists your essence, then look at the net worth rows (`hub.profile_networth`) | Essence is missing from your net worth |
-| Bits left to earn | 23 hours, 59 minutes, then 59 minutes, under Cookie Buff in the tab footer (recorded only with days) | Press Tab on the last day of a Booster Cookie and compare the time left (`hub.hud`) | The reminder a day or an hour before the Booster Cookie ends is missing or early |
+| Bits and Booster Cookie | 23 hours, 59 minutes, then 59 minutes, under Cookie Buff in the tab footer (recorded only with days) | Press Tab on the last day of a Booster Cookie and compare the time left (`hub.hud`) | The reminder a day or an hour before the Booster Cookie ends is missing or early |
 | Clock and events | Harvest Feast runs Early Autumn 1 to Late Autumn 31 | Compare the Harvest Feast timer with the in-game calendar (`hub.hud`) | The event timer counts to the wrong day |
 | Active pet and level | Autopet and summon messages with the star of a favourite pet | Make a pet a favourite, then let Autopet equip it and read the chat (`hub.hud`) | The pet card keeps the old pet until the tab list updates |
 | Spooky Festival | 1 Green, 0 Purple (1 pts.) after Your Candy: (the start is proven) | Pick up candy in the festival, then press Tab (`hub.spooky`) | No candy count or points during the festival |
@@ -166,13 +166,13 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
 | Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
-| Wardrobe overview | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
+| Wardrobe | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
 | Sack key | Materials of a recipe page as F7 takes them (no recipe page is recorded) | In a recipe page, hover a material and press F7 (`hub.sack_craft`) | F7 on a material asks for the wrong amount or does nothing |
 | Supercraft loss guard | The Supercraft button of a recipe page and its amount (reference mods only, no recipe page with it is recorded) | Open a recipe page with a Supercraft button and hover it while recording (`hub.sack_craft`) | No loss line and no stopped click on a losing craft |
 | Command and warp shortcuts | The server has no command of its own named /b or /e (then ours stays out) | Type /b 1 and /e 1 (`hub.chat`) | /b 3 or /e 2 does something else than open the page |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
-| Craft plan | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
+| Shopping list | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
 | Shorter chat messages | View Stash as a menu title | Type /viewstash with something in your stash (`hub.stash_summary`) | The stash reminder does not clear |
 | Reforge advice | 5,000 Coins on the reforge button | Put a sword into the Blacksmith and hover the button (`hub.reforge`) | No reforge cost |
@@ -439,7 +439,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (83, 5 off by default)
+### Rare or end-game (84, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -523,6 +523,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Bingo Card | Panes "Column #2" and "Diagonal", INCOMPLETE, "5 Bingo Points", "Progress to Goblin Slayer V: 45.2%" (wiki only) | On a Bingo profile open /bingo and hover a row, a column, the diagonal and a community goal, also one you never helped with, while recording (`events.bingo`) | No nearest bonus on the Bingo card |
 | Keep dye out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
+| Carries (off) |  - 500k coins | Give a customer coins in a trade (`combat.carry_tracker`) | Coins you give back in a trade stay counted as paid |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |
 | Hide far Sludges (off) | The name Sludge and the commission Sludge Slayer: 12% | Turn it on in the Jungle with and without the commission (`mining.sludge_crowd`) | Sludges are not thinned out, or also during the commission |
 | Kuudra overview (off) | Alex recovered a Fuel Cell and charged the Ballista! (40%) | Turn on Who did what and finish one Kuudra run (`crimson.kuudra_stunner`) | Fuel is missing after the run |

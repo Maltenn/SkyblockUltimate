@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.*;
 import java.util.function.Function;
@@ -88,7 +89,7 @@ final class ChocolateRead {
         boolean readable = true;
         for (String raw : lines) {
             String line = raw.strip();
-            if (ItemPatterns.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
+            if (CookieBuff.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
             var cost = COST.compiled().matcher(line);
             var money = NpcShopPatterns.COST_COINS.compiled().matcher(line);
             try {

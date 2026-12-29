@@ -12,7 +12,9 @@ import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.regex.Pattern;
 
 /** Opt-in desktop status. No chat or game output. */
 @RegisterFeature(id = "social.discord", enabledByDefault = false)
@@ -35,7 +38,11 @@ public final class DiscordPresence implements Feature {
             "normal", "no_coins", "no_location", "streamer");
     public static final Setting<String> TIMER = Setting.choice(PREFIX + "timer", "session", "session", "island", "off");
     public static final Setting<Boolean> AWAY = Setting.toggle(PREFIX + "away", true);
+    public static final Setting<Boolean> SKYCRYPT = Setting.toggle(PREFIX + "skycrypt", false).onlyIfNot(PRIVACY, "streamer");
     public static final Setting<String> APP_ID = Setting.text(PREFIX + "app_id", "");
+    /** Its value comes only once that feature runs, which can be after this one. The switch is there from the start. */
+    private static final Setting<Boolean> STREAMER_MODE = Setting.toggle("everyday.streamer_mode.enabled", false);
+    private static final Pattern ACCOUNT = Pattern.compile("[A-Za-z0-9_]{1,16}");
     static final ValueKey<String> STATUS = ValueKey.of("social.discord_status", String.class);
     static final ValueKey<Boolean> CONNECTED = ValueKey.of("social.discord_connected", Boolean.class);
     private static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
@@ -55,6 +62,7 @@ public final class DiscordPresence implements Feature {
     private RichPresence.Handle handle;
     private PlayerPosition position;
     private AwayClock away;
+    private Party party;
     private PresenceActivity applied;
     private ValuePublisher<String> status;
     private ValuePublisher<Boolean> connected;
@@ -66,16 +74,17 @@ public final class DiscordPresence implements Feature {
         presence = context.service(RichPresence.class);
         position = context.service(PlayerPosition.class);
         away = new AwayClock(seconds());
+        party = context.service(Party.class);
         applied = activity();
         handle = context.own(presence.show(applied));
         status = context.own(values.publish(STATUS));
         connected = context.own(values.publish(CONNECTED));
-        for (var setting : List.of(DETAILS, STATE, CUSTOM_DETAILS, CUSTOM_STATE, PRIVACY, TIMER, AWAY)) {
+        for (var setting : List.of(DETAILS, STATE, CUSTOM_DETAILS, CUSTOM_STATE, PRIVACY, TIMER, AWAY, SKYCRYPT, STREAMER_MODE)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(APP_ID, ignored -> presence.retry()));
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, FLOOR, BOSS,
-                CROP, MILESTONE, STACKING, STACKED, SkyblockValues.HELD_ITEM)) {
+                CROP, MILESTONE, STACKING, STACKED, SkyblockValues.HELD_ITEM, SkyblockValues.ALPHA, DisplayMasks.STREAMER)) {
             context.own(values.observe(key, ignored -> refresh()));
         }
         context.on(ItemUsed.class, ignored -> away.used(seconds()));
@@ -107,7 +116,17 @@ public final class DiscordPresence implements Feature {
                 settings.get(AWAY) ? away.minutes(seconds()) : 0);
         var options = new PresenceText.Options(settings.get(DETAILS), settings.get(STATE),
                 settings.get(CUSTOM_DETAILS), settings.get(CUSTOM_STATE), settings.get(PRIVACY), settings.get(TIMER));
-        return PresenceText.build(snapshot, options, arrival.time(), session);
+        return PresenceText.build(snapshot, options, arrival.time(), session).with(profileLink());
+    }
+
+    /** The player's own public profile page, by account name. Nobody else's name ever gets here. */
+    private List<PresenceActivity.Button> profileLink() {
+        if (!settings.get(SKYCRYPT) || settings.get(PRIVACY).equals("streamer")
+                || settings.get(STREAMER_MODE) || values.get(DisplayMasks.STREAMER).orElse(false)
+                || values.get(SkyblockValues.ALPHA).orElse(true)) return List.of();
+        return party.localName().filter(name -> ACCOUNT.matcher(name).matches())
+                .map(name -> List.of(new PresenceActivity.Button("Open SkyCrypt", "https://sky.shiiyu.moe/stats/" + name)))
+                .orElse(List.of());
     }
 
     private void refresh() {

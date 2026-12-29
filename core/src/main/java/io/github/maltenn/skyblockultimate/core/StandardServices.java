@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
+import io.github.maltenn.skyblockultimate.api.item.MenuKeys;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
@@ -83,6 +84,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.ToolKeys;
 import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
@@ -122,6 +124,7 @@ import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
 import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuKeyRegistry;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
@@ -169,6 +172,7 @@ import io.github.maltenn.skyblockultimate.core.track.ProfileOwners;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.core.world.ToolKeyRegistry;
 import io.github.maltenn.skyblockultimate.core.world.Footing;
 import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
 import io.github.maltenn.skyblockultimate.core.world.GroundReader;
@@ -263,6 +267,7 @@ public final class StandardServices {
     private final RenderLimitRegistry renderLimits;
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
+    private final ToolKeyRegistry toolKeys;
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
     private final HudFixRegistry hudFixes;
@@ -275,6 +280,7 @@ public final class StandardServices {
     private final ChatMotionRegistry chatMotion;
     private final SteadyBlockRegistry steadyBlocks;
     private final InventoryPartRegistry inventoryParts;
+    private final MenuKeyRegistry menuKeys;
     private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
     private final BlockOutlineRegistry blockOutlines;
@@ -756,6 +762,8 @@ public final class StandardServices {
         services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
+        toolKeys = new ToolKeyRegistry(kernel.clientThread());
+        services.register(ToolKeys.class, toolKeys);
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
         services.register(HudFixes.class, hudFixes);
@@ -768,6 +776,8 @@ public final class StandardServices {
         services.register(ChatMotion.class, chatMotion);
         services.register(SteadyBlocks.class, steadyBlocks);
         services.register(InventoryParts.class, inventoryParts);
+        menuKeys = new MenuKeyRegistry(kernel.clientThread(), errors);
+        services.register(MenuKeys.class, menuKeys);
         services.register(ScreenEffects.class, screenEffects);
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(BlockOutlines.class, blockOutlines);
@@ -1024,6 +1034,10 @@ public final class StandardServices {
         return cameraInput;
     }
 
+    public ToolKeyRegistry toolKeys() {
+        return toolKeys;
+    }
+
     public ChatPeekRegistry chatPeek() { return chatPeek; }
     public ChatMotionRegistry chatMotion() { return chatMotion; }
 
@@ -1050,6 +1064,10 @@ public final class StandardServices {
 
     public InventoryPartRegistry inventoryParts() {
         return inventoryParts;
+    }
+
+    public MenuKeyRegistry menuKeys() {
+        return menuKeys;
     }
 
     public ScreenEffectRegistry screenEffects() {

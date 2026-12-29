@@ -47,7 +47,7 @@ public final class MayorPanel implements Feature {
      * Like the clock's {@link EventTimers#SOON_MINUTES}, so the card is on the HUD only while
      * something is happening (round 4), and a test can make the run independent of the hour.
      */
-    public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.mayor.soon_minutes", 5, 0, 30);
+    public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.mayor.soon_minutes", 0, 0, 30);
 
     /** The minister under the mayor in Calendar and Events. */
     public static final Setting<Boolean> CALENDAR = Setting.toggle("everyday.mayor.calendar", true);

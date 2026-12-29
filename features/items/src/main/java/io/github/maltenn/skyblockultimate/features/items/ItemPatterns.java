@@ -29,9 +29,6 @@ final class ItemPatterns {
      *  Skyblocker AbstractContainerScreenMixin "Locked Backpack Slot N" correctly stay unmatched); OBSERVED */
     static final TextPattern PAGE_NAME = TextPattern.of("menu.items.storage_icon",
             "(?i)(?:Ender Chest Page|Backpack Slot) [0-9]+.*", "Ender Chest Page 2", "Backpack Slot 3");
-    /** Source: Skyblocker BitsHelper.java; OBSERVED */
-    static final TextPattern BITS_COST = TextPattern.of("items.cookie.bits_cost",
-            "([0-9][0-9,]{0,17}) Bits", "5,000 Bits", "10 Bits");
     private static final String AMOUNT = "((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?[kKmMbB]?)";
     private static final String RATIO = ":\\s*" + AMOUNT + "\\s*/\\s*" + AMOUNT;
     /** Source: Skyblocker ItemUtils.java (FUEL_PREDICATE, lore line "Fuel: "); OBSERVED */
@@ -55,6 +52,17 @@ final class ItemPatterns {
     /** Source: Skyblocker radialMenu/menus/WardrobeMenu.java; OBSERVED */
     static final TextPattern NAVIGATION = TextPattern.of("menu.items.navigation",
             "(?i)Go Back|Close|Next Page|Previous Page", "Go Back", "Close", "Next Page", "Previous Page");
+    /** Source: live recordings 2026-12-14 to 2026-12-21 (an arrow in Pets, Accessory Bag, Auctions Browser and others); VERIFIED */
+    static final TextPattern NEXT_PAGE = TextPattern.of("menu.page.next", "Next Page", "Next Page");
+    /** Source: live recordings 2026-12-14 to 2026-12-21 (an arrow, as above); VERIFIED */
+    static final TextPattern PREVIOUS_PAGE = TextPattern.of("menu.page.previous", "Previous Page", "Previous Page");
+    /** Source: live recordings 2026-12-14 to 2026-12-21 (a head in Ender Chest and backpack pages); VERIFIED */
+    static final TextPattern NEXT_STORAGE_PAGE = TextPattern.of("menu.page.next_storage", "Next Page →", "Next Page →");
+    /** Source: live recordings 2026-12-14 to 2026-12-21 (a head, as above); VERIFIED */
+    static final TextPattern PREVIOUS_STORAGE_PAGE = TextPattern.of("menu.page.previous_storage", "← Previous Page",
+            "← Previous Page");
+    /** Source: SkyHanni PageScrolling.kt (menus it never turns a page in); OBSERVED */
+    static final TextPattern PLAIN_CHEST = TextPattern.of("menu.page.plain_chest", "(?:Large )?Chest", "Chest", "Large Chest");
     /** Source: Skyblocker EventCalendarLookup.java; OBSERVED */
     static final TextPattern BONUS = TextPattern.of("items.wiki.bonus", "Bonus (?<event>.+)", "Bonus Fishing Festival");
     /** Source: Skyblocker EventCalendarLookup.java; OBSERVED */

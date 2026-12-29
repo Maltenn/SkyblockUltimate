@@ -134,6 +134,8 @@ carnival.time_left	Game time left in seconds
 carnival.tokens	Carnival Tokens
 carnival.tokens_earned	Carnival Tokens this session
 carnival.tokens_per_game	Tokens you get per game
+carry.left	Carries left to do
+carry.open	Carry orders not finished
 chat.bridge_count	Messages from Discord this session
 chat.bridge_last_message	Last message from Discord
 chat.bridge_last_name	Who wrote last from Discord
@@ -2131,18 +2133,18 @@ items.supercraft_crafted_session	Items crafted this session
 items.supercraft_item	Item of the recipe
 items.supercraft_limit	Item that runs out first
 items.supercraft_locked	You have not unlocked the recipe
-items.supercraft_locked_targets	Planned items you cannot craft yet
+items.supercraft_locked_targets	Listed items you cannot craft yet
 items.supercraft_max	Times you can craft it
 items.supercraft_max_items	Items you get from it
-items.supercraft_missing_cost	Price of what is missing
-items.supercraft_missing_items	Items missing
+items.supercraft_missing_cost	Price of all missing materials
+items.supercraft_missing_items	Materials missing for crafts
 items.supercraft_next_cost	Price of one more
 items.supercraft_next_target	Next item to craft
 items.supercraft_saved_recipes	Recipes saved
 items.supercraft_short	Items missing for one more
-items.supercraft_targets	Planned items
-items.supercraft_targets_done	Planned items done
-items.supercraft_targets_ready	Planned items ready to craft
+items.supercraft_targets	Listed items with a recipe
+items.supercraft_targets_done	Listed items done
+items.supercraft_targets_ready	Listed items ready to craft
 items.superpairs_best	Best pair left
 items.superpairs_clicks_left	Clicks left
 items.superpairs_collected	Pairs found
@@ -2564,6 +2566,7 @@ party.in_party	You are in a party
 party.in_range	Members near you
 party.leader	Party leader
 party.members	Names of the members
+party.needs_help	Party members who need help
 party.out_of_range	Members far away
 party.previous_leader	Leader before the last transfer
 party.role	Your party role
@@ -3221,6 +3224,8 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !auction.listing_ended	The time of your auction runs out
 !bank.interest	The bank pays you interest
 !beach_ball.done	A beach ball pays its Fishy Treats
+!carry.counted	A carry is counted
+!carry.finished	A carry order is finished
 !items.price_alert	A price you set an alert for is reached
 !items.shop_upgrades_done	A Community Shop upgrade is done
 !bestiary.near	A Bestiary tier is almost reached
@@ -3835,6 +3840,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !garden.visitor_rare_found	A rare visitor is seen
 !garden.visitor_rare_reward	A visitor offers a rare reward
 !garden.visitor_stock_changed	The items missing for visitors change
+!garden.visitor_stopped	Your click on a visitor's offer is stopped
 !garden.visitors_all_covered	You have all items for your visitors
 !garden.weight_complete	Your farming weight is fully known
 !garden.weight_milestone	Your farming weight passes a round number
@@ -3948,10 +3954,10 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !items.stray_escaped	A stray rabbit escapes
 !items.stray_seen	A stray rabbit appears
 !items.supercraft_crafted	You supercraft an item
-!items.supercraft_plan_ready	You have all items for your craft plan
+!items.supercraft_plan_ready	You can craft an item on your list
 !items.supercraft_read	The most you can supercraft is worked out
-!items.supercraft_recipe_saved	You add a recipe to your craft plan
-!items.supercraft_target_done	You have crafted a planned amount
+!items.supercraft_recipe_saved	You open a recipe that is new
+!items.supercraft_target_done	You have crafted a listed amount
 !items.superpairs_finished	A Superpairs game ends
 !items.superpairs_match_ready	You know a pair in Superpairs
 !items.superpairs_powerup	You find a Superpairs powerup

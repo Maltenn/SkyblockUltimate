@@ -822,7 +822,7 @@ public final class TourStage {
         boolean safe = settings.get(Appearance.SAFE_COLORS);
         Map<Id, Element> cards = new LinkedHashMap<>();
         cards.put(CARDS[0], Ui.card(Ui.row("Pest cooldown", "Ready", Tone.SUCCESS)));
-        cards.put(Id.of("items.cookie_bits"), Ui.card(Ui.row("Cookie buff", "2h left", Tone.WARNING)));
+        cards.put(Id.of("everyday.bits"), Ui.card(Ui.row("Cookie buff", "2h left", Tone.WARNING)));
         cards.put(CARDS[1], Ui.card(Ui.row("Farming tool", "Wrong one", Tone.DANGER)));
         float middle = Math.round(w / 2);
         float y = Math.max(10, Math.round(h / 2 - 100));

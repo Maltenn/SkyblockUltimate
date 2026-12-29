@@ -30,6 +30,9 @@ public final class CookieBuff implements Feature {
     /** Source: SkyHanni BitsApi.kt (sbmenunocookieactive, cookiemenucookieactive); OBSERVED */
     public static final TextPattern INACTIVE = TextPattern.of("items.cookie.inactive",
             "(?i).*(?:not active|do not currently have a).*", "Status: Not active!", "You do not currently have a");
+    /** Source: Skyblocker BitsHelper.java; OBSERVED */
+    public static final TextPattern BITS_COST = TextPattern.of("items.cookie.bits_cost",
+            "([0-9][0-9,]{0,17}) Bits", "5,000 Bits", "10 Bits");
     private static final String WIDGET = "Cookie Buff";
 
     private CookieBuff() {}

@@ -63,6 +63,7 @@ class GardenTest {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> time,
                 modules.toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
+        harness.kernel().settings().set(ContestWatch.REMIND, true);
     }
 
     private void enterGarden() {

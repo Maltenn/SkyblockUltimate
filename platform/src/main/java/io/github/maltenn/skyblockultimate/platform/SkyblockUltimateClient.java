@@ -107,6 +107,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.MenuKeyHost;
 import io.github.maltenn.skyblockultimate.platform.item.ItemViewKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -567,10 +568,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(Id.of("foraging.shard_goals")) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 item -> ShardGoals.shard(item).isPresent());
         itemKeys.register(keyCategory);
+        new MenuKeyHost(services.menuKeys(), () -> kernel.services().get(SkyblockState.class).menu(),
+                menuExtras::searchFocused).register(keyCategory);
         var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
         viewKeys.register(keyCategory);
         itemHooks.nameOnly(viewKeys::nameOnly);
         CameraLock.install(services.cameraInput(), this, keyCategory);
+        ToolKeyHook.install(services.toolKeys(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
                 && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post, id -> {
@@ -1027,6 +1031,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("fishing", () -> fishingWatch.tick(client));
         safely("inventory", () -> tickInventory(client));
         publishHeldItem(client);
+        safely("farming keys", () -> ToolKeyHook.tick(client)); // right after what is in hand
         // The playtest card says what to do and where; the checklist would sit on top of it.
         safely("recording guide", () -> guide.tick(recorder.isRecording() && !playtest.running()));
         safely("playtest", playtest::tick);

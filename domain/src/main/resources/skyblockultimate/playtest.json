@@ -537,7 +537,6 @@
             "everyday.event_timers",
             "everyday.pet",
             "everyday.bits",
-            "items.cookie_bits",
             "everyday.mayor",
             "everyday.connection",
             "everyday.skyblock_xp"
@@ -827,6 +826,7 @@
           "title": "Coins, skills and pickups",
           "todo": [
             "Go to the Hub forest or mine",
+            "Add the Skill XP card in /sbu hud",
             "Break blocks for two minutes",
             "Pick up what drops",
             "Let a sack compact a stack, e.g. 160 into 1 enchanted",
@@ -906,6 +906,7 @@
           "title": "Skill goal",
           "where": "At a farm, forest or mine",
           "todo": [
+            "Add the Skill XP card in /sbu hud",
             "Open /skills, then the menu of the skill you will train",
             "Click the level on the goal card beside it",
             "Train for a minute and hold the details key",
@@ -1495,7 +1496,7 @@
         },
         {
           "id": "wardrobe",
-          "title": "Wardrobe overview",
+          "title": "Wardrobe",
           "where": "Anywhere",
           "todo": [
             "Type /wardrobe and visit every page once",
@@ -1522,8 +1523,7 @@
             "item-wardrobe"
           ],
           "enable": [
-            "items.wardrobe",
-            "items.loadouts"
+            "items.wardrobe"
           ]
         },
         {
@@ -1751,10 +1751,12 @@
             "Open the recipe book in your inventory, close the screen",
             "Turn on items.inventory_tidy, open the inventory",
             "Move, split and shift-click a few items",
+            "Turn on Hide the 2x2 crafting grid, open the inventory again",
             "Go to /lobby and open the inventory again"
           ],
           "judge": [
             "No recipe book and no button on SkyBlock",
+            "No crafting grid either, and no item was lost",
             "The inventory is centred, panels beside it fit",
             "In the lobby the recipe book is open as before"
           ],
@@ -1764,6 +1766,32 @@
           "enable": [
             "items.inventory_tidy"
           ]
+        },
+        {
+          "id": "page_keys",
+          "title": "Turn pages by key",
+          "todo": [
+            "Open /ah, go to the Auctions Browser",
+            "Press the right arrow, then the left arrow",
+            "Hold the right arrow",
+            "Do the same in Pets and in an Ender Chest page",
+            "Press right on the last page",
+            "Click the search box of the mod, press the arrows"
+          ],
+          "judge": [
+            "One press turns one page",
+            "Holding turns only one",
+            "The last page stays open",
+            "While you type no page turns",
+            "Tooltips under the mouse stay"
+          ],
+          "features": [
+            "item-page-keys"
+          ],
+          "enable": [
+            "items.page_keys"
+          ],
+          "optional": true
         },
         {
           "id": "abilities",
@@ -1810,6 +1838,7 @@
           "todo": [
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
+            "Turn on Hide repeated messages in Chat filter",
             "Clear, type /warp and a space, press Tab",
             "Right-click a message",
             "Run /warp nowhere, /ping, then /warp nowhere",
@@ -1846,7 +1875,6 @@
             "everyday.calculator",
             "everyday.chat_channel",
             "everyday.chat_filter",
-            "everyday.chat_repeat",
             "everyday.chat_bridge",
             "everyday.warp_alias",
             "everyday.chat_confirm",
@@ -1958,6 +1986,8 @@
           "where": "Hub, with one or two friends",
           "todo": [
             "Join or make a party before and after logging in",
+            "Have one member close the game, wait, then come back",
+            "Set the Party card to Always in /sbu hud",
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
@@ -1966,7 +1996,8 @@
             "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
-            "The card lists everyone with the right leader",
+            "No Party card until the member is offline; gone when back",
+            "On Always it lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
@@ -2557,7 +2588,7 @@
           "where": "Private Island, with an Inferno Minion",
           "todo": [
             "Record with /sbu record",
-            "Turn on the guard, open a fuelled Inferno Minion",
+            "Open a fuelled Inferno Minion",
             "Hover the fuel and the pickup button",
             "Click the fuel once and do not repeat",
             "Collect one stack, then use Collect All",
@@ -2565,7 +2596,7 @@
           ],
           "judge": [
             "Fuel kind and count match the slot",
-            "With the guard on, the first click is stopped",
+            "The first click is stopped, the second goes through",
             "Collect All is never stopped",
             "Profit rises by the loot, falls by the added fuel",
             "Note seconds between actions with and without fuel"
@@ -2752,10 +2783,10 @@
         },
         {
           "id": "supercraft_plan",
-          "title": "Craft plan",
+          "title": "Craft from the list",
           "where": "Anywhere, /viewrecipe and /collections",
           "todo": [
-            "Set two targets and 64, 1k in /sbu settings craft",
+            "/sbu settings shopping: two items, craft amounts 64, 1k",
             "Open both targets' recipes once",
             "Open a collection whose next tier gives a recipe",
             "Supercraft one target once"
@@ -2772,7 +2803,7 @@
             "item-supercraft"
           ],
           "enable": [
-            "items.supercraft_presets",
+            "items.shopping_list",
             "items.supercraft_max",
             "items.sack_contents"
           ],
@@ -4418,6 +4449,30 @@
           "optional": true
         },
         {
+          "id": "carry_tracker",
+          "title": "Carries",
+          "where": "Any slayer area, with a friend",
+          "todo": [
+            "Type /sbu carry add <friend> rev1 2 1000",
+            "Let your friend spawn and kill two tier I bosses beside you",
+            "Trade: get 1,000 coins, then give 500 back",
+            "Finish one dungeon run together with an order for that floor"
+          ],
+          "judge": [
+            "Each boss of your friend counts once, no other one does",
+            "The coins you got are added and those you gave are taken off",
+            "The dungeon run counts once",
+            "The card goes away by itself"
+          ],
+          "features": [
+            "combat-carry"
+          ],
+          "enable": [
+            "combat.carry"
+          ],
+          "optional": true
+        },
+        {
           "id": "zealots",
           "title": "Zealots",
           "where": "The End",
@@ -5562,8 +5617,7 @@
             "perf-fishing"
           ],
           "enable": [
-            "fishing.clutter",
-            "performance.fishing"
+            "fishing.clutter"
           ]
         },
         {
@@ -7165,6 +7219,7 @@
           "todo": [
             "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
+            "Set the Star Cult reminder to 60 in /sbu settings cult",
             "Wait near a Star Cult meeting start, or note the countdown",
             "During Mithril Gourmand, carry and deliver Tasty Mithril",
             "During a Raffle, hand in a few tickets"
@@ -7675,6 +7730,7 @@
             "Profit and repeats look right",
             "Fusion Box counts after one Confirm",
             "After a fusion the Fusion Box lists it with both shards",
+            "The machine offers what the list calls not tried yet",
             "Second preview counts as many shards as you got",
             "Note Owned lines in Fusion Box and Shard Fusion",
             "Note the full PURE REPTILE line if it shows",
@@ -8514,6 +8570,29 @@
           ]
         },
         {
+          "id": "visitor_guard",
+          "title": "Visitor guard",
+          "todo": [
+            "Open an offer with a rare reward, or a visitor new to you",
+            "Click Refuse Offer once and read the chat",
+            "Open an offer that shows a loss and click Accept Offer once",
+            "Click again within 3 s if you want to go through with it"
+          ],
+          "judge": [
+            "The first click does nothing and chat says why",
+            "The second click goes through",
+            "Any other offer takes the first click"
+          ],
+          "features": [
+            "farm-visitor-guard"
+          ],
+          "enable": [
+            "garden.visitors",
+            "garden.visitor_guard"
+          ],
+          "optional": true
+        },
+        {
           "id": "composter",
           "title": "Composter",
           "todo": [
@@ -8904,6 +8983,33 @@
           "optional": true
         },
         {
+          "id": "farm_keys",
+          "title": "Farming keys",
+          "where": "Your Garden, a crop plot",
+          "todo": [
+            "Set Farming: walk left to J, Farming: break to a side button",
+            "Hold a farming tool, hold both and farm a lane",
+            "While holding them open the inventory, close it",
+            "Switch to another item while holding them",
+            "Hold them and Alt+Tab away and back",
+            "Set Farming: jump to J too, leave Controls"
+          ],
+          "judge": [
+            "You walk and break only while you hold the keys",
+            "Everything stops in each of the three cases",
+            "Nothing starts again until you press anew",
+            "Your usual keys still work",
+            "Chat names the two actions on one key"
+          ],
+          "features": [
+            "farm-keys"
+          ],
+          "enable": [
+            "garden.farm_keys"
+          ],
+          "optional": true
+        },
+        {
           "id": "steady_crops",
           "title": "Straight crops",
           "where": "Your Garden, a sunflower or wild rose plot",
@@ -9066,7 +9172,7 @@
           "title": "Contest planning",
           "where": "Hub: the calendar, Jacob and Anita",
           "todo": [
-            "Set your crops in Jacob's contest",
+            "In Jacob's contest, turn the reminder on, set your crops",
             "Open the calendar, then two of its months",
             "Hover Extra Farming Fortune at Anita",
             "Carry Zorro's Cape, claim in Your Contests",
@@ -9911,6 +10017,7 @@
             "/sbu room warp at a far ledge, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
+            "Have an Odin pack? Copy it, then /sbu room import",
             "Play more runs until the same room comes back",
             "First visit: follow the hollow dots to a secret",
             "Same room again: follow the solid line",
@@ -9931,7 +10038,8 @@
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
             "Boss marks go with their phase and are back next run",
-            "Import shows a preview and changes nothing yet"
+            "Import shows a preview and changes nothing yet",
+            "Odin marks sit on their blocks, in long rooms too"
           ],
           "features": [
             "dungeon-room-waypoints"
@@ -12712,6 +12820,7 @@
           "title": "Advent Calendar",
           "where": "SkyBlock Menu, in December",
           "todo": [
+            "Turn on its reminder in /sbu settings advent",
             "Open Advent Calendar from the SkyBlock Menu",
             "Open one day's gift and look at the calendar again",
             "Note the time a new day unlocks"
@@ -12852,6 +12961,7 @@
           "title": "New Year Cakes",
           "where": "Cake Bag, Ender Chest, AH; Baker at New Year",
           "todo": [
+            "Turn on the reminder in /sbu settings cakes",
             "Open your New Year Cake Bag",
             "Open an Ender Chest page and a backpack",
             "Search the AH for New Year Cake",
@@ -12888,7 +12998,7 @@
           "todo": [
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
-            "Click Add to buy list and check the buy list targets",
+            "Click Add to shopping list and check the list",
             "Type zealot in the box above the menu and open a mob"
           ],
           "judge": [
@@ -12908,11 +13018,11 @@
         },
         {
           "id": "shopping_list",
-          "title": "Buy list",
+          "title": "Shopping list",
           "where": "Any island with a Bazaar",
           "todo": [
             "Record with /sbu record",
-            "Set /sbu settings shopping › Items to `Enchanted Hay Bale:2`",
+            "Type /sbu buy Enchanted Hay Bale 2",
             "Open your sacks once",
             "Open Enchanted Hay Bale recipe (Crafting Table, Supercraft)",
             "Open the Bazaar page for Wheat",

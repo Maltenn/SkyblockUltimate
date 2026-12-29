@@ -52,6 +52,22 @@ final class PartyPatterns {
             "Kicked (?:\\[[^\\]]{1,20}] )?(?<player>\\w{1,16}) because they were offline\\.",
             "Kicked [MVP+] Throwpo because they were offline.");
 
+    /**
+     * Five minutes to come back.
+     * Source: Odin PartyUtils.kt (leaderDisconnected), noammaddons PartyUtils.kt (memberDisconnected),
+     * Skysoft ChatTabMessageRouter.kt; OBSERVED
+     */
+    static final TextPattern DISCONNECTED = TextPattern.anchored("chat.party.disconnected", "has disconnected",
+            "(?:The party leader, )?(?:\\[[^\\]]{1,20}] )?(?<player>\\w{1,16}) has disconnected, they have \\d{1,2} minutes? to rejoin before (?:they are removed from the party|the party is disbanded)\\.",
+            "[MVP+] Alex has disconnected, they have 5 minutes to rejoin before they are removed from the party.",
+            "The party leader, [VIP] Bob has disconnected, they have 5 minutes to rejoin before the party is disbanded.");
+
+    /** Source: Odin PartyUtils.kt (leaderRejoined), noammaddons PartyUtils.kt (rejoined), Skysoft ChatTabMessageRouter.kt; OBSERVED */
+    static final TextPattern REJOINED = TextPattern.anchored("chat.party.rejoined", "has rejoined",
+            "(?:The party leader,? )?(?:\\[[^\\]]{1,20}] )?(?<player>\\w{1,16}) has rejoined\\.",
+            "[MVP+] Alex has rejoined.",
+            "The party leader [VIP] Bob has rejoined.");
+
     /** Source: SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt; OBSERVED */
     static final TextPattern TRANSFERRED = TextPattern.anchored("chat.party.transferred", "transferred",
             "The party was transferred to (?:\\[[^\\]]{1,20}] )?(?<leader>\\w{1,16}) (?:because (?:\\[[^\\]]{1,20}] )?(?<left>\\w{1,16}) left|by (?:\\[[^\\]]{1,20}] )?(?<by>\\w{1,16}))\\.?",
@@ -90,6 +106,6 @@ final class PartyPatterns {
             "Bob");
 
     static final List<TextPattern> ALL = List.of(YOU_JOINED, MEMBER_JOINED, PARTYING_WITH, FINDER_JOINED, FINDER_QUEUED, FINDER_DELISTED,
-            MEMBER_LEFT, MEMBER_OFFLINE, TRANSFERRED, LEADER_PROMOTED,
+            MEMBER_LEFT, MEMBER_OFFLINE, DISCONNECTED, REJOINED, TRANSFERRED, LEADER_PROMOTED,
             ROLE_CHANGED, LIST_HEADER, LIST_ROW, NAME_IN_LIST);
 }
