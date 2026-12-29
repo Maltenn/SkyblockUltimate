@@ -267,6 +267,51 @@ class HudMotionTest {
         assertEquals(-999, itemY(frame()), "the next one falls too");
     }
 
+    private static Element door(String item, long millis) {
+        return new Element.Reveal(Element.Reveal.Scene.DOOR, item, "Name of " + item, "Somewhere 1/9", 0xFFAA00, millis);
+    }
+
+    private boolean itemSeen() {
+        return frame().stream().anyMatch(c -> c.startsWith("item "));
+    }
+
+    private void wait(int ms) {
+        for (int t = 0; t < ms; t += 50) {
+            clock.advanceMillis(50);
+            frame();
+        }
+    }
+
+    @Test
+    void aDoorOpensShutsAndOpensAgainForTheNextDrop() {
+        content = door("SCYTHE_BLADE", 6000);
+        add(Anchor.TOP_CENTER);
+        assertFalse(itemSeen(), "shut");
+        wait(2000);
+        assertTrue(itemSeen(), "open");
+        assertTrue(hud.animating());
+        hud.invalidate(CARD);
+        assertTrue(itemSeen(), "a value that changes does not shut it");
+        wait(4000);
+        assertFalse(itemSeen(), "shut at the end");
+        assertFalse(hud.animating());
+        say(door("WARDEN_HEART", 6000));
+        assertFalse(itemSeen(), "the next one starts shut");
+        wait(2000);
+        assertTrue(itemSeen());
+        // Goes while open: it fades as it is, and does not begin again.
+        say(Element.EMPTY);
+        frame();
+        wait(50);
+        wait(1000);
+        say(door("WARDEN_HEART", 6000));
+        wait(300);
+        assertFalse(itemSeen(), "the same again after a pause plays again");
+        clock.setReducedMotion(true);
+        wait(300);
+        assertTrue(itemSeen(), "standing still it is open");
+    }
+
     @Test
     void withReducedMotionTheItemLiesInItsSlot() {
         clock.setReducedMotion(true);
