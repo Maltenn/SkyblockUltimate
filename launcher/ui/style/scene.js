@@ -58,7 +58,7 @@ function item(name, size = 16) {
   return n;
 }
 
-const LOOK = "appearance.style.theme", ACCENT = "appearance.style.accent", FONT = "appearance.style.font";
+const MOVES = "appearance.style.motion", LOOK = "appearance.style.theme", ACCENT = "appearance.style.accent", FONT = "appearance.style.font";
 const EDGE = "appearance.style.text_edge", OPACITY = "appearance.style.card_opacity";
 const on = (v, id) => v[id] === true;
 const percent = (v, id) => v[id] / 100;
@@ -347,7 +347,7 @@ function screen(v, part, typing) {
   if (kind === "tip") return [place("mid", tooltip(v))];
   if (kind === "menu") return [place("top", menu(v)), place("npc-at", npc(v))];
   if (kind === "pause") return [place("mid", pause(v))];
-  if (kind === "motion") return [place("left", cards(v)), place("aside slides", menu(v))];
+  if (kind === "motion") return [place("left", cards(v)), place(`aside slides mo-${v[MOVES]}`, menu(v))];
   if (kind === "tab") return [place(v["appearance.game_ui.tab_design"] === "strip" && on(v, "appearance.game_ui.tab_list") ? "strip-at" : "top", tab(v)), place("foot back", bottom(v))];
   if (kind === "notices") {
     return [place("top", boss(v)), place(on(v, "appearance.notices.show") ? `note-at ${v["appearance.notices.design"]}` : "chat-at", notice(v)),
@@ -381,12 +381,15 @@ export function show(frame, style, { part = "", typing = false, least = LEAST } 
   }
 }
 
+/** A little menu that comes and goes in the way an option moves. */
+const motion = (v) => el("div", `mover mo-${v[MOVES]}`, el("i"), el("i"), el("i"));
+
 const PICTURES = {
   font: () => el("div", "aa", "Aa 12"),
   edge: () => el("div", "aa on-world", "Text"),
   accent: () => el("div", "swatch"),
   board, bars, level, tab, title, rows, guide,
-  xp, notice,
+  xp, notice, motion,
   boss: (v) => boss(v, BOSSES.slice(0, 1)),
   hotbar: (v) => hotbar(v, HELD.slice(0, 4)),
   card: (v) => card(v, CARDS[1]),

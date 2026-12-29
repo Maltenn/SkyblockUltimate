@@ -81,7 +81,7 @@ export class StyleCode {
 /**
  * The parts of the setup the launcher can show: only settings a style holds. That leaves out the
  * sounds, the inventory on screen, the color-blind colors, a feature's own design, and an option that would switch on
- * something of the player's comfort (Motion: None).
+ * something of the player's comfort (Motion: None). A control that waits for such a setting is simply shown.
  */
 export function parts(builder) {
   const held = new Set(builder.code.settings.map((row) => row.setting));
@@ -92,6 +92,7 @@ export function parts(builder) {
       ...part,
       controls: part.controls
         .filter((c) => c.view || c.options || held.has(c.setting))
+        .map((c) => (c.only && !held.has(c.only.setting) ? { ...c, only: undefined } : c))
         .map((c) => (c.options ? { ...c, options: c.options.filter(offered).map(trimmed).filter((o) => Object.keys(o.set).length) } : c))
         .filter((c) => !c.options || c.options.length > 1),
     }))
