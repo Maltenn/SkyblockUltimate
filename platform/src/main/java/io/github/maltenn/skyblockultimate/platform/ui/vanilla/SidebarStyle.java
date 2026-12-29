@@ -103,7 +103,7 @@ public final class SidebarStyle {
 
     /** The player's board laid out, kept while nothing about it changes. */
     private record Laid(Board board, BoardLook look, Theme theme, boolean crisp, int scale, float want, float width,
-            BoardLook.Drawn drawn) {
+            boolean goesOn, BoardLook.Drawn drawn) {
         boolean fits(Board board, BoardLook look, Theme theme, boolean crisp, int scale) {
             return this.board == board && this.look == look && this.theme == theme && this.crisp == crisp
                     && this.scale == scale;
@@ -206,7 +206,8 @@ public final class SidebarStyle {
         try {
             Theme theme = VanillaStyle.theme();
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
-                    (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
+                    (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL,
+                    live && VanillaStyle.host() != null && VanillaStyle.host().runtime().boardGoesOn());
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
             float tall = live ? settledHeight(drawn.height()) : drawn.height();
             float top = Math.max(MARGIN, Math.round(height / 2f - tall * 2 / 3f));
@@ -307,9 +308,9 @@ public final class SidebarStyle {
         laidLeast = least;
         float want = same ? laid.want() : Math.max(least, look.width(board, pen));
         float width = settled(want, look);
-        if (!same || rising || laid.width() != width) {
+        if (!same || rising || laid.width() != width || laid.goesOn() != pen.goesOn()) {
             rising = false;
-            laid = new Laid(board, look, pen.theme(), pen.crisp(), scale, want, width, look.draw(board, pen, width));
+            laid = new Laid(board, look, pen.theme(), pen.crisp(), scale, want, width, pen.goesOn(), look.draw(board, pen, width));
         }
         return laid.drawn();
     }

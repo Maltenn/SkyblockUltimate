@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Cards that hang under our scoreboard, drawn as more lines of it: whichever {@link BoardLook} the player picked, the
@@ -31,6 +32,8 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
     private static final float ICON_GAP = 3;
     private static final float TILE_GAP = 2;
     private static final float SMALL = 8 / 9f;
+    /** The longest value that fits a block of half the scoreboard's width. */
+    private static final float HALF = 50;
     /** One block of {@link BoardLook#TILES}, known again by its style when its ground is drawn. */
     private static final BoxStyle TILE = BoxStyle.NONE.withPadding(new Insets(6, 3, 6, 3));
     private static final ColorRef WHITE = ColorRef.argb(0xFFFFFFFF);
@@ -45,8 +48,9 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
      * {@code card}, already folded to the lines it may show, as lines of this scoreboard.
      *
      * @param icon the item that stands for the card, or null
+     * @param width how wide a text is, for what fits beside each other
      */
-    public Element.Box apply(Element.Box card, String icon) {
+    public Element.Box apply(Element.Box card, String icon, ToDoubleFunction<Element.Text> width) {
         List<Element> rows = new ArrayList<>();
         lines(card.child(), rows);
         if (icons && icon != null && look != BoardLook.HYPIXEL && look != BoardLook.TILES && !rows.isEmpty()) {
@@ -54,7 +58,7 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
         }
         List<Element> out = new ArrayList<>(rows.size());
         if (look == BoardLook.TILES) {
-            tiles(rows, icons ? icon : null, out);
+            tiles(rows, icons ? icon : null, width, out);
             return new Element.Box(new Element.Flow(false, out, TILE_GAP, Align.STRETCH), BoxStyle.NONE.withPadding(padding()));
         }
         for (Element row : rows) {
@@ -166,7 +170,7 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
         return look == BoardLook.HYPIXEL && ThemeTokens.KEY_VALUE.equals(color) ? HYPIXEL_KEY : color;
     }
 
-    private void tiles(List<Element> rows, String icon, List<Element> out) {
+    private void tiles(List<Element> rows, String icon, ToDoubleFunction<Element.Text> width, List<Element> out) {
         List<Fact> pair = new ArrayList<>(2);
         List<Element> strip = new ArrayList<>();
         String next = icon;
@@ -181,7 +185,13 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
             pair.add(fact.picture() != null || next == null ? fact
                     : new Fact(fact.label(), fact.value(), new Element.ItemIcon(next, ICON)));
             next = null; // the first block has the card's picture
-            if (pair.size() == 2) {
+            if (width.applyAsDouble(fact.value()) > HALF) {
+                // Too long for half the width: it has a line of its own, and so has the one before it.
+                Fact wide = pair.removeLast();
+                across(pair, out);
+                pair.add(wide);
+                across(pair, out);
+            } else if (pair.size() == 2) {
                 across(pair, out);
             }
         }

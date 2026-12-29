@@ -214,6 +214,11 @@ public final class ElementLayout {
         return !(e instanceof Element.Box b && b.style().background() == null && b.child() instanceof Element.Bar);
     }
 
+    /** How wide a line of text is. */
+    public float width(Element.Text text) {
+        return NarrowRows.width(measurer, text);
+    }
+
     public LayoutNode layout(Element element, Constraints c) {
         if (narrow && (element instanceof Element.Ring r && r.size() > c.maxWidth()
                 || element instanceof Element.ItemIcon i && i.size() > c.maxWidth())) return OMIT;

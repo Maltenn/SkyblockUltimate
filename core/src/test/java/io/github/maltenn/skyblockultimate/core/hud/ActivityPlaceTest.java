@@ -152,9 +152,12 @@ class ActivityPlaceTest {
             assertEquals(game ? 0 : 1, seen.items, look + " has the card's picture once");
             assertEquals(look == BoardLook.RECEIPT || look == BoardLook.HEADER_RECEIPT, seen.dots > 3, look + " has dots");
             assertEquals(look == BoardLook.LEDGER, seen.tinted > 0, look + " has the island's edge");
+            assertEquals(look != BoardLook.TILES, hud.boardGoesOn(), look + " is one piece with the scoreboard");
             assertEquals(BOARD.width(), hud.drawnRects().get(GARDEN).width(), look + " is as wide as the scoreboard");
         }
         hud.setBoardCards(null);
+        frame();
+        assertFalse(hud.boardGoesOn());
         Seen own = new Seen();
         frame();
         frame(own);

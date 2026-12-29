@@ -50,8 +50,13 @@ public enum BoardLook {
      * @param crisp the game font: text sits on whole pixels at its own size
      * @param edge the edge every text gets
      * @param opacity the background's opacity, 0 to 1
+     * @param goesOn whether cards hang right under it ({@link BoardCards}), so that it has no lower edge
      */
-    public record Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise) {
+    public record Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise,
+            boolean goesOn) {
+        public Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise) {
+            this(measure, theme, crisp, edge, opacity, rise, false);
+        }
     }
 
     /** The widest and highest a recorded board is. */
@@ -251,7 +256,14 @@ public enum BoardLook {
                 case HYPIXEL -> out.fillRect(0, 0, width, h, 0, seen(0xFF000000, 0.45f));
                 default -> {
                     if (ink.outline() != 0) {
-                        out.strokeRect(-1, -1, width + 2, h + 2, 1, 0, seen(ink.outline(), 1));
+                        int line = seen(ink.outline(), 1);
+                        if (pen.goesOn()) {
+                            out.fillRect(-1, -1, width + 2, 1, 0, line);
+                            out.fillRect(-1, 0, 1, h, 0, line);
+                            out.fillRect(width, 0, 1, h, 0, line);
+                        } else {
+                            out.strokeRect(-1, -1, width + 2, h + 2, 1, 0, line);
+                        }
                     }
                     out.fillRect(0, 0, width, h, 0, seen(ink.back(), ink.game() ? 0.75f : 1));
                     if (look == LEDGER) {

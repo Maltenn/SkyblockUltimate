@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardCards;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
@@ -126,6 +127,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private CardLook cardLook = CardLook.PLAIN;
     /** How cards that hang under our scoreboard are drawn, or null while the game draws its own. */
     private BoardCards boardCards;
+    private boolean boardGoesOn;
     /** The holiday the card edges wear, or null: then none of this costs anything. */
     private Season season;
     private final SeasonEdge edges = new SeasonEdge();
@@ -773,6 +775,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      */
     public void frame(Painter painter, HudSpace space, Map<VanillaElement, Rect> vanillaGui, Id context) {
         panels.clear();
+        boardGoesOn = false;
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             if (slot.resting()) {
@@ -992,6 +995,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return slot.uncovered == null ? slot.presence.value() : slot.presence.value() * slot.uncovered.value();
     }
 
+    /** Whether the cards right under our scoreboard were drawn as one piece with it in the last frame. */
+    public boolean boardGoesOn() {
+        return boardGoesOn;
+    }
+
+    /** Whether this place is right under our scoreboard. */
+    private boolean underBoard(float left, float right, float top) {
+        return board != null && Math.abs(top - board.bottom()) < 3 && left < board.right() && right > board.x();
+    }
+
     /**
      * The shared panel of a joined stack: one HUD card surface around every member that shows,
      * its foot gliding up as a fading member leaves, and a hairline divider where two members
@@ -1045,15 +1058,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         bottom += away(group.getFirst(), away, false);
         if (season != null) {
             // Right under our scoreboard it is the same block: the holiday lies on the top of that, not on the seam.
-            boolean seam = panel.dock && board != null && Math.abs(top - board.bottom()) < 3 && left < board.right() && right > board.x();
+            boolean seam = panel.dock && underBoard(left, right, top);
             panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, !seam, panels.size()));
         }
         if (!panel.dock) {
             paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
             return;
         }
+        boolean seam = panel.onBoard() && underBoard(left, right, top);
+        boardGoesOn |= seam && boardCards.look() != BoardLook.TILES;
         // A docked panel stands for minutes: once nothing moves it is recorded and only replayed.
-        if (panel.stands(theme, left, right, top, bottom, alpha, k, space.factor())) {
+        if (panel.stands(theme, left, right, top, bottom, alpha, k, space.factor(), seam ? 1 : 0)) {
             if (panel.list.isEmpty()) {
                 paintPanel(panel, panel.list, space, left, right, top, bottom, alpha, k, fill);
             }
@@ -1075,8 +1090,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         boolean lines = panel.onBoard();
         if (lines) {
             // Right under the scoreboard it goes on from there, over the seam between the two.
-            float seam = board != null && Math.abs(top - board.bottom()) < 3 && left < board.right() && right > board.x()
-                    ? Dock.LINE * space.factor() : 0;
+            float seam = underBoard(left, right, top) ? Dock.LINE * space.factor() : 0;
             boardCards.surface(target, theme, left, top, w, h, seam, k);
             if (seam > 0) {
                 boardCards.divider(target, theme, left, top - seam, w, k);
@@ -2234,7 +2248,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** A plain card as lines of our scoreboard. */
         Element lined(Element card, ElementLayout cards) {
             CardIcons.Icon icon = CardIcons.of(widget.id());
-            return boardCards.apply(cards.folded((Element.Box) card), icon == null ? null : icon.item());
+            return boardCards.apply(cards.folded((Element.Box) card), icon == null ? null : icon.item(), cards::width);
         }
 
         /** Records the content again at the stack's width, without rebuilding it. */
