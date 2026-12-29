@@ -53,7 +53,7 @@ a note instead. What it says needs no card by default: Inventory space (`everyda
 
 The Garden card (`garden.hud`) holds only things to do. Rates and progress wait for the details key.
 
-Counted again with both (2026-12-29): in 22 of the 23 busy scenes at most three cards are up, in 17 of them it is one, the Now line. In the
+Counted again with both (2026-12-29): in the 23 busy scenes three cards at most are up, in 17 of them only one, the Now line. In the
 recorded real play the average is 1.0 in the Spider's Den and the Park, 0.7 in The End, 0.6 in the Garden, 0.1 on Galatea and 0 in the Hub. The tables
 below are from before; where they name `everyday.full_inventory`, the line now says it.
 
