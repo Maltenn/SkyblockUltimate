@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.hud.HudMoments.Moment;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -19,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.alert.NoticeSample;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
 import io.github.maltenn.skyblockultimate.core.hud.MomentMotion;
+import io.github.maltenn.skyblockultimate.core.hud.MomentStage;
 import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.hud.SeasonEdge;
 import io.github.maltenn.skyblockultimate.core.preset.Presets;
@@ -31,6 +33,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Landing;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -629,13 +632,14 @@ public final class TourStage {
 
     // ---- boss bars, notices and moments -----------------------------------------------------------
 
-    /** The new level plays first, the best hit after it, then both again. */
-    private static final double HIT_AT = 4000;
-    private static final double ROUND = 7600;
+    /** The new level plays first, the new drop and the best hit after it, then all again with the next level. */
+    private static final double PAUSE = 350;
     private static final BossEvent[] BOSSES = {boss("§5§lEnder Dragon", 0.62f, BossEvent.BossBarColor.PURPLE),
         boss("§c§lBarbarian Duke X", 0.35f, BossEvent.BossBarColor.RED)};
-    private String[] played = {"", "", ""};
+    private String[] played = {"", "", "", ""};
     private double roundAt;
+    private int round;
+    private final DrawList drop = new DrawList();
 
     private static BossEvent boss(String name, float progress, BossEvent.BossBarColor color) {
         return new LerpingBossEvent(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), Component.literal(name),
@@ -654,23 +658,51 @@ public final class TourStage {
         }
         String level = settings.get(Looks.LEVEL_MOMENT);
         String hit = settings.get(Looks.BEST_HIT);
-        String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN)};
+        String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN),
+            settings.get(Looks.NEW_DROP)};
+        Moment moment = MomentLayer.sampleLevel(round);
+        double dropAt = level.equals("off") ? 0 : MomentStage.length(moment) + PAUSE;
+        double hitAt = dropAt + DropSample.LENGTH_MS + PAUSE;
         if (!Arrays.equals(wanted, played)) {
             // What was just picked plays at once.
-            boolean onlyHit = !wanted[1].equals(played[1]) && wanted[0].equals(played[0]) && wanted[2].equals(played[2]);
-            roundAt = now() - (onlyHit ? HIT_AT : 0);
+            boolean before = wanted[0].equals(played[0]) && wanted[2].equals(played[2]);
+            boolean onlyDrop = before && !wanted[3].equals(played[3]);
+            boolean onlyHit = before && !onlyDrop && !wanted[1].equals(played[1]);
+            roundAt = now() - (onlyDrop ? dropAt : onlyHit ? hitAt : 0);
             played = wanted;
+        } else if (!still() && now() - roundAt >= hitAt + (hit.equals("off") ? 0 : MomentMotion.LENGTH_MS + PAUSE)) {
+            roundAt = now();
+            round++;
+            return; // the next frame knows the times of the next level
         }
-        double at = still() ? 0 : (now() - roundAt) % ROUND;
+        double at = still() ? 0 : now() - roundAt;
         boolean wide = w / 2 + 91 + 190 <= w;
         notice(at, wide ? 8 : 48);
-        if (!level.equals("off") && at < MomentMotion.LENGTH_MS) {
-            MomentLayer.sampleLevel(out, theme, at, still(), Math.round(w), Math.round(h), h - 75);
+        if (!level.equals("off") && at < MomentStage.length(moment)) {
+            MomentLayer.sampleLevel(out, theme, moment, at, still(), Math.round(w), Math.round(h), h - 75);
+        }
+        if (still() || at >= dropAt && at < dropAt + DropSample.LENGTH_MS) {
+            drop(wanted[3], still() ? Landing.DONE : at - dropAt);
         }
         // Standing still both would lie over each other on a small stage.
-        if (!hit.equals("off") && (still() ? wide : at >= HIT_AT && at < HIT_AT + MomentMotion.LENGTH_MS)) {
-            MomentLayer.sampleHit(out, at - HIT_AT, still(), Math.round(w), Math.round(h));
+        if (!hit.equals("off") && (still() ? wide : at >= hitAt && at < hitAt + MomentMotion.LENGTH_MS)) {
+            MomentLayer.sampleHit(out, at - hitAt, still(), Math.round(w), Math.round(h));
         }
+    }
+
+    private void drop(String look, double at) {
+        String shown = !look.equals("look") ? look : settings.get(Appearance.THEME).equals("vanilla") ? "card" : "slot";
+        Element element = DropSample.of(shown);
+        drop.clear();
+        Size size = element instanceof Element.Box box
+                ? CardSample.record(box, DropSample.WIDGET, CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, drop)
+                : CardSample.plain(element, theme, MEASURE, false, drop);
+        out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        // Under the boss bars.
+        out.pushTransform(Math.round((w - size.width()) / 2), 46, 1);
+        drop.replay(out, null, now(), at);
+        out.popTransform();
+        out.withEdge(null);
     }
 
     private void gameBoss(BossEvent event, int x, int y) {

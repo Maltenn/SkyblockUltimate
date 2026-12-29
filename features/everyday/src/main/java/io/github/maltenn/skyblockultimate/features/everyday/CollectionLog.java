@@ -56,10 +56,12 @@ public final class CollectionLog implements Feature {
     public static final Setting<String> BANNER = Setting.choice("everyday.collection_log.banner", "new", "new", "all", "off");
     public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20).onlyIfNot(BANNER, "off");
     /**
-     * {@code look}: as your look has it. {@code slot}: the log's row, and the item falls into its slot; Overhaul and Lite.
-     * {@code card}: a card with the item, how full the source is and how lucky it was; Classic.
+     * {@code look}: slot or card, as the theme has it. {@code slot}: the log's row, and the item falls into its slot;
+     * Overhaul and Lite start with it, and Classic with {@code card} (presets/appearance.json).
+     * {@code card}: a card with the item, how full the source is and how lucky it was.
+     * {@code party}: rays, a large name and confetti in the item's own colours. {@code door}: two stone doors slide apart.
      */
-    public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "look", "look", "slot", "card")
+    public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "slot", "look", "slot", "card", "party", "door")
             .onlyIfNot(BANNER, "off");
     private static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "lite", "vanilla");
     /** After an island change, for the drops that still wait: the new island comes first. */
@@ -159,7 +161,7 @@ public final class CollectionLog implements Feature {
         visible = false;
         queue = WAITING.open(context);
         settling = SETTLE_TICKS;
-        context.own(context.service(Hud.class).add(CollectionBanner.widget(this::slots), this::visible));
+        context.own(context.service(Hud.class).add(CollectionBanner.widget(this::look), this::visible));
         reload();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             betweenProfiles = id.isEmpty();
@@ -381,7 +383,8 @@ public final class CollectionLog implements Feature {
         if (result.first()) triggers.fire(NEW_SLOT, Map.copyOf(fields));
         var card = new CollectionBanner(slot.item().id(), slot.item().name(), source.name(), sourceFilled,
                 source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
-                slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size(), row(source, slot.item().id()));
+                slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size(), row(source, slot.item().id()),
+                rarity(slot.item().id()), Math.round(settings.get(SECONDS) * 1000));
         String mode = settings.get(BANNER);
         if (mode.equals("all") || mode.equals("new") && result.first()) show(card, name, slot.item().name());
         if (result.first()) {
@@ -396,18 +399,22 @@ public final class CollectionLog implements Feature {
         }
     }
 
-    private boolean slots() {
+    /** slot, card, party or door. */
+    private String look() {
         String look = settings.get(BANNER_LOOK);
-        return look.equals("slot") || look.equals("look") && !settings.get(THEME).equals("vanilla");
+        return !look.equals("look") ? look : settings.get(THEME).equals("vanilla") ? "card" : "slot";
+    }
+
+    private int rarity(String itemId) {
+        return items == null ? NO_RARITY : items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
     }
 
     /** The row of the log a drop falls into, or null for the plain card. */
     private CollectionBanner.Row row(CollectionCatalog.Source source, String itemId) {
-        if (!slots()) return null;
-        int rgb = items == null ? NO_RARITY : items.facts(itemId).flatMap(CatalogFacts::tier).map(Rarity::rgb).orElse(NO_RARITY);
+        if (!look().equals("slot")) return null;
         return values.get(CollectionView.VIEW).stream().flatMap(v -> v.tabs().stream()).flatMap(t -> t.sources().stream())
                 .filter(s -> s.id().equals(source.id())).findFirst()
-                .map(s -> CollectionBanner.Row.of(s.items(), itemId, rgb)).orElse(null);
+                .map(s -> CollectionBanner.Row.of(s.items(), itemId, rarity(itemId))).orElse(null);
     }
 
     private void discover(String name, long count, long now, String key) {

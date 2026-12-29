@@ -28,6 +28,14 @@ public final class CardSample {
         return new Size(node.width(), node.height());
     }
 
+    /** Records an element that is no card, such as {@link Element.Reveal}. */
+    public static Size plain(Element element, Theme theme, TextMeasurer measure, boolean gameFont, DrawList out) {
+        ElementLayout layout = new ElementLayout(measure, Ui.DEFAULT_ROWS, gameFont);
+        LayoutNode node = layout.layout(element, Constraints.UNBOUNDED);
+        layout.paint(node, 0, 0, theme, out);
+        return new Size(node.width(), node.height());
+    }
+
     /** Records {@code cards} as one docked panel ({@link Dock}) of at least {@code width}, its corner at the origin. */
     public static Size docked(List<Element.Box> cards, List<Id> widgets, CardLook look, Theme theme, TextMeasurer measure, float width,
                               DrawList out) {

@@ -55,6 +55,9 @@ public final class Looks {
     /** How a new level and a best hit are shown (round 17); their features live in other modules. */
     public static final Setting<String> LEVEL_MOMENT = Setting.choice("everyday.level_moment.look", "lift", "off", "lift");
     public static final Setting<String> BEST_HIT = Setting.choice("combat.best_hit.look", "heavy", "off", "heavy");
+    /** How a new drop is shown (round 18). */
+    public static final Setting<String> NEW_DROP = Setting.choice("everyday.collection_log.banner_look", "slot", "look", "slot", "card",
+            "party", "door");
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
@@ -115,7 +118,7 @@ public final class Looks {
                 VanillaStyle.XP_BAR, VanillaStyle.HOTBAR,
                 VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
                 ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
-                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT)) {
+                ChatStyle.BAR_NUMBERS, LEVEL_MOMENT, BEST_HIT, NEW_DROP)) {
             known.put(setting.id().value(), setting);
         }
         return known;

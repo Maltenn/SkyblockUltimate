@@ -41,6 +41,23 @@ public final class MomentPlace {
         return new Level(width / 2f, bottom, scale, label);
     }
 
+    /**
+     * What flies and shines around a box stays in here: the part of the window on the box's side of the crosshair.
+     *
+     * @param box where the box stands
+     */
+    public static Rect around(int width, int height, Rect box) {
+        float midX = width / 2f;
+        float midY = height / 2f;
+        if (box.y() >= midY + CLEAR) {
+            return new Rect(0, midY + CLEAR, width, midY - CLEAR);
+        }
+        if (box.bottom() <= midY - CLEAR) {
+            return new Rect(0, 0, width, midY - CLEAR);
+        }
+        return box.centerX() < midX ? new Rect(0, 0, midX - CLEAR, height) : new Rect(midX + CLEAR, 0, midX - CLEAR, height);
+    }
+
     /** The left edge of a hit's number: right of the crosshair, centred on 74 when it is short enough. */
     public static float hitLeft(int width, float numberWidth) {
         float middle = width / 2f;
