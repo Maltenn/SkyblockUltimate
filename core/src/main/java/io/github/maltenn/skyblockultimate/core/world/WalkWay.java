@@ -8,8 +8,9 @@ import java.util.List;
 
 /** A way that was found: its points, and for every point what the step to it was made of. */
 final class WalkWay {
-    /** What leads to a point: a step between two walked places, a mapped step, or a change between the two. */
-    static final byte START = 0, OWN = 1, STEP = 2, JOIN = 3;
+    /** What leads to a point: a step between two walked places, a mapped step, or a change between the two,
+     * or ground whose blocks were seen. */
+    static final byte START = 0, OWN = 1, STEP = 2, JOIN = 3, TERRAIN = 4;
     /** Mapped steps are cut into pieces of about this length, as close together as walked places. */
     private static final double PIECE = 4;
 

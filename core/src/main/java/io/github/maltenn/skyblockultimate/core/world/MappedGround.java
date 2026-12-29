@@ -12,8 +12,8 @@ final class MappedGround {
     private static final double SAME = 1.5, HEIGHT = 1.25;
     /** Changing between the two costs a little, so that a way does not weave. */
     private static final double SWITCH = 2;
-    /** Mapped ground counts as this much longer: where both lead there, the player's own wins. */
-    static final double WEIGHT = 1.25;
+    /** Mapped ground counts as this much longer: where both are about as long, the player's own wins. More made old detours win. */
+    static final double WEIGHT = 1.05;
 
     final MappedWays ways;
     /** By step. Kept by the owner for the whole session. */
@@ -55,6 +55,9 @@ final class MappedGround {
 
     /** For searching ways on another thread, once everything is joined. It is never changed. */
     MappedGround copy() { return new MappedGround(this); }
+
+    /** The same steps, closed as they are now and without joins, for another thread. */
+    MappedGround bare() { return new MappedGround(ways, (BitSet) closed.clone()); }
 
     /** Off the client thread, for the places known when the island was entered. */
     void join(double[][] places, int trims) {
