@@ -88,7 +88,7 @@ public final class Appearance {
      * What a dot picked up sounds like: a key of our {@code typing} sound (Marc, 2026-12-29), a click with a soft
      * {@code note}, only the {@code click}, or nothing. It plays whether or not typing itself makes a sound.
      */
-    public static final Setting<String> TRAIL_SOUND = Setting.choice("appearance.sounds.trail", "typing", "typing", "note", "click", "off")
+    public static final Setting<String> TRAIL_SOUND = Setting.choice("appearance.sounds.trail", "light", "light", "clean", "wood", "off")
             .onlyIf(GUIDE_LINE, "pickup");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);

@@ -34,11 +34,6 @@
       "skyblockultimate:ui/pick_up"
     ]
   },
-  "ui.trail": {
-    "sounds": [
-      "skyblockultimate:ui/trail"
-    ]
-  },
   "ui.put_down": {
     "sounds": [
       "skyblockultimate:ui/put_down"
@@ -132,6 +127,81 @@
   "ui.key_5": {
     "sounds": [
       "skyblockultimate:ui/key_5"
+    ]
+  },
+  "ui.dot_clean_1": {
+    "sounds": [
+      "skyblockultimate:ui/dot_clean_1"
+    ]
+  },
+  "ui.dot_clean_2": {
+    "sounds": [
+      "skyblockultimate:ui/dot_clean_2"
+    ]
+  },
+  "ui.dot_clean_3": {
+    "sounds": [
+      "skyblockultimate:ui/dot_clean_3"
+    ]
+  },
+  "ui.dot_clean_4": {
+    "sounds": [
+      "skyblockultimate:ui/dot_clean_4"
+    ]
+  },
+  "ui.dot_clean_5": {
+    "sounds": [
+      "skyblockultimate:ui/dot_clean_5"
+    ]
+  },
+  "ui.dot_light_1": {
+    "sounds": [
+      "skyblockultimate:ui/dot_light_1"
+    ]
+  },
+  "ui.dot_light_2": {
+    "sounds": [
+      "skyblockultimate:ui/dot_light_2"
+    ]
+  },
+  "ui.dot_light_3": {
+    "sounds": [
+      "skyblockultimate:ui/dot_light_3"
+    ]
+  },
+  "ui.dot_light_4": {
+    "sounds": [
+      "skyblockultimate:ui/dot_light_4"
+    ]
+  },
+  "ui.dot_light_5": {
+    "sounds": [
+      "skyblockultimate:ui/dot_light_5"
+    ]
+  },
+  "ui.dot_wood_1": {
+    "sounds": [
+      "skyblockultimate:ui/dot_wood_1"
+    ]
+  },
+  "ui.dot_wood_2": {
+    "sounds": [
+      "skyblockultimate:ui/dot_wood_2"
+    ]
+  },
+  "ui.dot_wood_3": {
+    "sounds": [
+      "skyblockultimate:ui/dot_wood_3"
+    ]
+  },
+  "ui.dot_wood_4": {
+    "sounds": [
+      "skyblockultimate:ui/dot_wood_4"
+    ]
+  },
+  "ui.dot_wood_5": {
+    "sounds": [
+      "skyblockultimate:ui/dot_wood_5"
     ]
   }
 }

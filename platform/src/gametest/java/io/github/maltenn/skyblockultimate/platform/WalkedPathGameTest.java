@@ -125,7 +125,7 @@ final class WalkedPathGameTest {
         var settings = mod.kernel().settings();
         long[] heard = {0};
         SoundEventListener ear = (sound, _, _, _) -> {
-            if (sound.getIdentifier().getPath().startsWith("ui.key_")) heard[0]++;
+            if (sound.getIdentifier().getPath().startsWith("ui.dot_light_")) heard[0]++;
         };
         run("fill 12 150 9 12 153 14 air");
         context.runOnClient(c -> {

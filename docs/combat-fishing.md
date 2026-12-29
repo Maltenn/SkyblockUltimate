@@ -8156,9 +8156,8 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 - The line lies on the ground as small square dots, one a block, so it never covers a mob. **Appearance > Guide line**
   (`appearance.style.guide_line`) turns it back into a drawn line, solid and dashed, or into dots to pick up.
 - **Dots to pick up** (`pickup`, Marc 2026-12-29) hang above the ground, about one every two blocks. Walking over one, or
-  close past it, picks it up: it flies to you with the sound of a typed key. **Pick up sound** (`appearance.sounds.trail`) is
-  that (it plays also with the typing sound itself off), a click with a note, only the click, or off; both clicks
-  go up and down a calm scale and start again after a pause. Menu volume sets how loud. A dot keeps its place while the way is worked out again, and one you took does not come back while
+  close past it, picks it up: it flies to you with the sound of a light key press. **Pick up sound** (`appearance.sounds.trail`) is
+  that (`light`), a fuller one (`clean`), a tap on wood (`wood`) or off. Each has five clips and never plays one twice in a row. Menu volume sets how loud. A dot keeps its place while the way is worked out again, and one you took does not come back while
   you stay near. Reduce motion leaves out the flight. It is a picture and a sound on your PC: nothing is sent.
 - **Snow and climbs.** A dot lies on top of snow layers, petals and moss, not on the block below them. Ground above your feet
   has its dots tilted up towards you, and a ladder or a drop has one every block in the air, facing you.

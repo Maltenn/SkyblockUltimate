@@ -4,8 +4,9 @@ Newest first. One entry per decision: date, what was decided, why.
 
 - **2026-12-29**: **Far waypoint names may be small** (Marc: big ones are "too distracting"). They shrink beyond 32 blocks instead of 64, down to half,
   and by real distance, so a name at the edge of the screen is no larger than in the middle. The setting is Text shrinks beyond.
-- **2026-12-29**: **A picked up dot sounds like typing** (Marc: "more like the typing sound effect we have"): the five Deep keys he chose on 2026-12-21, in turn,
-  without a melody. This replaces the click with a note as the default; that one, the plain click and off stay as options.
+- **2026-12-29**: **A picked up dot sounds like a light key press** (Marc: like our typing sound, but "slightly lighter and cleaner", "isn't distracting but
+  is satisfying"). Light is the default, Clean and Wood tap are options, picked by ear from six; the click with a note and the plain click are gone. Light
+  and Clean are made from our own five Deep keys, Wood tap from the wood recordings beside them (sources in `docs/design/overhaul/mocks/snd16/SOURCES.md`, all CC0).
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the
   default, as he chose on 2026-12-28. The sound is his own item click with one vibraphone note (both CC0 and already ours), on a calm scale, not a coin sound.
 - **2026-12-29**: **One activity card and one Now line under the scoreboard** (Marc, #1597), drawn in whichever scoreboard style the player picked. The
