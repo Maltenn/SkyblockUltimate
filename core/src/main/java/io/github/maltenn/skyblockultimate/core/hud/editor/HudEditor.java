@@ -472,10 +472,13 @@ public final class HudEditor {
                 id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
                 fixed, kept, hang, board(), screen());
         if (!docked.isEmpty()) {
-            return Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
+            boolean fits = Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
                     vanillaLayout(), known), force) != null;
+            CardFlow.clearSight(rects, free, screen());
+            return fits;
         }
         CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
+        CardFlow.clearSight(rects, free, screen());
         return dock || !Dock.crowded(rects, scene, !force);
     }
 
