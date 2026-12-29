@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardCards;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
@@ -424,6 +425,22 @@ public final class SidebarStyle {
         String when = time == null ? date : date == null ? time : time + "  " + date;
         IslandLook island = island();
         return new Board(title, location, icons ? island.item() : null, when, island.argb(), rows);
+    }
+
+    private static BoardCards cards;
+
+    /** How the cards under the player's scoreboard are drawn, so that both are one piece; null while the game draws its own. */
+    public static BoardCards cards() {
+        if (!VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)) {
+            return null;
+        }
+        BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
+        boolean icons = VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS);
+        int tint = last == null ? island().argb() : last.tint();
+        if (cards == null || cards.look() != look || cards.icons() != icons || cards.tint() != tint) {
+            cards = new BoardCards(look, tint, icons);
+        }
+        return cards;
     }
 
     private static IslandLook island() {

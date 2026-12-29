@@ -23,6 +23,7 @@ public final class ElementLayout {
     private final boolean foldHint;
     private final boolean narrow;
     private final LayoutMemo memo;
+    private boolean gameFont;
     private static final LayoutNode OMIT = LayoutNode.leaf(Element.EMPTY, 0, 0);
 
     public ElementLayout(TextMeasurer measurer) {
@@ -57,6 +58,29 @@ public final class ElementLayout {
     /** The same layout, which takes rows it knows from {@code memo}. A memo serves one layout only. */
     public ElementLayout remembering(LayoutMemo memo) {
         return new ElementLayout(measurer, maxCardLines, foldHint, narrow, memo);
+    }
+
+    /** This layout with every text in the game's font, whatever the player picked. */
+    public ElementLayout inGameFont() {
+        TextMeasurer plain = measurer;
+        ElementLayout out = new ElementLayout(new TextMeasurer() {
+            @Override
+            public float width(String text, TextStyle style) {
+                return plain.width(text, style.inGameFont());
+            }
+
+            @Override
+            public float lineHeight() {
+                return plain.lineHeight();
+            }
+
+            @Override
+            public float baseline(TextStyle style) {
+                return plain.baseline(style.inGameFont());
+            }
+        }, maxCardLines, foldHint, narrow, null);
+        out.gameFont = true;
+        return out;
     }
 
     private ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint, boolean narrow, LayoutMemo memo) {
@@ -529,7 +553,7 @@ public final class ElementLayout {
                 for (Span span : narrow ? fitted(t, node.width()) : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
                     TextStyle style = TextStyle.of(t.scale(), span.bold());
-                    out.text(span.text(), cx, y, style, color, shadow);
+                    out.text(span.text(), cx, y, gameFont ? style.inGameFont() : style, color, shadow);
                     cx += measurer.width(span.text(), style);
                 }
             }

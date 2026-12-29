@@ -96,6 +96,11 @@ public final class UiFonts {
         return !gameFontChosen && available();
     }
 
+    /** Whether text in this style is drawn in the smooth UI font now. */
+    public static boolean smooth(TextStyle style) {
+        return !style.game() && smooth();
+    }
+
     /** The text path, for {@code /sbu status}. */
     public static String status() {
         if (gameFontChosen) {
