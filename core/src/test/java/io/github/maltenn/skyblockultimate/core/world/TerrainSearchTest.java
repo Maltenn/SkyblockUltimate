@@ -159,4 +159,25 @@ class TerrainSearchTest {
         assertNull(TerrainMap.decode(java.util.Arrays.copyOf(bytes, 40)));
         assertNull(TerrainMap.decode(new byte[0]));
     }
+
+    @Test
+    void severalPlacesAreMeasuredAtOnce() {
+        Blocks walls = with((x, y, z) -> y > 9 && y < 14 && (x == 10 && z > -20 && z < 6 || z == -30 && x > -40) ? SOLID : 0);
+        var map = map(walls, 4);
+        var places = List.of(new Vec3(20.5, 10, .5), new Vec3(-25.5, 10, .5), new Vec3(5.5, 10, -40.5), new Vec3(300, 10, 0), HERE);
+        var search = new TerrainSearch();
+        var lengths = search.lengths(new TerrainSearch.Task(map, new WalkGraph(), null, HERE, 0, 0, 0, null, () -> false), places,
+                Double.POSITIVE_INFINITY);
+        for (int i = 0; i < 3; i++) {
+            double one = length(find(walls, HERE, places.get(i)));
+            assertEquals(one, lengths[i], .08 * one + 1, "place " + i);
+        }
+        assertEquals(Double.POSITIVE_INFINITY, lengths[3], "never seen");
+        assertEquals(0, lengths[4], 1);
+        var near = search.lengths(new TerrainSearch.Task(map, new WalkGraph(), null, HERE, 0, 0, 0, null, () -> false), places, 40);
+        assertEquals(lengths[0], near[0]);
+        assertEquals(Double.POSITIVE_INFINITY, near[2], "further than asked");
+        // The next ordinary search is not disturbed.
+        assertEquals(25, length(search.find(new TerrainSearch.Task(map, new WalkGraph(), null, HERE, -24.5, 10, .5, null, () -> false))), 1);
+    }
 }

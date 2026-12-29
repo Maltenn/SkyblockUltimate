@@ -84,6 +84,9 @@ public final class TunnelGems implements Feature {
     private Triggers triggers;
     private Waypoints waypoints;
     private WorldShapes.Handle shapes, path;
+    private ShortestWalk walk;
+    /** The vein it picked last, or null. */
+    private Vec3 onFoot;
     private WalkedPaths.Trail trail, ownTrail, chosenTrail, chosenOwnTrail;
     /** To the chosen gem, and to a commission gem while the commission route leads nowhere. */
     private GuideLines.Line farm, spare;
@@ -114,6 +117,7 @@ public final class TunnelGems implements Feature {
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.HELPERS);
         trail = context.service(WalkedPaths.class).trail();
+        walk = new ShortestWalk(context.service(WalkedPaths.class));
         ownTrail = context.service(WalkedPaths.class).trail();
         chosenTrail = context.service(WalkedPaths.class).trail();
         chosenOwnTrail = context.service(WalkedPaths.class).trail();
@@ -324,11 +328,30 @@ public final class TunnelGems implements Feature {
         }
     }
 
+    /** The vein of the chosen gem that is the shortest walk first, where ways are known. */
+    private List<GemVein> nearestOnFoot(List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
+        if (chosen == null || !settings.get(MARKERS)) return ranked;
+        // Those of the chosen gem come first, and of them those that are not done.
+        int open = 0;
+        while (open < ranked.size() && ranked.get(open).gem() == chosen && !done.containsKey(ranked.get(open).anchor())) open++;
+        // While another guide leads nobody asks for ways, and the last answer stays.
+        var one = farm.waits() ? ranked.subList(0, open).stream().filter(v -> v.anchor().equals(onFoot)).toList()
+                : walk.of("", ranked.subList(0, open), GemVein::anchor, feet, goal);
+        onFoot = one.size() == 1 ? one.getFirst().anchor() : null;
+        if (onFoot == null || one.getFirst() == ranked.getFirst()) return ranked;
+        var sorted = new ArrayList<>(ranked);
+        sorted.remove(one.getFirst());
+        sorted.addFirst(one.getFirst());
+        return sorted;
+    }
+
     /**
      * Keeps the way to one vein of the chosen gem. Without this the vein mined last would become the nearest again
      * once {@link #RECENT_SECONDS} are over, and turn the player round halfway to the next.
      */
-    private List<GemVein> hold(List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
+    private List<GemVein> hold(List<GemVein> straight, Map<Vec3, Long> done, Vec3 feet) {
+        var ranked = nearestOnFoot(straight, done, feet);
+
         int first = 0;
         while (first < ranked.size() && ranked.get(first).gem() != chosen) first++;
         if (first == ranked.size()) {

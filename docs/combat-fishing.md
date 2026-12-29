@@ -8303,7 +8303,12 @@ when the background worker is done.
   all the way to the target the known answer stays.
 - The line stays unless another saves at least 4 blocks and 5%, or is that much longer because the old one closed. More ground is
   looked at every three seconds. A step that turns out to be shut is left out until the target changes.
-- Rounds, warp suggestions and the choice between places still measure over known paths alone.
+- **The choice between places** uses it too. A round asks the ground how far it is from you to every place and from the six nearest
+  ones to the others, so the first stop is the shortest walk and no longer the shortest known path. A place no known way leads to
+  counts as soon as the ground does. A feature that picks one of a few places asks the experimental `WalkedPaths.walks()`: one
+  number per place, from the known ways at once and from the ground a moment later, by one search for all of them (100 ms on the
+  worker over 406 chunks; within 0.6% of the real way on average). The same list means nothing changed.
+- Warp suggestions still measure over known paths alone.
 - `/sbu paths` says how many chunks are mapped and how many blocks the guide lines got shorter since the game started.
 
 Measured in the cloud on natural terrain (2026-12-29): copying a chunk takes 0.01 ms on the client thread, the rest 0.5 ms on the worker. A way

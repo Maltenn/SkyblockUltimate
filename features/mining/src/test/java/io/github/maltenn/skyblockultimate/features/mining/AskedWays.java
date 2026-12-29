@@ -27,6 +27,7 @@ final class AskedWays {
             if (type != WalkedPaths.class && !method.getName().equals("avoid")) count++;
             Object result = method.invoke(real, args);
             if (result instanceof WalkedPaths.Trail) return counted(WalkedPaths.Trail.class, result);
+            if (result instanceof WalkedPaths.Walks) return counted(WalkedPaths.Walks.class, result);
             return result instanceof WalkedPaths.Round ? counted(WalkedPaths.Round.class, result) : result;
         }));
     }

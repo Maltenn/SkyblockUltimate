@@ -30,6 +30,8 @@ final class TerrainSearch {
     /** Half a player and a little air. */
     private static final double WIDE = 0.4;
     private static final double SAMPLE = 0.35, LONGEST = 64, PIECE = 4, UNEVEN = 0.6;
+    /** Steps go in eight directions only: that much longer than a real walk, on average. */
+    private static final double CORNERS = 0.96;
     /** Places looked at before giving up. */
     static final int PATIENCE = 600_000;
     private static final int[] DX = {1, -1, 0, 0, 1, 1, -1, -1}, DZ = {0, 0, 1, -1, 1, -1, 1, -1};
@@ -44,6 +46,9 @@ final class TerrainSearch {
     private double[] cost = new double[1 << 12], guess = new double[1 << 12];
     private int[] from = new int[1 << 12], ref = new int[1 << 12], queue = new int[1 << 12], spot = new int[1 << 12];
     private byte[] how = new byte[1 << 12];
+    /** Blocks to get there without what makes them slow, only while {@link #spreading} to several places. */
+    private double[] blocks = new double[0];
+    private boolean spreading;
     private int[] table = new int[1 << 13];
     private int visited, queued;
 
@@ -79,6 +84,71 @@ final class TerrainSearch {
             if (keys.length > 1 << 16) shrink();
         }
     }
+
+    /**
+     * Blocks to walk to each of several places, by one search. Infinite where no way leads, or none that costs at most
+     * this. The target of the task does not count.
+     */
+    double[] lengths(Task next, List<Vec3> places, double most) {
+        double[] cheapest = new double[places.size()], lengths = new double[places.size()];
+        Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
+        Arrays.fill(lengths, Double.POSITIVE_INFINITY);
+        map = next.map;
+        spreading = true;
+        try {
+            visited = queued = 0;
+            Arrays.fill(table, 0);
+            blocks = new double[keys.length];
+            task = next;
+            if (task.avoid != null) task.avoid.stand(task.feet);
+            long start = standing(task.feet.x(), task.feet.y(), task.feet.z(), JUMP / 2, 4 * BLOCK);
+            if (start == 0) return lengths;
+            snap();
+            // Which places end at a floor, and what is left from there.
+            var ends = new HashMap<Long, List<End>>();
+            boolean[] open = new boolean[places.size()];
+            for (int i = 0; i < places.size(); i++) {
+                Vec3 to = places.get(i);
+                task = new Task(map, next.graph, next.mapped, next.feet, to.x(), to.y(), to.z(), next.avoid, next.dropped);
+                goals.clear();
+                goals();
+                open[i] = !goals.isEmpty();
+                for (var goal : goals.entrySet()) ends.computeIfAbsent(goal.getKey(), ignored -> new ArrayList<>(1)).add(new End(i, goal.getValue()));
+            }
+            goals.clear();
+            for (long key : ends.keySet()) goals.put(key, 0.0);
+            if (goals.isEmpty()) return lengths;
+            pads();
+            reach(start, 0, -1, WALK, 0);
+            double worst = most;
+            while (queued > 0) {
+                int at = pop();
+                if (cost[at] >= worst || visited > PATIENCE || (visited & 1023) == 0 && next.dropped.getAsBoolean()) break;
+                var here = ends.get(keys[at]);
+                if (here != null) {
+                    for (End end : here) {
+                        if (cost[at] + end.left >= cheapest[end.place]) continue;
+                        cheapest[end.place] = cost[at] + end.left;
+                        lengths[end.place] = blocks[at] + end.left;
+                    }
+                    double last = 0;
+                    for (int i = 0; i < open.length; i++) if (open[i]) last = Math.max(last, cheapest[i]);
+                    worst = Math.min(most, last);
+                }
+                if (keys[at] > 0) walk(at);
+                else known(at);
+            }
+            return lengths;
+        } finally {
+            task = null;
+            goals.clear();
+            spreading = false;
+            blocks = new double[0];
+            if (keys.length > 1 << 16) shrink();
+        }
+    }
+
+    private record End(int place, double left) {}
 
     private void shrink() {
         int room = 1 << 12;
@@ -425,6 +495,7 @@ final class TerrainSearch {
 
     /** Never more than what is really left. */
     private double guess(long key) {
+        if (spreading) return 0;
         double x = px(key), y = py(key), z = pz(key), least = left(x, y, z);
         for (int i = 0; i < pads; i++) {
             if (padRest[i] >= least) continue;
@@ -443,6 +514,9 @@ final class TerrainSearch {
             guess[at] = guess(key);
         } else if (total >= cost[at]) return;
         guess[at] += total - cost[at];
+        if (spreading && before >= 0) {
+            blocks[at] = blocks[before] + (way == HOP ? PAD : way == WALK ? CORNERS * apart(keys[before], key) : apart(keys[before], key));
+        }
         cost[at] = total;
         from[at] = before;
         how[at] = way;
@@ -470,6 +544,7 @@ final class TerrainSearch {
             queue = Arrays.copyOf(queue, room);
             spot = Arrays.copyOf(spot, room);
             how = Arrays.copyOf(how, room);
+            if (spreading) blocks = Arrays.copyOf(blocks, room);
             table = new int[2 * room];
             for (int n = 0; n < visited; n++) index(n);
         }
