@@ -772,7 +772,7 @@ public final class TourStage {
     }
 
     private void way() {
-        guide("line".equals(settings.get(Appearance.GUIDE_LINE)), new Rect(0, h * 0.52f, w, h * 0.48f), 1);
+        guide(settings.get(Appearance.GUIDE_LINE), new Rect(0, h * 0.52f, w, h * 0.48f), 1);
         String style = settings.get(DungeonCopilot.STYLE);
         DrawList list = new DrawList();
         Size size = record(step(style), list);
@@ -797,19 +797,35 @@ public final class TourStage {
     }
 
     /** A way over the ground, from the player's feet to the far end of {@code r}. */
-    private void guide(boolean line, Rect r, float size) {
+    private void guide(String look, Rect r, float size) {
+        boolean line = look.equals("line");
         int color = theme.color(ThemeTokens.ACCENT) | 0xFF000000;
         // Near the player a step covers more of the screen than far away.
         for (float depth = 0.97f; depth > 0.12f; depth -= line ? 0.6f / r.height() : Math.max(0.035f, depth * 0.13f)) {
             float y = r.y() + r.height() * depth;
             float x = r.centerX() + (float) Math.sin((1 - depth) * 4.2f) * r.width() * 0.13f;
             float wide = Math.max(1, (line ? 4 : 11) * depth * size);
+            if (look.equals("pickup")) {
+                pellet(x, y - 16 * depth * size, wide, color);
+                continue;
+            }
             float tall = line ? 1.5f : Math.max(1, wide * 0.45f);
             if (!line) {
                 out.fillRect(x - wide / 2 - 1, y - tall / 2 - 1, wide + 2, tall + 2, 0, 0xB207061A);
             }
             out.fillRect(x - wide / 2, y - tall / 2, wide, tall, 0, color);
         }
+    }
+
+    /** A dot to pick up, as the world draws it: a circle of game pixels with a light corner. */
+    private void pellet(float x, float y, float wide, int color) {
+        float e = wide / 5;
+        out.fillRect(x - 3 * e, y - e, 6 * e, 2 * e, 0, 0xB207061A);
+        out.fillRect(x - e, y - 3 * e, 2 * e, 6 * e, 0, 0xB207061A);
+        out.fillRect(x - 2 * e, y - 2 * e, 4 * e, 4 * e, 0, 0xB207061A);
+        out.fillRect(x - 2 * e, y - e, 4 * e, 2 * e, 0, color);
+        out.fillRect(x - e, y - 2 * e, 2 * e, 4 * e, 0, color);
+        out.fillRect(x - e, y - e, e, e, 0, 0x8CFFFFFF);
     }
 
     // ---- color-blind colors -----------------------------------------------------------------------
@@ -1139,7 +1155,7 @@ public final class TourStage {
                 case "title" -> title("false".equals(value(values, "appearance.style.vanilla_menus")) ? ""
                         : value(values, "appearance.style.title_buttons"), whole(r));
                 case "rows" -> fitted(r, 190, ROWS_H, () -> rows(value(values, "appearance.style.setting_rows"), 0, 0, 190));
-                case "guide" -> guide("line".equals(value(values, "appearance.style.guide_line")), r, 0.7f);
+                case "guide" -> guide(String.valueOf(value(values, "appearance.style.guide_line")), r, 0.7f);
                 case "next" -> {
                     DrawList list = new DrawList();
                     Size size = record(step(value(values, "dungeons.copilot.style")), list);

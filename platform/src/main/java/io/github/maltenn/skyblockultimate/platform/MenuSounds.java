@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
+import io.github.maltenn.skyblockultimate.core.world.TrailNotes;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -65,6 +67,8 @@ public final class MenuSounds {
     private static final Holder<SoundEvent> RARE_MOB = event("rare_mob");
     private static final Holder<SoundEvent> COINS = event("coins");
     private static final Holder<SoundEvent> WARNING = event("warning");
+    private static final Holder<SoundEvent> TRAIL = event("trail");
+    private static final TrailNotes NOTES = new TrailNotes();
 
     /** Sliders and held keys: at most one sound in this time. */
     private static final long GAP_NANOS = 40_000_000L;
@@ -133,12 +137,27 @@ public final class MenuSounds {
         }, pitch, volume);
     }
 
+    /** The player picked up a dot of a guide line. */
+    public static void trail() {
+        String sound = settings == null ? "off" : settings.get(Appearance.TRAIL_SOUND);
+        if (sound.equals("off")) {
+            return;
+        }
+        float pitch = NOTES.pitch(System.nanoTime() / 1e6);
+        if (pitch > 0) {
+            at(sound.equals("click") ? PICK_UP : TRAIL, pitch);
+        }
+    }
+
     private static void play(Holder<SoundEvent> event, float vary) {
+        at(event, 1 + (ThreadLocalRandom.current().nextFloat() * 2 - 1) * vary);
+    }
+
+    private static void at(Holder<SoundEvent> event, float pitch) {
         float volume = settings.get(VOLUME) / 100f;
         if (volume <= 0) {
             return;
         }
-        float pitch = 1 + (ThreadLocalRandom.current().nextFloat() * 2 - 1) * vary;
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, volume));
     }
 

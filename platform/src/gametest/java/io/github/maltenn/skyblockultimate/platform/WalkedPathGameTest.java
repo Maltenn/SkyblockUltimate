@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -11,6 +12,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.SoundEventListener;
 
 /** Walks around a wall with the real keys, then checks and pictures the guide line going the same way. */
 final class WalkedPathGameTest {
@@ -49,6 +51,8 @@ final class WalkedPathGameTest {
             context.waitTicks(20);
             around();
             closedWay();
+            pickup();
+            snowAndClimb();
             readyMade();
         } finally {
             command("line off");
@@ -116,6 +120,106 @@ final class WalkedPathGameTest {
         check.accept("a new wall in sight ends the way " + lines(), lines().size() == 1);
     }
 
+    /** Dots to pick up: walking along the way takes them one by one, with a sound, and none comes back. */
+    private void pickup() {
+        var settings = mod.kernel().settings();
+        long[] heard = {0};
+        SoundEventListener ear = (sound, _, _, _) -> {
+            if (sound.getIdentifier().getPath().equals("ui.trail")) heard[0]++;
+        };
+        run("fill 12 150 9 12 153 14 air");
+        context.runOnClient(c -> {
+            paths().forget();
+            settings.override(Appearance.GUIDE_LINE, "pickup");
+            c.getSoundManager().addListener(ear);
+        });
+        try {
+            run("tp @a 0.5 150 0.5");
+            context.waitTicks(15);
+            walk(0.5, 11);
+            walk(20.5, 11);
+            walk(20.5, 0.5);
+            run("tp @a 0.5 150 0.5 0 15");
+            context.waitTicks(15);
+            command("line 24 150 0 vein");
+            context.waitTicks(40);
+            int hang = WorldShapeRenderer.hanging(), before = WorldShapeRenderer.collected();
+            check.accept("dots to pick up hang along the way " + hang, hang >= 12 && hang <= 24);
+            check.accept("standing still picks up nothing " + before, before == client(WorldShapeRenderer::collected));
+            SbuClientGameTest.frameShot(context, "sbu-pickup-trail");
+            walk(0.5, 5.5);
+            int some = WorldShapeRenderer.collected() - before;
+            check.accept("five blocks pick up two or three " + some, some >= 1 && some <= 4);
+            SbuClientGameTest.frameShot(context, "sbu-pickup-trail-walking");
+            walk(0.5, 2);
+            context.waitTicks(30);
+            int back = WorldShapeRenderer.collected() - before;
+            check.accept("going back picks up nothing twice " + back, back <= some + 1);
+            walk(0.5, 11);
+            walk(20.5, 11);
+            walk(20.5, 0.5);
+            int all = WorldShapeRenderer.collected() - before;
+            check.accept("the whole way picks up them all " + all + " of " + hang, all >= hang - 3 && all <= hang + 4);
+            check.accept("with a sound " + heard[0], heard[0] > 0 && heard[0] <= all);
+            check.accept("nothing is left hanging " + WorldShapeRenderer.hanging(), WorldShapeRenderer.hanging() <= 1);
+        } finally {
+            context.runOnClient(c -> {
+                c.getSoundManager().removeListener(ear);
+                settings.clearOverride(Appearance.GUIDE_LINE);
+            });
+        }
+    }
+
+    /** Layers of snow over the way, then steps up a hill and a ladder, seen from the foot of them, in both looks. */
+    private void snowAndClimb() {
+        var settings = mod.kernel().settings();
+        command("line off");
+        run("fill 4 150 2 10 150 2 stone");
+        run("fill 5 151 2 10 151 2 stone");
+        run("fill 6 152 2 10 152 2 stone");
+        run("fill 7 153 2 10 153 2 stone");
+        run("fill 8 154 2 14 162 2 stone");
+        run("fill 7 154 2 7 162 2 ladder[facing=west]");
+        try {
+            context.runOnClient(c -> paths().forget());
+            run("tp @a -2.5 150 2.5 -90 0");
+            context.waitTicks(15);
+            walk(3.5, 2.5);
+            context.getInput().holdKey(options -> options.keyJump);
+            walk(6.6, 2.5);
+            context.getInput().releaseKey(options -> options.keyJump);
+            context.getInput().holdKey(options -> options.keyUp);
+            for (int i = 0; i < 400 && client(() -> Minecraft.getInstance().player.getY()) < 163; i++) context.waitTicks(1);
+            walk(13.5, 2.5);
+            double high = client(() -> Minecraft.getInstance().player.getY());
+            check.accept("up the steps and the ladder " + high, high >= 163);
+            run("fill -4 150 2 0 150 2 snow[layers=2]");
+            run("fill 1 150 2 2 150 2 snow[layers=1]");
+            run("setblock 3 150 2 snow[layers=4]");
+            run("tp @a -2.5 150.2 2.5 -90 8");
+            context.waitTicks(15);
+            command("line 14 163 2 top");
+            context.waitTicks(40);
+            var lines = lines();
+            check.accept("the way goes up there " + lines, lines.size() > 6);
+            SbuClientGameTest.frameShot(context, "sbu-trail-snow-dots");
+            context.runOnClient(c -> settings.override(Appearance.GUIDE_LINE, "pickup"));
+            context.waitTicks(40);
+            SbuClientGameTest.frameShot(context, "sbu-trail-snow-pickup");
+            check.accept("dots hang up to the top " + WorldShapeRenderer.hanging(), WorldShapeRenderer.hanging() >= 7);
+            run("tp @a 4.5 151 2.5 -90 -35");
+            context.waitTicks(25);
+            SbuClientGameTest.frameShot(context, "sbu-trail-climb-pickup");
+            context.runOnClient(c -> settings.clearOverride(Appearance.GUIDE_LINE));
+            context.waitTicks(5);
+            SbuClientGameTest.frameShot(context, "sbu-trail-climb-dots");
+        } finally {
+            context.runOnClient(c -> settings.clearOverride(Appearance.GUIDE_LINE));
+            command("line off");
+            run("fill -4 150 2 14 163 2 air");
+        }
+    }
+
     /** The Hub's ready-made paths near its spawn, over a plain floor: open dots, as nobody has walked there. */
     private void readyMade() {
         command("line off");
@@ -134,7 +238,11 @@ final class WalkedPathGameTest {
             check.accept("ready-made paths lead there, marked as such " + open + " of " + lines.size(), open > 20);
             check.accept("they are not the player's own", client(() -> paths().known()) == 0);
             SbuClientGameTest.frameShot(context, "sbu-ready-made-path");
+            context.runOnClient(c -> mod.kernel().settings().override(Appearance.GUIDE_LINE, "pickup"));
+            context.waitTicks(20);
+            SbuClientGameTest.frameShot(context, "sbu-ready-made-pickup");
         } finally {
+            context.runOnClient(c -> mod.kernel().settings().clearOverride(Appearance.GUIDE_LINE));
             run("setblock 0 68 -72 air");
             run("fill -10 63 -125 45 63 -66 air");
         }

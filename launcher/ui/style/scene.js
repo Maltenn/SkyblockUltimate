@@ -237,11 +237,11 @@ function title(v) {
 const rows = (v) => el("div", `rows17 ${v["appearance.style.setting_rows"]}`, el("div", "feature", el("div", "col", S("", "Event timers"), S("soft small", "Counts down to what comes next")), el("i", "sw on")),
   ...["Warn me before", "Play a sound", "Hide in a dungeon"].map((name, i) => el("div", "opt", S("", name), el("i", i < 2 ? "sw on" : "sw"))));
 function guide(v) {
-  const line = v["appearance.style.guide_line"] === "line";
+  const line = v["appearance.style.guide_line"] === "line", pickup = v["appearance.style.guide_line"] === "pickup";
   const n = el("div", "ground");
   for (let depth = 0.97; depth > 0.12; depth -= line ? 0.008 : Math.max(0.035, depth * 0.13)) {
     const wide = Math.max(1, (line ? 4 : 11) * depth);
-    n.append(css(el("i", line ? "line" : ""), { left: `${50 + Math.sin((1 - depth) * 4.2) * 13}%`, top: `${depth * 100}%`, width: `${wide}px`, height: `${line ? 1.5 : Math.max(1, wide * 0.45)}px` }));
+    n.append(css(el("i", line ? "line" : pickup ? "pellet" : ""), { left: `${50 + Math.sin((1 - depth) * 4.2) * 13}%`, top: `${depth * 100}%`, width: `${wide}px`, height: `${line ? 1.5 : Math.max(1, wide * (pickup ? 1 : 0.45))}px` }));
   }
   return n;
 }
