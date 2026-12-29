@@ -35,6 +35,10 @@ final class MiningTab {
     /** Calls {@code reader} with the widget now and whenever it changes (empty when it is gone). */
     static void watch(FeatureContext context, String name, Consumer<Optional<TabWidget>> reader) {
         reader.accept(context.service(SkyblockState.class).tabList().widget(name));
+        onChange(context, name, reader);
+    }
+
+    static void onChange(FeatureContext context, String name, Consumer<Optional<TabWidget>> reader) {
         context.on(TabWidgetChanged.class, e -> {
             if (e.name().equalsIgnoreCase(name)) {
                 reader.accept(e.widget());
