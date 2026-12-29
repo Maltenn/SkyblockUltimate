@@ -391,8 +391,8 @@ public final class VanillaMoves implements HudParts {
         }
 
         @Override
-        public boolean sharesPanels() {
-            return cards.sharesPanels();
+        public boolean sharesPanels(boolean onBoard) {
+            return cards.sharesPanels(onBoard);
         }
 
         @Override
@@ -401,14 +401,14 @@ public final class VanillaMoves implements HudParts {
         }
 
         @Override
-        public Size dockedSize(Id widget) {
-            return partOf(widget) == null ? cards.dockedSize(widget) : previewSize(widget);
+        public Size dockedSize(Id widget, boolean onBoard) {
+            return partOf(widget) == null ? cards.dockedSize(widget, onBoard) : previewSize(widget);
         }
 
         @Override
-        public void paintDocked(Id widget, float width, DrawList out) {
+        public void paintDocked(Id widget, float width, boolean onBoard, DrawList out) {
             if (partOf(widget) == null) {
-                cards.paintDocked(widget, width, out);
+                cards.paintDocked(widget, width, onBoard, out);
             } else {
                 paintPreview(widget, out);
             }
@@ -457,6 +457,11 @@ public final class VanillaMoves implements HudParts {
         @Override
         public Id place(Id widget) {
             return partOf(widget) == null ? cards.place(widget) : widget;
+        }
+
+        @Override
+        public Id group(Id widget) {
+            return partOf(widget) == null ? cards.group(widget) : widget;
         }
 
         @Override

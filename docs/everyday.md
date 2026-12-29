@@ -3006,8 +3006,8 @@ counts 36 slots including the hotbar. This HUD adds no alerts or server actions.
 
 ## Full inventory (#515)
 
-Inventory space shows the number of free slots near the hotbar while space is low. Move the
-chip with `/sbu hud`. By default, three free slots or fewer gives a small line above the
+The [Now line](#now-line-everydaynow) says `Inventory  full` when no slot is free. The Inventory space card near the hotbar says the
+same, for whoever adds it in `/sbu hud`. By default, three free slots or fewer gives a small line above the
 action bar and a ping after half a second. At zero, "Inventory full" warns once, even during the
 low warning's cooldown. If already full when the first warning is due, only the full warning plays.
 
@@ -3032,7 +3032,7 @@ in sacks or read raw vanilla slots.
 | `settle_ticks` | 10 | Wait 0–100 ticks for a sustained crossing. Zero warns immediately. After a low warning, reaching zero starts a fresh wait. |
 | `cooldown` | 30 | Minimum seconds between warnings of the same kind (0–600). |
 | `full_alert` | on | Use the separate full warning at zero, including with threshold 0. Off uses only the normal low warning if armed. |
-| `title`, `sound`, `hud` | all on | Switch the three-second line, sound and card independently. The card shows only when no slot is free. |
+| `title`, `sound`, `hud` | all on | Switch the three-second line, sound and card independently. The card is off until you add it and shows only when no slot is free. |
 | `skip_islands` | empty | Comma-separated island ids such as `garden,dungeon`. Ignores case and surrounding spaces. |
 
 ### Values and rules
@@ -3589,16 +3589,41 @@ Record Fetchur and dungeon runs to check one event per completion. Check Fetchur
 against midnight Eastern and try eight tasks alongside other widgets. This checkout has
 no King event. Check its timing and reset when the mining reader is available.
 
+## Now line (`everyday.now`)
+
+One line under the activity card beside the scoreboard, the same on every island and usually empty. It shows the most urgent
+thing, and in the same rank the one with the least time left. The details key adds up to three that wait.
+
+| Rank | Line | Switch |
+| --- | --- | --- |
+| 1 | `Outbid · Hyperion  1.1M coins`, in the last 5 minutes `4m left`; `Inventory  full` | `losing` |
+| 2 | `Check the Forge  now`; `Timer B  45s left` (last minute, or the last quarter of a short timer), then `done` | `yours` |
+| 3 | `Sam  offline`, `not here` (Kuudra), `too far for loot` (slayer). Not in dungeons, the team card does it | `party` |
+| 4 | `God Potion  4m left`, for effects with their warning on | `expiring` |
+| 5 | `Dark Auction  in 3m`, for events with their reminder on; `Stonks · no bid yet  4m left` | `events` |
+
+- In a run, a boss fight or a slayer fight only ranks 1 to 3 show.
+- A line without a clock is there for 20 seconds, counted only while it is the one shown, and does not come back for the same
+  thing, also after a warp. One with a clock leaves when it is over. A full inventory stands until there is room; in a fight, where
+  nobody can empty it, it is said once.
+- It reads what the other features publish. A feature that is off is not heard here, and a card you switched on yourself
+  (Inventory space, Reminders, Bids, Party, a timer, Effects, the clock, Stonks) keeps its news to itself.
+- Sounds, notices and chat lines of those features are unchanged.
+
+A new source publishes a value, adds its note in `Now`, and picks a `NowQueue.Rank`. The key of a note names the thing: the same key
+is the same news.
+
 ## Reminders (`everyday.reminders`)
 
-`/sbu remind 1h30m Check the Forge` tells you once at that time, then keeps it on a small card until it is done. The time can
+`/sbu remind 1h30m Check the Forge` tells you once at that time, stands on the [Now line](#now-line-everydaynow) for 20 seconds and
+waits in `/sbu remind list` until it is done. The Reminders card, off until you add it in `/sbu hud`, keeps it on screen. The time can
 be a length (`90s`, `30m`, `2 hours`, `1d12h`) or a time of day on your PC (`20:00`, `8pm`, `tomorrow 8am`), up to 30 days
 ahead. The answer names both, such as "in 1h 30m · 20:00". Unlike `/sbu timer`, `4:00` is a time of day here.
 
 Reminders are saved for all profiles and work anywhere on Hypixel. One that came due while the game was closed is told
 when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
 still lasts as long and a time of day keeps its hour. In a run or slayer fight a length still rings on time, a time of day
-comes on the card right after it (the Reminders card shows it at once). Set ahead, a length ends early: that looks the same as a PC that slept.
+comes on the card right after it (the Now line and the Reminders card show it at once). Set ahead, a length ends early: that looks the same as a PC that slept.
 
 **Flash the taskbar too** flashes once per reminder notice, including a group of reminders told together.
 A time-of-day reminder held for a fight stays quiet on the taskbar, even when the shared summary appears.

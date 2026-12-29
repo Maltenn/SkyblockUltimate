@@ -50,8 +50,13 @@ public enum BoardLook {
      * @param crisp the game font: text sits on whole pixels at its own size
      * @param edge the edge every text gets
      * @param opacity the background's opacity, 0 to 1
+     * @param goesOn whether cards hang right under it ({@link BoardCards}), so that it has no lower edge
      */
-    public record Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise) {
+    public record Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise,
+            boolean goesOn) {
+        public Pen(TextMeasurer measure, Theme theme, boolean crisp, TextShadow edge, float opacity, Rise rise) {
+            this(measure, theme, crisp, edge, opacity, rise, false);
+        }
     }
 
     /** The widest and highest a recorded board is. */
@@ -91,7 +96,7 @@ public enum BoardLook {
     }
 
     /** The colours of one board. */
-    private record Ink(boolean game, int back, int outline, int text, int quiet, int line, int tint, int tileLight,
+    record Ink(boolean game, int back, int outline, int text, int quiet, int line, int tint, int tileLight,
             int tileDark, int night, int tile, int well) {
         static Ink of(Theme theme, int tint) {
             boolean game = !Surfaces.blocky(theme);
@@ -107,6 +112,33 @@ public enum BoardLook {
         int tinted(float share) {
             return Colors.mix(night, tint, share);
         }
+    }
+
+    // What the cards under a board share with it (BoardCards).
+
+    /** {@code argb} at the board's opacity times {@code share}. */
+    static int seen(int argb, float share, float opacity) {
+        return Colors.withAlpha(argb, Math.round((argb >>> 24) * Math.clamp(opacity * share, 0f, 1f)));
+    }
+
+    static void dots(Painter out, float from, float y, float to) {
+        for (float x = (float) Math.ceil(from / 3) * 3; x + 1 <= to; x += 3) {
+            out.fillRect(x, y, 1, 1, 0, 0x55FFFFFF);
+        }
+    }
+
+    static void dashes(Painter out, float from, float y, float to, float px) {
+        for (float x = from; x < to; x += 5 * px) {
+            out.fillRect(x, y, Math.min(3 * px, to - x), px, 0, 0x44FFFFFF);
+        }
+    }
+
+    static void block(Painter out, Ink ink, float opacity, float x, float y, float w, float h, int fill) {
+        if (ink.outline() != 0) {
+            out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, seen(ink.outline(), 1, opacity));
+        }
+        out.fillRect(x, y, w, h, 0, seen(fill, ink.game() ? 0.75f : 1, opacity));
+        Surfaces.bevel(out, x, y, w, h, false, seen(ink.tileLight(), 1, opacity), seen(ink.tileDark(), 1, opacity));
     }
 
     /** One board being measured or recorded. */
@@ -224,7 +256,14 @@ public enum BoardLook {
                 case HYPIXEL -> out.fillRect(0, 0, width, h, 0, seen(0xFF000000, 0.45f));
                 default -> {
                     if (ink.outline() != 0) {
-                        out.strokeRect(-1, -1, width + 2, h + 2, 1, 0, seen(ink.outline(), 1));
+                        int line = seen(ink.outline(), 1);
+                        if (pen.goesOn()) {
+                            out.fillRect(-1, -1, width + 2, 1, 0, line);
+                            out.fillRect(-1, 0, 1, h, 0, line);
+                            out.fillRect(width, 0, 1, h, 0, line);
+                        } else {
+                            out.strokeRect(-1, -1, width + 2, h + 2, 1, 0, line);
+                        }
                     }
                     out.fillRect(0, 0, width, h, 0, seen(ink.back(), ink.game() ? 0.75f : 1));
                     if (look == LEDGER) {
@@ -236,7 +275,7 @@ public enum BoardLook {
 
         /** {@code argb} at the board's opacity times {@code share}. */
         private int seen(int argb, float share) {
-            return Colors.withAlpha(argb, Math.round((argb >>> 24) * Math.clamp(pen.opacity() * share, 0f, 1f)));
+            return BoardLook.seen(argb, share, pen.opacity());
         }
 
         private float receipt() {
@@ -414,11 +453,7 @@ public enum BoardLook {
         }
 
         private void block(float x, float y, float w, float h, int fill) {
-            if (ink.outline() != 0) {
-                out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, seen(ink.outline(), 1));
-            }
-            out.fillRect(x, y, w, h, 0, seen(fill, ink.game() ? 0.75f : 1));
-            Surfaces.bevel(out, x, y, w, h, false, seen(ink.tileLight(), 1), seen(ink.tileDark(), 1));
+            BoardLook.block(out, ink, pen.opacity(), x, y, w, h, fill);
         }
 
         /** The rows of a receipt or a plain list, with a little air or a dashed line where a new part starts. */
@@ -505,15 +540,11 @@ public enum BoardLook {
 
         /** Dots from a word to its number, on a fixed grid so rows line up. */
         private void dots(float from, float y, float to) {
-            for (float x = (float) Math.ceil(from / 3) * 3; x + 1 <= to; x += 3) {
-                out.fillRect(x, y, 1, 1, 0, 0x55FFFFFF);
-            }
+            BoardLook.dots(out, from, y, to);
         }
 
         private void dashes(float from, float y, float to) {
-            for (float x = from; x < to; x += 5) {
-                out.fillRect(x, y, Math.min(3, to - x), 1, 0, 0x44FFFFFF);
-            }
+            BoardLook.dashes(out, from, y, to, 1);
         }
     }
 }

@@ -408,7 +408,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     /** Slides the drawer in on one card's page (round 9: a double click on the card or its row). */
     private void openCard(Id card) {
         featureOf(card);
-        chrome.openCard(card, editor.catalog().name(card));
+        chrome.openCard(card, editor.catalog().name(editor.face(card)));
         if (!chrome.widgetListOpen()) {
             setDrawer(true);
         }
@@ -673,7 +673,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             narratedSelection = Set.copyOf(selection);
             if (selection.size() == 1) {
                 Id id = selection.iterator().next();
-                Narration.say(I18n.get("skyblockultimate.hud_editor.selected", editor.catalog().name(id)));
+                Narration.say(I18n.get("skyblockultimate.hud_editor.selected", editor.catalog().name(editor.face(id))));
             } else if (selection.size() > 1) {
                 Narration.say(I18n.get("skyblockultimate.hud_editor.selected_many", selection.size()));
             }
@@ -777,23 +777,28 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
 
         @Override
+        public Id group(Id widget) {
+            return delegate.group(widget);
+        }
+
+        @Override
         public boolean docks(Id widget) {
             return delegate.docks(widget);
         }
 
         @Override
-        public boolean sharesPanels() {
-            return delegate.sharesPanels();
+        public boolean sharesPanels(boolean onBoard) {
+            return delegate.sharesPanels(onBoard);
         }
 
         @Override
-        public Size dockedSize(Id widget) {
-            return delegate.dockedSize(widget);
+        public Size dockedSize(Id widget, boolean onBoard) {
+            return delegate.dockedSize(widget, onBoard);
         }
 
         @Override
-        public void paintDocked(Id widget, float width, DrawList out) {
-            delegate.paintDocked(widget, width, out);
+        public void paintDocked(Id widget, float width, boolean onBoard, DrawList out) {
+            delegate.paintDocked(widget, width, onBoard, out);
         }
 
         @Override

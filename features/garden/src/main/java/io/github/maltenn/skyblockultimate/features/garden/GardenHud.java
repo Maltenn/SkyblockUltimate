@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -54,14 +55,14 @@ public final class GardenHud implements Feature {
         follow(context, VISITORS_VISIBLE, "garden.visitors.enabled");
         follow(context, CONTEST_VISIBLE, "garden.contest.enabled");
         follow(context, FARMING_VISIBLE, "garden.farming.enabled");
-        context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
+        Hud hud = context.service(Hud.class);
+        context.own(hud.add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
-                .content(GardenHud::content)
-                // Round 4: on screen while farming, while pests are alive and during a contest
-                // the player farms in; a new pest or visitor shows it for a moment.
-                .happening(GardenHud::happening)
+                .content(values -> content(values, hud.switchedOn(Id.of("garden.contest_medals"))))
+                // On screen for things to do. Farming alone shows nothing: its rates wait for the details key.
+                .happening(values -> happening(values, hud.switchedOn(Id.of("garden.contest_medals"))))
                 .activity(Pests.ALIVE, PestFinder.GUESS_PLOT, Visitors.COUNT, FarmingTool.STATE)
                 .preview(FarmingTool.STATE, "ok")
                 .preview(FarmingTool.NEEDED, "Melon Dicer")
@@ -113,12 +114,17 @@ public final class GardenHud implements Feature {
         return values.get(visible).orElse(true) ? values.get(key) : Optional.empty();
     }
 
-    /**
-     * Whether something on the Garden is happening now (round 4): crops broken in the last
-     * {@link FarmingRate#IDLE} (the rate clears after that), or pests alive.
-     */
     static boolean happening(ValueReader values) {
-        return shown(values, FARMING_VISIBLE, FarmingRate.CROP).isPresent()
+        return happening(values, false);
+    }
+
+    /**
+     * Whether something on the Garden needs the player now: pests, a wrong tool, a full queue, a medal still to reach.
+     *
+     * @param medals whether the contest card of its own is on, which says what the contest needs
+     */
+    static boolean happening(ValueReader values, boolean medals) {
+        return shown(values, VISITORS_VISIBLE, Visitors.FULL).orElse(false) || !medals && contestNeed(values).isPresent()
                 || shown(values, PESTS_VISIBLE, Pests.ALIVE).orElse(0L) > 0
                 || values.get(PestWarp.HINT_PLOT).isPresent() || values.get(PestWarp.HINT_BACK).isPresent()
                 || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
@@ -135,6 +141,13 @@ public final class GardenHud implements Feature {
         return values.get(ContestWatch.RUNNING).orElse(false) && values.get(FarmingRate.CROP).isPresent();
     }
 
+    /** What the medal the player goes for still takes, while a contest runs and they farm in it. */
+    private static Optional<Element> contestNeed(ValueReader values) {
+        if (!inContest(values)) return Optional.empty();
+        return values.get(ContestMedals.CARD).filter(c -> c.target() != null && c.gap() > 0)
+                .map(c -> Ui.row("To " + c.target().title(), "~" + compact(c.gap()) + " crops"));
+    }
+
     /** Where the next pests are: "plot 5, 48 m". */
     private static Optional<String> next(ValueReader values) {
         return values.get(PestFinder.NEXT_PLOT).map(name -> {
@@ -144,9 +157,12 @@ public final class GardenHud implements Feature {
     }
 
     static Element content(ValueReader values) {
-        // No title (the sidebar names the island). Pests and the crop rate lead; a full visitor
-        // queue or a stopped composter is a warning and so moves up; the rest waits for the details
-        // key (density first).
+        return content(values, false);
+    }
+
+    static Element content(ValueReader values, boolean medals) {
+        // No title (the sidebar names the island). Closed, the card holds only what there is to do;
+        // rates, progress and countdowns wait for the details key or the pointer.
         List<Element> lines = new ArrayList<>();
         Optional<Long> pests = shown(values, PESTS_VISIBLE, Pests.ALIVE);
         // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 8: an icon
@@ -161,6 +177,8 @@ public final class GardenHud implements Feature {
         }
         boolean hovered = values.get(HudWidget.HOVERED).orElse(false);
         boolean expanded = values.get(HudWidget.EXPANDED).orElse(false) || hovered;
+        // A standalone content reader has no HUD key state and shows the whole card.
+        boolean whole = expanded || values.get(HudWidget.EXPANDED).isEmpty();
         if (expanded) sprayDetails(values, lines, hovered);
         if (toolWarning(values)) {
             lines.add(values.get(FarmingTool.CROP_ICON)
@@ -170,7 +188,8 @@ public final class GardenHud implements Feature {
                 && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
             values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool)));
         }
-        Optional<String> crop = shown(values, FARMING_VISIBLE, FarmingRate.CROP);
+        if (!medals) contestNeed(values).ifPresent(lines::add);
+        Optional<String> crop = whole ? shown(values, FARMING_VISIBLE, FarmingRate.CROP) : Optional.empty();
         crop.ifPresent(name -> {
             Span rate = new Span(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT, true);
             lines.add(values.get(FarmingRate.CROP_ICON).map(icon -> Ui.itemRow(icon, name + "/h", rate))
@@ -203,9 +222,63 @@ public final class GardenHud implements Feature {
             for (String item : split.missing()) rows.add(Ui.row(item, "No price", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
         });
-        if (inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
+        if (whole && inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
         }
+        if (whole) farmingProgress(values, lines);
+        boolean full = shown(values, VISITORS_VISIBLE, Visitors.FULL).orElse(false);
+        if (whole || full) visitors(values, lines, full, whole);
+        next(values).ifPresentOrElse(at -> {
+            // Said in the row at the top, unless that one is switched off.
+            if (pests.filter(n -> n > 0).isEmpty()) lines.add(Ui.row("Next pests", at, Tone.WARNING));
+        }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
+                .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)), () -> {
+                    if (whole) pestCooldown(values, lines);
+                })));
+        values.get(PestWarp.HINT_PLOT).ifPresent(name ->
+                lines.add(Ui.row("Warp key", "Plot " + name)));
+        values.get(PestWarp.HINT_BACK).ifPresent(ignored -> lines.add(Ui.row("Warp key", "Garden spawn")));
+        values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
+        if (whole && !expanded) sprayDetails(values, lines, true);
+        values.get(Composter.TIME_LEFT).filter(t -> whole || Composter.inactive(t)).ifPresent(t -> {
+            boolean inactive = Composter.inactive(t);
+            // The tab's Time Left is the compost being made now, not how long the fuel lasts.
+            lines.add(inactive ? Ui.row("Composter", t, Tone.WARNING) : Ui.row("Next compost", "in " + t));
+            if (!whole) return;
+            values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
+            values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
+        });
+        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " without upgrades";
+        values.get(ComposterCost.PROFIT_PER_HOUR).filter(p -> whole).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
+                Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
+        // Nothing left to work with: the row above says that it stands still.
+        boolean low = values.get(ComposterCost.LOW).orElse(false);
+        values.get(ComposterCost.EMPTY_IN).filter(s -> s > 0 && (whole || low)).ifPresent(s -> lines.add(Ui.row("Composter empty in",
+                SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
+                low ? Tone.WARNING : Tone.NEUTRAL)));
+        if (whole && values.get(Greenhouse.READY).filter(r -> !r).isPresent()) {
+            values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse growth in",
+                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+        }
+        shown(values, CONTEST_VISIBLE, ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
+            String when = values.get(ContestWatch.STARTS_IN)
+                    .map(s -> "in " + (s < 60 ? "<1m" : SkyblockCalendar.countdown(Duration.ofSeconds(s / 60 * 60)))).orElse(null);
+            // While one runs the widget lists its own crops and has no start time.
+            boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
+            if (whole) lines.add(CropIcons.row(now ? "Contest crops" : "Next contest", List.of(c.split(", ")), when));
+            values.get(ContestPrep.MISSING).ifPresent(text -> lines.add(Ui.row("Before it starts", text, Tone.WARNING)));
+        });
+        values.get(SeasonPerk.PERK).filter(p -> whole).ifPresent(perk -> lines.add(Ui.row(values.get(SeasonPerk.SEASON).orElse("Season")
+                + values.get(SeasonPerk.LEFT).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))
+                + " left").orElse(""), perk)));
+        if (lines.isEmpty()) {
+            return Element.EMPTY;
+        }
+        return Ui.card(Element.EMPTY, lines);
+    }
+
+    private static void farmingProgress(ValueReader values, List<Element> lines) {
         shown(values, FARMING_VISIBLE, FarmingRate.TIER).ifPresent(tier -> {
             long left = values.get(FarmingRate.LEFT).orElse(0L);
             String eta = values.get(FarmingRate.ETA)
@@ -222,9 +295,12 @@ public final class GardenHud implements Feature {
                         + values.get(MilestoneAlert.GOAL_ETA)
                         .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
         shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest tier", hint)));
+    }
+
+    private static void visitors(ValueReader values, List<Element> lines, boolean full, boolean whole) {
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
-            boolean full = values.get(Visitors.FULL).orElse(false);
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
+            if (!whole) return;
             if (!full) {
                 // The line can also say that visitors are not unlocked: only a time belongs here.
                 values.get(Visitors.NEXT).filter(t -> GardenTab.seconds(t).isPresent())
@@ -237,52 +313,6 @@ public final class GardenHud implements Feature {
                         : Ui.row("Next one due in", "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
             }
         });
-        next(values).ifPresentOrElse(at -> {
-            // Said in the row at the top, unless that one is switched off.
-            if (pests.filter(n -> n > 0).isEmpty()) lines.add(Ui.row("Next pests", at, Tone.WARNING));
-        }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
-                .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
-                        () -> pestCooldown(values, lines))));
-        values.get(PestWarp.HINT_PLOT).ifPresent(name ->
-                lines.add(Ui.row("Warp key", "Plot " + name)));
-        values.get(PestWarp.HINT_BACK).ifPresent(ignored -> lines.add(Ui.row("Warp key", "Garden spawn")));
-        values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
-                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
-        // A standalone content reader has no HUD key state and shows the whole card.
-        if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
-        values.get(Composter.TIME_LEFT).ifPresent(t -> {
-            boolean inactive = Composter.inactive(t);
-            // The tab's Time Left is the compost being made now, not how long the fuel lasts.
-            lines.add(inactive ? Ui.row("Composter", t, Tone.WARNING) : Ui.row("Next compost", "in " + t));
-            values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
-            values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
-        });
-        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " without upgrades";
-        values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
-                Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
-        // Nothing left to work with: the row above says that it stands still.
-        values.get(ComposterCost.EMPTY_IN).filter(s -> s > 0).ifPresent(s -> lines.add(Ui.row("Composter empty in",
-                SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
-                values.get(ComposterCost.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL)));
-        if (values.get(Greenhouse.READY).filter(r -> !r).isPresent()) {
-            values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse growth in",
-                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
-        }
-        shown(values, CONTEST_VISIBLE, ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
-            String when = values.get(ContestWatch.STARTS_IN)
-                    .map(s -> "in " + (s < 60 ? "<1m" : SkyblockCalendar.countdown(Duration.ofSeconds(s / 60 * 60)))).orElse(null);
-            // While one runs the widget lists its own crops and has no start time.
-            boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
-            lines.add(CropIcons.row(now ? "Contest crops" : "Next contest", List.of(c.split(", ")), when));
-            values.get(ContestPrep.MISSING).ifPresent(text -> lines.add(Ui.row("Before it starts", text, Tone.WARNING)));
-        });
-        values.get(SeasonPerk.PERK).ifPresent(perk -> lines.add(Ui.row(values.get(SeasonPerk.SEASON).orElse("Season")
-                + values.get(SeasonPerk.LEFT).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))
-                + " left").orElse(""), perk)));
-        if (lines.isEmpty()) {
-            return Element.EMPTY;
-        }
-        return Ui.card(Element.EMPTY, lines);
     }
 
     private static void pestCooldown(ValueReader values, List<Element> lines) {

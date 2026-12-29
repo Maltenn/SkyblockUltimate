@@ -11,8 +11,13 @@ import java.util.Objects;
  *
  * @param weight Regular, Medium or SemiBold; the game font draws Medium and SemiBold bold
  * @param size the em size in GUI pixels; 9 is body text, the game font's own size
+ * @param game always in the game's font, whatever the player picked (what stands under Hypixel's own scoreboard)
  */
-public record TextStyle(Weight weight, float size) {
+public record TextStyle(Weight weight, float size, boolean game) {
+    public TextStyle(Weight weight, float size) {
+        this(weight, size, false);
+    }
+
     /** The three UI font weights (section 3.1; Oxanium draws each one step heavier, round 5). */
     public enum Weight {
         REGULAR("r"), MEDIUM("m"), /** The same cut as Medium in Oxanium, so it shares its font. */
@@ -80,11 +85,16 @@ public record TextStyle(Weight weight, float size) {
 
     /** The same weight at another size. */
     public TextStyle withSize(float value) {
-        return new TextStyle(weight, value);
+        return new TextStyle(weight, value, game);
     }
 
     /** The same size in another weight. */
     public TextStyle withWeight(Weight value) {
-        return new TextStyle(value, size);
+        return new TextStyle(value, size, game);
+    }
+
+    /** The same in the game's font. */
+    public TextStyle inGameFont() {
+        return game ? this : new TextStyle(weight, size, true);
     }
 }
