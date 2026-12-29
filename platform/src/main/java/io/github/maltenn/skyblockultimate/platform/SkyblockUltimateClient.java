@@ -125,6 +125,7 @@ import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
+import io.github.maltenn.skyblockultimate.platform.render.GameWindowHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import io.github.maltenn.skyblockultimate.platform.render.HudFixHook;
@@ -963,6 +964,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
             BodyFadeHook.tick(client, services.bodyFades(), session.context().onSkyblock());
             if (reeledItems != null) reeledItems.tick(client, session.context().onSkyblock());
+            GameWindowHook.tick(client, services.gameWindow());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
             HeldStillHook.tick(services.heldItems(), session.context().onSkyblock());
             SmoothSwapHook.tick(client, session.context().onSkyblock());

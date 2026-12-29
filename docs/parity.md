@@ -1344,6 +1344,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-minion-fuel | Minion: what a Lava Bucket adds to an empty fuel slot | own | missing | low | S | done | #1490, in `items.minion_storage`. The name of the empty slot needs a recording. |
 | qol-entity-fire | No fire on mobs | SO | missing | low | S | done | #1401, `performance.entity_fire`, off by default. |
 | qol-own-name | Your own name tag in third person | SO | missing | low | S | done | #1401, `performance.own_name`, off by default. |
+| perf-tab-out | Switching to another window does not slow the PC | own | missing | high | S | done | #1594, `performance.tab_out`, on by default. Adds the experimental `GameWindow`. Live check pending. |
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
 | qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |

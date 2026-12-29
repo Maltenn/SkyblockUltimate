@@ -89,3 +89,6 @@ dark sky with night vision > performance.sky
 see mountains further away > performance.far_terrain
 mute music from other players > performance.stereo
 teleport makes me dizzy > performance.smooth_teleport
+alt tab lag > performance.tab_out
+borderless > performance.tab_out
+background fps > performance.tab_out

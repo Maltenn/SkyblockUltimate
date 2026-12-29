@@ -210,6 +210,9 @@ Read the last one before picking up anything the other side started.
 - **Shader packs (#1272, 2026-12-23):** tested with Sodium, Iris and one pack ([performance.md](docs/performance.md#shader-packs-iris-1272)); repeat with
   `-PsbuShaders` ([testing.md](docs/testing.md#with-a-shader-pack)) after touching world marks or Smart skip. Do not default a key to K, R or O: Iris has them.
 
+- **Smooth tab out (#1594, 2026-12-28):** `performance.tab_out`, on by default. Sodium turns exclusive full screen on at the first start, plain Minecraft is borderless; we go
+  back once per start and keep what the player picks later. While another window is in front the game draws 30 FPS (experimental `api.render.GameWindow`).
+
 - **Batch #1230 (2026-12-23):** chosen Pristine sizes (in `mining.gem_profit`), the Archfiend Dice ledger (`everyday.dice_ledger`), Witches Stew
   (`everyday.witch_stew`), Coral's fish (`items.coral_fish`) and `/viewstash` in the command autocomplete. A new HUD card needs an icon in core `CardIcons`.
 
@@ -338,7 +341,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 461 steps in 12 areas, 54 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 494 steps in 13 areas, 54 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

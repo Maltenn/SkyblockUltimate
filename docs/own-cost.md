@@ -1117,6 +1117,10 @@ Off by default. Read changed Hollows sidebars and reuse held item, area and corp
 
 `performance.held_still` has no timer or event. The game asks once per hand and tick; unless it wants to animate a change, the answer is returned at once. Only then are both stacks' custom data compared, for the few ticks a real swap takes.
 
+### Smooth tab out
+
+`performance.tab_out` has no timer or event. Per frame the game asks for its frame limit, which costs two comparisons. Per tick one option is read.
+
 ### Clear shortbows
 
 `items.shortbow_overlay` has no timer, event or tick. The hook does nothing for a stack without a running cooldown. During one, it is a lookup per drawn stack without allocation. Lore is read once per item snapshot, and again only when the stack or the rules change.

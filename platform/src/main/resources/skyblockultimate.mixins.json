@@ -144,6 +144,7 @@
     "DropSizeMixin",
     "DropCullMixin",
     "HeldItemMixin",
+    "FramerateLimitMixin",
     "HeldStillMixin",
     "DropSizeStateMixin",
     "BodyFadeStateMixin",
