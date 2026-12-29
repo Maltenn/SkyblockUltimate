@@ -157,12 +157,12 @@ record InventoryTidyGameTest(ClientGameTestContext context, TestSingleplayerCont
         }
         point(screen, 1);
         // Something on the cursor must not fall into a slot nobody sees, and a hotbar key must not put it there.
-        context.runOnClient(c -> player.inventoryMenu.setCarried(new ItemStack(Items.STICK)));
+        carry(new ItemStack(Items.STICK));
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(2);
         check.accept("A click on the hidden grid keeps the item on the cursor", context.computeOnClient(c ->
                 player.inventoryMenu.getCarried().is(Items.STICK) && gridEmpty(player)) && grid(false));
-        context.runOnClient(c -> player.inventoryMenu.setCarried(ItemStack.EMPTY));
+        carry(ItemStack.EMPTY);
         context.getInput().pressKey(InputConstants.KEY_1);
         context.waitTicks(2);
         check.accept("A hotbar key does nothing over the hidden grid", context.computeOnClient(c -> gridEmpty(player)));
@@ -200,6 +200,12 @@ record InventoryTidyGameTest(ClientGameTestContext context, TestSingleplayerCont
         });
         context.getInput().setCursorPos(at[0], at[1]);
         context.waitTicks(2);
+    }
+
+    /** The server hands it over: it takes back at the first click what only the client carries. */
+    private void carry(ItemStack stack) {
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().inventoryMenu.setCarried(stack));
+        context.waitTicks(4);
     }
 
     private static boolean gridEmpty(LocalPlayer player) {
