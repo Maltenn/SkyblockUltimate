@@ -116,7 +116,7 @@ god pot timer > everyday.effects
 bz flip > items.bazaar_flip
 outbid > everyday.auctions
 warp shortcuts > everyday.warp_alias
-full bright > performance.night_vision
+full bright > performance.full_bright
 hide fire overlay > performance.fire
 hide lightning > performance.clutter
 boost fps > performance.limits

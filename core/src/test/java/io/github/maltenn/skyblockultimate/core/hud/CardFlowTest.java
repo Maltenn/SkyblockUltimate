@@ -38,6 +38,18 @@ class CardFlowTest {
     }
 
     @Test
+    void aFullScreenStillLeavesTheCrosshairFree() {
+        Rect screen = new Rect(0, 0, 480, 270);
+        Map<Id, Rect> rects = new java.util.HashMap<>(Map.of(A, new Rect(166, 148, 147, 24), B, new Rect(200, 100, 80, 30)));
+        CardFlow.clearSight(rects, Set.of(A, B), screen);
+        assertEquals(new Rect(166, 149, 147, 24), rects.get(A));
+        assertEquals(new Rect(200, 91, 80, 30), rects.get(B));
+        rects.put(A, new Rect(166, 148, 147, 24));
+        CardFlow.clearSight(rects, Set.of(), screen);
+        assertEquals(148, rects.get(A).y(), "a card the player put there stays");
+    }
+
+    @Test
     void defaultsOnTheSameCornerStackAndLineUp() {
         card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         card(B, 50, 20, Placement.screen(Anchor.TOP_LEFT, 8, 8));

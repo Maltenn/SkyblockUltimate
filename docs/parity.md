@@ -132,7 +132,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 107 | zealot-next-eye | The Zealots card counts with the pity rule: average kills to the next eye instead of 1 in 420. features/combat. Brief: zealot-next-eye.md | #1562 | done: PR #1564 |
 | 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
-| 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | codex, 2026-12-28 21:03 |
+| 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
 
 ## Milestones
 
@@ -196,6 +196,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-28 21:40: PR #1600 merged: launcher-java-args (#1595, Codex; the manager took out a new refusal of `-XX:MaxHeapSize` that would have stopped saved setups from starting). 110 launcher tests and GitHub CI with its game test green; Minecraft not started with these options, no effect measured. Nothing started: no row is ready after batch 13 (#1590).
 - 2026-12-28 21:05: nothing to land. Started launcher-java-args (#1595, Codex). #1594 (tab out) and the open PRs #1590 and #1593 belong to other sessions.
 - 2026-12-28 17:22: nothing to land or start. Rows brought up to date: qol-resource-pack is `skip` and combat-carry, farm-keys and farm-visitor-guard are `marc` (his answers of today, #1577); hud-tab-layout is `done`, it had landed in PR #1481.
 - 2026-12-28 13:32: discord-dev-role (#1582) dropped, not to be harvested: the same limit is already built and tested by the session that has #1578. Everything in #1578 (Discord commands, party voice, prices) belongs to that session, #1577 and #1580 to two others; the manager takes no part of them. The unused change is kept in `G:\sbu-manager\workers\discord-dev-role\unused.patch`.
@@ -1347,8 +1348,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-minion-fuel | Minion: what a Lava Bucket adds to an empty fuel slot | own | missing | low | S | done | #1490, in `items.minion_storage`. The name of the empty slot needs a recording. |
 | qol-entity-fire | No fire on mobs | SO | missing | low | S | done | #1401, `performance.entity_fire`, off by default. |
 | qol-own-name | Your own name tag in third person | SO | missing | low | S | done | #1401, `performance.own_name`, off by default. |
+| perf-tab-out | Switching to another window does not slow the PC | own | missing | high | S | done | #1594, `performance.tab_out`, on by default. Adds the experimental `GameWindow`. Live check pending. |
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
+| perf-full-bright | Full bright without an effect, on a key | Marc | missing | med | S | done | Asked for by Marc on 2026-12-29, `performance.full_bright`, off by default. Hypixel allows brightness and gamma changes. |
 | qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |
 | qol-sound-list | Your own list of sounds to mute | SH/SS | missing | med | M | done | #1395, `everyday.mute_sounds`, `/sbu mute`. |
 | qol-clock-check | Warns when the PC clock is wrong | SH | missing | low | S | done | #1403. |

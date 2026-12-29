@@ -89,6 +89,38 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public void reportFrost(boolean available) { frostAvailable = available; }
 
+    private final List<Integer> brightRules = new ArrayList<>();
+    private int bright;
+    private boolean brightAvailable;
+
+    @Override
+    public Subscription fullBright(int strength) {
+        thread.check("RenderLimits.fullBright");
+        if (strength < 0 || strength > 100) throw new IllegalArgumentException("Light must be 0 to 100: " + strength);
+        Integer rule = strength;
+        brightRules.add(rule);
+        bright = Collections.max(brightRules);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                brightRules.remove(rule);
+                bright = brightRules.isEmpty() ? 0 : Collections.max(brightRules);
+            }
+        };
+    }
+
+    /** Percent of full light that every place gets at least. */
+    public int bright() { return bright; }
+
+    @Override
+    public boolean fullBrightAvailable() { return brightAvailable; }
+
+    public void reportFullBright(boolean available) { brightAvailable = available; }
+
     private final List<ClearView> viewRules = new ArrayList<>();
     private ViewRules view;
 

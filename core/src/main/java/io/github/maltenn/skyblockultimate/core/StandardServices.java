@@ -47,6 +47,7 @@ import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.FarTerrain;
 import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
+import io.github.maltenn.skyblockultimate.api.render.GameWindow;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems;
 import io.github.maltenn.skyblockultimate.api.render.HudFixes;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
@@ -150,6 +151,7 @@ import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.FarTerrainRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.GameWindowRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
@@ -292,6 +294,7 @@ public final class StandardServices {
     private final BodyFadeRegistry bodyFades;
     private final ReeledItemRegistry reeledItems;
     private final GroundItemRegistry groundItems;
+    private final GameWindowRegistry gameWindow;
     private final HeldItemRegistry heldItems;
     private final io.github.maltenn.skyblockultimate.core.hud.MomentStage moments;
     private final SmoothSwapRegistry smoothSwaps;
@@ -755,6 +758,7 @@ public final class StandardServices {
         bodyFades = new BodyFadeRegistry(kernel.clientThread());
         reeledItems = new ReeledItemRegistry(kernel.clientThread());
         groundItems = new GroundItemRegistry(kernel.clientThread());
+        gameWindow = new GameWindowRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
@@ -791,6 +795,7 @@ public final class StandardServices {
         services.register(BodyFades.class, bodyFades);
         services.register(ReeledItems.class, reeledItems);
         services.register(GroundItems.class, groundItems);
+        services.register(GameWindow.class, gameWindow);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
@@ -1085,6 +1090,10 @@ public final class StandardServices {
 
     public BlockOutlineRegistry blockOutlines() {
         return blockOutlines;
+    }
+
+    public GameWindowRegistry gameWindow() {
+        return gameWindow;
     }
 
     public HeldItemRegistry heldItems() {

@@ -37,6 +37,7 @@ import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.GameWindowHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
@@ -167,6 +168,7 @@ final class DiagnosticsGather {
         detail(result, "Online features", () -> mod.online().status());
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
         flag(result, "Night vision", RenderLimitHook::nightVisionHookApplied);
+        flag(result, "Full bright", RenderLimitHook::fullBrightHookApplied);
         flag(result, "Clouds", RenderLimitHook::cloudsAvailable);
         flag(result, "Sky fog", RenderLimitHook::skyFogAvailable);
         flag(result, "Stale entities", RenderLimitHook::staleAvailable);
@@ -205,6 +207,7 @@ final class DiagnosticsGather {
         flag(result, "Block cracks", BreakCrackHook::available);
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
+        flag(result, "Frame limit in other windows", GameWindowHook::available);
         flag(result, "Still held item", HeldStillHook::available);
         flag(result, "Smooth swap", SmoothSwapHook::available);
         flag(result, "See-through items", io.github.maltenn.skyblockultimate.platform.ui.ClearItems::available);

@@ -1296,6 +1296,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     }
                 }
             }
+            CardFlow.clearSight(rects, free, screen);
             if (runs != null) {
                 for (List<Id> run : runs) {
                     List<Slot> members = new ArrayList<>(run.size());

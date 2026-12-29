@@ -156,6 +156,20 @@ public interface RenderLimits {
     default boolean frostAvailable() { return false; }
 
     /**
+     * Lights the world evenly until the subscription is closed, without touching the player's own brightness
+     * option. The strongest open request wins. Darkness and blindness effects stay as the game draws them.
+     * Unsupported platforms keep the game's light.
+     *
+     * @param strength percent of full light that every place gets at least, 0 to 100
+     */
+    @Experimental
+    default Subscription fullBright(int strength) { return () -> {}; }
+
+    /** Whether the hook for {@link #fullBright} applied. */
+    @Experimental
+    default boolean fullBrightAvailable() { return false; }
+
+    /**
      * Entities to leave undrawn while nobody rides them.
      *
      * @param types    entity type ids, such as {@code minecraft:horse}
