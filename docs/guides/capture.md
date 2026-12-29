@@ -70,6 +70,9 @@ On the PC that has them:
 | 2026-12-29 | same | Whether the claim menu names the next commission before the tab list: **open**, no recording holds a commission | Needs a capture of about 5 commissions |
 | 2026-12-29 | `/sbu record` file of a solo F5 run, and game logs | Our drop protection and SkyBlock's own double tap ("You must double tap the drop button to drop this item!") ask in turn: four presses for one drop | Goes to the item protection rework |
 | 2026-12-29 | same | Fresh dungeon drops carry a reforge and enchantments (25 of 25), so "upgraded" stopped every salvage | Same |
+| 2026-12-29 | same | In a dungeon the tab list changes every second, not every 3 s as on the mining islands (Dwarven Mines: 3 s again) | The 3 s rule is for islands, not for runs |
+| 2026-12-29 | same | Keys and doors in a run: chat says it 0.5 to 0.6 s before the sidebar and the tab list (4 of 4 each, 0.95 s at worst) | Read chat first there too |
+| 2026-12-29 | same | Our Next card was empty for 224 s after the Blood door, because Blood mobs count only near the player; the room reading dropped out 27 times inside a room | Goes to the dungeon rework |
 | 2026-12-29 | same | `/sbu record` holds no clicks, held items, other players' items or dungeon map | Added to the silent recording |
 
 ## For developers
