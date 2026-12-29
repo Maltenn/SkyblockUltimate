@@ -7974,7 +7974,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `labels` | keep | keep or off. |
 | `distance_text` | keep | keep, on or off for the distance suffix. |
 | `label_size` | 1 | 0.5–2 times the usual scale. Letters always cover whole screen pixels, so they grow in steps. |
-| `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
+| `label_far` | 32 | 8–256. Beyond it names shrink with distance, to half their size at least. Turning your head changes no size. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
 | `through_walls` | keep | keep, always or never for boxes, labels and lines. Marks on mobs (Dojo, Carnival) stay behind walls either way. |
 
@@ -7990,6 +7990,11 @@ A typo names the offending key or value without changing anything. Use
 restores the global settings including the switch and leaves category overrides intact.
 
 **One waypoint at a time:** marker type, opacity and colour are in the [waypoint screen](#the-waypoint-screen).
+
+**Names and fog:** the game's fog colors text by its distance, letter by letter, outline included. In a dark cave the outer letters of
+a far name at the edge of the screen turned black. Names that show through walls are therefore drawn within 8 blocks of the eyes, at the
+same place and size on the screen and in the same order (`MarkerMath.beforeFog`). Names that walls hide still fade into the fog like the
+blocks around them.
 
 No tick work. Settings changes publish a new map only when the look changes. Each tagged group
 needs one lookup per frame. Default groups use the original renderer. Other boxes, beams and
@@ -8151,9 +8156,8 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 - The line lies on the ground as small square dots, one a block, so it never covers a mob. **Appearance > Guide line**
   (`appearance.style.guide_line`) turns it back into a drawn line, solid and dashed, or into dots to pick up.
 - **Dots to pick up** (`pickup`, Marc 2026-12-29) hang above the ground, about one every two blocks. Walking over one, or
-  close past it, picks it up: it flies to you with a soft click and a note. The notes go up and down a calm scale and start
-  again after a pause. **Pick up sound** (`appearance.sounds.trail`) is the click with a note, only the click, or off; Menu
-  volume sets how loud. A dot keeps its place while the way is worked out again, and one you took does not come back while
+  close past it, picks it up: it flies to you with the sound of a light key press. **Pick up sound** (`appearance.sounds.trail`) is
+  that (`light`), a fuller one (`clean`), a tap on wood (`wood`) or off. Each has five clips and never plays one twice in a row. Menu volume sets how loud. A dot keeps its place while the way is worked out again, and one you took does not come back while
   you stay near. Reduce motion leaves out the flight. It is a picture and a sound on your PC: nothing is sent.
 - **Snow and climbs.** A dot lies on top of snow layers, petals and moss, not on the block below them. Ground above your feet
   has its dots tilted up towards you, and a ladder or a drop has one every block in the air, facing you.

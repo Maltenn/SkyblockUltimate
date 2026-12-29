@@ -7,11 +7,12 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
-import io.github.maltenn.skyblockultimate.core.world.TrailNotes;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -67,8 +68,11 @@ public final class MenuSounds {
     private static final Holder<SoundEvent> RARE_MOB = event("rare_mob");
     private static final Holder<SoundEvent> COINS = event("coins");
     private static final Holder<SoundEvent> WARNING = event("warning");
-    private static final Holder<SoundEvent> TRAIL = event("trail");
-    private static final TrailNotes NOTES = new TrailNotes();
+    /** Picking up a dot of a guide line (Marc, 2026-12-29), by the player's choice; "off" has none. */
+    private static final Map<String, List<Holder<SoundEvent>>> DOTS =
+            Map.of("light", dots("light"), "clean", dots("clean"), "wood", dots("wood"));
+    /** Dots picked up faster than this would run into each other. */
+    private static final long DOT_GAP_NANOS = 90_000_000L;
 
     /** Sliders and held keys: at most one sound in this time. */
     private static final long GAP_NANOS = 40_000_000L;
@@ -83,6 +87,8 @@ public final class MenuSounds {
     private static Values values;
     private static long lastStep;
     private static int lastKey = -1;
+    private static long lastDot;
+    private static int lastDotClip = -1;
     private static boolean open;
     private static int closedFor;
 
@@ -108,6 +114,10 @@ public final class MenuSounds {
 
     private static Holder<SoundEvent> event(String name) {
         return Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("skyblockultimate", "ui." + name)));
+    }
+
+    private static List<Holder<SoundEvent>> dots(String kind) {
+        return IntStream.rangeClosed(1, 5).mapToObj(i -> event("dot_" + kind + "_" + i)).toList();
     }
 
     private static boolean on(Setting<Boolean> setting) {
@@ -137,16 +147,16 @@ public final class MenuSounds {
         }, pitch, volume);
     }
 
-    /** The player picked up a dot of a guide line. */
+    /** The player picked up a dot of a guide line: one of five clips, never the same one twice in a row. */
     public static void trail() {
-        String sound = settings == null ? "off" : settings.get(Appearance.TRAIL_SOUND);
-        if (sound.equals("off")) {
+        var clips = settings == null ? null : DOTS.get(settings.get(Appearance.TRAIL_SOUND));
+        long now = System.nanoTime();
+        if (clips == null || now - lastDot < DOT_GAP_NANOS) {
             return;
         }
-        float pitch = NOTES.pitch(System.nanoTime() / 1e6);
-        if (pitch > 0) {
-            at(sound.equals("click") ? PICK_UP : TRAIL, pitch);
-        }
+        lastDot = now;
+        lastDotClip = other(clips.size(), lastDotClip);
+        play(clips.get(lastDotClip), 0.035f);
     }
 
     private static void play(Holder<SoundEvent> event, float vary) {
@@ -243,9 +253,14 @@ public final class MenuSounds {
             play(SPACE, 0.02f);
             return;
         }
-        int next = ThreadLocalRandom.current().nextInt(KEYS.size() - 1);
-        lastKey = next >= lastKey && lastKey >= 0 ? next + 1 : next;
+        lastKey = other(KEYS.size(), lastKey);
         play(KEYS.get(lastKey), 0.035f);
+    }
+
+    /** One of so many clips, never the last one again. */
+    private static int other(int count, int last) {
+        int next = ThreadLocalRandom.current().nextInt(count - 1);
+        return next >= last && last >= 0 ? next + 1 : next;
     }
 
     public static void deleted() {

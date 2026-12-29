@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **Far waypoint names may be small** (Marc: big ones are "too distracting"). They shrink beyond 32 blocks instead of 64, down to half,
+  and by real distance, so a name at the edge of the screen is no larger than in the middle. The setting is Text shrinks beyond.
+- **2026-12-29**: **A picked up dot sounds like a light key press** (Marc: like our typing sound, but "slightly lighter and cleaner", "isn't distracting but
+  is satisfying"). Light is the default, Clean and Wood tap are options, picked by ear from six; the click with a note and the plain click are gone. Light
+  and Clean are made from our own five Deep keys, Wood tap from the wood recordings beside them (sources in `docs/design/overhaul/mocks/snd16/SOURCES.md`, all CC0).
 - **2026-12-29**: **Guide lines find their own way over the real ground** (Marc asked for best routes from scanned maps, #1612). The mod reads the
   chunks the game loads anyway and keeps only where a player can stand, on the player's PC. We ship no copy of Hypixel's builds.
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the
