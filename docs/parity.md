@@ -196,6 +196,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-29 03:02: PR #1604 merged: the Bingo Card is ready for January (#1603, built by the manager itself). The guide update of PR #1602 showed it: the card that starts on 1 January, 05:00 UTC has two goals called "Taking Flight" and asks for an Uncommon Rock Pet, and five tips were out of date. Local gate (15,848 tests), GitHub CI and its game test green; not checked live. It reaches players only with a release built after this. No Codex worker started: no row is ready.
 - 2026-12-28 21:40: PR #1600 merged: launcher-java-args (#1595, Codex; the manager took out a new refusal of `-XX:MaxHeapSize` that would have stopped saved setups from starting). 110 launcher tests and GitHub CI with its game test green; Minecraft not started with these options, no effect measured. Nothing started: no row is ready after batch 13 (#1590).
 - 2026-12-28 21:05: nothing to land. Started launcher-java-args (#1595, Codex). #1594 (tab out) and the open PRs #1590 and #1593 belong to other sessions.
 - 2026-12-28 17:22: nothing to land or start. Rows brought up to date: qol-resource-pack is `skip` and combat-carry, farm-keys and farm-visitor-guard are `marc` (his answers of today, #1577); hud-tab-layout is `done`, it had landed in PR #1481.
@@ -1212,7 +1213,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |
 | qol-drop-outline | Outline dropped items by rarity | SH | done | med | M | done | PR #1185, #1176. `performance.drop_outline`, off by default; adds api `DropOutlines`. Shader look unchecked. Live check pending. |
 | event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. The reminder offers the warp (#1504). No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
-| event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | done | #1372, `everyday.bingo` and `items.bingo_minions`: the goals come from the Bingo Card menu itself. |
+| event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | done | #1372, `everyday.bingo` and `items.bingo_minions`: the goals come from the Bingo Card menu itself. January 2027 card: #1603, PR #1604. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
 | event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | done | low | M | done | PR #1230 (#1224), `everyday.witch_stew`. Needs a recording: the last lore line of a stew with missing ingredients. |
 | event-beach-ball | Beach Ball bounce count, landing spot and treats | SH | missing | high | M | done | #1377, `everyday.beach_ball`. Needs a recording: landing spot and giant ball during the Year of the Seal. |
