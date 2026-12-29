@@ -109,8 +109,9 @@ public final class FeaturedScreen extends SheetScreen {
         if (Double.isNaN(openedAt)) {
             openedAt = host.clock().now();
         }
-        float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
-        base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        entrance.open(base, host.clock().style(), progress(openedAt, Motion.OPEN_MS), EASE, Motion.SLIDE_PANEL, -1, s,
+                Surfaces.pixel(theme));
+        float there = entrance.solid();
         Painter out = there < 1 ? fade.wrap(base, there) : base;
         frame(out, theme, s, "Featured", all.size(), s.right() - 30);
         float top = s.y() + SheetFrame.BAR + 7;
@@ -118,7 +119,7 @@ public final class FeaturedScreen extends SheetScreen {
                 Math.max(0, s.bottom() - SheetFrame.FOOT - 7 - top)));
         Rect free = foot(out, theme, s, List.of(new Action("Your pack", false, () -> desk.open(desk.mine()))), List.of());
         cut(out, hint(), free.x(), free.y() + 4, free.width(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED));
-        base.popTransform();
+        entrance.end(base, theme);
     }
 
     private String hint() {

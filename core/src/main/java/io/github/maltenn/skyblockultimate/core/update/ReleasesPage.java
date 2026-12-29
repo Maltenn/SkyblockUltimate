@@ -76,6 +76,11 @@ public final class ReleasesPage extends Component implements CloseButton.Host {
     }
 
     @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
+    @Override
     public Role role() {
         return Role.GROUP;
     }

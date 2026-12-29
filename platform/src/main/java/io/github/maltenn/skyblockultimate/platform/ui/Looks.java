@@ -140,7 +140,7 @@ public final class Looks {
     /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
     public static Map<String, Setting<?>> tourKnown() {
         Map<String, Setting<?>> known = known();
-        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.MOTION, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
                 Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
                 AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, DungeonCopilot.STYLE,
                 CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,

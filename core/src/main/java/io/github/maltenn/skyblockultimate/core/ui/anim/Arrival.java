@@ -13,6 +13,11 @@ public final class Arrival {
 
     /** 0 (just starting) to 1 (at rest), eased; always 1 with reduced motion. */
     public float of(AnimationClock clock, double ms) {
+        return Easing.EASE_OUT.apply(time(clock, ms));
+    }
+
+    /** As {@link #of}, not eased, in the time the clock's style takes for {@code ms}: for {@link MotionStyle#way}. */
+    public float time(AnimationClock clock, double ms) {
         double now = clock.now();
         if (now - last > GONE_MS) {
             since = now;
@@ -21,7 +26,7 @@ public final class Arrival {
         if (clock.reducedMotion() || ms <= 0) {
             return 1;
         }
-        return Easing.EASE_OUT.apply((float) Math.clamp((now - since) / ms, 0, 1));
+        return (float) Math.clamp((now - since) / clock.style().ms(ms), 0, 1);
     }
 
     /** Starts over with the next frame, as if it had been gone. */

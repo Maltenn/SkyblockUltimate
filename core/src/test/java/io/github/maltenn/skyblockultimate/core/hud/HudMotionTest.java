@@ -21,12 +21,15 @@ import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** How cards come, go, grow and change, frame by frame on a held clock. */
 class HudMotionTest {
@@ -117,6 +120,38 @@ class HudMotionTest {
             assertEquals(hud.drawnRects().get(CARD).x(), last, 0.001f);
             assertFalse(hud.animating());
         }
+    }
+
+    @ParameterizedTest
+    @EnumSource(MotionStyle.class)
+    void inEveryStyleACardComesRestsAtItsPlaceAndLeaves(MotionStyle style) {
+        clock.setStyle(style);
+        content = card("One");
+        add(Anchor.TOP_LEFT);
+        List<List<String>> seen = new ArrayList<>();
+        frame();
+        for (int ms = 0; ms < 360; ms += FRAME) {
+            clock.advanceMillis(FRAME);
+            seen.add(frame());
+        }
+        assertFalse(hud.animating());
+        float[] rest = at(seen.getLast());
+        assertEquals(hud.drawnRects().get(CARD).x(), rest[0], 0.001f);
+        assertEquals(hud.drawnRects().get(CARD).y(), rest[1], 0.001f);
+        assertTrue(seen.stream().distinct().count() > 6, "it can be seen moving");
+        float past = 0;
+        for (List<String> calls : seen) {
+            float[] at = at(calls);
+            assertTrue(Math.abs(at[0] - rest[0]) + Math.abs(at[1] - rest[1]) <= 27);
+            past = Math.max(past, at[0] - rest[0]);
+        }
+        assertEquals(style == MotionStyle.SPRING, past > 1, "only a spring swings past its place: " + past);
+        say(Element.EMPTY);
+        for (int ms = 0; ms < 800; ms += FRAME) {
+            clock.advanceMillis(FRAME);
+            frame();
+        }
+        assertTrue(frame().isEmpty(), "gone");
     }
 
     @Test

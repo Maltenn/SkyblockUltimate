@@ -320,8 +320,9 @@ public final class StylesScreen extends SheetScreen {
         if (Double.isNaN(openedAt)) {
             openedAt = host.clock().now();
         }
-        float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
-        base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        entrance.open(base, host.clock().style(), progress(openedAt, Motion.OPEN_MS), EASE, Motion.SLIDE_PANEL, -1, s,
+                Surfaces.pixel(theme));
+        float there = entrance.solid();
         Painter out = there < 1 ? fade.wrap(base, there) : base;
         // Too narrow for all of the actions in one row: this one goes up into the bar.
         boolean narrow = s.width() < NARROW;
@@ -336,7 +337,7 @@ public final class StylesScreen extends SheetScreen {
         int pointed = grid(out, base, graphics, theme, grid);
         said(out, theme, s.x() + SheetFrame.PAD, foot - SAID_H + 5);
         footer(out, theme, s, !narrow);
-        base.popTransform();
+        entrance.end(base, theme);
         int tried = pointed >= 0 ? pointed : selected;
         Map<String, JsonElement> values = entry(tried) == null || naming != null ? Map.of()
                 : style(tried).map(Style::values).orElse(Map.of());

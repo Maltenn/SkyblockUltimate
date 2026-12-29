@@ -8,7 +8,8 @@ package io.github.maltenn.skyblockultimate.core.ui.anim;
  *
  * <p>The spring is described by what the player sees: how long until it rests, and how far it
  * shoots past the target (0: not at all, 0.1: a tenth of the way). With reduced motion on it is
- * always at its target.
+ * always at its target. How long and how far past really is up to the clock's {@link MotionStyle}: callers
+ * give what the calm motion does.
  */
 public final class Mover {
     /** What is left of the way when the spring is called at rest. */
@@ -49,6 +50,8 @@ public final class Mover {
             settleMs = 0;
             return;
         }
+        ms = clock.style().ms(ms);
+        overshoot = clock.style().overshoot(overshoot);
         start = clock.now();
         settleMs = ms;
         offset = at - value;

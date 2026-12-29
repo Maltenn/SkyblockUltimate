@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.domain.tab.TabFigures;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
@@ -206,18 +207,19 @@ public final class TabListStyle {
         }
         try {
             // The list comes down its last pixels as the key goes down; it is readable at once.
-            float there = VanillaStyle.host() == null ? 1 : ARRIVAL.of(VanillaStyle.host().clock(), Motion.POP_MS);
+            float there = VanillaStyle.host() == null ? 1 : ARRIVAL.time(VanillaStyle.host().clock(), Motion.POP_MS);
             if (there >= 1) {
                 return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
             }
             graphics.pose().pushMatrix();
             try {
                 boolean pixel = Surfaces.pixel(VanillaStyle.theme());
-                if (VanillaStyle.choice(VanillaStyle.TAB_DESIGN).equals("strip")) {
-                    graphics.pose().translate(Motion.slide(there, TabStrip.SLIDE, pixel), 0);
-                } else {
-                    graphics.pose().translate(0, Motion.slide(there, Motion.SLIDE_MENU, pixel));
-                }
+                MotionStyle style = VanillaStyle.host().clock().style();
+                float way = style.way(there);
+                boolean strip = VanillaStyle.choice(VanillaStyle.TAB_DESIGN).equals("strip");
+                float far = strip ? TabStrip.SLIDE : Motion.SLIDE_MENU;
+                graphics.pose().translate(Motion.px(style.x(way, far, strip ? -1 : 0), pixel),
+                        Motion.px(style.y(way, Math.min(far, Motion.SLIDE_PANEL), strip ? 0 : -1), pixel));
                 return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
             } finally {
                 graphics.pose().popMatrix();

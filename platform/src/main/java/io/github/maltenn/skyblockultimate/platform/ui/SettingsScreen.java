@@ -187,6 +187,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     @Override
     public void onClose() {
         memory = page.memory();
+        host.leaving().take(host, root, page.sheetBounds());
         super.onClose();
     }
 
@@ -199,7 +200,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
-        clock.setReducedMotion(host.clock().reducedMotion());
+        clock.follow(host.clock());
         // Follow the live theme and font, so an Appearance change shows here at once (the default
         // theme is one shared instance, so a font switch alone must also re-measure the page).
         boolean smooth = UiFonts.smooth();

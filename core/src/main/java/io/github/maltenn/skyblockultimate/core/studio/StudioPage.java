@@ -143,6 +143,11 @@ public final class StudioPage extends Component implements CloseButton.Host {
         return close;
     }
 
+    @Override
+    public Rect sheetBounds() {
+        return sheet;
+    }
+
     // ---- the entries ----------------------------------------------------------------------------
 
     /** Every entry's key: the widget's id or the rule's name. The new one that is not saved yet is "". */

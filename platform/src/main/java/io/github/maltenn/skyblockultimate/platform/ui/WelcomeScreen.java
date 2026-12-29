@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Entrance;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -27,6 +28,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
@@ -90,6 +92,7 @@ public final class WelcomeScreen extends SheetScreen {
     private final TourPanel panel;
     private final AlphaPainter fade = new AlphaPainter();
     private final AlphaPainter sheetFade = new AlphaPainter();
+    private final Entrance turning = new Entrance();
     private final Rect[] columns = new Rect[Looks.LEVELS.size()];
     /** Nobody chose anything here yet: only then the preset is asked for, as the page before the last. */
     private final boolean newcomer;
@@ -141,6 +144,11 @@ public final class WelcomeScreen extends SheetScreen {
     /** The look shown. */
     public String look() {
         return look;
+    }
+
+    /** What the motion part's stage shows now, for the game test. */
+    public String motionScene() {
+        return stage.motionScene();
     }
 
     /** Where a look's column was drawn last frame, or {@link Rect#EMPTY}. */
@@ -331,8 +339,9 @@ public final class WelcomeScreen extends SheetScreen {
             openedAt = host.clock().now();
         }
         // The sheet slides into place as it opens; everything on it can be clicked at once.
-        float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
-        base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        entrance.open(base, host.clock().style(), progress(openedAt, Motion.OPEN_MS), EASE, Motion.SLIDE_PANEL, -1, s,
+                Surfaces.pixel(theme));
+        float there = entrance.solid();
         Painter out = there < 1 ? sheetFade.wrap(base, there) : base;
         Surfaces.sheet(out, theme, s.x(), s.y(), s.width(), s.height(), 0, solid(theme), true);
         out.grain(s.x(), s.y(), s.width(), s.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
@@ -377,7 +386,7 @@ public final class WelcomeScreen extends SheetScreen {
             out.strokeRect(ring.x() - 3, ring.y() - 3, ring.width() + 6, ring.height() + 6, 1, 0,
                     theme.color(ThemeTokens.FOCUS_RING));
         }
-        base.popTransform();
+        entrance.end(base, theme);
     }
 
     /**
@@ -625,8 +634,9 @@ public final class WelcomeScreen extends SheetScreen {
     private void side(GuiGraphicsExtractor graphics, Rect r) {
         Theme theme = panelTheme;
         MinecraftPainter base = host.painter().begin(graphics);
-        float there = EASE.apply(progress(panelAt, Motion.OPEN_MS));
-        base.pushTransform(-Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
+        MotionStyle motion = host.clock().style();
+        entrance.open(base, motion, progress(panelAt, Motion.OPEN_MS), EASE, Motion.SLIDE_PANEL, 1, r, Surfaces.pixel(theme));
+        float there = entrance.solid();
         Painter out = there < 1 ? sheetFade.wrap(base, there) : base;
         Surfaces.sheet(out, theme, r.x(), r.y(), r.width(), r.height(), 0, solid(theme), true);
         out.grain(r.x(), r.y(), r.width(), r.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
@@ -640,10 +650,10 @@ public final class WelcomeScreen extends SheetScreen {
         String title = pointed == null ? name : pointed;
         out.text(title, x, r.y() + 8, measure.width(title, TextStyle.TITLE) > w ? TextStyle.CARD_TITLE : TextStyle.TITLE,
                 theme.color(pointed == null ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-        float turned = EASE.apply(progress(stepAt, Motion.PAGE_MS));
-        Painter content = fade.wrap(out, turned);
-        content.pushTransform(Motion.px((1 - turned) * 12 * direction, Surfaces.pixel(theme)), 0, 1);
         float foot = r.bottom() - PANEL_PAD - 20;
+        turning.page(out, motion, progress(stepAt, Motion.PAGE_MS), EASE, 12, direction,
+                new Rect(x, r.y() + 34, w, foot - 26 - (r.y() + 34)), Surfaces.pixel(theme));
+        Painter content = fade.wrap(out, turning.solid());
         Map<String, JsonElement> tried = Map.of();
         if (last) {
             done(content, theme, x, r.y() + 40, w, foot - 4);
@@ -654,7 +664,7 @@ public final class WelcomeScreen extends SheetScreen {
             // While the start is held up for comparison the controls keep showing the player's own.
             tried = panel.draw(content, base, graphics, theme, controls, comparing ? -1 : (float) mouseX, (float) mouseY);
         }
-        content.popTransform();
+        turning.end(out, theme);
         if (part) {
             tools(out, theme, x, foot - 18, w);
         }
@@ -669,7 +679,7 @@ public final class WelcomeScreen extends SheetScreen {
             }
             button(out, theme, "Next", "next", new Rect(x + 50 + finish, foot, w - 50 - finish, 20), true, () -> go(step + 1));
         }
-        base.popTransform();
+        entrance.end(base, theme);
         if (part) {
             present(comparing ? partStart() : tried);
         }

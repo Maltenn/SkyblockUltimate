@@ -25,7 +25,9 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
@@ -299,9 +301,8 @@ public final class MenuExtras {
                 }
                 var rail = buttons.arrange(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
                         frame, graphics.guiWidth(), graphics.guiHeight());
-                // What belongs to the menu slides in with it; clicks land where it will rest.
-                float opening = ContainerStyle.opening(screen);
-                painter.pushTransform(opening, 0, 1);
+                // What belongs to the menu comes in with it; clicks land where it will rest.
+                painter.pushTransform(ContainerStyle.openingX(screen), ContainerStyle.openingY(screen), 1);
                 try {
                     if (wantSearch) {
                         drawSearch(graphics, painter, theme, slots, frame, minX, maxX, rail);
@@ -461,7 +462,8 @@ public final class MenuExtras {
     }
 
     private void panel(MinecraftPainter painter, Theme theme, Size size, Rect at, Rect frame) {
-        float there = panelArrival.of(hud.clock(), Motion.PAGE_MS);
+        float there = panelArrival.time(hud.clock(), Motion.PAGE_MS);
+        MotionStyle style = hud.clock().style();
         float[] want = {at.x(), at.y(), size.width(), size.height()};
         if (panelAt == null) {
             panelAt = new Mover[] {new Mover(hud.clock(), at.x()), new Mover(hud.clock(), at.y()),
@@ -483,10 +485,14 @@ public final class MenuExtras {
             return;
         }
         boolean pixel = Surfaces.pixel(theme);
-        float side = at.x() < frame.x() ? 1 : -1; // Motion.slide starts left of the place
-        Painter target = there >= 1 ? painter : panelFade.wrap(painter, there);
-        target.pushTransform(at.x() + Motion.px(panelAt[0].value() - at.x(), pixel) + side * Motion.slide(there, Motion.SLIDE_MENU, pixel),
-                at.y() + Motion.px(panelAt[1].value() - at.y(), pixel), 1);
+        float side = at.x() < frame.x() ? -1 : 1; // out from behind the menu's edge
+        float solid = style.solid(there, Easing.EASE_OUT);
+        float way = style.way(there);
+        Painter target = solid >= 1 ? painter : panelFade.wrap(painter, solid);
+        target.pushTransform(at.x() + Motion.px(panelAt[0].value() - at.x(), pixel)
+                        + Motion.px(style.x(way, Motion.SLIDE_MENU, -side), pixel),
+                at.y() + Motion.px(panelAt[1].value() - at.y(), pixel)
+                        + Motion.px(style.y(way, Motion.SLIDE_MENU, 0), pixel), 1);
         if (panelAt[2].moving() || panelAt[3].moving()) {
             panels.drawList().replay(panelSize.begin(target, size.width(), size.height(),
                     Motion.px(panelAt[2].value(), pixel), Motion.px(panelAt[3].value(), pixel)));

@@ -130,7 +130,7 @@ final class TourPanel {
         float least = switch (picture) {
             case "" -> widest + 8;
             case "font", "edge", "accent", "effect", "boss", "notice", "tab", "xp", "hotbar" -> Math.max(34, widest + 2);
-            case "menu" -> Math.max(46, widest + 2);
+            case "menu", "motion" -> Math.max(46, widest + 2);
             default -> Math.max(66, widest + 4);
         };
         int most = (int) ((width + 4) / (least + 4));

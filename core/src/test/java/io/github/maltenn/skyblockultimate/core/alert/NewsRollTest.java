@@ -15,9 +15,12 @@ import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.MotionStyle;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class NewsRollTest {
     private static final ToastStack.Card CARD = new ToastStack.Card("minecraft:clock", "Dark Auction", "in 2 minutes", 1, 20);
@@ -48,8 +51,10 @@ class NewsRollTest {
         assertTrue(node.height() >= 2 * NewsRoll.HEIGHT + NewsRoll.GAP, "height " + node.height());
     }
 
-    @Test
-    void itComesInOpensAndIsStillWithReducedMotion() {
+    @ParameterizedTest
+    @EnumSource(MotionStyle.class)
+    void itComesInOpensAndIsStillWithReducedMotion(MotionStyle style) {
+        clock.setStyle(style);
         values.publish(AlertCenter.SLOTS.getFirst()).set(CARD);
         List<String> first = frame();
         clock.advanceMillis(90);
