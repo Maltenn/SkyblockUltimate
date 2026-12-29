@@ -4128,6 +4128,35 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 - An overlay or vignette, and special handling for a spyglass.
 
+## Sprint key (`everyday.sprint`)
+
+Press the sprint key once and W sprints until you press it again. A tiny figure beside the hotbar runs in the accent color
+while sprint is on and stands still in gray while it is off. On by default (Marc, 2026-12-28).
+
+**Not auto-sprint.** Marc asked for sprinting to be on from the start. Hypixel's [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962)
+name auto-sprint as strictly disallowed, so the mod only sets Minecraft's own Controls option **Sprint: Hold/Toggle**. It
+never presses the key or changes movement, and never switches sprint back on by itself. Keep it that way.
+
+| Setting | What |
+| --- | --- |
+| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option on Hold |
+| `icon` | `always` (default) or `on`, only while sprint is on |
+| `color` | Color of the running figure, else the accent color |
+
+Move, size or hide the icon in `/sbu hud`. It is not a card: no panel, 11 x 12 GUI pixels.
+
+**When Minecraft forgets it** (26.4, read from its code; everything but the last three rows is in the game test, section `sprint`):
+
+| What happens | Sprint stays on |
+| --- | --- |
+| A menu, chat or inventory opens and closes | Yes |
+| Change of world, also after a death with its death screen | Yes |
+| New connection on a warp, leaving and joining again | Yes: nothing in the game resets the key there. Not checked live |
+| Death without a death screen (`doImmediateRespawn`) | No. SkyBlock deaths are teleports, so this should not come up |
+| Minecraft restarts, or the sprint key is on a **mouse button** and any screen opens | **No, press it again** |
+
+Values: `pc.sprint_key_on` and `pc.sprint_key_toggles` (experimental api `SprintKey`).
+
 ## Camera views (`everyday.camera_views`)
 
 Off by default. Turn it on in SkyBlock to switch between first person and the view from
