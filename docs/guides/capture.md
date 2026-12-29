@@ -54,6 +54,11 @@ On the PC that has them:
 
 | Date | From | Finding | What came of it |
 | --- | --- | --- | --- |
+| 2026-12-29 | 7 `/sbu record` files, 67 minutes, no mining island | The info sections of the tab list (Stats, Pet, Profile, Event, Minions) change in steps of 3 s: 184 of 197 gaps under 10 s. News there is 1.5 s old on average, 3 s at worst | Read chat or the menu first, the tab list as the backup |
+| 2026-12-29 | same | The sidebar and the player names in the tab list change in steps of 1 s, the action bar 0.5 s | |
+| 2026-12-29 | same | After a warp the island is known at once, the tab list knows the area after 0.45 s (slowest tenth 1.0 s) | |
+| 2026-12-29 | same | A menu opens with its items in the same tick (1,228 menus) | Nothing to gain there |
+| 2026-12-29 | same | Whether the claim menu names the next commission before the tab list: **open**, no recording holds a commission | Needs a capture of about 5 commissions |
 
 ## For developers
 

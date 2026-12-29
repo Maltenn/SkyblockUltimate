@@ -46,6 +46,7 @@ TAB_NAME = re.compile(r"^(?:\[\d+\] )?([A-Za-z0-9_]{3,16})(?: \W.*)?$")
 # Words of players: never in a report. Channels first, then "[123] ☘ [MVP+] Name: hi" and "Name: hi" without a level.
 TALK = re.compile(r"^(?:(?:Party|Guild|Officer|Co-op|Friend) ?>|(?:To|From) |(?:\[\d+\] )?(?:\W )?"
                   r"(?:\[[A-Z+]+\] )?[A-Za-z0-9_]{3,16}(?: \W+)?: )")
+OWNER = re.compile(r"^(?:From|To|Spawned by|By): ([A-Za-z0-9_]{3,16})$|^([A-Za-z0-9_]{3,16})'s (?:SLAYER BOSS|Profile|Museum)")
 NUMBER = re.compile(r"[+-]?\d[\d,.]*(?:[kKmMbB%]\b|%)?")
 BAR = re.compile(r"[|■▬─]{3,}")
 WORD = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z0-9_]{3,16}(?![A-Za-z0-9_])")
@@ -115,6 +116,7 @@ class Names:
         self.names.discard("")
 
     def out(self, text):
+        text = OWNER.sub(lambda m: m[0].replace(m[1] or m[2], "<player>"), text)
         return WORD.sub(lambda m: "<player>" if m[0] in self.names else m[0], RANK.sub("<player>", text))
 
 
@@ -184,7 +186,8 @@ class Session:
                         owner.setdefault(line, widget)
                     touched = set()
                     for line in self._new_lines(tab, lines):
-                        if not line.strip() or TAB_NAME.match(line.strip()) and not line.startswith(" "):
+                        # A row of a widget is indented and its title has a colon. Anything else is a player.
+                        if not line.strip() or not line.startswith(" ") and ":" not in line or TAB_NAME.match(line):
                             continue
                         touched.add(owner[line])
                         self._event(t, "tab", owner[line] + " | " + line.strip())
@@ -275,6 +278,8 @@ class Session:
         if early or not near or age is not None and age > 10 or (e.get("texture") or "") in ("real", "npc", "own"):
             return
         name = shape(e.get("name") or "", self.names)
+        if e["kind"] == "name_tag" and not re.search(r"[A-Za-z]{3}", name):
+            return      # a damage number
         if name and name not in ("minecraft:item", "minecraft:arrow", "minecraft:experience_orb"):
             place = tuple(int(e[c] // 1) for c in "xyz")
             self.spawns[(island, e["kind"] + " " + name)][place] += 1
@@ -284,16 +289,17 @@ class Session:
 
 def beat(times):
     """The fixed step the changes fall on, as (seconds, share of gaps that fit), or None."""
-    gaps = [b - a for a, b in zip(times, times[1:]) if 0.2 < b - a < 120]
+    gaps = [b - a for a, b in zip(times, times[1:]) if 0.2 < b - a < 15]
     if len(gaps) < 8:
         return None
     best = None
-    for tenth in range(5, 101):
+    # Whole and half seconds first: 2.9 has to fit clearly better than 3 to be believed.
+    for tenth in sorted(range(5, 101), key=lambda n: (n % 10 != 0, n % 5 != 0, n)):
         step = tenth / 10
         fit, chance = 0, 0.0
         for g in gaps:
             # Server and client clocks drift apart, so a long gap may miss by more, and then says little.
-            slack = min(0.08 + 0.006 * g, step / 2)
+            slack = min(0.1 + 0.02 * g, step / 2)
             fit += round(g / step) > 0 and abs(g - round(g / step) * step) <= slack
             chance += 2 * slack / step
         fit, chance = fit / len(gaps), chance / len(gaps)
@@ -548,7 +554,7 @@ def report(found, limit=60):
                  [[r["what"], r["after"], r["seen"], r["median_s"], r["worst_s"]] for r in found["reactions"][:limit]])
     out += ["## 5. Where things pop up", "", "Seen coming into being within 28 blocks. The json has every place with `--places`.", ""]
     out += table(["Island", "What", "Seen", "Places", "Busiest place"],
-                 [[r["island"], r["what"], r["seen"], len(r["places"]),
+                 [[r["island"], r["what"], r["seen"], r.get("different", len(r["places"])),
                    "{} {} {} ({}x)".format(*r["places"][0])] for r in found["spawns"][:limit]])
     return "\n".join(out)
 
@@ -597,8 +603,9 @@ def main(argv=None):
         print("Nothing to read in there.")
         return 1
     found = findings(sessions)
-    if not args.places:
-        for row in found["spawns"]:
+    for row in found["spawns"]:
+        row["different"] = len(row["places"])
+        if not args.places:
             row["places"] = row["places"][:20]
     out = args.out or files[0].resolve().parent / "findings"
     out.mkdir(parents=True, exist_ok=True)

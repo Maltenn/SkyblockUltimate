@@ -91,6 +91,18 @@ class AnalyzeTest(unittest.TestCase):
         for word in ("Somebody_1", "Another_One", "secret"):
             self.assertNotIn(word, page)
 
+    def test_names_the_tool_can_only_tell_by_their_place_stay_out_too(self):
+        tape = commissions()
+        for n in range(4):
+            tape.tab(100 + n * 9, "Area: Hub", "Stats:", f" Speed: {n}", "Somebody_2 ⚚ 12")
+            tape.add(100 + n * 9, "entities", **{"self": "Me"}, x=0, y=64, z=0, entities=[
+                {"id": 50 + n * 3, "kind": "name_tag", "name": "Somebody_3's SLAYER BOSS", "x": 1, "y": 64, "z": 1},
+                {"id": 51 + n * 3, "kind": "name_tag", "name": "From: Somebody_4", "x": 1, "y": 64, "z": 1},
+                {"id": 52 + n * 3, "kind": "name_tag", "name": "✧1,234✧", "x": 1, "y": 64, "z": 1}])
+        found = analyze.findings([tape.session()])
+        self.assertNotIn("Somebody", json.dumps(found))
+        self.assertEqual({"name_tag <player>'s SLAYER BOSS", "name_tag From: <player>"}, {s["what"] for s in found["spawns"]})
+
     def test_spawns_are_told_from_things_that_come_into_view(self):
         tape = Tape()
         tape.add(0, "location", serverName="mini1", serverType="SKYBLOCK", mode="mining_3")
