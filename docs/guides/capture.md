@@ -1,0 +1,63 @@
+# Live captures (`/sbu capture`)
+
+A capture records what the server sends while you play, when each part of it arrives, what you did, and when the mod
+showed something for it. From that we find where the mod waits longer than it has to. Asked for by Marc on 2026-12-29.
+
+## For the player
+
+1. Type **`/sbu capture on`** once. From then on every visit to SkyBlock is captured, also after a restart.
+2. Play as usual. `/sbu capture off` ends it, `/sbu capture` says whether it is on.
+
+**Everything stays on this PC**, in the game folder under `skyblockultimate/captures/`. Nothing is sent anywhere, and the
+mod sends the server nothing extra for it. All captures together take at most 2 GB: the oldest go first.
+
+## What is in a file
+
+One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a recording like `/sbu record` writes, so
+`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and five more kinds of lines:
+
+| Line | What |
+| --- | --- |
+| `menu_click` | the slot the player clicked |
+| `command` | the first word of a command, and the place for `/warp`. Never what is said to somebody |
+| `pose` | where the player stands and looks, up to 5 times a second, only when it changed |
+| `shown` | a card of ours that came, changed its words or went, and every alert, with the feature it is from |
+| `guide` | the line along the ground: which feature has it, where it ends, 0 steps while no way is drawn |
+
+Mobs near the player and server ticks are captured all the time, not only while a feature asks for them. **Left out:** what
+players write (party, guild, private and public chat, invites). Names still stand in the tab list, in drops and
+in name tags, so a raw capture never goes into the repository, an issue or a pull request.
+
+## Reading captures (assistants)
+
+On the PC that has them:
+
+1. `python tools/capture/analyze.py` reads every capture it has not read yet and writes `captures/findings/<time>.md`
+   and `.json`. `--all` reads all of them again, a file name reads that one (`/sbu record` files work too, by client ticks),
+   `--places` puts every spawn place into the json. The file the game still writes to is left for next time.
+2. Read the report:
+
+   | Section | A finding is |
+   | --- | --- |
+   | 1. How often each source changes | a source with a beat: whatever waits for it is half a beat late on average |
+   | 2. What tells it sooner | a chat line, click or menu that says the same seconds earlier. Read that first, keep the late source as the backup |
+   | 3. How long the server takes | what no code of ours can make faster, so that nobody tries. Also how long a guide has no way to show |
+   | 4. How long the mod takes | a card or alert that comes a steady second after its cause: a poll or a timer of ours |
+   | 5. Where things pop up | spawn places per island, for data lists with their own counts |
+
+3. A pattern in there is a hint, not a proof: look at a few cases in the capture before building on it. Rows from three
+   cases can still be luck.
+4. Write what holds into the log below, open one issue per thing to make faster (`node tools/todo.mjs new`), and copy no line
+   that names a player. `tools/scrub_recording.py` makes a test fixture from an unpacked capture.
+
+## Findings
+
+| Date | From | Finding | What came of it |
+| --- | --- | --- | --- |
+
+## For developers
+
+- `domain/fact/CaptureFile` writes on a thread of its own: the client thread only hands facts over. At most 20,000 wait.
+  A crash costs the last 5 seconds.
+- `platform/CaptureHost` decides when, and adds the lines of our own after the features had their tick.
+- Tests: `CaptureFileTest`, `tools/capture/test`, and the section `capture` of the game test.
