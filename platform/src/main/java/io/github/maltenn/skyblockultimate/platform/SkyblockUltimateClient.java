@@ -573,7 +573,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
-                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post);
+                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post, id -> {
+            // Elsewhere the press would change something the player cannot see.
+            if (!session.context().onSkyblock()) return;
+            var enabled = Setting.toggle(id.value() + ".enabled", false);
+            kernel.settings().set(enabled, !kernel.settings().get(enabled));
+            kernel.features().refresh();
+        });
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));

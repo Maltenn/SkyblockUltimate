@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
+import io.github.maltenn.skyblockultimate.features.performance.FullBright;
 import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -24,32 +25,49 @@ final class FeatureKeys {
             "skip_place", List.of(Id.of("foraging.critters"), Id.of("foraging.honeyhive"), Id.of("foraging.floor_drops"),
                     Id.of("foraging.safari")));
 
+    /** Keys that turn a whole feature on and off, also while it is off. */
+    private static final Map<String, Id> SWITCHES = Map.of("full_bright", FullBright.ID);
+
+    private final Map<KeyMapping, Id> switches = new LinkedHashMap<>();
     private final Map<KeyMapping, List<Id>> keys = new LinkedHashMap<>();
     /** These switch something on and off, so a held key that the keyboard repeats must count once. */
     private final Map<KeyMapping, PressOnce> once = new HashMap<>();
     private final Predicate<Id> active;
     private final Consumer<FeatureKeyPressed> post;
+    private final Consumer<Id> flip;
 
-    FeatureKeys(KeyMapping.Category category, Predicate<Id> active, Consumer<FeatureKeyPressed> post) {
+    FeatureKeys(KeyMapping.Category category, Predicate<Id> active, Consumer<FeatureKeyPressed> post,
+            Consumer<Id> flip) {
         this.active = active;
         this.post = post;
-        KEYS.forEach((name, features) -> {
-            try {
-                keys.put(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate." + name,
-                        InputConstants.UNKNOWN.getValue(), category)), features);
-            } catch (RuntimeException | LinkageError e) {
-                LoggerFactory.getLogger("skyblockultimate").warn("Key {} unavailable", name, e);
-            }
-        });
-        keys.keySet().forEach(key -> once.put(key, new PressOnce()));
+        this.flip = flip;
+        KEYS.forEach((name, features) -> register(name, category, key -> keys.put(key, features)));
+        SWITCHES.forEach((name, feature) -> register(name, category, key -> switches.put(key, feature)));
+    }
+
+    private void register(String name, KeyMapping.Category category, Consumer<KeyMapping> to) {
+        try {
+            var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate." + name,
+                    InputConstants.UNKNOWN.getValue(), category));
+            once.put(key, new PressOnce());
+            to.accept(key);
+        } catch (RuntimeException | LinkageError e) {
+            LoggerFactory.getLogger("skyblockultimate").warn("Key {} unavailable", name, e);
+        }
+    }
+
+    private boolean fresh(KeyMapping key, Minecraft client) {
+        boolean pressed = false;
+        while (key.consumeClick()) pressed = true;
+        return once.get(key).fresh(pressed, client.gui.screen() != null, () -> PressOnce.down(key));
     }
 
     void tick(Minecraft client) {
         keys.forEach((key, features) -> {
-            boolean pressed = false;
-            while (key.consumeClick()) pressed = true;
-            boolean fresh = once.get(key).fresh(pressed, client.gui.screen() != null, () -> PressOnce.down(key));
-            if (fresh) features.stream().filter(active).map(FeatureKeyPressed::new).forEach(post);
+            if (fresh(key, client)) features.stream().filter(active).map(FeatureKeyPressed::new).forEach(post);
+        });
+        switches.forEach((key, feature) -> {
+            if (fresh(key, client)) flip.accept(feature);
         });
     }
 }

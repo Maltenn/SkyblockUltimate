@@ -7272,6 +7272,27 @@
           "optional": true
         },
         {
+          "id": "full_bright",
+          "title": "Full bright",
+          "where": "Hub at night, then Crystal Hollows or a Mineshaft",
+          "todo": [
+            "Set a key for Full bright in Controls",
+            "Press it in the dark, twice",
+            "Set strength 40, then 100"
+          ],
+          "judge": [
+            "Dark places light up and go dark again with a short fade",
+            "Your own brightness option is unchanged"
+          ],
+          "features": [
+            "perf-full-bright"
+          ],
+          "enable": [
+            "performance.full_bright"
+          ],
+          "optional": true
+        },
+        {
           "id": "night_vision",
           "title": "Night Vision strength",
           "where": "Hub, then Crystal Hollows or a Mineshaft",

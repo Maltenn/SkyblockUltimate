@@ -1558,6 +1558,9 @@ reports the overlay hook and `performance.fire_burning` tracks whether you are o
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
 
+[Full bright](performance.md#full-bright-performancefull_bright) starts off and has a key in Controls.
+`performance.full_bright.strength` (10 to 100, default 100) is the least light anywhere.
+
 [Frost overlay](performance.md#frost-overlay-performancefrost) starts off. `performance.frost.opacity` (0 to 100,
 default 0) is what stays of the ice on the screen, `performance.frost.where` is `everywhere` or `safari`.
 

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +93,7 @@ final class RenderLimitsGameTest {
             staleTags();
             flashStands();
             nightVision();
+            fullBright();
             icons();
             fishingSounds();
             broken();
@@ -318,6 +321,64 @@ final class RenderLimitsGameTest {
         check.accept("without a rule vanilla decides", client(() -> RenderLimitHook.nightVision(Minecraft.getInstance().player, 0, .7f)) == .7f
                 && client(() -> limits().nightVisionShown()) == -1);
         world.getServer().runCommand("effect clear @a");
+    }
+
+    /** Presses the real key at night and measures the picture; the player's own brightness option must not move. */
+    private void fullBright() {
+        var enabled = Setting.toggle("performance.full_bright.enabled", false);
+        double own = client(() -> Minecraft.getInstance().options.gamma().get());
+        check.accept("the light hook applied", client(RenderLimitHook::fullBrightHookApplied));
+        world.getServer().runCommand("time set midnight");
+        context.waitTicks(10);
+        double night = brightness("off");
+        var key = client(() -> java.util.Arrays.stream(Minecraft.getInstance().options.keyMappings)
+                .filter(k -> k.getName().equals("key.skyblockultimate.full_bright")).findFirst().orElseThrow());
+        check.accept("the key starts without a button", client(key::isUnbound));
+        context.runOnClient(c -> {
+            key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F9));
+            net.minecraft.client.KeyMapping.resetMapping();
+        });
+        try {
+            context.getInput().pressKey(InputConstants.KEY_F9);
+            check.accept("the key turns it on", until(() -> RenderLimitHook.bright() == 1)
+                    && client(() -> mod.kernel().settings().get(enabled)));
+            context.waitTicks(3);
+            double bright = brightness("on");
+            check.accept("the night is lit: " + night + " to " + bright, bright > night * 1.5);
+            context.getInput().pressKey(InputConstants.KEY_F9);
+            check.accept("the key turns it off", until(() -> RenderLimitHook.bright() == 0)
+                    && !client(() -> mod.kernel().settings().get(enabled)));
+            context.waitTicks(3);
+            double after = brightness("after");
+            check.accept("then it is as dark as before: " + night + " and " + after, Math.abs(after - night) < night * .1);
+            check.accept("the player's own brightness is untouched",
+                    client(() -> Minecraft.getInstance().options.gamma().get()) == own);
+        } finally {
+            context.runOnClient(c -> {
+                key.setKey(InputConstants.UNKNOWN);
+                net.minecraft.client.KeyMapping.resetMapping();
+                mod.kernel().settings().set(enabled, false);
+            });
+            world.getServer().runCommand("time set noon");
+        }
+    }
+
+    /** Average light of the lower half of the picture, 0 to 255: ground, not sky. */
+    private double brightness(String name) {
+        try {
+            var image = javax.imageio.ImageIO.read(context.takeScreenshot("sbu-full-bright-" + name).toFile());
+            long sum = 0;
+            int count = 0;
+            for (int y = image.getHeight() / 2; y < image.getHeight() * 4 / 5; y += 4) {
+                for (int x = 0; x < image.getWidth(); x += 4, count++) {
+                    int rgb = image.getRGB(x, y);
+                    sum += (rgb >> 16 & 255) + (rgb >> 8 & 255) + (rgb & 255);
+                }
+            }
+            return sum / 3.0 / count;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private void icons() {
