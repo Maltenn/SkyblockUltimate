@@ -84,10 +84,10 @@ final class Reveal {
         RAYS.paint(out, cx, cy, 116 * grown, 18 * grown, 60 * grown, 12, turned + 0.5 / 12,
                 Colors.mix(plan.rgb(), 0xFF0A0B20, 0.8f));
         out.radialLight(cx, 58, 100 * grown, 26 * grown, 0xB805061A);
-        out.radialLight(cx, cy, 42 * grown, 30 * grown, Colors.withAlpha(Colors.mix(bright, WHITE, 0.3f), 0xD0));
+        out.radialLight(cx, cy, 42 * grown, cy * grown, Colors.withAlpha(Colors.mix(bright, WHITE, 0.3f), 0xD0));
         float flash = still || elapsed < THROWS[0][0] ? 0 : 1 - part(elapsed, THROWS[0][0], 320);
         if (flash > 0) {
-            out.radialLight(cx, cy, 90, 60, Colors.withAlpha(WHITE, Math.round(0xC0 * flash * flash)));
+            out.radialLight(cx, cy, 84, cy, Colors.withAlpha(WHITE, Math.round(0xD8 * flash * flash)));
         }
         int[] colors = out.colors(plan.item());
         if (colors.length == 0) {

@@ -305,9 +305,8 @@ final class MotionSheets {
 
     /** The end of what is on, so that the next one starts at 0. */
     private void rest(Function<Minecraft, AnimationClock> clock) {
-        for (int i = 0; i < 7; i++) {
-            step(clock, 1000);
-        }
+        jump(clock, 7000);
+        step(clock, 400);
     }
 
     /** The way up side by side at one moment, then a low, a round, a high and the highest level as films. */
@@ -589,8 +588,16 @@ final class MotionSheets {
     }
 
     private void step(Function<Minecraft, AnimationClock> clock, double ms) {
+        // A frame for each 100 ms, as in play: after a longer gap the HUD fades in again (Arrival).
+        for (double left = ms; left > 100; left -= 100) {
+            jump(clock, 100);
+        }
+        double last = ms - 100 * Math.max(0, Math.ceil(ms / 100) - 1);
+        jump(clock, last);
+    }
+
+    private void jump(Function<Minecraft, AnimationClock> clock, double ms) {
         context.computeOnClient(client -> {
-            // The clock takes 100 ms at most at a time.
             for (double left = ms; left > 0; left -= 100) {
                 clock.apply(client).advanceMillis(Math.min(100, left));
             }
