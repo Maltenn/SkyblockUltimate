@@ -62,6 +62,7 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | XP bar, hotbar | matching, slab | the game's, slab | the game's |
 | Tab list, boss bars | two halves, name above | two halves, the game's | the game's |
 | New level, best hit | lift, heavy | lift, heavy | off |
+| New drop | into the slot | into the slot | plain card |
 | Title screen, settings rows | left column, branch | left column, branch | the game's, branch |
 | Small notices, holiday edges | off | off | off |
 | Guide line | dots | dots | dots |

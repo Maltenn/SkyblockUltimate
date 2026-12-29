@@ -889,6 +889,9 @@ of [design-system.md](../../design-system.md#motion).
 - **Into the slot** (`Landing`): the item of a new drop falls 36 gp into its slot of the log's row in half a second,
   a light in the colour of its rarity runs over the slot, and ten bits fly off. Any card can ask for it with
   `ItemIcon.landing`, for one icon.
+- **Party and Door** (`Element.Reveal`, round 18): the player's other two choices for a new drop, 232 x 80 without a card
+  behind them. Stone, confetti and rays are square blocks with a 1 px light edge and a dark outline; the light behind the
+  door is the one warm light we have. Confetti takes its colours from the item (`Palette`).
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -2369,6 +2372,8 @@ to show. Details: [style-builder.md](../../style-builder.md) section 0.
   slams down from 2.4 times its size right of the crosshair and sheds 16 pixels. Both 2.95 s, no sound, no input, never
   within 16 gp of the crosshair, chat untouched; still with Reduce motion. On in Overhaul and Lite, off in Vanilla
   (the setting `look` of each).
+  Since round 18 a level grows with its height (`LevelGrowth`): green, cyan, purple, gold, 2.6 to 4.1 s, rays for each
+  ten, and a finale of 5 s for the highest. All that flies stays on the box's side of the crosshair (`MomentPlace.around`).
 - **Death screen** without hotbar and crosshair.
 
 **2026-12-28, round 17: Lite in pixels, three color sets.**

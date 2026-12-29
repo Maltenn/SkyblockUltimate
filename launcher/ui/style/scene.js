@@ -224,6 +224,14 @@ function notice(v) {
   return el("div", `note ${v["appearance.notices.design"]}`, ...(v["appearance.notices.design"] === "unroll" ? [words, pic] : [pic, words]));
 }
 const lift = (v) => v["everyday.level_moment.look"] !== "off" && el("div", "lift", S("fifty", "50"), S("green", "Farming"));
+function dropped(v) {
+  const look = v["everyday.collection_log.banner_look"];
+  const words = [S("gold", "Aspect of the End"), S("soft small", "Zealot 3/9")];
+  if (look === "party") return el("div", "drop party", el("i", "bits"), item("sword", 32), ...words);
+  if (look === "door") return el("div", "drop door", el("i", "half"), el("div", "lit", item("sword", 32), ...words), el("i", "half"));
+  if (look === "card") return el("div", "drop plain", item("sword", 16), el("div", "col", ...words));
+  return el("div", "drop plain slots", ...words, el("div", "row", ...["chest", "sword", "compass"].map((name) => el("i", name === "sword" ? "well on" : "well", item(name, 14)))));
+}
 const heavy = (v) => v["combat.best_hit.look"] !== "off" && el("div", "heavy", S("", "12.3M"), S("small", "Your best hit"));
 
 /* ---- title screen, settings rows and the way over the ground ---- */
@@ -351,7 +359,7 @@ function screen(v, part, typing) {
   if (kind === "tab") return [place(v["appearance.game_ui.tab_design"] === "strip" && on(v, "appearance.game_ui.tab_list") ? "strip-at" : "top", tab(v)), place("foot back", bottom(v))];
   if (kind === "notices") {
     return [place("top", boss(v)), place(on(v, "appearance.notices.show") ? `note-at ${v["appearance.notices.design"]}` : "chat-at", notice(v)),
-      place("hit-at", heavy(v)), place("lift-at", lift(v)), place("foot back", bottom(v))];
+      place("hit-at", heavy(v)), place("drop-at", dropped(v)), place("lift-at", lift(v)), place("foot back", bottom(v))];
   }
   if (kind === "way") return [place("floor", guide(v)), place("foot back", bottom(v))];
   if (kind === "screens") return [place("top", title(v)), place("rows-at", rows(v))];
