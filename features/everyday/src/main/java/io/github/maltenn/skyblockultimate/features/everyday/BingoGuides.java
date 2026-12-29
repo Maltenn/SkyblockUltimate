@@ -38,6 +38,11 @@ final class BingoGuides {
     private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     /** Loaded with the first card, so a player without a Bingo profile never pays for it. */
     private static Map<String, Guide> known;
+    /** Between a goal's name and the words its text needs for this tip, where one name asks for different things. */
+    private static final String KIND = " = ";
+
+    /** The words each such name knows, by the key of the name alone. */
+    private static Map<String, List<String>> kinds;
 
     private BingoGuides() {}
 
@@ -46,9 +51,16 @@ final class BingoGuides {
      * {@link Guide#otherAmount}, and its difficulty counts for nothing.
      */
     static Optional<Guide> find(BingoGoal goal) {
-        if (known == null) known = load();
+        if (known == null) {
+            known = load();
+            kinds = new HashMap<>();
+            for (String key : known.keySet()) {
+                int at = key.indexOf(KIND);
+                if (at > 0) kinds.computeIfAbsent(key.substring(0, at), k -> new ArrayList<>()).add(key.substring(at + KIND.length()));
+            }
+        }
         if (!goal.community()) {
-            return Optional.ofNullable(known.get(key("personal", goal.name()))).map(guide -> {
+            return personal(goal).map(guide -> {
                 var then = amounts(guide.was());
                 var now = goal.hidden() ? then : amounts(goal.text());
                 // The card may name more numbers than the old note did.
@@ -59,6 +71,16 @@ final class BingoGuides {
         // SkyHanni BingoApi.kt compares only the start of a community goal's name, so a tier may stand behind it.
         return Optional.ofNullable(known.get(key("community", goal.name())))
                 .or(() -> Optional.ofNullable(known.get(key("community", goal.name().replaceFirst(" [IVX]+$", "")))));
+    }
+
+    /** "Taking Flight" is a Magical and a Mystical soup on one card, "Rock Solid" once a Common and once an Uncommon pet. */
+    private static Optional<Guide> personal(BingoGoal goal) {
+        String name = key("personal", goal.name());
+        String text = goal.text().toLowerCase(Locale.ROOT);
+        for (String needs : kinds.getOrDefault(name, List.of())) {
+            if (!goal.hidden() && text.contains(needs)) return Optional.of(known.get(name + KIND + needs));
+        }
+        return Optional.ofNullable(known.get(name));
     }
 
     static List<Double> amounts(String text) {

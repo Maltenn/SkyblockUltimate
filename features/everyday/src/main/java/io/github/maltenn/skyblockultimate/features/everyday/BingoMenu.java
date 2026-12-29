@@ -88,8 +88,9 @@ final class BingoMenu {
         }
         if (!open.isEmpty()) rows.add(Ui.hint("Click a goal to pin it"));
         for (var goal : open.subList(0, Math.min(PANEL_GOALS, open.size()))) {
-            Element row = Ui.line((pins.contains(goal.name()) ? "★ " : "☆ ") + shorten(goal.name()));
-            buttons.put(row, goal.name());
+            String title = sheet.title(goal);
+            Element row = Ui.line((pins.contains(title) ? "★ " : "☆ ") + shorten(title));
+            buttons.put(row, title);
             rows.add(row);
         }
         if (open.size() > PANEL_GOALS) rows.add(Ui.hint("+" + (open.size() - PANEL_GOALS) + " more"));
@@ -114,6 +115,6 @@ final class BingoMenu {
     }
 
     Optional<PanelPart> part(Element element, Consumer<String> pin) {
-        return Optional.ofNullable(buttons.get(element)).map(name -> PanelPart.local(() -> pin.accept(name)));
+        return Optional.ofNullable(buttons.get(element)).map(title -> PanelPart.local(() -> pin.accept(title)));
     }
 }

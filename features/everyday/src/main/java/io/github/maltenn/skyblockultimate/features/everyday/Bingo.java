@@ -173,10 +173,18 @@ public final class Bingo implements Feature {
         var read = BingoSheet.read(menu, clock.millis());
         if (read.empty()) return;
         sheet = read.since(sheet, view == null);
-        pins.removeIf(name -> sheet.personal().noneMatch(g -> g.name().equals(name) && !g.done()));
+        tidyPins();
         save();
         look(menu);
         show();
+    }
+
+    private void tidyPins() {
+        pins.removeIf(title -> sheet.personal().noneMatch(g -> sheet.title(g).equals(title) && !g.done()));
+    }
+
+    private boolean pinned(BingoGoal goal) {
+        return pins.contains(sheet.title(goal));
     }
 
     private void look(Menu menu) {
@@ -189,8 +197,8 @@ public final class Bingo implements Feature {
         slots.refreshMarks();
     }
 
-    private void pin(String name) {
-        if (!pins.remove(name)) pins.add(name);
+    private void pin(String title) {
+        if (!pins.remove(title)) pins.add(title);
         save();
         if (view != null) look(view.menu);
         show();
@@ -201,7 +209,7 @@ public final class Bingo implements Feature {
         triggers.fire(GOAL, Map.of("goal", name));
         sheet.finish(name).ifPresent(next -> {
             sheet = next;
-            pins.remove(name);
+            tidyPins();
             save();
             if (view != null) look(view.menu);
             show();
@@ -216,7 +224,7 @@ public final class Bingo implements Feature {
     /** What the player chose first, then what is known, easy before hard. */
     private List<BingoGoal> open() {
         return sheet.personal().filter(g -> !g.done())
-                .sorted(Comparator.comparing((BingoGoal g) -> !pins.contains(g.name()))
+                .sorted(Comparator.comparing((BingoGoal g) -> !pinned(g))
                         .thenComparing(BingoGoal::hidden)
                         .thenComparing(g -> BingoGuides.find(g).map(BingoGuides.Guide::rank)
                                 .orElse(BingoGuides.Difficulty.MEDIUM))
@@ -255,7 +263,7 @@ public final class Bingo implements Feature {
 
     private BingoCard card() {
         var open = open();
-        if (settings.get(PINNED)) open = open.stream().filter(g -> pins.contains(g.name())).toList();
+        if (settings.get(PINNED)) open = open.stream().filter(this::pinned).toList();
         if (open.isEmpty()) return null;
         BingoGoal first = open.getFirst();
         var guide = BingoGuides.find(first);
@@ -271,7 +279,7 @@ public final class Bingo implements Feature {
     private BingoCard.Open line(BingoGoal goal) {
         String text = goal.hidden() || goal.text().isEmpty() ? goal.name() + (goal.hidden() ? " (secret)" : "")
                 : goal.text().endsWith(".") ? goal.text().substring(0, goal.text().length() - 1) : goal.text();
-        return new BingoCard.Open(text, progress(goal.text()), pins.contains(goal.name()));
+        return new BingoCard.Open(text, progress(goal.text()), pinned(goal));
     }
 
     /** Only where the mod reads the same number the goal asks for. */

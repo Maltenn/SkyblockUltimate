@@ -166,10 +166,19 @@ record BingoSheet(List<BingoGoal> goals, List<Line> lines, long seen) {
         return goals.stream().filter(g -> g.slot() == slot).findFirst();
     }
 
-    /** The chat says a personal goal by its name. Empty if nothing changes. */
+    /** What tells this goal from the others: its name, or what it asks for where two goals have one name. */
+    String title(BingoGoal goal) {
+        boolean twin = !goal.text().isEmpty() && personal().anyMatch(g -> g.slot() != goal.slot() && g.name().equals(goal.name()));
+        return !twin ? goal.name() : goal.text().endsWith(".") ? goal.text().substring(0, goal.text().length() - 1) : goal.text();
+    }
+
+    /**
+     * The chat says a personal goal by its name. Empty if nothing changes, and while two open goals have that name: the
+     * menu says on the next look which one it was.
+     */
     Optional<BingoSheet> finish(String name) {
-        var goal = personal().filter(g -> !g.done() && g.name().equals(name)).findFirst();
-        return goal.map(done -> {
+        var open = personal().filter(g -> !g.done() && g.name().equals(name)).toList();
+        return open.size() != 1 ? Optional.empty() : Optional.of(open.getFirst()).map(done -> {
             var next = new BingoSheet(goals.stream().map(g -> g == done ? g.finish() : g).toList(), lines, seen);
             // A line may still wait for its community goal. The menu says so on the next look.
             return new BingoSheet(next.goals, lines.stream().filter(l -> !next.left(l).isEmpty()).toList(), seen);

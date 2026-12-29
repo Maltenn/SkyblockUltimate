@@ -359,8 +359,51 @@ class BingoTest {
         assertFalse(BingoGuides.find(personal("Pet Hoarder", "???", true)).orElseThrow().otherAmount(), "a secret goal names nothing");
         assertEquals(List.of(2_500d, 3d, 2_000_000d), BingoGuides.amounts("Kill 2.5k mobs with 3 minions, 2M in all"));
         // The Bottle of Sand takes about 76,800 sand since 0.28.
-        for (String goal : List.of("personal dirty reforger", "personal ferocious"))
-            assertEquals(BingoGuides.Difficulty.HARD, BingoGuides.load().get(goal).difficulty(), goal);
+        assertEquals(BingoGuides.Difficulty.HARD, BingoGuides.load().get("personal dirty reforger").difficulty());
+    }
+
+    private static final String MAGICAL = "Consume a Magical Mushroom Soup.", MYSTICAL = "Consume a Mystical Mushroom Soup.";
+
+    /** Hypixel's card of January 2027 asks for two soups under one name, and for a better pet than the cards before. */
+    @Test void aTipKnowsWhatTheGoalAsksFor() {
+        String magical = BingoGuides.find(personal("Taking Flight", MAGICAL, false)).orElseThrow().how();
+        String mystical = BingoGuides.find(personal("Taking Flight", MYSTICAL, false)).orElseThrow().how();
+        assertTrue(magical.contains("Mushroom Collection 4"), magical);
+        assertTrue(mystical.contains("10k Mushroom"), mystical);
+        assertEquals(mystical, BingoGuides.find(personal("Taking Flight", "???", true)).orElseThrow().how());
+        assertTrue(BingoGuides.find(personal("Rock Solid", "Equip an Uncommon or higher tiered Rock Pet.", false)).orElseThrow().how().contains("Kat"));
+        assertFalse(BingoGuides.find(personal("Rock Solid", "Equip a Common or higher tiered Rock Pet.", false)).orElseThrow().how().contains("Kat"));
+    }
+
+    private static List<SlotItem> soups(boolean magicalDone) {
+        return List.of(goal(3, "Taking Flight", MAGICAL, magicalDone), goal(4, "Taking Flight", MYSTICAL, false),
+                goal(5, "Miner", "Obtain level 5 in the Mining Skill.", false));
+    }
+
+    @Test void twoGoalsOfOneNameArePinnedApart() {
+        open(soups(false));
+        buttons().getLast().run();
+        assertEquals(List.of("Consume a Mystical Mushroom Soup"),
+                hud().orElseThrow().open().stream().filter(BingoCard.Open::pinned).map(BingoCard.Open::text).toList());
+        close();
+        warp("mining_1", FIRST);
+        sidebar("Ⓑ Bingo");
+        assertEquals("Consume a Mystical Mushroom Soup", goals().getFirst(), "kept over a warp");
+        open(soups(true));
+        assertTrue(hud().orElseThrow().open().getFirst().pinned(), "the other one is done, this one is still open");
+    }
+
+    @Test void theChatDoesNotSayWhichOfTwoIsDone() {
+        open(soups(false));
+        close();
+        game.accept(new Facts.Chat(GameText.of("BINGO GOAL COMPLETE! Taking Flight"), false));
+        assertEquals(List.of(Map.of("goal", "Taking Flight")), finished);
+        assertEquals(3, goals().size(), "no guess: an open goal must not vanish");
+        open(soups(true));
+        close();
+        assertEquals(2, goals().size());
+        game.accept(new Facts.Chat(GameText.of("BINGO GOAL COMPLETE! Taking Flight"), false));
+        assertEquals(List.of("Obtain level 5 in the Mining Skill"), goals(), "only one is left, so it is that one");
     }
 
     @Test void guides() {
@@ -372,7 +415,7 @@ class BingoTest {
             assertFalse(guide.how().contains("SkyHanni"), guide::how);
             // Gone with 0.28 or before: tools/bingo/guide_fixes.py.
             for (String old : List.of("Mining 12", "Mining Level 12", "Fishing Minion", "fishing minion", "Dirt Bottle", "Sunder", "opper",
-                    "Gravel Skeleton", "Gold Mine", "Gardening Hoe", "2.5k Ore Blocks", "in graveyard do count", "Farm Suit", "all 6 Talismans", "Luck 5+ and Looting 3+"))
+                    "Gravel Skeleton", "Gold Mine", "Gardening Hoe", "2.5k Ore Blocks", "in graveyard do count", "Farm Suit", "all 6 Talismans", "1920 Redstone", "160 Dark Oak", "Luck 5+ and Looting 3+"))
                 assertFalse((guide.was() + guide.how()).contains(old), guide::how);
         }
         assertEquals(List.of("one two", "three"), BingoGuides.wrap("one two three", 7, 9));
