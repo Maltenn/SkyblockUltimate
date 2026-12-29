@@ -94,6 +94,11 @@ class CollectorWaysTest {
         game.ticks(20);
         assertEquals(List.of(), lines(FAIRY), "quiet before the guide");
         menu("Fairy Souls Guide", "Hub", "Fairy Souls: 0/81");
+        // The round is worked out in the background and may begin at another soul than the nearest.
+        for (int i = 0; i < 10; i++) {
+            Thread.sleep(20);
+            game.ticks(20);
+        }
     }
 
     private void enigma() {

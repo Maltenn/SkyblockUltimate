@@ -103,6 +103,8 @@ Hypixel's approval of a backend or a future official route. Features must not as
    walls. A *place* may show through them when the game or the player gave it (a door on the held map, a message or cue that
    told where, an own waypoint or route), and so may fixed public places outside dungeons (Fairy Souls, relics, named areas).
    Dungeon secrets from our list may not: walls hide their marks, names and lines, also a faint direction.
+   The map of the ground behind guide lines (#1612) holds only where a player can stand, without block names, and only leads
+   to a place that is known already. It must never draw, list or count what lies around.
 4. Rules rating per feature, grey features off by default, remote kill switch.
 5. Keyless public endpoints only, cached; no keys; no proxy backend.
 6. Official Mod API implementation, tolerant of shared cooldowns.

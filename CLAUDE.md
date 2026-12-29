@@ -161,6 +161,10 @@ Read the last one before picking up anything the other side started.
   next tree (`foraging.tree_regrow`), encounters on the Safari card, catches left to a certain Gold or Diamond trophy fish, `mining.breakpoints.ping_cue`
   (off, experimental `PlayerPosition.digging()`). What those mods have beyond that is small or against our rules: do not compare them again.
 
+- **The ground itself (#1612, 2026-12-29):** guide lines work out the best way from the chunks the game loads (`world.walked_paths.ground`, `TerrainSearch` in
+  `core/world`; [how](docs/combat-fishing.md#the-ground-itself-1612)). A trail answers with the known way at once and with the best one when it is asked again,
+  so keep one `Trail` in a field and never make a new one per question. The map holds heights only: never add block names or offer it to features.
+
 - **Live captures (Marc, 2026-12-29):** `/sbu capture on` records every visit to SkyBlock on the player's PC: what arrives when, clicks, steps, and when our cards, alerts and
   guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.

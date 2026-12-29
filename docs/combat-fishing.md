@@ -8157,7 +8157,7 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
   you stay near. Reduce motion leaves out the flight. It is a picture and a sound on your PC: nothing is sent.
 - **Snow and climbs.** A dot lies on top of snow layers, petals and moss, not on the block below them. Ground above your feet
   has its dots tilted up towards you, and a ladder or a drop has one every block in the air, facing you.
-- **Filled dots** (a solid line) are ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
+- **Filled dots** (a solid line) are ground you walked, or whose blocks your game has loaded. Blocks in front hide it, unless you set the waypoint look of shared
   marks to show through walls. **Hollow dots** (dashes) are a ready-made path: you have not walked it, and the map may have
   changed since. **Faint and straight** is a stretch nobody knows: the last part to the target, or the first
   part when you stand beside a known way. A launch or teleport pad is a faint line to where it puts you. The
@@ -8169,8 +8169,10 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 - `/sbu paths` says how many blocks of path you know here. `/sbu paths clear` deletes this island's,
   on disk too. Off, nothing is learned and every line is straight, but the files stay. Ready-made paths are
   not yours: they are never counted, saved or forgotten.
-- **Your own ground wins** where both lead there: a ready-made stretch counts as a quarter longer, and changing
-  between the two as two blocks. A way can use both.
+- **Your own ground wins** where both are about as long: a ready-made stretch counts as 5% longer, and changing
+  between the two as two blocks. A way can use both. It was 25% until #1612, which kept old detours: over 400 made-up trips an island
+  ways came out 1 to 2% too long on average, and up to 38% at worst.
+- **The best way over the ground itself** follows within about a second: [below](#the-ground-itself-1612).
 - `world.walked_paths.mapped` ("Ready-made paths") is on by default. Off, only your own ground counts.
   A line still appears only when you asked for one or a commission needs it.
 - A guide can keep its own line out of a few places (`Trail.avoid`), such as [Rescue missions](#rescue-missions-combatrescue) around guards.
@@ -8277,6 +8279,34 @@ flying, gliding, riding, bubble columns and falls over 10 blocks end the way, so
 unconnected. Jumps count when they rise at most 2.5 blocks and cross at most 20. Coming down more than
 1.3 blocks through the air is a step down only. Walking beside a known way joins it when the blocks
 between are free and there is ground below, within two blocks.
+
+#### The ground itself (#1612)
+
+Known paths are only as good as whoever walked them. So the mod also keeps a map of the ground and works out the way over it
+(`world.walked_paths.ground`, "Find the best way", on by default). The known way shows at once, and the better one replaces it
+when the background worker is done.
+
+- **What is read:** every chunk the game loads on the islands below, once per visit and nearest first, two a tick. After a block changed
+  in how it can be stood on, that chunk is read again a second later. Mined ore that turns into another block changes nothing.
+- **What is kept:** for each block column the heights a player can stand at, the room above and whether it is ground, stairs, water or a
+  ladder. **No block names**, so ore, chests or anything hidden cannot be read out of it, and nothing in the api offers it.
+  One file per island beside the paths (`<island>.ground`, about 1 KB a chunk), on this computer only. The Crystal Hollows and
+  other lobbies stay in memory. `/sbu paths clear` deletes it too.
+- **What a way costs:** its blocks, and more for jumps, water (double), ladders, falls over three blocks (ten at most) and walking right
+  beside walls and edges. A gap of one block is jumped. Lava, fire, cactus, portals, closed doors and invisible walls are never entered,
+  and pads only when the way uses them.
+- **Where the ground was never loaded** it goes on over your own and ready-made paths, so the first visit is covered too. Without a way
+  all the way to the target the known answer stays.
+- The line stays unless another saves at least 4 blocks and 5%, or is that much longer because the old one closed. More ground is
+  looked at every three seconds. A step that turns out to be shut is left out until the target changes.
+- Rounds, warp suggestions and the choice between places still measure over known paths alone.
+- `/sbu paths` says how many chunks are mapped and how many blocks the guide lines got shorter since the game started.
+
+Measured in the cloud on natural terrain (2026-12-29): copying a chunk takes 0.01 ms on the client thread, the rest 0.5 ms on the worker. A way
+of up to 300 blocks takes 7 ms on the worker (median, 38 at most), a place nobody can reach 90 to 180 ms. 416 chunks take 1.3 MB of memory. A test
+player with only the movement keys followed the line to all six places over hills, woods and water
+(`tools/cloud/gametest.sh -Dsbu.gametest.ground=true`). **Not measured on Hypixel's islands**: how much shorter ways get there,
+and whether barriers, pads and decoration read well.
 
 **When a map changes.** A step that is closed by a wall within 8 blocks of you is forgotten and the way
 is searched again. New ground is learned as you walk it. A ready-made step closes until the game ends, and only
