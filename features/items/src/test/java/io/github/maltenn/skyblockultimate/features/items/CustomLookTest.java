@@ -72,6 +72,7 @@ class CustomLookTest {
         assertEquals("Real", real.name());
         game.prices().lowestBin("SWORD", 5000000);
         assertEquals(5000000, game.prices().value(real).orElseThrow());
+        game.kernel().settings().set(ItemProtection.DROP, true);
         assertTrue(game.services().itemGuard().check(real, Action.DROP).orElseThrow().contains("worth"));
     }
 

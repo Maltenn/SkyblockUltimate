@@ -973,7 +973,7 @@
   "skyblockultimate.feature.items.protect_use": "Consumable protection",
   "skyblockultimate.feature.items.protect_use.desc": "Asks for a second right-click before you use up a valuable item.",
   "skyblockultimate.feature.items.protection": "Item protection",
-  "skyblockultimate.feature.items.protection.desc": "Stops you from dropping, trading or selling valuable items by accident. Repeat to go on.",
+  "skyblockultimate.feature.items.protection.desc": "Asks once more before you sell, salvage or trade something valuable. Locked items always ask.",
   "skyblockultimate.feature.items.quick_craft": "Quick Craft protection",
   "skyblockultimate.feature.items.quick_craft.desc": "Asks for a second click before Quick Craft makes something valuable.",
   "skyblockultimate.setting.items.quick_craft.dim": "Darken guarded results",

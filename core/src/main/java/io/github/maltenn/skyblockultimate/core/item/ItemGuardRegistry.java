@@ -13,13 +13,18 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** One pending confirmation per action. A bulk button must repeat the whole batch unchanged. */
+/**
+ * One pending confirmation per action. A bulk button must repeat the whole batch unchanged. A yes to a drop holds for the
+ * presses right after it, because SkyBlock asks twice itself, and a yes to handing something over holds long enough for the
+ * button that follows: nobody is asked about one item twice.
+ */
 public final class ItemGuardRegistry implements ItemGuard {
     private record Entry(Id owner, Guard guard) {
     }
@@ -33,6 +38,13 @@ public final class ItemGuardRegistry implements ItemGuard {
     private record Pending(boolean bulk, Press press, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
     }
 
+    /**
+     * What the player said yes to, whatever its amount now. Each yes is kept for its slot and for {@link #NO_SLOT}, where the
+     * item is once it lies in the menu: the same kind in another slot, which may be locked, is asked about again.
+     */
+    private record Approved(Action action, String key, String name, int slot) {
+    }
+
     /** @param owner the feature that protects it */
     public record Warning(Id owner, SkyblockItem item, String reason, int protectedStacks) {
     }
@@ -42,6 +54,9 @@ public final class ItemGuardRegistry implements ItemGuard {
     private final InstantSource clock;
     private final List<Entry> guards = new ArrayList<>();
     private final Map<Action, Pending> pending = new EnumMap<>(Action.class);
+    private final Map<Approved, Instant> approved = new HashMap<>();
+    /** How long a yes to a sale, a salvage or a trade holds after the last time it was used. */
+    static final int HAND_OVER_SECONDS = 60;
 
     public ItemGuardRegistry(ClientThread thread, ErrorSink errors, InstantSource clock) {
         this.thread = Objects.requireNonNull(thread);
@@ -54,11 +69,49 @@ public final class ItemGuardRegistry implements ItemGuard {
         thread.check("ItemGuard.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(guard));
         guards.add(entry);
-        pending.clear();
+        forget();
         return () -> {
             guards.remove(entry);
-            pending.clear();
+            forget();
         };
+    }
+
+    private void forget() {
+        pending.clear();
+        approved.clear();
+    }
+
+    private static int holds(Action action) {
+        return switch (action) {
+            case DROP -> CONFIRM_SECONDS;
+            case SELL, SALVAGE, TRADE -> HAND_OVER_SECONDS;
+            case CRAFT, USE, MOVE, MENU, FRAME, CLOSE -> 0;
+        };
+    }
+
+    private static Approved approval(StackKey stack, Action action) {
+        return new Approved(action, stack.key(), stack.name(), stack.slot());
+    }
+
+    private void approve(List<StackKey> keys, Action action) {
+        int seconds = holds(action);
+        if (seconds == 0) return;
+        Instant now = clock.instant();
+        approved.values().removeIf(until -> until.isBefore(now));
+        for (StackKey stack : keys) {
+            approved.put(approval(stack, action), now.plusSeconds(seconds));
+            approved.put(new Approved(action, stack.key(), stack.name(), NO_SLOT), now.plusSeconds(seconds));
+        }
+    }
+
+    /** Whether the player said yes to this one a moment ago, which keeps that yes alive. */
+    private boolean stillApproved(Slotted stack, Action action) {
+        if (approved.isEmpty() || holds(action) == 0) return false;
+        List<StackKey> key = keys(List.of(stack));
+        Instant until = approved.get(approval(key.getFirst(), action));
+        if (until == null || until.isBefore(clock.instant())) return false;
+        approve(key, action);
+        return true;
     }
 
     public boolean isEmpty() {
@@ -104,7 +157,7 @@ public final class ItemGuardRegistry implements ItemGuard {
         List<Slotted> items = List.of(new Slotted(item, slot));
         List<StackKey> keys = keys(items);
         for (Action action : meanings) {
-            if (confirmed(keys, action, false, Press.LEFT)) return Optional.empty();
+            if (confirmed(keys, action, false, Press.LEFT) || stillApproved(items.getFirst(), action)) return Optional.empty();
         }
         for (Action action : meanings) {
             var warning = evaluate(items, action, false, Press.LEFT);
@@ -125,6 +178,7 @@ public final class ItemGuardRegistry implements ItemGuard {
             return false;
         }
         pending.remove(action);
+        approve(keys, action);
         last.confirmations().forEach(Runnable::run);
         return true;
     }
@@ -145,6 +199,7 @@ public final class ItemGuardRegistry implements ItemGuard {
         int count = 0;
         for (Slotted stack : items) {
             SkyblockItem item = stack.item();
+            if (stillApproved(stack, action)) continue;
             for (Entry entry : snapshot) {
                 try {
                     Optional<String> reason = entry.guard().reason(item, action, stack.slot(), press);

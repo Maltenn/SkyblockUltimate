@@ -228,7 +228,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, cheapest first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
-| `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
+| `items.protection` | Warns before bad NPC sales, salvage and trades, and before anything happens to a locked item. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
@@ -2233,7 +2233,7 @@ on `ItemGained`.
 ## Dungeon salvage (#546, `items.dungeon_salvage`)
 
 Green marks a safe drop and red means keep. Hover anywhere to see the reason, such as
-`Safe to salvage, worth ~12k` or `Keep: quality 48/50`. Keepers also get a gold K, and starred ones their star count.
+`Safe to salvage, worth ~12k` or `Keep: quality 50/50`. Keepers also get a gold K, and starred ones their star count.
 Gear gets marks in Salvage, Ophelia and Booster Cookie. Sellable junk gets marks only in
 the two shops and a `Safe to sell` tooltip when safe.
 
@@ -2248,13 +2248,15 @@ The first matching rule wins.
 2. Keep rolls at or above the quality cut-off, including every 50/50 roll.
 3. Keep shiny drops, then starred drops, when their switches are on. Then keep what the Museum
    still misses, as far as [Museum](#museum-itemsmuseum) has read it.
-4. Keep gear or junk with a reforge, Hot Potato Books, enchantments or applied gems.
+4. Keep gear or junk the player put something into: Hot Potato Books, The Art of War, gems, an Ultimate enchantment or
+   one above level V. A reforge and enchantments up to V count for nothing: all 25 fresh drops of a live F5 run had both
+   (recording 2026-12-29).
 5. Without a price, leave the item unmarked. Priced plain junk is safe to sell.
    Plain gear is safe only when the unit value times the stack size is strictly below
    the limit. More expensive gear gets no verdict.
 
-The guard stops a keeper on salvage or NPC sale. Repeat the same input within three seconds
-to confirm. The session value `dungeon_salvage.blocked` counts stopped inputs, including a
+The guard stops a keeper on salvage or NPC sale, except one that only the Museum misses: that is a mark, not a lock.
+Repeat the same input within three seconds to confirm. The Salvage and Confirm Salvage buttons do not ask again about it. The session value `dungeon_salvage.blocked` counts stopped inputs, including a
 bulk action once. The trigger of the same name fires per protected stack with `item` (name),
 `reason` and `action` (`salvage` or `sell`). `items.protection` independently handles locks,
 value, sale losses and rarity. A green mark does not bypass it.
@@ -2270,11 +2272,11 @@ No reference confirms a potion name without VIII, so that variant is excluded.
 `items.dungeon_salvage.enabled` defaults to on across SkyBlock. Under `items.dungeon_salvage.`,
 `marks`, `tooltip` and `guard` switch the three parts independently and default to on.
 `keep_starred`, `keep_shiny` and `keep_museum` also default to on. `safe_value` defaults to 100,000 coins
-(0 to Long.MAX_VALUE). `keep_quality` defaults to 45 (0 to 50, with 50 for perfect rolls only).
+(0 to Long.MAX_VALUE). `keep_quality` defaults to 50, perfect rolls only (0 to 50; it was 45 until 2026-12-29).
 
 ### Not verified yet
 
-Record the Salvage title and check that its slots carry quality and star data. Confirm the exact
+The Salvage menu is known from a recording (title `Salvage Items`, button in slot 40, then `Confirm Salvage`). Check that its slots carry quality and star data. Confirm the exact
 Ophelia title and Healing VIII splash name. Check that Ophelia and Booster Cookie expose the sell
 controls needed for the platform to classify clicks as SELL. Verify that a keeper stops on the
 first salvage attempt and a deliberate repeat goes through.
@@ -2586,6 +2588,14 @@ Drops, NPC sales, salvage and trades use whole-stack value (`min_value` defaults
 (`min_rarity` defaults to legendary, including pet tiers) and the same lock list. Hold an item and
 run `/sbu protect` to toggle its slot lock. The comma-separated `items.protection.locked` setting
 stores a UUID when present and otherwise the item ID, covering every stack of that ID.
+
+**Few questions (Marc, 2026-12-29).** SkyBlock asks twice before a drop itself ("You must double tap the drop button to drop
+this item!", its setting Double Tap to Drop). So `drop` is off by default and only locked items are asked about: our
+question, SkyBlock's, and it drops. It took four presses before, because our yes was forgotten after one press. A yes now
+holds: 3 seconds after the last press for a drop, 60 seconds for the same item in a sale, a salvage or a trade, so the
+button that completes it does not ask again. `min_rarity` is `off` by default (it was `legendary`): what counts is worth,
+from `min_value` (1M coins). A shop that pays nearly the full worth is never asked about. Locked items always ask, whatever
+the switches say. Saved old defaults follow once (`SettingMoves.calmGuards`).
 
 The `sell`, `salvage` and `trade` switches default on. NPC sales also warn when the NPC pays
 strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
@@ -5257,7 +5267,7 @@ no estimate when prices are wholly unknown or the visible XP falls short. Pieces
 | `sort` | `xp_per_coin` | Lowest coins per XP, `cheapest` or highest `xp` |
 | `owned_first` | on | Prioritize complete holdings |
 | `hide_soulbound` | off | Omit soulbound rows |
-| `guard` | on | Stop the first sale or salvage of a missing item |
+| `guard` | off | Stop the first sale or salvage of a missing item |
 | `resale_min` | 1,000,000 | From this price a tooltip warns that donating binds the item. 0 turns it off |
 
 **Buy what is missing.** Point at a row for each piece of a set (owned, price or missing) and its coins per XP. A

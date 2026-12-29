@@ -25,12 +25,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+/**
+ * Asks once more before something is gone that the player would regret. SkyBlock asks twice before a drop itself ("Double
+ * Tap to Drop"), so of the drops only locked items are asked about here, unless {@link #DROP} is on.
+ */
 @RegisterFeature(id = "items.protection")
 public final class ItemProtection implements Feature, ItemGuard.Guard {
     public static final Setting<Long> MIN_VALUE = Setting.wholeNumber("items.protection.min_value", 1_000_000L, 0L,
             Long.MAX_VALUE).main();
-    public static final Setting<String> MIN_RARITY = Setting.choice("items.protection.min_rarity", "legendary",
+    public static final Setting<String> MIN_RARITY = Setting.choice("items.protection.min_rarity", "off",
             "off", "rare", "epic", "legendary", "mythic");
+    public static final Setting<Boolean> DROP = Setting.toggle("items.protection.drop", false);
     public static final Setting<Boolean> SELL = Setting.toggle("items.protection.sell", true);
     public static final Setting<Boolean> SALVAGE = Setting.toggle("items.protection.salvage", true);
     public static final Setting<Boolean> TRADE = Setting.toggle("items.protection.trade", true);
@@ -72,18 +77,19 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
 
     @Override
     public Optional<String> reason(SkyblockItem item, Action action) {
-        boolean enabled = switch (action) {
-            case DROP -> true;
+        boolean handsOver = switch (action) {
+            case DROP, SELL, SALVAGE, TRADE, FRAME -> true;
+            case CRAFT, USE, MENU, MOVE, CLOSE -> false;
+        };
+        if (!handsOver) return Optional.empty();
+        boolean locked = locks.contains(ItemLocks.key(item));
+        boolean enabled = locked || switch (action) {
+            case DROP -> settings.get(DROP);
             case SELL -> settings.get(SELL);
             case SALVAGE -> settings.get(SALVAGE);
             case TRADE -> settings.get(TRADE);
-            case CRAFT -> false;
-            case USE -> false;
-            case MENU -> false;
-            case MOVE -> false;
             // Showing off something valuable is no accident, a lock is a clear word.
-            case FRAME -> locks.contains(ItemLocks.key(item));
-            case CLOSE -> false;
+            default -> false;
         };
         if (!enabled) {
             return Optional.empty();
@@ -91,13 +97,14 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
         if (action == Action.FRAME) return Optional.of("locked");
         double value = value(item);
         double npc = action == Action.SELL ? payout(item) : -1;
-        boolean loss = npc >= 0 && npc < value * settings.get(SELL_RATIO)
-                && value - npc >= settings.get(SELL_MIN_LOSS);
+        // A shop that pays nearly what the item is worth takes nothing away, however much that is.
+        boolean fair = npc >= 0 && value >= 0 && value - npc < settings.get(SELL_MIN_LOSS);
+        boolean loss = npc >= 0 && !fair && npc < value * settings.get(SELL_RATIO);
         String reason;
         long minValue = settings.get(MIN_VALUE);
-        if (locks.contains(ItemLocks.key(item))) {
+        if (locked) {
             reason = "locked";
-        } else if (loss || minValue > 0 && value >= minValue) {
+        } else if (loss || !fair && minValue > 0 && value >= minValue) {
             reason = "worth about " + Format.coins(value) + " coins";
         } else {
             Optional<Rarity> threshold = Rarity.parse(settings.get(MIN_RARITY));

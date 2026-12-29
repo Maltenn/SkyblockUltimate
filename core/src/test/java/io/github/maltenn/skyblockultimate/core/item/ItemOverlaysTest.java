@@ -278,7 +278,7 @@ class ItemOverlaysTest {
         assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
         now[0] = now[0].plusSeconds(1);
         assertEquals(Optional.empty(), guard.check(item("HYPERION"), action));
-        assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
+        assertEquals(Optional.empty(), guard.check(item("HYPERION"), action), "SkyBlock's own second press");
         now[0] = now[0].plusSeconds(10);
         assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
         assertEquals(Optional.empty(), guard.check(item("DIRT"), action));

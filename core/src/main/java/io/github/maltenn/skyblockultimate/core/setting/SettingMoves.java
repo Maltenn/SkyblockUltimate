@@ -124,7 +124,7 @@ final class SettingMoves {
     }
 
     /** The last change of defaults in {@link #once}. */
-    static final int DEFAULTS = 1;
+    static final int DEFAULTS = 2;
 
     /**
      * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
@@ -133,13 +133,24 @@ final class SettingMoves {
      * @param done the last change this file went through, or null
      */
     static void once(Map<Id, JsonElement> saved, JsonElement done) {
-        if (number(done) >= 1) return;
         var moves = new SettingMoves(saved);
+        if (number(done) < 2) moves.calmGuards();
+        if (number(done) >= 1) return;
         moves.reminders();
         // The chat's look hid lines on its own. It does so through Chat filter now.
         moves.filterForTheRest();
         // Cookie and Bits was on without a word in the file. Whoever turned Bits off had it all the same.
         if (is(saved.get(id(BITS + "enabled")), false)) saved.putIfAbsent(id(OLD_COOKIE), new JsonPrimitive(true));
+    }
+
+    /**
+     * Item protection asked about every legendary item, every drop the Museum missed and most dungeon drops (Marc,
+     * 2026-12-29). Who has the old defaults stored gets the new ones; any other choice stays.
+     */
+    private void calmGuards() {
+        if ("legendary".equals(text("items.protection.min_rarity"))) take("items.protection.min_rarity");
+        if (is(saved.get(id("items.museum.guard")), true)) take("items.museum.guard");
+        if (number(saved.get(id("items.dungeon_salvage.keep_quality"))) == 45) take("items.dungeon_salvage.keep_quality");
     }
 
     /**

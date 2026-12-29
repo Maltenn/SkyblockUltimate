@@ -9,7 +9,8 @@ import java.util.Optional;
  * Stops the player's own risky actions on valuable items, locally: the action is simply not sent,
  * nothing is done on the player's behalf (docs/research/hypixel-rules.md). Repeating the same
  * action on the same item within {@link #CONFIRM_SECONDS} lets it through, so a guard never
- * traps an item. Guards run on the client thread and must be quick. Hand the result to
+ * traps an item. That yes then holds for a while, so the same item is not asked about again by the
+ * next press or by the button that completes the sale. Guards run on the client thread and must be quick. Hand the result to
  * {@code context.own(...)}.
  */
 @Experimental
