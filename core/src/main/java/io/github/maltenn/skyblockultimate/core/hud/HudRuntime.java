@@ -49,6 +49,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Stream;
 
 /**
  * The live HUD: implements the {@link Hud} service and the editor's {@link WidgetCatalog}.
@@ -1270,7 +1271,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 Seat seat = seat(id);
                 return seat != null && seat.slot.hangs ? CardLook.BADGE_OUT * seat.entry.placement().scale() : 0;
             };
-            List<Rect> fixed = keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList();
+            List<Rect> fixed = Stream.concat(Stream.of(CardFlow.sight(screen)),
+                    keepClear.stream().map(vanilla::get).filter(Objects::nonNull)).toList();
             List<Rect> kept = reserved.stream().map(space::toLayout).toList();
             Dock.Scene scene = new Dock.Scene(settled, this::placementOf, docked,
                     id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed, kept, hang,
@@ -1288,6 +1290,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     }
                 }
             }
+            CardFlow.clearSight(rects, free, screen);
             if (runs != null) {
                 for (List<Id> run : runs) {
                     List<Slot> members = new ArrayList<>(run.size());

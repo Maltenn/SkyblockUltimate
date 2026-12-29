@@ -54,10 +54,12 @@ player unasked), no `show`, `rows` or `placement` in the files, rows in the list
 
 ### What Everything leaves out
 
-The rule stays: quiet until there is something to act on now. The cards it adds show "When active", and in 16 minutes of recorded
+**Since #1597 Everything adds no cards at all** ([quiet-screen.md](quiet-screen.md)): helpers, marks and lines on the ground only.
+
+The rule stays: quiet until there is something to act on now, and in 16 minutes of recorded
 play a new player still meets three cards at most (`FirstHoursTest`). `PresetFilesTest` has a list of the busiest moments of each
-place, with everything that is really up together there (5 to 7 cards), and allows no overlap at 640 x 360 and 427 x 240.
-A new card in Everything goes into its moment there.
+place for somebody who added all the cards that help there (5 to 7), and allows no overlap at 640 x 360 and 427 x 240.
+A new card that is worth adding goes into its moment there.
 
 **Off for a new player by Marc's word:** the slayer level line, the sound for other players' rare catches and the Diana lobby sound
 are written into Everything, whatever the code's default is. Event reminders and the Skill XP card are off in the code itself

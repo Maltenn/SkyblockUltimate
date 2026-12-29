@@ -10,18 +10,11 @@
       "foraging.plants.enabled": false
     },
     "cards": {
-      "foraging.tree_progress": false,
       "foraging.capsule": false
     }
   },
   "everything": {
     "settings": {},
-    "cards": {
-      "foraging.wood_rate": true,
-      "foraging.sweep": true,
-      "foraging.critters": true,
-      "foraging.safari": true,
-      "foraging.shards": true
-    }
+    "cards": {}
   }
 }

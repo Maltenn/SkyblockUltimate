@@ -133,7 +133,7 @@ public final class CropFever implements Feature {
             session.leftAt = clock.millis();
         });
         context.scheduler().every(20, this::refresh);
-        context.own(context.service(Hud.class).add(HudWidget.builder("garden.crop_fever")
+        context.own(context.service(Hud.class).add(HudWidget.builder("garden.crop_fever").hiddenByDefault()
                 .name("hud.garden.crop_fever").placement(Placement.below(Id.of("garden.hud"), 5))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(p -> card(p, v.get(HudWidget.EXPANDED).orElse(false)))

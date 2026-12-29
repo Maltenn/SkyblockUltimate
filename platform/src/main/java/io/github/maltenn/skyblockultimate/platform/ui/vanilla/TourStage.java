@@ -391,7 +391,8 @@ public final class TourStage {
     // ---- chat -----------------------------------------------------------------------------------
 
     private float chatWidth() {
-        return ChatStyle.on() ? settings.get(ChatStyle.WIDTH) : 320;
+        return !ChatStyle.on() ? 320 : ChatStyle.beside(w) ? Math.min(settings.get(ChatStyle.WIDTH), ChatStyle.room(w, 0))
+                : settings.get(ChatStyle.WIDTH);
     }
 
     /** The newest messages laid out as the chat does; the last line is the newest. */
@@ -403,7 +404,7 @@ public final class TourStage {
         double spacing = ChatStyle.spacing(Minecraft.getInstance().options.chatLineSpacing().get());
         int entry = (int) (9 * (spacing + 1));
         int rise = (int) Math.round(8 * (spacing + 1) - 4 * spacing);
-        int bottom = (int) Math.floor((h - 40) / scale);
+        int bottom = (int) Math.floor((h - 40 + (typing ? 0 : ChatStyle.drop(w))) / scale);
         int room = !typing ? ours ? settings.get(ChatStyle.LINES).intValue() : 10
                 : (int) (Math.max(36, Math.min(180, h / 2 - 40)) / scale / entry);
         room = Math.min(room, (int) ((all ? h - 60 : h * 0.62f) / scale / entry));

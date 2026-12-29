@@ -379,7 +379,7 @@ final class AreaScenes {
             value("dungeon.starred_near").ifPresent(starred::add);
             scenes.frame("dungeon frame");
         });
-        if (starred.isEmpty()) {
+        if (Scenes.measures() && starred.isEmpty()) {
             throw new IllegalStateException("No starred mob was seen in the dungeon");
         }
     }
@@ -560,7 +560,7 @@ final class AreaScenes {
             }
         }
         scenes.counted = false;
-        if (values.size() < 2) {
+        if (Scenes.measures() && values.size() < 2) {
             throw new IllegalStateException(name + " does not follow the scene, which measures nothing: " + values);
         }
     }

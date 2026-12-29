@@ -91,7 +91,7 @@ public final class DianaCrown implements Feature {
         magicFind = output(context, ValueKey.of("diana.crown_magic_find", Double.class));
         card = output(context, CARD);
         recent = output(context, RECENT);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_crown")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_crown").hiddenByDefault()
                 .name("Crown of Avarice").placement(Placement.below(Id.of("world.diana_magic_find"), 4))
                 .happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

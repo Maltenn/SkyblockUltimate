@@ -66,7 +66,7 @@ final class PartyCard {
 
     /** Up only while someone needs help. Set to Always in the HUD editor it shows the whole party. */
     static HudWidget widget() {
-        return HudWidget.builder("everyday.party").name("Party").rows(2).show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("everyday.party").hiddenByDefault().name("Party").rows(2).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(VIEW).isPresent() && v.get(NEEDS).orElse(0L) > 0)
                 .content(v -> v.get(VIEW).map(View::content).orElse(Element.EMPTY))
                 .preview(NEEDS, 1L)

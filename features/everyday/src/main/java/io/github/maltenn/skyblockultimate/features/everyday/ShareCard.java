@@ -46,7 +46,7 @@ public final class ShareCard implements Feature {
         return HudWidget.builder("everyday.share").name("Share key").rows(2)
                 // Clear of the alert line, which sits right above the action bar.
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.ACTION_BAR),
-                        Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -26, 1f))
+                        Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -22, 1f))
                 .happening(reader -> reader.get(ShareOffers.NEXT).isPresent())
                 .content(reader -> reader.get(ShareOffers.NEXT).map(ShareCard::card).orElse(Element.EMPTY))
                 .preview(ShareOffers.NEXT, new Next(Id.of("combat.vanquisher"), "Vanquisher", Channel.PARTY,

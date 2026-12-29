@@ -787,6 +787,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.rift_combo` | observed | SkyHanni SunGeckoHelper.kt · Two groups of five squares around the multiplier. Each reading posts `ComboBar` including repeats. Filled counts black squares of any colour. Green counts §a squares, or −1 without colours. Its timing meaning is inferred. |
 | `actionbar.room_secrets` | observed | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt · `6/10 Secrets` posts `SecretsShown`, every bar, and sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it. Just after a door it may still be the last room's |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
+| `actionbar.drill_fuel` | observed | SkyblockTweaks ActionBarTransformer.java · `2,345/10k Drill Fuel`. Only to leave it out of the line above the hotbar |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
 | `cooldowns.lore_mana` | observed | `Mana Cost: 20` · Skyblocker ItemAbility.java, live recording 2026-12-17 |

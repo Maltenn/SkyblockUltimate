@@ -132,7 +132,7 @@ public final class RiftTime implements Feature {
         context.own(values.observe(SkyblockValues.RIFT_SECONDS, value -> value.ifPresent(this::read)));
         context.on(RiftTimeRepeated.class, e -> read(e.seconds()));
         context.scheduler().every(5, this::expire);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.rift_time")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.rift_time").hiddenByDefault()
                 .name("Rift").show(Show.WHEN_ACTIVE).activity(SECONDS).content(this::card)
                 .preview(SECONDS, 272L).preview(MAX_SECONDS, 760L).preview(PERCENT, 35.8)
                 .preview(STATE, "slow").preview(REAL_SECONDS, 544L).preview(LAST_CHANGE, 2L).build()));

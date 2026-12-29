@@ -132,7 +132,7 @@ public final class BazaarWatch implements Feature {
         card = context.own(values.publish(CARD));
         buying = context.own(values.publish(BUYING));
         happening = context.own(values.publish(SHOW));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar orders")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Bazaar orders")
                 .placement(Placement.below(Id.of("everyday.auctions"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(OrderCard::draw).orElse(Element.EMPTY))

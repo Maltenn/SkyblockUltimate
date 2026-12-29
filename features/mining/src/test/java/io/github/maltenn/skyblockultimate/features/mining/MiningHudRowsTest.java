@@ -26,6 +26,10 @@ class MiningHudRowsTest {
         assertEquals(rows.length == 0 ? Element.EMPTY : Ui.card(Element.EMPTY, List.of(rows)), MiningHud.content(reader));
     }
 
+    private void now(Element... rows) {
+        assertEquals(rows.length == 0 ? Element.EMPTY : Ui.card(Element.EMPTY, List.of(rows)), MiningHud.now(reader));
+    }
+
     @Test
     void lobbyDay() {
         data.put(HollowsLobby.DAY, 12L);
@@ -45,24 +49,24 @@ class MiningHudRowsTest {
 
     @Test
     void compass() {
-        shows();
+        now();
         data.put(WishingCompass.STATE, "idle");
         data.put(WishingCompass.HINT, "Trail lost");
-        shows();
+        now();
         data.put(WishingCompass.STATE, "need_second");
-        shows(Ui.row("Compass", "Trail lost", Tone.WARNING));
+        now(Ui.row("Compass", "Trail lost", Tone.WARNING));
         data.put(WishingCompass.HINT, "Following the trail");
-        shows(Ui.row("Compass", "Following the trail"));
+        now(Ui.row("Compass", "Following the trail"));
         data.remove(WishingCompass.HINT);
-        shows(Ui.row("Compass", "Following the trail"));
+        now(Ui.row("Compass", "Following the trail"));
         data.put(WishingCompass.STATE, "solved");
         data.put(WishingCompass.TARGET, "Mines of Divan");
         data.put(WishingCompass.DISTANCE, 142L);
         data.put(WishingCompass.ERROR, 3.6);
-        shows(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
+        now(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
         // A failed later try leaves its hint behind. The answer still counts.
         data.put(WishingCompass.HINT, "Trail lost");
-        shows(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
+        now(Ui.row("Compass", "Mines of Divan · 142 m · ±4 m", Tone.SUCCESS));
     }
 
     @Test
@@ -81,12 +85,11 @@ class MiningHudRowsTest {
     }
 
     @Test
-    void theCompassLeadsAndTheCultFollows() {
+    void theCultFollowsTheCommissions() {
         data.put(MiningDailies.CULT_SHOW, true);
         data.put(MiningDailies.CULT_SECONDS, 9L);
         data.put(Commissions.LIST, "Goblin Slayer: 40%");
-        data.put(WishingCompass.STATE, "tracing");
-        shows(Ui.row("Compass", "Following the trail"), Ui.row("Goblin Slayer", "40%"),
+        shows(Ui.row("Goblin Slayer", "40%"),
                 Ui.row("Star Cult", "in 9s"));
     }
 }

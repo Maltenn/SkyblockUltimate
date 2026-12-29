@@ -139,7 +139,7 @@ public final class TreeProgress implements Feature {
         context.own(settings.onChange(COMPACT, v -> updateCard()));
         context.own(settings.onChange(ALMOST_PERCENT, v -> updateCard()));
         context.own(settings.onChange(AXE_ONLY, v -> updateCard()));
-        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.tree_progress")
+        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.tree_progress").hiddenByDefault()
                 .name("Tree progress").show(Show.WHEN_ACTIVE).activity(PERCENT)
                 .happening(r -> r.get(CARD).isPresent()).content(TreeProgress::render)
                 .preview(CARD, new Card("fig", false, true, false, 90, true, "31", null))

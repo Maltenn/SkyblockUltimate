@@ -11,7 +11,6 @@
     },
     "cards": {
       "dungeons.teammates": false,
-      "dungeons.breaker": false,
       "dungeons.next_run": false
     }
   },
@@ -24,12 +23,6 @@
       "dungeons.terminal_lights.show_count": true,
       "dungeons.tictactoe.alternatives": true
     },
-    "cards": {
-      "dungeons.splits": true,
-      "dungeons.puzzle_status": true,
-      "dungeons.blessings": true,
-      "dungeons.term_times": true,
-      "dungeons.kuudra_splits": true
-    }
+    "cards": {}
   }
 }

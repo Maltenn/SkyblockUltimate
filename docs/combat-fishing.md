@@ -7457,7 +7457,8 @@ closed. Reaching one retires it. This feature adds no world shapes.
 The card shows the command, blocks saved and distance to the target. Type `/warp`,
 `/travel` or a matching prefix such as `/warp ca`. Enter fills in the suggested command
 locally. Once the field already reads `/warp castle`, for example, Enter sends it as
-usual. The feature never sends chat or commands.
+usual. The feature itself never sends chat or commands. The card is off by default (#1597). The key **Use the suggested warp** (Controls, not set at first)
+sends the one suggested command per press, through the same limiter as every command key.
 
 ### Landings
 
@@ -7495,7 +7496,7 @@ All settings use `world.warp_suggest.` as the prefix.
 | `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
 | `landings` | empty | Separate `id x y z` entries with semicolons. Invalid entries are ignored |
 | `chat_hint` | on | Offer a local chat-field edit |
-| `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
+| `hud`, `hud_learning` | off, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
 The hidden `learned` setting stores the observed landings. Which warps are locked is

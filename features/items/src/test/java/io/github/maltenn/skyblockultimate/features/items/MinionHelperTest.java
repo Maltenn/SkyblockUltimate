@@ -46,6 +46,7 @@ class MinionHelperTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.showEveryCard();
         values = game.session().values();
         game.prices().name("SNOW_BLOCK", "Snow Block").bazaar("SNOW_BLOCK", 10, 8);
         location("hub");

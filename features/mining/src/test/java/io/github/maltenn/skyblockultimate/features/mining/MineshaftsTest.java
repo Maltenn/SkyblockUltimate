@@ -74,7 +74,7 @@ class MineshaftsTest {
     }
 
     private String hud() {
-        return MiningTest.plain(MiningHud.content(values));
+        return MiningTest.plain(MiningHud.now(values)) + MiningTest.plain(MiningHud.content(values));
     }
 
     private static boolean has(Element element, Predicate<Element> test) {
@@ -232,14 +232,14 @@ class MineshaftsTest {
         location("mineshaft");
         assertTrue(hud().contains("Entrance closes in 15s"), hud());
         later(1);
-        assertTrue(has(MiningHud.content(values), e -> e instanceof Element.Text t
+        assertTrue(has(MiningHud.now(values), e -> e instanceof Element.Text t
                 && t.spans().stream().anyMatch(s -> Tone.DANGER.text().equals(s.color()))));
         later(14);
         later(1);
         assertEquals(List.of(Map.of("state", "warn", "seconds", 15L),
                 Map.of("state", "closed", "seconds", 0L)), edges);
         assertEquals(List.of("title Entrance closes in 15s", "sound WARNING"), harness.alerts());
-        assertTrue(hud().contains("Entrance Closed"), hud());
+        assertTrue(!hud().contains("Entrance"), hud());
         location("hub");
         assertEquals(List.of(Map.of("seconds", 61L)), left);
         assertEquals(1, harness.services().trackers().tracker(Id.of("mining_mineshaft")).total("mineshafts_entered"));

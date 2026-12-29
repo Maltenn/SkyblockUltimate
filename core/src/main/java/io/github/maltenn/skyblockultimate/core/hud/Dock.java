@@ -49,7 +49,7 @@ public final class Dock {
 
     /**
      * The cards that dock, and where: at their default spot at the top left or top right, at the scoreboard, or under
-     * such a card.
+     * such a card. One that asks for the very corner at the top right stays there, away from the scoreboard.
      *
      * @param placements each card's placement, or null for a card nobody knows
      * @param free whether a card may dock: the player neither placed nor sized it
@@ -77,7 +77,8 @@ public final class Dock {
             boolean top = p.at().fy() == 0 && p.self().fy() == 0;
             if (top && p.at().fx() == 0 && p.self().fx() == 0 && p.offsetX() <= CardFlow.MARGIN) {
                 side = Side.LEFT;
-            } else if (top && p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -CardFlow.MARGIN) {
+            } else if (top && p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -CardFlow.MARGIN
+                    && p.offsetY() > CardFlow.MARGIN) {
                 side = Side.RIGHT;
             }
         } else if (onBoard(p)) {

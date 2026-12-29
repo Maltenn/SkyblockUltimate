@@ -125,7 +125,7 @@ public final class Ragnarock implements Feature {
                 refresh();
             }
         }));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ragnarock")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ragnarock").hiddenByDefault()
                 .name("hud.combat.ragnarock").placement(Placement.below(Id.of("combat.damage"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(Ragnarock::content)

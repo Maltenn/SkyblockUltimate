@@ -224,7 +224,7 @@ final class GuideScenes {
             ticks(GUIDE + guide.name + " still", STILL, null);
             ticks(GUIDE + guide.name + " walk", WALK, () -> along(guide));
             double walked = scenes.feet.distanceTo(start);
-            if (walked < WALK * PACE / 4) {
+            if (Scenes.measures() && walked < WALK * PACE / 4) {
                 throw new IllegalStateException(guide + " leads nowhere: " + walked + " blocks walked");
             }
             drawn.add(line(guide));
@@ -232,7 +232,7 @@ final class GuideScenes {
             drawn.add(line(guide));
             scenes.counted = false;
         }
-        if (drawn.size() < 2) {
+        if (Scenes.measures() && drawn.size() < 2) {
             throw new IllegalStateException(guide + ": its line does not follow the player, which measures nothing: " + drawn);
         }
     }

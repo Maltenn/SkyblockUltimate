@@ -175,7 +175,7 @@ public final class Deployables implements Feature {
                 refresh(clock.instant());
             }
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.deployables")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.deployables").hiddenByDefault()
                 .name("hud.combat.deployables")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))

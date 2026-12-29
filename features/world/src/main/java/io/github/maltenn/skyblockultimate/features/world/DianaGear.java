@@ -99,7 +99,7 @@ public final class DianaGear implements Feature {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> refresh()));
         }
-        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("world.diana_gear")
+        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("world.diana_gear").hiddenByDefault()
                 .name("Diana gear").placement(Placement.below(Id.of("world.diana_rates"), 4))
                 .happening(r -> r.get(CARD).isPresent() && !r.get(HudWidget.EXPANDED).orElse(false))
                 .content(r -> r.get(HudWidget.EXPANDED).orElse(false) ? Element.EMPTY

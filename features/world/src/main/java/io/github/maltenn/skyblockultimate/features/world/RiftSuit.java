@@ -68,7 +68,7 @@ public final class RiftSuit implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("world.rift_suit").name("Living Metal suit")
+        return HudWidget.builder("world.rift_suit").hiddenByDefault().name("Living Metal suit")
                 .placement(Placement.below(Id.of("world.rift_time"), 4)).show(Show.WHEN_ACTIVE).rows(1)
                 .activity(PERCENT).content(v -> v.get(CARD).map(RiftSuit::render).orElse(Element.EMPTY))
                 .preview(CARD, new SuitProgress(List.of(piece("Helmet", 100), piece("Chestplate", 64),

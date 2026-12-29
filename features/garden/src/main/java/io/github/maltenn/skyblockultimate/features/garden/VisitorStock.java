@@ -137,7 +137,7 @@ public final class VisitorStock implements Feature {
         arriving = !trip.book.empty();
         sacks = values.get(SackStock.STOCK).orElse(UNKNOWN);
         trip.book.names(values.get(Visitors.NAMES));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Shopping list")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Shopping list")
                 .placement(Placement.below(Id.of("garden.visitor_log"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(reader -> reader.get(CARD).orElse(Element.EMPTY))

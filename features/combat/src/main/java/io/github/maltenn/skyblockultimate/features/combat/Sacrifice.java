@@ -74,7 +74,7 @@ public final class Sacrifice implements Feature {
         card = context.own(values.publish(CARD));
         recent = context.own(values.publish(RECENT));
         before = context.own(values.publish(BEFORE));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.sacrifice")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.sacrifice").hiddenByDefault()
                 .takesTurns("combat.dragon_profit", 10).name("hud.combat.sacrifice")
                 .placement(Placement.below(Id.of("combat.end_protector"), 4))
                 .show(Show.WHEN_ACTIVE).activity(RECENT).happening(v -> v.get(RECENT).orElse(false))

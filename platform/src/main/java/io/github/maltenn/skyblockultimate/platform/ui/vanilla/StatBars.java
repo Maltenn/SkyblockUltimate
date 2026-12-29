@@ -109,6 +109,9 @@ public final class StatBars {
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     private static PatternCatalog patterns;
+    private static boolean lastBars;
+    private static boolean lastGains;
+    private static boolean lastVitality;
     private static Supplier<GameContext> context = () -> null;
     private static Clock clock = System::currentTimeMillis;
 
@@ -178,23 +181,35 @@ public final class StatBars {
                 || !ChatStyle.barsSetting()) {
             return false;
         }
+        return onSkyblock();
+    }
+
+    private static boolean onSkyblock() {
         GameContext where = context.get();
         return where != null && where.onSkyblock();
     }
 
     /**
      * The action bar arrives for a frame: reads its stats and returns the message without the
-     * segments our bars now show, or the message unchanged. {@code null} when nothing is left.
+     * segments our bars now show and, unless the player wants them, Vitality, Skill XP and drill fuel, or the message unchanged. {@code null} when nothing is left.
      */
     public static Component actionBar(Component message) {
-        if (message == null || !on()) {
+        boolean bars = on();
+        boolean ours = patterns != null && ChatStyle.actionBarOn() && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR) && onSkyblock();
+        boolean gains = ours && !ChatStyle.gains();
+        boolean vitality = ours && !ChatStyle.vitality();
+        if (message == null || !bars && !gains && !vitality) {
             return message;
         }
         try {
             FormattedCharSequence text = message.getVisualOrderText();
             String plain = StyledText.plain(text);
-            ActionBarState.Stats stats = plain.equals(lastPlainIn) ? lastStats : ActionBarState.stats(patterns, plain);
+            ActionBarState.Stats stats = plain.equals(lastPlainIn) && lastBars == bars && lastGains == gains && lastVitality == vitality ? lastStats
+                    : ActionBarState.stats(patterns, plain, bars, gains, vitality);
             lastPlainIn = plain;
+            lastBars = bars;
+            lastGains = gains;
+            lastVitality = vitality;
             lastStats = stats;
             if (stats.spans().isEmpty()) {
                 return message;

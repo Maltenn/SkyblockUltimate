@@ -152,7 +152,7 @@ public final class Auctions implements Feature {
         seenDays = context.own(values.publish(ValueKey.of("auctions.to_collect_seen_days", Long.class)));
         happening = context.own(values.publish(SHOW));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").name("Bids")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").hiddenByDefault().name("Bids")
                 .placement(Placement.below(Id.of("everyday.mayor"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))

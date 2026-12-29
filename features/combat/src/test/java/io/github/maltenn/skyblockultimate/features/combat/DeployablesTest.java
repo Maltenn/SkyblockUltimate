@@ -41,6 +41,7 @@ class DeployablesTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.showEveryCard();
         lines = Lines.of(game);
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);

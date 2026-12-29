@@ -100,7 +100,7 @@ public final class CommandRetry implements Feature {
     static HudWidget widget() {
         return HudWidget.builder(ID).name("Too early").rows(1)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.ACTION_BAR),
-                        Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -26, 1f))
+                        Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -22, 1f))
                 // Seconds long, so it goes before the Share card at the same place.
                 .takesTurns("everyday.share", 10)
                 .happening(reader -> reader.get(COMMAND).isPresent()).content(CommandRetry::content)

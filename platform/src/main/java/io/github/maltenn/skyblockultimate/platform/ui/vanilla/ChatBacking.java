@@ -184,7 +184,7 @@ public final class ChatBacking {
     }
 
     /** Where the closed chat's lines are now, in GUI pixels, or null while none show. */
-    static Rect lines() {
+    public static Rect lines() {
         return System.nanoTime() - linesAt < 100_000_000L ? shown : null;
     }
 

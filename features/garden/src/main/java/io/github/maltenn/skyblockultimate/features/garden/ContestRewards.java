@@ -103,7 +103,7 @@ public final class ContestRewards implements Feature {
         publish(GOLD_RATE, t -> t.goldRate() > 0 ? t.goldRate() : null);
         hud = ctx.own(values.publish(REWARDS_CARD));
         best = ctx.own(values.publish(BEST));
-        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_rewards")
+        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_rewards").hiddenByDefault()
                 .name("Contest rewards").placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(REWARDS_CARD)
                 .content(v -> v.get(REWARDS_CARD).map(ContestCards::hud).orElse(Element.EMPTY))

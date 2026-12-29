@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Play the recordings do not hold: a full inventory, its slots on screen, Diana's event and the Rift. Every text is made
@@ -76,6 +77,13 @@ final class Scenes {
     /** The block under the crosshair, or {@code null}. */
     TargetBlock target;
     boolean counted;
+    /** Hears of every drawn frame by its scene's name, and then the player has added no card. For {@link CardCount}. */
+    static Consumer<String> watcher;
+
+    /** Whether the scenes run to be measured: then everything in them must be on. */
+    static boolean measures() {
+        return watcher == null;
+    }
 
     private Scenes(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
         this.game = game;
@@ -126,7 +134,9 @@ final class Scenes {
             game.prices().bazaar(id, 1_200, 1_000).lowestBin(id, 1_500_000);
         }
         // Cards the player has to add himself cost as much as the others once he did.
-        game.showEveryCard();
+        if (watcher == null) {
+            game.showEveryCard();
+        }
     }
 
     /** Plays every scene once in {@code game}, whose clock reads {@code millis}. */
@@ -221,7 +231,7 @@ final class Scenes {
             frame("diana frame");
         }
         counted = false;
-        if (game.session().values().get(Id.of("diana.burrows_known")).isEmpty()) {
+        if (measures() && game.session().values().get(Id.of("diana.burrows_known")).isEmpty()) {
             throw new IllegalStateException("Diana's event is not on: the scene measures nothing");
         }
     }
@@ -425,6 +435,9 @@ final class Scenes {
 
     void frame(String name) {
         work(name, () -> game.hud().frame(painter, space, Map.of(), null));
+        if (watcher != null) {
+            watcher.accept(name);
+        }
     }
 
     void say(String name, String line) {

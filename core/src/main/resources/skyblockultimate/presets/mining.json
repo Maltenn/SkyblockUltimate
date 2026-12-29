@@ -11,8 +11,6 @@
       "mining.commission_menu.enabled": false
     },
     "cards": {
-      "mining.hollows_map": false,
-      "mining.tunnels_map": false,
       "mining.monolith": false
     }
   },
@@ -22,13 +20,6 @@
       "mining.area_walls.names": true,
       "mining.fossil_solver.shade": true
     },
-    "cards": {
-      "mining.corpse_profit": true,
-      "mining.fossil_profit": true,
-      "mining.gem_profit": true,
-      "mining.flowstate": true,
-      "mining.nucleus_profit": true,
-      "mining.chest_loot": true
-    }
+    "cards": {}
   }
 }

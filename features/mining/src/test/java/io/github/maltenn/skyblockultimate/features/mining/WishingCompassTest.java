@@ -226,7 +226,7 @@ class WishingCompassTest {
     }
 
     private String row() {
-        return MiningTest.plain(MiningHud.content(values)).lines().filter(line -> line.startsWith("Compass "))
+        return MiningTest.plain(MiningHud.now(values)).lines().filter(line -> line.startsWith("Compass "))
                 .findFirst().orElse("");
     }
 

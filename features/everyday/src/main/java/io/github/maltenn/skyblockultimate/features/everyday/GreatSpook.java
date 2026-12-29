@@ -153,7 +153,7 @@ public final class GreatSpook implements Feature {
         context.own(settings.onChange(HUD, ignored -> refresh()));
         context.own(settings.onChange(BASE_SECONDS, ignored -> configure()));
         context.own(settings.onChange(SECONDS_PER_FEAR, ignored -> configure()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Great Spook")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Great Spook")
                 .placement(Placement.below(Id.of("everyday.spooky"), 4)).show(Show.WHEN_ACTIVE).rows(2)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).orElse(Element.EMPTY)).preview(CARD, GreatSpookCard.preview()).build()));

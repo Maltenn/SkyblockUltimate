@@ -431,7 +431,7 @@ public final class MinionHelper implements Feature {
 
     static HudWidget widget() {
         var example = new MinionStatus.Entry("Snow Minion", 11, 1, "BLOCKED");
-        return HudWidget.builder("items.minion_helper").name("Minions")
+        return HudWidget.builder("items.minion_helper").hiddenByDefault().name("Minions")
                 .placement(Placement.below(Id.of("items.sack_contents"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PLACED, SLOTS, ATTENTION)
                 .happening(v -> v.get(InfernoMinion.RECENT).orElse(false)

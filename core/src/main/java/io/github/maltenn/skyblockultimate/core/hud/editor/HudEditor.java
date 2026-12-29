@@ -465,16 +465,20 @@ public final class HudEditor {
         }
         java.util.function.ToDoubleFunction<Id> hang = id -> standIns.containsKey(id) || docked.containsKey(id) ? 0 : catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
                 * entry(id).placement().scale();
-        List<Rect> fixed = keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList();
+        List<Rect> fixed = java.util.stream.Stream.concat(java.util.stream.Stream.of(CardFlow.sight(screen())),
+                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull)).toList();
         List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
         Dock.Scene scene = new Dock.Scene(away.order(), this::knownPlacement, docked,
                 id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
                 fixed, kept, hang, board(), screen());
         if (!docked.isEmpty()) {
-            return Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
+            boolean fits = Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
                     vanillaLayout(), known), force) != null;
+            CardFlow.clearSight(rects, free, screen());
+            return fits;
         }
         CardFlow.flow(rects, away.order(), this::placementOf, free, bars, loose, fixed, kept, hang, screen());
+        CardFlow.clearSight(rects, free, screen());
         return dock || !Dock.crowded(rects, scene, !force);
     }
 

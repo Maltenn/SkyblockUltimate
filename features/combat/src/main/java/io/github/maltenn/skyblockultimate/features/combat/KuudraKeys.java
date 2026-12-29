@@ -99,7 +99,7 @@ public final class KuudraKeys implements Feature {
         keyCostOut = context.own(values.publish(KEY_COST));
         repShortOut = context.own(values.publish(REP_SHORT));
         cardOut = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Kuudra keys")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Kuudra keys")
                 .placement(Placement.below(Id.of("combat.kuudra_poison"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(reader -> reader.get(CARD).orElse(Element.EMPTY)).preview(CARD, KeyCard.preview()).build()));

@@ -35,6 +35,7 @@ class RiftCraftingTest {
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("world.rift_crafting"))).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only);
+        game.showEveryCard();
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(feet); }

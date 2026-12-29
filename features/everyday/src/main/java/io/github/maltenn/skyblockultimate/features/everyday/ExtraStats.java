@@ -41,7 +41,7 @@ public final class ExtraStats implements Feature {
     public static final Setting<Boolean> SPEED_ALWAYS = Setting.toggle(PREFIX + "speed_always", false).onlyIf(SHOW_SPEED);
     public static final Setting<Boolean> OXYGEN = Setting.toggle(PREFIX + "oxygen", true);
     public static final Setting<Boolean> MEASURED = Setting.toggle(PREFIX + "measured_air", true).onlyIf(OXYGEN);
-    public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", true);
+    public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", false);
     public static final Setting<Boolean> SHOW_ABSORPTION = Setting.toggle(PREFIX + "absorption", true);
     public static final Setting<Long> CAP = Setting.wholeNumber(PREFIX + "speed_cap", 0, 0, 1000);
     public static final Setting<Long> VITALITY_ALERT = Setting.wholeNumber(PREFIX + "vitality_alert_percent", 0, 0, 99);

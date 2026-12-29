@@ -60,6 +60,7 @@ public final class ActionBarStyle {
             return true; // faded out: nothing to draw, and nothing for the game either
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
+        boolean squeezed = false;
         try {
             Theme theme = VanillaStyle.theme();
             FormattedCharSequence text = text(message, theme);
@@ -69,6 +70,11 @@ public final class ActionBarStyle {
                 return true;
             }
             float shift = shift(graphics.guiWidth(), graphics.guiHeight(), width);
+            float fit = fit(graphics.guiWidth(), graphics.guiHeight(), width);
+            if (fit < 1) {
+                graphics.pose().pushMatrix().scale(fit, fit);
+                squeezed = true;
+            }
             float x = shift - width / 2f - PAD_X;
             float y = -HEIGHT / 2f - 0.5f;
             float w = width + 2 * PAD_X;
@@ -89,8 +95,23 @@ public final class ActionBarStyle {
             VanillaStyle.fail(VanillaStyle.Area.ACTION_BAR, e);
             return false;
         } finally {
+            if (squeezed) {
+                graphics.pose().popMatrix();
+            }
             painter.end();
         }
+    }
+
+    private static final float LEAST_FIT = 0.7f;
+
+    /** How much smaller a long line is drawn so that it stays in the middle and off the chat beside the hotbar. */
+    private static float fit(int screenWidth, int screenHeight, int textWidth) {
+        Rect chat = ChatStyle.beside(screenWidth) ? ChatBacking.lines() : null;
+        if (chat == null || chat.y() >= screenHeight - FROM_BOTTOM + HEIGHT / 2f || VanillaMover.drawing() != null) {
+            return 1;
+        }
+        float room = 2 * (screenWidth / 2f - chat.right() - CHAT_GAP);
+        return Math.clamp(room / (textWidth + 2 * PAD_X), LEAST_FIT, 1f);
     }
 
     /** How wide {@code message} is on the screen: without the stats that have their own bars, with our backing. */
@@ -113,6 +134,9 @@ public final class ActionBarStyle {
 
     /** How far right of the middle the text stands so the chat's lines, drawn over it, do not hide its start. */
     private static float shift(int screenWidth, int screenHeight, int textWidth) {
+        if (ChatStyle.beside(screenWidth)) {
+            return 0; // always in the middle: the chat has its own place
+        }
         float want = room(ChatBacking.lines(), screenWidth, screenHeight, textWidth, VanillaMover.drawing());
         if (VanillaStyle.host() == null) {
             return want;
@@ -209,6 +233,11 @@ public final class ActionBarStyle {
             }
             return true;
         };
+    }
+
+    /** The line as last drawn, for the game test. */
+    public static String lastText() {
+        return lastText;
     }
 
     /** Frames drawn and the last text, for the game test report. */

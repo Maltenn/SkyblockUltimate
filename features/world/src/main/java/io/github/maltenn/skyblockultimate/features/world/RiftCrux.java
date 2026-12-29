@@ -186,7 +186,7 @@ public final class RiftCrux implements Feature {
         if (widget != null) widget.close();
         widget = null;
         if (!settings.get(HUD) || values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isEmpty()) return;
-        widget = context.service(Hud.class).add(HudWidget.builder("world.rift_crux").name("Crux")
+        widget = context.service(Hud.class).add(HudWidget.builder("world.rift_crux").hiddenByDefault().name("Crux")
                 .show(Show.WHEN_ACTIVE).activity(KINDS, MAXED, OVERALL, NEXT, NEXT_LEFT, HERE_LEFT)
                 .content(this::card).preview(KINDS, 5L).preview(MAXED, 2L).preview(OVERALL, 62.0)
                 .preview(NEXT, "Volt").preview(NEXT_LEFT, 8L).build());

@@ -110,7 +110,7 @@ public final class TunnelsMap implements Feature {
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CELL_VALUE, PORTAL_VALUE, CAMP_DISTANCE).rows(2)
                 .placement(Placement.below(Id.of("mining.tunnel_gems"), 4))
                 .content(r -> {

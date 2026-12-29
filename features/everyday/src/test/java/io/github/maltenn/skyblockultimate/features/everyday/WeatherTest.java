@@ -33,6 +33,7 @@ class WeatherTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.showEveryCard();
         game.kernel().settings().set(Weather.TITLE, true);
         game.kernel().settings().set(Weather.SOUND, true);
         game.kernel().settings().set(Weather.START_ALERT, true);
@@ -130,7 +131,7 @@ class WeatherTest {
 
     @Test
     void cardShowsBeforeAndDuringAnyWeatherHere() {
-        assertTrue(game.hud().widget(CARD).shownByDefault());
+        assertFalse(game.hud().widget(CARD).shownByDefault());
         info(" Rain: in 37m \ue09a"); // no news yet
         advance(1);
         assertFalse(happening());

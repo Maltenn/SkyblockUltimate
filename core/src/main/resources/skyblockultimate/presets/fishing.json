@@ -10,8 +10,6 @@
       "fishing.charge_bottle.enabled": false
     },
     "cards": {
-      "fishing.hotspots": false,
-      "fishing.wormholes": false,
       "fishing.slugfish": false
     }
   },
@@ -21,13 +19,6 @@
       "fishing.wormholes.seen_spots": true,
       "fishing.rare_highlight.others_sound": false
     },
-    "cards": {
-      "fishing.fights": true,
-      "fishing.lootshare": true,
-      "fishing.treasure": true,
-      "fishing.trophy_collection": true,
-      "fishing.trophy_frogs": true,
-      "fishing.volcano": true
-    }
+    "cards": {}
   }
 }

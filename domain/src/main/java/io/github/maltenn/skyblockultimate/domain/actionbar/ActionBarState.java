@@ -104,6 +104,11 @@ public final class ActionBarState {
             "+1.1 Mining (48.39%)", "+10 Combat (123/1.5M)", "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)",
             "+6.3 Foraging (24/750)", "+207.2 Hunting (5,183,244/0)", "+14.9 Combat (720,909,385/0)", "+7.4 Farming (390,447,412/0)");
 
+    /** Source: SkyblockTweaks ActionBarTransformer.java; a player's screenshot of 2026-12-28; OBSERVED */
+    public static final TextPattern DRILL_FUEL = TextPattern.of("actionbar.drill_fuel",
+            "(?<left>[\\d,.]+[kKmM]?)/(?<max>[\\d,.]+[kKmM]?) Drill Fuel",
+            "2,345/10k Drill Fuel", "0/3,000 Drill Fuel", "12,000/100k Drill Fuel");
+
     /** Source: Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java; SkyHanni ActionBarStatsData.kt; OBSERVED */
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
             "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
@@ -170,6 +175,7 @@ public final class ActionBarState {
         }
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
         catalog.observed("SkyHanni DungeonsRaceGuide.kt", RACE);
+        catalog.observed("SkyblockTweaks ActionBarTransformer.java", DRILL_FUEL);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -392,6 +398,15 @@ public final class ActionBarState {
 
     /** Reads health, mana and defence from one action bar text without publishing anything. Any thread. */
     public static Stats stats(PatternCatalog patterns, String plain) {
+        return stats(patterns, plain, true, false, false);
+    }
+
+    /**
+     * @param bars reads health, mana and defence
+     * @param gains also names the places of Skill XP and drill fuel, to leave them out of the text
+     * @param vitality the same for Vitality
+     */
+    public static Stats stats(PatternCatalog patterns, String plain, boolean bars, boolean gains, boolean vitality) {
         long health = -1;
         long maxHealth = -1;
         long mana = -1;
@@ -425,6 +440,14 @@ public final class ActionBarState {
             }
             String segment = plain.substring(start, end);
             Matcher m;
+            if (gains && (matchIn(patterns, SKILL_XP, segment) != null || matchIn(patterns, DRILL_FUEL, segment) != null)
+                    || vitality && matchIn(patterns, VITALITY, segment) != null) {
+                spans.add(new Span(start, end));
+                continue;
+            }
+            if (!bars) {
+                continue;
+            }
             if ((m = matchIn(patterns, HEALTH, segment)) != null) {
                 health = numberOr(m.group("current"));
                 maxHealth = numberOr(m.group("max"));

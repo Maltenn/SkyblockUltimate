@@ -129,7 +129,7 @@ public final class BlazeFire implements Feature {
         context.scheduler().every(2, () -> update(false));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.blaze_fire")
                 .name("Fire pillars and pits").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.TITLE),
-                        Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 8, 1f))
+                        Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 24, 1f))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(PILLAR_SECONDS).isPresent() || v.get(PITS).orElse(false))
                 .activity(PILLAR_SECONDS, PILLAR_HITS, PITS).content(v -> content(v, settings.get(WARN_AT)))
                 .preview(PILLAR_SECONDS, 4.2).preview(PILLAR_HITS, 5L).preview(PILLAR_OWN, true).build()));

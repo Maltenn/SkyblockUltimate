@@ -216,7 +216,7 @@ final class PlayScenes {
     }
 
     private static void changed(String what, Set<Object> seen) {
-        if (seen.size() < 2) {
+        if (Scenes.measures() && seen.size() < 2) {
             throw new IllegalStateException(what + " never changes, so the scene measures nothing: " + seen);
         }
     }

@@ -98,6 +98,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.HelpKey;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
+import io.github.maltenn.skyblockultimate.platform.chat.SuggestedWarpKey;
 import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
@@ -309,6 +310,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ShareOfferKey shareOffer;
     private PromptAnswerKeys promptAnswers;
     private HelpKey helpKey;
+    private SuggestedWarpKey suggestedWarp;
     private CommandOfferKeys commandOffers;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
@@ -590,6 +592,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
         helpKey = new HelpKey(keyCategory, services.helpOffers(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock());
+        suggestedWarp = new SuggestedWarpKey(keyCategory, session.values(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock());
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
@@ -1050,6 +1054,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("share offer", () -> shareOffer.tick(client));
         safely("prompt answers", () -> promptAnswers.tick(client));
         safely("help key", () -> helpKey.tick(client));
+        safely("suggested warp key", () -> suggestedWarp.tick(client));
         safely("command offers", () -> commandOffers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }

@@ -87,7 +87,7 @@ public final class CellsAlignment implements Feature {
         for (var setting : List.of(DURATION, COOLDOWN, HUD, CASTERS, WARN, WARN_SECONDS, TITLE, SOUND, ONLY_KUUDRA)) {
             context.own(settings.onChange(setting, v -> refresh()));
         }
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.cells_alignment")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.cells_alignment").hiddenByDefault()
                 .name("hud.combat.cells_alignment").placement(Placement.below(Id.of("combat.ragnarock"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(CellsAlignmentCard::content).preview(CARD, CellsAlignmentCard.preview()).build()));

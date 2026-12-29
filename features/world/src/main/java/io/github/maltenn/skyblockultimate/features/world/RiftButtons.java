@@ -357,7 +357,7 @@ public final class RiftButtons implements Feature {
 
     private void card() {
         if (widget != null) widget.close();
-        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.rift_buttons")
+        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.rift_buttons").hiddenByDefault()
                 .name("Wooden buttons").show(Show.WHEN_ACTIVE).happening(reader -> reader.get(VIEW).isPresent())
                 .preview(VIEW, new View(12, 56, 0, "Chef's House", 14))
                 .content(reader -> reader.get(VIEW).map(RiftButtons::render).orElse(Element.EMPTY)).build()) : null;

@@ -31,6 +31,25 @@ public final class CardFlow {
     static final float GAP = 4;
     /** The HUD's margin to the screen's edges, {@code hud_margin}. */
     static final float MARGIN = 8;
+    private static final float SIGHT = 14;
+
+    /** The middle of the screen, where the player aims: no card moves there or stays there by itself. */
+    public static Rect sight(Rect screen) {
+        return new Rect(screen.x() + screen.width() / 2 - SIGHT, screen.y() + screen.height() / 2 - SIGHT, 2 * SIGHT, 2 * SIGHT);
+    }
+
+    /** The last word on {@link #sight}: on a screen too full for {@link #flow} a card steps up or down out of it, even onto another. */
+    public static void clearSight(Map<Id, Rect> rects, Set<Id> free, Rect screen) {
+        Rect sight = sight(screen);
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            if (r != null && solid(r) && r.intersects(sight)) {
+                boolean down = r.y() + r.height() / 2 >= sight.y() + sight.height() / 2;
+                rects.put(id, r.withPosition(r.x(), down ? sight.bottom() : sight.y() - r.height()));
+            }
+        }
+    }
+
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;

@@ -17,9 +17,6 @@
       "combat.slayer_rewards.enabled": false
     },
     "cards": {
-      "combat.health": false,
-      "combat.deployables": false,
-      "combat.ragnarock": false,
       "combat.kuudra_priority": false,
       "combat.kuudra_spots": false
     }
@@ -30,16 +27,6 @@
       "combat.kuudra_overview.recap": true,
       "combat.slayer_level.alert": false
     },
-    "cards": {
-      "combat.slayer_profit": true,
-      "combat.bestiary": true,
-      "combat.stacks": true,
-      "combat.zealots": true,
-      "combat.ghosts": true,
-      "combat.summons": true,
-      "combat.dragon_profit": true,
-      "combat.area_bosses": true,
-      "combat.kuudra_profit": true
-    }
+    "cards": {}
   }
 }

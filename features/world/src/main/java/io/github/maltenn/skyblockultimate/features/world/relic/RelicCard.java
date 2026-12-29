@@ -14,7 +14,7 @@ record RelicCard(int found, int total, int unknown, Long nearest) {
     static final ValueKey<RelicCard> CARD = ValueKey.of("world.relics_card", RelicCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("world.relics").name("Relics").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("world.relics").hiddenByDefault().name("Relics").show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .preview(CARD, new RelicCard(12, 28, 0, 24L))
                 .content(reader -> reader.get(CARD).map(RelicCard::render).orElse(Element.EMPTY)).build();

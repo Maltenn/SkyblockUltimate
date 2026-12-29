@@ -68,7 +68,7 @@ public final class HealingMelon implements Feature {
         low = context.own(values.publish(LOW));
         melons = context.own(values.publish(MELONS));
         heal = context.own(values.publish(HEAL));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.melon").name("hud.combat.melon")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.melon").hiddenByDefault().name("hud.combat.melon")
                 .placement(Placement.below(Id.of("combat.slayer"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(LOW).happening(v -> v.get(LOW).orElse(false)).content(HealingMelonCard::content)
                 .preview(HEARTS, 3.5).preview(MAX, 10.0).preview(LOW, true)

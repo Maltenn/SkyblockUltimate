@@ -47,6 +47,7 @@ class RiftGuideTest {
     void boot() {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.showEveryCard();
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         var triggers = game.kernel().services().get(Triggers.class);
