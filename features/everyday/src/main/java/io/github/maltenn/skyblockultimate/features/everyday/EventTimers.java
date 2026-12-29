@@ -454,6 +454,18 @@ public final class EventTimers implements Feature {
                 : Ui.row(name, "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
     }
 
+    /** Whether the player turned on the reminder for this event. */
+    static boolean chosen(SkyblockEvent event, Settings settings) {
+        return settings.get(REMIND) && settings.get(REMIND_EVENT.get(event));
+    }
+
+    /** What a reminder calls an event that has not started. */
+    static String called(SkyblockEvent event, long left, ValueReader reader) {
+        return event == SkyblockEvent.TRAVELING_ZOO
+                ? reader.get(ZOO_PET_NAME).map(EventTimers::zooName).orElse(event.displayName())
+                : AuctionEntry.errand(event, left, reader);
+    }
+
     private static String zooName(String pet) {
         return "Zoo · " + pet;
     }

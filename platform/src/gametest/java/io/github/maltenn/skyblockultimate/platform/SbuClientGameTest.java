@@ -1712,9 +1712,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         "note", "vein", "merged", false, "distance", 40.0)));
         context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
         try {
-            context.waitTicks(10);
+            // It takes the place of the activity that was there: click where it stands once it has arrived.
+            Rect[] last = new Rect[1];
+            for (int still = 0, i = 0; still < 6 && i < 60; i++) {
+                context.waitTicks(1);
+                Rect now = context.computeOnClient(client -> mod.hud().runtime().drawn(id));
+                still = now != null && now.equals(last[0]) ? still + 1 : 0;
+                last[0] = now;
+            }
             double[] at = context.computeOnClient(client -> {
-                Rect rect = mod.hud().runtime().drawnRects().get(id);
+                Rect rect = mod.hud().runtime().drawn(id);
                 if (rect == null) return null;
                 var window = client.getWindow();
                 var space = io.github.maltenn.skyblockultimate.core.hud.HudSpace.of(window.getGuiScaledWidth(),
@@ -1726,6 +1733,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             if (at == null) return;
             context.getInput().setCursorPos(at[0], at[1]);
             context.waitTicks(5);
+            report.add("Shared card at " + last[0] + ", pointer over " + context.computeOnClient(client -> mod.hud().runtime().hovered()
+                    + "; cards " + mod.hud().runtime().drawnRects()));
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             check("clicking Shared saves the newest waypoint", context.computeOnClient(client ->
@@ -2476,7 +2485,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("opening " + activity + " in the list shows its cards", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
                 return activity.equals(e.activity()) && e.widgets().stream().anyMatch(id -> e.onCanvas(id)
-                        && io.github.maltenn.skyblockultimate.core.hud.editor.Activities.of(id).equals(activity));
+                        && io.github.maltenn.skyblockultimate.core.hud.editor.Activities.of(e.face(id)).equals(activity));
             }));
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(8);

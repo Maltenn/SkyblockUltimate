@@ -4,6 +4,9 @@ Newest first. One entry per decision: date, what was decided, why.
 
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the
   default, as he chose on 2026-12-28. The sound is his own item click with one vibraphone note (both CC0 and already ours), on a calm scale, not a coin sound.
+- **2026-12-29**: **One activity card and one Now line under the scoreboard** (Marc, #1597), drawn in whichever scoreboard style the player picked. The
+  card changes with what you do, the line says the most urgent thing on any island, and both are usually empty. Garden rates wait for the details key, the
+  dungeon map stays on by default, Critter Safari has no standing line. Cards the player added or moved stay. Rules: [quiet-screen.md](quiet-screen.md).
 - **2026-12-28**: **The screen stays quiet by default** (Marc, #1597). Everything stays the default preset but adds no cards. Off, kept as options:
   tunnel map, warp suggestion card, shaft pity, cold, Mining XP, gem distance, Vitality, and the same kind of card in every other area. The suggested
   warp gets a key. Chat stands beside the hotbar. Goal: the screen decides by itself what is needed now. Rules and counts: [quiet-screen.md](quiet-screen.md).

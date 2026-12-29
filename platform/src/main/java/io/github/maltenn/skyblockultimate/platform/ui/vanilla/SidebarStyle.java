@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardCards;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
@@ -102,7 +103,7 @@ public final class SidebarStyle {
 
     /** The player's board laid out, kept while nothing about it changes. */
     private record Laid(Board board, BoardLook look, Theme theme, boolean crisp, int scale, float want, float width,
-            BoardLook.Drawn drawn) {
+            boolean goesOn, BoardLook.Drawn drawn) {
         boolean fits(Board board, BoardLook look, Theme theme, boolean crisp, int scale) {
             return this.board == board && this.look == look && this.theme == theme && this.crisp == crisp
                     && this.scale == scale;
@@ -205,7 +206,8 @@ public final class SidebarStyle {
         try {
             Theme theme = VanillaStyle.theme();
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
-                    (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
+                    (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL,
+                    live && VanillaStyle.host() != null && VanillaStyle.host().runtime().boardGoesOn());
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
             float tall = live ? settledHeight(drawn.height()) : drawn.height();
             float top = Math.max(MARGIN, Math.round(height / 2f - tall * 2 / 3f));
@@ -306,9 +308,9 @@ public final class SidebarStyle {
         laidLeast = least;
         float want = same ? laid.want() : Math.max(least, look.width(board, pen));
         float width = settled(want, look);
-        if (!same || rising || laid.width() != width) {
+        if (!same || rising || laid.width() != width || laid.goesOn() != pen.goesOn()) {
             rising = false;
-            laid = new Laid(board, look, pen.theme(), pen.crisp(), scale, want, width, look.draw(board, pen, width));
+            laid = new Laid(board, look, pen.theme(), pen.crisp(), scale, want, width, pen.goesOn(), look.draw(board, pen, width));
         }
         return laid.drawn();
     }
@@ -424,6 +426,22 @@ public final class SidebarStyle {
         String when = time == null ? date : date == null ? time : time + "  " + date;
         IslandLook island = island();
         return new Board(title, location, icons ? island.item() : null, when, island.argb(), rows);
+    }
+
+    private static BoardCards cards;
+
+    /** How the cards under the player's scoreboard are drawn, so that both are one piece; null while the game draws its own. */
+    public static BoardCards cards() {
+        if (!VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)) {
+            return null;
+        }
+        BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
+        boolean icons = VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS);
+        int tint = last == null ? island().argb() : last.tint();
+        if (cards == null || cards.look() != look || cards.icons() != icons || cards.tint() != tint) {
+            cards = new BoardCards(look, tint, icons);
+        }
+        return cards;
     }
 
     private static IslandLook island() {

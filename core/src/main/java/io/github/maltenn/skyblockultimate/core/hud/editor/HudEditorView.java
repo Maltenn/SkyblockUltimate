@@ -114,7 +114,7 @@ public final class HudEditorView {
             preview.clear();
             float width = placed.width() / entry.placement().scale();
             if (editor.docked(id)) {
-                editor.catalog().paintDocked(editor.face(id), width, preview);
+                editor.catalog().paintDocked(editor.face(id), width, editor.onBoard(id), preview);
             } else {
                 editor.catalog().paintPreview(editor.face(id), width, preview);
             }
