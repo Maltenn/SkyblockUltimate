@@ -95,6 +95,7 @@
     "OwnNameMixin",
     "OwnNameWorldMixin",
     "NightVisionMixin",
+    "FullBrightMixin",
     "CloudsMixin",
     "SkyFogMixin",
     "SkyColorMixin",

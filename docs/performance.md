@@ -1146,6 +1146,29 @@ Count how many lack usable rarity data. Check shop and island displays,
 screen-edge popping at 300% and whether the defaults feel right.
 `/sbu record` does not capture dropped items.
 
+## Full bright (`performance.full_bright`)
+
+Off by default (asked for by Marc, 2026-12-29). Every place gets at least the chosen light, without a Night Vision effect.
+The key **Full bright on or off** (Options, Controls; no key set at first) flips the feature's own switch, so key and
+settings screen always agree and the choice is kept. There is no card, alert or chat line.
+
+| Under `performance.full_bright.` | Default | Effect |
+| --- | --- | --- |
+| `strength` | 100 | The least light anywhere, 10 to 100%. Brighter places stay as they are. |
+
+One optional hook (`FullBrightMixin`) raises the ambient light the game works out for its light texture once a tick, and
+takes back the darkening of a boss bar. The player's own brightness option is never read or written. Switching fades over
+five ticks. Darkness and blindness effects stay, and so do fog and the color of the sky. It works on SkyBlock only.
+Other features ask for light with the experimental `RenderLimits.fullBright`; the strongest request wins. It adds to
+[Night Vision](#night-vision-performancenight_vision): the brighter of the two shows. Without the hook the game lights the
+world as always (**Full bright** in `/sbu diagnostics`).
+
+Hypixel's Allowed Modifications page lists brightness and gamma changes that let you see in darker areas (checked 2026-12-29).
+
+The game test (`render_limits`) presses the key at night and measures the picture; it also passes beside Sodium 0.9.4.
+
+**Not verified:** shader packs. Most of them work out light on their own and may ignore this.
+
 ## Night Vision (`performance.night_vision`)
 
 Off by default. Open `/sbu settings night` to change how much brightness an existing
@@ -1182,7 +1205,7 @@ one effect lookup and allocation-free arithmetic.
 
 **Not in this run**
 
-Fullbright without an effect, light-level detection, a dedicated command, [Crimson Isle sky changes](#sky), Conduit Power and water vision are outside this feature.
+Light without an effect is [Full bright](#full-bright-performancefull_bright). Light-level detection, a dedicated command, [Crimson Isle sky changes](#sky), Conduit Power and water vision are outside this feature.
 
 ## Sky
 

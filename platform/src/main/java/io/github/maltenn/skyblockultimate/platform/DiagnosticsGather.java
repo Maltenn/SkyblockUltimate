@@ -167,6 +167,7 @@ final class DiagnosticsGather {
         detail(result, "Online features", () -> mod.online().status());
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
         flag(result, "Night vision", RenderLimitHook::nightVisionHookApplied);
+        flag(result, "Full bright", RenderLimitHook::fullBrightHookApplied);
         flag(result, "Clouds", RenderLimitHook::cloudsAvailable);
         flag(result, "Sky fog", RenderLimitHook::skyFogAvailable);
         flag(result, "Stale entities", RenderLimitHook::staleAvailable);

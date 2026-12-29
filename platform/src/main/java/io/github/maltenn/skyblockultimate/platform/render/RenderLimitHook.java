@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import net.minecraft.world.effect.MobEffects;
@@ -79,6 +80,7 @@ import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -283,6 +285,7 @@ public final class RenderLimitHook {
 
     public interface FireApplied {}
     public interface FrostApplied {}
+    public interface FullBrightApplied {}
     public interface NightVisionApplied {}
     public interface CloudsApplied {}
     public interface SkyFogApplied {}
@@ -316,6 +319,37 @@ public final class RenderLimitHook {
     /** How strongly the frost around the screen is drawn, from how frozen the player is (0 to 1). */
     public static float frost(float frozen) {
         return failed ? frozen : frozen * frostKept / 100;
+    }
+
+    /** Share of full light a tick adds or takes, so that the switch is a short fade and not a jump. */
+    private static final float BRIGHT_STEP = .2f;
+    private static float bright;
+
+    public static boolean fullBrightHookApplied() {
+        return !failed && FullBrightApplied.class.isAssignableFrom(LightmapRenderStateExtractor.class);
+    }
+
+    /** The least light every place gets now, 0 to 1. */
+    public static float bright() {
+        return bright;
+    }
+
+    private static void cacheBright(int percent) {
+        float target = percent / 100f;
+        bright = target > bright ? Math.min(target, bright + BRIGHT_STEP) : Math.max(target, bright - BRIGHT_STEP);
+    }
+
+    /** Raises what the game just worked out for its light texture. The game works it out anew every tick. */
+    public static void light(LightmapRenderState state) {
+        if (failed || bright <= 0 || !state.needsUpdate) return;
+        try {
+            var ambient = state.ambientColor;
+            state.ambientColor = new org.joml.Vector3f(Math.max(ambient.x(), bright), Math.max(ambient.y(), bright),
+                    Math.max(ambient.z(), bright));
+            state.bossOverlayWorldDarkening *= 1 - bright;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+        }
     }
 
     public static boolean flashHookApplied() {
@@ -388,6 +422,8 @@ public final class RenderLimitHook {
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
             frostKept = inGame ? registry.frost() : 100;
             registry.reportFrost(frostHookApplied());
+            cacheBright(inGame ? registry.bright() : 0);
+            registry.reportFullBright(fullBrightHookApplied());
             boolean armorAvailable = armorHookApplied();
             int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
             registry.reportArmor(armorAvailable, players);
@@ -1479,6 +1515,7 @@ public final class RenderLimitHook {
         cacheFire(Fire.NONE);
         cacheSky(Sky.NONE);
         cacheNightVision(NightVision.NONE);
+        bright = 0;
         hideArmor = false;
         ARMOR_PLAYERS.clear();
         icons = StatusIcons.NONE;

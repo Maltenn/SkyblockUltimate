@@ -27,9 +27,9 @@ hide other players pets > performance.limits
 damage numbers > performance.limits
 more fps > performance.limits
 fps boost > performance.limits
-fullbright > performance.night_vision
-gamma > performance.night_vision
-too dark > performance.night_vision
+fullbright > performance.full_bright
+gamma > performance.full_bright
+too dark > performance.full_bright
 particles > performance.particles
 block break particles > performance.particles
 too many particals > performance.particles

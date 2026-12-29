@@ -176,6 +176,9 @@ Read the last one before picking up anything the other side started.
   to a key; news that can wait asks `Alerts.hold(key, ...)` first and calls `settled(key)` when it is dealt with; "in a run or boss fight" is `api.skyblock.InFight`; a notice for
   something that already waited at login goes through `SessionCard.unlessCarried` with a row in `WaitingRows`. One loot in two sums: claim it with `CountedOnce`.
 
+- **Full bright (Marc, 2026-12-29):** `performance.full_bright`, off by default, lights dark places without Night Vision (experimental `RenderLimits.fullBright`; the player's own
+  brightness option is never touched). A key that turns a whole feature on and off is one line in `SWITCHES` of `FeatureKeys`. After setting an `.enabled` value in code, call `features().refresh()`.
+
 - **Batch #1553 (2026-12-27):** news the login card held back survives a second warp, the Pests row says the fortune loss, and the contest reminder names the plot of your farm. A notice
   that waits on a feature's own scheduler ends with a warp: keep what kind of news waits in `AcrossWarps`, never the notice itself.
 
