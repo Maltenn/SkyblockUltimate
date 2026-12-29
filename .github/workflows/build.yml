@@ -47,3 +47,5 @@ jobs:
           python-version: '3.12'
       - name: Playtest report tool
         run: python -m unittest discover tools/playtest/test
+      - name: Capture analysis tool
+        run: python -m unittest discover tools/capture/test

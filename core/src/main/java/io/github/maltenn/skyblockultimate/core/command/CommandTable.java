@@ -631,6 +631,8 @@ public final class CommandTable {
                     .form("", "List them").form("<word>", "Only names with this word", "purse"),
             cmd("record", Group.DEVELOPER, "Record what the game sends, for tests").also("recording")
                     .form("start", "Begin").form("stop", "End, and say where the file is"),
+            cmd("capture", Group.DEVELOPER, "Record every visit to SkyBlock, to make the mod faster")
+                    .form("", "Is it on?").form("on", "Record from now on, on this PC").form("off", "Stop"),
             cmd("guide", Group.DEVELOPER, "What is still worth recording")
                     .form("", "Show or hide the card").form("list", "List what is left").form("reset", "Start over"),
             cmd("walk", Group.DEVELOPER, "Record the ways between the Hub's Fairy Souls")

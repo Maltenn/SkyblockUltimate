@@ -249,6 +249,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PlaytestHost playtest;
     private WalkHost walk;
     private NoteHost notes;
+    private CaptureHost liveCapture;
     private NoticeHost notices;
     private StandardServices services;
     private PartyClient party;
@@ -657,6 +658,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getModContainer(MOD_ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0"));
         walk.register(hud.runtime());
         services.modCommands().add(Id.of("sbu.walk"), "walk", walk);
+        liveCapture = new CaptureHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("captures"));
+        services.modCommands().add(Id.of("sbu.capture"), "capture", liveCapture);
         notes = new NoteHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("notes"), io);
         notes.register(playtest::flag);
         playtest.onFlagOutside(notes::box);
@@ -676,6 +679,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             stopping("playtest", playtest::shutdown);
             stopping("far terrain", FarTerrainHook::close);
             stopping("recording", recorder::shutdown);
+            stopping("capture", liveCapture::shutdown);
             stopping("Discord status", () -> services.richPresence().shutdown());
             stopping("features", () -> kernel.features().shutdown());
             stopping("online features", online::shutdown);
@@ -1057,6 +1061,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("suggested warp key", () -> suggestedWarp.tick(client));
         safely("command offers", () -> commandOffers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
+        safely("capture", () -> liveCapture.tick(client));
     }
 
     private void safely(String part, Runnable step) {
@@ -1334,13 +1339,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private boolean heartbeatsWanted() {
         return kernel != null && kernel.events().hasSubscribers(ServerHeartbeat.class)
-                || recorder != null && recorder.isRecording();
+                || recorder != null && recorder.isRecording() || liveCapture != null && liveCapture.capturing();
     }
 
     private void apply(Fact fact) {
         try {
             recorder.record(tick, fact);
             notes.fact(tick, fact);
+            liveCapture.fact(tick, fact);
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
                 LOG.error("Skyblock Ultimate could not record {}", fact.getClass().getSimpleName(), e);
@@ -1488,6 +1494,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     HudHost hud() {
         return hud;
+    }
+
+    CaptureHost liveCapture() {
+        return liveCapture;
     }
 
     FactRecorder recorder() {
