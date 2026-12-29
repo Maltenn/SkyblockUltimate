@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 
 /**
- * Commissions (roadmap area 7, feature 1) from the tab list's {@code Commissions} widget: each
+ * Commissions (roadmap area 7, feature 1) from the {@link CommissionBoard}: each
  * commission with its progress and an estimate of the time left from your own pace, how many you
  * finished this session and per hour, and an alert the moment one is done. Counts are kept per
  * profile in the {@code commissions} tracker.
@@ -86,7 +86,7 @@ public final class Commissions implements Feature {
             perHour.set(Math.round(tracker.perHour("done")));
         };
         context.own(tracker.onReset(publishRate));
-        MiningTab.watch(context, "Commissions", widget -> {
+        CommissionBoard.watch(context, widget -> {
             if (widget.isEmpty()) {
                 return;
             }
