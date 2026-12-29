@@ -240,7 +240,8 @@ final class MotionShow {
     /** One card on its side ({@code -1} left, {@code 1} right), {@code from} after it came; returns its height. */
     private float card(double from, double at, int i, Theme look, CardLook design, int side, float y) {
         list.clear();
-        Size size = CardSample.record(TourStage.card(i), TourStage.CARDS[i], design, look, MEASURE, list);
+        Size size = CardSample.record(TourStage.card(i), TourStage.CARDS[i], design,
+                host.kernel().settings().get(Appearance.DROP_SHADOW).intValue(), look, MEASURE, list);
         float scale = 1.4f;
         double gone = still() ? 0 : (at - (Scene.CARDS.ms - 420) - 60 * i) / LEAVE_MS;
         if (gone < 1 && (from > 0 || still())) {
