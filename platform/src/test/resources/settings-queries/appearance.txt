@@ -1,5 +1,6 @@
 change theme > appearance.style
 guide line dots > appearance.style
+pacman trail > appearance.style
 font > appearance.style
 card opacity > appearance.style
 docked hud > appearance.style

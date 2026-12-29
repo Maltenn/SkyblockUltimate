@@ -176,6 +176,9 @@ Read the last one before picking up anything the other side started.
   to a key; news that can wait asks `Alerts.hold(key, ...)` first and calls `settled(key)` when it is dealt with; "in a run or boss fight" is `api.skyblock.InFight`; a notice for
   something that already waited at login goes through `SessionCard.unlessCarried` with a row in `WaitingRows`. One loot in two sums: claim it with `CountedOnce`.
 
+- **Guide line you pick up (Marc, 2026-12-29):** `appearance.style.guide_line` has a third value `pickup`: dots in the air (core `GuidePellets`) that fly to the player with a sound.
+  Dots also lie on top of snow and stand up on climbs. Everything that draws a `Shape.Line` with a `Ground` gets this for free; do not draw a trail of your own.
+
 - **Full bright (Marc, 2026-12-29):** `performance.full_bright`, off by default, lights dark places without Night Vision (experimental `RenderLimits.fullBright`; the player's own
   brightness option is never touched). A key that turns a whole feature on and off is one line in `SWITCHES` of `FeatureKeys`. After setting an `.enabled` value in code, call `features().refresh()`.
 
