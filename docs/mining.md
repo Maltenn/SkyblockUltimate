@@ -411,8 +411,8 @@ anyway until the commission is handed in.
 Enable the Commissions widget in `/tab`. In the Dwarven Mines, Glacite Tunnels and Crystal
 Hollows, `mining.commission_route` numbers open destinations from your feet. Each leg goes to
 the nearest remaining place, breaking ties by name. Two jobs at Lava Springs share a label.
-For a group of veins only the nearest one on that leg appears. Distances are straight lines; in the Tunnels the
-shortest walk decides between veins ([veins that run out](#veins-that-run-out)).
+For a group of veins only the nearest one on that leg appears. The first stop is the shortest walk where ways are known
+([how](combat-fishing.md#the-ground-itself-1612)); the later legs and all distances are straight lines.
 The route updates on widget, area and spot changes and after moving over 16 blocks. Position
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
@@ -431,7 +431,7 @@ In the Glacite Tunnels the route only leads to veins that still have something (
   (1.5 seconds) mean it is empty, and the next one takes over.
 - **Coming back:** an emptied place counts again after 2 minutes for Umber and Tungsten and 3 for gems and Glacite, or as soon as you see ore
   there again. One that is back does not turn you round on your way to another. If all are empty, the route leads to the one that is back first.
-- **Which is next:** the shortest walk among the five nearest, not the straight line: the nearest is often a level above
+- **Which is next:** the shortest walk among the five nearest, over the ground your game has loaded and known paths, not the straight line: the nearest is often a level above
   or below. Another place has to be 30% shorter to replace the one you are walking to.
 - **A vein no list knows:** while you mine there, it is the stop.
 
@@ -2014,7 +2014,7 @@ since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.
 
 **Farm one gem:** set `gem` to one of the ten. Card, marks and line lead to
-the nearest vein of it, then on to the next when you have mined one and walked away. The next one is
+the nearest vein of it on foot, then on to the next when you have mined one and walked away. The next one is
 marked at any distance, and the way does not turn back when the first vein's time is over.
 
 When a commission asks for the nearest marked vein, a line leads there over ground you have walked or ready-made paths

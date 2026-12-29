@@ -1074,13 +1074,13 @@ public final class WalkedPathBook implements WalkedPaths {
 
         /** Corrects the distances from here and between the nearest places by the ground itself. On the worker. */
         private void look(TerrainSearch.Task task, double[] starts, List<Vec3> wanted, WalkLegs from, double[][] seen) {
-            better(starts, terrains.lengths(task, wanted, Double.POSITIVE_INFINITY));
+            better(starts, terrains().lengths(task, wanted, Double.POSITIVE_INFINITY));
             var near = IntStream.range(0, starts.length).filter(i -> starts[i] < Double.POSITIVE_INFINITY).boxed()
                     .sorted(Comparator.comparingDouble(i -> starts[i])).limit(LOOKED_FROM).toList();
             for (int i : near) {
                 if (task.dropped().getAsBoolean()) return;
                 var there = new TerrainSearch.Task(task.map(), task.graph(), task.mapped(), wanted.get(i), 0, 0, 0, task.avoid(), task.dropped());
-                seen[i] = terrains.lengths(there, wanted, from.known(wanted.get(i)) ? LOOKED_FAR : Double.POSITIVE_INFINITY);
+                seen[i] = terrains().lengths(there, wanted, from.known(wanted.get(i)) ? LOOKED_FAR : Double.POSITIVE_INFINITY);
             }
         }
 
@@ -1203,7 +1203,7 @@ public final class WalkedPathBook implements WalkedPaths {
             var task = from(feet, () -> next.dropped);
             io.execute(() -> {
                 try {
-                    if (!next.dropped) next.lengths = terrains.lengths(task, next.places, Double.POSITIVE_INFINITY);
+                    if (!next.dropped) next.lengths = terrains().lengths(task, next.places, Double.POSITIVE_INFINITY);
                 } catch (RuntimeException e) {
                     problems.accept("No distances over the ground: " + e);
                 }
