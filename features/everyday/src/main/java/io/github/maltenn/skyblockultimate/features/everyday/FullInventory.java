@@ -94,7 +94,7 @@ public final class FullInventory implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.full_inventory")
                 .name("Inventory space").rows(1).show(Show.WHEN_ACTIVE).activity(EMPTY_SLOTS)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR),
-                        Anchor.TOP_LEFT, Anchor.BOTTOM_RIGHT, -4, -4, 1))
+                        Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, 4, -4, 1))
                 .content(FullInventory::content).preview(CARD, 0).build()));
 
         context.on(ProfileChanged.class, change -> {

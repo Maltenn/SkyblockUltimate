@@ -21,6 +21,7 @@ final class QuietScreenGameTest {
     /** The dungeon arrow stands under the crosshair on purpose, and an alert is meant to be seen. */
     private static final Set<String> AIMED = Set.of("dungeons.copilot_aim", "sbu.alert");
     private static final List<String> ISLANDS = List.of("mining_3", "crystal_hollows", "hub", "crimson_isle", "dungeon", "garden");
+    private static final Id BAG = Id.of("everyday.full_inventory");
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
@@ -98,7 +99,7 @@ final class QuietScreenGameTest {
     private void chat(int scale) {
         go("mining_3");
         context.runOnClient(c -> {
-            mod.hud().runtime().preview(Set.of());
+            mod.hud().runtime().preview(Set.of(BAG));
             c.gui.hud.getChat().clearMessages(false);
         });
         for (int i = 1; i <= 3; i++) {
@@ -114,6 +115,11 @@ final class QuietScreenGameTest {
             return lines.right() <= hotbar && lines.bottom() <= bottom && lines.bottom() > bottom - 25 ? "" : lines + ", hotbar from " + hotbar;
         });
         check.accept("chat stands left of the hotbar at GUI scale " + scale + " " + where, where.isEmpty());
+        String covered = context.computeOnClient(c -> {
+            Rect bag = mod.hud().runtime().drawnRects().get(BAG);
+            return bag != null && !bag.intersects(ChatBacking.lines()) ? "" : bag + " on " + ChatBacking.lines();
+        });
+        check.accept("the inventory card is there and not on the chat at GUI scale " + scale + " " + covered, covered.isEmpty());
         String bar = context.computeOnClient(c -> ActionBarStyle.lastText());
         check.accept("Skill XP and drill fuel stay off the line above the hotbar (" + bar + ")",
                 !bar.contains("Mining") && !bar.contains("Drill Fuel"));
