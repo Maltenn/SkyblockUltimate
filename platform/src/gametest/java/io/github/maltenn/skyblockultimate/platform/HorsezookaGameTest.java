@@ -89,8 +89,15 @@ final class HorsezookaGameTest {
         mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, null));
     }
 
+    /** On both sides: the server's next word on the inventory would take back what only the client holds. */
     private void hold(ItemStack stack) {
-        context.runOnClient(c -> c.player.setItemInHand(InteractionHand.MAIN_HAND, stack));
+        context.runOnClient(c -> {
+            var server = c.getSingleplayerServer();
+            var copy = stack.copy();
+            var id = c.player.getUUID();
+            server.execute(() -> server.getPlayerList().getPlayer(id).setItemInHand(InteractionHand.MAIN_HAND, copy));
+            c.player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        });
     }
 
     private static ItemStack horsezooka() {
