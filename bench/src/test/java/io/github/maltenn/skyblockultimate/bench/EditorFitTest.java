@@ -39,7 +39,7 @@ class EditorFitTest {
         harness.hud().setCardLook(CardLook.BADGE);
         // What a player who likes cards has added to the few that are there.
         for (String card : List.of("garden.contest_medals", "garden.visitor_stock", "mining.hud", "mining.tunnels_map",
-                "combat.health", "everyday.pet", "everyday.event_timers")) {
+                "combat.health", "combat.kuudra_supplies", "combat.kuudra_health", "everyday.pet", "everyday.event_timers")) {
             harness.hud().layout().put(null, Id.of(card), harness.hud().defaultLayout(Id.of(card)).withHidden(false));
         }
         HudEditor editor = new HudEditor(harness.hud().layout(), harness.hud(), id -> { });
