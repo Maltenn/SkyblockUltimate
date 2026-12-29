@@ -630,8 +630,10 @@ public final class CommandTable {
             cmd("values", Group.DEVELOPER, "Values for your own cards and rules").also("value", "variables")
                     .form("", "List them").form("<word>", "Only names with this word", "purse"),
             cmd("record", Group.DEVELOPER, "Record what the game sends, for tests").also("recording")
-                    .form("start", "Begin").form("stop", "End, and say where the file is"),
-            cmd("capture", Group.DEVELOPER, "Record every visit to SkyBlock, to make the mod faster")
+                    .form("start", "Begin, with a checklist on screen")
+                    .form("silent", "Record every visit in the background, nothing on screen").form("silent off", "End it")
+                    .form("stop", "End, and say where the files are"),
+            cmd("capture", Group.DEVELOPER, "The same as /sbu record silent")
                     .form("", "Is it on?").form("on", "Record from now on, on this PC").form("off", "Stop"),
             cmd("guide", Group.DEVELOPER, "What is still worth recording")
                     .form("", "Show or hide the card").form("list", "List what is left").form("reset", "Start over"),

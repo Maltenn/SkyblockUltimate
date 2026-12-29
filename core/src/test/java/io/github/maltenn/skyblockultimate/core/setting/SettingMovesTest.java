@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":1" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":2" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -32,6 +32,19 @@ class SettingMovesTest {
     void nothingSavedStaysNothing() {
         moves("", "");
         moves("\"addon.other\":3", "\"addon.other\":3");
+    }
+
+    /** Item protection asks far less since 2026-12-29. */
+    @Test
+    void storedDefaultsOfItemProtectionFollow() {
+        String old = "\"items.protection.min_rarity\":\"legendary\",\"items.museum.guard\":true,"
+                + "\"items.dungeon_salvage.keep_quality\":45";
+        moves(old, "");
+        moves("\"_defaults\":1," + old, "");
+        moves("\"_defaults\":2," + old, old);
+        String own = "\"items.protection.min_rarity\":\"epic\",\"items.protection.min_value\":1000000,"
+                + "\"items.dungeon_salvage.keep_quality\":40";
+        moves(own, own);
     }
 
     private static final String EIGHT = """

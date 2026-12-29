@@ -5,7 +5,10 @@ import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.MenuClick;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
+import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.alert.AlertLog;
@@ -15,26 +18,36 @@ import io.github.maltenn.skyblockultimate.domain.fact.CaptureFile;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
+import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
+import io.github.maltenn.skyblockultimate.platform.item.ItemTries;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.Base64;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.zip.DeflaterOutputStream;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * Live captures (docs/guides/capture.md): once the player types {@code /sbu capture on}, every visit to SkyBlock is
+ * Silent recording (docs/guides/capture.md): once the player types {@code /sbu record silent}, or {@code /sbu capture on}, every visit to SkyBlock is
  * recorded until they type {@code off}, also after a restart. Beside what the game sent, a capture holds what the player
- * did (clicks, commands, where they walked) and what the mod showed, each with its time, so that
+ * did (clicks, drops, commands, where they walked), what the players around them did, the dungeon map, and what the mod showed, each with its time, so that
  * {@code tools/capture/analyze.py} can tell where the mod waits longer than it has to.
  *
- * <p>It only watches and writes to this computer. What players write to each other is left out.
+ * <p>It shows nothing while it runs. It only watches and writes to this computer. What players write to each other is left out.
  */
 final class CaptureHost implements ModCommands.Command {
     private static final Id OWNER = Id.of("sbu.capture");
@@ -48,6 +61,9 @@ final class CaptureHost implements ModCommands.Command {
     private static final int AWAY_TICKS = 30 * 20;
     private static final int POSE_TICKS = 4;
     private static final int SHOWN_TICKS = 2;
+    private static final int PEOPLE_TICKS = 10;
+    /** The nearest ones: a full Hub has more than anybody will look at. */
+    private static final int MOST_PEOPLE = 30;
     private static final Set<String> WITH_PLACE = Set.of("warp");
     private static final Pattern DIGITS = Pattern.compile("[0-9][0-9.,:]*");
 
@@ -57,13 +73,16 @@ final class CaptureHost implements ModCommands.Command {
     private final Path mark;
     private final ChatClassifier chat;
     private boolean on;
-    private boolean said;
     private int away;
     private Subscription watching;
     private long heard;
     private Map<String, String> cards = new HashMap<>();
     private Facts.Pose pose;
     private Facts.Guide guide;
+    private ItemStack stack;
+    private Facts.Held held;
+    private Facts.People people;
+    private MapPicture map;
 
     CaptureHost(SkyblockUltimateClient mod, Path folder) {
         this.mod = mod;
@@ -72,6 +91,11 @@ final class CaptureHost implements ModCommands.Command {
         chat = new ChatClassifier(mod.session().patterns());
         on = Files.exists(mark);
         ClientSendMessageEvents.COMMAND.register(this::commanded);
+    }
+
+    /** Whether it records every visit, also while no file is open. */
+    boolean isOn() {
+        return on;
     }
 
     boolean capturing() {
@@ -89,19 +113,18 @@ final class CaptureHost implements ModCommands.Command {
     public String run(String input) {
         switch (input.strip().toLowerCase(Locale.ROOT)) {
             case "" -> {
-                return on ? "Capture is on, in " + file.folder() + ". /sbu capture off ends it"
-                        : "Capture is off. /sbu capture on records what the game sends while you play SkyBlock";
+                return on ? "Silent recording is on, in " + file.folder() + ". /sbu record stop ends it"
+                        : "Silent recording is off. /sbu record silent turns it on";
             }
             case "on" -> {
                 try {
                     Files.createDirectories(mark.getParent());
                     if (!Files.exists(mark)) Files.createFile(mark);
                 } catch (IOException e) {
-                    throw new IllegalArgumentException("Capture could not start: " + e.getMessage());
+                    throw new IllegalArgumentException("Silent recording could not start: " + e.getMessage());
                 }
                 on = true;
-                said = true;
-                return "Capture is on, also after a restart. It stays on this PC. /sbu capture off ends it";
+                return "Silent recording is on, also after a restart. It shows nothing and stays on this PC. /sbu record stop ends it";
             }
             case "off" -> {
                 on = false;
@@ -109,9 +132,9 @@ final class CaptureHost implements ModCommands.Command {
                 try {
                     Files.deleteIfExists(mark);
                 } catch (IOException e) {
-                    throw new IllegalArgumentException("Capture is off until you restart the game: " + e.getMessage());
+                    throw new IllegalArgumentException("Silent recording is off until you restart the game: " + e.getMessage());
                 }
-                return "Capture is off. The files are in " + file.folder();
+                return "Silent recording is off. The files are in " + file.folder();
             }
             default -> throw new IllegalArgumentException("Type /sbu capture on or /sbu capture off");
         }
@@ -149,13 +172,20 @@ final class CaptureHost implements ModCommands.Command {
         if (problem != null) {
             on = false; // until the next start, so that a full disk does not say so every second
             end();
-            OwnChat.mod("Capture stopped: " + problem);
+            OwnChat.mod("Silent recording stopped: " + problem);
             return;
         }
         if (file.age() > LONGEST_MILLIS) file.start();
         if (!here) return;
         long tick = mod.ticks();
-        if (tick % POSE_TICKS == 0) pose(client, tick);
+        if (tick % POSE_TICKS == 0) {
+            pose(client, tick);
+            held(client, tick);
+        }
+        if (tick % PEOPLE_TICKS == 0) {
+            people(client, tick);
+            map(tick);
+        }
         if (tick % SHOWN_TICKS == 0) {
             alerts(tick);
             cards(tick);
@@ -169,17 +199,26 @@ final class CaptureHost implements ModCommands.Command {
         cards = new HashMap<>();
         pose = null;
         guide = null;
+        stack = null;
+        held = null;
+        people = null;
+        map = null;
         var clicks = mod.kernel().events().subscribe(OWNER, MenuClick.class, EventPriority.NORMAL,
                 click -> file.add(mod.ticks(), new Facts.MenuClick(click.slot(), click.button())));
+        var broken = mod.kernel().events().subscribe(OWNER, BlockMined.class, EventPriority.NORMAL,
+                block -> file.add(mod.ticks(), new Facts.Broke(block.block(), (int) Math.floor(block.position().x()),
+                        (int) Math.floor(block.position().y()), (int) Math.floor(block.position().z()))));
+        ItemTries.listen((how, slot, item, sent) ->
+                file.add(mod.ticks(), new Facts.ItemTry(how, slot, id(item), ItemBridge.plain(item).name(), sent)));
+        var maps = mod.kernel().services().get(DungeonMaps.class).watch();
         var mobs = mod.session().mobs().need();
         watching = () -> {
             clicks.close();
+            broken.close();
+            ItemTries.listen(null);
+            maps.close();
             mobs.close();
         };
-        if (!said) {
-            said = true;
-            OwnChat.mod("Capture is on. /sbu capture off ends it");
-        }
     }
 
     private void end() {
@@ -200,6 +239,64 @@ final class CaptureHost implements ModCommands.Command {
         if (now.equals(pose)) return;
         pose = now;
         file.add(tick, now);
+    }
+
+    private void held(Minecraft client, long tick) {
+        int slot = client.player.getInventory().getSelectedSlot();
+        ItemStack now = client.player.getMainHandItem();
+        if (now == stack && held != null && held.slot() == slot) return;
+        stack = now;
+        var words = now.isEmpty() ? new ItemBridge.Plain("", List.of()) : ItemBridge.plain(now);
+        var fact = new Facts.Held(slot, id(now), words.name(), words.lore());
+        if (fact.equals(held)) return;
+        held = fact;
+        file.add(tick, fact);
+    }
+
+    private static String id(ItemStack item) {
+        if (item.isEmpty()) return "";
+        var data = item.get(DataComponents.CUSTOM_DATA);
+        String own = data == null ? "" : data.copyTag().getStringOr("id", "");
+        return own.isEmpty() ? BuiltInRegistries.ITEM.getKey(item.getItem()).toString() : own;
+    }
+
+    /** What the client has loaded anyway. NPCs are players to the game too, but not version 4 ones. */
+    private void people(Minecraft client, long tick) {
+        var self = client.player;
+        var seen = client.level.players().stream()
+                .filter(p -> p != self && p.getUUID().version() == 4 && !p.isInvisible())
+                .sorted(Comparator.comparingDouble(p -> p.distanceToSqr(self))).limit(MOST_PEOPLE)
+                .map(p -> new Facts.People.Person(p.getGameProfile().name(), tenth(p.getX()), tenth(p.getY()), tenth(p.getZ()),
+                        Math.round(p.getYRot()), id(p.getMainHandItem())))
+                .sorted(Comparator.comparing(Facts.People.Person::name)).toList();
+        var now = new Facts.People(seen);
+        if (now.equals(people) || people == null && seen.isEmpty()) return;
+        people = now;
+        file.add(tick, now);
+    }
+
+    private static double tenth(double at) {
+        return Math.round(at * 10) / 10.0;
+    }
+
+    private void map(long tick) {
+        if (mod.session().context().island().filter("dungeon"::equals).isEmpty()) return;
+        MapPicture now = mod.kernel().services().get(DungeonMaps.class).latest().orElse(null);
+        if (now == null || now.equals(map)) return;
+        String colors = map != null && now.sameColors(map) ? null : deflated(now.colors());
+        map = now;
+        file.add(tick, new Facts.DungeonMap(now.mapId(), colors, now.markers().stream()
+                .map(m -> new Facts.DungeonMap.Mark(m.type(), m.x(), m.y(), m.rotation(), m.name().orElse(""))).toList()));
+    }
+
+    private static String deflated(byte[] colors) {
+        var out = new ByteArrayOutputStream();
+        try (var deflate = new DeflaterOutputStream(out)) {
+            deflate.write(colors);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return Base64.getEncoder().encodeToString(out.toByteArray());
     }
 
     private static double round(double at) {

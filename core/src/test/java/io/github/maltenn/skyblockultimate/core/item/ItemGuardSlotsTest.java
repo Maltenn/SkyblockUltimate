@@ -134,6 +134,32 @@ class ItemGuardSlotsTest {
         assertEquals("SELL", asked.warning().reason());
         assertTrue(registry.checkClick(stack, click, 4).isPresent(), "another slot is another click");
         assertTrue(registry.checkClick(stack, click, 4).isEmpty(), "the same click again is the answer");
-        assertTrue(registry.checkClick(stack, click, 4).isPresent(), "for that one click");
+        assertTrue(registry.checkClick(stack, click, 4).isEmpty(), "and holds for a while");
+        assertTrue(registry.checkClick(stack, click, 5).isPresent(), "but not for the same kind elsewhere");
+        assertTrue(registry.checkAll(List.of(new Slotted(stack, ItemGuard.NO_SLOT)), Action.SELL).isEmpty(),
+                "the button that completes it does not ask again");
+        assertTrue(registry.checkAll(List.of(new Slotted(stack, ItemGuard.NO_SLOT)), Action.TRADE).isPresent());
+    }
+
+    /** SkyBlock asks twice before a drop itself: our question may add one press, never double them. */
+    @Test
+    void aYesToADropCoversSkyBlocksOwnQuestion() {
+        Instant[] now = {Instant.EPOCH};
+        var registry = new ItemGuardRegistry(thread, (id, where, error) -> errors.add(where), () -> now[0]);
+        registry.add(Id.of("everything"), (item, action) -> Optional.of("kept"));
+        var many = stack(64);
+        assertTrue(registry.check(many, Action.DROP, 3).isPresent(), "ours");
+        assertTrue(registry.check(many, Action.DROP, 3).isEmpty(), "goes to SkyBlock, which asks");
+        now[0] = now[0].plusSeconds(2);
+        assertTrue(registry.check(many, Action.DROP, 3).isEmpty(), "drops it");
+        now[0] = now[0].plusSeconds(2);
+        assertTrue(registry.check(stack(63), Action.DROP, 3).isEmpty(), "the rest of the stack too");
+        now[0] = now[0].plusSeconds(4);
+        assertTrue(registry.check(stack(62), Action.DROP, 3).isPresent(), "later it is a new question");
+    }
+
+    private static SkyblockItem stack(int count) {
+        return new SkyblockItem("STONE", Optional.empty(), "Stone", List.of(), count, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
     }
 }

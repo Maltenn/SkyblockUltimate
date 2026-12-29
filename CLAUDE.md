@@ -166,8 +166,8 @@ Read the last one before picking up anything the other side started.
   so keep one `Trail` in a field and never make a new one per question. The map holds heights only: never add block names or offer it to features.
   To choose between places ask the experimental `WalkedPaths.walks()` (#1622), never a straight line; the same list back means nothing changed. Rounds use it by themselves.
 
-- **Live captures (Marc, 2026-12-29):** `/sbu capture on` records every visit to SkyBlock on the player's PC: what arrives when, clicks, steps, and when our cards, alerts and
-  guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
+- **Silent recording (Marc, 2026-12-29):** `/sbu record silent` (or `/sbu capture on`) records every visit to SkyBlock on the player's PC with nothing on screen: what arrives when, clicks,
+  drops, held items, steps, the players around, the dungeon map, and when our cards, alerts and guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
 
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
@@ -341,6 +341,9 @@ Read the last one before picking up anything the other side started.
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
+
+- **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
+  only about what the player would really regret, never by rarity, and a yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

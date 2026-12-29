@@ -47,6 +47,10 @@ for n in list(names):
 profiles=[e for o in lines if o['type']=='entities' for e in o['fact']['entities']
           if e['kind']=='player_profile']
 names.update(e['name'] for e in profiles if e.get('name'))
+# silent recordings (since 2026-12-29): the players around, and the heads on the dungeon map
+people=[e for o in lines if o['type']=='people' for e in o['fact']['players']]
+people+=[e for o in lines if o['type']=='dungeon_map' for e in o['fact']['marks']]
+names.update(e['name'] for e in people if e.get('name'))
 # names made up by an earlier run stay as they are, so a scrubbed recording can go through again
 made={n for n in names if re.fullmatch(r'Player\d*',n)}
 for n in made: del names[n]
@@ -57,6 +61,8 @@ alias.update((n,n) for n in made if n!='Player')
 for e in profiles:
     e['name']=alias.get(e.get('name'),'Player0')
     e['texture']=f"00000000-0000-4000-8000-{int(e['name'][6:]):012x}"
+for e in people:
+    if e.get('name'): e['name']=alias.get(e['name'],'Player0')
 print('names:',len(names))
 def plain_re(n): return re.compile(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])')
 def fmt_re(n): return re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))'+r'(?:§.)*'.join(re.escape(c) for c in n)+r'(?![A-Za-z0-9_])')

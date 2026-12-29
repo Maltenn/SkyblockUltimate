@@ -15,7 +15,7 @@ import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
 
 class SalvageVerdictTest {
-    private static final Rules DEFAULTS = new Rules(45, 100_000, true, true);
+    private static final Rules DEFAULTS = new Rules(50, 100_000, true, true);
     private static final OptionalDouble PRICE = OptionalDouble.of(20_000);
     private static final String SWORD = "RARE DUNGEON SWORD";
 
@@ -52,8 +52,8 @@ class SalvageVerdictTest {
 
     @Test
     void protectsRollsEvenWithoutPriceAndPrioritizesRecombobulation() {
-        var roll = sword("\"baseStatBoostPercentage\":47,\"is_shiny\":1,");
-        assertEquals(new Verdict(KEEP, "quality 47/50", PRICE), judge(roll).orElseThrow());
+        var roll = sword("\"baseStatBoostPercentage\":50,\"is_shiny\":1,");
+        assertEquals(new Verdict(KEEP, "quality 50/50", PRICE), judge(roll).orElseThrow());
         assertEquals("recombobulated", judge(sword("\"rarity_upgrades\":1,\"baseStatBoostPercentage\":50,"))
                 .orElseThrow().reason());
         var low = sword("\"baseStatBoostPercentage\":30,");
@@ -73,11 +73,13 @@ class SalvageVerdictTest {
         assertEquals("shiny", judge(sword("\"is_shiny\":1,\"upgrade_level\":3,\"baseStatBoostPercentage\":4,"))
                 .orElseThrow().reason());
         for (var drop : List.of(shiny, stars)) {
-            assertEquals(SAFE, SalvageVerdict.judge(drop, PRICE, new Rules(45, 100_000, false, false))
+            assertEquals(SAFE, SalvageVerdict.judge(drop, PRICE, new Rules(50, 100_000, false, false))
                     .orElseThrow().kind());
         }
-        for (String fields : List.of("\"modifier\":\"sharp\",", "\"hot_potato_count\":1,",
-                "\"enchantments\":{\"sharpness\":1},", "\"gems\":{\"JADE_0\":\"FINE\"},")) {
+        for (String fields : List.of("\"modifier\":\"sharp\",", "\"enchantments\":{\"sharpness\":1},")) {
+            assertEquals(SAFE, judge(sword(fields)).orElseThrow().kind(), "drops come like this");
+        }
+        for (String fields : List.of("\"hot_potato_count\":1,", "\"enchantments\":{\"growth\":6},", "\"enchantments\":{\"ultimate_wise\":1},", "\"gems\":{\"JADE_0\":\"FINE\"},")) {
             assertEquals(new Verdict(KEEP, "upgraded", PRICE), judge(sword(fields)).orElseThrow());
         }
     }
@@ -100,7 +102,7 @@ class SalvageVerdictTest {
             assertEquals(sell, judge(junk));
             assertTrue(SalvageVerdict.judge(junk, OptionalDouble.empty(), DEFAULTS).isEmpty());
         }
-        assertEquals(KEEP, judge(item("{\"id\":\"DEFUSE_KIT\",\"modifier\":\"sharp\"}", "Kit", ""))
+        assertEquals(KEEP, judge(item("{\"id\":\"DEFUSE_KIT\",\"hot_potato_count\":1}", "Kit", ""))
                 .orElseThrow().kind());
         String potion = "{\"id\":\"POTION\"}";
         for (String name : List.of("Healing VIII Splash Potion", "Strong Healing VIII Splash Potion ✦")) {

@@ -23,8 +23,9 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 
-/** A live capture (docs/guides/capture.md) of a chat line, a clicked menu, a few steps, a command and an alert. */
+/** A silent recording (docs/guides/capture.md) of a chat line, a drop, a dungeon map, a clicked menu, a few steps, a command and an alert. */
 final class CaptureGameTest {
     private CaptureGameTest() {
     }
@@ -33,13 +34,22 @@ final class CaptureGameTest {
                     BiConsumer<String, Boolean> check) {
         Path folder = context.computeOnClient(c -> c.gameDirectory.toPath().resolve("skyblockultimate/captures"));
         delete(folder);
-        context.runOnClient(c -> mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
+        context.runOnClient(c -> mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "dungeon", "Dungeon")));
         try {
             context.waitTicks(5);
             check.accept("nothing is captured before the player asks", !Files.exists(folder));
             String said = context.computeOnClient(c -> mod.liveCapture().run("on"));
             check.accept("capture says it is on and stays here: " + said, said.contains("stays on this PC"));
             context.waitTicks(3);
+            check.accept("it shows nothing while it runs", context.computeOnClient(c -> mod.hud().runtime().drawnRects().keySet().stream()
+                    .noneMatch(id -> id.value().contains("record") || id.value().contains("guide"))));
+            world.getServer().runOnServer(server -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.STICK, 2));
+                player.getInventory().setItem(8, MapItem.create(player.level(), 0, 0, (byte) 0, true, false));
+            });
+            context.waitTicks(20);
+            context.runOnClient(c -> c.gameMode.dropItem(c.player, false));
             world.getServer().runCommand("tellraw @a \"SBU capture probe\"");
             world.getServer().runCommand("tellraw @a \"Party > [MVP+] Somebody: a secret\"");
             world.getServer().runCommand("execute as @a at @s run tp @s ~0.5 ~ ~");
@@ -66,6 +76,10 @@ final class CaptureGameTest {
                     && s.id().equals("garden.pests") && s.text().contains("Pests in plot 4"));
             has(check, facts, "the menu", f -> f instanceof Facts.MenuContents m && m.items().size() == 1);
             has(check, facts, "the click", f -> f.equals(new Facts.MenuClick(11, 0)));
+            has(check, facts, "what the player holds", f -> f instanceof Facts.Held h && h.item().equals("minecraft:stick"));
+            has(check, facts, "the drop", f -> f instanceof Facts.ItemTry t && t.how().equals("drop") && t.sent()
+                    && t.item().equals("minecraft:stick"));
+            has(check, facts, "the dungeon map", f -> f instanceof Facts.DungeonMap m && m.colors() != null);
             has(check, facts, "the command's first word", f -> f.equals(new Facts.Command("msg")));
             check.accept("what players write is not in it", facts.stream().noneMatch(f ->
                     f.fact() instanceof Facts.Chat c && c.text().plain().startsWith("Party >")

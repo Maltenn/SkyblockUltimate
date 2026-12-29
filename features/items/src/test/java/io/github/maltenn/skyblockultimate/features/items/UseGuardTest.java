@@ -61,6 +61,7 @@ class UseGuardTest {
         String reason = "worth about 5M coins";
         assertEquals(Optional.of(reason), use(potion));
         assertEquals(5_000_000.0, values.get(UseGuard.KEPT).orElseThrow());
+        settings.set(ItemProtection.DROP, true);
         assertEquals(Optional.of("worth about 50M coins"), harness.services().itemGuard().check(potion, Action.DROP));
         assertEquals(1L, values.get(ItemProtection.BLOCKED).orElseThrow());
         assertTrue(use(potion).isEmpty());

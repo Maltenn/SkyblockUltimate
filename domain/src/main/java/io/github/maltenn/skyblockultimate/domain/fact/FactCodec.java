@@ -42,6 +42,11 @@ public final class FactCodec {
         register("pose", Facts.Pose.class);
         register("shown", Facts.Shown.class);
         register("guide", Facts.Guide.class);
+        register("held", Facts.Held.class);
+        register("item_try", Facts.ItemTry.class);
+        register("broke", Facts.Broke.class);
+        register("people", Facts.People.class);
+        register("dungeon_map", Facts.DungeonMap.class);
     }
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();

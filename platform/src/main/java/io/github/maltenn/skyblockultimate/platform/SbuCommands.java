@@ -251,6 +251,8 @@ final class SbuCommands {
                                 .executes(ctx -> log(ctx, mod, StringArgumentType.getString(ctx, "search")))))
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
+                        .then(ClientCommands.literal("silent").executes(ctx -> silentRecording(ctx, mod, "on"))
+                                .then(ClientCommands.literal("off").executes(ctx -> silentRecording(ctx, mod, "off"))))
                         .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))))
                 .then(ClientCommands.literal("notices").executes(ctx -> listNotices(ctx, mod))
                         .then(ClientCommands.literal("clear").executes(ctx -> hideNotices(ctx, mod)))
@@ -1462,7 +1464,8 @@ final class SbuCommands {
         say(ctx, mod.services().chatFilter().status());
         say(ctx, DisplayMaskHook.status());
         say(ctx, io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook.status());
-        say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
+        say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off")
+                + ", silent " + (mod.liveCapture().isOn() ? "on" : "off"));
         say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
                 + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()
                 : mod.playtest().micWanted() ? "on for the next playtest" : "off"));
@@ -1496,7 +1499,23 @@ final class SbuCommands {
         }
     }
 
+    /** Records in the background, on every visit to SkyBlock, and shows nothing (docs/guides/capture.md). */
+    private static int silentRecording(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String on) {
+        try {
+            say(ctx, mod.liveCapture().run(on));
+            return 1;
+        } catch (IllegalArgumentException e) {
+            say(ctx, e.getMessage());
+            return 0;
+        }
+    }
+
     private static int stopRecording(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        if (mod.liveCapture().isOn()) {
+            boolean both = mod.recorder().isRecording();
+            int done = silentRecording(ctx, mod, "off");
+            if (!both) return done;
+        }
         long count = mod.recorder().stop();
         say(ctx, mod.recorder().file() == null ? "Nothing was recorded. Begin with /sbu record start"
                 : "Recording stopped. " + count + " events saved in " + mod.recorder().file());
