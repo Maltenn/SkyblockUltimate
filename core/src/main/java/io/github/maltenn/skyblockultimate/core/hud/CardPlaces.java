@@ -32,6 +32,7 @@ public final class CardPlaces {
             Map.entry("everyday.waiting", 60),
             // What ends in a moment.
             Map.entry("everyday.jerry_marker", 55),
+            Map.entry("world.coord_share", 54),
             // What you are doing.
             Map.entry("world.diana_burrows", 50),
             Map.entry("world.races", 48),
@@ -44,7 +45,6 @@ public final class CardPlaces {
             Map.entry("garden.hud", 40),
             Map.entry("garden.phantomleaf", 38),
             // Somewhere to go: a guide draws its way on the ground as well.
-            Map.entry("world.coord_share", 34),
             Map.entry("world.ordered_route", 32),
             Map.entry("world.guides", 30),
             Map.entry("world.lobby_hunt", 28),

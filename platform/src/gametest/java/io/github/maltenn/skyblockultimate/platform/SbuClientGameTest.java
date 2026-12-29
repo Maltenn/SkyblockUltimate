@@ -2476,7 +2476,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("opening " + activity + " in the list shows its cards", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
                 return activity.equals(e.activity()) && e.widgets().stream().anyMatch(id -> e.onCanvas(id)
-                        && io.github.maltenn.skyblockultimate.core.hud.editor.Activities.of(id).equals(activity));
+                        && io.github.maltenn.skyblockultimate.core.hud.editor.Activities.of(e.face(id)).equals(activity));
             }));
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(8);
