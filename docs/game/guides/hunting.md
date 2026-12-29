@@ -200,7 +200,7 @@ Since 0.27 Charm Chance is a normal stat, in percent per kill. Every Hunting lev
 | Invisibug (Marsh, in the air) | Only a small cloud of crit particles. Throw the lasso at it |
 | Garden pests | Every pest has its own shard since 0.27, guaranteed when you hunt it (lasso) instead of killing it |
 | Catacombs mobs | Charm only; the Mimic is Elusive, so its shard is sure |
-| Hideyho (Safari) | Play hide and seek, no capsule |
+| Hideyho (Safari) | Play hide and seek, no capsule. Found within 30 seconds 3 shards, within a minute 2, later 1 (MCW) |
 | Rainbug | Ring all 7 bells of the Safari (one is frozen and needs an Icebreaker), then go back to Tobias; the cutscene gives Miracle Chance level X |
 
 ### Shops

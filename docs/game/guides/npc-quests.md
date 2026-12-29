@@ -4,7 +4,7 @@
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 Hub redesign (2026-02-24), Park quests from 0.23 (2025-06-23).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
-> - Minecraft Wiki, whole pages with revision ids: [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (rev 898035, 2026-12-12; its Mining part is outdated and says so), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (rev 904236, 2026-12-23), and, under the same address by name: Lazy Miner (899959), Smelter Sienna (899130), Bartender (900460), Farmer Rigby (881148), Dalir (873114), Melancholic Viking (896734), Redstone Miner (895873), Lucius (896917), Rusty (897162), Romero and Juliette (904473), Ring of Love (886385), Trials of Fire (888957), Trial of Blue Flames (870397), Harp (730722), Joyful Viking (896734), Woods Race (822034), End Race (881026), Chicken Race (822056), Dungeon Hub Race (888483), Relics (887025), Shaggy (883549), Lone Adventurer (893845), Cult of the Fallen Star (873114), Silnar (897893), Bednom (879896), King Talisman (898228), Dulin (880759), Treasure Hunter (884251), Hungry Hiker (881868), Trevor (884261), Beth (879918), David Hunterborough (880595), Lapis Miner (895734), Blacksmith (903742), Reforging (904765), Fetchur (881193), Puzzler (890680), Booster Cookie (880088), Grandma Wolf Pet (898214) and the pages of the other NPCs, for their places.
+> - Minecraft Wiki, whole pages with revision ids: [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (rev 898035, 2026-12-12; its Mining part was brought up to 0.28 in rev 906791, 2026-12-29), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (rev 904236, 2026-12-23), and, under the same address by name: Lazy Miner (899959), Smelter Sienna (899130), Bartender (900460), Farmer Rigby (881148), Dalir (873114), Melancholic Viking (896734), Redstone Miner (895873), Lucius (896917), Rusty (897162), Romero and Juliette (904473), Ring of Love (886385), Trials of Fire (888957), Trial of Blue Flames (870397), Harp (730722), Joyful Viking (896734), Woods Race (822034), End Race (881026), Chicken Race (822056), Dungeon Hub Race (888483), Relics (887025), Shaggy (883549), Lone Adventurer (893845), Cult of the Fallen Star (873114), Silnar (897893), Bednom (879896), King Talisman (898228), Dulin (880759), Treasure Hunter (884251), Hungry Hiker (881868), Trevor (884261), Beth (879918), David Hunterborough (880595), Lapis Miner (895734), Blacksmith (903742), Reforging (904765), Fetchur (881193), Puzzler (890680), Booster Cookie (880088), Grandma Wolf Pet (898214) and the pages of the other NPCs, for their places.
 > - Patch notes: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [2026-09-01](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) (829692). The notes of 0.27.3 (878636), 0.27.2 (864524) and 0.27 (807306) have no changes to these quests. The 0.26.1 changes come from the history on the Quests page.
 > - Fandom (older, for detail): [Quests](https://hypixel-skyblock.fandom.com/wiki/Quests) (rev 620445, 2026-03-23), [Hungry Hiker](https://hypixel-skyblock.fandom.com/wiki/Hungry_Hiker) (619671).
 > - Videos: `[a mm:ss]` ["Complete Guide To Fishing Outpost, Golemforge, & Deep Caverns Chapters!"](https://www.youtube.com/watch?v=NnyJFyyeHGI) (2026-12-08); `[b mm:ss]` ["The ONLY Foraging Progression Guide You'll Need *2026*"](https://www.youtube.com/watch?v=_2djuvmoYoA) (2026-11-13).
@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | **Access** | Smeltin' Time, Lumber Jack and the Park chain, Finding the Engine, Beyond the Wall, Sam, chapters | Whole islands stay shut without them |
 | **Accessories** | See the table under this one | Accessory Power never goes away, and each new point also counts as SkyBlock XP |
-| **Accessory Bag slots** | Redstone Miner, four slots for 1,920 Redstone Dust | The cheapest slots after your collections ([accessories.md](accessories.md#slots)) |
+| **Accessory Bag slots** | Redstone Miner, four slots for a Personal Mining Compactor in the bag | The cheapest slots after your collections ([accessories.md](accessories.md#slots)) |
 | **SkyBlock XP** | +5 on 33 quests in this guide, about 165 *(ours)*; the game's own task counts 42 quests and races, 202 XP. The Harp 140, or 236 with the Personal Harp; the chapters 670 | About 2 levels, 1.4 to 2.4 levels and 6.7 levels |
 | **Pets** | Lazy Miner (Silverfish), Farmhand (Chicken), Grandma Wolf | Early Pet Score. Grandma Wolf's combos work without summoning her |
 | **Coins** | Relics 310,000; Swoop 10,000 | The rest is pocket money after the first week |
@@ -157,7 +157,7 @@ Old guides still send you to quests that 0.28 removed, and the chapters replace 
 
 | Quest | Who and where | Do | Reward |
 | --- | --- | --- | --- |
-| Redstone Maniac | Redstone Miner, -40.5 86 -513.5 | Redstone II (250), then 128, 256, 512 and 1,024 Redstone Dust | One Accessory Bag slot each time. He also belongs to Deep Caverns Chapter II |
+| Redstone Maniac | Redstone Miner, -40.5 86 -513.5 | Redstone II (250), then craft the Personal Mining Compactor 4000 (6 Enchanted Redstone Dust), put it in the Accessory Bag and talk to him again. New in 0.28; he no longer takes Redstone Dust | Four Accessory Bag slots at once, no SkyBlock XP (MCW). Also a part of Deep Caverns Chapter II |
 | Fetchur, **daily** | 84 224 -118, Dwarven Village | Today's item in the exact amount | 20,000 coins, 2,500 Mithril Powder, 10 Bits. [Item list](commissions.md) |
 | Puzzler, **daily** | 182 197 136 | Follow his arrows, mine that block | 2,500 Mithril Powder, 10 Bits. [How](commissions.md) |
 | Seven Kings | Royal Palace, 129.5 196 196.5 | A new King every SkyBlock day (20 minutes). Talk to all seven | King Talisman: +10 Heart of the Mountain XP on every commission |
@@ -294,7 +294,7 @@ Rusty (-3.5 76 -272.5) sells back what you already earned once. A few prices:
 | 2026-07-08 | 0.26 | Safety First and the Security Hall |
 | 2026-07-22 | 0.26.1 | Rigby gives a hoe, the Farmhand a Chicken Pet, the Bartender a sword; blue flame damage rescaled |
 | 2026-09-01 | 0.27.1 | Log quests accept bigger stacks |
-| 2026-12-08 | 0.28 | Golemforge, Deep Caverns and Fishing Outpost chapters. Lazy Miner to the Hub with a new quest, Smelter Sienna new, quests of the Blacksmith, the Lapis Miner and Rhys gone, Lazy Miner before the Bartender |
+| 2026-12-08 | 0.28 | Golemforge, Deep Caverns and Fishing Outpost chapters. Lazy Miner to the Hub with a new quest, Smelter Sienna new, quests of the Blacksmith, the Lapis Miner and Rhys gone, Lazy Miner before the Bartender. The Redstone Miner asks for a Personal Mining Compactor in the bag instead of 1,920 Redstone Dust |
 | 2026-12-15 | | Stuck Redstone Miner, Ore Laser, Talisman of Coins and Golemforge Chapter I tasks fixed |
 | Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): first steps to modernize the quest system. No quest is named |
 
@@ -303,13 +303,15 @@ Rusty (-3.5 76 -272.5) sells back what you already earned once. A few prices:
 - **Progression quests** (Lucas's design): the Hub ten, the Park six and the Garden six are ready-made short lines. Proof: the objective line in the
   sidebar, `QUEST COMPLETE` in chat, or the Quest Log menu.
 - **"Bring this" helper:** show how many of the asked item you carry and have in sacks, as the Barn clues card does for the Hungry Hiker.
-  The Park NPCs and the Redstone Miner fit.
+  The Park NPCs fit. The Redstone Miner no longer does: since 0.28 he only looks into the Accessory Bag.
 - **Meeting timer:** the Cult's 5 minutes for helmet owners, and the King of the day while one is missing.
 - **Romero guide:** step, place and item, begun when the player talks to Juliette.
 - Quest names and chat lines are from wikis: `UNVERIFIED` until recorded (rule 14).
 
 ## Open questions
 
-- **Marked unconfirmed on the wiki:** the Redstone Miner's +5 SkyBlock XP, whether the Woods Race opens only after The Rebuild, and what starts Beth's quests.
+- **Enid's reward since 0.28:** MCW now says 250 coins and no SkyBlock XP for the Fishing Tutorial, where we have 1,000 coins and +5.
+  Hypixel's notes do not mention it, and 250 coins is also what Fishing Outpost Chapter I pays, so it may be a mix-up. A new profile settles it.
+- **Marked unconfirmed on the wiki:** whether the Woods Race opens only after The Rebuild, and what starts Beth's quests.
 - **Unlisted rewards:** We Need to Go Deeper and the four Crystal Hollows quests. Needs a recording.
 - **The Viking's place** is settled: z 73.5 as here. SkyHanni-REPO's map has him at -336 92 72 (`area_places.csv`); the -73.5 of the wiki's history line is a slip.

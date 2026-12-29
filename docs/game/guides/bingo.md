@@ -1,10 +1,10 @@
 # How to play Bingo: start fast, fill the card, spend the points
 
 > **Topic:** the monthly Bingo event: dates, rules, goals, the first hours, points, ranks, the shop and the special Bingos · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (Profiles and game modes) · Related guides: [first-day.md](first-day.md), [events-calendar.md](events-calendar.md), [mining-chapters.md](mining-chapters.md), [crystal-hollows.md](crystal-hollows.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). Its notes and those of 2026-12-15 never name Bingo, but they rebuilt the road to the Dwarven Mines. The last changes to Bingo itself are from **0.27.3** (2026-11-17) and **0.27.2** (2026-10-06).
+> **Checked:** 2026-12-29 (the January card) · **Current as of:** patch 0.28 (2026-12-08). Its notes and those of 2026-12-15 never name Bingo, but they rebuilt the road to the Dwarven Mines. The last changes to Bingo itself are from **0.27.3** (2026-11-17) and **0.27.2** (2026-10-06).
 > **Fact-checked:** 2026-12-25, second reader; the same day a later run filled the missing eight cards, the third Extreme tools and Lucky Looter after 0.27.3
 > **Sources:**
-> - Hypixel's own card data: [`resources/skyblock/bingo`](https://api.hypixel.net/v2/resources/skyblock/bingo) (public, no key), read 2026-12-24 and again 2026-12-25. It still holds the finished December 2026 card with the community totals.
+> - Hypixel's own card data: [`resources/skyblock/bingo`](https://api.hypixel.net/v2/resources/skyblock/bingo) (public, no key), read 2026-12-24 and again 2026-12-25. On 2026-12-29 07:47 UTC it held the January 2027 card.
 > - Minecraft Wiki (MCW): [Bingo](https://hypixelskyblock.minecraft.wiki/w/Bingo) (rev 899306), Bingo (NPC) (899062), [Tutorial:Bingo Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Bingo_Guide) (902972, 2026-12-21), Bingo/Events (663396), years 2026 (888356), 2025 (586688), 2024 (576988), 2023 (752199) and 2022 (744149), Alixer (879627), Bingo Pet (879946), Bingo Card (879942), Bingo Relic (899589), Spring Boots (902682), Book of Stats (899067), Fetchur (881193), Tasty Cheese (894155), Flint Skeleton (891855), Kat (901455), the pages of the ten special Bingo items (879934 to 880155), Bottle of Sand (902720), Personal Compactor 5000 (888091), Rock Pet (902105), Combat Merchant (897621), Dungeon Hub Race (888483), Golden Goblin (891900).
 > - Patch notes (MCW copies): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), 0.27.1 (829692), 2026-04-30 (758471), 2026-03-31 (803312), 2025-07-01 (800986), 2024-10-15 (803240), 2023-11-28 (808523).
 > - Fandom: [Bingo](https://hypixel-skyblock.fandom.com/wiki/Bingo) (rev 623360, 2026-04-10), [Bingo/Events/2026](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2026) (623142), [2025](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2025) (586688), [2023](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2023) (576989) and [2022](https://hypixel-skyblock.fandom.com/wiki/Bingo/Events/2022) (576990), used for the months and the exact point values on the card.
@@ -16,7 +16,7 @@
 
 ## The short version
 
-1. **The next Bingo should start on 1 January 2027 at 05:00 UTC** (midnight in New York, 06:00 in Germany) and run for seven days, until 8 January, 05:00 UTC *(ours, from the monthly rule)*.
+1. **The next Bingo starts on 1 January 2027 at 05:00 UTC** (midnight in New York, 06:00 in Germany) and runs until 8 January, 05:00 UTC. It is a normal one, and **[its card is known](#the-next-bingo-january-2027)**.
 2. **You need SkyBlock Level 10** on a normal profile. Talk to **Bingo** in the Hub Village (3.5, 78, 4.5) or use `/bingo`. The profile has its own slot, so nothing has to be deleted.
 3. **Look at the card one or two days early.** Pick out the slow goals: collections, a Tier XI minion, commissions, a Jacob's medal. Those start in hour one, the quick ones can wait.
 4. **Give every community goal one contribution.** Five small actions paid 4 points each in December, 20 points in all, plus 5 for the diagonal *(ours, from the final totals)*.
@@ -294,7 +294,38 @@ Hypixel announces them, usually only shortly before. They replace that month's n
 
 ## The next Bingo: January 2027
 
-The NPC stays until about 11 January *(ours)*. **The card was not public on 24 December.** Expect it around 29 or 30 December. No source announces a special mode for January.
+**The card is public** (Hypixel's own data, read 2026-12-29): a normal Bingo, number 62. The NPC stays until about 11 January *(ours)*. Community goals in italics:
+
+| | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| **1** | *Goblins, 400,000 to 2M* | 4 Angler Armor pieces | 60,000 Rotten Flesh | Mining 5 | **100 unique minions** |
+| **2** | 130,000 Potato | *Jacob's Tickets, 20,000 to 100,000* | 160 Strength | Kill a Lost Adventurer | **185,000 Cocoa Beans** |
+| **3** | Campfire Cultist Badge I | 25 Fairy Souls | *Revenants of tier II or higher, 2,000 to 10,000* | 25 kills in a Goblin Raid | 3 Ferocity |
+| **4** | Uncommon Rock Pet | 4 Glacite Armor pieces | Craft a Large Storage | *Crypts, 15,000 to 75,000* | Craft a Diamond Spreading |
+| **5** | Magical Mushroom Soup | 15 commissions | Fetchur | Mystical Mushroom Soup | *Chum, 200,000 to 1M* |
+
+**How we would play it** *(ours, nobody has played this card yet)*:
+
+1. **Hour one:** Zombie Minions for the Rotten Flesh, and the crafts for 100 unique minions. 25 easy types up to Tier IV are 100.
+2. **Day one, the Garden:** Potato and Cocoa are the two long farms. Cocoa needs **Garden VIII**, so farm the Potatoes first and see the [note on visitors](#the-goals-that-come-back).
+3. **Day one or two, the seven mining chapters.** Six cells wait behind them: commissions, Fetchur, the raid, Glacite Armor, the Goblins, and *Mining 5* comes along by itself.
+4. **Commissions from then on:** four a day keep the bonus, so 15 take four days. **Begin by 4 January.**
+5. **Rock Pet by 6 January:** buy the Common one from Old Man Limestone, one Small Andesite Chunk from Old Man Duke, and Kat needs one real day.
+6. **Mushrooms are one farm for two goals:** Mushroom IV (Magical Soup) and VII, 10,000 (Mystical Soup). The Mystical Soup also needs Enchanted Glowstone Dust, which opens only at Glowstone III.
+   The Magical one needs a single Glowstone Dust: buy a Glowstone block from the Builder, place and break it on your island.
+7. **Logs:** Large Storage opens at Oak IX (25,000). The badge takes 256 and 512 Dark Oak and 1,064 Spruce, then the ninth Trial of Fire, which hits for 101 a second for ten seconds.
+8. **Small ones at any time:** Angler Armor from the Fishing Merchant, Fairy Souls in the Hub, Diamond Spreading (Diamond III since 0.28: one Enchanted Diamond and 8 Vines), one Entrance run for the Lost Adventurer (Combat XV).
+
+**3 Ferocity without the Bottle of Sand.** The Bottle is a long craft since 0.28 ([traps](#traps)). A Common **Ocelot Pet** gives 0.1 Ferocity a level, so **level 30 is enough** *(ours, from the item data)*.
+It costs 256 Jungle Log and an Enchanted Egg at Jungle Log III, and levels while you cut the wood for step 7. A Tiger Pet needs only level 12, but the Zoo has it only by luck.
+
+**When Goblin Raids come.** The Minecraft Wiki's forecast ([how far to trust it](commissions.md#when-the-next-event-comes)) gives 73 raids in the week. Its longest gaps are 01-02 13:40 to 23:40 and 01-03 23:00 to 01-04 10:20 UTC.
+On the first two evenings: 01-01 at 19:00, 21:00 and 23:00, 01-02 at 00:20, 01:00 and 01:40, then 01-02 at 23:40 and 01-03 at 00:20, 01:00 and 02:20 *(our rebuild; it gives the same next twelve events as the wiki)*.
+Only raiders count towards the 25, a Superprotectron as ten.
+
+**Which lines to take** *(ours)*: column 5 holds the longest goals (minions, Cocoa), column 2 the easiest ones once the Dwarven Mines are open, and row 5 comes next.
+**The 100 minions lie on the personal diagonal,** so leaving them out costs 21 of the 105 points; leaving out the Cocoa costs 11.
+One Goblin, one contest, one tier II Revenant, one crypt and one Chum bucket give the five community contributions.
 
 **What the SkyBlock calendar does that week** *(from [events-calendar.md](events-calendar.md), UTC)*:
 
@@ -345,14 +376,16 @@ The NPC stays until about 11 January *(ours)*. **The card was not public on 24 D
 - `event-bingo` in [parity.md](../../parity.md) is still open. SkyHanni shows fixed tips per goal, written by hand each month. **We can do better with the public card data:** it has every goal, its text, the tiers and the server's progress, without a key.
 - **Line advisor:** points per open line, the cheapest next line, and what a skipped goal costs. The point rules above are complete enough for that.
 - **"You have not contributed to Hunter yet"** is the single most useful line: five of them are worth 25 points.
-- The API's `id` is one below the event's number (60 is the 61st). `modifier` says NORMAL or the special mode, so nothing has to be guessed.
+- The API's `id` is one below the event's number (60 is the 61st, December 2026; January 2027 is 61). `modifier` says NORMAL or the special mode, so nothing has to be guessed.
 - **Lucky Looter helper:** list the drops at 1% or below for the area you are in, from current drop tables. SkyHanni's fixed tip is wrong since 0.27.3.
+- **Tips that January needs:** `bingo_guides.tsv` knows only the Bottle of Sand for *Ferocious*; the Ocelot is the easy way. *Extra Storage* has 30,000 Oak, the collection says 25,000.
 - **Do not reuse old goal texts blindly:** amounts moved in 0.27.3. Slot labels for card, done goals and placement are already in [game-state.md](../../game-state.md).
 
 ## Open questions
 
 1. **Does a row or column need your own contribution to its community goal,** or only that the server reached tier I? The card says "complete all goals"; only the community diagonal names tier I. Contributing once makes it irrelevant.
-2. **The January 2027 card** and whether it is a normal one.
+2. **Rows and columns of the January card:** Hypixel's data is one list of 25 goals. We read it row by row, as for December. If the menu shows it turned on its side, rows and columns swap; both diagonals stay.
+3. **Does the Common Ocelot really finish *Ferocious*?** Its stats say so; nobody has reported it for this goal.
 3. **How long the seven chapters take on a Bingo profile.** No Bingo has been played since 0.28. The hours above are estimates.
 4. **Bingolibur's Magic Find:** the wiki's stat box says 1 per goal, its history and Hypixel's notes say 2.5. We follow the notes.
 
