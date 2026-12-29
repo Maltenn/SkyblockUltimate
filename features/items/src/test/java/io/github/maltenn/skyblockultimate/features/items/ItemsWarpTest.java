@@ -312,6 +312,7 @@ class ItemsWarpTest {
         var potion = ItemReader.read(Map.of("id", "POTION"), "God Potion",
                 List.of("Right-click to consume!"), 10).orElseThrow();
         assertTrue(game.services().itemGuard().check(potion, Action.USE).isPresent());
+        game.kernel().settings().set(ItemProtection.DROP, true);
         assertTrue(game.services().itemGuard().check(potion, Action.DROP).isPresent());
         double kept = get(UseGuard.KEPT);
         warp(1);

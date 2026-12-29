@@ -338,6 +338,9 @@ Read the last one before picking up anything the other side started.
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
+- **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
+  only about what the player would really regret, never by rarity, and a yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
@@ -463,8 +466,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   has one. A real name goes in only once that person sent the pack. Community opens at the beta, with a report button: [README](docs/design/pack-browser/README.md).
 - **Marc's catch-up answers (2026-12-28):** 100 decisions on looks, defaults, rules, the online service and prices, first entry in [decisions.md](docs/decisions.md). Read it before you change a default.
   Work: #160, #1577, #1578, #1579, #69.
-- **Ghost guide (#69, first client feature, Marc 2026-12-28):** [design](docs/design/ghost-guide/README.md). The guide is closed code: never in this repository, and neither are recorded routes.
-  Public parts: the experimental `api.world.Figures` (a small model of our own in the world, posed once per tick) and `/sbu walk`, which records the way from soul to soul ([how](docs/guides/record-a-route.md), for Lucas, #1584).
+- **Ghost guide (#69, first client feature, Marc 2026-12-28):** [design](docs/design/ghost-guide/README.md). The guide is closed code: never in this repository, and neither are recorded routes or downloaded island maps.
+  Since 2026-12-29 (Marc) nothing is recorded for Fairy Souls: the guide finds its own way with `WalkedPaths`. Public parts: the experimental `api.world.Figures` (a small model of our own in the world, posed once per tick) and `/sbu walk`, which records the way from soul to soul ([how](docs/guides/record-a-route.md)), kept for parkours only.
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.

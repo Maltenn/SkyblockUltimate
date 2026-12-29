@@ -3,7 +3,6 @@
   "lucas": [
     { "issue": 126, "step": "Follow docs/guides/lucas-setup.md (about 20 minutes): accept the GitHub invite, install the tools, open the repo in your assistant." },
     { "issue": 48, "step": "Install the newest test build and run /sbu record start; follow docs/guides/recording.md. One long session also covers most of #60, #96 and #103." },
-    { "issue": 1584, "step": "In a build with /sbu walk: armor off, pet away, go to the Hub and type /sbu walk start. Record the first 8 ways and send the file (docs/guides/record-a-route.md, about 15 minutes)." },
     { "issue": 92, "step": "Upload docs/progression/quest-template.xlsx to Google Drive, share it with Marc, and write the first quest chain (guide: docs/progression/quest-sheet.md)." },
     { "issue": 155, "step": "Answer on the issue: are NPC and boss skins public (where?), or from the Hypixel creator Discord, and what may we use them for?" },
     { "issue": 96, "step": "In the same recording, open SkyBlock Leveling, Slayer, Catacombs, Trophy Fishing, Rift, Commission Milestones, Crafted Minions and Fast Travel." },

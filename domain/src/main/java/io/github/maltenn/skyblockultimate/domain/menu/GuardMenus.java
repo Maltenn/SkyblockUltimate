@@ -33,9 +33,9 @@ public final class GuardMenus {
     /** Source: Skyblocker ItemProtection.java ("Sell Inventory"; "Sell All" has no reference); OBSERVED */
     private static final TextPattern ALL = TextPattern.of("menu.sell_all",
             "(?i)Sell (?:Inventory|All(?: Items)?)", "Sell Inventory", "Sell All");
-    /** The salvage button's item name. Source: no reference; UNVERIFIED */
+    /** The salvage button, and what it is called while SkyBlock asks to confirm. Source: live recording 2026-12-29; OBSERVED */
     private static final TextPattern SALVAGE_BUTTON = TextPattern.of("menu.salvage_button",
-            "(?i)(?:Confirm )?Salvage(?: (?:All |\\d+ )?Items?)?!?", "Salvage Items", "Salvage Item!");
+            "(?i)(?:Confirm )?Salvage(?: (?:All |\\d+ )?Items?)?!?", "Salvage Items", "Confirm Salvage");
     /** Our own exclusion of Rift and visitor menus by title word. Source: no reference; UNVERIFIED */
     private static final TextPattern EXCLUDED = TextPattern.of("menu.protection_excluded",
             "(?i).*\\b(?:Rift|Visitors?)\\b.*", "Rift Shop", "Garden Visitor");
@@ -54,7 +54,8 @@ public final class GuardMenus {
         catalog.observed("SkyHanni QuickCraftFeatures.kt", CRAFT_CLICK, CRAFT_EMPTY);
         catalog.observed("SkyHanni UtilsPatterns.kt", ItemReader.RARITY_LINE);
         catalog.observed("SkyHanni PetStoragePatterns.kt", ItemReader.PET_LEVEL);
-        catalog.unverified(SALVAGE_BUTTON, EXCLUDED);
+        catalog.observed("live recording 2026-12-29", SALVAGE_BUTTON);
+        catalog.unverified(EXCLUDED);
     }
 
     public static Optional<Action> classify(PatternCatalog catalog, String island, String title, List<Icon> icons) {

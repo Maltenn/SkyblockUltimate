@@ -58,6 +58,15 @@ final class SalvageVerdict {
         return Optional.of(new Verdict(Kind.SAFE, "~" + Format.coins(value.getAsDouble()), value));
     }
 
+    /**
+     * Enchantments the player paid for. A fresh drop has a reforge and enchantments up to level V of its own: all 25
+     * drops of a live F5 run did (recording 2026-12-29), so those say nothing.
+     */
+    private static boolean enchanted(SkyblockItem item) {
+        return item.enchantments().entrySet().stream()
+                .anyMatch(e -> e.getValue() > 5 || e.getKey().startsWith("ultimate_"));
+    }
+
     private static Optional<String> keepReason(SkyblockItem item, Rules rules) {
         if (item.recombobulated()) {
             return Optional.of("recombobulated");
@@ -77,8 +86,7 @@ final class SalvageVerdict {
         if (rules.keepStarred() && item.stars() > 0) {
             return Optional.of(item.stars() + (item.stars() == 1 ? " star" : " stars"));
         }
-        if (item.reforge().isPresent() || item.hotPotatoBooks() > 0
-                || !item.enchantments().isEmpty() || !item.gems().isEmpty()) {
+        if (item.hotPotatoBooks() > 0 || !item.gems().isEmpty() || item.artOfWar() || enchanted(item)) {
             return Optional.of("upgraded");
         }
         return Optional.empty();

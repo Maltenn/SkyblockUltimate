@@ -27,7 +27,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> HIDE = Setting.toggle("items.museum.hide_soulbound", false);
     public static final Setting<Long> RESALE = Setting.wholeNumber("items.museum.resale_min", 1_000_000, 0, 10_000_000_000L);
 
-    public static final Setting<Boolean> GUARD = Setting.toggle("items.museum.guard", true);
+    public static final Setting<Boolean> GUARD = Setting.toggle("items.museum.guard", false);
     static final Optional<SlotDecoration> COMPLETE =
             Optional.of(SlotDecoration.highlight(0x60000000 | SlotText.GREEN));
 

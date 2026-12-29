@@ -1,7 +1,10 @@
 # Record a route: the Hub's Fairy Souls
 
-The ghost guide ([design](../design/ghost-guide/README.md), #69) shows players how to get to each Fairy Soul. It can only show
-what somebody walked. `/sbu walk` records that: 81 short ways, each from one soul to the next. Issue #1584.
+**Nobody needs to record the Hub any more (Marc, 2026-12-29).** The ghost guide ([design](../design/ghost-guide/README.md), #69) finds
+its own way over the ground from wherever the player starts. A recording can only begin where somebody began it.
+
+`/sbu walk` stays for places the guide cannot work out by itself, such as a parkour with wide jumps. When one turns up, its issue
+asks for that one way. It records short ways, each from one soul to the next.
 
 ## Before you start
 
@@ -36,8 +39,7 @@ Good to know:
 
 ## Sending it
 
-The file is `minecraft/skyblockultimate/walks/hub.json` in your instance folder. Drop it in `#dev-chat`. **Send it after the
-first 8 ways**: we try the guide with those before you do the other 73. It holds places, looks and jumps, no names and no times.
+The file is `minecraft/skyblockultimate/walks/hub.json` in your instance folder. Drop it in `#dev-chat`. It holds places, looks and jumps, no names and no times.
 Do not commit it: recorded routes belong to the client, not to this public repository.
 
 ## For assistants

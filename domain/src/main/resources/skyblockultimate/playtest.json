@@ -1217,14 +1217,14 @@
             "Open Ophelia's shop with dungeon junk",
             "Talk to the Farm Merchant in the Hub",
             "In his shop, click a valuable item",
-            "Close, hold a valuable item, press Q",
+            "Close, /sbu protect an item, press Q three times",
             "Hover consumables and a permanent upgrade",
             "Inspect salvage and Rift or visitor buttons without buying"
           ],
           "judge": [
-            "Cheap gear green, good rolls red",
+            "Fresh drops green and never asked about",
             "The sale is blocked, with a reason",
-            "The drop is blocked"
+            "Our line once, then SkyBlock's, then it drops"
           ],
           "features": [
             "dungeon-salvage",

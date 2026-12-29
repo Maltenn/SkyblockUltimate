@@ -312,6 +312,8 @@ class ItemsTest {
         var guard = harness.services().itemGuard();
         var rare = item("{\"id\":\"TOOL\"}", "Tool", 1, "LEGENDARY SWORD");
         var costly = item("{\"id\":\"HYPERION\"}", "Hyperion", 1);
+        assertTrue(guard.check(rare, Action.SALVAGE).isEmpty(), "rarity alone is no reason");
+        harness.kernel().settings().set(ItemProtection.MIN_RARITY, "legendary");
         for (Action action : List.of(Action.SALVAGE, Action.TRADE)) {
             assertEquals("legendary item", guard.check(rare, action).orElseThrow());
             assertEquals("worth about 950M coins", guard.check(costly, action).orElseThrow());
@@ -320,6 +322,8 @@ class ItemsTest {
         harness.kernel().settings().set(ItemProtection.TRADE, false);
         assertTrue(guard.check(rare, Action.SALVAGE).isEmpty());
         assertTrue(guard.check(rare, Action.TRADE).isEmpty());
+        ItemLocks.toggle(harness.kernel().settings(), rare);
+        assertEquals("locked", guard.check(rare, Action.SALVAGE).orElseThrow(), "a lock always asks");
     }
 
     @Test
@@ -346,8 +350,12 @@ class ItemsTest {
     void protectionByValueAndRarity() {
         var guard = harness.services().itemGuard();
         var drop = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertTrue(guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop).isEmpty(),
+                "SkyBlock asks about it itself");
+        harness.kernel().settings().set(ItemProtection.DROP, true);
         assertEquals(Optional.of("worth about 950M coins"),
                 guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop));
+        harness.kernel().settings().set(ItemProtection.MIN_RARITY, "legendary");
         assertEquals(Optional.of("legendary item"),
                 guard.check(item("{\"id\":\"ASPECT_OF_THE_DRAGON\",\"uuid\":\"u2\"}", "AOTD", 1, "LEGENDARY SWORD"), drop));
         assertTrue(guard.check(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 1, "RARE"), drop).isEmpty());
@@ -418,6 +426,9 @@ class ItemsTest {
         harness.prices().valuation(Valuation.NPC);
         var guard = harness.services().itemGuard();
         var drop = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertTrue(guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop).isEmpty(),
+                "SkyBlock asks about it itself");
+        harness.kernel().settings().set(ItemProtection.DROP, true);
         assertEquals(Optional.of("worth about 950M coins"),
                 guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop));
     }

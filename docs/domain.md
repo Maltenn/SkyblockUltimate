@@ -55,7 +55,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `menu.quick_craft_empty` | SkyHanni QuickCraftFeatures.kt | matched | Kept wording |
 | `item.rarity_line` | SkyHanni UtilsPatterns.kt | fixed | Catalogue shiny, rarity prefix and shard IDs |
 | `item.pet_level` | SkyHanni PetStoragePatterns.kt | fixed | Catalogue comma levels |
-| `menu.salvage_button` | no reference | no reference | Record in `protect` |
+| `menu.salvage_button` | live recording 2026-12-29 | matched | `Salvage Items`, then `Confirm Salvage` |
 | `menu.protection_excluded` | no reference | no reference | Record in `time` |
 | `menu.terminal_starts_with` | Skyblocker StartsWithTerminal.java | matched | Kept wording |
 | `menu.skyblock_menu` | testkit recordings/live | matched | Kept wording |
