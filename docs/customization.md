@@ -221,6 +221,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Vanilla HUD fixes](performance.md#vanilla-hud-fixes-performancehud_fixes) | Crosshair and vanilla hearts in any world | `performance.hud_fixes` (off by default) with `center`, `back`, `steady` and `compact` |
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
 | [Still hand on updates](performance.md#still-hand-on-updates-performanceheld_still) | No dip when only the lore or counters of the held item change | `performance.held_still` (on by default), no settings, values or triggers |
+| [Smooth tab out](performance.md#smooth-tab-out-performancetab_out) | Borderless full screen and a frame limit while another window is in front | `performance.tab_out` (on by default) with `borderless` (on) and `fps` (30, 10 to 240) |
 | [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
 | [Dropped item outlines](performance.md#dropped-item-outlines-performancedrop_outline) | Visible ground loot in rarity colours | `performance.drop_outline` (off by default), `min_rarity` (Rare), `range` (24 blocks, 8–48), `max_items` (40 nearest, 1–64) |
@@ -1564,6 +1565,9 @@ two Booleans. `performance.drop_size_active` means some size differs from 100%.
 reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
+
+[Full bright](performance.md#full-bright-performancefull_bright) starts off and has a key in Controls.
+`performance.full_bright.strength` (10 to 100, default 100) is the least light anywhere.
 
 [Frost overlay](performance.md#frost-overlay-performancefrost) starts off. `performance.frost.opacity` (0 to 100,
 default 0) is what stays of the ice on the screen, `performance.frost.where` is `everywhere` or `safari`.

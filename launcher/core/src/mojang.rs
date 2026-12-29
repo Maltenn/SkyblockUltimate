@@ -331,7 +331,7 @@ mod tests {
             )]
             .into(),
         );
-        let ctx = RuleContext { os: Os::Linux, arch: "x86_64".into(), features: Default::default() };
+        let ctx = RuleContext { os: Os::Linux, os_version: None, arch: "x86_64".into(), features: Default::default() };
         let items = game_items(&v, &ctx).unwrap();
         assert_eq!(items[0].path, "versions/26.4/26.4.jar");
         assert!(items.iter().any(|i| i.path.ends_with("natives-linux.jar")));
@@ -648,7 +648,7 @@ mod tests {
             )]
             .into(),
         );
-        let ctx = RuleContext { os: Os::Linux, arch: "x86_64".into(), features: Default::default() };
+        let ctx = RuleContext { os: Os::Linux, os_version: None, arch: "x86_64".into(), features: Default::default() };
         let items = game_items(&v, &ctx).unwrap();
         assert!(matches!(download_all(dir.path(), &items, &fetcher, 1, &|_, _| {}), Err(MojangError::UnsafePath(_))));
     }

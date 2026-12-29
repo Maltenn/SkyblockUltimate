@@ -127,6 +127,7 @@ import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
+import io.github.maltenn.skyblockultimate.platform.render.GameWindowHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import io.github.maltenn.skyblockultimate.platform.render.HudFixHook;
@@ -580,7 +581,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ToolKeyHook.install(services.toolKeys(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
-                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post);
+                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post, id -> {
+            // Elsewhere the press would change something the player cannot see.
+            if (!session.context().onSkyblock()) return;
+            var enabled = Setting.toggle(id.value() + ".enabled", false);
+            kernel.settings().set(enabled, !kernel.settings().get(enabled));
+            kernel.features().refresh();
+        });
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
@@ -973,6 +980,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
             BodyFadeHook.tick(client, services.bodyFades(), session.context().onSkyblock());
             if (reeledItems != null) reeledItems.tick(client, session.context().onSkyblock());
+            GameWindowHook.tick(client, services.gameWindow());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
             HeldStillHook.tick(services.heldItems(), session.context().onSkyblock());
             SmoothSwapHook.tick(client, session.context().onSkyblock());

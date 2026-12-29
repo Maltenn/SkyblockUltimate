@@ -31,6 +31,8 @@ pub struct VersionFile {
 
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct Arguments {
+    #[serde(default, rename = "default-user-jvm")]
+    pub default_user_jvm: Vec<Value>,
     #[serde(default)]
     pub game: Vec<Value>,
     #[serde(default)]
@@ -99,6 +101,13 @@ pub fn merge(child: &VersionFile, parent: &VersionFile) -> VersionFile {
         inherits_from: None,
         main_class: child.main_class.clone().or_else(|| parent.main_class.clone()),
         arguments: Arguments {
+            default_user_jvm: parent
+                .arguments
+                .default_user_jvm
+                .iter()
+                .chain(&child.arguments.default_user_jvm)
+                .cloned()
+                .collect(),
             game: parent.arguments.game.iter().chain(&child.arguments.game).cloned().collect(),
             jvm: parent.arguments.jvm.iter().chain(&child.arguments.jvm).cloned().collect(),
         },
@@ -114,6 +123,8 @@ pub fn merge(child: &VersionFile, parent: &VersionFile) -> VersionFile {
 #[derive(Debug, Clone)]
 pub struct RuleContext {
     pub os: Os,
+    /// Numeric version components (major, minor, build on Windows).
+    pub os_version: Option<Vec<u32>>,
     /// `x86_64`, `aarch64`, ...
     pub arch: String,
     /// Feature flags (`is_demo_user`, `has_custom_resolution`, `is_quick_play_multiplayer`, ...).
@@ -122,8 +133,41 @@ pub struct RuleContext {
 
 impl RuleContext {
     pub fn current() -> Self {
-        RuleContext { os: Os::current(), arch: std::env::consts::ARCH.into(), features: BTreeMap::new() }
+        RuleContext {
+            os: Os::current(),
+            #[cfg(windows)]
+            os_version: windows_version(),
+            #[cfg(not(windows))]
+            os_version: None,
+            arch: std::env::consts::ARCH.into(),
+            features: BTreeMap::new(),
+        }
     }
+}
+
+#[cfg(windows)]
+fn windows_version() -> Option<Vec<u32>> {
+    use windows_sys::Wdk::System::SystemServices::RtlGetVersion;
+    use windows_sys::Win32::System::SystemInformation::OSVERSIONINFOW;
+
+    let mut info = OSVERSIONINFOW { dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32, ..Default::default() };
+    // SAFETY: info is writable and its size field identifies the exact structure passed.
+    // RtlGetVersion reports the actual build even without a compatibility manifest.
+    let status = unsafe { RtlGetVersion(&mut info) };
+    (status == 0).then_some(vec![info.dwMajorVersion, info.dwMinorVersion, info.dwBuildNumber])
+}
+
+fn version_in_range(version: Option<&[u32]>, range: &Value) -> bool {
+    // If Windows can't report its build, use current defaults (only open-ended upper ranges).
+    let Some(version) = version else { return range.get("max").is_none() };
+    // Missing trailing components are zero, e.g. 10.1 equals 10.1.0.
+    let compare = |bound: &Value| {
+        let mut parts = bound.as_str()?.split('.').map(str::parse::<u32>).collect::<Result<Vec<_>, _>>().ok()?;
+        parts.resize(parts.len().max(version.len()), 0);
+        Some(version.iter().copied().chain(std::iter::repeat(0)).take(parts.len()).cmp(parts))
+    };
+    range.get("min").is_none_or(|min| compare(min).is_some_and(|c| !c.is_lt()))
+        && range.get("max").is_none_or(|max| compare(max).is_some_and(|c| !c.is_gt()))
 }
 
 /// Mojang's rule lists: the last matching rule decides; no rules means allowed.
@@ -137,6 +181,9 @@ pub fn rules_allow(rules: &[Value], ctx: &RuleContext) -> bool {
         if let Some(os) = rule.get("os") {
             if let Some(name) = os.get("name").and_then(Value::as_str) {
                 matches &= name == ctx.os.mojang_name();
+            }
+            if let Some(range) = os.get("versionRange") {
+                matches &= version_in_range(ctx.os_version.as_deref(), range);
             }
             if let Some(arch) = os.get("arch").and_then(Value::as_str) {
                 let ours = match ctx.arch.as_str() {
@@ -260,6 +307,32 @@ pub enum LaunchError {
     UnknownPlaceholder(String),
 }
 
+fn is_collector(arg: &str) -> bool {
+    matches!(
+        arg,
+        "-XX:+UseG1GC"
+            | "-XX:+UseZGC"
+            | "-XX:+UseShenandoahGC"
+            | "-XX:+UseParallelGC"
+            | "-XX:+UseSerialGC"
+            | "-XX:+UseEpsilonGC"
+    )
+}
+
+/// Keep each rule's values together so skipping a collector also skips its tuning.
+fn argument_values<'a>(arg: &'a Value, ctx: &RuleContext) -> Vec<&'a str> {
+    if let Some(rules) = arg.get("rules").and_then(Value::as_array)
+        && !rules_allow(rules, ctx)
+    {
+        return vec![];
+    }
+    match arg.get("value").unwrap_or(arg) {
+        Value::String(s) => vec![s],
+        Value::Array(a) => a.iter().filter_map(Value::as_str).collect(),
+        _ => vec![],
+    }
+}
+
 /// The full command: program and arguments. Tokens appear only here, never in a log line; callers
 /// that print the command must use [`redact`].
 pub fn command(input: &LaunchInput) -> Result<Vec<String>, LaunchError> {
@@ -301,35 +374,51 @@ pub fn command(input: &LaunchInput) -> Result<Vec<String>, LaunchError> {
         ("library_directory", libs.to_string_lossy().into_owned()),
     ]);
 
-    let expand = |args: &[Value], out: &mut Vec<String>| -> Result<(), LaunchError> {
-        for arg in args {
-            let values: Vec<&str> = match arg {
-                Value::String(s) => vec![s],
-                Value::Object(o) => {
-                    let rules = o.get("rules").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
-                    if !rules_allow(rules, input.ctx) {
-                        continue;
-                    }
-                    match o.get("value") {
-                        Some(Value::String(s)) => vec![s],
-                        Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).collect(),
-                        _ => vec![],
-                    }
+    let mut cmd = vec![input.java.to_string_lossy().into_owned()];
+    let player_gc = input.extra_jvm.iter().rposition(|a| is_collector(a));
+    let mut have_gc = player_gc.is_some();
+    let mut append_jvm = |arg: &Value, defaults: bool, cmd: &mut Vec<String>| -> Result<(), LaunchError> {
+        let block = argument_values(arg, input.ctx);
+        // The Windows ranges overlap at 10.0.17134. Only the first matching block wins.
+        if have_gc && block.iter().any(|a| is_collector(a)) {
+            return Ok(());
+        }
+        for option in block {
+            if is_collector(option) {
+                if have_gc {
+                    continue;
                 }
-                _ => vec![],
-            };
-            for value in values {
-                out.push(substitute(value, &vars)?);
+                have_gc = true;
+            }
+            // Explicit -Xmx supersedes ergonomic heap sizing. Omit misleading limits from logs.
+            if defaults && (option.starts_with("-XX:ErgoHeapSizeLimit=") || option.starts_with("-XX:MaxRAMPercentage="))
+            {
+                continue;
+            }
+            if !option.starts_with("-Xmx") && !option.starts_with("-XX:MaxHeapSize=") {
+                cmd.push(substitute(option, &vars)?);
             }
         }
         Ok(())
     };
-
-    let mut cmd = vec![input.java.to_string_lossy().into_owned(), format!("-Xmx{}M", input.max_memory_mb)];
-    expand(&v.arguments.jvm, &mut cmd)?;
-    cmd.extend(input.extra_jvm.iter().cloned());
+    for arg in &v.arguments.default_user_jvm {
+        append_jvm(arg, true, &mut cmd)?;
+    }
+    cmd.push(format!("-Xmx{}M", input.max_memory_mb));
+    for arg in &v.arguments.jvm {
+        append_jvm(arg, false, &mut cmd)?;
+    }
+    for (i, arg) in input.extra_jvm.iter().enumerate() {
+        if !is_collector(arg) || Some(i) == player_gc {
+            cmd.push(arg.clone());
+        }
+    }
     cmd.push(v.main_class.clone().ok_or_else(|| LaunchError::NoMainClass(v.id.clone()))?);
-    expand(&v.arguments.game, &mut cmd)?;
+    for arg in &v.arguments.game {
+        for value in argument_values(arg, input.ctx) {
+            cmd.push(substitute(value, &vars)?);
+        }
+    }
     if let Some((w, h)) = input.resolution {
         cmd.extend(["--width".into(), w.to_string(), "--height".into(), h.to_string()]);
     }
@@ -381,7 +470,7 @@ mod tests {
         serde_json::from_str(include_str!("../tests/fixtures/fabric-sample.json")).unwrap()
     }
     fn ctx(os: Os) -> RuleContext {
-        RuleContext { os, arch: "x86_64".into(), features: BTreeMap::new() }
+        RuleContext { os, os_version: None, arch: "x86_64".into(), features: BTreeMap::new() }
     }
     fn account() -> Account {
         Account {
@@ -420,6 +509,20 @@ mod tests {
     }
 
     #[test]
+    fn version_ranges_are_numeric_and_inclusive() {
+        let rules = [serde_json::json!({"action":"allow","os":{"name":"windows",
+            "versionRange":{"min":"10.0.17134","max":"10.1"}}})];
+        let mut c = ctx(Os::Windows);
+        assert!(!rules_allow(&rules, &c));
+        for (version, allowed) in
+            [([10, 0, 9200], false), ([10, 0, 17134], true), ([10, 1, 0], true), ([10, 1, 1], false)]
+        {
+            c.os_version = Some(version.into());
+            assert_eq!(rules_allow(&rules, &c), allowed);
+        }
+    }
+
+    #[test]
     fn merge_prefers_fabric_libraries_and_main_class() {
         let merged = merge(&child(), &parent());
         assert_eq!(merged.main_class.as_deref(), Some("net.fabricmc.loader.impl.launch.knot.KnotClient"));
@@ -452,7 +555,7 @@ mod tests {
             fullscreen: false,
         };
         let cmd = command(&input).unwrap();
-        assert_eq!(cmd[1], "-Xmx4096M");
+        assert!(cmd.iter().any(|a| a == "-Xmx4096M"));
         assert!(!cmd.iter().any(|a| a == "--width" || a == "--fullscreen"));
         assert!(cmd.iter().any(|a| a == "-Dos.name=Windows 10"), "windows-only JVM argument kept");
         assert!(!cmd.iter().any(|a| a == "-XstartOnFirstThread"), "mac-only JVM argument dropped");
@@ -463,6 +566,109 @@ mod tests {
         assert_eq!(cmd[main + 1..main + 3], ["--username".to_string(), "Player".to_string()]);
         assert!(!cmd.iter().any(|a| a == "--demo"));
         assert!(redact(&cmd, &acc).iter().all(|a| !a.contains("SECRET-TOKEN")));
+    }
+
+    #[test]
+    fn mojang_defaults_select_one_collector() {
+        let version = merge(&child(), &parent());
+        for (os, build, gc) in [
+            (Os::Windows, Some(26100), "-XX:+UseZGC"),
+            (Os::Windows, Some(17134), "-XX:+UseZGC"),
+            (Os::Windows, Some(17133), "-XX:+UseG1GC"),
+            (Os::Windows, Some(9200), "-XX:+UseG1GC"),
+            (Os::Windows, None, "-XX:+UseZGC"),
+            (Os::MacOs, None, "-XX:+UseZGC"),
+            (Os::Linux, None, "-XX:+UseZGC"),
+        ] {
+            let mut c = ctx(os);
+            c.os_version = build.map(|n| vec![10, 0, n]);
+            let cmd = sample_command(&version, &c, "");
+            assert_eq!(collectors(&cmd), [gc], "{c:?}");
+            let heaps: Vec<_> = cmd.iter().filter(|a| a.starts_with("-Xmx")).collect();
+            assert_eq!(heaps, ["-Xmx3072M"]);
+            assert!(!cmd.iter().any(|a| a.contains("ErgoHeapSizeLimit") || a.contains("MaxRAMPercentage")));
+            assert!(cmd.iter().any(|a| a == "-XX:+AlwaysPreTouch"));
+            for arg in parent().arguments.default_user_jvm[2]["value"].as_array().unwrap() {
+                assert_eq!(cmd.iter().any(|a| a == arg.as_str().unwrap()), gc == "-XX:+UseG1GC");
+            }
+        }
+    }
+
+    fn collectors(cmd: &[String]) -> Vec<&str> {
+        cmd.iter().map(String::as_str).filter(|s| s.starts_with("-XX:+Use") && s.ends_with("GC")).collect()
+    }
+
+    fn sample_command(version: &VersionFile, c: &RuleContext, extra: &str) -> Vec<String> {
+        command(&LaunchInput {
+            version,
+            account: &account(),
+            layout: &Layout { game_dir: "/g".into(), shared_dir: "/s".into(), natives_dir: "/n".into() },
+            ctx: c,
+            java: Path::new("/j/java"),
+            max_memory_mb: 3072,
+            launcher_version: "0.1.0",
+            extra_jvm: &parse_jvm_args(extra).unwrap(),
+            resolution: None,
+            fullscreen: false,
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn conflicting_version_options_cannot_add_a_second_collector_or_heap_limit() {
+        let mut version = parent();
+        version.arguments.default_user_jvm[1]["value"] =
+            serde_json::json!(["-XX:+UseZGC", "-XX:+UseSerialGC", "-Xmx1G"]);
+        version.arguments.jvm.push(serde_json::json!({"value":["-XX:+UseG1GC","-XX:G1ReservePercent=20"]}));
+        version.arguments.jvm.push(serde_json::json!("-XX:MaxHeapSize=1G"));
+        let cmd = sample_command(&version, &ctx(Os::Linux), "");
+        assert_eq!(collectors(&cmd), ["-XX:+UseZGC"]);
+        assert!(!cmd.iter().any(|a| a.contains("G1ReservePercent") || a.contains("MaxHeapSize") || a == "-Xmx1G"));
+    }
+
+    #[test]
+    fn player_collector_replaces_the_whole_block() {
+        let version = merge(&child(), &parent());
+        for build in [9200, 26100] {
+            let mut c = ctx(Os::Windows);
+            c.os_version = Some(vec![10, 0, build]);
+            for gc in ["G1", "Z", "Shenandoah", "Parallel", "Serial", "Epsilon"] {
+                let option = format!("-XX:+Use{gc}GC");
+                let cmd = sample_command(&version, &c, &option);
+                assert_eq!(collectors(&cmd), [option.as_str()]);
+                assert!(cmd.iter().any(|a| a == "-XX:+UseCompactObjectHeaders"));
+                assert!(
+                    !cmd.iter().any(|a| a.starts_with("-XX:G1")
+                        || a.contains("UnlockExperimental")
+                        || a.contains("MaxGCPause"))
+                );
+            }
+        }
+        let cmd = sample_command(&version, &ctx(Os::Linux), "-XX:+UseSerialGC -XX:+UseG1GC");
+        assert_eq!(collectors(&cmd), ["-XX:+UseG1GC"]);
+        assert!(!is_collector("-XX:+UseZgc"));
+    }
+
+    #[test]
+    fn player_overrides_follow_defaults_before_main() {
+        let version = merge(&child(), &parent());
+        let cmd = sample_command(&version, &ctx(Os::Linux), "-XX:-UseStringDeduplication");
+        let pos = |arg: &str| cmd.iter().position(|a| a == arg).unwrap();
+        let override_at = pos("-XX:-UseStringDeduplication");
+        assert!(pos("-XX:+UseStringDeduplication") < override_at);
+        assert!(override_at < pos(version.main_class.as_deref().unwrap()));
+    }
+
+    #[test]
+    fn missing_defaults_keep_the_old_command() {
+        let version = serde_json::from_value(serde_json::json!({
+            "id":"old", "mainClass":"Main", "arguments":{"jvm":["-Dold"], "game":["--demo"]}
+        }))
+        .unwrap();
+        assert_eq!(
+            sample_command(&version, &ctx(Os::Windows), "-Dplayer"),
+            ["/j/java", "-Xmx3072M", "-Dold", "-Dplayer", "Main", "--demo"]
+        );
     }
 
     #[test]
@@ -500,6 +706,8 @@ mod tests {
         assert!(parse_jvm_args("-jar x").is_err());
         assert!(parse_jvm_args("--class-path=evil.jar").is_err() && parse_jvm_args("--module-path=x").is_err());
         assert!(parse_jvm_args("-Xmx8G").is_err());
+        // Accepted before Mojang's defaults were added: refusing it now would stop saved setups from starting.
+        assert!(parse_jvm_args("-XX:MaxHeapSize=8G").is_ok());
         assert!(parse_jvm_args("-Djava.class.path=x").is_err());
         assert!(parse_jvm_args("-javaagent:evil.jar").is_err());
         assert!(parse_jvm_args("-agentpath:/x.so").is_err());
