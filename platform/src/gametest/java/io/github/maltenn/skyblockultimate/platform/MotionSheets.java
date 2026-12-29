@@ -443,7 +443,7 @@ final class MotionSheets {
     private void levels(String look, String design) {
         hold(true);
         Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
-        for (int scale : look.equals("overhaul") ? new int[] {2, 3, 4} : new int[] {2}) {
+        for (int scale : look.equals("overhaul") ? new int[] {2, 4} : new int[] {2}) {
             scale(scale);
             Rect area = context.computeOnClient(client -> {
                 float w = client.getWindow().getGuiScaledWidth();
@@ -466,17 +466,18 @@ final class MotionSheets {
             frames.add(shot(area));
             rest(clock);
             compose(name + "-levels", frames);
+            if (scale != 2 || !look.equals("overhaul")) {
+                continue; // the films show the same in each look
+            }
             level("Farming", 60, 60);
             film(name + "-level-60", clock, area, 0, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320, 1440, 1560, 1680, 1800, 1920, 2040,
                     2160, 2280, 2400, 2520, 2640, 2760, 2880, 3000, 3300, 4700);
             rest(clock);
-            if (scale == 2) {
-                for (int each : new int[] {12, 40, 59}) {
-                    level("Farming", each, 60);
-                    film(name + "-level-" + each, clock, area, 0, 80, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1040, 1120, 1200, 1280,
-                            1360, 1500, 2300);
-                    rest(clock);
-                }
+            for (int each : new int[] {12, 40}) {
+                level("Farming", each, 60);
+                film(name + "-level-" + each, clock, area, 0, 80, 160, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1040, 1120, 1200, 1280,
+                        1360, 1500, 2300);
+                rest(clock);
             }
         }
         scale(2);
