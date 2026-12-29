@@ -590,7 +590,10 @@ final class MotionSheets {
 
     private void step(Function<Minecraft, AnimationClock> clock, double ms) {
         context.computeOnClient(client -> {
-            clock.apply(client).advanceMillis(ms);
+            // The clock takes 100 ms at most at a time.
+            for (double left = ms; left > 0; left -= 100) {
+                clock.apply(client).advanceMillis(Math.min(100, left));
+            }
             return null;
         });
         context.waitTicks(1);

@@ -66,7 +66,7 @@ final class Reveal {
     // ---- party --------------------------------------------------------------------------------------------------
 
     /** When each throw goes up, how many pieces it has, and how far beside the item it starts. */
-    private static final int[][] THROWS = {{260, 46, 0}, {900, 22, -62}, {1050, 22, 62}, {1900, 30, 0}};
+    private static final int[][] THROWS = {{260, 76, 0}, {900, 24, -92}, {1040, 24, 92}, {1900, 48, 0}, {3500, 40, 0}};
     private static final Confetti.Area SKY = new Confetti.Area(0, 0, W, H);
 
     private static void party(Painter out, RevealPlan plan, double elapsed, boolean still) {
@@ -77,11 +77,14 @@ final class Reveal {
         float cx = W / 2;
         float cy = 3 + ICON / 2;
         int bright = Colors.mix(plan.rgb(), WHITE, 0.35f);
-        // Its own dusk, so that the words can be read before any sky.
-        out.radialLight(cx, H / 2, W / 2 * grown, H * 0.62f * grown, 0xC805061A);
-        out.radialLight(cx, H / 2, W * 0.4f * grown, H * 0.5f * grown, 0x9005061A);
-        RAYS.paint(out, cx, cy, 112 * grown, 60 * grown, 12, still ? 0 : elapsed / 26_000, Colors.withAlpha(bright, 0x78));
-        out.radialLight(cx, cy, 46 * grown, 34 * grown, Colors.withAlpha(bright, 0xB0));
+        // A fan of light and dark blocks: it brings its own ground, so it looks the same before any sky.
+        double turned = still ? 0 : elapsed / 26_000;
+        RAYS.paint(out, cx, cy, 116 * grown, 18 * grown, 60 * grown, 12, turned,
+                Colors.mix(plan.rgb(), 0xFF10122A, 0.22f));
+        RAYS.paint(out, cx, cy, 116 * grown, 18 * grown, 60 * grown, 12, turned + 0.5 / 12,
+                Colors.mix(plan.rgb(), 0xFF0A0B20, 0.8f));
+        out.radialLight(cx, 58, 100 * grown, 26 * grown, 0xB805061A);
+        out.radialLight(cx, cy, 42 * grown, 30 * grown, Colors.withAlpha(Colors.mix(bright, WHITE, 0.3f), 0xD0));
         float flash = still || elapsed < THROWS[0][0] ? 0 : 1 - part(elapsed, THROWS[0][0], 320);
         if (flash > 0) {
             out.radialLight(cx, cy, 90, 60, Colors.withAlpha(WHITE, Math.round(0xC0 * flash * flash)));
@@ -102,8 +105,14 @@ final class Reveal {
             for (int i = 0; i < THROWS.length; i++) {
                 int[] one = THROWS[i];
                 boolean middle = one[2] == 0;
-                Confetti.paint(out, one[1], elapsed - one[0], cx + one[2], middle ? cy : H - 14, middle ? 112 : 50,
-                        middle ? 17 : 46, SKY, colors, 11 * i);
+                if (one[0] + 1200 > leaves) {
+                    continue; // it would not be down before the card goes
+                }
+                if (middle) {
+                    Confetti.burst(out, one[1], elapsed - one[0], cx, cy, 116, 50, SKY, colors, 11 * i);
+                } else {
+                    Confetti.paint(out, one[1], elapsed - one[0], cx + one[2], H - 8, 34, 60, SKY, colors, 11 * i);
+                }
             }
         }
         // The name comes down on its place, from large to its size.
@@ -192,7 +201,7 @@ final class Reveal {
         float cy = LINTEL + 1 + ICON / 2;
         out.fillGradient(SIDE, LINTEL, 2 * HALF, TALL, 0, 0xFF3A2412, 0xFF5A3816, 0.55f, 0xFF24140C);
         out.radialLight(cx, cy, 120, 70, 0xB0FFB04A);
-        RAYS.paint(out, cx, cy, 116, 72, 11, still ? 0 : elapsed / 34_000, 0x48FFE2A0);
+        RAYS.paint(out, cx, cy, 116, 72, 72, 11, still ? 0 : elapsed / 34_000, 0x48FFE2A0);
         out.radialLight(cx, cy, 52, 40, 0xE0FFE9B8);
         if (!still) {
             for (int i = 0; i < 12; i++) {

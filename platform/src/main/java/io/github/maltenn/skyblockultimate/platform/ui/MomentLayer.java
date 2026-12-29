@@ -132,6 +132,7 @@ public final class MomentLayer {
         float cx = box.centerX();
         float cy = box.centerY();
         backdrop(painter, growth, age, still, cx, cy + motion.dy(), motion.alpha(), box, room);
+        sparks(painter, growth, age, still, cx, cy, room);
         float scale = place.scale() * motion.scale();
         Painter out = fader.wrap(painter, motion.alpha());
         // Around the middle of the box, so that it grows out of its own place on the way up.
@@ -149,7 +150,6 @@ public final class MomentLayer {
         out.popClip();
         out.popTransform();
         rings(painter, fader, growth, age, still, box, room, motion.alpha());
-        sparks(painter, growth, age, still, cx, cy, room);
         if (place.label() && motion.label() > 0) {
             fader.wrap(painter, motion.alpha() * motion.label());
             label(out, moment.label(), cx, place.bottom() + 4, Colors.mix(growth.color(), WHITE, 0.35f));
@@ -172,11 +172,11 @@ public final class MomentLayer {
         }
         if (growth.step() > 0) {
             float open = growth.peak() ? 1.5f : 1.15f;
-            RAYS.paint(out, cx, cy, Math.min(wide * open, Math.min(cx - room.x(), room.right() - cx)) * grown, tall * grown,
+            RAYS.paint(out, cx, cy, Math.min(wide * open, Math.min(cx - room.x(), room.right() - cx)) * grown, tall * grown, tall * grown,
                     10 + 2 * growth.step(), still ? 0 : age / 24_000,
-                    Colors.withAlpha(Colors.mix(growth.color(), WHITE, 0.2f), Math.round(170 * strength)));
+                    Colors.withAlpha(Colors.mix(growth.color(), WHITE, 0.2f), Math.round(235 * strength)));
         }
-        out.radialLight(cx, cy, wide * grown, tall * grown, Colors.withAlpha(growth.color(), Math.round(200 * strength)));
+        out.radialLight(cx, cy, wide * grown, tall * grown, Colors.withAlpha(growth.color(), Math.round(230 * strength)));
     }
 
     private static void rings(Painter painter, AlphaPainter fader, LevelGrowth growth, double age, boolean still, Rect box,
@@ -198,18 +198,18 @@ public final class MomentLayer {
         }
     }
 
-    /** Small blocks in the colour of the level fly up and fall; a second time for a level that ends a ten. */
+    /** Small blocks in the colour of the level fly out from behind the box; a second time for a level that ends a ten. */
     private static void sparks(Painter out, LevelGrowth growth, double age, boolean still, float cx, float cy, Rect room) {
         if (still) {
             return;
         }
         var area = new Confetti.Area(room.x(), room.y(), room.right(), room.bottom());
         int[] colors = {growth.color(), Colors.mix(growth.color(), WHITE, 0.45f), LevelGrowth.color(Math.max(0, growth.heat() - 0.25f))};
-        float reach = 46 + 80 * growth.heat() + 24 * growth.step();
-        float lift = Math.min(24 + 34 * growth.heat(), Math.max(6, cy - room.y() - 8));
+        float reach = 58 + 90 * growth.heat() + 24 * growth.step();
+        float lift = 34 + 44 * growth.heat() + 6 * growth.step();
         int first = growth.step() > 0 ? growth.pixels() / 2 : growth.pixels();
-        Confetti.paint(out, first, age - MomentMotion.BURST_AT, cx, cy, reach, lift, area, colors, 3);
-        Confetti.paint(out, growth.pixels() - first, age - MomentMotion.AGAIN_AT, cx, cy, reach * 1.3f, lift, area, colors, 17);
+        Confetti.burst(out, first, age - MomentMotion.BURST_AT, cx, cy, reach, lift, area, colors, 3);
+        Confetti.burst(out, growth.pixels() - first, age - MomentMotion.AGAIN_AT, cx, cy, reach * 1.25f, lift * 1.2f, area, colors, 17);
     }
 
     /** The highest level there is: the climb in small blocks, which run together under the number that lands on them. */
@@ -229,8 +229,8 @@ public final class MomentLayer {
         float tall = Math.min(cy - room.y(), room.bottom() - cy);
         float landed = still ? 1 : (float) Math.clamp((age - MomentMotion.PEAK_AT) / 380, 0, 1);
         if (landed > 0) {
-            RAYS.paint(painter, cx, cy, Math.min(half, 150) * landed, Math.min(tall, 74) * landed, 14, still ? 0 : age / 20_000,
-                    Colors.withAlpha(0xFFFFDD8C, Math.round(150 * motion.alpha())));
+            RAYS.paint(painter, cx, cy, Math.min(half, 160) * landed, Math.min(tall, 78) * landed, Math.min(tall, 78) * landed, 14, still ? 0 : age / 20_000,
+                    Colors.withAlpha(0xFFFFD878, Math.round(210 * motion.alpha())));
             painter.radialLight(cx, cy, Math.min(half, 110) * landed, Math.min(tall, 62) * landed,
                     Colors.withAlpha(growth.color(), Math.round(190 * motion.alpha())));
         }
@@ -249,6 +249,13 @@ public final class MomentLayer {
             for (int side = -1; side <= 1; side += 2) {
                 block(out, cx + side * (from + run), cy, 7 * scale, LevelGrowth.color(0.3f));
             }
+        }
+        var area = new Confetti.Area(room.x(), room.y(), room.right(), room.bottom());
+        if (!still) {
+            Confetti.burst(painter, growth.pixels(), age - MomentMotion.PEAK_AT, cx, cy, 190, 80, area, PEAK_COLORS, 5);
+            Confetti.burst(painter, 30, age - 1900, cx - box.width() / 2 - run, cy, 70, 60, area, PEAK_COLORS, 23);
+            Confetti.burst(painter, 30, age - 2050, cx + box.width() / 2 + run, cy, 70, 60, area, PEAK_COLORS, 31);
+            Confetti.burst(painter, 60, age - 2900, cx, cy, 170, 74, area, PEAK_COLORS, 47);
         }
         fader.wrap(painter, motion.alpha() * motion.box());
         out.pushTransform(cx, cy + motion.dy(), scale * motion.scale());
@@ -273,14 +280,6 @@ public final class MomentLayer {
         }
         out.popTransform();
         rings(painter, fader, growth, age, still, box, room, motion.alpha());
-        var area = new Confetti.Area(room.x(), room.y(), room.right(), room.bottom());
-        float lift = Math.max(6, Math.min(cy - room.y() - 8, 60));
-        if (!still) {
-            Confetti.paint(painter, growth.pixels(), age - MomentMotion.PEAK_AT, cx, cy, 150, lift, area, PEAK_COLORS, 5);
-            Confetti.paint(painter, 24, age - 1900, cx - box.width() / 2 - 60 * scale, cy, 60, lift, area, PEAK_COLORS, 23);
-            Confetti.paint(painter, 24, age - 2050, cx + box.width() / 2 + 60 * scale, cy, 60, lift, area, PEAK_COLORS, 31);
-            Confetti.paint(painter, 34, age - 2900, cx, cy, 130, lift, area, PEAK_COLORS, 47);
-        }
         if (place.label() && motion.label() > 0) {
             fader.wrap(painter, motion.alpha() * motion.label());
             label(out, moment.label() + " maxed", cx, place.bottom() + 4, 0xFFFFDC8A);
@@ -322,8 +321,10 @@ public final class MomentLayer {
             out.strokeRect(x, y, w, h, 1, 0, Colors.withAlpha(growth.color(), Math.round(255 * growth.heat())));
             return;
         }
-        int top = Colors.mix(growth.color(), NIGHT, 0.45f);
-        int bottom = Colors.mix(growth.color(), NIGHT, 0.74f);
+        // Gold over blue would be mud: toward the highest level the shade gets warm.
+        int shade = Colors.mix(NIGHT, 0xFF4E2300, Math.max(0, growth.heat() - 0.7f) / 0.3f);
+        int top = Colors.mix(growth.color(), shade, growth.peak() ? 0.12f : 0.45f - 0.2f * growth.heat());
+        int bottom = Colors.mix(growth.color(), shade, growth.peak() ? 0.55f : 0.74f - 0.12f * growth.heat());
         out.fillRect(x - 1, y + h + 1, w + 2, 3, 0, 0x7005061A);
         if (Surfaces.pixel(theme)) {
             out.fillRect(x, y, w, h, 0, Colors.mix(top, bottom, 0.5f));

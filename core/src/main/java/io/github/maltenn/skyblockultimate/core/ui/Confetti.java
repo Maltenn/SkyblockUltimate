@@ -9,6 +9,8 @@ public final class Confetti {
     public static final double MS = 1700;
     private static final float TOP_AT = 0.26f;
     private static final float SOFT = 5;
+    /** How far a burst sinks. */
+    private static final float SINK = 20;
 
     /** Where it may fly, in the painter's pixels. */
     public record Area(float left, float top, float right, float bottom) {
@@ -58,6 +60,37 @@ public final class Confetti {
             // It turns over as it falls: wide, narrow, wide.
             float turn = 0.3f + 0.7f * (float) Math.abs(Math.cos(elapsed * 0.004 * (0.6 + chance(i, salt + 4)) + i));
             piece(out, px, py, size, turn, Colors.scaleAlpha(color(colors, i), faint));
+        }
+    }
+
+    /**
+     * A burst to all sides, fast at first, then sinking.
+     *
+     * @param reachX how far to each side, {@code reachY} up and down; less where the area ends before
+     */
+    public static void burst(Painter out, int count, double elapsed, float x, float y, float reachX, float reachY, Area area,
+            int[] colors, int salt) {
+        if (elapsed <= 0 || elapsed >= MS || colors.length == 0) {
+            return;
+        }
+        float up = Math.clamp(y - area.top - SOFT, 0, reachY);
+        float down = Math.clamp(area.bottom - y - SINK - SOFT, 0, reachY);
+        for (int i = 0; i < count; i++) {
+            float age = (float) (elapsed / (MS * (0.62 + 0.38 * chance(i, salt + 1))));
+            if (age >= 1) {
+                continue;
+            }
+            double angle = i * 2.39996 + salt; // the golden angle: even all around, in no visible order
+            float way = (1 - (1 - age) * (1 - age) * (1 - age)) * (0.4f + 0.6f * chance(i, salt + 2));
+            float sin = (float) Math.sin(angle);
+            float px = x + (float) Math.cos(angle) * reachX * way;
+            float py = y + sin * (sin < 0 ? up : down) * way + SINK * age * age;
+            float size = 2 + (i * 5 + salt) % 4;
+            float faint = Math.min(1, (1 - age) / 0.35f) * inside(area, px, py, size);
+            if (faint > 0.02f) {
+                float turn = 0.35f + 0.65f * (float) Math.abs(Math.cos(elapsed * 0.004 * (0.6 + chance(i, salt + 4)) + i));
+                piece(out, px, py, size, turn, Colors.scaleAlpha(color(colors, i), faint));
+            }
         }
     }
 
