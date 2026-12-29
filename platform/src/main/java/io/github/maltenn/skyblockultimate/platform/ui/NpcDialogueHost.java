@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -223,7 +224,7 @@ public final class NpcDialogueHost {
 
                     @Override
                     public void extractRenderState(GuiGraphicsExtractor graphics) {
-                        if (!coversHotbar() && !VanillaMenus.coversHotbar()) {
+                        if (!coversHotbar() && !VanillaMenus.coversHotbar() && !underTabList(part)) {
                             vanilla.extractRenderState(graphics);
                         }
                     }
@@ -245,7 +246,8 @@ public final class NpcDialogueHost {
                     // On the smallest windows the lifted chat would lie on the cards; under an open tab list
                     // two texts would lie on each other up to a full HD screen at the largest GUI scale.
                     int height = graphics.guiHeight();
-                    if (height < ROOM_FOR_BOX && coversHotbar() || height < ROOM_FOR_LIST && TabListStyle.open()) {
+                    if (height < ROOM_FOR_BOX && coversHotbar() || TabListStyle.open() && (height < ROOM_FOR_LIST
+                            || TabListStyle.covers(ChatStyle.closedPlace(graphics.guiWidth(), height)))) {
                         return;
                     }
                     float lift = closedChatLift(graphics.guiWidth());
@@ -267,6 +269,12 @@ public final class NpcDialogueHost {
         } catch (RuntimeException e) {
             LOG.warn("Skyblock Ultimate: the NPC dialogue cannot lift the chat; the box covers its last lines", e);
         }
+    }
+
+    /** The tab list is see-through: bars it would half cover leave, as our cards do, and so does a line of text under it. */
+    private static boolean underTabList(Identifier part) {
+        return TabListStyle.coversBars() || part.equals(VanillaHudElements.HELD_ITEM_TOOLTIP) && TabListStyle.covers(VanillaElement.HELD_ITEM_NAME)
+                || part.equals(VanillaHudElements.OVERLAY_MESSAGE) && TabListStyle.covers(VanillaElement.ACTION_BAR);
     }
 
     /** How far up the chat is drawn now, for the box or for the health bar, in GUI pixels; below 0 beside the hotbar. */

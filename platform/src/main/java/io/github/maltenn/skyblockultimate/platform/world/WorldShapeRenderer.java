@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.world;
 
 import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
@@ -148,6 +150,7 @@ public final class WorldShapeRenderer {
                     double pixel = MarkerMath.labelPixels(look, depth, facing.focal, facing.height) * depth / facing.focal;
                     float scale = (float) (16 * pixel);
                     Vec3 centre = facing.at(at, 0, lift(pixel) + scale * ICON_ABOVE);
+                    if (facing.covered(centre, scale, scale)) continue;
                     icons.submit(icon.itemId(), centre, scale * ICON, view.pos, view.orientation, context.poseStack(),
                             context.submitNodeCollector());
                 }
@@ -400,6 +403,8 @@ public final class WorldShapeRenderer {
         /** Screen pixels of one block one block away, and the size of the picture. */
         final double focal;
         final int width, height;
+        /** The open tab list in screen pixels, or null. It is see-through, so nothing that is read stands under it. */
+        final Rect list = list();
 
         Facing(Quaternionfc orientation, Vec3 camera, float zoom, int width, int height) {
             this.camera = camera;
@@ -414,6 +419,21 @@ public final class WorldShapeRenderer {
         private static Vec3 turned(Quaternionfc orientation, float x, float y, float z) {
             var v = orientation.transform(new Vector3f(x, y, z));
             return new Vec3(v.x(), v.y(), v.z());
+        }
+
+        private static Rect list() {
+            Rect panel = TabListStyle.panel();
+            float scale = Minecraft.getInstance().getWindow().getGuiScale();
+            return panel == null ? null : new Rect(panel.x() * scale, panel.y() * scale, panel.width() * scale, panel.height() * scale);
+        }
+
+        /** Whether something this many blocks wide and high around that place touches the open tab list. */
+        boolean covered(Vec3 middle, double wide, double high) {
+            if (list == null) return false;
+            double block = focal / depth(middle);
+            Vec3 seen = middle.subtract(camera);
+            double x = seen.dot(right) * block + width / 2.0, y = height / 2.0 - seen.dot(up) * block;
+            return list.intersects(new Rect((float) (x - wide * block / 2), (float) (y - high * block / 2), (float) (wide * block), (float) (high * block)));
         }
 
         /** Blocks in front of the eyes, not along the line of sight, so text beside the middle is no larger. */
@@ -439,6 +459,9 @@ public final class WorldShapeRenderer {
         Vec3 at = vec(bar.position());
         double scale = BarMesh.scale(bar.marked(), at.distanceTo(camera));
         float text = (float) (BarMesh.HEIGHT * scale * 2);
+        // The bar and the number beside it.
+        double wide = BarMesh.WIDTH * scale + (bar.text().isEmpty() ? 0 : 2 * (text + WorldFont.width(bar.text(), 1) * text / 16));
+        if (facing.covered(at, wide, text)) return;
         Theme colors = theme.get();
         Gizmos.addGizmo((out, alpha) -> {
             BarMesh.build(bar.fill(), bar.argb(), bar.marked(), colors, (left, bottom, right, top, argb) ->
@@ -505,6 +528,7 @@ public final class WorldShapeRenderer {
         double pixel = pixels * depth / facing.focal;
         double half = WorldFont.width(text, pixels) / 2.0;
         Vec3 corner = facing.at(at, -half * pixel, lift(pixel));
+        if (facing.covered(facing.at(at, 0, lift(pixel) - LETTER_HEIGHT / 2.0 * pixel), (2 * half + 2) * pixel, (LETTER_HEIGHT + 2) * pixel)) return;
         int argb = afterSky(outline ? lighter(color) : color);
         onTop(Gizmos.addGizmo((out, alpha) -> letters(out, corner, text, withAlpha(argb, alpha), pixels, outline, facing)), throughWalls);
     }

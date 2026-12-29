@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -54,6 +55,7 @@ final class TabNumbers {
             return false;
         }
         TabHalves.drawnWidth = fit.width();
+        TabHalves.panel = new Rect(Math.round((screenWidth - fit.width()) / 2), 8, fit.width(), fit.height());
         int pad = TabHalves.PAD;
         float left = Math.round((screenWidth - fit.width()) / 2);
         float y = 8;
@@ -211,7 +213,9 @@ final class TabNumbers {
         painter.fillRect(x, y, right - x, 1, 0, 0x24FFFFFF);
         y += 5;
         List<TabListStyle.Row> heads = new ArrayList<>();
+        int players = 0;
         for (TabSheet.Group group : plan.players()) {
+            players += TabHalves.count(group.value(), group.slots().size());
             for (int slot : group.slots()) {
                 TabListStyle.Row row = rows.apply(slot);
                 if (row.head() != null) {
@@ -226,8 +230,8 @@ final class TabNumbers {
         for (int i = 0; i < shown; i++) {
             TabStrip.head(graphics, painter, theme, heads.get(i), x + 1 + i * (HEAD + HEAD_GAP), y, HEAD);
         }
-        if (heads.size() > shown) {
-            painter.text("+" + (heads.size() - shown), x + shown * (HEAD + HEAD_GAP) + 1, y, TextStyle.CAPTION,
+        if (shown > 0 && players > shown) {
+            painter.text("+" + (players - shown), x + shown * (HEAD + HEAD_GAP) + 1, y, TextStyle.CAPTION,
                     theme.color(ThemeTokens.TEXT_MUTED), TextShadow.SHADOW);
         }
         painter.text(words, right - wordsWidth, y, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
