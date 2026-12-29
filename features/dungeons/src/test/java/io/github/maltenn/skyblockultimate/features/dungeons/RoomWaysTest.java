@@ -81,6 +81,81 @@ class RoomWaysTest {
         assertTrue(way.points().stream().anyMatch(p -> p.x() > -185), way.toString());
     }
 
+    @Test void aDungeonbreakerGoesThroughTheWallThatCostsADetour() {
+        room.fill(15, 70, 1, 16, 89, 27, WALL);
+        Vec3 feet = at(12.5, 70, 3.5);
+        var chest = goal("chest", 24, 70, 3);
+        var around = settle(feet, chest);
+        assertFalse(around.kinds().contains(RoomRoute.DIG));
+        ways.breaker(true);
+        var way = settle(feet, chest);
+        assertTrue(way.arrives());
+        int dig = way.kinds().indexOf(RoomRoute.DIG);
+        assertTrue(dig > 0, way.toString());
+        // Two blocks thick and a body high.
+        assertEquals(4, way.blocks(dig).size());
+        assertTrue(way.blocks(dig).stream().allMatch(b -> (b.y() == 70 || b.y() == 71) && (b.x() == -185 || b.x() == -184)), way.toString());
+        assertEquals(1, way.digs().stream().filter(d -> !d.isEmpty()).count(), "one wall, one hole");
+
+        // The game says no to one of them: beside it, then not at all in a room where nothing breaks.
+        Vec3 no = way.blocks(dig).getFirst();
+        ways.barred(no);
+        way = settle(feet, chest);
+        assertTrue(way.kinds().contains(RoomRoute.DIG));
+        assertTrue(way.digs().stream().noneMatch(d -> d.contains(no)));
+        ways.breaker(false);
+        assertEquals(around.points(), settle(feet, chest).points());
+        ways.breaker(true);
+        info = new RoomInfo("Andesite", "puzzle", "1x1", Set.of(0), info.frame());
+        ways.leave();
+        assertFalse(settle(feet, chest).kinds().contains(RoomRoute.DIG), "never in a puzzle room");
+    }
+
+    @Test void nothingIsBrokenForAFewSteps() {
+        room.fill(15, 70, 1, 15, 89, 8, WALL);
+        ways.breaker(true);
+        assertFalse(settle(at(12.5, 70, 6.5), goal("chest", 18, 70, 6)).kinds().contains(RoomRoute.DIG));
+    }
+
+    @Test void throughAFloorAndNotThroughChestsOrThickWalls() {
+        // Upstairs, with the only stairs far away: none at all.
+        room.fill(1, 78, 1, 29, 78, 29, WALL);
+        ways.breaker(true);
+        var below = goal("chest", 15, 70, 15);
+        var way = settle(at(15.5, 79, 10.5), below);
+        assertTrue(way.arrives());
+        int dig = way.kinds().indexOf(RoomRoute.DIG);
+        assertEquals(1, way.blocks(dig).size());
+        assertEquals(78, way.blocks(dig).getFirst().y());
+        // Six blocks of wall are too many, and a wall of chests is not one to break.
+        room.fill(1, 78, 1, 29, 78, 29, 0).fill(12, 70, 1, 17, 89, 29, WALL);
+        assertFalse(settle(at(3.5, 70, 10.5), goal("chest", 25, 70, 10)).arrives());
+        room.fill(12, 70, 1, 17, 89, 29, 0).fill(15, 70, 1, 15, 89, 29, 14);
+        assertFalse(settle(at(3.5, 70, 10.5), goal("chest", 25, 70, 10)).arrives());
+    }
+
+    @Test void theWayOutOfTheRoom() {
+        room.fill(15, 70, 1, 15, 89, 24, WALL);
+        // The door is in the seam beyond the last column.
+        var door = goal(RoomRoute.DOOR, 31, 70, 15);
+        var way = settle(at(3.5, 70, 5.5), door);
+        assertTrue(way.arrives(), "as far as a locked door");
+        assertTrue(way.points().size() > 2, "around the wall");
+        room.fill(29, 70, 14, 30, 72, 16, 0);
+        way = settle(at(3.5, 70, 5.5), door);
+        assertTrue(way.arrives());
+        assertTrue(way.points().getLast().distanceTo(door.centre()) < 3);
+        assertEquals(door, way.goal());
+    }
+
+    @Test void aWayOfOldThroughAWallThatStandsAgain() {
+        room.fill(15, 70, 1, 16, 89, 27, WALL);
+        known = List.of(leg("walk", 2, 70, 5, "walk", 26, 70, 5, "chest", 27, 70, 5));
+        assertFalse(settle(at(3.5, 70, 5.5), goal("chest", 27, 70, 5)).walked());
+        room.fill(15, 70, 4, 16, 73, 6, 0);
+        assertTrue(settle(at(3.5, 70, 5.5), goal("chest", 27, 70, 5)).walked());
+    }
+
     @Test void aMereDirectionTurnsToWhatIsNear() {
         // No ground to read, as without the service: only the direction, for the whole visit.
         room.loaded = false;
@@ -165,13 +240,17 @@ class RoomWaysTest {
     }
 
     /** The largest room there is, full of pillars, with ten secrets. */
-    @Test void theLargestRoomStaysWithinTheBudget() {
+    @Test void theLargestRoomStaysWithinTheBudget() { largest(false); }
+    @Test void andWithADungeonbreaker() { largest(true); }
+
+    private void largest(boolean breaker) {
         var cells = Set.of(0, 1, 6, 7);
         var big = new RoomBlocks(cells, 140);
         for (int x = 4; x < 60; x += 4) for (int z = 4; z < 60; z += 4) big.fill(x, 70, z, x, 70 + (x * 7 + z * 3) % 20, z, WALL);
         for (int y : new int[] {76, 83, 90}) big.fill(2, y, 2, 40, y, 40, WALL);
         var counted = new RoomWaysFuzzTest.Counted(big.reader);
         var ways = new RoomWays(counted);
+        ways.breaker(breaker);
         var info = new RoomInfo("Andesite", "normal", "2x2", cells, new RoomFrame(-200, 140, -200, 0));
         var goals = new ArrayList<RoomGoal>();
         for (int i = 0; i < 10; i++) goals.add(goal("chest", 3 + i * 6, 70, 3 + i * 17 % 56));

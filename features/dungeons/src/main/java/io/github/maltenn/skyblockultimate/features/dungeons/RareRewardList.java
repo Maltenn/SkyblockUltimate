@@ -16,6 +16,10 @@ final class RareRewardList {
             "First Master Star", "Second Master Star", "Third Master Star", "Fourth Master Star", // M3-M6
             "Fifth Master Star", "Dark Claymore", "Shiny Necron's Handle"); // M7
 
+    /** Worth reading about when somebody else gets one. */
+    static final RareRewardList GREAT = new RareRewardList("Necron's Handle, Shadow Warp, Wither Shield, Implosion, Necron Dye, "
+            + "Fifth Master Star, Dark Claymore, Giant's Sword");
+
     private final Set<String> names = new HashSet<>();
 
     RareRewardList(String items) {

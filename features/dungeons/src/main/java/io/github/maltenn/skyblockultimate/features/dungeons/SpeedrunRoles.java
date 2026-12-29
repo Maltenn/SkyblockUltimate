@@ -33,6 +33,8 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
 
     public static final ValueKey<String> CURRENT = ValueKey.of("dungeon.role", String.class);
     static final ValueKey<Integer> MARK = ValueKey.of("dungeons.role_mark", Integer.class);
+    /** The first door on the way, while the line to it is wanted. {@link RoomMarks} lights the ground to it. */
+    static final ValueKey<Vec3> DOOR = ValueKey.of("dungeons.role_door", Vec3.class);
     static final ValueKey<Boolean> LINE_SHOWN = ValueKey.of("dungeons.role_line", Boolean.class);
     static final ValueKey<String> JOB = ValueKey.of("dungeons.role_job", String.class);
     static final ValueKey<BossJobs.Open> TASK = ValueKey.of("dungeons.role_task", BossJobs.Open.class);
@@ -49,6 +51,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private Output<RoleStep> step;
     private Output<Integer> mark;
     private Output<Boolean> line;
+    private Output<Vec3> door;
     private Output<BossJobs.Open> task;
     private RoleStep planned;
     private boolean opened, relicSeen, relicDone;
@@ -94,6 +97,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         step = new Output<>(context, RoleStep.KEY);
         mark = new Output<>(context, MARK);
         line = new Output<>(context, LINE_SHOWN);
+        door = new Output<>(context, DOOR);
         task = new Output<>(context, TASK);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
@@ -212,25 +216,22 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         line.set(way.isEmpty() ? null : true);
         // A line the player asked for by name goes first. The words and the mark on the map stay.
         if (lines.outranked(GuideLines.Rank.SEARCH)) way = List.of();
+        door.set(way.isEmpty() ? null : door(next.route().getFirst()));
+        // The ground through the room is lit already: a straight line through its walls says less.
+        if (!way.isEmpty() && values.get(RoomMarks.WAY_OUT).isPresent()) way = List.of();
         if (way.equals(drawn)) return;
         drawn = way;
         shapes.set(way);
     }
 
-    /** From door to door, only while the map and the ground agree on the room the player is in. */
+    /** To the next door, only while the map and the ground agree on the room the player is in. */
     private List<Shape> way(RoleStep next, RolePlanner.View view) {
         var feet = player.feet().orElse(null);
         if (feet == null || view.own() < 0) return List.of();
         var here = view.grid().tiles().get(view.own());
         if (here == null || !here.tiles().contains(MapMarks.feet(feet))) return List.of();
-        var out = new ArrayList<Shape>();
-        Vec3 from = feet.add(0, 1, 0);
-        for (int edge : next.route()) {
-            Vec3 to = door(edge);
-            out.add(new Shape.Line(from, to, COLOR, true));
-            from = to;
-        }
-        return List.copyOf(out);
+        // Only as far as the next door: lines through the rooms behind it say nothing yet.
+        return List.of(new Shape.Line(feet.add(0, 1, 0), door(next.route().getFirst()), COLOR, true));
     }
 
     /** The middle of a door, where {@link MapDoors} draws it. */

@@ -65,6 +65,27 @@ class RareRewardsTest {
         assertEquals(List.of(), game.errors());
     }
 
+    /** Marc's chat in the Dungeon Hub was full of these. */
+    @Test
+    void chestsOfOthersOnlyWhenTheyAreReallyRare() {
+        var filter = game.services().chatFilter();
+        assertFalse(filter.decide(PARTY_LINE).keeps());
+        String handle = "RARE REWARD! [MVP+] Leebys found a Necron's Handle in their Bedrock Chest!";
+        assertTrue(filter.decide(handle).keeps(), "known without a price");
+        game.prices().name("NECRON_HANDLE", "Necron's Handle").lowestBin("NECRON_HANDLE", 400_000_000);
+        assertTrue(filter.decide(handle).keeps());
+        assertTrue(filter.decide(FLAG).keeps(), "your own");
+        chat(PARTY_LINE);
+        assertTrue(game.alerts().isEmpty(), "and no line of ours in its place");
+        assertEquals(1, rewards.size(), "rules still hear of it");
+        settings.set(OTHERS_VALUE, 5_000_000L);
+        assertTrue(filter.decide(PARTY_LINE).keeps());
+        settings.set(OTHERS, "none");
+        assertFalse(filter.decide(handle).keeps());
+        settings.set(OTHERS, "all");
+        assertTrue(filter.decide(PARTY_LINE).keeps());
+    }
+
     @Test
     void preservedIndentOneNoticeAndOneTriggerAcrossEchoes() {
         List<String> received = new ArrayList<>();
@@ -141,6 +162,7 @@ class RareRewardsTest {
 
     @Test
     void partyIsOneQuietLine() {
+        settings.set(OTHERS, "all");
         open();
         chat(PARTY_LINE);
         assertEquals("Leebys · Recombobulator 3000 · Obsidian · 6.1M", values.get(LINE).orElseThrow());

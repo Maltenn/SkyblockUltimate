@@ -13,18 +13,22 @@ import java.util.List;
 record RoomRoute(String room, boolean imported, List<Step> steps) {
     static final int STEPS = 72;
     static final String WALK = "walk", WARP = "warp", PEARL = "pearl";
+    /** Through blocks that a Dungeonbreaker takes. Only in a way that was worked out, never in a saved one. */
+    static final String DIG = "dig";
+    /** The way out of the room: the end of a way that was worked out, never saved. */
+    static final String DOOR = "door";
     private static final List<String> KINDS = List.of(WALK, WARP, PEARL, "chest", "essence", "lever", "item", "bat");
     private static final String LETTERS = ".wpcelib";
     /** What one warp or pearl weighs against walking, in blocks. */
     static final int THROW = 4;
     /** Ways that begin this close to each other come from the same door. */
-    private static final int DOOR = 6;
+    private static final int NEAR_DOOR = 6;
     private static final int BIAS = 140, WIDTH = 7;
 
     /** A block to stand in on the way, a block to land on, or the block of a secret. */
     record Step(String kind, int x, int y, int z) {
         Step {
-            if (!KINDS.contains(kind) || !RoomMark.inBounds(x, y, z)) throw new IllegalArgumentException("Invalid step");
+            if (!KINDS.contains(kind) && !kind.equals(DOOR) || !RoomMark.inBounds(x, y, z)) throw new IllegalArgumentException("Invalid step");
         }
 
         boolean secret() { return KINDS.indexOf(kind) > 2; }
@@ -79,7 +83,7 @@ record RoomRoute(String room, boolean imported, List<Step> steps) {
     /** Between the same two secrets, or from the same door to the same secret. */
     boolean joins(RoomRoute other) {
         if (!same(to(), other.to()) || (from() == null) != (other.from() == null)) return false;
-        return from() == null ? steps.getFirst().distance(other.steps.getFirst()) <= DOOR : same(from(), other.from());
+        return from() == null ? steps.getFirst().distance(other.steps.getFirst()) <= NEAR_DOOR : same(from(), other.from());
     }
 
     /** Clearly shorter. */
