@@ -58,6 +58,11 @@ public final class ChatClassifier {
         return Optional.of(new NpcLine(matcher.group("sender").strip(), matcher.group("message")));
     }
 
+    /** Whether the Abiphone rings, for a call of the player's or to them. */
+    public boolean rings(String text) {
+        return text.indexOf('✆') >= 0 && matches(ChatPatterns.RING, CleanText.clean(text).strip());
+    }
+
     /** Who said a single chat line: a player or an NPC. Empty for the player's own private messages. */
     public Optional<String> sender(String text) {
         String line = CleanText.clean(text).strip();

@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.command;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.core.command.PromptClicks.Choice;
 import java.util.Arrays;
@@ -49,6 +51,13 @@ class PromptClicksTest {
         assertEquals(List.of(), read("YES", YES));
         assertEquals(List.of(), read("[ ]", YES));
         assertEquals(List.of(), read());
+    }
+
+    @Test
+    void anAnswerIsKnownWithoutItsSlash() {
+        assertTrue(PromptClicks.isAnswer("selectnpcoption pirate r_2_1"));
+        assertTrue(PromptClicks.isAnswer("cb 0f8fad5b"));
+        assertFalse(PromptClicks.isAnswer("tptodonexpresso"));
     }
 
     @Test

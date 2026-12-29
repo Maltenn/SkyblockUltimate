@@ -258,6 +258,7 @@ final class CritiqueSheets {
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
 
+        context.runOnClient(client -> NpcDialogueHost.instance().talkTo("Farmer Jon"));
         server.runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Welcome to the Hub! The farms are just past the village, and"
                 + " the wheat out east is ready to cut.\"");
         context.waitTicks(40);

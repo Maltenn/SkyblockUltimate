@@ -23,6 +23,9 @@ public final class PromptClicks {
     /** Whether this is such a stand-in, without its slash. */
     public static boolean isCustom(String command) { return command.startsWith("sbu-click "); }
 
+    /** Whether this command, without its slash, answers a prompt of Hypixel's. */
+    public static boolean isAnswer(String command) { return ANSWER.matcher("/" + command).matches(); }
+
     /** @param label the text between the brackets */
     public record Choice(String label, String command) {}
 

@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins;
+import io.github.maltenn.skyblockultimate.core.dialogue.NpcTalk;
 import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
@@ -26,6 +27,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -38,6 +40,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.ChatFormatting;
@@ -54,8 +58,10 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
@@ -71,6 +77,7 @@ import org.slf4j.LoggerFactory;
  * XP bar, held-item name and action bar are hidden and come back when it closes. The
  * rebindable "Next line" key (default Enter) advances, Escape closes the whole dialogue, lines
  * also advance on their own, and with "Space advances dialogue" (off) a guarded Space does too.
+ * Only what is said to this player opens it ({@link NpcTalk}); an NPC who calls to the whole lobby stays in chat.
  *
  * <p>Safety (the "Key safety" comment on #179): nothing is ever sent to the server; no key is
  * read or consumed while any screen is open (the box hides then); Escape and Space are taken only
@@ -116,6 +123,7 @@ public final class NpcDialogueHost {
     private static NpcDialogueHost instance;
 
     private final NpcDialogue model = new NpcDialogue(NpcDialogue.HOLD_MS);
+    private final NpcTalk talk = new NpcTalk();
     private final Supplier<HudHost> hud;
     private final BooleanSupplier onSkyblock;
     private final Supplier<Optional<String>> island;
@@ -190,6 +198,7 @@ public final class NpcDialogueHost {
             context.own(() -> {
                 active = false;
                 model.reset();
+                talk.reset();
             });
         };
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS);
@@ -209,6 +218,8 @@ public final class NpcDialogueHost {
                 model.menuOpened(clock);
             }
         });
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> clicked(player, entity, true));
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> clicked(player, entity, false));
         // Last: the box is the one thing in front while an NPC talks (over chat and the sidebar).
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "npc_dialogue"), this::draw);
         // The box covers the hotbar area: those parts step aside while it shows. A wrapper, so
@@ -328,11 +339,51 @@ public final class NpcDialogueHost {
             return false; // Classic: the NPC's lines stay in chat
         }
         try {
+            if (classifier.rings(text)) {
+                talk.rang(clock);
+                return false;
+            }
             Optional<ChatClassifier.NpcLine> npc = classifier.npc(text);
-            return npc.isPresent() && model.offer(npc.get().name(), npc.get().text(), clock);
+            if (npc.isEmpty()) {
+                return false;
+            }
+            String who = npc.get().name();
+            return talk.hears(who, npc.get().text(), model.open() && who.equals(model.speaker()), clock)
+                    && model.offer(who, npc.get().text(), clock);
         } catch (RuntimeException e) {
             fail(e);
             return false;
+        }
+    }
+
+    /** Somebody was clicked. Their name tag is only looked for when an NPC speaks. */
+    private InteractionResult clicked(Player player, Entity entity, boolean use) {
+        if (active && player == Minecraft.getInstance().player
+                && !(entity instanceof AbstractClientPlayer && isRealPlayer(entity))) {
+            var who = new WeakReference<>(entity);
+            talk.clicked(() -> names(who.get()), use, clock);
+        }
+        return InteractionResult.PASS;
+    }
+
+    /** The names on and over somebody: Hypixel's NPCs carry theirs on a hologram above a nameless player model. */
+    private static List<String> names(Entity entity) {
+        var names = new ArrayList<String>();
+        if (entity == null) {
+            return names;
+        }
+        names.add(plain(entity.getName().getString()));
+        for (Entity near : entity.level().getEntities(entity, entity.getBoundingBox().inflate(0.8, 1.5, 0.8), Entity::hasCustomName)) {
+            names.add(plain(near.getCustomName().getString()));
+        }
+        return names;
+    }
+
+    /** The player answered a prompt of the game in chat, by a click or our key. */
+    public static void answered() {
+        NpcDialogueHost host = instance;
+        if (host != null && host.active) {
+            host.talk.answered(host.clock);
         }
     }
 
@@ -354,6 +405,7 @@ public final class NpcDialogueHost {
         }
         if (!onSkyblock.getAsBoolean() && model.open()) {
             model.reset();
+            talk.reset();
         }
         LocalPlayer player = client.player;
         if (player != null && player.hurtTime > 0) {
@@ -722,6 +774,11 @@ public final class NpcDialogueHost {
 
     public NpcDialogue model() {
         return model;
+    }
+
+    /** As if the player had just clicked the NPC of this name. */
+    public void talkTo(String name) {
+        talk.clicked(() -> List.of(name), true, clock);
     }
 
     public long frames() {

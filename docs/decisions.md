@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **The NPC dialogue box is only for what is said to you** (Marc: Don Expresso "shouldn't open a text box when he sends his messages
+  to everyone in the lobby"). The game marks both kinds of line the same way, so the player's own click, answer in chat or ringing Abiphone decides,
+  not a list of names. An NPC who speaks up by themselves as you walk by stays in chat too (`core.dialogue.NpcTalk`).
 - **2026-12-29**: **Far waypoint names may be small** (Marc: big ones are "too distracting"). They shrink beyond 32 blocks instead of 64, down to half,
   and by real distance, so a name at the edge of the screen is no larger than in the middle. The setting is Text shrinks beyond.
 - **2026-12-29**: **A picked up dot sounds like a light key press** (Marc: like our typing sound, but "slightly lighter and cleaner", "isn't distracting but

@@ -80,6 +80,11 @@ public final class ChatPatterns {
             "chat.channel.npc", "\\[NPC\\] (?<sender>[A-Za-z0-9'. -]{1,32}?): (?<message>.+)",
             "[NPC] Jacob: Welcome to the Garden!", "[NPC] Bazaar Agent: Hello!", "[NPC] Name: hi");
 
+    /** Source: SkyHanni AbiphoneFeatures.kt (callRingPattern); OBSERVED */
+    public static final TextPattern RING = TextPattern.of(
+            "chat.phone.ring", "✆ (?:RING\\.{3} *){1,3}(?:\\[PICK UP\\])?",
+            "✆ RING... [PICK UP]", "✆ RING... RING...  [PICK UP]", "✆ RING... RING... RING...");
+
     /** Bosses and talking mobs and crops: no player has these ranks, and in SkyBlock a player's line starts with a level.
      * Source: SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt / Skyblocker Trivia.java; OBSERVED */
     public static final TextPattern SPEAKER = TextPattern.of(
@@ -232,6 +237,7 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni PlayerChatManager.kt", PARTY, COOP, GUILD, PRIVATE_FROM, PRIVATE_TO, PUBLIC);
         catalog.observed("SkyHanni VanquisherWaypointShare.kt", OFFICER);
         catalog.observed("SkyHanni CrystalNucleusChatFilter.kt", NPC);
+        catalog.observed("SkyHanni AbiphoneFeatures.kt", RING);
         catalog.observed("SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt / Skyblocker Trivia.java", SPEAKER);
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt, Skyblocker AcceptRepartyTest.java", PARTY_INVITE);
         catalog.observed("Skysoft ChatTabMessageRouter.kt", FRIEND_REQUEST, GUILD_INVITE);
