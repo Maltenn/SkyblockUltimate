@@ -44,6 +44,11 @@ public interface WalkedPaths {
     /** An order to visit several places in. Keep it in a field; it needs no closing. */
     Round round();
 
+    /** How far it is to walk to several places, to choose between them. Keep it in a field; it needs no closing. */
+    default Walks walks() {
+        throw new UnsupportedOperationException("These paths cannot compare places");
+    }
+
     /**
      * Dangers one feature tells every guide about: each trail keeps out of them as with {@link Trail#avoid}, beside its own
      * places. Close it, or set an empty list, when they are gone. This does not make any way safe.
@@ -120,6 +125,19 @@ public interface WalkedPaths {
     }
 
     /**
+     * Blocks to walk from the player to each of a few places. The known ways answer at once and the ground itself a
+     * moment later, by one search for all of them: ask again at least every 10 ticks, also while the player stands still.
+     */
+    @Experimental
+    interface Walks {
+        /**
+         * One number for every place, infinite where no known way ends within 12 blocks of it. A pad counts as 10. It is up to a few steps old. The same list comes
+         * back until something changes.
+         */
+        List<Double> from(Vec3 feet, List<Vec3> places);
+    }
+
+    /**
      * A good order over known ground, not a proven shortest one. It is worked out in the background, once for each
      * {@link #over} and again when the ways themselves change: following it costs nothing.
      */
@@ -138,7 +156,7 @@ public interface WalkedPaths {
          * until it is there: the same object comes back until there is a new one.
          *
          * @return null while it is worked on. Places no known way leads to are left out, so it is empty where no way
-         *     is known. Where the player cannot get back from a place, that place comes after those they can
+         *     is known. The ground around the player counts as known too, with {@link WalkedPaths#surveyed}. Where the player cannot get back from a place, that place comes after those they can
          */
         List<Integer> from(Vec3 feet);
     }

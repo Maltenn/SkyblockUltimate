@@ -19,6 +19,8 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -28,8 +30,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /**
  * The {@link WalkedPaths} service: one file per public island in {@code paths/}, read and written on the
@@ -65,6 +69,11 @@ public final class WalkedPathBook implements WalkedPaths {
     private static final int PATIENCE = 20;
     /** A search over this many places that finds nothing is not repeated at once. */
     private static final int DEAR = 5000;
+    /** The places nearest to the player whose distances to the others are looked up on the ground too, and how far. */
+    private static final int LOOKED_FROM = 6;
+    private static final double LOOKED_FAR = 160;
+    /** To compare places, a known way may end this far from one: a vein lies in a wall. */
+    private static final double BESIDE = 12;
     /** A way that is good stays unless another saves this many blocks and this share. */
     private static final double SAVES = 4, SHARE = 0.05;
 
@@ -546,6 +555,19 @@ public final class WalkedPathBook implements WalkedPaths {
         return new Touring();
     }
 
+    @Override
+    public Walks walks() {
+        return new Reaching();
+    }
+
+    private boolean seesGround() { return terrain != null && terrain.version() > 0; }
+
+    /** For the distances from here to several places. Its own target counts for nothing. */
+    private TerrainSearch.Task from(Vec3 feet, BooleanSupplier dropped) {
+        return new TerrainSearch.Task(terrain, graphCopy(), groundCopy(), feet, 0, 0, 0,
+                dangers.isEmpty() ? null : new WalkAvoid(dangers), dropped);
+    }
+
     /** The place last passed on foot, or -1 when the way does not begin where the player is. */
     private int at(Vec3 feet) {
         return learner.at(feet.x(), feet.y(), feet.z());
@@ -1012,8 +1034,8 @@ public final class WalkedPathBook implements WalkedPaths {
                     origin = feet;
                     int own = WalkedPathBook.this.from(feet);
                     double[] starts = search.reach(known.graph, own, own == at(feet), ground, footing, feet, legs.spots(places));
-                    if (Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
-                    arrange(starts);
+                    if (!seesGround() && Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
+                    arrange(starts, feet);
                 }
             }
         }
@@ -1031,11 +1053,29 @@ public final class WalkedPathBook implements WalkedPaths {
             run(new Job(epoch, false), next -> next.legs = WalkLegs.measure(next.epoch, graph, mapped, wanted, () -> next.dropped));
         }
 
-        private void arrange(double[] starts) {
+        private void arrange(double[] starts, Vec3 feet) {
             var from = legs;
             var wanted = places;
             var followed = before;
-            run(new Job(epoch, true), next -> next.order = from.order(starts, wanted, followed));
+            var next = new Job(epoch, true);
+            var task = seesGround() ? WalkedPathBook.this.from(feet, () -> next.dropped) : null;
+            run(next, job -> {
+                double[][] seen = new double[wanted.size()][];
+                if (task != null) look(task, starts, wanted, from, seen);
+                job.order = from.order(starts, wanted, followed, seen);
+            });
+        }
+
+        /** Corrects the distances from here and between the nearest places by the ground itself. On the worker. */
+        private void look(TerrainSearch.Task task, double[] starts, List<Vec3> wanted, WalkLegs from, double[][] seen) {
+            better(starts, terrains.lengths(task, wanted, Double.POSITIVE_INFINITY));
+            var near = IntStream.range(0, starts.length).filter(i -> starts[i] < Double.POSITIVE_INFINITY).boxed()
+                    .sorted(Comparator.comparingDouble(i -> starts[i])).limit(LOOKED_FROM).toList();
+            for (int i : near) {
+                if (task.dropped().getAsBoolean()) return;
+                var there = new TerrainSearch.Task(task.map(), task.graph(), task.mapped(), wanted.get(i), 0, 0, 0, task.avoid(), task.dropped());
+                seen[i] = terrains.lengths(there, wanted, from.known(wanted.get(i)) ? LOOKED_FAR : Double.POSITIVE_INFINITY);
+            }
         }
 
         private void run(Job next, Consumer<Job> work) {
@@ -1055,6 +1095,117 @@ public final class WalkedPathBook implements WalkedPaths {
             if (job != null) job.dropped = true;
             job = null;
         }
+    }
+
+    /** The search over the ground uses the known ways too, so what it found counts. A known way may end behind a wall. */
+    private static void better(double[] lengths, double[] seen) {
+        for (int i = 0; i < lengths.length; i++) if (seen[i] < Double.POSITIVE_INFINITY) lengths[i] = seen[i];
+    }
+
+    private static final class Look {
+        final Vec3 origin;
+        final List<Vec3> places;
+        double[] lengths;
+        /** Written last by the worker. */
+        volatile boolean done;
+        volatile boolean dropped;
+
+        Look(Vec3 origin, List<Vec3> places) {
+            this.origin = origin;
+            this.places = places;
+        }
+    }
+
+    private final class Reaching implements Walks {
+        private List<Vec3> places = List.of();
+        private List<Double> answer = List.of();
+        private WalkSpot[] spots;
+        private double[] known;
+        private Vec3 origin;
+        private long made = -1, asked, soughtVersion;
+        private int size;
+        /** Over the ground, from where the player was a moment ago, and of which map. */
+        private final Map<Vec3, Double> seen = new HashMap<>();
+        private Vec3 seenFrom;
+        private TerrainMap seenOn;
+        private Look look;
+
+        @Override
+        public List<Double> from(Vec3 feet, List<Vec3> wanted) {
+            boolean other = !wanted.equals(places);
+            if (other) {
+                places = List.copyOf(wanted);
+                answer = Collections.nCopies(places.size(), Double.POSITIVE_INFINITY);
+            }
+            if (learners == 0 || WalkedPathBook.this.known == null || places.isEmpty()) {
+                forgetSeen();
+                made = -1;
+                return answer = Collections.nCopies(places.size(), Double.POSITIVE_INFINITY);
+            }
+            if (seenOn != terrain || seenFrom != null && seenFrom.distanceTo(feet) > 3 * MOVED) forgetSeen();
+            boolean news = false;
+            if (look != null && look.done) {
+                if (look.lengths != null) {
+                    seen.clear();
+                    for (int i = 0; i < look.places.size(); i++) seen.put(look.places.get(i), look.lengths[i]);
+                    seenFrom = look.origin;
+                    news = true;
+                }
+                look = null;
+            }
+            boolean again = other || made != epoch || origin.distanceTo(feet) > (ticks >= asked + REST ? MOVED : 3 * MOVED);
+            if (again) {
+                measure(feet, other || made != epoch);
+                asked = ticks;
+            }
+            // Other places first, then where the player went, then ground that was not loaded yet.
+            boolean more = seesGround() && terrain.version() != soughtVersion && ticks >= asked + NEWS;
+            if (look == null && seesGround() && (again || more || seenFrom == null && ticks >= asked + NEWS)) seek(feet);
+            if (again || news) {
+                var next = new ArrayList<Double>(places.size());
+                for (int i = 0; i < places.size(); i++) {
+                    double over = seen.getOrDefault(places.get(i), Double.POSITIVE_INFINITY);
+                    next.add(over < Double.POSITIVE_INFINITY ? over : known[i]);
+                }
+                answer = List.copyOf(next);
+            }
+            return answer;
+        }
+
+        private void forgetSeen() {
+            if (look != null) look.dropped = true;
+            look = null;
+            seen.clear();
+            seenFrom = null;
+            seenOn = terrain;
+        }
+
+        private void measure(Vec3 feet, boolean other) {
+            var graph = WalkedPathBook.this.known.graph;
+            if (other || size != graph.size()) spots = places.stream().map(p -> new WalkSpot(graph, ground, p, BESIDE)).toArray(WalkSpot[]::new);
+            size = graph.size();
+            made = epoch;
+            origin = feet;
+            int own = WalkedPathBook.this.from(feet);
+            known = search.reach(graph, own, own == at(feet), ground, footing, feet, spots);
+        }
+
+        private void seek(Vec3 feet) {
+            asked = ticks;
+            soughtVersion = terrain.version();
+            var next = look = new Look(feet, places);
+            var task = from(feet, () -> next.dropped);
+            io.execute(() -> {
+                try {
+                    if (!next.dropped) next.lengths = terrains.lengths(task, next.places, Double.POSITIVE_INFINITY);
+                } catch (RuntimeException e) {
+                    problems.accept("No distances over the ground: " + e);
+                }
+                next.done = true;
+            });
+        }
+
+        private TerrainSearch.Task from(Vec3 feet, BooleanSupplier dropped) { return WalkedPathBook.this.from(feet, dropped); }
     }
 
     /** How far along the line from a to b the point nearest to p is, 0 to 1. */

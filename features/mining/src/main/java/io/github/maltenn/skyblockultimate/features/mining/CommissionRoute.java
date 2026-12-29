@@ -80,6 +80,8 @@ public final class CommissionRoute implements Feature {
     private InstantSource clock;
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
+    /** The choice between the stops, beside those between the places of one stop. */
+    private static final String FIRST = "";
     private ShortestWalk walk;
     private GuideLines.Line ground;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
@@ -264,6 +266,8 @@ public final class CommissionRoute implements Feature {
             if (!plan.isEmpty()) material(plan.getFirst().place()).ifPresent(m -> veins.check(m, plan.getFirst().pos()));
             changed |= veins.changes() != stock || unmeasured && !ground.waits();
         }
+        // The ground itself answers a moment after the known ways.
+        changed |= !ground.waits() && walk.news(p);
         if (changed || origin == null || origin.distanceTo(p) > 16) refresh();
         else {
             approach(p);
@@ -340,7 +344,7 @@ public final class CommissionRoute implements Feature {
         if (here == null || worth.stream().anyMatch(s -> s.pos().distanceTo(here) <= settings.get(RADIUS))) {
             // While another guide leads nobody asks for ways.
             unmeasured = ground.waits();
-            return origin == null || unmeasured ? worth : walk.of(worth, Spot::pos, origin, goal);
+            return origin == null || unmeasured ? worth : walk.of(name, worth, Spot::pos, origin, goal);
         }
         // Busy at a vein no list knows.
         return List.of(new Spot(here, CommissionPlaces.Source.LEARNED));
@@ -352,6 +356,7 @@ public final class CommissionRoute implements Feature {
         List<Need> needs = new ArrayList<>();
         Map<String, List<String>> gaps = new LinkedHashMap<>();
         long unplaced = 0;
+        walk.begin();
         for (Target target : open) {
             var names = CommissionPlaces.placesFor(target, island);
             if (names.isEmpty()) unplaced++;
@@ -369,7 +374,8 @@ public final class CommissionRoute implements Feature {
             for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
         }
         String previous = plan.isEmpty() ? "" : plan.getFirst().place();
-        plan = origin == null ? List.of() : RoutePlanner.plan(origin, needs, 6);
+        plan = origin == null ? List.of() : RoutePlanner.plan(origin, needs, 6, nearest(needs));
+        walk.end();
         missing = gaps.entrySet().stream().map(e -> "? " + e.getKey() + ": " + String.join(", ", e.getValue())).toList();
         draw();
         String first = plan.isEmpty() ? "" : plan.getFirst().place();
@@ -400,6 +406,17 @@ public final class CommissionRoute implements Feature {
             }
             approach(origin);
         }
+    }
+
+    /** The stop that is the shortest walk, or null for the nearest one in a straight line. */
+    private Spot nearest(List<Need> needs) {
+        if (ground.waits()) {
+            unmeasured |= needs.size() > 1;
+            return null;
+        }
+        var all = needs.stream().flatMap(n -> n.spots().stream()).distinct().toList();
+        var one = walk.of(FIRST, all, Spot::pos, origin, plan.isEmpty() ? null : plan.getFirst().pos());
+        return one.size() == 1 ? one.getFirst() : null;
     }
 
     private void approach(Vec3 p) {

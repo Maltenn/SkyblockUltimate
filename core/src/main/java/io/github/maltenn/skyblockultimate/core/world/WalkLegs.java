@@ -50,14 +50,35 @@ final class WalkLegs {
         return epoch == now && trims == graph.trims() && graph.size() <= size + LEARNED && index.keySet().containsAll(places);
     }
 
+    boolean known(Vec3 place) { return spots[index.get(place)].known(); }
+
     WalkSpot[] spots(List<Vec3> places) {
         return places.stream().map(p -> spots[index.get(p)]).toArray(WalkSpot[]::new);
     }
 
-    /** A good order over these places, as {@link WalkRound#order}. */
-    List<Integer> order(double[] start, List<Vec3> places, List<Integer> before) {
-        int[] row = new int[places.size()];
-        for (int i = 0; i < row.length; i++) row[i] = index.get(places.get(i));
-        return WalkRound.order(start, cost, row, before);
+    /**
+     * A good order over these places, as {@link WalkRound#order}.
+     *
+     * @param seen for some places, the blocks to each other one over the ground itself, else null
+     */
+    List<Integer> order(double[] start, List<Vec3> places, List<Integer> before, double[][] seen) {
+        int[] row = new int[places.size()], same = new int[row.length];
+        for (int i = 0; i < row.length; i++) {
+            row[i] = index.get(places.get(i));
+            same[i] = i;
+        }
+        double[][] legs = new double[row.length][row.length];
+        for (int i = 0; i < row.length; i++) {
+            for (int j = 0; j < row.length; j++) legs[i][j] = cost[row[i]][row[j]];
+        }
+        for (int i = 0; i < row.length; i++) {
+            if (seen[i] == null) continue;
+            for (int j = 0; j < row.length; j++) {
+                if (seen[i][j] < Double.POSITIVE_INFINITY) legs[i][j] = seen[i][j];
+                // Known ways say nothing of the way back to a place beside them. It is taken for as long.
+                if (!spots[row[i]].known() && seen[j] == null) legs[j][i] = Math.min(legs[j][i], seen[i][j]);
+            }
+        }
+        return WalkRound.order(start, legs, same, before);
     }
 }
