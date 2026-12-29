@@ -601,7 +601,7 @@ public final class VanillaMenus {
                 theme.color(hero ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
         TextStyle style = sampleStyle(hero);
         float at = left ? x + 6 : x + (w - VanillaSkin.measurer().width(label, style)) / 2;
-        float top = hero ? y + h / 2f + style.size() * 0.37f - VanillaSkin.measurer().baseline(style) - 1 : y + (h - 10) / 2;
+        float top = hero ? y + h / 2f + style.size() * 0.37f - VanillaSkin.measurer().baseline(style) - 0.5f : y + (h - 10) / 2;
         out.text(label, Math.round(at), Math.round(top), style,
                 theme.color(hero ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }

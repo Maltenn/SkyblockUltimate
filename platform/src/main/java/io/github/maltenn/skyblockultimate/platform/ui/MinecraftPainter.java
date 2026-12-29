@@ -296,7 +296,9 @@ public final class MinecraftPainter implements Painter {
         Component component = UiFonts.component(text, UiFonts.font(style.withSize(pick[0]), oversample));
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
-        pose.translate(x, y);
+        // Every generated size stands 7 px down in its own pixels: a borrowed one is moved onto the line that was measured.
+        float line = size < UiFonts.SIZES[0] ? 0 : 7 - 7 * rest;
+        pose.translate(x, y + line);
         // Snap the origin to the device pixel grid (the pose has no rotation here).
         float gui = UiFonts.guiScale();
         float ax = pose.m20() * gui;
