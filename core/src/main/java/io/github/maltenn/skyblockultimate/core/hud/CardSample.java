@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.DropShadow;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -21,15 +22,19 @@ public final class CardSample {
     }
 
     /** Records {@code card} closed, with its top-left corner at the origin, and returns its size. */
-    public static Size record(Element.Box card, Id widget, CardLook look, Theme theme, TextMeasurer measure, DrawList out) {
+    public static Size record(Element.Box card, Id widget, CardLook look, int dropShadow, Theme theme, TextMeasurer measure,
+                              DrawList out) {
         ElementLayout layout = new ElementLayout(measure, look.single() ? 1 : Ui.DEFAULT_ROWS, false);
         LayoutNode node = layout.layout(look.apply(layout.folded(card), widget, false), Constraints.UNBOUNDED);
+        if (look == CardLook.BARE) {
+            DropShadow.cast(layout, node, 0, 0, theme, out, dropShadow);
+        }
         layout.paint(node, 0, 0, theme, out);
         return new Size(node.width(), node.height());
     }
 
     /** Records {@code cards} as one docked panel ({@link Dock}) of at least {@code width}, its corner at the origin. */
-    public static Size docked(List<Element.Box> cards, List<Id> widgets, CardLook look, Theme theme, TextMeasurer measure, float width,
+    public static Size docked(List<Element.Box> cards, List<Id> widgets, CardLook look, int dropShadow, Theme theme, TextMeasurer measure, float width,
                               DrawList out) {
         ElementLayout layout = new ElementLayout(measure, look.single() ? 1 : Ui.DEFAULT_ROWS, false);
         List<Element.Box> parts = new ArrayList<>();
@@ -48,13 +53,20 @@ public final class CardSample {
             high += node.height();
         }
         float radius = Surfaces.hudRadius(theme);
-        Surfaces.fill(out, theme, Surfaces.Kind.HUD, 0, 0, wide, high, radius, theme.color(ThemeTokens.HUD_BACKGROUND));
-        Surfaces.hudEdge(out, theme, 0, 0, wide, high, radius, theme.color(ThemeTokens.HUD_BORDER));
+        if (look.panel()) {
+            Surfaces.fill(out, theme, Surfaces.Kind.HUD, 0, 0, wide, high, radius, theme.color(ThemeTokens.HUD_BACKGROUND));
+            Surfaces.hudEdge(out, theme, 0, 0, wide, high, radius, theme.color(ThemeTokens.HUD_BORDER));
+        }
         float y = 0;
         for (LayoutNode node : nodes) {
             if (y > 0) {
-                out.fillRect(0, y, wide, Dock.LINE, 0, Surfaces.hudDivider(theme));
+                if (look.panel()) {
+                    out.fillRect(0, y, wide, Dock.LINE, 0, Surfaces.hudDivider(theme));
+                }
                 y += Dock.LINE;
+            }
+            if (look == CardLook.BARE) {
+                DropShadow.cast(layout, node, 0, y, theme, out, dropShadow);
             }
             layout.paint(node, 0, y, theme, out);
             y += node.height();

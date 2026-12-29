@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.core.alert.NewsRoll;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.DropShadow;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
@@ -169,6 +170,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final List<Panel> joined = new ArrayList<>();
     /** The docked columns' widths, or null while cards stand on their own; and the cards in them since the last resolve. */
     private Dock.Widths dock;
+    private int dropShadow;
     private Map<Id, Dock.Side> docked = Map.of();
     private Map<Dock.Side, Float> dockWidths = Map.of();
     /** Our own scoreboard at its own place, in GUI pixels, or null. */
@@ -349,6 +351,23 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (value != cardLook) {
             cardLook = value;
             setTheme(theme);
+        }
+    }
+
+    /** How dark the drop shadow of cards without a panel is, 0 to 100. */
+    public void setDropShadow(int percent) {
+        if (percent != dropShadow) {
+            dropShadow = percent;
+            if (cardLook == CardLook.BARE) {
+                setTheme(theme);
+            }
+        }
+    }
+
+    /** What a card without a panel casts; paint it before the card. */
+    private void cast(LayoutNode node, ElementLayout cards, DrawList out) {
+        if (cardLook == CardLook.BARE) {
+            DropShadow.cast(cards, node, 0, 0, theme, out, dropShadow);
         }
     }
 
@@ -1059,7 +1078,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (season != null) {
             // Right under our scoreboard it is the same block: the holiday lies on the top of that, not on the seam.
             boolean seam = panel.dock && underBoard(left, right, top);
-            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, !seam, panels.size()));
+            boolean edged = panel.onBoard() || cardLook != CardLook.BARE;
+            panels.add(new Edge(left, top, right - left, bottom - top, k, alpha, false, edged && !seam, panels.size()));
         }
         if (!panel.dock) {
             paintPanel(panel, painter, space, left, right, top, bottom, alpha, k, fill);
@@ -1095,6 +1115,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (seam > 0) {
                 boardCards.divider(target, theme, left, top - seam, w, k);
             }
+        } else if (panel.dock && !cardLook.panel()) {
+            return; // one column, and nothing behind it
         } else {
             Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);
             Surfaces.hudEdge(target, theme, left, top, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
@@ -1808,11 +1830,6 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     @Override
-    public boolean sharesPanels(boolean onBoard) {
-        return onBoard && boardCards != null || cardLook.docks();
-    }
-
-    @Override
     public Size dockedSize(Id widget, boolean onBoard) {
         Slot slot = slot(widget);
         if (slot.previewDirty) {
@@ -1838,6 +1855,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (lines) {
             boardCards.surface(out, theme, 0, 0, node.width(), node.height(), 0, 1);
             boardCards.ground(node, theme, out);
+        }
+        if (!lines) {
+            cast(node, slot.previewCards(false), out);
         }
         slot.previewCards(lines).paint(node, 0, 0, theme, out);
     }
@@ -2227,6 +2247,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             Element card = dressed(previewContent, cards, false);
             previewHangs = CardLook.hangs(card);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
+            cast(node, cards, previewList);
             cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
         }
@@ -2286,8 +2307,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 boardCards.ground(node, theme, out);
                 cards.paintContent(node, 0, 0, theme, out, true);
             } else if (bare) {
+                cast(node, cards, out);
                 cards.paintContent(node, 0, 0, theme, out, true);
             } else {
+                cast(node, cards, out);
                 cards.paint(node, 0, 0, theme, out);
             }
             size = new Size(node.width(), node.height());
@@ -2319,7 +2342,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
         /** Whether it shares a docked panel; a card that became empty still fades on the one it stood on. */
         boolean dockable() {
-            return (onBoard || cardLook.docks()) && (gone ? bare : plain());
+            return gone ? bare : plain();
         }
 
         private void updateDependencies(Set<Id> ids) {

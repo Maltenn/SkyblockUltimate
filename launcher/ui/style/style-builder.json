@@ -355,7 +355,17 @@
           "min": 0,
           "max": 100,
           "step": 5,
-          "unit": "%"
+          "unit": "%",
+          "only": {"setting": "appearance.style.card_look", "is": ["badge", "line", "ring", "number", "tiles"], "hide": true}
+        },
+        {
+          "name": "Drop shadow",
+          "setting": "appearance.style.drop_shadow",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "appearance.style.card_look", "is": ["bare"], "hide": true}
         },
         {
           "name": "Arrangement",
@@ -1105,7 +1115,8 @@
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
       {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
       {"setting": "appearance.style.season", "bits": 1},
-      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]}
+      {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]},
+      {"setting": "appearance.style.drop_shadow", "bits": 7}
     ]
   }
 }

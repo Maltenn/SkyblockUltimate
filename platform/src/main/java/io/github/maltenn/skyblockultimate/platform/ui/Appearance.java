@@ -62,6 +62,9 @@ public final class Appearance {
     /** How a HUD card is arranged ({@link CardLook}). */
     public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "badge", "badge", "line",
             "ring", "number", "tiles", "bare");
+    /** How dark a shadow cards without a panel cast on the world, in percent. */
+    public static final Setting<Long> DROP_SHADOW = Setting.wholeNumber("appearance.style.drop_shadow", 60, 0, 100)
+            .onlyIf(CARD_LOOK, "bare");
     /**
      * How the cards at the top left and right stand (round 17, {@link io.github.maltenn.skyblockultimate.core.hud.Dock}):
      * {@code docked}, one column a side whose touching cards are one panel, or {@code free}, each on its own.
@@ -134,10 +137,10 @@ public final class Appearance {
      */
     public static final Setting<String> WARP_SCREEN = Setting.choice("appearance.style.warp_screen", "look", "look", "blocks", "game");
     /** Snow, pumpkins or eggs on the top edge of every card at Christmas, Halloween and Easter ({@link Season}). */
-    public static final Setting<Boolean> SEASON = Setting.toggle("appearance.style.season", false);
+    public static final Setting<Boolean> SEASON = Setting.toggle("appearance.style.season", true);
 
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
+    private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, DROP_SHADOW, CARD_OPACITY,
             TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN, GUIDE_LINE, HUD_RHYTHM, CARD_SIZE,
             AMBIENT_MOTION, REDUCE_MOTION, SAFE_COLORS, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, TITLE_HYPIXEL, TITLE_BUTTONS, SEASON, WARP_SCREEN, SettingsPage.ROWS, AlertCenter.CARDS, AlertCenter.DESIGN, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
@@ -164,6 +167,7 @@ public final class Appearance {
                 Theme chosen = theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
                         settings.get(TEXT_ONLY));
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
+                hud.runtime().setDropShadow(settings.get(DROP_SHADOW).intValue());
                 hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
                 hud.runtime().setDock(!"docked".equals(settings.get(HUD_RHYTHM)) ? null
                         : "game".equals(settings.get(FONT)) ? GAME_DOCK : SMOOTH_DOCK);

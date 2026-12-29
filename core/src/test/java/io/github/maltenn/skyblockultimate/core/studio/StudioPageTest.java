@@ -107,7 +107,7 @@ class StudioPageTest {
     private final StudioPage.Host host = new StudioPage.Host() {
         @Override
         public Size card(Element card, DrawList out) {
-            return CardSample.record((Element.Box) card, Id.of("custom.preview"), CardLook.of(""), Themes.blocky(Themes.MODERN),
+            return CardSample.record((Element.Box) card, Id.of("custom.preview"), CardLook.of(""), 0, Themes.blocky(Themes.MODERN),
                     new FixedWidthMeasurer(5, 9), out);
         }
 

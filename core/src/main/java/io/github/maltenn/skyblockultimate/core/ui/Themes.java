@@ -164,6 +164,11 @@ public final class Themes {
         return Map.of(WORN, (float) ACCENTS.indexOf(choice));
     }
 
+    /** The color choice a theme wears. */
+    public static Accent wornBy(Theme theme) {
+        return ACCENTS.get((int) theme.number(WORN, 0));
+    }
+
     /** One of our fixed shades of night blue as this theme's color set has it; the shade itself in the others. */
     public static int night(Theme theme, int argb) {
         ColorSet set = ACCENTS.get((int) theme.number(WORN, 0)).set();

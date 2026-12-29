@@ -286,8 +286,8 @@ public final class VanillaSkin {
         }
         return switch (role) {
             case PRIMARY, HERO -> TextStyle.MEDIUM;
-            // The game font is sharp at its own size and twice that only.
-            case HERO_LARGE -> UiFonts.smooth() ? TextStyle.TITLE : TextStyle.MEDIUM;
+            // As wide as "Singleplayer" under it (round 18). The game font is sharp at its own size and twice that only.
+            case HERO_LARGE -> UiFonts.smooth() ? TextStyle.TITLE_LARGE : TextStyle.MEDIUM.withSize(18);
             case WORD, WORD_FIRST -> WORDS;
             case QUIET -> TextStyle.BODY;
         };

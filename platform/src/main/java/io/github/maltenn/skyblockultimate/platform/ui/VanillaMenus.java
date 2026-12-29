@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,11 +75,14 @@ public final class VanillaMenus {
     /** The name of the mod over the profile, small (Marc, round 16: "Profile first"). */
     private static final int CARD_WORD_W = 92;
     private static final int TITLE_WIDTH = 200;
-    private static final int HERO_ROW = 26;
+    private static final int HERO_ROW = 28;
     private static final int QUIT_WIDTH = 36;
     /** Our own hub art (docs/design/overhaul/mocks, a stand-in until the artist's) and our name in block letters. */
     private static final Identifier HUB = Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/hub.png");
-    private static final Identifier WORD = Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/word.png");
+    /** One picture a color set, from tools/ui/logo_colors.py. */
+    private static final Map<String, Identifier> WORDS = Themes.ACCENTS.stream().collect(java.util.stream.Collectors.toMap(
+            Themes.Accent::name, set -> Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/word"
+                    + (set == Themes.DEFAULT_ACCENT ? "" : "_" + set.name()) + ".png")));
     private static final float WORD_RATIO = 237f / 1024f;
     private static final Map<Screen, WeakReference<Button>> JOIN = new WeakHashMap<>();
     private static final int DONE_WIDTH = 200;
@@ -240,9 +244,9 @@ public final class VanillaMenus {
         }
         TITLES.put(screen, new Title("column", y));
         if (join != null) {
-            VanillaSkin.setRole(join, VanillaSkin.Role.HERO);
+            VanillaSkin.setRole(join, VanillaSkin.Role.HERO_LARGE);
             VanillaSkin.setLeftAligned(join, true);
-            y += HERO_ROW + 2 * GAP;
+            y += HERO_ROW + GAP;
         } else if (multi != null) {
             VanillaSkin.setRole(multi, VanillaSkin.Role.HERO);
         }
@@ -440,7 +444,7 @@ public final class VanillaMenus {
 
     /** The top of the title column: 42 % down, higher when the rows would not fit. */
     static int titleTop(int height) {
-        int rows = HERO_ROW + 2 * GAP + 3 * ROW + 2 * GAP;
+        int rows = HERO_ROW + 3 * (ROW + GAP);
         return Math.max(4, Math.min(Math.round(height * 0.42f), height - rows - 20));
     }
 
@@ -467,6 +471,10 @@ public final class VanillaMenus {
     /** Whether the game's own logo is hidden because ours is drawn. */
     public static boolean hideLogo(Screen screen) {
         return restyledLayout(screen) && VanillaSkin.activeOn(VanillaSkin.Hook.TITLE_SCREEN, screen);
+    }
+
+    private static Identifier word(Theme theme) {
+        return WORDS.get(Themes.wornBy(theme).name());
     }
 
     /** Our hub art, filling the screen like a cover picture, the tower kept in view. */
@@ -523,7 +531,7 @@ public final class VanillaMenus {
         }
         aurora(out, theme, w, h);
         int[] word = titleWord(w, h, title.top());
-        graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
+        graphics.blit(word(theme), word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
         out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
         int fade = Colors.withAlpha(scrim, 179);
         if (Surfaces.pixel(theme)) {
@@ -559,7 +567,7 @@ public final class VanillaMenus {
                 String[] words = {"Singleplayer", "Multiplayer", "Hypixel", "Options", "Quit"};
                 float[] wide = new float[words.length];
                 for (int i = 0; i < words.length; i++) {
-                    wide[i] = VanillaSkin.measurer().width(words[i], TextStyle.MEDIUM);
+                    wide[i] = VanillaSkin.measurer().width(words[i], sampleStyle(i == 2));
                 }
                 int[] widths = barWidths(w - 2 * x, wide, 2);
                 for (int i = 0; widths != null && i < words.length; i++) {
@@ -572,7 +580,7 @@ public final class VanillaMenus {
                 int y = titleTop(h);
                 titleBackdrop(graphics, out, theme, w, h, new Title("column", y));
                 sampleButton(out, theme, "Hypixel", x, y, TITLE_WIDTH, HERO_ROW, true, true);
-                y += HERO_ROW + 2 * GAP;
+                y += HERO_ROW + GAP;
                 sampleButton(out, theme, "Singleplayer", x, y, TITLE_WIDTH, ROW, false, true);
                 y += ROW + GAP;
                 sampleButton(out, theme, "Multiplayer", x, y, TITLE_WIDTH, ROW, false, true);
@@ -583,12 +591,18 @@ public final class VanillaMenus {
         }
     }
 
+    private static TextStyle sampleStyle(boolean hero) {
+        return hero ? VanillaSkin.labelStyle(VanillaSkin.Role.HERO_LARGE) : TextStyle.MEDIUM;
+    }
+
     private static void sampleButton(Painter out, Theme theme, String label, int x, int y, int w, int h, boolean hero,
             boolean left) {
         Surfaces.control(out, theme, hero ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, x, y, w, h, Surfaces.BUTTON_DEPTH, 0,
                 theme.color(hero ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
-        float at = left ? x + 6 : x + (w - VanillaSkin.measurer().width(label, TextStyle.MEDIUM)) / 2;
-        out.text(label, Math.round(at), y + (h - 10) / 2, TextStyle.MEDIUM,
+        TextStyle style = sampleStyle(hero);
+        float at = left ? x + 6 : x + (w - VanillaSkin.measurer().width(label, style)) / 2;
+        float top = hero ? y + h / 2f + style.size() * 0.37f - VanillaSkin.measurer().baseline(style) - 1 : y + (h - 10) / 2;
+        out.text(label, Math.round(at), Math.round(top), style,
                 theme.color(hero ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }
 
@@ -838,7 +852,7 @@ public final class VanillaMenus {
         ContainerLook.panel(out, theme, x, y, CARD_WIDTH, h, true);
         int wordH = Math.round(CARD_WORD_W * WORD_RATIO);
         int wordX = x + (CARD_WIDTH - CARD_WORD_W) / 2;
-        graphics.blit(WORD, wordX, y + 7, wordX + CARD_WORD_W, y + 7 + wordH, 0, 1, 0, 1);
+        graphics.blit(word(theme), wordX, y + 7, wordX + CARD_WORD_W, y + 7 + wordH, 0, 1, 0, 1);
         int line = y + 7 + wordH + 5;
         out.fillRect(x + 10, line, CARD_WIDTH - 20, 1, 0, 0x20FFFFFF);
         int pad = line - y + 1 + (h - (line - y) - 1 - HEAD) / 2;

@@ -103,6 +103,10 @@ public final class WelcomeScreen extends SheetScreen {
     private boolean comparing;
     /** The panel keeps the look it opened in, so trying a font or theme on never moves the controls. */
     private Theme panelTheme;
+    /** The look {@link #panelTheme} was made of, and the color it has. */
+    private String panelLook;
+    private String panelAccent;
+    private long panelOpacity;
     private boolean panelGameFont;
     private double stepAt = Double.NaN;
     private double lookAt = Double.NEGATIVE_INFINITY;
@@ -212,9 +216,21 @@ public final class WelcomeScreen extends SheetScreen {
             Styles.named(settings, "");
         }
         ChatStyle.adoptSliders();
-        panelTheme = Themes.blocky(host.runtime().theme());
+        panelLook = settings.get(Appearance.THEME);
+        panelOpacity = settings.get(Appearance.CARD_OPACITY);
+        panelAccent = null;
+        colorPanel();
         panelGameFont = "game".equals(settings.get(Appearance.FONT));
         panelAt = host.clock().now();
+    }
+
+    /** The guide keeps the look and the letters it opened in, and wears the color that is picked or tried on. */
+    private void colorPanel() {
+        String accent = settings.get(Appearance.ACCENT);
+        if (!accent.equals(panelAccent)) {
+            panelAccent = accent;
+            panelTheme = Themes.blocky(Appearance.theme(panelLook, accent, panelOpacity, false));
+        }
     }
 
     /** Past the parts: to the last page, for a new player over the preset. */
@@ -294,6 +310,7 @@ public final class WelcomeScreen extends SheetScreen {
                     UiFonts.setGameFont(game);
                     UiFonts.setPixelShadow(pixel);
                 });
+                colorPanel();
                 UiFonts.setGameFont(panelGameFont);
                 UiFonts.setPixelShadow(Surfaces.pixel(panelTheme));
                 try {
@@ -522,7 +539,7 @@ public final class WelcomeScreen extends SheetScreen {
     /** The Farming card as the look draws HUD cards: a badge in all three. */
     private void miniCard(Painter out, Theme theme, float x, float y, boolean pixel) {
         DrawList list = new DrawList();
-        CardSample.record(CONTEST, Id.of("everyday.event_timers"), CardLook.BADGE, theme, measure, list);
+        CardSample.record(CONTEST, Id.of("everyday.event_timers"), CardLook.BADGE, 0, theme, measure, list);
         out.pushTransform(x, y, 1);
         list.replay(out);
         out.popTransform();

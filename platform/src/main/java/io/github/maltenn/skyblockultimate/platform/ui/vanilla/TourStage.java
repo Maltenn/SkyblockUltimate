@@ -292,6 +292,10 @@ public final class TourStage {
         Id.of("everyday.coin_tracker")};
 
     /** The three cards down the left side; returns where they end. */
+    private int shadow() {
+        return settings.get(Appearance.DROP_SHADOW).intValue();
+    }
+
     private void cards(float scale) {
         cards(scale, CARDS.length);
     }
@@ -300,16 +304,17 @@ public final class TourStage {
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
-        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM)) && look != CardLook.TILES && look != CardLook.BARE) {
+        if ("docked".equals(settings.get(Appearance.HUD_RHYTHM))) {
             List<Element.Box> cards = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 cards.add(card(i));
             }
             DrawList list = new DrawList();
-            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, theme, MEASURE, 122, list);
+            Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, shadow(), theme,
+                    MEASURE, 122, list);
             out.pushTransform(8, 8, scale);
             list.replay(out);
-            if (settings.get(Appearance.SEASON)) {
+            if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
                 Season season = Season.on(LocalDate.now());
                 edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, 0);
             }
@@ -319,7 +324,7 @@ public final class TourStage {
         }
         for (int i = 0; i < count; i++) {
             DrawList list = new DrawList();
-            Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);
+            Size size = CardSample.record(card(i), CARDS[i], look, shadow(), theme, MEASURE, list);
             out.pushTransform(8, Math.round(y), scale);
             list.replay(out);
             if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
@@ -546,7 +551,7 @@ public final class TourStage {
         DrawList list = new DrawList();
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         Size size = CardSample.record((Element.Box) grid, Id.of("everyday.inventory_hud"),
-                CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+                CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
         boolean beside = w / 2 + 91 + size.width() + 8 <= w;
         out.pushTransform(Math.round(w - 8 - size.width()), Math.round(h - (beside ? 8 : 64) - size.height()), 1);
         list.replay(out);
@@ -694,7 +699,7 @@ public final class TourStage {
         } else if (still() || at < NoticeSample.LENGTH_MS) {
             DrawList list = new DrawList();
             Size size = CardSample.record(NoticeSample.card(), NoticeSample.WIDGET,
-                    CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+                    CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
             out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
             out.pushTransform(Math.round(w - 8 - size.width()), y, 1);
             list.replay(out);
@@ -831,7 +836,7 @@ public final class TourStage {
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         for (Map.Entry<Id, Element> card : cards.entrySet()) {
             DrawList list = new DrawList();
-            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, theme, MEASURE, list);
+            Size size = CardSample.record((Element.Box) card.getValue(), card.getKey(), look, shadow(), theme, MEASURE, list);
             out.pushTransform(Math.round(middle - size.width() / 2), Math.round(y), 1);
             list.replay(out);
             out.popTransform();
@@ -1174,7 +1179,7 @@ public final class TourStage {
             TextEdge edge = TextEdge.of(value(values, "appearance.style.text_edge"));
             CardLook look = CardLook.of(value(values, "appearance.style.card_look"));
             DrawList list = new DrawList();
-            Size size = CardSample.record(card(1), CARDS[1], look, theme, MEASURE, list);
+            Size size = CardSample.record(card(1), CARDS[1], look, shadow(), theme, MEASURE, list);
             float half = Math.round(r.width() * 0.56f);
             out.withEdge(edge);
             fitted(new Rect(r.x(), r.y(), half, r.height()), size.width(), size.height(), () -> list.replay(out));
@@ -1418,7 +1423,7 @@ public final class TourStage {
 
     private void cardPicture(CardLook look, Rect r) {
         DrawList list = new DrawList();
-        Size size = CardSample.record(card(1), CARDS[1], look, theme, MEASURE, list);
+        Size size = CardSample.record(card(1), CARDS[1], look, shadow(), theme, MEASURE, list);
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         fitted(r, size.width(), size.height(), () -> list.replay(out));
     }

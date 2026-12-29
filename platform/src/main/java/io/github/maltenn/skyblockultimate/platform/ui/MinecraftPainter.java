@@ -238,6 +238,9 @@ public final class MinecraftPainter implements Painter {
         // Light text only: an edge under dark text (on an accent button) only muddies it.
         boolean light = (argb >> 16 & 0xFF) + (argb >> 8 & 0xFF) + (argb & 0xFF) > 3 * 110;
         TextEdge over = edge == null || !light ? null : edge.over(shadow);
+        if (shadow == TextShadow.QUIET) {
+            shadow = TextShadow.SHADOW;
+        }
         if (UiFonts.smooth(style)) {
             smoothText(text, x, y, style, argb, shadow, over);
             return;
