@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-28**: **The screen stays quiet by default** (Marc, #1597). Everything stays the default preset but adds no cards. Off, kept as options:
+  tunnel map, warp suggestion card, shaft pity, cold, Mining XP, gem distance, Vitality, and the same kind of card in every other area. The suggested
+  warp gets a key. Chat stands beside the hotbar. Goal: the screen decides by itself what is needed now. Rules and counts: [quiet-screen.md](quiet-screen.md).
 - **2026-12-28**: **Marc answered the holiday catch-up page**, 100 choices about looks, defaults, rules, the online service
   and prices. A plain "as built" below means that nothing changes.
   - **Looks, round 17** (#160). *The five big ones:* Lite's own screens and the game's match in pixels, one Bar frame for every

@@ -1,0 +1,93 @@
+# The quiet screen (#1597)
+
+Marc, 2026-12-28, with a picture from the Glacite Tunnels: "All that is really needed is the commission ground guide, the scoreboard, and
+maybe something smaller for pickobulus cool down", and later: "no matter what you are doing your screen should be clean and automatically
+show you only what you need without showing you too much".
+
+## Rules
+
+1. **Everything** is the default preset and turns helpers, marks and lines on the ground on. It adds no cards: `everything.cards` stays empty
+   (`PresetsTest`).
+2. A card is there by default only when the player must act on it now, or came for it (a dungeon run, a slayer quest, Kuudra supplies). Counters,
+   rates, prices and progress are `.hiddenByDefault()` and wait in `/sbu hud`.
+3. Nothing twice: what the scoreboard, hotbar, tab list or a line on the ground already says gets no card.
+4. No card stands over the crosshair (`CardFlow.sight`), except the dungeon arrow, which belongs there, and alerts.
+5. A card the player added or moved is an entry of their own layout. It stays, whatever the preset says.
+
+New in place of what left: the small **Pickobulus** card in the top right corner (`mining.ability`), and `mining.now`, which is up only for a treasure
+chest, a compass or a Mineshaft about to close. Skill XP, drill fuel and Vitality left the line above the hotbar (options under **Chat**), chat stands
+left of the hotbar where there are 150 px for it, and the suggested warp is a key (**Controls, Use the suggested warp**), one command per press.
+
+## Before and after
+
+Counted with `./gradlew :bench:cardCount` on the preset Everything. Before is alpha 35. A busy scene is made up and fuller than real play. Its full
+inventory brings the one card that nearly every row still has.
+
+| Island | Cards that can show, before | now | Most at once in a busy scene, before | now |
+| --- | --- | --- | --- | --- |
+| Crimson Isle | 109 | 44 | 18 | 2 |
+| Crystal Hollows | 103 | 40 | 18 | 1 |
+| The Park | 100 | 39 | 18 | 3 |
+| Hub | 108 | 45 | 18 | 4 |
+| Glacite Mineshaft | 101 | 40 | 18 | 2 |
+| foraging_3 | 103 | 39 | 17 | 1 |
+| Kuudra | 107 | 42 | 17 | 1 |
+| Dwarven Mines, Glacite Tunnels | 107 | 41 | 17 | 1 |
+| The End | 103 | 40 | 16 | 1 |
+| The Farming Islands | 99 | 41 | 16 | 2 |
+| Galatea | 102 | 39 | 16 | 1 |
+| Garden | 105 | 39 | 16 | 2 |
+| The Rift | 116 | 44 | 16 | 1 |
+| Spider's Den | 100 | 39 | 15 | 1 |
+| Dungeon | 126 | 61 | 15 | 2 |
+| Dungeon Hub | 97 | 39 | 15 | 1 |
+| fishing_1 | 97 | 38 | 15 | 1 |
+| Lotus Atoll | 99 | 38 | 15 | 1 |
+| Gold Mine | 97 | 38 | 15 | 1 |
+| Deep Caverns | 98 | 39 | 15 | 1 |
+| Safari | 99 | 40 | 15 | 1 |
+| Jerry's Workshop | 98 | 39 | 15 | 1 |
+| Private Island | 98 | 38 | 11 | 1 |
+
+Activities, as many cards as were up together:
+
+| Activity | Before | Now | What is left |
+| --- | --- | --- | --- |
+| diana | 17 | 4 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows`, `world.diana_rare` |
+| souls | 15 | 3 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows` |
+| kuudra | 14 | 2 | `combat.kuudra_supplies`, `everyday.full_inventory` |
+| dungeon | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.score`, `dungeons.teammates`, `everyday.full_inventory` |
+| dungeon map | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
+| role | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
+| garden | 12 | 2 | `everyday.full_inventory`, `garden.hud` |
+| guides | 12 | 2 | `combat.blaze_fire`, `combat.rescue` |
+| rift | 12 | 1 | `everyday.full_inventory` |
+| commission | 11 | 0 | nothing |
+| mining | 11 | 1 | `everyday.full_inventory` |
+| nest | 11 | 1 | `combat.end_protector` |
+| build | 10 | 1 | `combat.kuudra_supplies` |
+| egg | 10 | 1 | `foraging.quests` |
+| goldor | 10 | 3 | `dungeons.devices`, `dungeons.terminal_hud`, `dungeons.tick_timers` |
+| isle | 10 | 2 | `combat.blaze_fire`, `everyday.full_inventory` |
+| puzzle | 10 | 2 | `dungeons.ice_fill`, `dungeons.teammates` |
+| shaft | 10 | 1 | `mining.now` |
+| hotspot | 9 | 0 | nothing |
+| dragon | 8 | 1 | `dungeons.m7_dragons` |
+
+Recorded real play (there is no recording of mining, a dungeon run or Kuudra):
+
+| Island | Played | Average before | Average now | Most now |
+| --- | --- | --- | --- | --- |
+| The End | 192 s | 6.3 | 1.1 | 2 |
+| Galatea | 280 s | 3.4 | 0.2 | 1 |
+| Spider's Den | 121 s | 3.3 | 1.6 | 2 |
+| Crimson Isle | 22 s | 2.7 | 1.8 | 2 |
+| Hub | 2112 s | 1.4 | 0.1 | 1 |
+| Garden | 183 s | 1.2 | 0.6 | 1 |
+| The Park | 73 s | 1.0 | 1.0 | 1 |
+| The Rift | 41 s | 1.0 | 0.0 | 0 |
+| Private Island | 291 s | 0.7 | 0.0 | 0 |
+| Dungeon Hub | 56 s | 0.0 | 0.0 | 0 |
+| Jerry's Workshop | 40 s | 0.0 | 0.0 | 0 |
+
+The game test section `quiet_screen` looks at every default card at once at GUI scales 1 to 4, the chat and the line above the hotbar.

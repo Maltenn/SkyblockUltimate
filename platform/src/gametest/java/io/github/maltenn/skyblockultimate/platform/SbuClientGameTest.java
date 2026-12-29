@@ -347,6 +347,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("entity_capture", 25, () -> new EntityCaptureGameTest(context, world, mod, this::check).run()),
                 new Section("item_card_parts", 12, () -> new ItemCardPartsGameTest(context, world, mod, this::check).run()),
                 new Section("notices_privacy", 45, () -> new NoticesGameTest(context, world, mod, this::check).run()),
+                new Section("quiet_screen", 40, () -> new QuietScreenGameTest(context, world, mod, this::check).run()),
                 new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()),
                 new Section("warp_wipe", 40, () -> new WarpWipeGameTest(context, world, mod, this::check, report::add).run()));
     }
@@ -1281,9 +1282,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             usualCards(mod);
             var hud = mod.hud().runtime();
             for (Id id : hud.widgets()) {
-                if (!SCENE.contains(id)) {
-                    mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
-                }
+                mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(!SCENE.contains(id)));
             }
             hud.preview(java.util.Set.copyOf(SCENE));
             hud.wake();
@@ -1441,10 +1440,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** The default layout with the Skill XP card added, as a player does in the editor: the cards these tests work with. */
+    /** The default layout with the Skill XP and clock cards added, as a player does in the editor: the cards these tests work with. */
     static void usualCards(SkyblockUltimateClient mod) {
         resetLayout(mod);
-        mod.hud().layout().put(null, SKILL, mod.hud().runtime().defaultLayout(SKILL).withHidden(false));
+        for (Id id : List.of(SKILL, CLOCK)) {
+            if (mod.hud().runtime().widgets().contains(id)) {
+                mod.hud().layout().put(null, id, mod.hud().runtime().defaultLayout(id).withHidden(false));
+            }
+        }
     }
 
     private void hollowsShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -1595,7 +1598,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
         // The clock pinned (Always) joins the skill card's stack, each as wide as its own text (round 11).
         context.computeOnClient(client -> {
-            mod.hud().layout().put(null, CLOCK, hud.defaultLayout(CLOCK).withShow(
+            mod.hud().layout().put(null, CLOCK, hud.defaultLayout(CLOCK).withHidden(false).withShow(
                     io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
             hud.wake(java.util.Set.of(SKILL));
             return null;

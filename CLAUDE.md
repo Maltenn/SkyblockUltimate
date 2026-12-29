@@ -295,6 +295,8 @@ Read the last one before picking up anything the other side started.
   A changed default for somebody who had set the thing up goes into `SettingMoves.once`. An MIT licence on a program says nothing about its data: SkyShards' list came from a non-commercial wiki page, so ours is built from
   NotEnoughUpdates-REPO ([fusion-list.md](docs/research/fusion-list.md)). Names of other players (carry customers) stay on the PC: never in a value, a setting, a pack or Discord.
 
+- **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
+  progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.

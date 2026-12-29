@@ -581,8 +581,10 @@ class HudEditorTest {
         chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
         assertFalse(chrome.bar().intersects(topCard), "the strip covers no card while there is room");
         // The whole top taken: the strip goes above the hotbar.
-        layout.put(null, top, WidgetLayout.of(Placement.screen(Anchor.TOP_CENTER, 0, 4)).withHidden(true));
-        catalog.add("wide", 400, 110, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        Id wide = catalog.add("wide", 400, 110, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        for (Id other : List.copyOf(catalog.widgets())) {
+            if (!other.equals(wide)) layout.put(null, other, catalog.defaultLayout(other).withHidden(true));
+        }
         editor = new HudEditor(layout, catalog, opened::add);
         editor.setScreen(400, 300, 2, java.util.Map.of());
         editor.select(Id.of("wide"));

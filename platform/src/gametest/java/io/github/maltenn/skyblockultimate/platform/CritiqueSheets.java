@@ -197,8 +197,8 @@ final class CritiqueSheets {
             var hud = mod.hud().runtime();
             SbuClientGameTest.usualCards(mod);
             for (Id id : hud.widgets()) {
-                if (!EVERYTHING && !SCENE.contains(id) && !id.value().startsWith("sbu.")) {
-                    mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
+                if (!id.value().startsWith("sbu.")) {
+                    mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(!EVERYTHING && !SCENE.contains(id)));
                 }
             }
             hud.preview(EVERYTHING ? Set.copyOf(hud.widgets()) : Set.copyOf(SCENE));

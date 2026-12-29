@@ -235,6 +235,11 @@ public final class ActionBarStyle {
         };
     }
 
+    /** The line as last drawn, for the game test. */
+    public static String lastText() {
+        return lastText;
+    }
+
     /** Frames drawn and the last text, for the game test report. */
     public static String report() {
         return frames + " frames, last \"" + lastText + "\"";
