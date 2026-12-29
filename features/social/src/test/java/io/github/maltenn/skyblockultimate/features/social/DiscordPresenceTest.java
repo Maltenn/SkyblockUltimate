@@ -7,7 +7,10 @@ import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.presence.DiscordTransport;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -21,6 +24,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.LongConsumer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -116,6 +120,71 @@ class DiscordPresenceTest {
         assertEquals(120, registry.current().startEpochSecond());
         assertEquals(100, registry.sessionStartEpochSecond());
         assertEquals(sends, pipe.commands.size());
+    }
+
+    private void account(String name) {
+        game.services().setParty(new Party() {
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { return false; }
+            @Override public Optional<String> localName() { return Optional.of(name); }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String other) { return Optional.empty(); }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+    }
+
+    private int buttons() {
+        return registry.current().buttons().size();
+    }
+
+    @Test void profileButtonOnlyWhenAskedFor() {
+        account("Farmer_12");
+        enable(true);
+        assertEquals(0, buttons());
+        assertFalse(pipe.commands.toString().contains("Farmer_12"));
+        settings.set(DiscordPresence.SKYCRYPT, true);
+        now += 15;
+        poll();
+        var links = pipe.commands.getLast().getAsJsonObject("activity").getAsJsonArray("buttons");
+        assertEquals("[{\"label\":\"Open SkyCrypt\",\"url\":\"https://sky.shiiyu.moe/stats/Farmer_12\"}]", links.toString());
+        settings.set(DiscordPresence.PRIVACY, "streamer");
+        assertEquals(0, buttons());
+        settings.set(DiscordPresence.PRIVACY, "no_coins");
+        assertEquals(1, buttons());
+    }
+
+    @Test void noButtonWhileStreaming() {
+        account("Farmer_12");
+        settings.set(DiscordPresence.SKYCRYPT, true);
+        var streaming = Setting.toggle("everyday.streamer_mode.enabled", false);
+        settings.set(streaming, true);
+        enable(true);
+        assertFalse(pipe.commands.toString().contains("Farmer_12"), "not even before streamer mode has started");
+        settings.set(streaming, false);
+        assertEquals(1, buttons());
+        var value = values.publish(DisplayMasks.STREAMER);
+        value.set(true);
+        assertEquals(0, buttons());
+        value.close();
+        assertEquals(1, buttons());
+        settings.set(streaming, true);
+        assertEquals(0, buttons());
+    }
+
+    @Test void noButtonOnAlphaOrForAnOddName() {
+        game.accept(new Facts.HypixelHello("BETA"));
+        account("Farmer_12");
+        settings.set(DiscordPresence.SKYCRYPT, true);
+        visit("hub");
+        enable(true);
+        assertEquals(0, buttons());
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        visit("hub");
+        poll();
+        assertEquals(1, buttons());
+        account("a/../b?x");
+        poll();
+        assertEquals(0, buttons());
     }
 
     @Test void unchangedAndStatus() {

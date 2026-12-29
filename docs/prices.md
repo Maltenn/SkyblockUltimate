@@ -232,13 +232,12 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
-| `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit after the Bazaar tax or the auction fees, and none on Ironman | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
-| [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, worn mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
@@ -421,8 +420,8 @@ enchantments off with `upgrade_audit.enchants`. It says what fits, not what is w
 **Gear upgrades**, a small button beside the player's own inventory, opens the same steps for the worn armor, the
 equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, cheapest first, with the
 piece named and one purse line for all. Pieces below Rare are left out, and so is everything under **Last** and what is
-your choice. Hovering a row shows what to buy, a click puts it on the [buy list](#buy-list-itemsshopping_list) or takes it
-off again, and two pieces that need the same part add up. After a restart the rows find their parts on the buy list
+your choice. Hovering a row shows what to buy, a click puts it on the [shopping list](#shopping-list-itemsshopping_list) or takes it
+off again, and two pieces that need the same part add up. After a restart the rows find their parts on the shopping list
 again, so the first click still takes one off. It sends nothing. Without a market the value is the mob that drops the
 part, as far as the bundled list knows. Equipment is known once `/equipment` was open or a piece was put on with it in
 the inventory: its upgrades are kept with the profile (`WornFacts`); the hint to open it stands only while a slot is unread. The button is not there when nothing is left to
@@ -435,22 +434,25 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 
 ## Wardrobe and loadouts (#337)
 
-Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
-`items.loadouts` remembers each set by the number in its name and takes the page from the
-menu title. The list beside the menu includes other pages (`p2` means page 2, and the worn and favorite sets say so after their name). Armor and
+**Two menus, two features (Marc, 2026-12-28).** `/wardrobe` holds armor and equipment sets and belongs to `items.wardrobe`;
+`/loadouts` changes everything at once and belongs to `items.loadouts`. Each numbers, marks and lists the sets of its own menu
+only, whether the other is on or off. Until #1577 Loadouts did the numbers of both and listed armor sets while the Wardrobe was off.
+
+Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once. Both features
+remember each set by the number in its name and take the page from the menu title (`SetShelf`). Armor and
 equipment labels use the top piece in the column. Loadouts show the helmet and pet without
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
-the wardrobe.
+the wardrobe while the Wardrobe's own list is off.
 
-The equipped set is tinted and favourites have gold numbers. Locked and uncustomized slots
-get no number. The Loadout HUD shows the last known armor number and piece, then the loadout
-number and pet (or its label). It wakes after slot changes and on the HUD details key.
+The worn set is tinted and favorites have gold numbers. Locked and uncustomized slots
+get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the loadout
+number and pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
 These are last-seen readings per profile, retained across restarts. A change outside these
 menus can leave them out of date.
 
 Type `/wd ` or `/wardrobe ` to see page suggestions, initially 1–3. Each tooltip lists up to
 three labels and a count of remaining sets. The equipped page ranks first, then pages with
-favourites. The armor panel also suggests the first favourite on another page. Direct page
+favorites. Direct page
 opening still needs a live check.
 
 ### Values and triggers
@@ -470,10 +472,15 @@ first number, restoring a profile and the first reading of each menu after a swi
 
 ### Settings
 
-Under `items.loadouts`, `numbers`, `highlight_equipped`, `panel` and `complete` default to on. The
-Loadout card starts hidden: add it in the HUD editor. `panel_rows` defaults to 12 (4–27), with a count for omitted rows. Set
-`favourites.armor`, `favourites.equipment` and `favourites.loadouts` to comma-separated
+`numbers` and `highlight_equipped` stand under both features, each for its own menu, and default to on. Under `items.loadouts`,
+`panel` lists the loadouts and `panel_rows` defaults to 12 (4–27), with a count for omitted rows. The card starts hidden: add it
+in the HUD editor. `items.wardrobe.complete` suggests the pages for `/wd`. Set `items.wardrobe.favourites.armor`,
+`items.wardrobe.favourites.equipment` and `items.loadouts.favourites.loadouts` to comma-separated
 absolute numbers such as `1,4,12`. They start empty. Invalid entries are ignored.
+
+An older settings file keeps its effect (`SettingMoves`): favorites and `complete` move to the Wardrobe; numbers or marks that were off, or
+Loadouts switched off, stay off in the Wardrobe; who had only Loadouts on gets the Wardrobe with numbers, marks and the plain list alone.
+Armor sets that Loadouts had stored are read from there once.
 
 ### Keys
 
@@ -500,14 +507,15 @@ Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages 
 A replacement screen remains out of scope. Number keys that click slots stay excluded under
 [the menu interaction rules](research/hypixel-rules.md).
 
-## Wardrobe overview (items.wardrobe)
+<a id="wardrobe-overview-itemswardrobe"></a>
+
+## Wardrobe (items.wardrobe)
 
 Visit each Armor Sets and Equipment Sets page once. The mod remembers four pieces per column
 on each profile across restarts. It reads selectors through SetBook and pairs SkyBlock items in
 slot order, accepting only matching IDs. The side list shows icons, a short name, estimated coins,
-a green check for equipped sets, a star for favourites and page tags. It takes over both lists from
-`items.loadouts`. Disable the feature to restore those lists. Loadouts retains its own menu list,
-slot numbers, tint, HUD, completions and menu triggers.
+a green check for equipped sets, a star for favourites and page tags.
+Slot numbers, the worn mark and the page suggestions for `/wd` are described [above](#wardrobe-and-loadouts-337).
 
 Hover a dye or piece to compare the column with the equipped set. The card lists piece prices,
 total, Health, Defense, Strength, Crit Damage, Intelligence and two more stats by magnitude.
@@ -546,8 +554,7 @@ intermediate mixes and establishing a fresh baseline after activation, profile o
 
 Under `items.wardrobe`, `panel`, `hide_empty`, `hide_locked`, `hover`, `model`, `stats`, `values`,
 `page_buttons` and `worn_check` default on. `panel_rows` defaults to 12 (4–27).
-`favourites_first` defaults off and uses `items.loadouts.favourites.armor` and
-`items.loadouts.favourites.equipment`.
+`favourites_first` defaults off and uses `favourites.armor` and `favourites.equipment`.
 
 **Not verified yet.** Check direct page commands, Empty and Locked names, Equipment Sets contents,
 price and stat accuracy, custom heads on the model, hand swaps and tooltip clearance in the Hub wardrobe playtest.
@@ -1744,7 +1751,7 @@ upgrade!") on an item with a price, since upgrade menus use that line too. It re
 `menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
 and materials with quantities on either side. Names resolve through the item list.
 `items.essence_cost` maps to the corresponding Bazaar essence product.
-`items.cookie.bits_cost` leaves the entire trade to CookieAndBits for its coins-per-Bit line.
+`items.cookie.bits_cost` leaves the entire trade to [Bits](everyday.md#bits) for its coins-per-Bit line.
 
 Profit is the displayed stack’s net resale minus coins and what selling the materials would
 earn. Both sides use the same mode. Instant uses Bazaar instant sell, then for auction items
@@ -1812,8 +1819,8 @@ steps aside for chocolate entries, including in mixed shops.
 Point at a row to see how its rate comes about: worth, extra costs, gain, chocolate, how many you can buy and
 what all of them bring. Its slot is outlined in the shop meanwhile.
 
-**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year says so
-once the hunt runs (`yearly_line`, on). Opening the shop answers it for that year.
+**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year can say so
+once the hunt runs (`yearly_line`, off). Opening the shop answers it for that year.
 
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.
@@ -3314,7 +3321,7 @@ the minion is picked up or the hopper is gone. Minion value also counts the coin
 (`minion`, `tier`, `coins`, `per_day`).
 
 Not included: last-emptied markers in the world. The Bazaar key works on
-the materials of the [Buy list](#buy-list-itemsshopping_list).
+the materials of the [shopping list](#shopping-list-itemsshopping_list).
 
 ## Bingo minion crafts (`items.bingo_minions`)
 
@@ -3524,9 +3531,8 @@ It shows value and known profit without sound or banner.
 The [values and triggers](customization.md#other-feature-triggers) expose fuel ID, count,
 unit cost and the daily net range while open, plus session profit and fuel count.
 
-**Guard defaults off.** The [2021 admin guidance](research/hypixel-rules.md#1-mod-rules)
-names cancelled vanilla clicks as disallowed. Its drop and salvage exception does not clearly
-cover menu clicks. With `guard` on, `guard_grade` sets the minimum (any by default, epic or
+**Guard is on by default** (Marc, 2026-12-28; [why a guard may stop a click](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)).
+It asks only in the menu of your own Inferno Minion while an Inferno fuel burns in it, so nobody else ever meets it. `guard_grade` sets the minimum (any by default, epic or
 legendary). It stops only the player's first local fuel or pickup click and shows the stack
 cost when known. Repeat within three seconds to proceed. It sends nothing, changes no packets
 and never moves items. A shift-click from your inventory asks too when it would put a different fuel in
@@ -3731,7 +3737,7 @@ warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
 
 ### Not done yet
 
-This feature only displays information. Craft plans now check presets. Sign filling
+This feature only displays information. The shopping list checks set amounts. Sign filling
 is still pending. There are no buy commands. The [sack key](#sack-key-itemssack_key),
 the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) and **Can craft now** in the [recipe book](#recipe-book) cover the rest.
 
@@ -3743,16 +3749,23 @@ Off by default: it changes what a click does, and some players take sacks out on
 sack by its `Right Click to open!` line, both from the live recording of 2026-12-14; anything else is left alone. It does not know
 whether a sack holds items: the menu does not say. Playtest step `menu_focus`.
 
-## Buy list (items.shopping_list)
+## Shopping list (items.shopping_list)
 
-Search settings for **Buy list** and set **What you want to craft** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
+One list since 2026-12-28 (#1577): the buy list and the craft plan were two lists of the same things. It says what to craft or
+forge first, what is still missing, where it comes from and what it costs, on one card and one panel beside a recipe.
+
+**How old lists arrive.** The targets of the craft plan were one text for all profiles. Each profile's list takes them once, when
+the profile is next open; an item on both adds up, as it did before, and what you take off afterwards stays off. The settings with
+the same job moved along (`SettingMoves.shoppingList`). Who had turned the buy list off but used the plan gets the list with only
+what the plan did: no sign, no Bazaar panel, always craft.
+
+Search settings for **Shopping list** and set **What you want to get** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
 Names or IDs work, separated by commas or semicolons. Amounts include finished items you
-already own. The Buy list saves these goals per profile. With `follow_plans` on it adds
-Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
+already own. The list is saved per profile and holds 24 items.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
+once. **Items with a recipe** (`make`) set to **Always craft** takes the recipe also where buying is cheaper. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
 the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
@@ -3772,21 +3785,22 @@ Standard HUD row limits apply.
 
 Under `items.shopping_list`, `items` starts empty, `depth` defaults to 6 (1–10), `rows` to
 6 (1–12) and `islands` accepts comma-separated modes or island IDs (empty shows everywhere).
-The card hides when everything is ready. With an active list, `menu_panel` previews an open
+The card hides when every item is in hand; while only crafting is left it says **Ready ×n**. With an active list, `menu_panel` previews an open
 recipe for `menu_multiplier` finished items (1–1,000, default 1). `bazaar_panel` shows need
 and prices on listed product pages. `sign` offers List on Tab after the quantity presets
 for a recent matching product. You confirm with Done. These switches and `done_line` default
-on. No clicks or commands are sent.
+on. A click on a missing material beside a recipe opens the Bazaar on it (`bazaar_click`): one command per click, only for what
+the Bazaar sells. Nothing else is sent.
 
 Values under `items.shopping_list_` are `targets`, `ready`, `items`, `units`, `cost`, `next`
 and `progress`. After the initial readings, a stock increase can fire `ready` per goal
 and `done` for the whole list. The small line lasts three seconds. Warps reset the baseline.
 
 **Not verified yet.** Check recipe slots on 26.4, order sign amounts with the panel open,
-tooltip clearance and sack read timing using the Buy list playtest.
+tooltip clearance and sack read timing using the Shopping list playtest.
 
-**Adding an item.** In a recipe menu click **Add to buy list** beside it, and again to take it off. Or bind
-**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; another amount changes it, the same again takes it off, `/sbu buy` reads the list,
+**Adding an item.** In a recipe menu click **Add to shopping list** beside it, and again to take it off. Or bind
+**Hovered item on shopping list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; another amount changes it, the same again takes it off, `/sbu buy` reads the list,
 `/sbu buy clear` empties it and `/sbu buy copy` puts what is left on the clipboard, one item a line.
 
 **Forge.** Goals plan through Forge recipes as well as crafting, with the time of each: `Forge 2x Refined Diamond · 8h each`.
@@ -3798,78 +3812,34 @@ It is not counted as in hand, since neither a craft nor Supercraft reaches it.
 **Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
 favourites, so their recipe screens get no button.
 
-## Craft plans (items.supercraft_presets)
+### Craft first, locks and amounts
 
-The cost of a plan includes the coins the Forge itself asks for, such as 50M for Divan's Drill.
+**Craft first** and **Forge first** name the parts you can make right now, parts before what they are for. **Locked · Ice X · 70.8%**
+stands on an item whose recipe your collections do not have yet.
+Open a recipe once to teach this profile its ingredients, output and lock state (menus with the Supercraft button and at least one
+ingredient). An item without a recipe in the bundled catalogue (NotEnoughUpdates-REPO, MIT) is planned from the recipe you opened.
+The book holds 150 recipes and 400 unlocks (`remember`, off for memory only). Open collection menus to learn which tiers unlock
+recipes and how far you are. A reached tier with a locked recipe may have another requirement. Hover an ingredient for how much
+is still missing and for what, or a collection tier for the listed item it unlocks (`tooltip`).
+The open recipe's counts win, then inventory plus sacks; its counts are trusted for `lore_minutes` (default 30, 0 turns that off).
 
-Buy list's `follow_plans` uses these targets automatically and lists the purchases separately.
+Set **Craft amounts to check** to `64, 160, 1k` for up to four numbers of **crafts**. Beside each recipe it then says for each
+whether your stock is enough, with the first shortage. It never types into the sign.
 
-Open a recipe once to teach this profile its ingredients, output and lock state.
-Only menus with the Supercraft button and at least one ingredient count. A target whose recipe you never
-opened is planned from the bundled recipes (NotEnoughUpdates-REPO, MIT), Forge recipes included; your own reading
-replaces it. **Plan this recipe** beside an open recipe adds it to the targets and **Stop planning** takes it out;
-the row shows while the craft plan card has something to say there. Reopen a recipe to refresh it after a game update. The book
-holds 150 recipes and 400 unlocks. Open collection menus to learn which tiers
-unlock recipes and see progress such as **Ice X · 70.8%**. A reached tier with a
-locked recipe may have another requirement.
+### Values and triggers from the craft plan
 
-### Targets and presets
+Widgets and rules made for the craft plan keep working and follow the one list. They count every step down to its materials,
+whatever buying would cost. With prefix `items.supercraft_`, `targets` counts items with a recipe, `targets_ready`, `targets_done`
+and `locked_targets` count their states and `next_target` names the first still needing attention. `missing_items` counts units and
+`missing_cost` requires a complete quote. `saved_recipes` counts recipes and `crafted_session` counts items from Supercraft chat.
+Triggers: `recipe_saved` (item, ingredients, locked), `plan_ready` (item, crafts), `target_done` (item, goal) and `crafted`
+(item, amount, target). Chat never changes stock.
 
-In `/sbu settings craft`, set **What you want to craft** to
-`Enchanted Cookie:64; Enchanted Hay Bale:1k`. Use names or IDs, commas or
-semicolons and optional k, m or b suffixes. Up to 12 targets share stock in list
-order. Goals include items already held. Omit the amount for one craft's output.
-The sack pins low mark is ignored. Open an unknown recipe to start planning it.
+**Not verified yet.** Record Supercraft chat to check glyphs and whether xN means items (assumed) or crafts. Check where
+`Recipe not unlocked!` appears, minion tier titles for plural rewards, unstarted collection tiers and glyphs in reward lore.
 
-Enable **Craft plan** in the HUD editor to follow targets after closing menus.
-**Craft first** lists saved recipes for missing ingredients. Only the materials
-still needed at the end of those branches count toward the shortage and Bazaar
-buy cost. In the open recipe, click a missing material to open the Bazaar on it (`.bazaar_click`): one
-command per click, only for what the Bazaar sells. Hover a missing item for its total shortage and first target, or a
-collection tier for the target it unlocks.
-
-The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. "maybe" means the sacks are unknown:
-only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
-Bingo show counts without coins. A missing price hides the total.
-
-Set **Craft amounts to check** to `64, 160, 1k` for up to four preset numbers of **crafts**.
-The second card checks each directly against stock before you open the sign.
-It shows the first shortage and the number of others. It never types into the sign.
-
-### Settings
-
-Under `items.supercraft_presets`, `.targets` and `.amounts` start empty. The
-feature, `.panel`, `.bazaar_click`, `.tooltip`, `.cost`, `.done_alert` and `.remember` start on.
-Turn off `.remember` for memory only. The hidden HUD allows `.hud_rows` 1–12
-(default 6). Set `.depth` to 0–3 craft-first levels (default 2) and
-`.lore_minutes` to 0–240 (default 30, zero disables saved counts).
-
-### Values and triggers
-
-With prefix `items.supercraft_`, `targets` counts resolved targets,
-`targets_ready`, `targets_done` and `locked_targets` count their states and
-`next_target` names the first still needing attention. `missing_items` counts
-units and `missing_cost` requires a complete quote. `saved_recipes` counts
-recipes and `crafted_session` counts items from Supercraft chat.
-
-The same prefix applies to `recipe_saved` (item, ingredients, locked),
-`plan_ready` (item, crafts), `target_done` (item, goal) and `crafted` (item,
-amount, target). Chat never changes stock. Reaching a goal on a stock update
-shows one three-second line per goal when alerts are enabled.
-
-### Not verified yet
-
-Record Supercraft chat to check glyphs and whether xN means items (assumed) or
-crafts. Check where `Recipe not unlocked!` appears and whether a requirement
-line exists. Check button availability, minion tier titles for plural rewards,
-unstarted collection tiers and glyphs in reward lore. Compare sack-only counts
-with Supercraft lore and check both cards leave the tooltip clear.
-
-### Not done yet
-
-No sign filling, click-to-add targets, clipboard, commands, unseen recipes,
-Forge or Kat planning, or craft-versus-buy verdict.
+**Kept apart.** The visitor shopping list (`garden.visitor_stock`) follows the visitors at your Garden and empties itself, and
+shard goals (`foraging.shard_goals`) count shards: neither is a list of items you write.
 
 ## Anvil helper (#610, `items.anvil`)
 
@@ -4539,7 +4509,7 @@ a menu open the key refills the item in your hand. It sends `/gfs <id> <amount>`
 
 One physical press sends at most one command; a held key sends nothing more. Nothing is sent while a text field has the
 keyboard: ours, a name field, the recipe book's search, JEI's or REI's. SkyHanni queues several requests with a
-timer; we do not, because each command should follow from a press. The buy list does not set the amount: Supercraft
+timer; we do not, because each command should follow from a press. The shopping list does not set the amount: Supercraft
 takes its materials straight from the sacks. Not verified live: the command with ids such as `INK_SACK:3`, and what
 Hypixel does with a request larger than the room.
 
@@ -4557,7 +4527,7 @@ sums on Shift.
 - A right click, which sets the amount, always goes through.
 - Quiet below `min_loss` (2,000,000 coins) or `min_percent` (20 % of the materials), without a price for the result, with
   too few materials, on a locked recipe, on Ironman, Stranded and Bingo, for names in `allow`, and for anything on your buy
-  list or craft plan or crafted on the way to it.
+  list or crafted on the way to it.
 
 `items.supercraft_loss_stopped` fires for each stopped click with `item` and `loss`. Not verified live: whether a Shift
 click crafts at once or only raises the amount.
@@ -4848,6 +4818,11 @@ the inventory reads the player's saved choice. If the book stays open, its butto
 `items.inventory_tidy.enabled` defaults off. With it enabled, `items.inventory_tidy.recipe_book`
 defaults on and hides both the book and the button.
 
+`items.inventory_tidy.crafting_grid` defaults off (Marc, 2026-12-28). It hides the 2×2 crafting grid with its result,
+arrow and title. The hidden slots do not exist for the game's screen: no click, drag, hotbar key, tooltip or keyboard focus
+reaches them. The slots themselves are read each time, so the grid is back at once while anything lies in it, whoever put it
+there, while the item you took out of it is still on the cursor, and while the recipe book is open, which fills it. The crafting table and SkyBlock's own crafting menu stay as they are.
+
 ### Values and triggers
 
 `items.inventory_tidy_active` is true when hiding is requested. `items.inventory_tidy_available`
@@ -4857,12 +4832,28 @@ No trigger.
 ### Not verified yet
 
 Check whether Hypixel resets the saved preference on join or warp. Check the centred
-layout and side panels with REI, JEI and Skyblocker installed.
+layout and side panels with REI, JEI and Skyblocker installed. A resource pack that paints the
+strip under the grid would show that strip twice where the grid was, in the vanilla look only.
 
-### Not done yet
+## Turn pages by key (`items.page_keys`)
 
-Skysoft can also hide the 2×2 crafting grid. We are behind there. The grid and all slots
-stay unchanged.
+Left and right arrow click **Previous Page** and **Next Page** in SkyBlock's menus: Auctions Browser, Pets, Accessory Bag, Hunting
+Box, recipes, the calendar, Ender Chest and backpack pages and every other menu with the same button (Marc, 2026-12-28).
+One press, one click, one page. Both keys can be changed in Controls: **Menus: previous page** and **Menus: next page**.
+
+`items.page_keys.enabled` is **off by default**, because the arrow keys already do something: the game uses them to step from slot
+to slot. With the feature on they do that only in menus without page buttons, or once you step through the slots with Tab or the
+up and down arrows.
+
+### What is clicked
+
+Only the one slot in the menu's own part whose item and exact name are a page button in our live recordings: an arrow named "Next
+Page" or "Previous Page", or a head named "Next Page →" or "← Previous Page". Two such slots, an item with a SkyBlock id, or a plain
+chest: nothing. The Bazaar has no such buttons, and first and last page have no key.
+
+A held key does not repeat. Nothing is clicked with Shift, Ctrl or Alt, while you type (a sign, our search, the recipe book, JEI or
+REI), with an item on the cursor, or before the next page has arrived. The click is the game's own left click, so item guards,
+slot locks and confirmations answer as they do for the mouse. Diagnostics: **Menu keys**.
 
 ## Fame rank (#874, `items.fame`)
 
@@ -5100,7 +5091,7 @@ names one. Not included: chests, gifts and other sources without a drop table.
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
 or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
-Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
+Add to shopping list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
 
 Hover the book for batch totals. Cost includes coins and ingredients at instant or buy-order
@@ -5307,7 +5298,7 @@ At home the nearest 16 matches get outlines and distance labels for 60 seconds. 
 a match removes its mark. The answer lists the same 16 chests and how many more match.
 Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
-to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+to remove marks or `/sbu find forget all`, twice within 10 seconds, to erase this profile's island chest history.
 [`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
 The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
@@ -5397,7 +5388,7 @@ stale sacks give an upper bound and no exact total. Open the sack again to refre
 The age limit comes from Sack contents (24 hours by default).
 Materials you just handed in are unknown until the menu closes.
 
-Click **+ Buy list** to add identified shortages with exact counts as local goals.
+Click **+ Shopping list** to add identified shortages with exact counts as local goals.
 Goals include held units because the list subtracts them itself. Existing goals stay
 unchanged and the button hides if the new goals would exceed 12 slots. No server action.
 

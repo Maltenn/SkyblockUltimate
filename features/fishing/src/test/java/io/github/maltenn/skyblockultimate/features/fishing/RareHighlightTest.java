@@ -175,7 +175,7 @@ class RareHighlightTest {
         now = now.plusMillis(1500);
         read("Thunder");
         read("Thunder");
-        assertEquals(List.of("title Thunder nearby", "sound MOB"), game.alerts());
+        assertEquals(List.of("title Thunder nearby"), game.alerts(), "no sound until the player turns it on");
         assertEquals(1, seen.size());
         assertEquals(false, seen.getFirst().get("own"));
         assertEquals(0x7FFFAA00, ((Shape.Outline) shapes().getFirst()).argb());

@@ -199,6 +199,7 @@ class WarpTest {
 
     @Test
     void theLevelWarningComesOnce() {
+        game.kernel().settings().set(SlayerLevel.ALERT, true);
         tracker("slayer_level").setLabel("zombie", new SlayerLevelState(6, -1, 400, false, "chat").format());
         warp("mini2A", "combat_1");
         for (int i = 0; i < 3; i++) {

@@ -31,21 +31,66 @@ final class SettingMoves {
     private static final String OLD_COMPACT = "everyday.inventory_hud.compact";
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
     private static final String SLOTS = "dungeons.breaker_slots.enabled", LOOK = "everyday.inventory_hud.look";
+    /** "Hide bobbers in crowds", which is a part of Less clutter while fishing now, and what each setting is called there. */
+    private static final String CROWD = "performance.fishing.", CLUTTER = "fishing.clutter.";
+    private static final Map<String, String> CROWDS = Map.of("crowd", "crowd", "crowd_fishing", "crowd_fishing",
+            "keep_players", "keep_players", "hook_particle_radius", "hook_particle_radius", "measure", "measure",
+            "linger_seconds", "linger_seconds", "bobbers", "other_bobbers", "chum", "chum", "particle_ids", "particle_ids");
+    /** The Wardrobe and Loadouts are two menus. What each does was not kept apart before {@link #WARDROBE_APART}. */
+    private static final String LOADOUTS = "items.loadouts.", WARDROBE = "items.wardrobe.";
+    private static final List<String> TO_WARDROBE = List.of("complete", "favourites.armor", "favourites.equipment");
+    /** The craft plan, which is a part of the shopping list now, and what keeps its name and meaning there. */
+    private static final String PLAN = "items.supercraft_presets.", LIST = "items.shopping_list.";
+    private static final List<String> TO_LIST = List.of("bazaar_click", "tooltip", "lore_minutes", "remember");
+    private static final String FOLLOWED = LIST + "follow_plans";
+    /**
+     * How far a settings file has come with moves that cannot tell from an id whether they were made: that id is still in
+     * use. The file says so only where such an id is in it. Older versions skip the key, because it is no id.
+     */
+    static final String DONE_KEY = "_moves";
+    private static final int WARDROBE_APART = 1, DONE = WARDROBE_APART;
+    private static final List<String> STILL_USED = List.of(LOADOUTS + "enabled", LOADOUTS + "numbers",
+            LOADOUTS + "highlight_equipped", WARDROBE + "enabled");
     private static final List<String> KINDS = List.of("players", "mobs", "stands", "frames", "items");
+    private static final String OLD_COOKIE = "items.cookie_bits.enabled", BITS = "everyday.bits.", BITS_SHOP = BITS + "shop_value";
+    private static final List<String> BITS_VOICE = List.of("gain_line", "empty_alert", "drain_alert", "no_cookie_alert",
+            "cookie_ending", "cookie_tooltip");
+    private static final String FILTER = "everyday.chat_filter.", OLD_REPEAT = "everyday.chat_repeat.";
+    /** Chat lines are hidden in Chat filter only (Marc, 2026-12-28). The same switch under another id, with the same default. */
+    private static final Map<String, String> TO_FILTER = toFilter();
     private static final String PIXELS = "appearance.look.pixels", OPACITY = "appearance.style.card_opacity";
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
     private final Map<Id, JsonElement> saved;
 
+    private static Map<String, String> toFilter() {
+        var out = new LinkedHashMap<String, String>();
+        out.put(OLD_REPEAT + "enabled", FILTER + "repeats");
+        for (String key : List.of("window", "adjacent", "blank_lines", "keep_hover", "min_length", "burst")) {
+            out.put(OLD_REPEAT + key, FILTER + "repeats_" + key);
+        }
+        for (String key : List.of("stash_repeats", "stash_min")) out.put("everyday.chat_compact." + key, FILTER + key);
+        for (String key : List.of("separators", "lobby", "ability", "ads", "sky_mall", "sacks", "travel", "presence")) {
+            out.put("appearance.chat.fold_" + key, FILTER + "tab_" + key);
+        }
+        return out;
+    }
+
     private SettingMoves(Map<Id, JsonElement> saved) {
         this.saved = saved;
     }
 
     /** The settings file itself: the moves below, and what a look got new. A pack or a backup keeps the values it has. */
-    static void file(Map<Id, JsonElement> saved) {
+    static void file(Map<Id, JsonElement> saved, int done) {
+        if (done < WARDROBE_APART) new SettingMoves(saved).wardrobeApart();
         apply(saved);
         new SettingMoves(saved).pixelLite();
+    }
+
+    /** What to write as {@link #DONE_KEY}, 0 for nothing. */
+    static int done(Map<Id, JsonElement> saved) {
+        return STILL_USED.stream().anyMatch(id -> saved.containsKey(id(id))) ? DONE : 0;
     }
 
     /**
@@ -64,6 +109,7 @@ final class SettingMoves {
 
     static void apply(Map<Id, JsonElement> saved) {
         var moves = new SettingMoves(saved);
+        moves.wardrobe();
         moves.lowAir();
         moves.nameTags();
         moves.breakerSlot();
@@ -71,6 +117,55 @@ final class SettingMoves {
         moves.sackAlert();
         moves.inventoryLook();
         moves.taskbar();
+        moves.fishingCrowd();
+        moves.shoppingList();
+        moves.oneBitsCard();
+        moves.chatFilter();
+    }
+
+    /** The last change of defaults in {@link #once}. */
+    static final int DEFAULTS = 1;
+
+    /**
+     * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
+     * same words mean what they say. A pack leaves such settings out, so whoever puts it on keeps their own.
+     *
+     * @param done the last change this file went through, or null
+     */
+    static void once(Map<Id, JsonElement> saved, JsonElement done) {
+        if (number(done) >= 1) return;
+        var moves = new SettingMoves(saved);
+        moves.reminders();
+        // The chat's look hid lines on its own. It does so through Chat filter now.
+        moves.filterForTheRest();
+        // Cookie and Bits was on without a word in the file. Whoever turned Bits off had it all the same.
+        if (is(saved.get(id(BITS + "enabled")), false)) saved.putIfAbsent(id(OLD_COOKIE), new JsonPrimitive(true));
+    }
+
+    /**
+     * Reminders of events became off (Marc, 2026-12-28). Whoever had set up when or of what they are reminded keeps the ones
+     * that were on for them; a choice that is saved stays what it is.
+     */
+    private void reminders() {
+        String clock = "everyday.event_timers.", contest = "garden.contest.";
+        String earlier = text(clock + "remind_earlier");
+        boolean chosen = saved.keySet().stream().anyMatch(id -> id.value().startsWith(clock + "remind."))
+                || saved.containsKey(id(clock + "remind_seconds")) || number(saved.get(id(clock + "soon_minutes"))) > 0
+                || on(clock + "remind", false) || earlier != null && !earlier.isBlank();
+        if (chosen && on(clock + "remind", true)) {
+            for (String event : List.of("dark_auction", "jacobs_contest", "spooky_festival", "fishing_festival", "traveling_zoo",
+                    "jerrys_workshop", "season_of_jerry", "new_year")) {
+                saved.putIfAbsent(id(clock + "remind." + event), new JsonPrimitive(true));
+            }
+        }
+        String crops = text(contest + "crops"), medal = text(contest + "medal");
+        JsonElement minutes = saved.get(id(contest + "warn_minutes"));
+        if (number(minutes) > 0 || minutes == null && (crops != null && !crops.isBlank() || medal != null && !medal.equals("off"))) {
+            saved.putIfAbsent(id(contest + "remind"), new JsonPrimitive(true));
+        }
+        if (on("mining.dailies.cult_anywhere", false)) {
+            saved.putIfAbsent(id("mining.dailies.cult_remind_seconds"), new JsonPrimitive(60));
+        }
     }
 
     /**
@@ -174,6 +269,30 @@ final class SettingMoves {
             if (old.containsKey(id(OLD_PARTY_FLASH)) && old.containsKey(id(OLD_CONTEST_FLASH))) take(FLASH);
             else lost.add(flash);
         }
+        if (old.containsKey(id(CROWD + "enabled")) && !is(old.get(id(CROWD + "enabled")), true)
+                && !old.containsKey(id(CLUTTER + "enabled")) && on(CLUTTER + "enabled", false)) {
+            // On because of the pack, or because the player wants it: nobody can tell.
+            lost.add(CROWD + "enabled");
+        }
+        CROWDS.forEach((from, to) -> {
+            if (old.containsKey(id(CROWD + from)) && !old.containsKey(id(CLUTTER + to))) take(CLUTTER + to);
+        });
+        for (String key : TO_WARDROBE) {
+            if (old.containsKey(id(LOADOUTS + key)) && !old.containsKey(id(WARDROBE + key))) take(WARDROBE + key);
+        }
+        for (String key : TO_LIST) {
+            // Off as a whole, the plan wrote nothing on ingredients either.
+            boolean named = old.containsKey(id(PLAN + key)) || key.equals("tooltip") && old.containsKey(id(PLAN + "enabled"));
+            if (named && !old.containsKey(id(LIST + key))) take(LIST + key);
+        }
+        if (old.containsKey(id(OLD_COOKIE))) {
+            if (!old.containsKey(id(BITS_SHOP))) take(BITS_SHOP);
+            // On was its default, and a switch that nobody touched says nothing to the move.
+            if (old.get(id(OLD_COOKIE)).isJsonNull()) old.put(id(OLD_COOKIE), new JsonPrimitive(true));
+        }
+        TO_FILTER.forEach((before, now) -> {
+            if (old.containsKey(id(before)) && !old.containsKey(id(now))) take(now);
+        });
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
@@ -268,6 +387,156 @@ final class SettingMoves {
         boolean party = is(take(OLD_PARTY_FLASH), true) && on("everyday.party_full.enabled", true);
         boolean contest = is(take(OLD_CONTEST_FLASH), true) && on("garden.contest.enabled", true);
         if (party || contest) saved.putIfAbsent(id(FLASH), new JsonPrimitive(true));
+    }
+
+    /**
+     * Two features hid the bobbers of others, one while you fish and one in a crowd. Who had the second keeps exactly
+     * what it hid. Who had both keeps the sum of them. One that was off moves only where that turns nothing on or over.
+     */
+    private void fishingCrowd() {
+        boolean crowd = is(take(CROWD + "enabled"), true), clutter = on(CLUTTER + "enabled", false);
+        String when = Objects.requireNonNullElse(text(CROWD + "when"), "auto").replace("auto", "crowd");
+        boolean chosen = take(CROWD + "when") != null;
+        var old = new HashMap<String, JsonElement>();
+        CROWDS.forEach((from, to) -> {
+            JsonElement value = take(CROWD + from);
+            if (value != null) old.put(to, value);
+        });
+        if (!crowd) {
+            if (clutter) return;
+            old.forEach((to, value) -> saved.putIfAbsent(id(CLUTTER + to), value));
+            if (chosen) saved.putIfAbsent(id(CLUTTER + "when"), new JsonPrimitive(when));
+            return;
+        }
+        if (!clutter) {
+            // What the other one had set did nothing, and what it alone could do stays off.
+            saved.keySet().removeIf(id -> id.value().startsWith(CLUTTER));
+            put(CLUTTER + "enabled", new JsonPrimitive(true));
+            put(CLUTTER + "when", new JsonPrimitive(when));
+            for (String more : List.of("particles", "sounds", "tadgang_tags")) put(CLUTTER + more, new JsonPrimitive(false));
+            // Its default: alone, your own cast hid nothing.
+            put(CLUTTER + "crowd_fishing", new JsonPrimitive(1));
+            old.forEach((to, value) -> put(CLUTTER + to, value));
+            return;
+        }
+        String now = Objects.requireNonNullElse(text(CLUTTER + "when"), "fishing");
+        if (!now.equals("always") && !when.equals("fishing")) put(CLUTTER + "when", new JsonPrimitive(when));
+        for (String hides : List.of("other_bobbers", "chum")) {
+            if (!is(old.remove(hides), false)) take(CLUTTER + hides);
+        }
+        // The other one started with the cast, whoever was there.
+        old.remove("crowd_fishing");
+        if (old.remove("linger_seconds") instanceof JsonPrimitive p && p.isNumber()) {
+            JsonElement own = saved.get(id(CLUTTER + "linger_seconds"));
+            if (p.getAsLong() > (own == null ? 20 : number(own))) put(CLUTTER + "linger_seconds", p);
+        }
+        if (old.remove("particle_ids") instanceof JsonPrimitive p && p.isString()) {
+            String own = text(CLUTTER + "particle_ids");
+            put(CLUTTER + "particle_ids", new JsonPrimitive(own == null || own.isBlank() ? p.getAsString() : own + "," + p.getAsString()));
+        }
+        old.forEach((to, value) -> put(CLUTTER + to, value));
+    }
+
+    /** Favorite sets and the pages for /wd stood under Loadouts, but are the Wardrobe's. */
+    private void wardrobe() {
+        for (String key : TO_WARDROBE) {
+            JsonElement value = take(LOADOUTS + key);
+            if (value != null) saved.putIfAbsent(id(WARDROBE + key), value);
+        }
+    }
+
+    /**
+     * Loadouts put its numbers and marks on the sets of the Wardrobe too, and listed them while the Wardrobe was off. Now
+     * each does its own menu. Who had turned something off there does not get it back, and who had only Loadouts on keeps
+     * numbers, marks and the plain list in the Wardrobe, without what the Wardrobe has beyond that.
+     */
+    private void wardrobeApart() {
+        boolean loadouts = on(LOADOUTS + "enabled", true), any = false;
+        for (String key : List.of("numbers", "highlight_equipped", "complete")) {
+            boolean did = loadouts && on(LOADOUTS + key, true);
+            if (!did) saved.putIfAbsent(id(WARDROBE + key), new JsonPrimitive(false));
+            any |= did;
+        }
+        boolean listed = loadouts && on(LOADOUTS + "panel", true);
+        if (on(WARDROBE + "enabled", true) || !any && !listed) return;
+        put(WARDROBE + "enabled", new JsonPrimitive(true));
+        for (String more : List.of("hover", "model", "page_buttons", "worn_check", "hide_empty", "hide_locked")) {
+            put(WARDROBE + more, new JsonPrimitive(false));
+        }
+        put(WARDROBE + "view", new JsonPrimitive("all"));
+        put(WARDROBE + "panel", new JsonPrimitive(listed));
+        JsonElement rows = saved.get(id(LOADOUTS + "panel_rows"));
+        if (rows == null) take(WARDROBE + "panel_rows");
+        else put(WARDROBE + "panel_rows", rows);
+    }
+
+    /**
+     * Two lists of things to get, the buy list and the craft plan, are one. The targets of the plan wait under a hidden id,
+     * from where every profile's list takes them once. Who had turned the buy list off but used the plan gets the list with
+     * only what the plan did. Everyone else keeps the buy list as it was set, and a plan that was off brings nothing new.
+     */
+    private void shoppingList() {
+        boolean plan = on(PLAN + "enabled", true), list = on(LIST + "enabled", true), followed = on(FOLLOWED, true);
+        boolean panel = plan && on(PLAN + "panel", true);
+        String goals = text(PLAN + "targets"), amounts = text(PLAN + "amounts");
+        boolean aims = goals != null && !goals.isBlank(), checks = panel && amounts != null && !amounts.isBlank();
+        for (String key : List.of("enabled", "panel", "targets", "amounts")) take(PLAN + key);
+        take(FOLLOWED);
+        JsonElement cost = take(PLAN + "cost"), rows = take(PLAN + "hud_rows"), line = take(PLAN + "done_alert");
+        JsonElement depth = take(PLAN + "depth");
+        for (String key : TO_LIST) {
+            JsonElement value = take(PLAN + key);
+            if (value != null) saved.putIfAbsent(id(LIST + key), value);
+        }
+        if (!plan) put(LIST + "tooltip", new JsonPrimitive(false));
+        if (aims) put(LIST + "plans", new JsonPrimitive(goals));
+        if (checks) put(LIST + "amounts", new JsonPrimitive(amounts));
+        if (!plan || !aims && !checks) return;
+        if (list) {
+            if (panel && is(saved.get(id(LIST + "menu_panel")), false)) take(LIST + "menu_panel");
+            String own = text(LIST + "items");
+            if (aims && !followed && (own == null || own.isBlank())) put(LIST + "make", new JsonPrimitive("craft"));
+            return;
+        }
+        put(LIST + "enabled", new JsonPrimitive(true));
+        put(LIST + "make", new JsonPrimitive("craft"));
+        put(LIST + "menu_panel", new JsonPrimitive(panel));
+        for (String more : List.of("bazaar_panel", "sign")) put(LIST + more, new JsonPrimitive(false));
+        if (cost != null) put(LIST + "cost", cost);
+        if (rows != null) put(LIST + "rows", rows);
+        if (line != null) put(LIST + "done_line", line);
+        // The list counts the item itself as a step.
+        put(LIST + "depth", new JsonPrimitive((depth instanceof JsonPrimitive p && p.isNumber() ? p.getAsLong() : 2) + 1));
+    }
+
+    /**
+     * Cookie and Bits is a part of Bits now. Who had only the first keeps the card and the coins per Bit, and hears
+     * nothing of what they had turned off. Who had only the second gets no line on shop items.
+     */
+    private void oneBitsCard() {
+        JsonElement cookie = take(OLD_COOKIE);
+        boolean bits = on(BITS + "enabled", true);
+        if (is(cookie, false) && bits) {
+            saved.putIfAbsent(id(BITS_SHOP), new JsonPrimitive(false));
+        } else if (is(cookie, true) && !bits) {
+            put(BITS + "enabled", new JsonPrimitive(true));
+            put(BITS + "warn_at", new JsonPrimitive(0));
+            for (String own : BITS_VOICE) put(BITS + own, new JsonPrimitive(false));
+        }
+    }
+
+    private void chatFilter() {
+        if (on(OLD_REPEAT + "enabled", false)) filterForTheRest();
+        TO_FILTER.forEach((old, now) -> {
+            JsonElement value = take(old);
+            if (value != null) saved.putIfAbsent(id(now), value);
+        });
+    }
+
+    /** Whoever had Chat filter off keeps chat as it was: it goes on, and none of its own kinds hides anything. */
+    private void filterForTheRest() {
+        if (!is(saved.get(id(FILTER + "enabled")), false)) return;
+        saved.keySet().removeIf(id -> id.value().startsWith(FILTER));
     }
 
     /** A code or a file made by hand can hold anything. */

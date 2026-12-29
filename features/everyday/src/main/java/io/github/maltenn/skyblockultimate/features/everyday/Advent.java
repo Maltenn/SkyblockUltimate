@@ -34,7 +34,7 @@ import java.util.function.BiConsumer;
 @RegisterFeature(id = "everyday.advent")
 public final class Advent implements Feature {
     public static final Setting<Boolean> MARK = Setting.toggle("everyday.advent.mark", true);
-    public static final Setting<Boolean> REMINDER = Setting.toggle("everyday.advent.reminder", true);
+    public static final Setting<Boolean> REMINDER = Setting.toggle("everyday.advent.reminder", false);
     /** The same tint as unfinished raffle tasks. */
     private static final SlotDecoration WAITING = SlotDecoration.highlight(0x60F7768E);
     /** Hypixel's dates: day 14 was the last open one while the sidebar said 12/14. */

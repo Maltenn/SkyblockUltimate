@@ -3,6 +3,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.*;
 import static io.github.maltenn.skyblockultimate.features.items.SetBook.Kind.*;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
+import io.github.maltenn.skyblockultimate.api.command.Completion;
+import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
+import io.github.maltenn.skyblockultimate.api.command.CompletionSource;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
@@ -20,16 +24,19 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+/** The Armor Sets and Equipment Sets of the Wardrobe (/wardrobe). The Loadouts menu is {@link Loadouts}'s. */
 @RegisterFeature(id = "items.wardrobe")
-public final class Wardrobe implements Feature, MenuButtons.Provider {
+public final class Wardrobe implements Feature, MenuButtons.Provider, CompletionSource {
     private static final String ID = "items.wardrobe";
-    static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
+    public static final Setting<Boolean> NUMBERS = Setting.toggle(ID + ".numbers", true);
+    public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight_equipped", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<String> VIEW = Setting.choice(ID + ".view", "page", "page", "all").onlyIf(PANEL);
-    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).onlyIf(PANEL);
-    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).onlyIf(PANEL);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).more().onlyIf(PANEL);
+    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false).onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
@@ -39,6 +46,16 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     public static final Setting<Boolean> PAGE_BUTTONS = Setting.toggle(ID + ".page_buttons", true);
     public static final Setting<Boolean> WORN_CHECK = Setting.toggle(ID + ".worn_check", true).more();
 
+    public static final Setting<Boolean> COMPLETE = Setting.toggle(ID + ".complete", true);
+    public static final Setting<String> FAV_ARMOR = Setting.text(ID + ".favourites.armor", "");
+    public static final Setting<String> FAV_EQUIPMENT = Setting.text(ID + ".favourites.equipment", "");
+
+    public static final ValueKey<Long> SLOT = ValueKey.of("wardrobe.slot", Long.class);
+    public static final ValueKey<String> LABEL = ValueKey.of("wardrobe.label", String.class);
+    public static final ValueKey<Long> PAGE = ValueKey.of("wardrobe.page", Long.class);
+    public static final ValueKey<Long> KNOWN = ValueKey.of("wardrobe.known", Long.class);
+    public static final ValueKey<Long> EQUIPMENT_SLOT = ValueKey.of("equipment_set.slot", Long.class);
+    public static final ValueKey<String> EQUIPMENT_LABEL = ValueKey.of("equipment_set.label", String.class);
     public static final ValueKey<Long> SETS = ValueKey.of("wardrobe.sets", Long.class);
     public static final ValueKey<Long> VALUE = ValueKey.of("wardrobe.value", Long.class);
     public static final ValueKey<Long> WORN = ValueKey.of("wardrobe.worn", Long.class);
@@ -61,15 +78,15 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private MenuButtons controls;
     private MenuPanels panels;
     private io.github.maltenn.skyblockultimate.api.event.Subscription hoverRegistration;
-    private ValuePublisher<Long> sets, value, worn;
-    private ValuePublisher<String> label;
+    private ValuePublisher<Long> sets, value, worn, slot, page, known, equipmentSlot;
+    private ValuePublisher<String> label, slotLabel, equipmentLabel;
     private ValuePublisher<Boolean> mixed;
     private ValuePublisher<KeptItems> kept;
     private InstantSource clock;
     private String profile;
     private Integer previous;
     private WardrobeBook book = new WardrobeBook();
-    private final SetBook favourites = new SetBook();
+    private SetShelf shelf;
     private Menu current, lastRead;
     private Kind kind;
     private List<SkyblockItem> priced;
@@ -97,6 +114,18 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         worn = context.own(values.publish(WORN));
         label = context.own(values.publish(WORN_LABEL));
         mixed = context.own(values.publish(WORN_MIXED));
+        slot = context.own(values.publish(SLOT));
+        slotLabel = context.own(values.publish(LABEL));
+        page = context.own(values.publish(PAGE));
+        known = context.own(values.publish(KNOWN));
+        equipmentSlot = context.own(values.publish(EQUIPMENT_SLOT));
+        equipmentLabel = context.own(values.publish(EQUIPMENT_LABEL));
+        shelf = null;
+        // Until 0.1.0-alpha.8 the numbers of these sets were kept by Loadouts.
+        shelf = new SetShelf(context, tracker, context.service(Trackers.class).tracker(Id.of(Loadouts.ID)),
+                Map.of(ARMOR, FAV_ARMOR, EQUIPMENT, FAV_EQUIPMENT), NUMBERS, HIGHLIGHT, this::publish);
+        publish();
+        context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), shelf::decorate));
         context.own(this::save);
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isEmpty()) return;
@@ -117,9 +146,9 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             previous = null;
             match(false);
         }));
-        favourites();
-        for (var setting : List.of(Loadouts.FAV_ARMOR, Loadouts.FAV_EQUIPMENT)) {
-            context.own(settings.onChange(setting, ignored -> favourites()));
+        // The shelf hears of it first.
+        for (var setting : List.of(FAV_ARMOR, FAV_EQUIPMENT)) {
+            context.own(settings.onChange(setting, ignored -> invalidate()));
         }
         for (var setting : List.of(PANEL, HIDE_EMPTY, HIDE_LOCKED, FAVOURITES_FIRST, VALUES, PAGE_BUTTONS)) {
             context.own(settings.onChange(setting, ignored -> invalidate()));
@@ -140,12 +169,40 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         context.service(SkyblockState.class).menu().ifPresent(this::read);
         context.own(panels.add(context.featureId(), this::panel, this::part));
         context.own(controls.add(context.featureId(), this));
+        CommandCompletions commands;
+        try {
+            commands = context.service(CommandCompletions.class);
+        } catch (IllegalStateException missing) {
+            return;
+        }
+        context.own(commands.register("wardrobe", this));
+        context.own(commands.register("wd", this));
     }
 
-    private void favourites() {
-        favourites.favourites(ARMOR, settings.get(Loadouts.FAV_ARMOR));
-        favourites.favourites(EQUIPMENT, settings.get(Loadouts.FAV_EQUIPMENT));
-        invalidate();
+    private void publish() {
+        if (shelf == null) return; // still being built
+        shelf.publish(ARMOR, slot, slotLabel).map(i -> (long) i.page()).ifPresentOrElse(page::set, page::clear);
+        shelf.publish(EQUIPMENT, equipmentSlot, equipmentLabel);
+        shelf.count(ARMOR, known);
+    }
+
+    /** Pages for /wd in chat. */
+    @Override
+    public List<Completion> candidates(CompletionQuery query) {
+        if (query.argIndex() != 0 || !settings.get(COMPLETE)) return List.of();
+        SetBook numbered = shelf.book();
+        int pages = numbered.pages(ARMOR);
+        List<Completion> results = new ArrayList<>();
+        for (int page = 1; page <= (pages == 0 ? 3 : pages); page++) {
+            int current = page;
+            var entries = numbered.known(ARMOR).values().stream().filter(i -> i.page() == current).toList();
+            String tip = entries.stream().limit(3).map(SetShelf::label).collect(Collectors.joining(", "));
+            if (entries.size() > 3) tip += " +" + (entries.size() - 3);
+            double boost = entries.stream().anyMatch(i -> i.state() == SetBook.State.EQUIPPED) ? 2
+                    : entries.stream().anyMatch(i -> numbered.favourite(ARMOR, i.number())) ? 1 : 0;
+            results.add(new Completion(Integer.toString(page), Optional.of(tip).filter(t -> !t.isEmpty()), boost, false));
+        }
+        return results;
     }
 
     private void identify(String id) {
@@ -223,7 +280,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     }
 
     private void read(Menu menu) {
-        Kind next = menu == null ? null : Loadouts.kind(menu);
+        Kind next = menu == null ? null : SetShelf.kind(menu);
         if ((next != ARMOR && next != EQUIPMENT) || menu.items().isEmpty()) {
             current = null;
             closeHover();
@@ -268,7 +325,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             rows = new IdentityHashMap<>();
             boolean models = kind == ARMOR && settings.get(MODEL) && looks.available();
             strip = models ? Ui.choices(List.of("Page", "All"), settings.get(VIEW).equals("page") ? 0 : 1) : Element.EMPTY;
-            panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings, rows, strip,
+            panel = WardrobePanel.overview(book, kind, SetBook.page(current), shelf.book(), settings, rows, strip,
                     models && settings.get(VIEW).equals("page") ? this::worn : null);
         }
         return panel;
@@ -342,7 +399,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         int pages = SetBook.pages(current);
         for (int page = 1; page <= pages; page++) {
             int p = page;
-            boolean favourite = book.known(ARMOR).stream().anyMatch(s -> s.page() == p && favourites.favourite(ARMOR, s.number()));
+            boolean favourite = book.known(ARMOR).stream().anyMatch(s -> s.page() == p && shelf.book().favourite(ARMOR, s.number()));
             boolean equipped = book.equipped(ARMOR).filter(s -> s.page() == p).isPresent();
             String text = "Page " + page + (equipped ? " · Worn" : favourite ? " · Favorite" : "");
             result.add(new MenuButton("wardrobe_" + page, text, "minecraft:leather_chestplate", "wd " + page,

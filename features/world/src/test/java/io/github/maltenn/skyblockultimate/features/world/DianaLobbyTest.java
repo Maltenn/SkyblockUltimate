@@ -37,6 +37,8 @@ class DianaLobbyTest {
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
         ritual = values.publish(RITUAL);
+        assertFalse(settings.get(DianaLobby.SOUND), "silent until the player turns the sound on");
+        settings.set(DianaLobby.SOUND, true);
         game.services().setParty(new Party() {
             public boolean available() { return available; }
             public boolean refresh() { requests++; return available; }

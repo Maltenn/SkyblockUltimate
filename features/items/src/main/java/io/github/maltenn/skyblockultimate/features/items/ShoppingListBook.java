@@ -10,6 +10,9 @@ import java.util.stream.Collectors;
 record ShoppingListBook(List<Goal> goals, List<String> errors) {
     record Goal(String key, long amount) {}
 
+    /** What the list holds. The craft plan and the buy list had 12 each before they became one. */
+    static final int MOST = 2 * PinList.MOST;
+
     // Protect recipe ID punctuation from the target and quantity separators in PinList.
     static String targetKey(String key) {
         return key.replace(";", "~").replace(":", "%3A");
@@ -21,13 +24,13 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
     }
 
     static String encode(String text) {
-        return PinList.parse(text).pins().stream().map(p -> p.query() + ":" + p.goal().orElse(1))
+        return PinList.parse(text, MOST).pins().stream().map(p -> p.query() + ":" + p.goal().orElse(1))
                 .collect(Collectors.joining("; "));
     }
 
-    /** The list with this item taken off, or added once. Empty when it holds its 12 already. */
+    /** The list with this item taken off, or added once. Empty when it is full. */
     static Optional<PinList.Toggled> toggle(String text, String key, String name, long amount) {
-        var next = PinList.toggle(text, targetKey(key), name);
+        var next = PinList.toggle(text, targetKey(key), name, MOST);
         return amount <= 1 ? next : next.map(n -> n.pinned() ? new PinList.Toggled(n.text() + ":" + amount, true) : n);
     }
 
@@ -38,7 +41,7 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
     static Optional<String> resize(String text, String key, String name, long amount) {
         var parts = new ArrayList<String>();
         boolean changed = false, placed = false;
-        for (var pin : PinList.parse(text).pins()) {
+        for (var pin : PinList.parse(text, MOST).pins()) {
             boolean match = pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name);
             if (match && pin.goal().orElse(1) != amount) changed = true;
             // Listed by id and by name as well: one entry holds the amount, or it would count twice.
@@ -63,15 +66,47 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
     /** How many of an item the list asks for, by id or by name. */
     static long amount(String text, String key, String name) {
         long have = 0;
-        for (var pin : PinList.parse(text).pins()) {
+        for (var pin : PinList.parse(text, MOST).pins()) {
             if (pin.query().equalsIgnoreCase(targetKey(key)) || pin.query().equalsIgnoreCase(name)) have += pin.goal().orElse(1);
         }
         return have;
     }
 
     static boolean lists(String text, String key, String name) {
-        return PinList.parse(text).pins().stream()
+        return PinList.parse(text, MOST).pins().stream()
                 .anyMatch(p -> p.query().equalsIgnoreCase(targetKey(key)) || p.query().equalsIgnoreCase(name));
+    }
+
+    private static final String JOINED = "plans", DONE = "joined";
+
+    /**
+     * The profile's list with the targets of the old craft plan, which was one for all profiles. Each profile gets them
+     * once: what the player takes off afterwards stays off. An item on both lists adds up, as it did before.
+     */
+    static String join(Tracker tracker, String text, String plans) {
+        if (plans.isBlank()) return text;
+        String mark = tracker.label(JOINED).orElse("");
+        if (mark.equals(DONE)) return text;
+        // The mark was damaged, so they may be on the list already.
+        boolean again = !mark.isEmpty();
+        var amounts = new LinkedHashMap<String, Long>();
+        var written = new HashMap<String, String>();
+        for (var pin : PinList.parse(text, MOST).pins()) {
+            String key = keyOf(pin.query());
+            written.put(key, pin.query());
+            amounts.merge(key, pin.goal().orElse(1), CraftPlanner::add);
+        }
+        for (var pin : PinList.parse(plans).pins()) {
+            String key = keyOf(pin.query());
+            written.putIfAbsent(key, pin.query());
+            long more = pin.goal().orElse(1);
+            amounts.merge(key, more, (have, add) -> again ? have : CraftPlanner.add(have, add));
+        }
+        return amounts.entrySet().stream().map(e -> written.get(e.getKey()) + ":" + e.getValue()).collect(Collectors.joining("; "));
+    }
+
+    static void joined(Tracker tracker) {
+        tracker.setLabel(JOINED, DONE);
     }
 
     static String restore(Tracker tracker) {
@@ -87,29 +122,27 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
                 .collect(Collectors.joining(";"));
     }
 
-    static ShoppingListBook resolve(String items, String plans, Prices prices, Recipes recipes) {
+    static ShoppingListBook resolve(String text, Prices prices, Recipes recipes) {
         var amounts = new LinkedHashMap<String, Long>();
         var errors = new LinkedHashSet<String>();
-        for (String text : List.of(items, plans)) {
-            for (var pin : PinList.parse(text).pins()) {
-                String query = pin.query();
-                String id = keyOf(query);
-                String key = prices.idForName(query).orElseGet(() -> {
-                    if (!recipes.producing(id).isEmpty() || prices.nameForId(id).isPresent()
-                            || prices.bazaarBuy(id).isPresent() || prices.lowestBin(id).isPresent()
-                            || prices.bazaarSell(id).isPresent() || prices.bazaarBook(id).isPresent()
-                            || !recipes.using(id).isEmpty()) return id;
-                    return null;
-                });
-                if (key == null) errors.add("No item called \"" + query + "\"");
-                else if (amounts.size() < 12 || amounts.containsKey(key)) {
-                    try {
-                        amounts.merge(key, pin.goal().orElse(1), Math::addExact);
-                    } catch (ArithmeticException overflow) {
-                        errors.add(query + ": amount too large");
-                    }
-                } else errors.add("Only the first 12 items count");
-            }
+        for (var pin : PinList.parse(text, MOST).pins()) {
+            String query = pin.query();
+            String id = keyOf(query);
+            String key = prices.idForName(query).orElseGet(() -> {
+                if (!recipes.producing(id).isEmpty() || prices.nameForId(id).isPresent()
+                        || prices.bazaarBuy(id).isPresent() || prices.lowestBin(id).isPresent()
+                        || prices.bazaarSell(id).isPresent() || prices.bazaarBook(id).isPresent()
+                        || !recipes.using(id).isEmpty()) return id;
+                return null;
+            });
+            if (key == null) errors.add("No item called \"" + query + "\"");
+            else if (amounts.size() < MOST || amounts.containsKey(key)) {
+                try {
+                    amounts.merge(key, pin.goal().orElse(1), Math::addExact);
+                } catch (ArithmeticException overflow) {
+                    errors.add(query + ": amount too large");
+                }
+            } else errors.add("Only the first " + MOST + " items count");
         }
         var goals = amounts.entrySet().stream().map(e -> new Goal(e.getKey(), e.getValue())).toList();
         return new ShoppingListBook(goals, List.copyOf(errors));

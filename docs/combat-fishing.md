@@ -2854,7 +2854,7 @@ Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves 
 once Zombie, Spider and Wolf are all at level VII.
 The `slayer_level` tracker saves levels and measured rewards per profile once its ID arrives.
 
-The `hud`, `panel`, `tooltip` and `alert` switches default on. Set `near_bosses` to 0–20
+The `hud`, `panel` and `tooltip` switches default on, `alert` off. Set `near_bosses` to 0–20
 (default 1, zero disables the near warning). An alert is one small line. Turning it off keeps rule triggers
 `slayer.level_up` (type, level reached) and `slayer.level_near` (type, current level, bosses,
 tier). Both fire once per line and level during a session. Under `slayer.level.`, rules can
@@ -3388,7 +3388,7 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
 - Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
-  `others_sound` and `despawn_alert` separately. A creature a party line told of a moment ago gets
+  `others_sound` (off) and `despawn_alert` separately. A creature a party line told of a moment ago gets
   neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
@@ -4533,6 +4533,47 @@ levels. Record tab emblems, ♲, Ⓑ and dungeon classes. Check compatibility wi
 and SkyHanni together.
 
 **Not in this run.** An extra line, self tags and entity tints.
+
+## Carries (`combat.carry`)
+
+Counts what you carry other players through: Slayer bosses, dungeon floors and Kuudra tiers, per customer. Off by
+default (Marc, 2026-12-28). **It sends nothing**: no message, no advert, no price text, and no Share key line. Hypixel's
+rules list boosting as disallowed ([rules](research/hypixel-rules.md)), so whether to carry is the player's own call.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu carry` or `list` | Your customers, what is done, paid and still to pay |
+| `/sbu carry add Steve eman4 5 1.2m` | Five Voidgloom IV for 1.2M each. Without a price it only counts. Again adds to the order |
+| `/sbu carry done Steve eman4 [amount]` | Count by hand, `-1` takes one back |
+| `/sbu carry paid Steve 3m` | Note coins, `-1m` takes them off |
+| `/sbu carry price Steve eman4 1m` | The price of one, afterwards |
+| `/sbu carry remove Steve [eman4]` | Take a customer or one order away |
+| `/sbu carry undo` | Take back one of the last ten changes, also a counted one, until the game closes |
+| `/sbu carry clear done` | Take away who is finished and paid |
+| `/sbu carry clear confirm` | Delete everything for good |
+
+Carries: `rev1` to `rev5`, `tara1-5`, `sven1-5`, `eman1-4`, `blaze1-4`, `vamp1-5`, `f1-7`, `m1-7`, `k1-5`. Up to 20
+customers with 6 orders each, kept per profile over restarts.
+
+- **Slayers** count when a boss with the customer's name under it dies near you, once per boss, and only the tier in its
+  name tag. A tag without a tier counts nothing. Tier V Tarantula counts at the Conjoined Brood, not at the Broodfather.
+  A Packmaster Soul counts about five seconds after its death, as it hides in wolves during the fight. A boss that dies
+  out of sight is not counted: use `done`.
+- **Dungeons and Kuudra** count after a win for each customer who was in the run in its last two minutes. They come from
+  Dungeon stats and from Kuudra splits or Kuudra records, which have to be on.
+- **Trades** with a customer add the coins you get and take off those you give (`payments`, on).
+- A small line says each count (`lines`, on). A finished order gets a line in your own chat and a sound.
+- **The card** comes with a customer's boss, a count, a payment or a command, and leaves by itself.
+
+**The names are other people's.** They are saved in the profile's tracker file on your PC and nowhere else. A pack, a style
+code or a shared widget never holds them, and no value or event does: `carry.open` (orders not finished), `carry.left`
+(carries left), `carry.counted` (`type`, `done`, `wanted`) and `carry.finished` (`type`, `wanted`) are numbers and kinds.
+Discord status refuses values that begin with `carry.`. A removed name leaves the file and its backup at once; undo keeps it in
+memory until the game closes, `clear confirm` does not. In Streamer mode the card, lines and answers say Customer 1, and
+`#1` works in the commands in place of the name.
+
+**Not verified yet:** the whole feature live, above all the line for coins you give (`chat.carry.coins_given`) and whether the
+Packmaster Soul's end reads as one death. **Not in this run:** an outline on a customer's boss.
 
 ## For developers
 
@@ -6959,7 +7000,7 @@ In the settings: **Diana lobby warning**.
 Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
 Four strangers arriving within 60 seconds give one local alert. The line shows the
 time between the first and last arrival. Hover for the ten newest names and a count
-of any others. Turn off `names`, `title` or `sound` independently. Nothing is sent
+of any others. `names` and `title` are on, `sound` is off. Nothing is sent
 to chat, and the feature never changes lobbies.
 
 The first five seconds of a populated tab list establish who was already there.
@@ -8584,15 +8625,22 @@ integration with `combat.deployables` are outside this feature.
 
 ## Fishing clutter (`fishing.clutter`, #312)
 
-Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast.
+Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast. Since 2026-12-28 (#1577) this is
+the only feature for it: "Hide bobbers in crowds" (`performance.fishing`) became a part of it.
 With `when=fishing`, the filter starts when your bobber settles or `fishing.active` turns true.
+With `when=crowd` it also starts while you do not fish, as soon as `crowd` bobbers of others (4, from 1 to 40) are within
+24 blocks for a second. `crowd_fishing` (0 to 40) asks for that many before your own cast starts it; 0 starts at once.
 The tracker can stay active for three minutes after a catch or cast. Once both signals clear,
 `linger_seconds` keeps the filter on between casts (20 by default, 0 to 120).
 Choose `when=always` to keep it on throughout SkyBlock. `fishing.clutter_active` reports
 whether the feature holds a render limit.
 
 - `other_bobbers` hides other hooks and the lines drawn with them. A hook with unknown
-  ownership is hidden unless it is your player's current hook.
+  ownership is hidden unless it is your player's current hook. `keep_players` names those whose bobbers stay,
+  commas between them, case ignored.
+- `hook_particle_radius` (2, from 0 to 6) drops the listed particles close to a hidden hook, also inside the radius around
+  yours: each particle is compared with the nearest hidden hook among the 64 closest to you and with your own hook, or you
+  between casts, and goes only when it is strictly closer to the hidden one.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
@@ -8616,6 +8664,28 @@ The filter leaves your bite marker alone. Separate bite and performance settings
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
 is removed and no packet is sent. Check the optional hooks in `/sbu status`.
 
+### What it saves
+
+The **Crowded fishing spot** card is hidden until you show it in `/sbu hud`: the reason, bobbers near and hidden, fishing
+particles dropped a second, sounds thinned and the last FPS comparison. It and its values keep the ids of the feature they
+came from, so places, widgets and rules of a player go on working: `performance.fishing_active`, `_reason` (`off`, `fishing`,
+`crowded`, `always`, `measuring`), `_available`, `_hooks_near`, `_hooks_hidden`, `_particles_per_second`, `_sounds_thinned`,
+`_fps_on`, `_fps_off`, `_fps_gain`, and the events `performance.fishing_on` (`reason`, `hooks`), `_off` (`seconds`,
+`hidden_peak`) and `_measured` (`fps_on`, `fps_off`, `gain`, `hooks`). Bobbers of others are counted only while something is
+hidden, in the mode `crowd`, with `crowd_fishing` above 0 or during the comparison; otherwise the card says 0.
+
+Turn on `measure` (default off) in a steady crowd. At or above `crowd` it alternates 30 seconds
+on with 30 seconds off. It skips the first three seconds of each phase and rejects samples whose hook count
+differs by more than 30% from the median accepted count. Falling below the threshold restarts the trial.
+The median uses a frequency per accepted hook count so repeated samples take constant
+space even when one phase stalls. After at least 60 sampled seconds each way, it reports the percentage change from off to on
+and turns measurement off. Keep your view steady. Other features’ limits remain in force,
+so this field measurement can include their effects and differs from the replay benchmark.
+
+**What was saved before.** Who had only the crowd filter on gets the same effect: its settings move, and what it could not do
+(far splashes, sounds, Tadgang tags) stays off. Who had both gets the sum: the wider moment, the longer linger, both particle
+lists. A crowd filter that was off changes nothing (`SettingMoves.fishingCrowd`).
+
 **Unverified in game.** Record a crowded water and lava session. Check hook owners, both
 bucket titles, the `/10 Chums` line, Empty Chum and Empty Chumcap Bucket item names and
 which head or hand slot is used. Check particle ids including lava and flame and any overlap
@@ -8623,7 +8693,6 @@ with bite or sea-creature cues. Check repeated sound ids and volumes, including 
 pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Isle lava
 using the [performance procedure](performance.md).
 
-[Fishing crowds](performance.md#fishing-crowds-354-performancefishing) adds crowd detection, named hooks and nearest-hook particle filtering through the same strictest-wins limits.
 
 ## Golden Fish timer (`fishing.golden_fish`, #517)
 
@@ -9055,7 +9124,7 @@ Changing profile, island or server, or switching off merging or the feature, cle
 
 GameCapture queues raw chat before display filtering. Trackers, alerts and rules still receive
 the original facts. Replay tests compare species and Double Hook totals with compacting on and
-off. Everyday rules, categories and ChatRepeat run first. If they hide or replace a line, their
+off. Everyday rules, categories and repeats run first. If they hide or replace a line, their
 decision wins. A catch hidden that way also consumes its hidden announcement.
 
 Under `fishing.compact_catch`, `enabled`, `double_hook` (merge announcements), `shorten`

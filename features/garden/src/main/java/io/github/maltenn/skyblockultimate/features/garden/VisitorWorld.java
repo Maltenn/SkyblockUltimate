@@ -184,6 +184,22 @@ public final class VisitorWorld implements Feature {
     }
 
     private List<Rare> rares(VisitorOffer offer) {
+        return rares(offer, settings, prices, values);
+    }
+
+    /** The visitor's own icon says that no offer of theirs was accepted yet. */
+    static boolean firstVisit(Optional<Menu> menu) {
+        var count = OFFERS_ACCEPTED.compiled().matcher("");
+        for (var item : menu.map(Menu::items).orElse(List.of())) {
+            for (String line : item.lore()) {
+                if (count.reset(line.strip()).matches()) return count.group("count").equals("0");
+            }
+        }
+        return false;
+    }
+
+    /** Rewards on the player's list, or worth as much as the player calls rare. */
+    static List<Rare> rares(VisitorOffer offer, Settings settings, Prices prices, Values values) {
         var wanted = VisitorRewards.parse(settings.get(REWARDS));
         var quote = VisitorQuote.price(offer, prices, false, Optional.empty(), VisitorQuote.Fees.of(values));
         var result = new LinkedHashMap<String, Rare>();

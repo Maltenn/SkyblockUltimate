@@ -48,7 +48,7 @@ Wrong words fixed: two autocomplete switches named friends and lobby players but
 - ~~"Your XP" beside level costs in menus (SkyHanni, on by default).~~ Built: `everyday.level_cost`.
 - ~~Crosshair in third person~~ (built: `performance.hud_fixes.back` and `.front`), ~~no heart bobbing~~ (there already: Steady vanilla hearts in `performance`), ~~choice of time formats (Skysoft, SkyHanni)~~ (one for the whole mod since round 18): all there now.
 - Scoreboard symbols: no written description was found in docs/; not investigated.
-- Discord status buttons to SkyCrypt and Elite (SkyHanni, on by default): a public profile link is Marc's decision.
+- Discord status buttons to SkyCrypt and Elite (SkyHanni, on by default): SkyCrypt is built (`social.discord.skycrypt`, off by default, Marc 2026-12-28); Elite stays out.
 - Skill XP: SkyHanni has an all-skills list, overflow levels and a pause time per skill. Left to the skill goals team.
 
 Whole features of their own with no row in docs/parity.md (not built here; the upgrade reminder and the clock check are in batch-3):

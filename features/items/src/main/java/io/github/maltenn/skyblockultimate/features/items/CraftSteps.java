@@ -5,17 +5,12 @@ import static io.github.maltenn.skyblockultimate.features.items.CraftPlanner.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
-import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
-import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
-import io.github.maltenn.skyblockultimate.api.hud.Hud;
-import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
-import io.github.maltenn.skyblockultimate.api.hud.Placement;
-import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
-import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.Recipe;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -23,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -37,11 +31,13 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -49,21 +45,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
-@RegisterFeature(id = "items.supercraft_presets")
-public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider {
-    private static final String ID = "items.supercraft_presets";
-    public static final Setting<String> TARGETS = Setting.text(ID + ".targets", "").main();
-    public static final Setting<String> AMOUNTS = Setting.text(ID + ".amounts", "").main();
-    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Boolean> CLICK = Setting.toggle(ID + ".bazaar_click", true);
-    public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
-    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(ID + ".hud_rows", 6, 1, 12);
-    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".depth", 2, 0, 3);
-    public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
-    public static final Setting<Long> LORE_MINUTES = Setting.wholeNumber(ID + ".lore_minutes", 30, 0, 240);
-    public static final Setting<Boolean> DONE_ALERT = Setting.toggle(ID + ".done_alert", true);
-    public static final Setting<Boolean> REMEMBER = Setting.toggle(ID + ".remember", true);
+/**
+ * The crafting side of the shopping list: the recipes this profile has opened, what is still locked, the amounts the player
+ * wants checked, and the values and triggers of what was the craft plan, which widgets and rules of players use. Those follow
+ * the one list and count every step down to its materials, whatever buying would cost.
+ */
+final class CraftSteps implements Tooltips.ShiftProvider {
+    /** Where the opened recipes are stored, from the time when this was a feature of its own. */
+    static final Id RECIPES = Id.of("items.supercraft_presets");
 
     static final ValueKey<Long> COUNT = ValueKey.of("items.supercraft_targets", Long.class);
     static final ValueKey<Long> TARGETS_READY = ValueKey.of("items.supercraft_targets_ready", Long.class);
@@ -74,7 +65,6 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     static final ValueKey<Long> LOCKED_TARGETS = ValueKey.of("items.supercraft_locked_targets", Long.class);
     static final ValueKey<Long> SAVED_RECIPES = ValueKey.of("items.supercraft_saved_recipes", Long.class);
     static final ValueKey<Long> CRAFTED_SESSION = ValueKey.of("items.supercraft_crafted_session", Long.class);
-    static final ValueKey<CraftPlanCard> CARD = ValueKey.of(ID + "_card", CraftPlanCard.class);
     private static final Id SAVED = Id.of("items.supercraft_recipe_saved");
     private static final Id READY = Id.of("items.supercraft_plan_ready");
     private static final Id DONE = Id.of("items.supercraft_target_done");
@@ -100,38 +90,36 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         }
     }
 
-    private Output<Long> targets;
-    private Output<Long> targetsReady;
-    private Output<Long> targetsDone;
-    private Output<String> nextTarget;
-    private Output<Long> missingItems;
-    private Output<Double> missingCost;
-    private Output<Long> lockedTargets;
-    private Output<Long> savedRecipes;
-    private Output<Long> craftedSession;
-    private Output<CraftPlanCard> card;
-    private Settings settings;
-    private Values values;
-    private Tracker tracker;
-    private Alerts alerts;
-    private OneVoice voice;
-    private Prices prices;
-    private Triggers triggers;
-    private InstantSource clock;
+    private final Output<Long> targets, targetsReady, targetsDone, missingItems, lockedTargets, savedRecipes, craftedSession;
+    private final Output<String> nextTarget;
+    private final Output<Double> missingCost;
+    private final Settings settings;
+    private final Values values;
+    private final Tracker tracker;
+    private final Alerts alerts;
+    private final OneVoice voice;
+    private final Prices prices;
+    private final Triggers triggers;
+    private final InstantSource clock;
+    private final Recipes recipes;
+    private final Recipes known;
+    private final BazaarClick bazaar;
+    /** The player's list, empty while the profile is not known. */
+    private final Supplier<String> list;
+    /** Runs when a recipe or collection was read, which changes what is known to be at hand. */
+    private final Runnable onRead;
     private String profile;
     private CraftPlanBook book = new CraftPlanBook();
+    /** The opened recipes by item key, made again after each reading. */
+    private Map<String, List<Recipe>> own;
     private Map<Integer, SkyblockItem> inventory;
     private boolean sacksKnown;
     private Menu menu;
     private CraftPlanBook.Saved open;
     private List<CraftPlanUnlocks.Tier> tiers = List.of();
-    private Element panel = Element.EMPTY;
-    private Element toggle = Element.EMPTY;
-    private Recipes recipes;
-    private BazaarClick bazaar;
+    private ShoppingListPanel.Extras extras = ShoppingListPanel.Extras.NONE;
     private List<Target> previous = List.of();
-    private PinList pins;
-    private PinList amounts;
+    private PinList pins = PinList.parse("");
     private record Goal(String item, long amount) {}
     /** What this session of the profile already counted and announced, across warps. */
     private static final class Kept {
@@ -141,19 +129,22 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private Kept kept = new Kept();
+    /** Lines on what the list still needs, by item id and by name. */
     private final Map<String, List<TooltipLine>> ids = new HashMap<>();
     private final Map<String, List<TooltipLine>> names = new HashMap<>();
     private final Map<List<String>, List<TooltipLine>> icons = new HashMap<>();
 
-    @Override
-    public void activate(FeatureContext context) {
+    CraftSteps(FeatureContext context, Supplier<String> list, Runnable onRead) {
+        this.list = list;
+        this.onRead = onRead;
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        tracker = context.service(Trackers.class).tracker(RECIPES);
         alerts = context.service(Alerts.class);
         voice = OneVoice.of(context);
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
+        known = new OpenedRecipes(recipes, this::opened);
         bazaar = new BazaarClick(prices);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
@@ -166,54 +157,81 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         lockedTargets = new Output<>(context.own(values.publish(LOCKED_TARGETS)));
         savedRecipes = new Output<>(context.own(values.publish(SAVED_RECIPES)));
         craftedSession = new Output<>(context.own(values.publish(CRAFTED_SESSION)));
-        card = new Output<>(context.own(values.publish(CARD)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Craft plan").hiddenByDefault()
-                .show(Show.WHEN_ACTIVE).activity(CARD).happening(r -> r.get(CARD).isPresent())
-                .placement(Placement.below(Id.of("items.sack_contents"), 4))
-                .content(r -> r.get(CARD).map(CraftPlanCard::draw).orElse(Element.EMPTY))
-                .preview(CARD, CraftPlanCard.preview()).build()));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
-                menu != null && menu.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY,
-                element -> element == toggle ? Optional.of(PanelPart.local(this::toggle))
-                        : settings.get(CLICK) ? bazaar.part(element) : Optional.empty()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CraftPlanPatterns.CRAFTED, this::crafted));
-        pins = PinList.parse(settings.get(TARGETS));
-        amounts = PinList.parse(settings.get(AMOUNTS));
-        for (var setting : List.of(TARGETS, AMOUNTS, PANEL, TOOLTIP, HUD_ROWS, DEPTH, COST, LORE_MINUTES, DONE_ALERT, REMEMBER)) {
-            settings.get(setting);
+        for (var setting : List.of(ShoppingList.AMOUNTS, ShoppingList.TOOLTIP, ShoppingList.DEPTH, ShoppingList.COST,
+                ShoppingList.LORE_MINUTES, ShoppingList.REMEMBER)) {
             context.own(settings.onChange(setting, ignored -> {
-                if (setting == TARGETS) pins = PinList.parse(settings.get(TARGETS));
-                if (setting == AMOUNTS) amounts = PinList.parse(settings.get(AMOUNTS));
-                if (setting == REMEMBER && settings.get(REMEMBER) && profile != null) restore();
+                if (setting == ShoppingList.REMEMBER && settings.get(ShoppingList.REMEMBER) && profile != null) restore();
                 refresh(false);
             }));
         }
         context.on(MenuChanged.class, e -> read(e.menu().orElse(null)));
         context.on(InventorySnapshot.class, e -> {
             // The first reading after joining is what you already had, not a change.
-            boolean known = inventory != null;
+            boolean before = inventory != null;
             inventory = e.slots();
-            stockChanged(known);
+            stockChanged(before);
         });
         context.on(PricesUpdated.class, ignored -> {
             if (open != null || !pins.pins().isEmpty()) refresh(false);
         });
         context.own(values.observe(SackStock.STOCK, stock -> {
-            boolean known = sacksKnown;
+            boolean before = sacksKnown;
             sacksKnown = stock.isPresent();
-            stockChanged(known && sacksKnown);
+            stockChanged(before && sacksKnown);
         }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         context.on(ProfileChanged.class, e -> {
             if (e.previous().isPresent()) reset();
             refresh(false);
         });
-        reset();
         sacksKnown = values.get(SackStock.STOCK).isPresent();
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         refresh(false);
         read(context.service(SkyblockState.class).menu().orElse(null));
+    }
+
+    CraftPlanBook book() {
+        return book;
+    }
+
+    /** The recipe that is open in the game, with the counts it shows; or null. */
+    CraftPlanBook.Saved open() {
+        return open;
+    }
+
+    /** The catalogue, with the recipes the player has opened where it has none. */
+    Recipes recipes() {
+        return known;
+    }
+
+    /** What stands beside the open recipe besides what to buy for it. The same object until something changed. */
+    ShoppingListPanel.Extras extras() {
+        return extras;
+    }
+
+    BazaarClick bazaar() {
+        return bazaar;
+    }
+
+    private List<Recipe> opened(String key) {
+        if (own == null) {
+            own = new HashMap<>();
+            for (var recipe : book.seen()) {
+                if (recipe.materials().isEmpty()) continue;
+                String made = key(recipe.item());
+                own.put(made, List.of(new Recipe("opened_" + made, RecipeKind.CRAFTING, recipe.materials().stream()
+                        .map(m -> new RecipeStack(key(m.item()), m.perCraft(), 0)).toList(),
+                        List.of(new RecipeStack(made, recipe.output(), 0)), recipe.coins(),
+                        Optional.empty(), Optional.empty(), Optional.empty())));
+            }
+        }
+        return own.getOrDefault(key, List.of());
+    }
+
+    private static String key(CraftPlanBook.Item item) {
+        return item.id().orElseGet(() -> ShoppingListBook.keyOf(item.name()));
     }
 
     private void reset() {
@@ -225,6 +243,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         previous = List.of();
         kept = new Kept();
         book = new CraftPlanBook();
+        own = null;
     }
 
     private void identify(String id) {
@@ -232,7 +251,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         if (profile != null) reset();
         profile = id;
         if (id != null) kept = KEPT.of(values, id);
-        if (id != null && settings.get(REMEMBER)) restore();
+        if (id != null && settings.get(ShoppingList.REMEMBER)) restore();
         refresh(false);
     }
 
@@ -241,11 +260,12 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         var pending = book;
         book = CraftPlanBook.decode(tracker::label);
         book.include(pending);
+        own = null;
         save();
     }
 
     private void save() {
-        if (profile != null && settings.get(REMEMBER)) book.encode().forEach(tracker::setLabel);
+        if (profile != null && settings.get(ShoppingList.REMEMBER)) book.encode().forEach(tracker::setLabel);
     }
 
     private void read(Menu next) {
@@ -271,7 +291,10 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
                 save();
             }
         }
-        if (wasActive || menu != null) refresh(false);
+        if (!wasActive && menu == null) return;
+        own = null;
+        refresh(false);
+        onRead.run();
     }
 
     private void crafted(TextMatch match) {
@@ -296,48 +319,50 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         return CraftPlanBook.known(recipes, key -> ShoppingListBook.name(prices, key), id);
     }
 
-    /** A click in the open recipe: plan it once, or stop. */
-    private void toggle() {
-        if (open == null) return;
-        var item = open.recipe().item();
-        PinList.toggle(settings.get(TARGETS), item.id().map(ShoppingListBook::targetKey).orElse(""), item.name())
-                .ifPresentOrElse(next -> settings.set(TARGETS, next.text()),
-                        () -> alerts.urgent("No room for more than " + PinList.MOST + " plans", 2));
-    }
-
-    private void refresh(boolean stockChange) {
+    /** @param stockChange the player got or used something, so a target that is met now is news */
+    void refresh(boolean stockChange) {
+        pins = PinList.parse(ShoppingListBook.encode(list.get()), ShoppingListBook.MOST);
         book.catalogue(this::known);
         var planner = new CraftPlanner(book, stock(book, open, inventory, values.get(SackStock.STOCK).orElse(null),
-                clock.millis(), settings.get(LORE_MINUTES)), prices::idForName, prices::bazaarBuy,
-                prices.valuation(), settings.get(COST));
-        var plan = planner.plan(pins, settings.get(DEPTH).intValue());
-        var list = plan.targets();
-        targets.set(list.stream().filter(Target::resolved).count());
-        targetsReady.set(list.stream().filter(Target::ready).count());
-        targetsDone.set(list.stream().filter(Target::done).count());
-        list.stream().filter(t -> !t.ready() && !t.done()).findFirst().map(Target::name)
+                clock.millis(), settings.get(ShoppingList.LORE_MINUTES)), prices::idForName, prices::bazaarBuy,
+                prices.valuation(), settings.get(ShoppingList.COST));
+        // The list counts the target itself as a step.
+        var plan = planner.plan(pins, Math.min(5, settings.get(ShoppingList.DEPTH).intValue() - 1));
+        var all = plan.targets();
+        targets.set(all.stream().filter(Target::resolved).count());
+        targetsReady.set(all.stream().filter(Target::ready).count());
+        targetsDone.set(all.stream().filter(Target::done).count());
+        all.stream().filter(t -> !t.ready() && !t.done()).findFirst().map(Target::name)
                 .ifPresentOrElse(nextTarget::set, nextTarget::clear);
-        missingItems.set(CraftPlanCard.units(plan.missing()));
+        missingItems.set(plan.missing().stream().map(Missing::units).reduce(0L, CraftPlanner::add));
         plan.cost().coins().ifPresentOrElse(missingCost::set, missingCost::clear);
-        lockedTargets.set(list.stream().filter(t -> !t.locks().isEmpty()).count());
+        lockedTargets.set(all.stream().filter(t -> !t.locks().isEmpty()).count());
         savedRecipes.set((long) book.size());
         craftedSession.set(kept.crafted);
-        if (list.isEmpty()) card.clear();
-        else card.set(CraftPlanCard.hud(plan, settings.get(HUD_ROWS).intValue()));
-        panel = toggle = Element.EMPTY;
-        bazaar.clear();
-        if (open != null && settings.get(PANEL)) {
+        extras(planner);
+        unlocks(all);
+        transitions(all, stockChange);
+        previous = all;
+    }
+
+    private void extras(CraftPlanner planner) {
+        var unlock = new ArrayList<Element>();
+        var amounts = new ArrayList<Element>();
+        if (open != null) {
             var recipe = open.recipe();
-            String name = recipe.item().name();
-            var target = list.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
-            String unlock = recipe.locked() ? book.unlock(name).map(CraftPlanUnlocks.Unlock::label).orElse("") : "";
-            toggle = Ui.line(ShoppingListBook.lists(settings.get(TARGETS), recipe.item().id().orElse(name), name)
-                    ? "Stop planning" : "Plan this recipe");
-            panel = CraftPlanCard.panel(target, planner.presets(recipe, amounts), unlock, plan.errors(), bazaar, toggle);
+            if (recipe.locked()) {
+                book.unlock(recipe.item().name()).map(CraftPlanUnlocks.Unlock::label)
+                        .ifPresent(label -> unlock.add(Ui.row("Unlock", label)));
+            }
+            var checked = planner.presets(recipe, PinList.parse(settings.get(ShoppingList.AMOUNTS)));
+            for (var amount : checked.rows()) {
+                amounts.add(Ui.row("×" + amount.crafts(), amount.status(), amount.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
+            }
+            int unread = checked.errors();
+            if (unread > 0) amounts.add(Ui.hint(unread + (unread == 1 ? " amount" : " amounts") + " not read"));
         }
-        tips(plan);
-        transitions(list, stockChange);
-        previous = list;
+        extras = new ShoppingListPanel.Extras(unlock, amounts, name -> book.lock(name), settings.get(ShoppingList.COST),
+                settings.get(ShoppingList.CLICK) ? bazaar : null);
     }
 
     private void transitions(List<Target> list, boolean stockChange) {
@@ -353,32 +378,36 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
                     && kept.announced.add(goal)) {
                 triggers.fire(DONE, Map.of("item", t.name(), "goal", t.goal()));
                 String news = OneVoice.crafted(t.name());
-                if (settings.get(DONE_ALERT) && !voice.told(news)) {
-                    alerts.line(t.name() + " target reached", 3);
+                if (settings.get(ShoppingList.LINE) && !voice.told(news)) {
+                    alerts.line(t.name() + " done", 3);
                     voice.tell(news);
                 }
             }
         }
     }
 
-    private void tips(Plan plan) {
+    /** Which items the list still needs, on the items themselves. */
+    void needs(ShoppingListPlan plan) {
         ids.clear();
         names.clear();
-        icons.clear();
-        if (!settings.get(TOOLTIP) || plan.targets().isEmpty()) return;
-        for (var m : plan.missing()) {
-            var forTargets = plan.targets().stream().filter(t -> t.missing().stream()
-                    .anyMatch(leaf -> leaf.item().key().equals(m.item().key()))).toList();
-            String extra = forTargets.size() > 1 ? " · +" + (forTargets.size() - 1) : "";
-            var line = List.of(new TooltipLine("Craft plan: " + m.units() + " more · " + forTargets.getFirst().name()
-                    + extra, TooltipLine.YELLOW));
-            m.item().id().ifPresent(id -> ids.put(id, line));
-            names.put(m.item().name(), line);
+        if (plan == null || !settings.get(ShoppingList.TOOLTIP)) return;
+        for (var leaf : plan.leaves()) {
+            var uses = plan.targets().stream().filter(t -> t.plan().rawMissing().containsKey(leaf.key())).toList();
+            String first = uses.isEmpty() || uses.getFirst().goal().key().equals(leaf.key()) ? "" : " · " + uses.getFirst().name();
+            var line = List.of(new TooltipLine("Shopping list: " + ShoppingListCard.count(leaf.units()) + " more" + first
+                    + (uses.size() > 1 ? " · +" + (uses.size() - 1) : ""), TooltipLine.YELLOW));
+            ids.put(leaf.key(), line);
+            names.put(leaf.name(), line);
         }
+    }
+
+    private void unlocks(List<Target> all) {
+        icons.clear();
+        if (!settings.get(ShoppingList.TOOLTIP)) return;
         for (var tier : tiers) {
-            plan.targets().stream().filter(Target::resolved)
+            all.stream().filter(Target::resolved)
                     .filter(t -> tier.rewards().stream().anyMatch(u -> u.covers(t.name()))).findFirst()
-                    .ifPresent(t -> icons.put(tier.lore(), List.of(new TooltipLine("Unlocks target " + t.name(), TooltipLine.AQUA))));
+                    .ifPresent(t -> icons.put(tier.lore(), List.of(new TooltipLine("Unlocks " + t.name() + " on your shopping list", TooltipLine.AQUA))));
         }
     }
 

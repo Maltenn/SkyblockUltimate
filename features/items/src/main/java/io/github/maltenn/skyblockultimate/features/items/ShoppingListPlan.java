@@ -9,7 +9,14 @@ import static io.github.maltenn.skyblockultimate.features.items.ShoppingListBook
 
 record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> errors,
                         long units, double progress, double instant, double order, boolean orders, boolean npc) {
-    record Target(Goal goal, String name, RecipePlan plan, List<String> details, double saving) {
+    /**
+     * Something to craft or forge on the way, or the target itself.
+     *
+     * @param now everything it takes is at hand, so nothing has to be bought or made before it
+     */
+    record Step(String key, String name, long batches, boolean forge, boolean now) {}
+
+    record Target(Goal goal, String name, RecipePlan plan, List<String> details, double saving, List<Step> steps) {
         boolean ready() { return plan.rawMissing().isEmpty(); }
         boolean done() { return ready() && plan.crafts().isEmpty() && left() == 0; }
         long left() { return goal.amount() - plan.reserved().getOrDefault(goal.key(), 0L); }
@@ -64,7 +71,34 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
     }
 
     record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
-                  boolean orders, int depth, Function<String, String> stored) {
+                  boolean orders, int depth, Function<String, String> stored, boolean craft) {
+        /** @param craft make whatever has a recipe, also where buying it finished is cheaper */
+        Inputs {}
+
+        Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
+               boolean orders, int depth, Function<String, String> stored) {
+            this(recipes, prices, costs, stock, orders, depth, stored, false);
+        }
+
+        /** Without a price of its own the search has to take the recipe. */
+        private boolean made(String key) {
+            return craft && recipes.producing(key).stream().anyMatch(r -> KINDS.contains(r.kind()) && !r.inputs().isEmpty());
+        }
+
+        private static List<Step> steps(RecipePlan plan, Map<String, Recipe> makers, Map<String, String> outputs, Prices prices) {
+            var made = new HashSet<String>();
+            plan.crafts().keySet().forEach(id -> made.add(outputs.getOrDefault(id, id)));
+            var steps = new ArrayList<Step>();
+            plan.crafts().forEach((id, batches) -> {
+                var recipe = makers.get(id);
+                String key = outputs.getOrDefault(id, id);
+                boolean now = recipe != null && recipe.inputs().stream()
+                        .noneMatch(i -> plan.rawMissing().containsKey(i.key()) || made.contains(i.key()));
+                steps.add(new Step(key, name(prices, key), batches, recipe != null && recipe.kind() == RecipeKind.FORGE, now));
+            });
+            return List.copyOf(steps);
+        }
+
         Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
                boolean orders, int depth) {
             this(recipes, prices, costs, stock, orders, depth, key -> "");
@@ -85,13 +119,16 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                 String label = name(prices, goal.key());
                 try {
                     var comparison = RecipePlan.compare(recipes, goal.key(), goal.amount(), pool,
-                            id -> quotes.computeIfAbsent(id, k -> {
-                                for (var r : recipes.producing(k)) {
-                                    outputs.put(r.id(), k);
-                                    makers.put(r.id(), r);
-                                }
-                                return ShoppingListPrice.read(prices, recipes, k);
-                            }).unit(orders), depth, KINDS);
+                            id -> {
+                                double unit = quotes.computeIfAbsent(id, k -> {
+                                    for (var r : recipes.producing(k)) {
+                                        outputs.put(r.id(), k);
+                                        makers.put(r.id(), r);
+                                    }
+                                    return ShoppingListPrice.read(prices, recipes, k);
+                                }).unit(orders);
+                                return made(id) ? -1 : unit;
+                            }, depth, KINDS);
                     RecipePlan plan = comparison.plan();
                     if (comparison.overflow() && plan.craftCost() < 0) throw new ArithmeticException();
                     long next = units;
@@ -113,7 +150,8 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                                 .orElse(plan.buyCost());
                         saving = comparison.productionCost() - paid;
                     }
-                    targets.add(new Target(goal, label, plan, List.copyOf(details), saving));
+                    targets.add(new Target(goal, label, plan, List.copyOf(details), saving,
+                            steps(plan, makers, outputs, prices)));
                     units = next;
                     plan.reserved().forEach(pool::reserve);
                     for (long count : plan.reserved().values()) reserved += count;

@@ -72,7 +72,7 @@ public final class SupercraftLoss implements Feature, ItemGuard.Guard, Tooltips.
         recipes = context.service(Recipes.class);
         state = context.service(SkyblockState.class);
         triggers = context.service(Triggers.class);
-        for (var setting : List.of(MIN_LOSS, MIN_PERCENT, ALLOW, ShoppingList.ITEMS, SupercraftPresets.TARGETS)) {
+        for (var setting : List.of(MIN_LOSS, MIN_PERCENT, ALLOW, ShoppingList.ITEMS)) {
             context.own(settings.onChange(setting, ignored -> check()));
         }
         context.own(values.observe(BazaarTax.PERCENT, ignored -> check()));
@@ -132,12 +132,12 @@ public final class SupercraftLoss implements Feature, ItemGuard.Guard, Tooltips.
         return false;
     }
 
-    /** A goal of the player's own lists, or something crafted on the way to one. */
+    /** A goal of the player's own list, or something crafted on the way to one. */
     private boolean wanted(String key) {
-        String items = settings.get(ShoppingList.ITEMS), plans = settings.get(SupercraftPresets.TARGETS);
-        if (items.isBlank() && plans.isBlank()) return false;
+        String items = settings.get(ShoppingList.ITEMS);
+        if (items.isBlank()) return false;
         Set<String> known = new HashSet<>();
-        List<String> step = ShoppingListBook.resolve(items, plans, prices, recipes).goals().stream()
+        List<String> step = ShoppingListBook.resolve(items, prices, recipes).goals().stream()
                 .map(ShoppingListBook.Goal::key).toList();
         for (int depth = 0; depth <= DEPTH && !step.isEmpty(); depth++) {
             var next = new ArrayList<String>();

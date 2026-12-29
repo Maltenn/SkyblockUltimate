@@ -37,6 +37,12 @@ class ModCommandRegistryTest {
         assertEquals(List.of("clip emptyfalse"), registry.suggest("clip "));
         assertEquals("start", registry.run("clip changed").text());
         assertEquals("changed", clip.get());
+        registry.add(OWNER, "whole", input -> clipboard.read(Integer.MAX_VALUE).map(s -> "" + s.length()).orElse("empty"));
+        clip.set("é".repeat(1024 * 1024));
+        assertEquals("" + 1024 * 1024, registry.run("whole").text());
+        clip.set("é".repeat(1024 * 1024 + 1));
+        assertEquals("empty", registry.run("whole").text(), "2 MiB at most, whatever is asked");
+        assertTrue(clipboard.read(9).isEmpty());
         clip.set("é".repeat(32769));
         assertEquals("empty", registry.run("clip next").text());
         assertFalse(registry.run("clip fail").done());

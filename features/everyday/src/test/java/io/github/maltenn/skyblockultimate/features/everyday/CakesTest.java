@@ -34,6 +34,9 @@ class CakesTest {
                         .filter(f -> f.id().value().equals("everyday.cakes")).toList()))
                 .toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
+        assertFalse(settings.get(REMINDER) || settings.get(LAST_CALL), "off until the player asks");
+        settings.set(REMINDER, true);
+        settings.set(LAST_CALL, true);
         values = game.session().values();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         travel("hub");

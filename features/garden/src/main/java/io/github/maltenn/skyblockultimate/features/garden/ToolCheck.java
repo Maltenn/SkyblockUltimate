@@ -77,9 +77,14 @@ final class ToolCheck {
         fist = on;
     }
 
+    /** A farming tool for every crop. */
+    static boolean generic(SkyblockItem item) {
+        return GENERIC.stream().anyMatch(item.id()::startsWith);
+    }
+
     void hold(Optional<SkyblockItem> item) {
         held = item.flatMap(FarmingRate::crop).orElse(null);
-        generic = item.isPresent() && GENERIC.stream().anyMatch(item.get().id()::startsWith);
+        generic = item.filter(ToolCheck::generic).isPresent();
         String next = item.map(i -> i.uuid().orElse(i.id())).orElse("");
         Long value = item.flatMap(i -> i.number(FarmingRate.COUNTER).or(() -> i.number("farmed_cultivating")))
                 .map(Number::longValue).orElse(null);

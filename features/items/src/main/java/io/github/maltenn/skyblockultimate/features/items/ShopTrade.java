@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.CookieBuff;
 import java.util.*;
 import java.util.function.Function;
 import static io.github.maltenn.skyblockultimate.features.items.NpcShopPatterns.*;
@@ -47,7 +48,7 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable, boolean 
             String line = lore.get(i).strip();
             if (line.isEmpty() || ItemMatches.matches(CLICK, line, "Click")
                     || ItemMatches.matches(SHORT, line, "You can't")) break;
-            if (ItemPatterns.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
+            if (CookieBuff.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
             try {
                 Cost cost = costLine(line, idForName);
                 if (cost == null || cost instanceof Material m && m.amount() <= 0) readable = false;

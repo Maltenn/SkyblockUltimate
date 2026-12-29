@@ -3394,6 +3394,11 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `menu.items.create_buy` | observed | Skyblocker BazaarOrderTracker.java | `Create Buy Order` |
 | `menu.items.create_sell` | observed | Skyblocker BazaarOrderTracker.java | `Create Sell Offer` |
 | `menu.items.navigation` | observed | Skyblocker WardrobeMenu.java | `Go Back` |
+| `menu.page.next` | verified | live recordings 2026-12-14 to 2026-12-21 | `Next Page` |
+| `menu.page.previous` | verified | live recordings 2026-12-14 to 2026-12-21 | `Previous Page` |
+| `menu.page.next_storage` | verified | live recordings 2026-12-14 to 2026-12-21 | `Next Page →` |
+| `menu.page.previous_storage` | verified | live recordings 2026-12-14 to 2026-12-21 | `← Previous Page` |
+| `menu.page.plain_chest` | observed | SkyHanni PageScrolling.kt | `Large Chest` |
 | `items.wiki.bonus` | observed | Skyblocker EventCalendarLookup.java | `Bonus Fishing Festival` |
 | `items.wiki.election` | observed | Skyblocker EventCalendarLookup.java | `Election Over!` |
 | `items.bazaar.fill_inventory` | verified | live recording 2026-12-17 | `Fill my inventory!` |
@@ -3558,6 +3563,8 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.finder_delisted` | observed | SBO HypixelPartyFinder.kt (de-listed) · `Party Finder > Your group has been de-listed!` |
 | `chat.party.member_left` | observed | SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt · `246sweets has left the party.` |
 | `chat.party.member_offline` | observed | SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt · `Kicked [MVP+] Throwpo because they were offline.` |
+| `chat.party.disconnected` | observed | Odin PartyUtils.kt (leaderDisconnected), noammaddons PartyUtils.kt (memberDisconnected), Skysoft ChatTabMessageRouter.kt · `[MVP+] Alex has disconnected, they have 5 minutes to rejoin before they are removed from the party.` |
+| `chat.party.rejoined` | observed | Odin PartyUtils.kt (leaderRejoined), noammaddons PartyUtils.kt (rejoined), Skysoft ChatTabMessageRouter.kt · `[MVP+] Alex has rejoined.` |
 | `chat.party.transferred` | observed | SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt · `The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left` |
 | `chat.party.leader_promoted` | observed | SBO PartyFinderManager.kt (leaderChangeRegexes) · `[MVP+] Alex has promoted [VIP] Bob to Party Leader` |
 | `chat.party.role_changed` | unverified (no reference) | no reference · `[MVP+] Alex has promoted Bob to Party Moderator` |

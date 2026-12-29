@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 /**
  * Jacob's contest (roadmap area 6, feature 3), from the tab list's {@code Jacob's Contest} widget:
  * the next contest's crops and when it starts. An alert a few minutes before a contest with one of
- * your crops ({@code garden.contest.crops}, empty for any). Fires {@code garden.contest_soon}
+ * your crops ({@code garden.contest.crops}, empty for any) for whoever turns {@link #REMIND} on. Fires {@code garden.contest_soon}
  * (fields {@code crops}, {@code minutes}). The widget's wording during a contest is not recorded
  * yet; only the "Starts In" form is (2026-12-14 live recording).
  */
@@ -44,6 +44,8 @@ public final class ContestWatch implements Feature {
      * value, computed from the SkyBlock calendar (no game text).
      */
     public static final ValueKey<Boolean> RUNNING = ValueKey.of("event.jacobs_contest.active", Boolean.class);
+    /** Off until the player asks for it, like every reminder of an event (Marc, 2026-12-28). */
+    public static final Setting<Boolean> REMIND = Setting.toggle("garden.contest.remind", false).main();
     public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
 
@@ -59,6 +61,8 @@ public final class ContestWatch implements Feature {
     private static final long CLOCK_SECONDS = 11 * 60;
     /** Start of the contest last warned about, so coming back to the Garden does not repeat it. */
     private static final AcrossWarps<AtomicLong> WARNED = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE / 2));
+    /** The same for the player's own rules, which hear of a contest also without the reminder. */
+    private static final AcrossWarps<AtomicLong> FIRED = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE / 2));
 
     private InventorySnapshot inventory;
     /** The contest that is due, with the player's own crops in it. */
@@ -115,7 +119,7 @@ public final class ContestWatch implements Feature {
         due = start;
         own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
         prepare(context, now);
-        remind(context, start, s, next, own);
+        remind(context, start, s, next, own, settings.get(REMIND));
     }
 
     private void prepare(FeatureContext context, long now) {
@@ -155,12 +159,15 @@ public final class ContestWatch implements Feature {
     }
 
     /** Announces a contest once, whichever feature sees it first. */
-    static void remind(FeatureContext context, long startMillis, long seconds, List<String> crops, List<String> own) {
-        AtomicLong warned = WARNED.of(context.service(Values.class));
-        if (Math.abs(startMillis - warned.get()) < SAME_CONTEST) return;
-        warned.set(startMillis);
+    static void remind(FeatureContext context, long startMillis, long seconds, List<String> crops, List<String> own,
+                       boolean speak) {
+        Values values = context.service(Values.class);
         String list = String.join(", ", crops);
-        String prepare = context.service(Values.class).get(ContestPrep.MISSING).orElse("");
+        if (first(FIRED.of(values), startMillis)) {
+            context.service(Triggers.class).fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", seconds / 60));
+        }
+        if (!speak || !first(WARNED.of(values), startMillis)) return;
+        String prepare = values.get(ContestPrep.MISSING).orElse("");
         String detail = prepare.isEmpty() ? FarmStart.contestFarm(context, own) : prepare;
         Alerts alerts = context.service(Alerts.class);
         alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
@@ -169,7 +176,12 @@ public final class ContestWatch implements Feature {
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
         alerts.sound(Alerts.Sound.BELL);
         alerts.attention();
-        context.service(Triggers.class).fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", seconds / 60));
+    }
+
+    private static boolean first(AtomicLong last, long startMillis) {
+        if (Math.abs(startMillis - last.get()) < SAME_CONTEST) return false;
+        last.set(startMillis);
+        return true;
     }
 
     /** True when no crop is chosen, or one of the contest's crops is. */

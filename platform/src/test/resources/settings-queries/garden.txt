@@ -54,6 +54,9 @@ show yaw and pitch > garden.look
 yaw display > garden.look
 lock my camera while farming > garden.mouse_lock
 mouse lock > garden.mouse_lock
+farming keys > garden.farm_keys
+custom keybinds for farming > garden.farm_keys
+other movement keys on the garden > garden.farm_keys
 stop my screen moving when farming > garden.mouse_lock
 lower mouse sensitivity while farming > garden.mouse_lock
 pest trap bait > garden.pest_bait
@@ -103,6 +106,8 @@ vistor logbook > garden.visitor_log
 what do i need to buy for visitors > garden.visitor_stock
 visitor shopping list > garden.visitor_stock
 bazaar search for visitor items > garden.visitor_stock
+stop me refusing a visitor by accident > garden.visitor_guard
+visitor guard > garden.visitor_guard
 is this visitor worth it > garden.visitor_value
 visitor profit > garden.visitor_value
 text above visitors > garden.visitor_world

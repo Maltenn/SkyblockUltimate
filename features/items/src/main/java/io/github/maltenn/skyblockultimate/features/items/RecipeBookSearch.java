@@ -20,6 +20,8 @@ final class RecipeBookSearch {
             "Divine", "Special", "Very Special");
 
     static RecipeBookSearch index(Recipes recipes, Prices prices) {
+        // The index outlives a warp, and must not hold the feature behind the opened recipes.
+        if (recipes instanceof OpenedRecipes with) recipes = with.catalogue();
         if (cached == null || cached.recipes != recipes || cached.prices != prices
                 || cached.version != recipes.version() || cached.catalogue != prices.catalogVersion())
             cached = new RecipeBookSearch(recipes, prices, ItemSources.bundled());

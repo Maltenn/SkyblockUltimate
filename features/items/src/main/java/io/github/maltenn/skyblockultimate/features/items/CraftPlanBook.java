@@ -103,6 +103,18 @@ final class CraftPlanBook {
         return recipes.size();
     }
 
+    /** The recipes this profile has opened. */
+    List<Recipe> seen() {
+        return recipes.values().stream().map(Saved::recipe).toList();
+    }
+
+    /** What keeps this item locked, "Ice X · 70.8%" or nothing more than that it is. Empty when nothing says so. */
+    Optional<String> lock(String name) {
+        var opened = recipes.get(name.toLowerCase(Locale.ROOT));
+        if (opened != null) return opened.recipe().locked() ? Optional.of(unlock(name).map(Unlock::label).orElse("")) : Optional.empty();
+        return unlock(name).filter(u -> u.percent().orElse(100) < 100).map(Unlock::label);
+    }
+
     boolean save(Saved saved) {
         var old = recipes.put(saved.recipe().item().name().toLowerCase(Locale.ROOT), saved);
         if (size() > RECIPES) {

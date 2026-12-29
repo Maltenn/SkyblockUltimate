@@ -99,7 +99,7 @@ class PartyPanelTest {
         assertEquals(true, value("you_lead"));
         assertEquals("mod_api", value("source"));
         assertEquals(Ui.card(Ui.header("Party", Ui.value("4 players")), List.of(Ui.row("Sam", "12 m"),
-                Ui.row("Bob · mod", "28 m · edge", Tone.WARNING), Ui.row("Kim", "here", Tone.NEUTRAL))), card());
+                Ui.row("Bob · mod", "28 m · edge"), Ui.row("Kim", "here", Tone.NEUTRAL))), card());
         events.clear();
         move(32);
         move(34);
@@ -115,6 +115,80 @@ class PartyPanelTest {
         move(12);
         move(34);
         assertEquals(List.of("chat [SBU] Sam is too far for loot share · 34 m"), game.alerts());
+    }
+
+    private boolean up() {
+        return PartyCard.widget().happening().test(game.session().values()) && card() != Element.EMPTY
+                || io.github.maltenn.skyblockultimate.core.ui.ElementLayout.warns(card());
+    }
+
+    private void pass(int seconds) {
+        now += seconds * 1000L;
+        game.ticks(10);
+    }
+
+    @Test void theCardStaysAwayWhileNobodyNeedsHelp() {
+        packet();
+        for (double x : List.of(12.0, 29.0, 60.0, 12.0)) {
+            move(x);
+            assertFalse(up(), "close, at the edge or far: nothing to help with outside a fight");
+        }
+        names.remove(id(3));
+        pass(60);
+        assertFalse(up(), "on another server is normal");
+        assertNotEquals(Element.EMPTY, card(), "set to Always it still shows the whole party");
+    }
+
+    @Test void aLostConnectionBringsTheCardUntilTheyAreBack() {
+        packet();
+        line("[MVP+] Sam has disconnected, they have 5 minutes to rejoin before they are removed from the party.");
+        assertTrue(up());
+        assertEquals(1L, value("needs_help"));
+        assertTrue(card().toString().indexOf("Sam") < card().toString().indexOf("Bob"), "who needs help stands first");
+        assertTrue(card().toString().contains("offline"));
+        line("[MVP+] Sam has rejoined.");
+        assertFalse(up());
+        line("The party leader, Sam has disconnected, they have 5 minutes to rejoin before the party is disbanded.");
+        assertTrue(up());
+        pass(301);
+        assertFalse(up());
+        line("Sam has disconnected, they have 5 minutes to rejoin before they are removed from the party.");
+        line("Sam was removed from your party because they disconnected.");
+        assertFalse(up());
+    }
+
+    @Test void whoIsNotInTheKuudraRunIsShownAfterLoading() {
+        packet();
+        names.remove(id(3));
+        island("kuudras_hollow");
+        pass(1);
+        pass(8);
+        assertFalse(up(), "still loading");
+        pass(3);
+        assertTrue(up());
+        assertTrue(card().toString().contains("not here"));
+        names.put(id(3), "Kim");
+        pass(1);
+        assertFalse(up());
+    }
+
+    @Test void whoLeavesTheLootRangeOfASlayerBossIsShown() {
+        packet();
+        move(12);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        assertEquals("slayer boss", game.session().values()
+                .get(io.github.maltenn.skyblockultimate.api.skyblock.InFight.WHAT).orElse(null));
+        pass(1);
+        assertFalse(up(), "Kim was never close");
+        move(40);
+        assertTrue(up());
+        assertEquals(1L, value("needs_help"));
+        move(12);
+        assertFalse(up());
+        move(40);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Boss slain!"))));
+        pass(1);
+        assertFalse(up());
     }
 
     @Test void chatAndGate() {

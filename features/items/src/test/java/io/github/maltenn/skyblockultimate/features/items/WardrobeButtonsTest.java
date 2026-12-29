@@ -16,7 +16,7 @@ class WardrobeButtonsTest extends WardrobeSession {
         assertEquals(List.of("wd 1", "wd 2", "wd 3"), buttons.stream().map(MenuButtons.MenuButton::command).toList());
         assertEquals(MenuButtons.State.CURRENT, buttons.getFirst().state());
         assertTrue(buttons.getFirst().label().equals("Page 1 · Worn"));
-        game.kernel().settings().set(Loadouts.FAV_ARMOR, "10");
+        game.kernel().settings().set(Wardrobe.FAV_ARMOR, "10");
         open(page(2, 3));
         open(first);
         assertTrue(feature.buttons(Optional.of(first)).get(1).label().equals("Page 2 · Favorite"));

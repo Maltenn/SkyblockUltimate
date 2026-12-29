@@ -182,7 +182,7 @@ class CraftingHelperTest {
         var recipes = game.services().recipes();
         var recipe = recipes.producing("HYPERION").getFirst();
         var details = new RecipeBookDetails(recipes, game.prices(), null, settings, game.session().values(), i -> false);
-        assertEquals("Buy list", choices.saved(details).get(recipe));
+        assertEquals("Shopping list", choices.saved(details).get(recipe));
         settings.set(ShoppingList.ITEMS, "");
         pick();
         assertEquals("Recent", choices.saved(details).get(recipe));

@@ -198,6 +198,7 @@ public final class SkillTracker implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.skill_tracker")
                 .name("hud.everyday.skill_tracker")
+                .hiddenByDefault() // the action bar already shows every gain
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4))
                 .content(SkillTracker::content)
                 .activity(SESSION) // XP gained; the rate and the countdown tick on their own

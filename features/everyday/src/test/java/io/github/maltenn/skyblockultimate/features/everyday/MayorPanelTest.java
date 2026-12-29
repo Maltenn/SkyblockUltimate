@@ -41,6 +41,8 @@ class MayorPanelTest {
                 fired.add(id.value());
             }
         });
+        assertEquals(0L, game.kernel().settings().get(MayorPanel.SOON_MINUTES), "no card around an election without asking");
+        game.kernel().settings().set(MayorPanel.SOON_MINUTES, 5L);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
     }
 

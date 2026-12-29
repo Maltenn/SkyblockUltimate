@@ -157,7 +157,7 @@ public final class PresenceRegistry implements RichPresence {
         private String render() {
             String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
             return DiscordPayloads.activity(text(details, island), text(state, island), text(large, island),
-                    text(small, island), activity.startEpochSecond(), island);
+                    text(small, island), activity.startEpochSecond(), island, activity.buttons());
         }
 
         @Override public void close() {
@@ -174,7 +174,7 @@ public final class PresenceRegistry implements RichPresence {
         return name.equals("skyblock.server") || name.equals("skyblock.profile_id")
                 || name.startsWith("chat") || name.startsWith("server.") || name.startsWith("world.chat")
                 || name.startsWith("dungeon.team_") || name.equals("dungeon.last_leap")
-                || name.startsWith("party.") || name.contains(".party") || name.contains("player")
+                || name.startsWith("carry.") || name.startsWith("party.") || name.contains(".party") || name.contains("player")
                 || name.contains("visitor") || name.contains("owner") || name.contains("plot")
                 || name.startsWith("sbu.alert.") || name.equals("combat.target_name");
     }
