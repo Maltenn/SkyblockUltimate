@@ -34,6 +34,11 @@
       "skyblockultimate:ui/pick_up"
     ]
   },
+  "ui.trail": {
+    "sounds": [
+      "skyblockultimate:ui/trail"
+    ]
+  },
   "ui.put_down": {
     "sounds": [
       "skyblockultimate:ui/put_down"

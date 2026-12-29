@@ -175,6 +175,52 @@ public final class Facts {
         public record Worn(String slot, String item, String color) {}
     }
 
+    // ---- Only in live captures (/sbu capture): what the player did and what the mod showed for it. ----
+    // Nothing reads these in the game, and a replay passes over them.
+
+    /** The player clicked a slot of the open menu. */
+    public record MenuClick(int slot, int button) implements Fact {
+    }
+
+    /** The player or one of their keys sent a command. Only its first word, and the place for a warp. */
+    public record Command(String text) implements Fact {
+        public Command {
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /** Where the player stands and looks. */
+    public record Pose(double x, double y, double z, double yaw, double pitch, boolean onGround) implements Fact {
+    }
+
+    /**
+     * The mod showed something: a card came up, changed its words or went, or an alert spoke.
+     *
+     * @param kind card, or the kind of alert
+     * @param id the card, or the feature that spoke
+     * @param text its words, empty for a card that went
+     */
+    public record Shown(String kind, String id, String text) implements Fact {
+        public Shown {
+            Objects.requireNonNull(kind, "kind");
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /**
+     * The line along the ground changed: another guide has it, or it leads elsewhere.
+     *
+     * @param owner the feature that leads, empty for none
+     * @param steps pieces of the line, 0 while no way is drawn
+     * @param x the far end, 0 without a line, as are {@code y} and {@code z}
+     */
+    public record Guide(String owner, int steps, double x, double y, double z) implements Fact {
+        public Guide {
+            Objects.requireNonNull(owner, "owner");
+        }
+    }
+
     /**
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.

@@ -39,7 +39,7 @@ class GuideDotsTest {
         }
         assertEquals(1, dots.strength(10), 1e-9);
         assertEquals(.5, dots.strength(17), 1e-9);
-        assertEquals(.25, dots.strength(19), 1e-9);
+        assertEquals(.5, dots.strength(19), 1e-9);
     }
 
     @Test
@@ -89,6 +89,46 @@ class GuideDotsTest {
         List<Shape> up = List.of(new Shape.Line(new Vec3(0, 70.6, 0), new Vec3(3, 71.6, 0), -1, false, Ground.WALKED));
         dots.lay(up, 0, 1, Route.LIFT, false, FLAT);
         for (int i = 0; i < dots.count(); i++) assertTrue(Math.abs(dots.y(i) - Math.rint(dots.y(i))) < 1e-9);
+    }
+
+    /** Up a ladder: one dot a block, in the air, and not all at the two ends. */
+    @Test
+    void aClimbHasADotForEveryBlock() {
+        List<Shape> up = List.of(new Shape.Line(new Vec3(0, 70.6, 0), new Vec3(1, 70.6, 0), -1, false, Ground.MAPPED),
+                new Shape.Line(new Vec3(1, 70.6, 0), new Vec3(1, 74.6, 0), -1, false, Ground.MAPPED),
+                new Shape.Line(new Vec3(1, 74.6, 0), new Vec3(2, 74.6, 0), -1, false, Ground.MAPPED));
+        dots.lay(up, 0, 3, Route.LIFT, false, (x, y, z) -> 70);
+        assertEquals(6, dots.count());
+        for (int i = 1; i < 5; i++) {
+            assertEquals(70 + i, dots.y(i), 1e-9);
+            assertTrue(dots.climb(i));
+        }
+        assertFalse(dots.climb(0));
+        assertFalse(dots.climb(5));
+    }
+
+    /** The player's own way up a ladder comes in short pieces, each a little over a block. */
+    @Test
+    void aClimbInShortPiecesIsOneToo() {
+        var up = new ArrayList<Shape>();
+        for (int i = 0; i < 5; i++) {
+            up.add(new Shape.Line(new Vec3(1, 70.6 + 1.2 * i, 0), new Vec3(1, 71.8 + 1.2 * i, 0), -1, false, Ground.WALKED));
+        }
+        dots.lay(up, 0, 5, Route.LIFT, false, (x, y, z) -> 70);
+        assertEquals(6, dots.count(), 1);
+        for (int i = 0; i < dots.count(); i++) assertTrue(dots.climb(i));
+        assertEquals(76, dots.y(dots.count() - 1), 1e-9);
+    }
+
+    /** A long slope is one step: its dots ask for the ground at their own height, not at that of its ends. */
+    @Test
+    void aLongSlopeIsNoClimb() {
+        List<Shape> up = List.of(new Shape.Line(new Vec3(0, 70.6, 0), new Vec3(4, 74.6, 0), -1, false, Ground.MAPPED));
+        dots.lay(up, 0, 1, Route.LIFT, false, FLAT);
+        for (int i = 0; i < dots.count(); i++) {
+            assertFalse(dots.climb(i));
+            assertEquals(70 + dots.x(i), dots.y(i), 1e-9);
+        }
     }
 
     @Test
