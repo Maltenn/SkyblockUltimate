@@ -31,7 +31,7 @@ inventory brings the one card that nearly every row still has.
 | Hub | 108 | 45 | 18 | 4 |
 | Glacite Mineshaft | 101 | 40 | 18 | 2 |
 | Torrhus Canyon | 103 | 39 | 17 | 1 |
-| Kuudra | 107 | 42 | 17 | 1 |
+| Kuudra | 107 | 41 | 17 | 1 |
 | Dwarven Mines, Glacite Tunnels | 107 | 41 | 17 | 1 |
 | The End | 103 | 40 | 16 | 1 |
 | The Farming Islands | 99 | 41 | 16 | 2 |
@@ -55,7 +55,7 @@ Activities, as many cards as were up together:
 | --- | --- | --- | --- |
 | diana | 17 | 4 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows`, `world.diana_rare` |
 | souls | 15 | 3 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows` |
-| kuudra | 14 | 2 | `combat.kuudra_supplies`, `everyday.full_inventory` |
+| kuudra | 14 | 2 | `combat.kuudra_overview`, `everyday.full_inventory` |
 | dungeon | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.score`, `dungeons.teammates`, `everyday.full_inventory` |
 | dungeon map | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
 | role | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
@@ -65,7 +65,7 @@ Activities, as many cards as were up together:
 | commission | 11 | 0 | nothing |
 | mining | 11 | 1 | `everyday.full_inventory` |
 | nest | 11 | 1 | `combat.end_protector` |
-| build | 10 | 1 | `combat.kuudra_supplies` |
+| build | 10 | 1 | `combat.kuudra_overview` |
 | egg | 10 | 1 | `foraging.quests` |
 | goldor | 10 | 3 | `dungeons.devices`, `dungeons.terminal_hud`, `dungeons.tick_timers` |
 | isle | 10 | 2 | `combat.blaze_fire`, `everyday.full_inventory` |

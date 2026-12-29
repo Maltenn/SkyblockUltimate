@@ -11,8 +11,8 @@ class KuudraStepsTest {
         for (int tier = 1; tier <= 5; tier++) {
             var run = new KuudraSteps();
             run.tier(tier);
-            run.phase("build");
-            assertEquals("", run.step());
+            run.phase("done");
+            assertEquals("", run.step(), "an end alone is no run");
             run.elle(KuudraPrePatterns.START.examples().getFirst());
             assertEquals(tier == 5 ? List.of("supplies", "build", "eaten", "pods", "dps", "lair")
                     : List.of("supplies", "build", tier < 3 ? "fuel" : "stun"), run.remaining());
@@ -40,6 +40,20 @@ class KuudraStepsTest {
             assertEquals("done", run.step());
             assertTrue(run.remaining().isEmpty());
         }
+    }
+
+    @Test
+    void whoeverComesLateStartsAtTheNextStep() {
+        for (String phase : List.of("supplies", "build")) {
+            var run = new KuudraSteps();
+            run.tier(5);
+            run.phase(phase);
+            assertEquals(phase, run.step());
+        }
+        var run = new KuudraSteps();
+        run.tier(5);
+        run.elle(KuudraPatterns.LAIR.examples().getFirst());
+        assertEquals("lair", run.step());
     }
 
     @Test
