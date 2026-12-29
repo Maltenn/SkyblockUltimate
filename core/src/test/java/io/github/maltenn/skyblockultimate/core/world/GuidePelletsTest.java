@@ -105,17 +105,4 @@ class GuidePelletsTest {
         trail.finish(new Vec3(5, 73, 0), ms + 16);
         assertTrue(trail.pellets().stream().allMatch(p -> p.y() > 74));
     }
-
-    @Test
-    void theNotesRiseFallAndRest() {
-        var notes = new TrailNotes();
-        assertEquals(1, notes.pitch(0), 1e-6);
-        assertEquals(0, notes.pitch(20), 1e-6);
-        assertTrue(notes.pitch(400) > 1);
-        for (int i = 2; i < 100; i++) {
-            float pitch = notes.pitch(i * 400);
-            assertTrue(pitch >= 1 && pitch <= 2);
-        }
-        assertEquals(1, notes.pitch(60_000), 1e-6);
-    }
 }

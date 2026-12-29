@@ -22,15 +22,15 @@ class RoutePlannerTest {
         var needs = List.of(new Need("Vein", List.of(at(-6), at(7)), "Collector"),
                 new Need("Mine", List.of(at(4)), "Mithril"), new Need("Mine", List.of(at(4)), "Titanium"),
                 new Need("Other", List.of(at(-5)), "Other"));
-        var stops = RoutePlanner.plan(START, needs, 2);
+        var stops = RoutePlanner.plan(START, needs, 2, null);
         assertEquals(List.of(new Stop(1, "Mine", at(4).pos(), List.of("Mithril", "Titanium"), Source.SEED, 4),
                 new Stop(2, "Vein", at(7).pos(), List.of("Collector"), Source.SEED, 3)), stops);
     }
 
     @Test
     void alphabeticalTiesAndEmptyInput() {
-        assertEquals(List.of(), RoutePlanner.plan(START, List.of(), 3));
+        assertEquals(List.of(), RoutePlanner.plan(START, List.of(), 3, null));
         var needs = List.of(new Need("B", List.of(at(1)), "B"), new Need("A", List.of(at(-1)), "A"));
-        assertEquals("A", RoutePlanner.plan(START, needs, 1).getFirst().place());
+        assertEquals("A", RoutePlanner.plan(START, needs, 1, null).getFirst().place());
     }
 }

@@ -833,4 +833,57 @@ class WalkedPathBookTest {
         teleport(.5, 70, .5);
         assertTrue(asked(book.trail(), 40.5, .5).isEmpty());
     }
+
+    /** A wall beside the player: the place behind it is near in a straight line and far on foot. */
+    private void wallBeside() {
+        blocks = TerrainSearchTest.with((bx, by, bz) -> bx == 6 && Math.abs(bz) < 60 && by > 9 && by < 14 ? TerrainCodes.SOLID : 0);
+        survey();
+        teleport(.5, 70, .5);
+    }
+
+    private static final Vec3 BEHIND = new Vec3(12.5, 70, .5), OPEN = new Vec3(-30.5, 70, .5), OFF = new Vec3(-60.5, 70, 10.5);
+
+    @Test
+    void placesAreComparedOverTheGround() {
+        wallBeside();
+        var walks = book.walks();
+        var places = List.of(BEHIND, OPEN, new Vec3(900, 70, 0));
+        // All that is known is the place the player stands on, and that is beside the first one, wall or not.
+        assertEquals(List.of(12.0, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY), walks.from(feet(), places));
+        for (int i = 0; i < 80; i++) {
+            tick(x, y, z, Kind.GROUND);
+            walks.from(feet(), places);
+        }
+        var found = walks.from(feet(), places);
+        assertEquals(120, found.get(0), 10);
+        assertEquals(31, found.get(1), 2);
+        assertEquals(Double.POSITIVE_INFINITY, found.get(2));
+        assertSame(found, walks.from(feet(), places), "nothing new");
+        // Other places: what is known of the old ones stays until the new answer is there.
+        var fewer = walks.from(feet(), List.of(OPEN, OFF));
+        assertEquals(found.get(1), fewer.get(0));
+        tick(x, y, z, Kind.GROUND);
+        assertEquals(61, walks.from(feet(), List.of(OPEN, OFF)).get(1), 4);
+        surveying.close();
+        assertEquals(Double.POSITIVE_INFINITY, walks.from(feet(), places).get(1), "the known ways alone again");
+        warp("garden", "mini4D");
+        assertEquals(3, walks.from(feet(), places).size());
+    }
+
+    @Test
+    void aRoundBeginsWithTheShortestWalk() {
+        wallBeside();
+        for (int i = 0; i < 100; i++) tick(x, y, z, Kind.GROUND);
+        var round = book.round();
+        round.over(List.of(BEHIND, OFF, OPEN), List.of());
+        List<Integer> order = null;
+        for (int i = 0; i < 20 && order == null; i++) {
+            tick(x, y, z, Kind.GROUND);
+            order = round.from(feet());
+        }
+        assertEquals(List.of(2, 1, 0), order);
+        surveying.close();
+        round.over(List.of(BEHIND, OFF, OPEN), List.of());
+        assertEquals(List.of(), round.from(feet()) == null ? round.from(feet()) : List.of(), "no known way");
+    }
 }

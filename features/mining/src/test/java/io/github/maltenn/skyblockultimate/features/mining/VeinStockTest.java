@@ -189,9 +189,9 @@ class VeinStockTest {
         int longer = 0;
         for (var spot : TunnelSpots.ALL) {
             var others = CommissionPlaces.bundled(MINES, "Glacite Umber").stream().map(CommissionPlaces.Spot::pos).toList();
-            var first = walk.of(others, p -> p, spot.anchor(), null);
+            var first = walk.of("umber", others, p -> p, spot.anchor(), null);
             assertEquals(1, first.size(), "a way is known from " + spot);
-            assertEquals(first, walk.of(others, p -> p, spot.anchor(), first.getFirst()), "and it stays");
+            assertEquals(first, walk.of("umber", others, p -> p, spot.anchor(), first.getFirst()), "and it stays");
             var nearest = others.stream().min(java.util.Comparator.comparingDouble(p -> p.distanceTo(spot.anchor()))).orElseThrow();
             if (!nearest.equals(first.getFirst())) longer++;
         }

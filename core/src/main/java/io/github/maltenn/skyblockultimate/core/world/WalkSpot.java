@@ -16,11 +16,14 @@ final class WalkSpot {
     /** Blocks to the nearest of them. */
     double nearest = Double.POSITIVE_INFINITY;
 
-    WalkSpot(WalkGraph graph, MappedGround ground, Vec3 at) {
+    WalkSpot(WalkGraph graph, MappedGround ground, Vec3 at) { this(graph, ground, at, ENDS); }
+
+    /** @param most blocks from the place to the end of a way that still leads there */
+    WalkSpot(WalkGraph graph, MappedGround ground, Vec3 at, double most) {
         int count = 0;
         for (int n = 0; n < graph.size(); n++) {
             double left = graph.distance(n, at.x(), at.y(), at.z());
-            if (left > ENDS) continue;
+            if (left > most) continue;
             if (count == own.length) {
                 own = Arrays.copyOf(own, count * 2);
                 ownLeft = Arrays.copyOf(ownLeft, count * 2);
@@ -35,7 +38,7 @@ final class WalkSpot {
             var ways = ground.ways;
             for (int n = 0; n < ways.size(); n++) {
                 double left = ways.distance(n, at.x(), at.y(), at.z());
-                if (left > ENDS) continue;
+                if (left > most) continue;
                 if (count == mapped.length) {
                     mapped = Arrays.copyOf(mapped, count * 2);
                     mappedLeft = Arrays.copyOf(mappedLeft, count * 2);
