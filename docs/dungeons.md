@@ -1577,7 +1577,7 @@ live run. A teammate who warps to you with an Aspect of the Void looks the same 
 ## Teammates (`dungeons.teammates`, #392)
 
 The Team card sits just left of the sidebar in a dungeon. While the [dungeon map](#dungeon-map-dungeonsmap-954) says what everybody
-does, it only comes before the start, for a missing or doubled class (never when you are alone). It counts living players and
+does, it only comes before the start, for a missing or doubled class (never when you are alone), and while you hold the details key. It counts living players and
 shows each member's class, level and health. It stays while somebody is dead or low, while a class is
 missing or doubled before the start (for a Healer too); otherwise it shows for ten seconds
 when the party, a death or a revive changes. Health moving does not wake it. Before the first health rows or elapsed

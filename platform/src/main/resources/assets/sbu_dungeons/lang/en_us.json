@@ -327,7 +327,7 @@
   "skyblockultimate.setting.dungeons.map.legend": "Color key below the map",
   "skyblockultimate.setting.dungeons.map.players": "Show teammates",
   "skyblockultimate.setting.dungeons.map.team": "What each teammate is doing",
-  "skyblockultimate.setting.dungeons.map.team.desc": "A small line for each teammate under the map: the room they are clearing, the puzzle they are solving, dead or low.",
+  "skyblockultimate.setting.dungeons.map.team.desc": "A small line for each teammate under the map: the room they are clearing, the puzzle they are solving, dead or low. The Team card then stays away unless you hold the details key.",
   "skyblockultimate.setting.dungeons.map.team.words": "teammates where who doing room job track party",
   "skyblockultimate.setting.dungeons.map.heads": "Faces instead of class letters",
   "skyblockultimate.setting.dungeons.map.leap_names": "Names while you hold a Spirit Leap",

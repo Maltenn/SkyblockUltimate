@@ -74,15 +74,18 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
 
     /** Somebody to revive or heal, or a class to fix before the start: then the card stays, for a Healer too. */
     private static boolean needed(ValueReader values) {
-        if (values.get(KEY).filter(card -> !card.missing.isEmpty() || !card.doubled.isEmpty()).isPresent()) return true;
+        if (values.get(KEY).filter(TeamCard::unfit).isPresent()) return true;
         // The map says who is dead or low, and where everybody is.
         return !values.get(TeamJobs.SHOWN).orElse(false) && (values.get(DEAD).orElse(0L) > 0 || values.get(LOW).orElse(0L) > 0);
     }
 
+    private boolean unfit() { return !missing.isEmpty() || !doubled.isEmpty(); }
+
     static Element render(ValueReader values) {
         // Read so that the HUD watches them from the start: a change wakes the card for a moment.
         for (var key : List.of(SIZE, ALIVE, DEAD, LOW, TEAM_DEATHS)) values.get(key);
-        return values.get(KEY).map(card -> card.card(values.get(TeamSight.SEEN)
+        boolean told = values.get(TeamJobs.SHOWN).orElse(false) && !values.get(HudWidget.EXPANDED).orElse(false);
+        return values.get(KEY).filter(card -> !told || card.unfit()).map(card -> card.card(values.get(TeamSight.SEEN)
                 .map(TeamSight.Seen::metres).orElse(Map.of()), values.get(TeamJobs.Cleared.KEY)
                 .map(TeamJobs.Cleared::rooms).orElse(Map.of()))).orElse(Element.EMPTY);
     }

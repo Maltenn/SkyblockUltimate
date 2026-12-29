@@ -89,6 +89,7 @@ class WholeRunTest {
     void theMapSpeaksForTheTeam(@TempDir Path folder) {
         var screen = new RunScreen(folder);
         var map = new MapFixtures().tile(0, 30).tile(1, 63).tile(2, 63).tile(6, 63).tile(7, 63)
+                .tile(3, 85).fill(21, 11, 4, 4, 63).fill(41, 11, 4, 4, 63).fill(61, 11, 4, 4, 85).fill(11, 21, 4, 4, 63)
                 .mark(0, "frame").mark(1, "player").mark(2, "player").mark(6, "player").mark(7, "player");
         screen.game.services().setDungeonMaps(new io.github.maltenn.skyblockultimate.api.world.DungeonMaps() {
             @Override public boolean available() { return true; }
