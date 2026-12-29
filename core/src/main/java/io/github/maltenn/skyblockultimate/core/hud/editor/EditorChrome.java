@@ -626,7 +626,7 @@ public final class EditorChrome {
         Id first = selected.getFirst();
         boolean allLocked = selected.stream().allMatch(id -> editor.entry(id).locked());
         boolean allHidden = selected.stream().allMatch(editor::off);
-        String name = fit(one ? editor.catalog().name(first)
+        String name = fit(one ? editor.catalog().name(editor.face(first))
                 : t("cards_selected").replace("%s", Integer.toString(selected.size())), NAME_WIDTH, TextStyle.MEDIUM);
         float nameW = Math.round(measurer.width(name, TextStyle.MEDIUM)) + 2 * PAD;
         float pctW = scaleWidth();
@@ -817,19 +817,23 @@ public final class EditorChrome {
 
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
+        Map<Id, List<Id>> together = new LinkedHashMap<>();
         // By id: a card whose feature was switched off and on again keeps its row.
         for (Id id : editor.widgets().stream().sorted(Comparator.comparing(Id::toString)).toList()) {
-            Id place = editor.catalog().place(id);
-            if (place.equals(id)) {
-                // Cards that take turns stand together, the one the place is named after first.
-                List<Id> rows = areas.computeIfAbsent(Activities.of(id), key -> new ArrayList<>());
-                List<Id> turns = editor.catalog().turns(id);
-                if (turns.contains(id)) {
-                    rows.add(id);
-                }
-                turns.stream().filter(card -> !card.equals(id)).forEach(rows::add);
+            if (!editor.catalog().turns(editor.catalog().place(id)).contains(id)) {
+                continue; // a place that is no card itself
             }
+            // Cards that take turns stand together, the one the place is named after first.
+            together.computeIfAbsent(editor.catalog().group(id), key -> new ArrayList<>()).add(id);
         }
+        together.forEach((group, cards) -> {
+            List<Id> rows = areas.computeIfAbsent(Activities.of(group), key -> new ArrayList<>());
+            if (cards.contains(group)) {
+                rows.add(group);
+            }
+            List<Id> turns = editor.catalog().turns(editor.catalog().place(cards.getFirst()));
+            cards.stream().filter(card -> !card.equals(group)).sorted(Comparator.comparing(turns::indexOf)).forEach(rows::add);
+        });
         List<Group> groups = new ArrayList<>();
         areas.forEach((area, ids) -> {
             // The game's own parts are always there: their group opens once one of them is switched on.
@@ -1242,7 +1246,7 @@ public final class EditorChrome {
         }
         String name = editor.catalog().name(id);
         // A card that takes turns hangs under the one whose place it shares.
-        boolean turn = !editor.catalog().place(id).equals(id);
+        boolean turn = !editor.catalog().group(id).equals(id);
         float lx = row.x() + PAD + INDENT + (turn ? INDENT : 0);
         if (turn) {
             int line = theme.color(ThemeTokens.STRIP_DIVIDER);

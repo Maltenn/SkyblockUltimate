@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.hud.EditHistory;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.CardFlow;
+import io.github.maltenn.skyblockultimate.core.hud.CardPlaces;
 import io.github.maltenn.skyblockultimate.core.hud.PlacementResolver;
 import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.Snapper;
@@ -375,7 +376,7 @@ public final class HudEditor {
         Map<Dock.Side, Float> widest = new EnumMap<>(Dock.Side.class);
         docked.forEach((id, side) -> {
             if (sizes.containsKey(id) && !standIns.containsKey(id)) {
-                Size size = catalog.dockedSize(cardAt(id));
+                Size size = catalog.dockedSize(cardAt(id), onBoard(id));
                 sizes.put(id, size);
                 if (!off.contains(id) && catalog.docks(cardAt(id))) {
                     widest.merge(side, size.width() * placementOf(id).scale(), Math::max);
@@ -396,6 +397,11 @@ public final class HudEditor {
     /** Whether a card stood in a docked column at the last {@link #rects}, where its badge is inside the panel. */
     public boolean docked(Id widget) {
         return docked.containsKey(widget);
+    }
+
+    /** Whether a docked card hangs in the column of our scoreboard, so that it looks like a part of it. */
+    public boolean onBoard(Id widget) {
+        return docked.get(widget) == Dock.Side.RIGHT && board() != null;
     }
 
     /** The card drawn at a place, or the card itself. */
@@ -469,7 +475,7 @@ public final class HudEditor {
                 keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull)).toList();
         List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
         Dock.Scene scene = new Dock.Scene(away.order(), this::knownPlacement, docked,
-                id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
+                id -> catalog.sharesPanels(onBoard(id)) && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,
                 fixed, kept, hang, board(), screen());
         if (!docked.isEmpty()) {
             boolean fits = Dock.flow(rects, scene, known -> PlacementResolver.resolve(this::placementOf, sizes, empty, screen(),
@@ -534,6 +540,12 @@ public final class HudEditor {
         if (picked != null && cards.contains(picked)) {
             return picked;
         }
+        if (activity != null && place.equals(CardPlaces.ACTIVITY)) {
+            var own = cards.stream().filter(id -> !entry(id).hidden() && Activities.of(id).equals(activity)).toList();
+            if (!own.isEmpty()) {
+                return own.stream().filter(catalog::live).findFirst().orElse(own.getFirst());
+            }
+        }
         return cards.stream().filter(id -> !entry(id).hidden() && catalog.live(id)).findFirst()
                 .or(() -> cards.contains(place) && !entry(place).hidden() ? java.util.Optional.of(place) : java.util.Optional.empty())
                 .or(() -> cards.stream().filter(id -> !entry(id).hidden()).findFirst())
@@ -578,6 +590,9 @@ public final class HudEditor {
         }
         String of = Activities.of(widget);
         boolean live = catalog.turns(widget).stream().anyMatch(id -> !entry(id).hidden() && catalog.live(id));
+        if (activity != null && widget.equals(CardPlaces.ACTIVITY)) {
+            return live || catalog.turns(widget).stream().anyMatch(id -> !entry(id).hidden() && Activities.of(id).equals(activity));
+        }
         return activity == null ? live : of.equals(activity) || of.equals(Activities.ALWAYS) && live && !passing(widget);
     }
 
@@ -1222,7 +1237,16 @@ public final class HudEditor {
 
     private Set<Id> placeCardsOf(java.util.Collection<Id> ids) {
         Set<Id> cards = new java.util.LinkedHashSet<>(ids);
-        ids.forEach(id -> cards.addAll(catalog.turns(catalog.place(id))));
+        for (Id id : ids) {
+            Id place = catalog.place(id);
+            if (place.equals(CardPlaces.ACTIVITY)) {
+                // Everything one can do on SkyBlock stands there: only what belongs to the card that is seen.
+                Id group = catalog.group(id.equals(place) ? face(place) : id);
+                catalog.turns(place).stream().filter(card -> catalog.group(card).equals(group)).forEach(cards::add);
+            } else {
+                cards.addAll(catalog.turns(place));
+            }
+        }
         return cards;
     }
 

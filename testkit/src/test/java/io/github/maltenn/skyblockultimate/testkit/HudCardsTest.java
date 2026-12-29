@@ -130,6 +130,15 @@ class HudCardsTest {
         assertEquals(List.of(), bad, "signs the HUD font does not have");
     }
 
+    /** The order under the scoreboard names real cards that show by default, so that a renamed one cannot fall out unseen. */
+    @Test
+    void everyGroupUnderTheScoreboardExists() {
+        List<String> bad = io.github.maltenn.skyblockultimate.core.hud.CardPlaces.all().stream()
+                .filter(group -> cards.values().stream().noneMatch(card -> card.shownByDefault() && card.place().value().equals(group)))
+                .sorted().toList();
+        assertEquals(List.of(), bad, "groups in CardPlaces without a card that shows by default");
+    }
+
     /** Every card has its own icon (round 10): a new card needs an entry in CardIcons, not the fallback. */
     @Test
     void everyCardHasItsIcon() {
