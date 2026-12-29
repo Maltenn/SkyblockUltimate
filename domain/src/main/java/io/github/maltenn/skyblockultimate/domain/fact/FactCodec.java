@@ -11,7 +11,7 @@ import java.util.Objects;
 
 /**
  * Reads and writes facts as JSON lines, the format of recordings:
- * {@code {"tick":120,"type":"chat","fact":{...}}}.
+ * {@code {"tick":120,"type":"chat","fact":{...}}}. Live captures add {@code "at"}, the PC's clock in milliseconds.
  *
  * <p>The type names below are the stable recording format. Add new types freely; never rename
  * one, or old recordings stop loading.
@@ -37,6 +37,11 @@ public final class FactCodec {
         register("heartbeat", Facts.Heartbeat.class);
         register("title", Facts.Title.class);
         register("border", Facts.Border.class);
+        register("menu_click", Facts.MenuClick.class);
+        register("command", Facts.Command.class);
+        register("pose", Facts.Pose.class);
+        register("shown", Facts.Shown.class);
+        register("guide", Facts.Guide.class);
     }
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
@@ -58,6 +63,7 @@ public final class FactCodec {
         }
         JsonObject line = new JsonObject();
         line.addProperty("tick", timed.tick());
+        if (timed.at() != null) line.addProperty("at", timed.at());
         line.addProperty("type", name);
         line.add("fact", GSON.toJsonTree(timed.fact()));
         return GSON.toJson(line);
@@ -77,7 +83,8 @@ public final class FactCodec {
                 throw new IllegalArgumentException("unknown fact type '" + name + "'");
             }
             Fact fact = GSON.fromJson(object.get("fact"), type);
-            return new TimedFact(object.get("tick").getAsLong(), fact);
+            return new TimedFact(object.get("tick").getAsLong(), fact,
+                    object.has("at") ? object.get("at").getAsLong() : null);
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (RuntimeException e) {

@@ -1,0 +1,113 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.domain.fact.Fact;
+import io.github.maltenn.skyblockultimate.domain.fact.FactCodec;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.zip.GZIPInputStream;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** A live capture (docs/guides/capture.md) of a chat line, a clicked menu, a few steps, a command and an alert. */
+final class CaptureGameTest {
+    private CaptureGameTest() {
+    }
+
+    static void run(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+                    BiConsumer<String, Boolean> check) {
+        Path folder = context.computeOnClient(c -> c.gameDirectory.toPath().resolve("skyblockultimate/captures"));
+        delete(folder);
+        context.runOnClient(c -> mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
+        try {
+            context.waitTicks(5);
+            check.accept("nothing is captured before the player asks", !Files.exists(folder));
+            String said = context.computeOnClient(c -> mod.liveCapture().run("on"));
+            check.accept("capture says it is on and stays here: " + said, said.contains("stays on this PC"));
+            context.waitTicks(3);
+            world.getServer().runCommand("tellraw @a \"SBU capture probe\"");
+            world.getServer().runCommand("tellraw @a \"Party > [MVP+] Somebody: a secret\"");
+            world.getServer().runCommand("execute as @a at @s run tp @s ~0.5 ~ ~");
+            context.runOnClient(c -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 1));
+            context.waitTicks(5);
+            context.runOnClient(c -> c.player.connection.sendCommand("msg Somebody a secret"));
+            world.getServer().runOnServer(server -> {
+                var chest = new SimpleContainer(27);
+                chest.setItem(11, new ItemStack(Items.PAPER));
+                server.getPlayerList().getPlayers().getFirst().openMenu(new SimpleMenuProvider(
+                        (id, inventory, p) -> ChestMenu.threeRows(id, inventory, chest), Component.literal("Commissions")));
+            });
+            context.waitTicks(10);
+            context.runOnClient(c -> c.gameMode.handleContainerInput(c.player.containerMenu.containerId, 11, 0,
+                    ContainerInput.PICKUP, c.player));
+            context.waitTicks(5);
+            context.runOnClient(c -> mod.liveCapture().run("off"));
+            List<TimedFact> facts = read(context, folder);
+            check.accept("the capture has facts (" + facts.size() + ")", !facts.isEmpty());
+            check.accept("each has its time", facts.stream().allMatch(f -> f.at() != null));
+            has(check, facts, "a chat line", f -> f instanceof Facts.Chat c && c.text().plain().equals("SBU capture probe"));
+            has(check, facts, "where the player stands", f -> f instanceof Facts.Pose);
+            has(check, facts, "the alert and who gave it", f -> f instanceof Facts.Shown s
+                    && s.id().equals("garden.pests") && s.text().contains("Pests in plot 4"));
+            has(check, facts, "the menu", f -> f instanceof Facts.MenuContents m && m.items().size() == 1);
+            has(check, facts, "the click", f -> f.equals(new Facts.MenuClick(11, 0)));
+            has(check, facts, "the command's first word", f -> f.equals(new Facts.Command("msg")));
+            check.accept("what players write is not in it", facts.stream().noneMatch(f ->
+                    f.fact() instanceof Facts.Chat c && c.text().plain().startsWith("Party >")
+                            || f.fact() instanceof Facts.Command sent && sent.text().contains("secret")));
+            check.accept("off is off after a restart too", !Files.exists(folder.resolve("on")));
+        } finally {
+            context.runOnClient(c -> {
+                mod.liveCapture().run("off");
+                c.player.closeContainer();
+            });
+            context.waitTicks(5);
+            delete(folder);
+        }
+    }
+
+    private static void has(BiConsumer<String, Boolean> check, List<TimedFact> facts, String what, Predicate<Fact> wanted) {
+        check.accept("the capture has " + what, facts.stream().map(TimedFact::fact).anyMatch(wanted));
+    }
+
+    /** The end is written on another thread: a file that is not whole yet is read again. */
+    private static List<TimedFact> read(ClientGameTestContext context, Path folder) {
+        for (int i = 0; i < 100; i++) {
+            context.waitTicks(1);
+            try (var files = Files.list(folder)) {
+                Path file = files.filter(f -> f.toString().endsWith(".gz")).findFirst().orElseThrow();
+                try (var in = new GZIPInputStream(Files.newInputStream(file))) {
+                    return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().map(FactCodec::decode).toList();
+                }
+            } catch (IOException | java.util.NoSuchElementException notYet) {
+                // once more
+            }
+        }
+        return List.of();
+    }
+
+    private static void delete(Path folder) {
+        if (!Files.isDirectory(folder)) return;
+        try (var files = Files.list(folder)) {
+            for (Path file : files.toList()) Files.delete(file);
+            Files.delete(folder);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}
