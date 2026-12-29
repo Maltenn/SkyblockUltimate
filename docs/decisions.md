@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **The NPC dialogue box is only for what is said to you** (Marc: Don Expresso "shouldn't open a text box when he sends his messages
+  to everyone in the lobby"). The game marks both kinds of line the same way, so the player's own click, answer in chat or ringing Abiphone decides,
+  not a list of names. An NPC who speaks up by themselves as you walk by stays in chat too (`core.dialogue.NpcTalk`).
 - **2026-12-29**: **Guide lines find their own way over the real ground** (Marc asked for best routes from scanned maps, #1612). The mod reads the
   chunks the game loads anyway and keeps only where a player can stand, on the player's PC. We ship no copy of Hypixel's builds.
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the
