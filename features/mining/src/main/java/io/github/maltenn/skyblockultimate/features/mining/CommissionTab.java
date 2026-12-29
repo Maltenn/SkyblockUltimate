@@ -15,7 +15,7 @@ final class CommissionTab implements Feature {
         var done = context.own(context.service(Values.class).publish(Commissions.DONE));
         var clock = context.service(InstantSource.class);
         var commissions = new Commissions();
-        MiningTab.watch(context, "Commissions", widget -> widget.ifPresent(w -> {
+        CommissionBoard.watch(context, widget -> widget.ifPresent(w -> {
             commissions.read(w, clock.instant());
             done.set(commissions.finished());
         }));
