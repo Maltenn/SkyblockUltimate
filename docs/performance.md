@@ -909,6 +909,27 @@ that. The swing from [Held item](#held-item-performanceheld_item) also goes on t
 Off SkyBlock and right after a warp the vanilla animation plays. If the hook is missing or fails it
 stays vanilla too: **Still held item** in `/sbu diagnostics`.
 
+## Smooth tab out (`performance.tab_out`)
+
+On by default, everywhere (also on the title screen). Marc, 2026-12-28: switching windows slowed the whole PC more than plain
+Minecraft does. Plain Minecraft 26.4 uses a borderless window for full screen. **Sodium switches it to exclusive full screen at the
+first start** (`exclusiveFullscreen:true`, once per installation and again after it sees other hardware), and our launcher ships Sodium.
+
+In Marc's log of that evening (Vulkan, 2560 x 1440 at 500 Hz) the game lost its picture buffers nine times in 22 minutes
+("swapchain out of date"). That line fits a player leaving exclusive full screen, where the game is minimized and everything
+is built again on the way back.
+
+| Setting | Effect |
+| --- | --- |
+| `borderless` (on) | Exclusive full screen is switched off once per start. If the player picks **Exclusive** in the video settings afterwards, that stays and this switch goes off |
+| `fps` (30, 10 to 240) | Most frames per second while another window has the focus |
+
+The limit is needed with it: a borderless game is not minimized, so vanilla draws on at full speed behind the browser until a
+minute without input has passed. A minimized game keeps vanilla's 10. Ticks, chat, sounds and alerts go on as before.
+
+Sodium's own note says borderless can cost FPS, and exclusive can have less delay. Nobody has measured either on Marc's PC with
+this change. **Frame limit in other windows** in `/sbu diagnostics` says whether the hook works.
+
 ## Smooth teleport (`performance.smooth_teleport`)
 
 Off by default. On SkyBlock, enable it for an ease-out after an Aspect of

@@ -4058,6 +4058,26 @@
           ]
         },
         {
+          "id": "tab_out",
+          "title": "Tab out",
+          "where": "Anywhere, in full screen",
+          "todo": [
+            "Switch to another window and back a few times",
+            "Leave the game open behind a browser for a minute"
+          ],
+          "judge": [
+            "The PC does not stutter and the game is back at once",
+            "Other programs stay fast"
+          ],
+          "optional": true,
+          "features": [
+            "perf-tab-out"
+          ],
+          "enable": [
+            "performance.tab_out"
+          ]
+        },
+        {
           "id": "held_still",
           "title": "Still hand",
           "where": "Dwarven Mines or Garden",
