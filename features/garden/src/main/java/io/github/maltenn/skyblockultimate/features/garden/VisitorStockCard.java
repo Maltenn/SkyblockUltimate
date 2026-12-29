@@ -63,7 +63,7 @@ final class VisitorStockCard {
     /** One click opens the Bazaar search for this item, as the player would type it. */
     private static void search(Element line, String item, Predicate<String> bazaar, Map<Element, PanelPart> parts) {
         if (bazaar.test(item)) parts.put(line, new PanelPart(Optional.empty(), Optional.of(new MenuButton("visitor_bazaar",
-                "Bazaar", "minecraft:gold_ingot", "bz " + item, MenuButtons.State.NORMAL, false))));
+                "Bazaar", "minecraft:emerald", "bz " + item, MenuButtons.State.NORMAL, false))));
     }
 
     /** What is still to buy, beside the Bazaar's own pages. The raw items replace what is better crafted. */

@@ -142,7 +142,7 @@
       "id": "skills_collections",
       "title": "Skills and collections",
       "summary": "What to level first, and why",
-      "icon": "minecraft:experience_bottle",
+      "icon": "minecraft:diamond_sword",
       "words": "skill level collection unlock recipe backpack sack accessory bag reforge pet taming experiments",
       "steps": [
         {
@@ -216,7 +216,7 @@
       "id": "garden",
       "title": "Unlock the Garden",
       "summary": "Your own farm, up to Garden Level V",
-      "icon": "minecraft:wheat",
+      "icon": "minecraft:sunflower",
       "words": "garden farm farming crop visitor plot pest brass copper milestone",
       "steps": [
         {
@@ -784,7 +784,7 @@
       "id": "first_diana",
       "title": "Your first Diana event",
       "summary": "Dig up Griffin burrows in the Hub",
-      "icon": "minecraft:golden_shovel",
+      "icon": "ANCESTRAL_SPADE|minecraft:golden_shovel",
       "words": "diana mythological ritual griffin burrow ancestral spade mayor minister minos chain kat feather",
       "steps": [
         {

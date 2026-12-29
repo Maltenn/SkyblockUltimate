@@ -142,7 +142,7 @@ public final class Looks {
         Map<String, Setting<?>> known = known();
         for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.MOTION, Appearance.REDUCE_MOTION, Appearance.SAFE_COLORS,
                 Appearance.TITLE_BUTTONS, SettingsPage.ROWS, VanillaStyle.TAB_DESIGN, VanillaStyle.BOSS_BAR_DESIGN,
-                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, Appearance.DROP_SHADOW, DungeonCopilot.STYLE,
+                AlertCenter.CARDS, AlertCenter.DESIGN, Appearance.GUIDE_LINE, Appearance.SEASON, Appearance.HUD_RHYTHM, Appearance.DROP_SHADOW, VanillaStyle.SYMBOLS_ONLY, DungeonCopilot.STYLE,
                 CHEST_BUTTONS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING,
                 MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);

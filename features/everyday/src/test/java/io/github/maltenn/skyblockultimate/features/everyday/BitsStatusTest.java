@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Symbols;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -97,7 +98,7 @@ class BitsStatusTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.itemRow("diamond", "Bits left to earn", text, tone), BitsStatus.left(values));
+        assertEquals(Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", text, tone), BitsStatus.left(values));
     }
 
     @Test
@@ -549,13 +550,13 @@ class BitsStatusTest {
     @Test
     void oneCardForAllOfIt() {
         cookie("3 days, 4 hours");
-        var time = Ui.itemRow("cookie", "Booster Cookie", "3d 4h left", Tone.NEUTRAL);
+        var time = Ui.itemRow("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie", "3d 4h left", Tone.NEUTRAL);
         assertEquals(Ui.card(Element.EMPTY, List.of(time, Element.EMPTY,
-                Ui.itemRow("diamond", "Bits", "Not read yet", Tone.NEUTRAL))), BitsStatus.content(values));
+                Ui.symbolRow("Bits", "Not read yet", Tone.NEUTRAL))), BitsStatus.content(values));
         sidebar(12_500);
         pool(4800);
-        assertEquals(Ui.card(Element.EMPTY, List.of(time, Ui.itemRow("diamond", "Bits left to earn", "4.8k", Tone.NEUTRAL),
-                Ui.itemRow("diamond", "Bits", "12.5k", Tone.NEUTRAL))), BitsStatus.content(values));
+        assertEquals(Ui.card(Element.EMPTY, List.of(time, Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", "4.8k", Tone.NEUTRAL),
+                Ui.symbolRow("Bits", "12.5k", Tone.NEUTRAL))), BitsStatus.content(values));
         cookie("Not active!");
         assertTrue(BitsStatus.content(values).toString().contains("Off"));
     }

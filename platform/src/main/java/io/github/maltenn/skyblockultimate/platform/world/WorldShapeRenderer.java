@@ -82,8 +82,12 @@ public final class WorldShapeRenderer {
     private GhostHeads heads = new GhostHeads();
     private final ShapeSight sight = new ShapeSight();
     private final GroundDots dots = new GroundDots();
-    private BooleanSupplier dotted = () -> true;
-    private boolean dotsNow = true;
+    private Supplier<String> style = () -> "dots";
+    private Runnable pickedUp = () -> { };
+    private boolean dotsNow = true, pickup;
+    private Object world;
+    /** Dots of a trail picked up since the start, for the tests, and how many hang there now. */
+    private static volatile int collected, hanging;
 
     /** @param active true while shapes may be drawn (on SkyBlock and in Hypixel's lobbies) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -103,10 +107,22 @@ public final class WorldShapeRenderer {
         return this;
     }
 
-    /** @param dots true while guide lines are dots on the ground, false for lines */
-    public WorldShapeRenderer guides(BooleanSupplier dots) {
-        dotted = dots;
+    /**
+     * @param look how guide lines are drawn: {@code dots} on the ground, {@code pickup} for dots to pick up, else lines
+     * @param picked runs in a frame in which the player picked some up
+     */
+    public WorldShapeRenderer guides(Supplier<String> look, Runnable picked) {
+        style = look;
+        pickedUp = picked;
         return this;
+    }
+
+    public static int collected() {
+        return collected;
+    }
+
+    public static int hanging() {
+        return hanging;
     }
 
     /** @param stacks the picture of a SkyBlock item id, empty while it is not known */
@@ -305,19 +321,23 @@ public final class WorldShapeRenderer {
     private void draw(LevelSubmitContext context) {
         try {
             if (!drawAnywhere && !active.getAsBoolean()) {
+                dots.noPellets();
                 return;
             }
+            String guides = style.get();
+            dotsNow = !guides.equals("line");
+            pickup = guides.equals("pickup");
             shapes.setSafeColors(theme.get().safeColors());
             List<WorldShapeRegistry.Tagged> all = fades.of(shapes.tagged(), System.nanoTime() / 1e6, still.getAsBoolean());
-            if (all.isEmpty()) {
-                return;
-            }
             var view = context.levelState().cameraRenderState;
             Vec3 camera = view.pos;
+            if (all.isEmpty()) {
+                pellets(camera, view);
+                return;
+            }
             Facing facing = facing(view);
             sight.picture(facing.focal, facing.height);
             look(context.levelState());
-            dotsNow = dotted.getAsBoolean();
             dots.frame();
             rims(all);
             int left = 0;
@@ -338,6 +358,7 @@ public final class WorldShapeRenderer {
                     else draw(batch.get(k), camera, facing, look, group.target());
                 }
             }
+            pellets(camera, view);
             unseen = left;
             frames++;
         } catch (RuntimeException | LinkageError e) {
@@ -348,6 +369,21 @@ public final class WorldShapeRenderer {
         }
     }
 
+    /** The dots to pick up, once every stretch of this frame is known. */
+    private void pellets(Vec3 camera, CameraRenderState view) {
+        Object now = Minecraft.getInstance().level;
+        if (!pickup || now != world) dots.noPellets();
+        world = now;
+        var feet = feet();
+        if (!pickup || feet == null) return;
+        var o = view.orientation;
+        int picked = dots.pellets(feet, still.getAsBoolean(), camera, Facing.turned(o, 1, 0, 0), Facing.turned(o, 0, 1, 0), Facing.turned(o, 0, 0, 1));
+        hanging = dots.pellets().pellets().size();
+        if (picked == 0) return;
+        collected += picked;
+        pickedUp.run();
+    }
+
     /** One gizmo for a whole stretch of a way. Returns where the group goes on after it. */
     private int dots(List<Shape> batch, int from, MarkerLook look, Vec3 camera, Facing facing) {
         var first = (Shape.Line) batch.get(from);
@@ -356,9 +392,10 @@ public final class WorldShapeRenderer {
         boolean last = true;
         for (int i = to; i < batch.size() && last; i++) last = !GuideDots.step(batch.get(i));
         int color = withAlpha(first.argb(), MarkerMath.alpha(look, 0, false));
-        if (color >>> 24 != 0) {
-            onTop(dots.draw(batch, from, to, last, color, camera, facing.near), MarkerMath.throughWalls(look, first.throughWalls()));
-        }
+        boolean walls = MarkerMath.throughWalls(look, first.throughWalls());
+        if (color >>> 24 == 0) return to;
+        if (pickup) dots.offer(batch, from, to, last, color, walls);
+        else onTop(dots.draw(batch, from, to, last, color, camera, facing.right, facing.up, facing.near), walls);
         return to;
     }
 
@@ -556,7 +593,9 @@ public final class WorldShapeRenderer {
             return;
         }
         var feet = feet();
-        if (feet != null) onTop(dots.lead(guide, feet, color, camera, facing.near), throughWalls);
+        if (feet == null) return;
+        if (pickup) dots.offerLead(guide, feet, color, throughWalls);
+        else onTop(dots.lead(guide, feet, color, camera, facing.right, facing.up, facing.near), throughWalls);
     }
 
     /**

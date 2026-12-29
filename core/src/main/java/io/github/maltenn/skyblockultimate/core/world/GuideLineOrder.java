@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -50,6 +51,11 @@ public final class GuideLineOrder implements GuideLines {
     public boolean outranked(Rank rank) {
         thread.check("GuideLines.outranked");
         return leader != null && leader.rank.compareTo(rank) < 0;
+    }
+
+    /** The feature whose line it is now, for live captures. */
+    public Optional<Id> leading() {
+        return leader == null ? Optional.empty() : Optional.of(leader.owner);
     }
 
     private void leader(Entry next) {

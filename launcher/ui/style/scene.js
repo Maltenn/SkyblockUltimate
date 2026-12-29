@@ -125,7 +125,8 @@ function board(v) {
   const ours = on(v, "appearance.game_ui.scoreboard");
   const look = ours ? v["appearance.game_ui.scoreboard_style"] : "game";
   const pictures = on(v, "appearance.game_ui.scoreboard_icons") && look !== "hypixel";
-  const row = (icon, a, b, tone) => el("div", "row", pictures && item(icon, 9), S("name", a), el("i", "dots"), S(`val ${tone}`, b));
+  const symbols = on(v, "appearance.game_ui.symbols_only") && look !== "hypixel"; // money by its picture alone
+  const row = (icon, a, b, tone) => el("div", "row", (pictures || symbols) && item(icon, 9), S("name", symbols ? "" : a), el("i", "dots"), S(`val ${tone}`, b));
   const when = "10:40pm  Late Winter 14th";
   if (look === "game" || look === "hypixel") {
     const line = (...k) => el("div", "", ...k);
@@ -143,7 +144,7 @@ function board(v) {
   }
   const head = el("div", "bhead", look !== "tiles" && pictures && el("div", "pic-i", item("compass", 12)), el("div", "col", S("place", "Village"), S("soft when", when)));
   if (look === "tiles") {
-    const tile = (icon, a, b, tone) => el("div", "tile", el("div", "row", S("name", a), pictures && item(icon, 8)), S(`val ${tone}`, b));
+    const tile = (icon, a, b, tone) => el("div", "tile", el("div", "row", S("name", symbols ? "" : a), (pictures || symbols) && item(icon, 8)), S(`val ${tone}`, b));
     return el("div", "board tiles", head, el("div", "two", tile("coin", "Purse", "8,412,906", "gold"), tile("bit", "Bits", "14,250", "aqua")), el("div", "tile", ...goal));
   }
   return el("div", `board ${look}`, head, el("div", "body", purse, bits, look === "header_receipt" && el("hr"), ...goal));
@@ -238,11 +239,11 @@ function title(v) {
 const rows = (v) => el("div", `rows17 ${v["appearance.style.setting_rows"]}`, el("div", "feature", el("div", "col", S("", "Event timers"), S("soft small", "Counts down to what comes next")), el("i", "sw on")),
   ...["Warn me before", "Play a sound", "Hide in a dungeon"].map((name, i) => el("div", "opt", S("", name), el("i", i < 2 ? "sw on" : "sw"))));
 function guide(v) {
-  const line = v["appearance.style.guide_line"] === "line";
+  const line = v["appearance.style.guide_line"] === "line", pickup = v["appearance.style.guide_line"] === "pickup";
   const n = el("div", "ground");
   for (let depth = 0.97; depth > 0.12; depth -= line ? 0.008 : Math.max(0.035, depth * 0.13)) {
     const wide = Math.max(1, (line ? 4 : 11) * depth);
-    n.append(css(el("i", line ? "line" : ""), { left: `${50 + Math.sin((1 - depth) * 4.2) * 13}%`, top: `${depth * 100}%`, width: `${wide}px`, height: `${line ? 1.5 : Math.max(1, wide * 0.45)}px` }));
+    n.append(css(el("i", line ? "line" : pickup ? "pellet" : ""), { left: `${50 + Math.sin((1 - depth) * 4.2) * 13}%`, top: `${depth * 100}%`, width: `${wide}px`, height: `${line ? 1.5 : Math.max(1, wide * (pickup ? 1 : 0.45))}px` }));
   }
   return n;
 }

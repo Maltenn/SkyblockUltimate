@@ -249,6 +249,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PlaytestHost playtest;
     private WalkHost walk;
     private NoteHost notes;
+    private CaptureHost liveCapture;
     private NoticeHost notices;
     private StandardServices services;
     private PartyClient party;
@@ -516,7 +517,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 // Also in Hypixel's lobbies, never in its other games. Features of SkyBlock are off there.
                 () -> session.context().onSkyblock() || session.values().get(SkyblockValues.LOBBY).isPresent()).icons(hud.painter()::stack).still(hud.clock()::reducedMotion)
-                .guides(() -> kernel.settings().get(Appearance.GUIDE_LINE).equals("dots")).register();
+                .guides(() -> kernel.settings().get(Appearance.GUIDE_LINE), MenuSounds::trail).register();
         new FigureRenderer(services.figures(), () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
@@ -657,6 +658,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getModContainer(MOD_ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0"));
         walk.register(hud.runtime());
         services.modCommands().add(Id.of("sbu.walk"), "walk", walk);
+        liveCapture = new CaptureHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("captures"));
+        services.modCommands().add(Id.of("sbu.capture"), "capture", liveCapture);
         notes = new NoteHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("notes"), io);
         notes.register(playtest::flag);
         playtest.onFlagOutside(notes::box);
@@ -676,6 +679,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             stopping("playtest", playtest::shutdown);
             stopping("far terrain", FarTerrainHook::close);
             stopping("recording", recorder::shutdown);
+            stopping("capture", liveCapture::shutdown);
             stopping("Discord status", () -> services.richPresence().shutdown());
             stopping("features", () -> kernel.features().shutdown());
             stopping("online features", online::shutdown);
@@ -1057,6 +1061,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("suggested warp key", () -> suggestedWarp.tick(client));
         safely("command offers", () -> commandOffers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
+        safely("capture", () -> liveCapture.tick(client));
     }
 
     private void safely(String part, Runnable step) {
@@ -1334,13 +1339,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private boolean heartbeatsWanted() {
         return kernel != null && kernel.events().hasSubscribers(ServerHeartbeat.class)
-                || recorder != null && recorder.isRecording();
+                || recorder != null && recorder.isRecording() || liveCapture != null && liveCapture.capturing();
     }
 
     private void apply(Fact fact) {
         try {
             recorder.record(tick, fact);
             notes.fact(tick, fact);
+            liveCapture.fact(tick, fact);
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
                 LOG.error("Skyblock Ultimate could not record {}", fact.getClass().getSimpleName(), e);
@@ -1452,12 +1458,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             var skin = itemHooks.bridge().skins().skin("PET:" + key.substring(0, suffix));
             if (skin.isPresent())
                 return Optional.of(new ItemAppearance("minecraft:player_head", skin, java.util.OptionalInt.empty(), false));
-            return items.catalog().appearance("PET");
+            return items.catalog().picture(key).or(() -> items.catalog().appearance("PET"));
         }
         if (key.startsWith("PET:")) { // SkyblockItem.iconId
             var skin = itemHooks.bridge().skins().skin(key);
             return skin.isPresent() ? Optional.of(new ItemAppearance("minecraft:player_head", skin,
-                    java.util.OptionalInt.empty(), false)) : items.catalog().appearance("PET");
+                    java.util.OptionalInt.empty(), false)) : items.catalog().picture(key).or(() -> items.catalog().appearance("PET"));
         }
         return items.catalog().picture(key);
     }
@@ -1488,6 +1494,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     HudHost hud() {
         return hud;
+    }
+
+    CaptureHost liveCapture() {
+        return liveCapture;
     }
 
     FactRecorder recorder() {

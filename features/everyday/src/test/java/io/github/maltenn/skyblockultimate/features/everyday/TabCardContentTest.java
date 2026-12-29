@@ -22,7 +22,7 @@ class TabCardContentTest {
     void chipPairsAndMeters() {
         assertEquals(Ui.card(Ui.header("Test", Ui.chip("3", Tone.NEUTRAL)), List.of(
                 Ui.row("Goblin Slayer", "40%"), Ui.meter(.4f),
-                Ui.row("Bank", "25M / 3.4M"), Ui.line("640/2,000"), Ui.meter(.32f),
+                Ui.symbolRow("Bank", "25M / 3.4M"), Ui.line("640/2,000"), Ui.meter(.32f),
                 Ui.line("12:30pm"), Ui.line("2/0"))),
                 build("3", "Goblin Slayer: 40%", "Bank: 25M / 3.4M", "640/2,000", "12:30pm", "2/0"));
     }

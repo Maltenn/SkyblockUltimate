@@ -92,7 +92,7 @@ record GoalCard(GoalPlan plan, String moved) {
         if (row.cost() <= 0) return Optional.empty();
         String name = row.goal().name().replaceAll("[\\p{C}\\p{Zl}\\p{Zp}§;&/]", "").strip();
         return name.isEmpty() ? Optional.empty() : Optional.of(new MenuButtons.MenuButton("goal_bazaar", "Open the Bazaar",
-                "minecraft:gold_ingot", "bz " + name + " Shard", MenuButtons.State.NORMAL, false));
+                "minecraft:emerald", "bz " + name + " Shard", MenuButtons.State.NORMAL, false));
     }
 
     static Element hover(GoalPlan.Row row, boolean boxRead, String island, boolean bazaar, List<Element> fusion) {

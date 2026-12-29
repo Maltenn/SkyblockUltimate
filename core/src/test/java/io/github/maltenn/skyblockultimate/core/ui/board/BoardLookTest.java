@@ -118,4 +118,23 @@ class BoardLookTest {
         }
         assertEquals(BoardLook.RECEIPT, BoardLook.of("glass"));
     }
+
+    /** "Symbols without words": the picture stands for the word, a row without one keeps its word. */
+    @ParameterizedTest
+    @EnumSource(BoardLook.class)
+    void symbolsStandForTheirWords(BoardLook look) {
+        Board board = new Board(null, "The Garden", null, null, 0xFF7BE87B, List.of(
+                new Board.Value("Purse", "1,240,500", -1, Board.COIN, false, true),
+                new Board.Value("Sowdust", "287,461", -1, io.github.maltenn.skyblockultimate.api.ui.Ui.SOWDUST, false, true),
+                new Board.Value("Brass", "4,432", -1, "minecraft:brick", false, true),
+                new Board.Value("Cleanup", "12%", -1, null, false, true)));
+        for (boolean crisp : new boolean[] {false, true}) {
+            BoardLook.Pen pen = pen(crisp);
+            List<String> words = words(look.draw(board, pen, look.width(board, pen)));
+            assertTrue(words.containsAll(List.of("1,240,500", "287,461", "4,432", "12%")), words.toString());
+            assertTrue(words.stream().anyMatch(word -> word.startsWith("Cleanup")), words.toString());
+            assertTrue(words.stream().noneMatch(word -> word.startsWith("Purse") || word.startsWith("Sowdust")
+                    || word.startsWith("Brass")), words.toString());
+        }
+    }
 }

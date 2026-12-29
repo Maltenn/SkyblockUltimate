@@ -36,7 +36,7 @@ import java.util.Optional;
 @RegisterFeature(id = "garden.hud", islands = {"garden"})
 public final class GardenHud implements Feature {
     /** The pests' symbol (round 5: symbols over words); SkyBlock's pests are small vermin. */
-    static final String PEST_ICON = "silverfish_spawn_egg";
+    static final String PEST_ICON = "SKYBLOCK_PEST";
     /** The coin symbol before a profit. */
     static final String COIN_ICON = Ui.COIN;
     /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
@@ -319,7 +319,7 @@ public final class GardenHud implements Feature {
         Optional<Long> left = values.get(PestCooldown.READY_IN);
         String text = values.get(Pests.COOLDOWN).orElse("");
         if (left.filter(s -> s == 0).isPresent() || PestClock.ready(text)) {
-            lines.add(Ui.row("Pests", "Can spawn"));
+            lines.add(Ui.itemRow(PEST_ICON, "Pests", "Can spawn"));
         } else if (left.isPresent()) {
             lines.add(Ui.row("Next pest in", SkyblockCalendar.countdown(Duration.ofSeconds(left.get()))));
         } else if (!text.isEmpty()) {

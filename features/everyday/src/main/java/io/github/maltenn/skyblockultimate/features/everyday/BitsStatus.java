@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Symbols;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -309,7 +310,7 @@ public final class BitsStatus implements Feature {
         var price = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.bazaarBuy("BOOSTER_COOKIE");
         String next = price.isEmpty() ? "" : " · a new one costs " + Format.shortNumber(price.getAsDouble())
                 + (pool.rank.isEmpty() ? "" : " for " + Format.shortNumber(pool.perCookie) + " Bits");
-        alerts.notice("minecraft:cookie", "Booster Cookie ends in " + left + next, 5);
+        alerts.notice("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie ends in " + left + next, 5);
         triggers.fire(Id.of("bits.cookie_ending"), Map.of("minutes_left", minutes));
     }
 
@@ -374,22 +375,22 @@ public final class BitsStatus implements Feature {
         var cookie = values.get(COOKIE);
         Element left = left(values);
         if (bits.isEmpty() && cookie.isEmpty() && left == Element.EMPTY) return Element.EMPTY;
-        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow("cookie", "Booster Cookie", "Off", Tone.WARNING)
-                : Ui.itemRow("cookie", "Booster Cookie", IslandBeacon.duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
+        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie", "Off", Tone.WARNING)
+                : Ui.itemRow("BOOSTER_COOKIE|minecraft:cookie", "Booster Cookie", IslandBeacon.duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
         return Ui.card(Element.EMPTY, List.of(buff, left,
-                Ui.itemRow("diamond", "Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
+                Ui.symbolRow("Bits", bits.map(Format::shortNumber).orElse("Not read yet"), Tone.NEUTRAL)));
     }
 
     /** What the Cookies eaten so far still give, or nothing before a menu named it. */
     static Element left(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.itemRow("diamond", "Bits left to earn", "0", Tone.NEUTRAL);
+        if (count == 0) return Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", "0", Tone.NEUTRAL);
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · no Cookie active" : values.get(HOURS)
                 .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h of play").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
-        return Ui.itemRow("diamond", "Bits left to earn", number + suffix, tone);
+        return Ui.itemRow(Symbols.of("Bits").orElseThrow(), "Bits left to earn", number + suffix, tone);
     }
 }

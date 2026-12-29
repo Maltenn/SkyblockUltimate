@@ -39,10 +39,10 @@ import java.util.function.Supplier;
 final class StoragePlaces {
     /** In the order they are shown. */
     enum Kind {
-        CARRIED("With you", "minecraft:player_head"), SACKS("Sacks", "minecraft:bundle"),
-        WARDROBE("Wardrobe", "minecraft:leather_chestplate"), ACCESSORIES("Accessory Bag", "minecraft:gold_nugget"),
-        TOOLKIT("Hunting Toolkit", "minecraft:lead"), HUNTAXE("Huntaxe", "minecraft:iron_axe"),
-        HUNTING_BOX("Hunting Box", "minecraft:prismarine_shard"), CHESTS("Island chests", "minecraft:chest");
+        CARRIED("With you", "minecraft:player_head"), SACKS("Sacks", "MENU_SACKS"),
+        WARDROBE("Wardrobe", "minecraft:leather_chestplate"), ACCESSORIES("Accessory Bag", "MENU_ACCESSORY_BAG"),
+        TOOLKIT("Hunting Toolkit", "minecraft:iron_hoe"), HUNTAXE("Huntaxe", "minecraft:iron_axe"),
+        HUNTING_BOX("Hunting Box", "minecraft:chest"), CHESTS("Island chests", "minecraft:chest");
 
         final String label;
         final String icon;

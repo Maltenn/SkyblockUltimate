@@ -259,6 +259,10 @@
           }
         },
         {
+          "name": "Symbols only",
+          "setting": "appearance.game_ui.symbols_only"
+        },
+        {
           "name": "Our scoreboard",
           "setting": "appearance.game_ui.scoreboard"
         }
@@ -880,6 +884,12 @@
               "set": {
                 "appearance.style.guide_line": "line"
               }
+            },
+            {
+              "name": "Dots to pick up",
+              "set": {
+                "appearance.style.guide_line": "pickup"
+              }
             }
           ]
         },
@@ -1144,11 +1154,12 @@
       {"setting": "appearance.style.title_buttons", "bits": 3, "values": ["column", "row", "words"]},
       {"setting": "everyday.level_moment.look", "bits": 2, "values": ["lift", "off"]},
       {"setting": "combat.best_hit.look", "bits": 2, "values": ["heavy", "off"]},
-      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line"]},
+      {"setting": "appearance.style.guide_line", "bits": 2, "values": ["dots", "line", "pickup"]},
       {"setting": "appearance.style.season", "bits": 1},
       {"setting": "appearance.style.hud_rhythm", "bits": 2, "values": ["docked", "free"]},
       {"setting": "appearance.style.drop_shadow", "bits": 7},
-      {"setting": "appearance.style.motion", "bits": 4, "values": ["slide", "snap", "spring", "drop", "page"]}
+      {"setting": "appearance.style.motion", "bits": 4, "values": ["slide", "snap", "spring", "drop", "page"]},
+      {"setting": "appearance.game_ui.symbols_only", "bits": 1}
     ]
   }
 }

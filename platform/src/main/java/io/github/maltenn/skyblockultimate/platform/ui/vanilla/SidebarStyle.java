@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Symbols;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -75,7 +76,6 @@ public final class SidebarStyle {
     /** How far of {@link #placed} is the step down under news. */
     private static float slid;
     private static Mover down;
-    private static final String BITS = "minecraft:diamond";
 
     /** A game tick: the server's lines cannot change more often. */
     private static final long READ_NANOS = 50_000_000L;
@@ -83,7 +83,7 @@ public final class SidebarStyle {
     private static final long STILL_NANOS = 250_000_000L;
 
     /** All that {@link #read} looks at besides the lines. */
-    private record Basis(int changes, boolean server, boolean clock, boolean icons, boolean title, boolean remap, int theme,
+    private record Basis(int changes, boolean server, boolean clock, boolean icons, boolean symbols, boolean title, boolean remap, int theme,
             IslandLook island) {
     }
 
@@ -162,7 +162,7 @@ public final class SidebarStyle {
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
                 var next = new Basis(masked() ? -1 : CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
                         clockShown(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS),
-                        VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE), VanillaStyle.remapColors(),
+                        VanillaStyle.setting(VanillaStyle.SYMBOLS_ONLY), VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE), VanillaStyle.remapColors(),
                         VanillaStyle.theme().revision(), island());
                 if (last == null || readFrom != objective || readFor != look || next.changes() < 0 || !next.equals(basis)
                         || now - readLines >= STILL_NANOS) {
@@ -335,6 +335,7 @@ public final class SidebarStyle {
         boolean clock = clockShown();
         boolean raw = look == BoardLook.HYPIXEL;
         boolean icons = !raw && VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS);
+        boolean symbols = VanillaStyle.setting(VanillaStyle.SYMBOLS_ONLY);
         List<Board.Row> rows = new ArrayList<>();
         String location = null;
         String date = null;
@@ -401,14 +402,15 @@ public final class SidebarStyle {
             if (labelled.matches()) {
                 String label = labelled.group(1).strip();
                 int rgb = color(text, labelled.start(2), raw);
+                String icon = icons || symbols ? Symbols.of(label).orElse(null) : null;
                 // Purse, then Bits, lead the rows wherever the server puts them.
                 boolean purse = label.equals("Purse") || label.equals("Piggy");
                 if (purse || label.equals("Bits")) {
-                    rows.add(purse ? first : money, new Board.Value(label, labelled.group(2).strip(), rgb,
-                            !icons ? null : purse ? Board.COIN : BITS, false));
+                    rows.add(purse ? first : money, new Board.Value(label, labelled.group(2).strip(), rgb, icon, false,
+                            symbols));
                     money++;
                 } else {
-                    rows.add(new Board.Value(label, labelled.group(2).strip(), rgb, null, gap));
+                    rows.add(new Board.Value(label, labelled.group(2).strip(), rgb, icon, gap, symbols));
                     gap = false;
                 }
                 continue;

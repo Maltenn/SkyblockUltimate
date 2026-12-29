@@ -45,6 +45,8 @@ public final class Ui {
 
     /** The item id of a coin: draws our own coin wherever an item icon goes. Use it for anything counted in coins. */
     public static final String COIN = "sbu:coin";
+    /** Sowdust's own sign, the dark green flower Hypixel writes before its name; for {@link Element.ItemIcon} too. */
+    public static final String SOWDUST = "sbu:sowdust";
     /** A worn set's well ({@link #worn}): narrow enough for a name and a price beside it in a 146 pixel card. */
     public static final float WORN_WIDTH = 40;
     public static final float WORN_HEIGHT = 72;
@@ -294,6 +296,9 @@ public final class Ui {
      * another colour than the label's get the value weight, so such a row looks like its neighbours.
      */
     public static Element row(String label, Span... value) {
+        if (Symbols.wordless(label)) {
+            return led("", label, weighted(value));
+        }
         return new Element.Flow(true, List.of(
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
@@ -332,12 +337,18 @@ public final class Ui {
 
     /** A row led by a small item icon: an item and what it is worth, how many, and so on. */
     public static Element itemRow(String itemId, String label, String value) {
+        return led(itemId, label, valueSpan(value, ThemeTokens.TEXT));
+    }
+
+    /** The word goes where the player wants symbols alone and the picture says the same ({@link Symbols#wordless}). */
+    private static Element led(String itemId, String label, Span... value) {
+        boolean wordless = Symbols.wordless(label);
         return new Element.Flow(true, List.of(
-                new Element.ItemIcon(itemId, SYMBOL_SIZE),
+                new Element.ItemIcon(wordless ? Symbols.of(label).orElse(itemId) : itemId, SYMBOL_SIZE),
                 new Element.Spacer(3, 0),
-                flat(Span.of(label, ThemeTokens.HUD_LABEL)),
+                wordless ? Element.EMPTY : flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(valueSpan(value, ThemeTokens.TEXT))), 0, Align.CENTER);
+                flat(value)), 0, Align.CENTER);
     }
 
     /**
@@ -346,12 +357,30 @@ public final class Ui {
      * a card says what it is.
      */
     public static Element itemRow(String itemId, String label, Span... value) {
+        return led(itemId, label, weighted(value));
+    }
+
+    /** A currency and how much of it, led by its symbol where it has one ({@link Symbols#of}); a plain {@link #row} else. */
+    public static Element symbolRow(String label, String value) {
+        return Symbols.of(label).map(icon -> itemRow(icon, label, value)).orElseGet(() -> row(label, value));
+    }
+
+    /** {@link #symbolRow(String, String)} with a value in a tone's colour. */
+    public static Element symbolRow(String label, String value, Tone tone) {
+        return Symbols.of(label).map(icon -> itemRow(icon, label, value, tone)).orElseGet(() -> row(label, value, tone));
+    }
+
+    /** What something costs in {@code currency}: the amount and its word, or its symbol where the player wants no words. */
+    public static Element costRow(String label, String amount, String currency, Tone tone) {
+        if (!Symbols.wordless(currency)) {
+            return row(label, amount + " " + currency, tone);
+        }
         return new Element.Flow(true, List.of(
-                new Element.ItemIcon(itemId, SYMBOL_SIZE),
-                new Element.Spacer(3, 0),
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(weighted(value))), 0, Align.CENTER);
+                flat(valueSpan(amount, valueColor(tone))),
+                new Element.Spacer(2, 0),
+                new Element.ItemIcon(Symbols.of(currency).orElseThrow(), SYMBOL_SIZE)), 0, Align.CENTER);
     }
 
     /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */

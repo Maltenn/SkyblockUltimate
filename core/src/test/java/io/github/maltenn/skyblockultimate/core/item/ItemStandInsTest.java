@@ -35,9 +35,9 @@ class ItemStandInsTest {
     void keysTheListLeavesOutHaveAPictureToo() {
         var none = ItemCatalog.EMPTY;
         assertEquals("minecraft:enchanted_book", item(none, "ENCHANTMENT_SHARPNESS_5"));
-        assertEquals("minecraft:glowstone_dust", item(none, "ESSENCE_WITHER"));
+        assertEquals("minecraft:player_head", item(none, "ESSENCE_WITHER"));
         assertEquals("minecraft:bone_meal", item(none, "INK_SACK:15"));
-        assertTrue(none.picture("PET:GUARDIAN").isEmpty() && none.picture("A:99999999999").isEmpty());
+        assertTrue(none.picture("PET:NOBODY").isEmpty() && none.picture("A:99999999999").isEmpty());
         assertTrue(none.appearance("ESSENCE_WITHER").isEmpty(), "the list itself still says it does not know");
     }
 }

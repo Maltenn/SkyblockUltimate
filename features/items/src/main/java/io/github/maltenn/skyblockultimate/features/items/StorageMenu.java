@@ -69,7 +69,7 @@ final class StorageMenu implements ClientMenus.Model {
         static final Press NONE = new Press(Optional.empty(), Optional.empty(), "");
     }
 
-    private static final Press ACCESSORY_BAG = open("Accessory Bag", "minecraft:gold_nugget", "accessories");
+    private static final Press ACCESSORY_BAG = open("Accessory Bag", "MENU_ACCESSORY_BAG", "accessories");
 
     /** A page's items as pictures, kept until the page holds something else. */
     private record Pictures(List<Slot> slots, List<ItemPages.Item> items) {}
@@ -314,10 +314,10 @@ final class StorageMenu implements ClientMenus.Model {
         }
         if (thing.kind() == Kind.CARRIED ? thing.seenMillis() == StoragePlaces.NOW : drawnRift) return Press.NONE;
         return switch (thing.kind()) {
-            case SACKS -> open("Sacks", "minecraft:bundle", "sacks");
+            case SACKS -> open("Sacks", "MENU_SACKS", "sacks");
             case ACCESSORIES -> ACCESSORY_BAG;
-            case TOOLKIT -> open("Hunting Toolkit", "minecraft:lead", "huntingtoolkit");
-            case HUNTING_BOX -> open("Hunting Box", "minecraft:prismarine_shard", "huntingbox");
+            case TOOLKIT -> open("Hunting Toolkit", "minecraft:iron_hoe", "huntingtoolkit");
+            case HUNTING_BOX -> open("Hunting Box", "minecraft:chest", "huntingbox");
             // No command opens it: it is a button of the Huntaxe.
             case HUNTAXE -> Press.NONE;
             case WARDROBE -> thing.armor() ? open("Wardrobe page " + thing.page(), "minecraft:leather_chestplate",

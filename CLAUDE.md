@@ -161,6 +161,10 @@ Read the last one before picking up anything the other side started.
   next tree (`foraging.tree_regrow`), encounters on the Safari card, catches left to a certain Gold or Diamond trophy fish, `mining.breakpoints.ping_cue`
   (off, experimental `PlayerPosition.digging()`). What those mods have beyond that is small or against our rules: do not compare them again.
 
+- **Live captures (Marc, 2026-12-29):** `/sbu capture on` records every visit to SkyBlock on the player's PC: what arrives when, clicks, steps, and when our cards, alerts and
+  guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
+  before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
+
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
 
@@ -175,6 +179,9 @@ Read the last one before picking up anything the other side started.
   Tree Gifts and treasure chests in Earnings. Rules for every feature that speaks: `Alerts.line` waits its turn, `Alerts.urgent` is only for danger, countdowns of seconds and answers
   to a key; news that can wait asks `Alerts.hold(key, ...)` first and calls `settled(key)` when it is dealt with; "in a run or boss fight" is `api.skyblock.InFight`; a notice for
   something that already waited at login goes through `SessionCard.unlessCarried` with a row in `WaitingRows`. One loot in two sums: claim it with `CountedOnce`.
+
+- **Guide line you pick up (Marc, 2026-12-29):** `appearance.style.guide_line` has a third value `pickup`: dots in the air (core `GuidePellets`) that fly to the player with a sound.
+  Dots also lie on top of snow and stand up on climbs. Everything that draws a `Shape.Line` with a `Ground` gets this for free; do not draw a trail of your own.
 
 - **Full bright (Marc, 2026-12-29):** `performance.full_bright`, off by default, lights dark places without Night Vision (experimental `RenderLimits.fullBright`; the player's own
   brightness option is never touched). A key that turns a whole feature on and off is one line in `SWITCHES` of `FeatureKeys`. After setting an `.enabled` value in code, call `features().refresh()`.
@@ -309,6 +316,10 @@ Read the last one before picking up anything the other side started.
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
   Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
+
+- **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
+  `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
+  (`appearance.game_ui.symbols_only`, off by default) drops the word. Rules: [design-system.md](docs/design-system.md#icons-and-symbols-1607).
 
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.

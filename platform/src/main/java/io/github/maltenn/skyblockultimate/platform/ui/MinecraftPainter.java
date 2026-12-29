@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
+import io.github.maltenn.skyblockultimate.core.item.Pictures;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
@@ -467,8 +468,8 @@ public final class MinecraftPainter implements Painter {
             mine(itemId, x, y, size);
             return;
         }
-        if (Ui.COIN.equals(itemId)) {
-            coin(x, y, size);
+        if (Ui.COIN.equals(itemId) || Ui.SOWDUST.equals(itemId)) {
+            art(itemId, x, y, size);
             return;
         }
         if (itemId.startsWith(FACE)) {
@@ -500,17 +501,17 @@ public final class MinecraftPainter implements Painter {
     }
 
     /**
-     * Our coin in the middle of an item's square: each of its pixels is a whole number of device
+     * Our coin or Sowdust's flower in the middle of an item's square: each of its pixels is a whole number of device
      * pixels, so it keeps its edges at every size.
      */
-    private void coin(float x, float y, float size) {
+    private void art(String itemId, float x, float y, float size) {
         float pixel = PixelArt.coinPixel(size, deviceScale());
         float inset = (size - PixelArt.COIN * pixel) / 2;
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x + inset, y + inset);
         pose.scale(pixel);
-        PixelArt.coin(this, 0, 0);
+        PixelArt.symbol(this, itemId, 0, 0);
         pose.popMatrix();
     }
 
@@ -575,7 +576,7 @@ public final class MinecraftPainter implements Painter {
             return skin.isPresent()
                     ? PackPictures.tag(build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false)),
                             itemId)
-                    : lookup("PET");
+                    : picture(itemId).orElseGet(() -> lookup("PET"));
         }
         Optional<ItemAppearance> appearance = catalog == null ? Optional.empty() : catalog.catalog().appearance(itemId);
         if (appearance.isPresent()) {
@@ -585,8 +586,16 @@ public final class MinecraftPainter implements Painter {
             }
         }
         ItemStack stack = vanilla(itemId);
-        return !stack.isEmpty() || catalog == null ? stack
-                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
+        if (!stack.isEmpty()) {
+            return stack;
+        }
+        return picture(itemId).orElseGet(() -> catalog == null ? ItemStack.EMPTY
+                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY));
+    }
+
+    /** From our own table, which needs neither the item list nor a look at the real thing first. */
+    private static Optional<ItemStack> picture(String itemId) {
+        return Pictures.of(itemId).map(look -> PackPictures.tag(build(look), itemId)).filter(stack -> !stack.isEmpty());
     }
 
     private static ItemStack vanilla(String itemId) {

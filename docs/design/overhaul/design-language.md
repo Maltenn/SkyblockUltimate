@@ -2405,7 +2405,7 @@ to show. Details: [style-builder.md](../../style-builder.md) section 0.
 **2026-12-28, round 17: the world** ([feedback-round17.md](feedback-round17.md)). How it looks now: [9.14](#914-marks-in-the-world).
 
 - **Guide line:** dots on the ground, filled where you walked, hollow where only we know the way. `appearance.style.guide_line`
-  has the drawn line as its other value.
+  has the drawn line and dots to pick up (small round pixel dots in the air, with a sound) as its other values.
 - **Beams** are a soft light instead of the game's beacon, in all looks.
 - **Names we draw** use our letters in Overhaul.
 - **You** are the same white dot with a view on every map of ours.
