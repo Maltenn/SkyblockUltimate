@@ -75,6 +75,7 @@ class HudCardsTest {
             Element card = widget.content().apply(widget.previewReader());
             if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
                     && !BARE.contains(id.value())
+                    && !(card instanceof Element.Reveal) // brings its own ground
                     && !Ui.isSlots(card) // its slots are its panel, as see-through as the player asked for
                     && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.background().equals(box.style().background())
                             && BoxStyle.HUD_PANEL.border().equals(box.style().border()))) { // its room may be its own
