@@ -378,7 +378,7 @@ One Goblin, one contest, one tier II Revenant, one crypt and one Chum bucket giv
 - **"You have not contributed to Hunter yet"** is the single most useful line: five of them are worth 25 points.
 - The API's `id` is one below the event's number (60 is the 61st, December 2026; January 2027 is 61). `modifier` says NORMAL or the special mode, so nothing has to be guessed.
 - **Lucky Looter helper:** list the drops at 1% or below for the area you are in, from current drop tables. SkyHanni's fixed tip is wrong since 0.27.3.
-- **Tips that January needs:** `bingo_guides.tsv` knows only the Bottle of Sand for *Ferocious*; the Ocelot is the easy way. *Extra Storage* has 30,000 Oak, the collection says 25,000.
+- **Tips that January needed are in the mod** (#1603): the Ocelot for *Ferocious*, 25,000 Oak for *Extra Storage*, the Uncommon pet for *Rock Solid*, and a tip for each of the two goals called *Taking Flight*.
 - **Do not reuse old goal texts blindly:** amounts moved in 0.27.3. Slot labels for card, done goals and placement are already in [game-state.md](../../game-state.md).
 
 ## Open questions

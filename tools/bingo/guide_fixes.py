@@ -7,6 +7,8 @@ Mines open after the fourth Deep Caverns chapter, not at Mining 12), minions.md 
 garden.md (Copper is Brass), bingo.md (the Dirt Bottle is the Bottle of Sand, a craft) and enchanting.md (no Sunder).
 Every tip read again on 2026-12-27 against docs/game/guides/bingo.md: what counts for Lucky Looter since 0.27.3, the Rock Pet, the Combat
 Merchant, one Personal Compactor per skill, Flint Skeletons, Sneaky Creepers, the Golemforge, the Gardening Axe and the rebuilt Deep Caverns.
+The January 2027 card read against the same guide on 2026-12-29: the Ocelot for 3 Ferocity, Oak IX at 25,000, the Campfire badge's logs, the
+Redstone Miner without Redstone, Diamond Spreading at Diamond III, and tips of our own (OWN) where one goal name asks for two things.
 Left as written, because no guide says otherwise: the Adventurer's daily bones and Rotten Flesh, and Walther in KABOOM!.
 """
 from pathlib import Path
@@ -17,6 +19,9 @@ UNTIL = " and lootshare mobs until you unlock Fishing Minions. Place as many of 
         "the best fuel and storage you have access to and don't forget to collect in time."
 SAND = "Craft a Bottle of Sand (Sand IX) and apply it to {} for 25,000 coins at Mining 10."
 MINER = "This comes along with the Golemforge and Deep Caverns chapters: they pay 13,300 Mining XP. Sand gives only 1 XP a block since 0.28."
+OCELOT = ("An Ocelot Pet should be enough: a Common one gives 0.1 Ferocity a level, so level 30 makes 3. Craft it at Jungle Wood Collection 3 "
+          "from 256 Jungle Logs and an Enchanted Egg, keep it active and level it while you chop wood. The long way is a Bottle of Sand "
+          "(Sand IX) on a weapon.")
 GARDEN_AXE = ("Gardening Hoe", "Gardening Axe")
 # For one goal: the old words and the new ones. Where an earlier fix stands in the built file, its words are listed too.
 GOAL = {
@@ -45,7 +50,8 @@ GOAL = {
     "Bone Collector": [("Gravel Skeletons", "Flint Skeletons")],
     "Bedazzled": [("Buy all 6 Talismans from the Adventurer in The Hub (26k).", "Buy the Combat Merchant's four talismans (13,500 coins): Zombie, "
                    "Skeleton, Village Affinity and Intimidation."),
-                  ("all the Compactor Talismans", "one Personal Compactor per skill")],
+                  ("all the Compactor Talismans", "one Personal Compactor per skill"),
+                  ("he needs 1920 Redstone in total", "he only wants to see a Personal Mining Compactor in your Accessory Bag")],
     "Sightseer": [("Gold Mine", "Golemforge")],
     # The Deep Caverns were rebuilt, so the place is gone.
     "Reinforced Reforger": [(" A safe spot to do this is between the Diamond Reserve and the Obsidian Sanctuary (-20 27 70). Mobs don't spawn "
@@ -66,10 +72,22 @@ GOAL = {
                        "for +1 Magic Find for 2 days.", "Lapis Armor no longer drops. Craft it at Mining 5: each Prospector Armor piece "
                        "plus 4 Enchanted Lapis Lazuli, 16 in all.")],
     "Ferocious": [("Buy a Dirt Bottle (100k) from the Smithmonger in the Hub and reforge an uncommon+ rarity weapon with it.",
-                   SAND.format("an uncommon+ rarity weapon"))],
+                   SAND.format("an uncommon+ rarity weapon")), (SAND.format("an uncommon+ rarity weapon"), OCELOT)],
+    "Extra Storage": [("(30k)", "(25k)")],
+    "Hot Trails": [("You will need 160 Dark Oak and 1k Spruce in the progress of this.", "The badge takes 256 and 512 Dark Oak and 1,064 Spruce, "
+                    "then the ninth Trial of Fire: 101 damage a second for ten seconds.")],
+    "Now We're In Business": [("This unlocks at 5k Diamond Collection.", "This unlocks at Diamond Collection 3.")],
 }
+# Tips of our own, from docs/game/guides/bingo.md and private-island.md. Behind " = " stand the words the goal's text must have.
+OWN = [
+    ("personal", "Rock Solid = Uncommon", "medium", "2027-01", "Equip an Uncommon+ Rock Pet", "Buy the Common Rock Pet for 500 coins from Old Man "
+     "Limestone in the Golemforge and one Small Andesite Chunk from Old Man Duke in the Deep Caverns. Kat makes it Uncommon in one real day, "
+     "so begin early. Don't forget to equip it."),
+    ("personal", "Taking Flight = Magical Mushroom Soup", "easy", "2027-01", "Consume a Magical Mushroom Soup", "This unlocks at Mushroom "
+     "Collection 4. It needs a single Glowstone Dust: buy a Glowstone block from the Builder, then place and break it on your island."),
+]
 # How hard a goal is now. The Bottle of Sand takes about 76,800 sand at Sand IX: docs/game/guides/bingo.md, "Traps".
-DIFFICULTY = {"Dirty Reforger": "hard", "Ferocious": "hard"}
+DIFFICULTY = {"Dirty Reforger": "hard", "Ferocious": "medium"}
 # For every goal.
 ALL = [("(25 copper)", "(25 Brass)"), ("Copper from Visitors", "Brass from Visitors"), ("grant more Copper", "grant more Brass")]
 
@@ -86,9 +104,13 @@ def difficulty(goal, old):
 
 
 if __name__ == "__main__":
-    lines = OUT.read_text(encoding="utf8").splitlines()
+    own = {row[:2] for row in OWN}
+    lines = [line for line in OUT.read_text(encoding="utf8").splitlines() if tuple(line.split("\t")[:2]) not in own]
     for i, line in enumerate(lines):
         if not line.startswith("#"):
             cells = line.split("\t")
             lines[i] = "\t".join([*cells[:2], difficulty(cells[1], cells[2]), cells[3], *(fix(cells[1], c) for c in cells[4:])])
+    head = [line for line in lines if line.startswith("#")]
+    rows = [tuple(line.split("\t")) for line in lines if not line.startswith("#")] + OWN
+    lines = head + ["\t".join(row) for row in sorted(rows, key=lambda row: row[:2])]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")

@@ -1961,11 +1961,15 @@ secret goal it says what the goal of that name was back then. Long tips continue
 has the nearest bonus, community places with the change since your last look ("Top 5%, was 12.5%"), and your open goals:
 click one to pin it. Pinning is local, nothing is sent.
 
+Two goals can have one name: the January 2027 card has "Taking Flight" for a Magical and for a Mystical Mushroom Soup. Each has
+its own tip and pin, and the panel says what they ask for. The game's chat line names only the goal, so while both are open
+the card keeps both until you open the Bingo Card again.
+
 Settings: `pinned` (off: the card lists only pinned goals), `marks`, `tips`, `panel` (on). Values:
 `everyday.bingo_goals_done`, `everyday.bingo_goals_left`. Trigger: `everyday.bingo_goal_done` with `goal`.
 
 What a goal asks for always comes from the menu, so a new month needs no update. Only the tips are bundled
-(`data/everyday/bingo_guides.tsv`, 194 goals since January 2025, from SkyHanni-REPO, MIT, licence beside it). Rebuild
+(`data/everyday/bingo_guides.tsv`, 194 goals since January 2025, from SkyHanni-REPO, MIT, licence beside it, and two of our own). Rebuild
 with `tools/bingo/build_guides.py`. They are not complete and not checked live: a tip can be older than a game change.
 The card and pins are kept per profile and forgotten 16 days after the last look.
 
