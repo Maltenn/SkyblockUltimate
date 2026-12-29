@@ -67,7 +67,7 @@ public final class Pictures {
     }
 
     /** Every id in the table, for tests. */
-    static Iterable<String> ids() {
+    public static Iterable<String> ids() {
         return Table.ROWS.keySet();
     }
 

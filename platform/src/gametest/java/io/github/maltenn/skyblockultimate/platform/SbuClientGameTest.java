@@ -721,7 +721,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             "§fSlayer Quest", "§5Revenant Horror V", " §7(§e1,777§7/§c10k§7) Combat XP", "     ", "§ewww.hypixel.net");
     static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
             " §71:20pm §e☀", " §7\ue067 §aThe Garden", "   §aPlot §7- §b14", "   ", "§fPurse: §623,056,953",
-            "§fCopper: §c4,432", "§fSowdust: §2287,461", "    ", "§fObjective §e§l⬈", "§eClaim the Stone Pickaxe",
+            "§fBrass: §c4,432", "§fSowdust: §2287,461", "    ", "§fObjective §e§l⬈", "§eClaim the Stone Pickaxe",
             "     ", "§ewww.hypixel.net");
 
     /** Shows {@code lines} on the sidebar, top to bottom, under the server's title. */
@@ -741,7 +741,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             sidebar(world, SIDEBAR);
-            context.waitTicks(5);
+            island(context, "garden", "Garden");
+            context.waitTicks(20);
             scoreboardStyles(context, world);
             scoreboardScenes(context, world);
         }
@@ -1203,13 +1204,25 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         sidebar(world, SIDEBAR_GARDEN);
         context.waitTicks(5);
         check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | 1:20pm ☀  Winter 18th | Plot - 14"
-                + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
+                + " | Purse: 23,056,953 | Brass: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         boardShots(context, "garden");
+        // "Symbols without words", in every design.
+        var settings = mod().kernel().settings();
+        context.runOnClient(client -> settings.set(VanillaStyle.SYMBOLS_ONLY, true));
+        for (var look : io.github.maltenn.skyblockultimate.core.ui.board.BoardLook.values()) {
+            context.runOnClient(client -> settings.set(VanillaStyle.SCOREBOARD_STYLE, look.id()));
+            boardShots(context, "garden-symbols-" + look.id());
+        }
+        context.runOnClient(client -> {
+            settings.reset(VanillaStyle.SYMBOLS_ONLY);
+            settings.reset(VanillaStyle.SCOREBOARD_STYLE);
+        });
+        check("the scoreboard draws its symbols", !VanillaStyle.broken(VanillaStyle.Area.SCOREBOARD));
         context.runOnClient(client -> List.of("hide sowdust", "add Free text")
                 .forEach(line -> check("scoreboard " + line, mod().services().modCommands().run("scoreboard " + line).done())));
         context.waitTicks(5);
         check("the scoreboard takes the player's lines: " + SidebarStyle.report(), !SidebarStyle.report().contains("Sowdust")
-                && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Copper: 4,432"));
+                && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Brass: 4,432"));
         boardShots(context, "own-lines");
         context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset confirm"));
         sidebar(world, SIDEBAR);
@@ -1654,11 +1667,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> looks.reset(Appearance.CARD_LOOK));
         context.waitTicks(4);
         List<String> missing = io.github.maltenn.skyblockultimate.core.hud.CardIcons.all().values().stream()
-                .map(icon -> icon.item()).distinct()
-                .filter(item -> !item.equals(io.github.maltenn.skyblockultimate.api.ui.Ui.COIN))
+                .flatMap(icon -> java.util.Arrays.stream(icon.item().replace("glint:", "").split("[|]"))).distinct()
+                .filter(item -> item.startsWith("minecraft:"))
                 .filter(item -> !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
                         net.minecraft.resources.Identifier.parse(item))).toList();
         check("every card icon exists " + missing, missing.isEmpty());
+        List<String> noItem = new ArrayList<>();
+        io.github.maltenn.skyblockultimate.core.item.Pictures.ids().forEach(id -> {
+            String item = io.github.maltenn.skyblockultimate.core.item.Pictures.of(id).orElseThrow().item();
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.Identifier.parse(item))) {
+                noItem.add(id + " " + item);
+            }
+        });
+        check("every bundled picture stands on an item of the game " + noItem, noItem.isEmpty());
 
         // Holding the details key shows every row (up to four per card).
         context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);

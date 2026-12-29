@@ -353,6 +353,8 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 | `value(text[, tone])` | A Medium value, for a header's right side | `61%` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
 | `itemRow(itemId, label, value[, tone])` | 9 px icon, label, right-aligned value. The icon never stands alone (round 8; it replaced round 5's icon-only `symbolRow`). Pass `item.iconId()` for an item, so a pet shows its own picture | `Pests  4`, `Wheat/h  77k` |
+| `symbolRow(label, value[, tone])` | A currency: the symbol Hypixel or the wiki gives it (from `Symbols`), its word, the value. With "Symbols without words" on, the word goes | `✿ Sowdust 287,461` |
+| `costRow(label, amount, currency, tone)` | A price in a currency other than coins, with that currency's symbol at the amount | `Upgrade  ✿ 5,000` |
 | `worn(pieces)` | The player's own model in four pieces of armor (helmet to boots), 40 x 72 in a sunken well; icons where it cannot be drawn. **One per frame**: put it in a hover card, never in a list | the hover card of the [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) |
 | `itemRow(itemId, label, Span…)` | The same with a value of spans | coin + `Profit/h` + `462k` |
 | `choices(options, chosen)` | Round 5: a strip of short options, the chosen one on `accent_soft` in `accent_text` Medium, the rest quiet labels | `Insta · Order · NPC` |
@@ -373,7 +375,8 @@ every card as text: read it when you add or change a card, the rest of these rul
 `./gradlew :platform:runClientGameTest -PsbuCards` takes pictures of every card in about a minute.
 
 1. **Every number has a word on its row.** Either its label ("Profit/h  1.2M") or a unit word next to
-   it ("3 spots", "42 HP"). An item icon is decoration beside the word, never instead of it.
+   it ("3 spots", "42 HP"). An item icon is decoration beside the word, never instead of it. The one exception is the
+   player's own choice "Symbols without words" (`appearance.game_ui.symbols_only`), for currencies only.
 2. **A row is one label and one number.** A second number after ` · ` is fine only when it carries its
    own word or unit ("148 · 412/h", "12 of 20 · 8 to cap"). Otherwise it gets its own row.
 3. **Money, XP, health and damage are named.** A large number (`k`, `M`) next to a thing's name says
@@ -668,3 +671,17 @@ on Hypixel itself.
 **Short numbers** come from `api.text.ShortNumber`: `999`, `1.2k`, `52k`, `4.5B`, one decimal at most, halves up,
 no trailing zero, and `1M` instead of `1000k`. Do not write another formatter, except where a number must round
 one way only (what is left in a bottle, a boss's health bar).
+
+## Icons and symbols (#1607)
+
+- **An item shows its own picture.** Pass its SkyBlock id. Hypixel's item list draws it, and `core/item/Pictures`
+  adds 1,135 things that list leaves out: essences, runes, dyes, shards, trophy fish, mobs, pests (`SKYBLOCK_PEST`), menu bags. Never pick a vanilla item that looks about right.
+- **Forms of an icon id:** `minecraft:x`, a SkyBlock id, `PET:TYPE`, `glint:x` (enchanted), `A|B` (B while A cannot be drawn),
+  `Ui.COIN`, `Ui.SOWDUST`.
+- **Currencies** stand in one table, `api.ui.Symbols`: purse, bits, gems, brass (once copper), sowdust, motes, pelts, North Stars,
+  medals and the rest. A new one is a line there, and the scoreboard and every `symbolRow` has it. Facts come from the wiki
+  pages and our own recordings; no wiki file is shipped.
+- **No icon beside a word that says the same**, except currencies and rows that are about one item.
+- **Rebuild the pictures** with `tools/icons/build_pictures.py`: arguments are NotEnoughUpdates-REPO, SkyHanni-REPO (both MIT) and
+  Hypixel's item list. The notices are in `pictures.LICENSE.txt` beside the table.
+- Checked by `PicturesTest`, `BoardLookTest` and the game test (`-PsbuScoreboard`, every design with symbols only).
