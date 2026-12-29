@@ -1338,7 +1338,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-auto-announce | Automatic party or chat announcements on game events | Odin/SO/SS | missing | low | S | skip | Hypixel rules: chat sent with no input (Odin ~15 announces, SO Mineshaft/Hotspot auto modes, Skysoft rare drops). Offer click or key to share only. |
 | qol-party-transfer | Automatic party transfer on chat request | CW | missing | low | S | skip | Sends /p transfer in reaction to another player's chat. |
 | qol-griefers | Shared griefer list check per lobby | CW | missing | low | M | skip | Tracks named players from a third-party list (harassment risk). |
-| qol-auto-sprint | Auto Sprint | Odin/SS | missing | low | S | skip | Named as disallowed on Hypixel's Allowed Modifications page. |
+| qol-auto-sprint | Auto Sprint | Odin/SS | missing | low | S | skip | Named as disallowed on Hypixel's Allowed Modifications page. Instead: `everyday.sprint`, Minecraft's own sprint toggle with an icon. |
 | qol-menu-keys | Keys that click wardrobe, pet, loadout or leap slots | Odin/SS | missing | low | S | skip | Automatic menu interaction (Hypixel 2021 QoL post); item-loadouts shows the info instead. |
 | qol-minion-labels | Labels above your minions | SH | missing | med | M | done | #1398, `items.minion_storage`. |
 | qol-minion-fuel | Minion: what a Lava Bucket adds to an empty fuel slot | own | missing | low | S | done | #1490, in `items.minion_storage`. The name of the empty slot needs a recording. |

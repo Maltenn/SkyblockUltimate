@@ -291,6 +291,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private final ServerTime serverTime = new ServerTime();
     private ValuePublisher<Long> clockValue;
     private ValuePublisher<String> narratorValue;
+    private SprintKeyHost sprintKey;
     private int narratorTicks;
     private ElectionService election;
     /** Our own online backend: off unless the player switches it on, and without an address for now. */
@@ -751,6 +752,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         valuationValue.set("market");
         clockValue = session.values().publish(PcClock.OFF_SECONDS);
         narratorValue = session.values().publish(NarratorState.MUTED);
+        sprintKey = new SprintKeyHost(services.sprintKey(), session.values());
         services.registerPrices(kernel, prices);
         AliasHost.register(session, services.commandAliases());
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
@@ -990,6 +992,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (narratorTicks++ % 200 == 0) {
             safely("narrator", () -> NarratorLook.muted().ifPresentOrElse(narratorValue::set, narratorValue::clear));
         }
+        safely("sprint key", () -> sprintKey.tick(client));
         safely("prices", () -> prices.tick(session.context().onSkyblock()));
         safely("election", () -> election.tick(session.context().onSkyblock()));
         safely("online", () -> online.tick(client, session.context().onSkyblock()));

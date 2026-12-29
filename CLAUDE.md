@@ -294,6 +294,9 @@ Read the last one before picking up anything the other side started.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
   Pop-up cards are off by default (`appearance.notices.show`): `Alerts.notice` is then one gray line in chat. A new look setting: end of the `code` table, `Looks.tourKnown()`, a control in the tour.
 
+- **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
+  ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.

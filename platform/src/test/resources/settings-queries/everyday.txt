@@ -22,6 +22,9 @@ math in gfs > everyday.calculator
 square root > everyday.calculator
 f5 skip front view > everyday.camera_views
 third person > everyday.camera_views
+toggle sprint > everyday.sprint
+autosprint > everyday.sprint
+sprint icon > everyday.sprint
 carnival tickets > everyday.carnival
 fruit digging > everyday.carnival
 zombie shootout > everyday.carnival
