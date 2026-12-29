@@ -55,6 +55,7 @@ final class WorldMarksGameTest {
             wand();
             guide();
             borders();
+            names();
             check.accept("every shape drew", WorldShapeRenderer.failures() == failures);
         } finally {
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -233,6 +234,55 @@ final class WorldMarksGameTest {
         SbuClientGameTest.frameShot(context, "sbu-hollows-caves-magma");
         run("fill 517 49 398 521 49 402 air");
         run("fill 490 99 385 526 99 415 air");
+    }
+
+    /** A name at the edge of a wide view is as light as in the middle, and far names are smaller than near ones. */
+    private void names() {
+        run("tp @a 0.5 150 0.5 -90 0");
+        context.waitTicks(20);
+        run("fill 8 142 -24 8 160 24 black_concrete");
+        int fov = client(() -> Minecraft.getInstance().options.fov().get());
+        context.runOnClient(c -> c.options.fov().set(110));
+        context.waitTicks(30);
+        try {
+            int near = light("sbu-name-near", 0, 12), edge = light("sbu-name-edge", -1.9, 12);
+            int far = light("sbu-name-far", 0, 120), farEdge = light("sbu-name-far-edge", -2.05, 60);
+            check.accept("a name keeps its light letters at the edge of the screen, " + edge + " of " + near,
+                    near > 1000 && edge > near * .9);
+            check.accept("also behind the fog, " + farEdge + " of " + far, far > 200 && farEdge > far * .9);
+            check.accept("a far name is smaller than a near one, " + far + " and " + near, far > 50 && far < near * .8);
+        } finally {
+            context.runOnClient(c -> c.options.fov().set(fov));
+            run("fill 8 142 -24 8 160 24 air");
+        }
+    }
+
+    /** Light pixels of one name, that many times its depth to the right of the middle. */
+    private int light(String picture, double aside, double depth) {
+        WorldShapes.Handle name = client(() -> {
+            var eye = Minecraft.getInstance().player.getEyePosition();
+            return service(WorldShapes.class).add(List.of(new Shape.Label(new Vec3(eye.x + depth, eye.y + depth * .3,
+                    eye.z + depth * aside), "Citrine Gemstone Collector 0%", 0xFFFFFFFF, true, true)));
+        });
+        context.waitTicks(5);
+        SbuClientGameTest.frameShot(context, picture);
+        context.runOnClient(c -> name.close());
+        context.waitTicks(3);
+        var file = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots").resolve(picture + ".png");
+        try {
+            var image = javax.imageio.ImageIO.read(file.toFile());
+            int light = 0;
+            // The name stands in the upper half, where the wall behind it is black and no card or hand is.
+            for (int y = image.getHeight() / 5; y < image.getHeight() * 9 / 20; y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int rgb = image.getRGB(x, y);
+                    if ((rgb >> 16 & 255) > 220 && (rgb >> 8 & 255) > 220 && (rgb & 255) > 220) light++;
+                }
+            }
+            return light;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private void island(String mode, String area) {

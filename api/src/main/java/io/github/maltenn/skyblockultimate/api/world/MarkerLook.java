@@ -17,7 +17,7 @@ import java.util.List;
  * @param labels allow existing labels
  * @param distanceText keep, on or off
  * @param labelSize label scale multiplier
- * @param labelFar distance at which growth stops
+ * @param labelFar distance beyond which the text shrinks, to half its size
  * @param labelHideNear minimum label distance
  * @param throughWalls keep, always or never for depth overrides
  * @param labelOpacity percentage of original alpha, for labels
@@ -33,7 +33,7 @@ public record MarkerLook(int opacity, int fadeNear, int fadeFar, int maxDistance
     public static final double LINE_WIDTH = 2.5;
     /** Preserve each feature's drawing. */
     public static final MarkerLook KEEP = new MarkerLook(100, 0, 0, 0, true, 0, 0, "keep",
-            true, "keep", 1.0, 64, 0, "keep");
+            true, "keep", 1.0, 32, 0, "keep");
     /** Saved places. */
     public static final String PERSONAL = "personal";
     /** Ordered and mirrored routes. */

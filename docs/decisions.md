@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **Far waypoint names may be small** (Marc: big ones are "too distracting"). They shrink beyond 32 blocks instead of 64, down to half,
+  and by real distance, so a name at the edge of the screen is no larger than in the middle. The setting is Text shrinks beyond.
 - **2026-12-29**: **A picked up dot sounds like typing** (Marc: "more like the typing sound effect we have"): the five Deep keys he chose on 2026-12-21, in turn,
   without a melody. This replaces the click with a note as the default; that one, the plain click and off stay as options.
 - **2026-12-29**: **Dots to pick up as a third look of the guide line** (Marc: "a pacman trail aswell", with a satisfying sound). The flat dots stay the

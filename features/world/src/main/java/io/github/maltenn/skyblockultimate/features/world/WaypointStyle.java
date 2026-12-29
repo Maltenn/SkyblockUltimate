@@ -27,7 +27,7 @@ public final class WaypointStyle implements Feature {
     public static final Setting<String> DISTANCE_TEXT = Setting.choice(PREFIX + "distance_text", "keep", "keep", "on", "off")
             .onlyIf(LABELS, "keep");
     public static final Setting<Double> LABEL_SIZE = Setting.number(PREFIX + "label_size", 1, 0.5, 2).main().onlyIf(LABELS, "keep");
-    public static final Setting<Long> LABEL_FAR = Setting.wholeNumber(PREFIX + "label_far", 64, 8, 256).onlyIf(LABELS, "keep");
+    public static final Setting<Long> LABEL_FAR = Setting.wholeNumber(PREFIX + "label_far", 32, 8, 256).onlyIf(LABELS, "keep");
     public static final Setting<Long> LABEL_HIDE_NEAR = Setting.wholeNumber(PREFIX + "label_hide_near", 0, 0, 16).onlyIf(LABELS, "keep");
     public static final Setting<String> THROUGH_WALLS = Setting.choice(PREFIX + "through_walls", "keep", "keep", "always", "never");
     public static final Setting<Long> LABEL_OPACITY = Setting.wholeNumber(PREFIX + "label_opacity", 100, 0, 100).onlyIf(LABELS, "keep");

@@ -7974,7 +7974,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `labels` | keep | keep or off. |
 | `distance_text` | keep | keep, on or off for the distance suffix. |
 | `label_size` | 1 | 0.5–2 times the usual scale. Letters always cover whole screen pixels, so they grow in steps. |
-| `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
+| `label_far` | 32 | 8–256. Beyond it names shrink with distance, to half their size at least. Turning your head changes no size. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
 | `through_walls` | keep | keep, always or never for boxes, labels and lines. Marks on mobs (Dojo, Carnival) stay behind walls either way. |
 
@@ -7990,6 +7990,11 @@ A typo names the offending key or value without changing anything. Use
 restores the global settings including the switch and leaves category overrides intact.
 
 **One waypoint at a time:** marker type, opacity and colour are in the [waypoint screen](#the-waypoint-screen).
+
+**Names and fog:** the game's fog colors text by its distance, letter by letter, outline included. In a dark cave the outer letters of
+a far name at the edge of the screen turned black. Names that show through walls are therefore drawn within 8 blocks of the eyes, at the
+same place and size on the screen and in the same order (`MarkerMath.beforeFog`). Names that walls hide still fade into the fog like the
+blocks around them.
 
 No tick work. Settings changes publish a new map only when the look changes. Each tagged group
 needs one lookup per frame. Default groups use the original renderer. Other boxes, beams and

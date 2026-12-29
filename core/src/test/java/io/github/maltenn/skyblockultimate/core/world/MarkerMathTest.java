@@ -14,7 +14,7 @@ class MarkerMathTest {
     @Test
     void defaultsMatchOriginalRenderer() {
         for (double d : new double[]{0, 1, 2, 4, 8, 30, 64, 500}) {
-            assertEquals((float) Math.clamp(d / 8, .25, 8), labelScale(KEEP, d));
+            assertEquals((float) Math.clamp(d / 8, .25, 4), labelScale(KEEP, d));
             assertTrue(shown(KEEP, d) && labelShown(KEEP, d) && beamShown(KEEP, d) && boxShown(KEEP));
             for (boolean original : new boolean[]{true, false}) {
                 assertEquals(1f, alpha(KEEP, d, original));
@@ -58,7 +58,7 @@ class MarkerMathTest {
     @Test
     void lettersAreWholePixels() {
         double focal = 540 / Math.tan(Math.toRadians(35)); // 1080 pixels high, 70 degrees
-        for (double d : new double[]{.5, 8, 64}) assertEquals(2, labelPixels(KEEP, d, focal, 1080));
+        for (double d : new double[]{.5, 8, 32}) assertEquals(2, labelPixels(KEEP, d, focal, 1080));
         assertEquals(3, labelPixels(KEEP, 20, focal * 4 / 3, 1440));
         assertEquals(4, labelPixels(KEEP, 20, focal * 2, 2160));
         assertEquals(2, labelPixels(KEEP, 20, 540 / Math.tan(Math.toRadians(55)), 1080), "a wide view shrinks no name");
@@ -66,6 +66,31 @@ class MarkerMathTest {
         assertEquals(1, labelPixels(KEEP, 200, focal, 1080));
         assertEquals(1, labelPixels(KEEP, 20, 200, 300));
         assertEquals(3, labelPixels(CUSTOM, 20, focal, 1080), "1.5 times the size");
+    }
+
+    @Test
+    void farNamesAreSmaller() {
+        double focal = 720 / Math.tan(Math.toRadians(55)); // Marc's 1440 pixels high with a wide view
+        int before = 9;
+        for (double d = 1; d < 400; d++) {
+            int now = labelPixels(KEEP, d, focal, 1440);
+            assertTrue(now <= before, "never grows with distance");
+            before = now;
+        }
+        assertEquals(3, labelPixels(KEEP, 32, focal, 1440));
+        assertEquals(2, labelPixels(KEEP, 50, focal, 1440));
+        assertEquals(1, labelPixels(KEEP, 113, focal, 1440));
+        assertEquals(2, labelPixels(KEEP, 200, focal * 1.5, 2160), "never below half");
+    }
+
+    @Test
+    void textThroughWallsStaysBeforeTheFogInItsOrder() {
+        double before = 0;
+        for (double d = .1; d < 2000; d *= 1.3) {
+            double now = d * beforeFog(d);
+            assertTrue(now > before && now < 8 && now <= d);
+            before = now;
+        }
     }
 
     @Test
