@@ -26,6 +26,24 @@ Park quest, one Kuudra card (the overview), the boss clock (`dungeons.tick_timer
 tasks, Guardians and Terracottas stand on the dungeon card. The slayer card waits for the last five kills, a danger or the end; the team card for
 somebody low or dead; the inventory line for no free slot. A card of such a place that the player moves leaves it and keeps its own spot.
 
+## One card under the scoreboard
+
+Marc, 2026-12-29, about the plan "Fewer cards on screen": "Yes build it like the plan, I like it, just keep in mind you will have to build it with
+multiple styles depending on which scoreboard style the user selects."
+
+- **The activity card.** The default cards of nearly every activity share the place `hud.activity`, right under the scoreboard. The most important
+  one that has something to say stands there: a fight, then what waits at login, then what you are doing, then a guide, then the season. The order is one
+  table, `core/hud/CardPlaces`; a new default card joins by taking turns with a group in it, or by a line of its own (`HudCardsTest` checks the names).
+- **Not in it:** the dungeon map, the next step of a run and the boss clock, questions that wait for an answer (invites, chat confirmation), dangers
+  over the crosshair, and lists the player starts. The dungeon score keeps its block of lines.
+- **What the player chose stays.** A card they added, moved or sized stands where it always did, and a moved group leaves the shared place. The place
+  itself can be moved in `/sbu hud`; the list there still has every card under its own activity.
+- **The details key** shows all cards at once, each at its own spot.
+- **It looks like the scoreboard** (`core/ui/board/BoardCards`). Whichever of the six styles is picked, the card and the Now line are more lines of
+  it: dots to the values (Receipt, Header with receipt), hairlines and the island's edge (Ledger), a plain rule (Header), blocks (Tiles), or "Word: value" in the
+  game's font (Hypixel). One ground, no seam. A new `BoardLook` needs its case in every switch there. While the game draws its own scoreboard, the
+  cards keep the player's card design and still take turns.
+
 ## The Now line
 
 Beside the scoreboard stand at most two things: the activity card and under it one line, [Now](everyday.md#now-line-everydaynow)
@@ -35,7 +53,9 @@ a note instead. What it says needs no card by default: Inventory space (`everyda
 
 The Garden card (`garden.hud`) holds only things to do. Rates and progress wait for the details key.
 
-The tables below were counted before the Now line. Where they name `everyday.full_inventory`, the line now says it.
+Counted again with both (2026-12-29): in 22 of the 23 busy scenes at most three cards are up, in 17 of them it is one, the Now line. In the
+recorded real play the average is 1.0 in the Spider's Den and the Park, 0.7 in The End, 0.6 in the Garden, 0.1 on Galatea and 0 in the Hub. The tables
+below are from before; where they name `everyday.full_inventory`, the line now says it.
 
 ## Before and after
 
