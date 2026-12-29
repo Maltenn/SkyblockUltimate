@@ -147,7 +147,7 @@ public final class MiningHud implements Feature {
                 .preview(PickaxeAbility.LEFT, 0L);
         context.own(context.service(Hud.class).add(widget.build()));
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.now").name("hud.mining.now")
-                .placement(Placement.below(Id.of("mining.hud"), 4))
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8)).takesTurns("mining.ability", 20)
                 .content(MiningHud::now)
                 .activity(WishingCompass.STATE, MetalDetector.STATE, MetalDetector.HINT,
                         MetalDetector.DISTANCE, Mineshafts.PORTAL, Mineshafts.CAVE_IN)

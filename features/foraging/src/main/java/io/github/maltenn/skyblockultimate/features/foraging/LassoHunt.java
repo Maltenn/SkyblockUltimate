@@ -48,7 +48,7 @@ public final class LassoHunt implements Feature {
     /** Early ping in milliseconds before the estimate, zero to wait for REEL. */
     public static final Setting<Long> LEAD_MS = Setting.wholeNumber(PREFIX + "lead_ms", 0, 0, 1000);
     /** Show catches and catch rate for this session. */
-    public static final Setting<Boolean> SESSION_ROW = Setting.toggle(PREFIX + "session_row", true);
+    public static final Setting<Boolean> SESSION_ROW = Setting.toggle(PREFIX + "session_row", false);
     /** Keep results visible for three seconds. */
     public static final Setting<Boolean> RESULT_CARD = Setting.toggle(PREFIX + "result_card", true);
 

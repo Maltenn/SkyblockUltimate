@@ -122,9 +122,10 @@ public final class Monoliths implements Feature {
         c.own(c.service(ChatPatterns.class).on(c.featureId(), MonolithPatterns.FOUND, this::reward));
         c.scheduler().every(10, this::sample);
         c.own(c.service(Hud.class).add(HudWidget.builder(ID).name("Dark Monoliths")
-                .show(Show.WHEN_ACTIVE).activity(HUNTING, VISIBLE).rows(2)
+                .show(Show.WHEN_ACTIVE).activity(HUNTING, VISIBLE).rows(1)
                 .happening(r -> r.get(HUNTING).orElse(false) || r.get(VISIBLE).orElse(false))
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).takesTurns("mining.tunnel_gems", 10)
+                // Below the ability cooldown in turn: that one counts down.
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8)).takesTurns("mining.ability", -10)
                 .content(r -> r.get(CARD).map(v -> v.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, new Card("Check Lava Springs", 25, 2, 14, 1, 0, 100)).build()));
