@@ -72,7 +72,7 @@ public final class HollowsVeins implements Feature {
         c.on(BlockMined.class, e -> mine(e.block(), e.position(), e.atMillis()));
         c.on(BlockUsed.class, e -> click = e);
         c.on(ItemUsed.class, this::placement);
-        MiningTab.watch(c, "Commissions", widget -> {
+        CommissionBoard.watch(c, widget -> {
             wanted.clear();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of())))
                 wanted.add(job.material());

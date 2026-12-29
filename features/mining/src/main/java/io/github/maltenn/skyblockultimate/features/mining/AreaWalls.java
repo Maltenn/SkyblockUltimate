@@ -111,7 +111,7 @@ public final class AreaWalls implements Feature {
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
-        MiningTab.watch(context, "Commissions", widget -> {
+        CommissionBoard.watch(context, widget -> {
             var next = new LinkedHashSet<String>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
                 CommissionPlaces.placeFor(job, MiningTab.CRYSTAL_HOLLOWS).ifPresent(next::add);
