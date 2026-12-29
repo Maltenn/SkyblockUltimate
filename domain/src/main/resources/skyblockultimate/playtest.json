@@ -6838,27 +6838,22 @@
         {
           "id": "quiet",
           "title": "Quieter mining sounds",
-          "where": "Crystal Hollows and a Glacite Mineshaft",
+          "where": "Crystal Hollows",
           "todo": [
             "At Y 65 or lower, listen at 90 heat, then move up",
-            "Use the detector in Divan, swap away and wait two seconds",
-            "Hide corpses but keep Mineshaft markers enabled",
-            "Find the last corpse with Organ Donor and enter a new shaft"
+            "Use the detector in Divan, swap away and wait two seconds"
           ],
           "judge": [
             "The first pant plays and repeats are ten seconds apart",
             "Readings continue and harp notes return after one second",
-            "Donor stops after the last find and returns next shaft",
-            "Check raw pitch and volume for all three sounds",
-            "Does Organ Donor use only harp notes?"
+            "Check raw pitch and volume of both sounds"
           ],
           "features": [
             "mine-quiet"
           ],
           "enable": [
             "mining.quiet",
-            "mining.metal",
-            "mining.mineshaft_marks"
+            "mining.metal"
           ],
           "optional": true
         },
@@ -7109,7 +7104,9 @@
           "judge": [
             "Exit marker is where you landed",
             "Ladder marker snaps to the ladder bottom",
-            "Corpses marked only after you saw them",
+            "Each corpse lies at a Corpse? label, its box around it",
+            "Corpse? goes once you looked there, never where one lies",
+            "No ding by default, and Corpse here is right near one",
             "Looted corpse dims with a check",
             "A clicked corpse is marked at once",
             "Left count and the all-found line match the tab",

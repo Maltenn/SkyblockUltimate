@@ -61,7 +61,8 @@ class SettingsWordsTest {
             "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
             "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",
             "world.warp_suggest.learned", "dungeons.term_practice.practice_times", "mining.ability.learned",
-            "mining.commission_route.learned", "mining.forge.saved", "mining.mineshaft_marks.state");
+            "mining.commission_route.learned", "mining.forge.saved", "mining.mineshaft_marks.state",
+            "mining.mineshaft_marks.learned");
 
     private static final List<ModuleDescriptor> MODULES = modules();
     private static final Map<String, String> TEXT = new HashMap<>();

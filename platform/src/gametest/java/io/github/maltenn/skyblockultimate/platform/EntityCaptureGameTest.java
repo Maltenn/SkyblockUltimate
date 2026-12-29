@@ -152,9 +152,25 @@ final class EntityCaptureGameTest {
         check.accept("visible stands with the watched helmet are read", until(() -> mobs().wornItems().size() == 2));
         check.accept("only the one before the wall is in sight " + client(() -> mobs().wornItems()), client(() ->
                 mobs().wornItems().stream().allMatch(w -> w.item().equals(HELMET) && w.inSight() == w.position().z() < 6)));
+        // A frozen corpse: sunk one block into the floor, with ice around it.
+        run("fill -1 180 4 1 182 4 ice");
+        run("setblock 0 179 5 air");
+        summon("armor_stand 0.5 179 5.5", worn.formatted("diamond_helmet", HELMET));
+        check.accept("a stand sunk into the floor behind ice is in sight " + client(() -> mobs().wornItems()), until(() ->
+                mobs().wornItems().stream().anyMatch(w -> w.position().y() < 180 && w.inSight())));
+        check.accept("a look says the same of an empty place", client(() -> sees(0.5, 179, 5.5) && sees(-2.5, 180, 3.5)
+                && !sees(-1.5, 180, 9.5)));
+        run("fill -1 180 4 1 182 4 stone");
+        check.accept("behind stone it is not", until(() -> mobs().wornItems().stream()
+                .anyMatch(w -> w.position().y() < 180 && !w.inSight()) && !sees(0.5, 179, 5.5)));
+        run("fill -1 180 4 1 182 4 air");
         check.accept("a block on a stand's head is read", until(() -> held(BlockSeen.Holder.WORN).equals(List.of("minecraft:gold_block"))));
         run("kill @e[type=armor_stand,tag=sbu_capture]");
         check.accept("stands that left are forgotten", until(() -> mobs().wornItems().isEmpty() && held(BlockSeen.Holder.WORN).isEmpty()));
+    }
+
+    private static boolean sees(double x, double y, double z) {
+        return new ClientVisibleBlocks().figureInSight(new Vec3(x, y, z));
     }
 
     /** A giant shows its block from farther away than any other mob is read. */

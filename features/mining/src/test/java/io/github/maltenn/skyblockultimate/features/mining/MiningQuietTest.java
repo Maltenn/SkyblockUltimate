@@ -154,43 +154,10 @@ class MiningQuietTest {
         }
     }
 
-    @Test void donorRequiresKnownCompletionEvenWithMarkersHidden() {
-        for (var setting : List.of(MineshaftMarks.CORPSES, MineshaftMarks.LINE, MineshaftMarks.EXIT,
-                MineshaftMarks.LADDER, MineshaftMarks.WALLS)) settings.set(setting, false);
-        game.warp("mini2B", "mineshaft", "Apple", APPLE);
-        board("12/22/26 m2B");
-        assertFalse(harp());
-        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
-                "Area: Glacite Mineshaft", "Frozen Corpses:", " Lapis: NOT LOOTED").stream().map(GameText::of).toList()));
-        assertEquals(1L, values.get(MineshaftMarks.LEFT).orElseThrow());
-        assertFalse(harp());
-        var entity = new Facts.SeenEntity(1, Facts.SeenEntity.WORN_ITEM, "LAPIS_ARMOR_HELMET",
-                501, y, 450, 1, 2, "sight", 1L);
-        for (int i = 0; i < 2; i++) game.accept(new Facts.Entities("Me", 500, y, 450, List.of(entity)));
-        assertEquals(0L, values.get(MineshaftMarks.LEFT).orElseThrow());
-        assertTrue(harp());
-        settings.set(DONOR, "keep");
-        assertFalse(harp());
-        settings.set(DONOR, "mute");
-        assertTrue(harp());
-        game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "mineshaft", null));
-        assertTrue(watches.isEmpty());
-        assertFalse(harp());
-    }
-
-    @Test void missingMarksAndPartialCountsFailOpen() {
+    @Test void aMineshaftIsNotItsBusiness() {
         settings.set(Setting.toggle("mining.mineshaft_marks.enabled", true), false);
         game.warp("mini2B", "mineshaft", "Apple", APPLE);
         assertFalse(harp());
-        try (var total = values.publish(MineshaftMarks.TOTAL); var left = values.publish(MineshaftMarks.LEFT)) {
-            total.set(1L);
-            assertFalse(harp());
-            total.set(0L);
-            left.set(0L);
-            assertFalse(harp());
-            total.set(1L);
-            assertTrue(harp());
-        }
         assertTrue(watches.isEmpty());
     }
 

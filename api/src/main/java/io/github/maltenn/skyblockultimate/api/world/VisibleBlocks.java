@@ -120,6 +120,14 @@ public interface VisibleBlocks {
     }
 
     /**
+     * Whether a player-sized figure standing here would be on the screen or behind the player's back with nothing solid in
+     * between. Ice and glass do not hide it, nor do the blocks it stands in. The same test as {@link WornItem#inSight}, so an
+     * armor stand that is not there although this holds is really not there. False when it cannot be told.
+     */
+    @Experimental
+    default boolean figureInSight(Vec3 feet) { return false; }
+
+    /**
      * Whether the server shows the ground at this point right now. Where it does not, a clear line proves nothing: a
      * part of the world that is not there yet looks like air.
      */

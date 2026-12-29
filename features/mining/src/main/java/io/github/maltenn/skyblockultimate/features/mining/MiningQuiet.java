@@ -20,11 +20,10 @@ import java.util.List;
 import java.util.Set;
 
 @RegisterFeature(id = "mining.quiet", enabledByDefault = false,
-        islands = {MiningTab.CRYSTAL_HOLLOWS, MiningTab.MINESHAFT, "glacite_mineshafts"})
+        islands = {MiningTab.CRYSTAL_HOLLOWS})
 public final class MiningQuiet implements Feature {
     public static final Setting<String> HEAT = Setting.choice("mining.quiet.heat", "thin", "keep", "thin", "mute");
     public static final Setting<String> DETECTOR = Setting.choice("mining.quiet.detector", "mute", "keep", "mute");
-    public static final Setting<String> DONOR = Setting.choice("mining.quiet.donor", "mute", "keep", "mute");
     public static final ValueKey<Long> LEVEL = ValueKey.of("mining.heat", Long.class);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("mining.quiet_active", Boolean.class);
     public static final ValueKey<Boolean> AVAILABLE = ValueKey.of("mining.quiet_available", Boolean.class);
@@ -43,7 +42,7 @@ public final class MiningQuiet implements Feature {
     private ValuePublisher<Long> heat, session, total;
     private ValuePublisher<Boolean> active, available;
     private Subscription pant, harp;
-    private boolean hollows, shaft, divan, held, hot;
+    private boolean hollows, divan, held, hot;
     private boolean awaitingArea;
     private final TextMemo<Long> levels = new TextMemo<>(this::parse);
     private long swappedUntil, nextWarning;
@@ -66,11 +65,8 @@ public final class MiningQuiet implements Feature {
             if (pant != null) pant.close();
             if (harp != null) harp.close();
         });
-        for (var choice : List.of(HEAT, DETECTOR, DONOR)) {
+        for (var choice : List.of(HEAT, DETECTOR)) {
             ctx.own(settings.onChange(choice, ignored -> refresh()));
-        }
-        for (var key : List.of(MineshaftMarks.TOTAL, MineshaftMarks.LEFT)) {
-            ctx.own(values.observe(key, ignored -> refresh()));
         }
         ctx.own(values.observe(SkyblockValues.AREA, ignored -> area()));
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> hand()));
@@ -99,7 +95,6 @@ public final class MiningQuiet implements Feature {
     private void island() {
         String id = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         hollows = MiningTab.CRYSTAL_HOLLOWS.equals(id);
-        shaft = id.equals("glacite_mineshafts");
         hot = false;
         heat.clear();
         reset();
@@ -169,10 +164,7 @@ public final class MiningQuiet implements Feature {
         boolean ready = sounds.available() && sounds.quietAvailable();
         if (swappedUntil != 0 && clock.millis() >= swappedUntil) swappedUntil = 0;
         boolean warning = ready && hot && !settings.get(HEAT).equals("keep") && lowEnough();
-        boolean notes = ready && (hollows
-                ? divan && settings.get(DETECTOR).equals("mute") && (held || swappedUntil != 0)
-                : shaft && settings.get(DONOR).equals("mute") && values.get(MineshaftMarks.TOTAL).orElse(0L) > 0
-                        && values.get(MineshaftMarks.LEFT).orElse(-1L) == 0);
+        boolean notes = ready && hollows && divan && settings.get(DETECTOR).equals("mute") && (held || swappedUntil != 0);
         if (!warning) nextWarning = 0;
         pant = watch(pant, warning, PANT);
         harp = watch(harp, notes, HARP);
