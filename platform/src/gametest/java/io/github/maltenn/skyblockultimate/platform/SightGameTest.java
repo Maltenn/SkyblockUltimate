@@ -64,6 +64,7 @@ final class SightGameTest {
             clickFaces(false);
             clickFaces(true);
             survey();
+            inSight();
             displays();
             biomeAndFrost();
             aim();
@@ -140,6 +141,30 @@ final class SightGameTest {
         } finally {
             context.runOnClient(c -> survey.close());
         }
+    }
+
+    /** What tells the mining guides that a vein is nearly gone: ore in view counts, ore behind a wall does not. */
+    private void inSight() {
+        var place = new Vec3(12.5, 151, -4.5);
+        run("fill 12 150 -6 13 151 -4 red_sandstone");
+        run("fill 12 153 -6 12 153 -4 black_stained_glass");
+        context.waitTicks(10);
+        check.accept("ore in view is counted around a place", count("minecraft:red_sandstone", place) >= 6);
+        check.accept("glass in view too", count("minecraft:black_stained_glass", place) == 3);
+        run("fill 6 150 -14 6 160 6 stone");
+        context.waitTicks(10);
+        check.accept("ore behind a wall is not", count("minecraft:red_sandstone", place) == 0);
+        run("fill 6 150 -14 6 160 6 air");
+        run("fill 12 150 -6 13 151 -4 air");
+        run("fill 12 153 -6 12 153 -4 air");
+        context.waitTicks(10);
+        check.accept("a mined vein counts nothing", count("minecraft:red_sandstone", place) == 0);
+        check.accept("a place that is not loaded cannot be told", client(() -> service(VisibleBlocks.class)
+                .inSight(Set.of("minecraft:stone"), new Vec3(90_000, 150, 0), 10, 4).isEmpty()));
+    }
+
+    private int count(String block, Vec3 place) {
+        return client(() -> service(VisibleBlocks.class).inSight(Set.of(block), place, 10, 20).orElse(-1));
     }
 
     private static boolean has(List<SightedBlock> seen, Vec3 at, int count) {

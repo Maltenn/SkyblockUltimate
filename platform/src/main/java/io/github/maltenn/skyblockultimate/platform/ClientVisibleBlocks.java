@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -442,20 +443,52 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             var player = client.player;
             if (level == null || player == null) return List.of();
             var eye = player.getEyePosition();
-            var cursor = new BlockPos.MutableBlockPos();
-            var states = new IdentityHashMap<BlockState, VisibleCube.Cell>();
-            return VisibleCube.read(new Vec3(eye.x(), eye.y(), eye.z()), radius, (x, y, z) -> {
-                if (!RealChunks.has(level.getChunkSource(), x >> 4, z >> 4)) return UNLOADED;
-                var state = level.getBlockState(cursor.set(x, y, z));
-                return states.computeIfAbsent(state, key -> {
-                    String id = BuiltInRegistries.BLOCK.getKey(key.getBlock()).toString();
-                    return new VisibleCube.Cell(ids.contains(id) ? id : null, !key.isSolidRender());
-                });
-            }, end -> level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
-                    ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS);
+            return VisibleCube.read(new Vec3(eye.x(), eye.y(), eye.z()), radius, cells(level, ids), inView(level, player, eye));
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return List.of();
         }
+    }
+
+    @Override
+    public OptionalInt inSight(Set<String> ids, Vec3 middle, int radius, int enough) {
+        if (failed || ids.isEmpty()) return OptionalInt.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null) return OptionalInt.empty();
+            // With the border the scan reads round every block.
+            int reach = Math.clamp(radius, 1, 12) + 1;
+            int x = (int) Math.floor(middle.x()), z = (int) Math.floor(middle.z());
+            for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++) {
+                for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++) {
+                    if (!RealChunks.has(level.getChunkSource(), cx, cz)) return OptionalInt.empty();
+                }
+            }
+            var eye = player.getEyePosition();
+            return VisibleCube.inSight(new Vec3(eye.x(), eye.y(), eye.z()), middle, radius, enough,
+                    cells(level, ids), inView(level, player, eye));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return OptionalInt.empty();
+        }
+    }
+
+    private static VisibleCube.Lookup cells(ClientLevel level, Set<String> ids) {
+        var cursor = new BlockPos.MutableBlockPos();
+        var states = new IdentityHashMap<BlockState, VisibleCube.Cell>();
+        return (x, y, z) -> {
+            if (!RealChunks.has(level.getChunkSource(), x >> 4, z >> 4)) return UNLOADED;
+            return states.computeIfAbsent(level.getBlockState(cursor.set(x, y, z)), key -> {
+                String id = BuiltInRegistries.BLOCK.getKey(key.getBlock()).toString();
+                return new VisibleCube.Cell(ids.contains(id) ? id : null, !key.isSolidRender());
+            });
+        };
+    }
+
+    private static Predicate<Vec3> inView(ClientLevel level, LocalPlayer player, net.minecraft.world.phys.Vec3 eye) {
+        return end -> level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
+                ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
     }
 }
