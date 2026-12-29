@@ -53,7 +53,11 @@ def commissions(seed=1, count=12):
 
 class AnalyzeTest(unittest.TestCase):
     def test_finds_what_the_menu_and_chat_say_before_the_tab_list(self):
-        found = analyze.findings([commissions().session()])
+        tape, roll, at = commissions(), random.Random(3), 900
+        for n in range(30):     # other widgets keep the same beat, a client tick or two off
+            at += 3 * roll.randint(1, 3)
+            tape.tab(at + roll.random() * 0.1, "Area: Dwarven Mines", "Stats:", f" Speed: {n}")
+        found = analyze.findings([tape.session()])
         told = {(r["name"], r["first"]): r for r in found["told_before"]}
         self.assertIn(("Goblin Slayer", "menu Commissions"), told)
         self.assertLess(told[("Goblin Slayer", "menu Commissions")]["median_s"], 3.1)
