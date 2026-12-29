@@ -20,12 +20,15 @@ final class SecretLedger {
     private int others;
     private int estimate;
     private String source = "estimate";
+    private boolean alone;
 
     int team() { return team; }
     int mine() { return mine; }
     int others() { return others; }
     String source() { return source; }
     int error() { return mine - estimate; }
+    /** In a party of one nobody else can have found it. */
+    void alone(boolean alone) { this.alone = alone; }
     boolean known() { return baseline >= 0; }
 
     private void expire(long now) {
@@ -62,9 +65,9 @@ final class SecretLedger {
         List<Addition> additions = new ArrayList<>();
         while (team < count) {
             Evidence signal = pending.pollFirst();
-            if (signal == null) others++;
+            if (signal == null && !alone) others++;
             else mine++;
-            additions.add(new Addition(++team, signal != null, signal == null ? "unknown" : signal.kind()));
+            additions.add(new Addition(++team, signal != null || alone, signal == null ? "unknown" : signal.kind()));
         }
         return additions;
     }

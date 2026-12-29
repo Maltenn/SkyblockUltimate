@@ -85,6 +85,8 @@ class PersonalSecretsTest {
     void liveThenSummary() {
         start("F7", 5);
         team(0);
+        assertFalse(DungeonRun.content(values).toString().contains("Your secrets"), "only while the details key is held");
+        values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED).set(true);
         row("~0", Tone.SUCCESS);
         assertTrue(values.get(MY_SHARE).isEmpty());
         click("chest");

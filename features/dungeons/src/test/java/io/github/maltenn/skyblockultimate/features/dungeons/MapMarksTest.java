@@ -38,4 +38,21 @@ class MapMarksTest {
         assertEquals("→", MapMarks.arrow(-90));
         assertEquals("↑", MapMarks.arrow(179));
     }
+
+    /** After a death the number of marks can be off for a while. Whoever stood somewhere is still there. */
+    @Test void namesStayWhileTheCountIsOff() {
+        var f = new MapFixtures().tile(0, 63).tile(2, 63).mark(0, "player").mark(2, "player");
+        var both = new MapMarks.Roster(List.of(mate(DungeonClass.MAGE, false, false), mate(DungeonClass.TANK, false, false)));
+        var before = MapMarks.place(f.picture(1), f.layout, f.decode(), both);
+        assertEquals(List.of("Mage", "Tank"), before.spots().stream().map(MapMarks.Spot::name).toList());
+        var one = new MapMarks.Roster(List.of(mate(DungeonClass.MAGE, true, false), mate(DungeonClass.TANK, false, false)));
+        var after = MapMarks.place(f.picture(2), f.layout, f.decode(), one, before.spots());
+        assertEquals(List.of("Mage", "Tank"), after.spots().stream().map(MapMarks.Spot::name).toList());
+        assertFalse(after.unsure());
+        // Side by side nobody can tell them apart.
+        var close = new ArrayList<>(before.spots());
+        close.set(1, new MapMarks.Spot(close.getFirst().x() + 2, close.getFirst().y(), "Tank", DungeonClass.TANK));
+        assertEquals("", MapMarks.place(f.picture(3), f.layout, f.decode(), one, close).spots().getFirst().name());
+    }
+
 }

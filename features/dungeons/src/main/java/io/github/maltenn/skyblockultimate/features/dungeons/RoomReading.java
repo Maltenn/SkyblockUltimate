@@ -48,7 +48,8 @@ final class RoomReading implements Feature {
     private RoomInfo displayed;
     private RoomCore.Core last;
     private int baseline;
-    private long tick;
+    private long tick, inside;
+    private static final long HOLD = 200;
     /** A made-up room of a test or a picture. */
     private RoomInfo shown;
 
@@ -163,7 +164,8 @@ final class RoomReading implements Feature {
             else core.set((long) last.hash());
         }
         var match = scan.current();
-        var next = match == null ? null : match.info;
+        var next = match == null ? held() : match.info;
+        if (match != null) inside = tick;
         if (!dirty && displayed == next) return;
         dirty = false;
         displayed = next;
@@ -181,8 +183,10 @@ final class RoomReading implements Feature {
         long degrees = next.frame() == null ? -1 : next.frame().degrees();
         if (degrees < 0) rotation.clear();
         else rotation.set(degrees);
-        positive(secrets, match.room.secrets());
-        positive(crypts, match.room.crypts());
+        if (match != null) {
+            positive(secrets, match.room.secrets());
+            positive(crypts, match.room.crypts());
+        }
         if (known.entered.add(next.name())) {
             count.set((long) known.entered.size());
             if (!next.cells().contains(baseline))
@@ -190,6 +194,16 @@ final class RoomReading implements Feature {
                         "rotation", degrees, "previous", previous));
         }
         previous = next.name();
+    }
+
+    /**
+     * The line of blocks between two squares belongs to none of them, also in the middle of a large room, and a jump can
+     * end above the roof that was read. For that moment it is still the same room.
+     */
+    private RoomInfo held() {
+        int cell = scan.cell();
+        if (displayed == null || cell >= 0 && !displayed.cells().contains(cell) || tick - inside > HOLD) return null;
+        return displayed;
     }
 
     private static void positive(ValuePublisher<Long> output, int n) {

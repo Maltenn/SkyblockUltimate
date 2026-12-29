@@ -45,6 +45,9 @@ final class CopilotRules {
         return clearing(s) && s.step() != null && s.step().id().equals(step);
     }
 
+    /** More than this many missing secrets are no last errand before the boss. */
+    private static final int FEW = 8;
+
     private static Rule role(String step, int priority) {
         return new Rule(step, priority, s -> role(s, step), s -> s.step().text());
     }
@@ -112,6 +115,8 @@ final class CopilotRules {
         new Rule("kill_blood", 9, s -> clearing(s) && !s.bloodDone() && s.phase().equals("spawned")
                 && s.left() != null && s.left() > 0 && camps(s),
                 s -> "Clear Blood · " + s.left() + " left"),
+        new Rule("back_to_blood", 10, s -> clearing(s) && !s.bloodDone() && s.phase().equals("spawned") && s.left() == null
+                && (s.alone() || camps(s)) && !role(s, "role_blood"), s -> "Back to Blood, the mobs are out"),
         role("role_rush", 10),
         role("role_camp", 11),
         // The Watcher talks while the first four are alive (ADG Mage guide).
@@ -122,7 +127,7 @@ final class CopilotRules {
         role("role_blood", 15),
         new Rule("solve_puzzle", 16, s -> clearing(s) && s.options().puzzles() && !rushing(s)
                 && s.puzzles() != null && s.puzzles() > 0 && !named(s).isEmpty(), CopilotRules::puzzle),
-        new Rule("find_secrets", 17, s -> prepare(s) && s.secrets() != null && s.secrets() > 0,
+        new Rule("find_secrets", 17, s -> prepare(s) && s.secrets() != null && s.secrets() > 0 && s.secrets() <= FEW,
                 s -> more("Find", s.secrets(), "secret")),
         new Rule("kill_crypts", 18, s -> prepare(s) && s.crypts() != null && s.crypts() < 5,
                 s -> more("Kill", 5 - s.crypts(), "crypt")),

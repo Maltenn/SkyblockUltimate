@@ -5,7 +5,7 @@ import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
-import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -28,6 +28,7 @@ public final class RoomMarks implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64).more();
     public static final Setting<Boolean> BUILT_IN = Setting.toggle(PREFIX + "built_in", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
+    public static final Setting<Boolean> BREAK_WALLS = Setting.toggle(PREFIX + "break_walls", true).onlyIf(ROUTE);
     public static final Setting<String> ROUTES = Setting.text(PREFIX + "routes", "").more();
     public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "").more();
     public static final ValueKey<Long> MARKS = ValueKey.of("dungeon.room_marks", Long.class);
@@ -37,6 +38,9 @@ public final class RoomMarks implements Feature {
     public static final ValueKey<Long> ON_ROUTE = ValueKey.of("dungeon.room_route_secrets", Long.class);
     /** Known and placed secrets of this room that are still open, by world block. */
     static final ValueKey<Places> PLACES = ValueKey.of("dungeons.room_places", Places.class);
+
+    /** The door out of this room that the ground is lit to now, so that nobody draws a second line there. */
+    static final ValueKey<Vec3> WAY_OUT = ValueKey.of("dungeons.room_way_out", Vec3.class);
 
     record Places(String room, Map<Vec3, String> open) {}
 
@@ -53,6 +57,7 @@ public final class RoomMarks implements Feature {
 
     /** The reach of a hand from the eyes. */
     private static final double BESIDE = 4.5;
+    private static final int UNREAD = 1_000;
     private static final int LOCKED_COLOR = 0xFFFF5555;
     /** The action bar still shows the room before this long. */
     private static final long SETTLE_MS = 1500;
@@ -90,6 +95,13 @@ public final class RoomMarks implements Feature {
     private int waited;
     private String savedRoutes;
     private ValuePublisher<Places> places;
+    private ValuePublisher<Vec3> wayOut;
+    /** Charges of the Dungeonbreaker the player carries, -1 for none, {@link #UNREAD} for one whose lore says nothing. */
+    private int charges = -1;
+    private Vec3 struck;
+    private long struckAt;
+    /** The game lets nobody break anything in this room. */
+    private boolean solid;
     private ValuePublisher<Long> onRoute;
     private ValuePublisher<Long> marks, known, left;
     private RoomInfo room;
@@ -130,6 +142,15 @@ public final class RoomMarks implements Feature {
         context.own(ways::leave);
         places = context.own(values.publish(PLACES));
         onRoute = context.own(values.publish(ON_ROUTE));
+        wayOut = context.own(values.publish(WAY_OUT));
+        charges = -1;
+        context.on(InventorySnapshot.class, this::tools);
+        context.on(BlockBroken.class, e -> {
+            if (!values.get(SkyblockValues.HELD_ITEM).map(SkyblockItem::id).orElse("").equals("DUNGEONBREAKER")) return;
+            struck = e.position();
+            struckAt = time.millis();
+            recorder.dug();
+        });
         routes = new RoomRoutes(context.service(ClipboardText.class), time, () -> room, this::saveRoutes);
         savedRoutes = settings.get(ROUTES);
         routes.load(savedRoutes);
@@ -151,13 +172,17 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         var commands = context.service(ModCommands.class);
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), BreakerPatterns.FORBIDDEN, m -> {
+            if (m.text().contains("in this room")) solid = true;
+            else if (struck != null && time.millis() - struckAt < SecretSignals.CONFIRM_MS) ways.barred(struck);
+        }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
                 new RoomMarkCommand(book, () -> boss == null ? room : new RoomInfo(boss.room(), "boss", "", Set.of(), BossRoom.FRAME),
                         () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes, IMPORT.open(context),
                         (line, button, input) -> commands.offer(context.featureId(), line, button, "room", input))));
         context.own(() -> live = false);
         context.own(this::release);
-        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, LABELS, RANGE, ROUTE, BUILT_IN))
+        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, LABELS, RANGE, ROUTE, BUILT_IN, BREAK_WALLS))
             context.own(settings.onChange(setting, _ -> refresh()));
         context.own(values.observe(DungeonRooms.INFO, _ -> updateRoom()));
         context.own(values.observe(DungeonMap.ROOM_STATE, _ -> updateRoom()));
@@ -271,6 +296,7 @@ public final class RoomMarks implements Feature {
         if (next == null || room == null || !room.name().equals(next.name())
                 || Collections.disjoint(room.cells(), next.cells())) {
             recorder.reset();
+            solid = false;
             enteredAt = time.millis();
         }
         room = next;
@@ -404,8 +430,20 @@ public final class RoomMarks implements Feature {
         if (inside && settings.get(LEARN)) recorder.feet(feet, time.millis());
         List<Shape> next = List.of();
         RoomRoute.Step target = null;
-        if (room == null || !listening || room.frame() == null || green || !settings.get(ROUTE)) ways.leave();
-        else if (inside) {
+        Vec3 lit = null;
+        var out = door();
+        if (room == null || !listening || room.frame() == null || green && out == null || !settings.get(ROUTE)) ways.leave();
+        else if (inside && out != null) {
+            // The way to another room goes first. A line the player asked for by name has said so already.
+            breaker();
+            ways.enter(room, feet, List.of(out), List.of());
+            var way = ways.lead(feet);
+            if (way != null && !way.points().isEmpty()) {
+                next = guide.draw(way, "", feet, ways::stands, charges);
+                lit = out.block();
+            }
+        } else if (inside) {
+            breaker();
             if (goals == null) open = List.copyOf((goals = goals()).keySet());
             pass(feet);
             // Nothing to lead to: the blocks of the room are not read.
@@ -416,9 +454,14 @@ public final class RoomMarks implements Feature {
                     || lines.outranked(GuideLines.Rank.CHOSEN)
                     ? null : ways.lead(feet);
             if (way != null) {
-                next = guide.draw(way, count, feet);
+                next = guide.draw(way, count, feet, ways::stands, charges);
                 target = way.goal().step();
             }
+        }
+        if (!Objects.equals(lit, this.lit)) {
+            this.lit = lit;
+            if (lit == null) wayOut.clear();
+            else wayOut.set(lit);
         }
         if (next.equals(drawn)) return;
         drawn = next;
@@ -426,6 +469,29 @@ public final class RoomMarks implements Feature {
         if (Objects.equals(target, lead)) return;
         lead = target;
         draw(true);
+    }
+
+    private Vec3 lit;
+
+    /** The first door on the way of the role, when it leads out of this room. */
+    private RoomGoal door() {
+        if (room == null || room.frame() == null) return null;
+        Vec3 door = values.get(SpeedrunRoles.DOOR).orElse(null);
+        if (door == null) return null;
+        Vec3 block = RoomMark.block(door.add(0, -1.5, 0)), local = room.frame().toRelative(block);
+        return RoomMark.inBounds((int) local.x(), (int) local.y(), (int) local.z())
+                ? new RoomGoal(new RoomRoute.Step(RoomRoute.DOOR, (int) local.x(), (int) local.y(), (int) local.z()), block) : null;
+    }
+
+    private void breaker() { ways.breaker(charges >= 0 && !solid && settings.get(BREAK_WALLS)); }
+
+    private void tools(InventorySnapshot now) {
+        int next = -1;
+        for (int slot = 0; slot < 36 && next < 0; slot++) {
+            var item = now.slots().get(slot);
+            if (item != null && item.id().equals("DUNGEONBREAKER")) next = BreakerReading.read(item).map(c -> (int) c.charges()).orElse(UNREAD);
+        }
+        charges = next;
     }
 
     /** What is open in this room, each secret once. */

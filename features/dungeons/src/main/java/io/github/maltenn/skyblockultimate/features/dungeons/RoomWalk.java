@@ -9,16 +9,33 @@ import java.util.Set;
 
 /**
  * Where one can stand in a room, and the steps from place to place: walking, a jump up one block, a drop, a jump over a
- * gap, ladders and water. Built a little per call. Heights are sixteenths above the box, costs tenths of a block.
+ * gap, ladders and water, and with a Dungeonbreaker straight through a wall or down through a floor. Built a little per
+ * call. Heights are sixteenths above the box, costs tenths of a block.
  */
 final class RoomWalk {
     private static final int BODY = 29, STEP = 9, JUMP = 20, APEX = 20, FAR = 4;
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
     private static final double EYE = 1.62, REACH = 4.5;
     /** A list may be a block off, and an item is picked up from one block away. */
-    private static final double ITEM = 2.5;
+    private static final double ITEM = 2.5, DOOR = 2.6;
+
+    /**
+     * What taking the pickaxe in hand and every block weigh against walking. Breaking is quick, but the charges are few, so a
+     * wall is only broken where that saves a real detour.
+     */
+    private static final int PICK = 70, BREAK = 8;
+    /** Columns of wall and blocks in all that one tunnel may take: half of the 20 charges. */
+    private static final int THICK = 5, BLOCKS = 10;
+
+    /** Which blocks may be broken, by their place in the world. */
+    interface Diggable { boolean at(int x, int y, int z); }
+
+    /** @param digs per point the blocks to break on the way to it, empty where one walks */
+    record Path(List<Vec3> points, List<List<Vec3>> digs) {}
 
     private final GroundBlocks.Ground ground;
+    /** Null without a Dungeonbreaker. */
+    private final Diggable digs;
     private final int x0, y0, z0, sx, sy, sz;
     private final boolean[] room;
     /** The first place of every column, the lowest first, and one past the last. */
@@ -27,6 +44,7 @@ final class RoomWalk {
     /** Per place its steps to others and from others, each as a chain through the links. */
     private int[] out, in;
     private int[] from = new int[16384], to = new int[16384], nextOut = new int[16384], nextIn = new int[16384];
+    /** Below zero where blocks have to be broken first. */
     private short[] cost = new short[16384];
     private int nodes, links, columns, linked;
 
@@ -37,6 +55,12 @@ final class RoomWalk {
 
     /** @param room from {@link #columns}, which stays the same while the room does */
     RoomWalk(GroundBlocks.Ground ground, Vec3 min, Vec3 max, boolean[] room) {
+        this(ground, min, max, room, null);
+    }
+
+    /** @param digs the blocks a Dungeonbreaker may take, null without one */
+    RoomWalk(GroundBlocks.Ground ground, Vec3 min, Vec3 max, boolean[] room, Diggable digs) {
+        this.digs = digs;
         this.ground = ground;
         x0 = (int) min.x();
         y0 = (int) min.y();
@@ -146,6 +170,10 @@ final class RoomWalk {
             }
             if (gap && !slant) leap(node, d);
         }
+        if (digs != null) {
+            for (int side = 0; side < 4; side++) tunnel(node, SIDES[side]);
+            shaft(node);
+        }
         // Up and down a ladder or through water.
         int above = node + 1;
         if (above < nodes && column[above] == here && height[above] - s <= 16 && floats(node)) {
@@ -169,6 +197,66 @@ final class RoomWalk {
             }
             passed = there;
         }
+    }
+
+    /** Level through a wall, to the first place behind it. */
+    private void tunnel(int node, int[] d) {
+        int here = column[node], s = height[node], dug = 0;
+        for (int far = 1; far <= THICK + 1; far++) {
+            int there = side(here, d[0] * far, d[1] * far);
+            if (there < 0) return;
+            if (clear(there, s, s + BODY)) {
+                if (dug == 0) return;
+                int next = highest(there, s + STEP);
+                if (next >= first[there] && height[next] >= s - 48) add(node, next, -(far * 10 + PICK + dug * BREAK));
+                return;
+            }
+            int blocks = broken(there, s, s + BODY, null);
+            if (blocks < 0 || (dug += blocks) > BLOCKS || !floor(there, s)) return;
+        }
+    }
+
+    /** Straight down to the next place below. */
+    private void shaft(int node) {
+        int below = node - 1, here = column[node], s = height[node];
+        if (below < first[here]) return;
+        int dug = broken(here, height[below] + BODY, s, null);
+        if (dug > 0 && dug <= THICK) add(node, below, -(Math.min(200, (s - height[below]) / 16) + PICK + dug * BREAK));
+    }
+
+    /** How many blocks fill this part of a column, -1 when one of them cannot be broken. */
+    private int broken(int column, int low, int high, List<Vec3> into) {
+        int count = 0;
+        for (int y = Math.max(0, (low >> 4) - 1); y * 16 < high; y++) {
+            int block = block(column, y);
+            if (block == GroundBlocks.LAVA || block == GroundBlocks.UNKNOWN) return -1;
+            if (block <= 0 || y * 16 + block <= low) continue;
+            int x = x0 + column % sx, z = z0 + column / sx;
+            // Chests, heads and fences are lower or higher than a block. A slab is half of one.
+            if (block != 16 && block != 8 || !digs.at(x, y0 + y, z)) return -1;
+            if (into != null) into.add(new Vec3(x, y0 + y, z));
+            count++;
+        }
+        return count;
+    }
+
+    /** Whether something is left to stand on once the wall above it is gone. */
+    private boolean floor(int column, int top) {
+        int y = top - 1 >> 4, block = y < 0 ? 0 : block(column, y);
+        return block > 0 && y * 16 + block >= top - STEP;
+    }
+
+    private List<Vec3> blocks(int a, int b) {
+        var out = new ArrayList<Vec3>();
+        int from = column[a], to = column[b];
+        if (from == to) {
+            broken(from, height[b] + BODY, height[a], out);
+            // The first one is under the feet.
+            return out.reversed();
+        }
+        int dx = Integer.signum(to % sx - from % sx), dz = Integer.signum(to / sx - from / sx);
+        for (int at = from + dx + dz * sx; at != to; at += dx + dz * sx) broken(at, height[a], height[a] + BODY, out);
+        return out;
     }
 
     /** The highest place of a column up to this height, one below its first when there is none. */
@@ -234,12 +322,19 @@ final class RoomWalk {
     List<int[]> beside(String kind, Vec3 block) {
         var found = new ArrayList<int[]>();
         double x = block.x() + .5, y = block.y() + .5, z = block.z() + .5;
+        boolean door = kind.equals(RoomRoute.DOOR);
         for (int dx = -5; dx <= 5; dx++) {
             for (int dz = -5; dz <= 5; dz++) {
                 int c = columnAt(x + dx, z + dz);
                 if (c < 0) continue;
                 for (int node = first[c]; node < first[c + 1]; node++) {
                     var p = position(node);
+                    // A door is as wide as three blocks, and one goes through it: no hand has to reach it.
+                    if (door) {
+                        double off = Math.hypot(p.x() - x, p.z() - z);
+                        if (off <= DOOR && Math.abs(p.y() - block.y()) <= DOOR) found.add(new int[] {node, (int) (off * 10)});
+                        continue;
+                    }
                     double far = Math.sqrt((p.x() - x) * (p.x() - x) + (p.z() - z) * (p.z() - z)
                             + (p.y() + EYE - y) * (p.y() + EYE - y));
                     if (far > REACH || !sees(p.add(0, EYE, 0), x, y, z, far)) continue;
@@ -292,7 +387,7 @@ final class RoomWalk {
                 if (reached > far[node]) continue;
                 budget--;
                 for (int link = outwards ? out[node] : in[node]; link >= 0; link = outwards ? nextOut[link] : nextIn[link]) {
-                    int other = outwards ? to[link] : from[link], sum = reached + cost[link];
+                    int other = outwards ? to[link] : from[link], sum = reached + Math.abs(cost[link]);
                     if (sum >= far[other]) continue;
                     far[other] = sum;
                     step[other] = node;
@@ -343,18 +438,34 @@ final class RoomWalk {
         }
 
         /** The corners of the way from a place to the goal, at foot height. */
-        List<Vec3> way(int node) {
+        List<Vec3> way(int node) { return path(node).points(); }
+
+        Path path(int node) {
             var path = new ArrayList<Integer>();
             for (int at = node; at >= 0; at = step[at]) path.add(at);
             var corners = new ArrayList<Vec3>();
+            var dug = new ArrayList<List<Vec3>>();
             corners.add(position(node));
+            dug.add(List.of());
             for (int at = 0; at < path.size() - 1;) {
                 int next = at + 1;
-                while (next + 1 < path.size() && next - at < 24 && straight(path.get(at), path.get(next + 1))) next++;
+                boolean dig = digs(path.get(at), path.get(next));
+                while (!dig && next + 1 < path.size() && next - at < 24 && !digs(path.get(next), path.get(next + 1))
+                        && straight(path.get(at), path.get(next + 1))) next++;
                 corners.add(position(path.get(next)));
+                dug.add(dig ? List.copyOf(blocks(path.get(at), path.get(next))) : List.of());
                 at = next;
             }
-            return corners;
+            return new Path(corners, dug);
+        }
+
+        /** Whether the way goes through blocks between two places that follow each other on it. */
+        private boolean digs(int a, int b) {
+            if (digs == null) return false;
+            for (int link = out[a]; link >= 0; link = nextOut[link]) {
+                if (to[link] == b && Math.abs(cost[link]) == Math.abs(far[a] - far[b])) return cost[link] < 0;
+            }
+            return false;
         }
     }
 

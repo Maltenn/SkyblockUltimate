@@ -253,7 +253,7 @@ final class TeamBook {
     }
 
     List<DungeonClass> missingClasses() {
-        if (size == 0 || tab.size() != size || active.size() != size) return List.of();
+        if (size < 2 || tab.size() != size || active.size() != size) return List.of();
         var absent = EnumSet.allOf(DungeonClass.class);
         for (var p : active.values()) {
             if (p.cls.isEmpty()) return List.of();

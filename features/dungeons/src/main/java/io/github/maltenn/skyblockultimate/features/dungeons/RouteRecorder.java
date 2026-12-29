@@ -62,6 +62,13 @@ final class RouteRecorder {
         dead = true;
     }
 
+    /** Whoever comes later finds a wall there. The way is worked out anew each time, so this one is not kept. */
+    void dug() {
+        boolean dead = this.dead;
+        lost();
+        this.dead = dead;
+    }
+
     void used(String item, boolean sneaking, long now) {
         String kind = switch (item) {
             case "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END", "ETHERWARP_CONDUIT", "NECRON_BLADE", "HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE" -> RoomRoute.WARP;

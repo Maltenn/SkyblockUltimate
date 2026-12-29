@@ -244,6 +244,11 @@ class DungeonMapTest {
         picture = f.mark(0, "player").picture(1);
         game.ticks(5);
         assertTrue(card().contains("player:Friend1"));
+        assertTrue(card().contains("text=Friend1") && card().contains("On the way"), "under the map: who does what");
+        assertTrue(values.get(TeamJobs.SHOWN).orElse(false));
+        game.kernel().services().get(Settings.class).set(DungeonMap.TEAM, false);
+        game.ticks(5);
+        assertTrue(values.get(TeamJobs.SHOWN).isEmpty());
         assertFalse(card().contains("text=Friend1"));
         var held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(ItemReader.read(Map.of("id", "SPIRIT_LEAP"), "Spirit Leap", List.of(), 1).orElseThrow());

@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -35,6 +36,9 @@ public final class RareRewards implements Feature {
     public static final Setting<String> OWN = Setting.choice(PREFIX + "own", "notice", "notice", "line", "off");
     public static final Setting<String> PARTY = Setting.choice(PREFIX + "party", "line", "line", "off");
     public static final Setting<Long> MIN_VALUE = Setting.wholeNumber(PREFIX + "min_value", 5_000_000, 0, 10_000_000_000L);
+    /** Which chest rewards of other players stay in the chat. The player's own always do. */
+    public static final Setting<String> OTHERS = Setting.choice(PREFIX + "others", "rare", "rare", "all", "none");
+    public static final Setting<Long> OTHERS_VALUE = Setting.wholeNumber(PREFIX + "others_value", 50_000_000, 0, 10_000_000_000L).onlyIf(OTHERS, "rare");
     public static final Setting<String> ITEMS = Setting.text(PREFIX + "items", RareRewardList.DEFAULTS);
     public static final Setting<Boolean> SHOW_VALUE = Setting.toggle(PREFIX + "show_value", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
@@ -108,6 +112,8 @@ public final class RareRewards implements Feature {
                 m -> reward(m.group("item"), "", window.tier(clock.millis()), true)));
         context.own(chat.on(context.featureId(), RareRewardPatterns.PARTY,
                 m -> announced(context, m.group("item"), m.group("player"), m.group("tier"))));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> hides(context, line)
+                ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.own((Subscription) this::reset);
         var state = context.service(SkyblockState.class);
         context.on(MenuChanged.class, event -> menu(context, state));
@@ -170,6 +176,21 @@ public final class RareRewards implements Feature {
         reward(item, self ? "" : player, tier, true);
     }
 
+    private boolean hides(FeatureContext context, String line) {
+        if (settings.get(OTHERS).equals("all") || !line.contains("RARE REWARD!")) return false;
+        var m = RareRewardPatterns.PARTY.compiled().matcher(line);
+        return m.matches() && context.service(Party.class).localName().filter(m.group("player")::equalsIgnoreCase).isEmpty()
+                && !worthKnowing(m.group("item"));
+    }
+
+    /** Somebody else's drop that is news to everyone. Without a price only the best known ones are. */
+    private boolean worthKnowing(String item) {
+        if (settings.get(OTHERS).equals("none")) return false;
+        String id = itemId(item);
+        OptionalDouble worth = id.isEmpty() ? OptionalDouble.empty() : prices.worthOf(id);
+        return worth.isPresent() ? worth.getAsDouble() >= settings.get(OTHERS_VALUE) : RareRewardList.GREAT.rare(item, worth, 0);
+    }
+
     private void reward(String item, String player, String tier, boolean flagged) {
         boolean own = player.isEmpty();
         String id = itemId(item);
@@ -185,7 +206,7 @@ public final class RareRewards implements Feature {
                 "player", player, "own", own, "flagged", flagged, "value", coins, "count_session", (long) count));
 
         String mode = settings.get(own ? OWN : PARTY);
-        if (mode.equals("off")) return;
+        if (mode.equals("off") || !own && !settings.get(OTHERS).equals("all") && !worthKnowing(item)) return;
         String text = own ? item + (tier.isEmpty() ? "" : " · " + tier) : player + " · " + item + (tier.isEmpty() ? "" : " · " + tier);
         if (settings.get(SHOW_VALUE) && worth.isPresent()) {
             text += " · " + ChestProfitCard.number(worth.getAsDouble());
