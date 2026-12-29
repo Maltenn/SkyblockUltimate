@@ -74,8 +74,11 @@ final class TabStrip {
         }
     }
 
-    /** What the strip is laid out for; the same list on the same screen keeps its places. */
-    private record Known(TabSheet.Plan plan, int width, int height, boolean narrow, TabNames.Way way, Rect keep, Fit fit) {
+    /**
+     * What the strip is laid out for. The list is read twenty times a second and says something new about once: until then
+     * it keeps its places ({@code says}, {@link #says}).
+     */
+    private record Known(TabSheet.Plan plan, List<Object> says, int width, int height, boolean narrow, TabNames.Way way, Rect keep, Fit fit) {
     }
 
     /**
@@ -88,10 +91,15 @@ final class TabStrip {
         String place = bare ? "" : plan.strip().getFirst().title();
         List<String> about = bare ? List.of() : about(plan.strip());
         Known last = known;
-        if (last == null || last.plan() != plan || last.width() != screenWidth || last.height() != screenHeight
-                || last.narrow() != narrow || last.way() != way || !Objects.equals(last.keep(), keep)) {
-            last = new Known(plan, screenWidth, screenHeight, narrow, way, keep, fit(way, nearFirst(TabHalves.blocks(plan.players(), rows)),
-                    TabHalves.blocks(plan.groups(), rows), about, place, screenWidth, screenHeight, narrow, keep));
+        boolean same = last != null && last.width() == screenWidth && last.height() == screenHeight && last.narrow() == narrow
+                && last.way() == way && Objects.equals(last.keep(), keep);
+        if (!same || last.plan() != plan) {
+            List<TabHalves.Block> players = nearFirst(TabHalves.blocks(plan.players(), rows));
+            List<TabHalves.Block> groups = TabHalves.blocks(plan.groups(), rows);
+            List<Object> says = says(place, about, players, groups);
+            Fit fit = same && last.says().equals(says) ? last.fit()
+                    : fit(way, players, groups, about, place, screenWidth, screenHeight, narrow, keep);
+            last = new Known(plan, says, screenWidth, screenHeight, narrow, way, keep, fit);
             known = last;
         }
         Fit fit = last.fit();
@@ -128,6 +136,37 @@ final class TabStrip {
             painter.end();
         }
         return true;
+    }
+
+    /** Everything the strip draws, to compare: words, widths (they change with the font), colours and heads. */
+    static List<Object> says(String place, List<String> about, List<TabHalves.Block> players, List<TabHalves.Block> groups) {
+        List<Object> out = new ArrayList<>();
+        out.add(place);
+        out.add(TabHalves.MEASURE.width("Players 0", TextStyle.BODY));
+        out.addAll(about);
+        for (List<TabHalves.Block> blocks : List.of(players, groups)) {
+            for (TabHalves.Block block : blocks) {
+                out.add(block.title());
+                out.add(block.value());
+                out.add(block.colour());
+                for (TabListStyle.Row row : block.rows()) {
+                    // A line in the server's own colours has no words of its own here: its letters with their styles are.
+                    out.add(row.text() == null ? row : letters(row));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<Object> letters(TabListStyle.Row row) {
+        List<Object> out = new ArrayList<>();
+        out.add(row.width());
+        row.text().accept((index, style, codepoint) -> {
+            out.add(codepoint);
+            out.add(style);
+            return true;
+        });
+        return out;
     }
 
     /** You and your party first, then players you marked, then everybody in the order Hypixel sends. */

@@ -131,6 +131,15 @@ class TabStripTest {
     }
 
     @Test
+    void theStripIsLaidOutAgainOnlyWhenItSaysSomethingElse() {
+        var players = List.of(players("Players", 23, 23));
+        var says = TabStrip.says("Garden", ABOUT, players, sections(2, 3));
+        assertEquals(says, TabStrip.says("Garden", ABOUT, List.of(players("Players", 23, 23)), sections(2, 3)));
+        assertFalse(says.equals(TabStrip.says("Garden", ABOUT, List.of(players("Players", 24, 23)), sections(2, 3))));
+        assertFalse(says.equals(TabStrip.says("Garden", ABOUT, players, sections(2, 4))));
+    }
+
+    @Test
     void aCountAheadOfItsRowsIsSaidInTheHalvesToo() {
         var block = TabHalves.everyone(List.of(players("Players", 23, 18))).getFirst();
         assertEquals("+5 more", block.rows().getLast().left());
