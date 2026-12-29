@@ -45,8 +45,10 @@ public final class StatBars {
     static final long FRESH_MS = 3000;
     /** Health and mana in the HUD editor before any were read. */
     private static final long SAMPLE = 100;
-    /** Icon, gap and bar together: as wide as the vanilla rows, so both halves span the hotbar. */
-    static final int ROW_W = 81;
+    /** Icon, gap and bar together: a little shorter than the vanilla rows, for the level between them (round 18). */
+    static final int ROW_W = 77;
+    /** The mana row from the middle of the screen; it ends where the hotbar does. */
+    static final int MANA_X = 91 - ROW_W;
     /** The heart and the crystal, in gp. */
     static final int ICON = 9;
     /** The bar starts here, one gp after its icon. */
@@ -67,6 +69,10 @@ public final class StatBars {
     private static final long FLASH_NANOS = 110_000_000L;
     private static final long SHIMMER_NANOS = 700_000_000L;
     private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 10);
+    /** The SkyBlock level between the two bars, the largest of the three numbers. */
+    private static final TextStyle LEVEL = new TextStyle(TextStyle.Weight.SEMIBOLD, 12);
+    /** How far the level reaches down into the experience bar, in gp: to the middle of it. */
+    private static final float LEVEL_DIP = 3.5f;
     /** The outline's eight directions. */
     private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
     private static final int LINE = 0xFF08070C;
@@ -341,7 +347,7 @@ public final class StatBars {
         try {
             boolean read = mana >= 0;
             draw(painter, MANA, read ? mana : SAMPLE, read ? maxMana : SAMPLE, overflow,
-                    graphics.guiWidth() / 2f + 10, graphics.guiHeight() - ROWS_BOTTOM, motion());
+                    graphics.guiWidth() / 2f + MANA_X, graphics.guiHeight() - ROWS_BOTTOM, motion());
             manaFrames++;
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -446,27 +452,24 @@ public final class StatBars {
      * @param x the bar's left edge
      * @param top the top of its outline
      * @param level the number, or -1 for none
-     * @param line where the number's digits end: on the line of the health and mana numbers, or over the bar's own edge
+     * @param between whether the number stands between our health and mana bars, which leave it more room than the hearts
      */
-    static void drawXp(MinecraftPainter painter, float x, float top, float progress, int level, float line) {
+    static void drawXp(MinecraftPainter painter, float x, float top, float progress, int level, boolean between) {
         outline(painter, x, top, XP_W);
         float inner = XP_W - 2;
         rows(painter, x, top, XP_W, 0, inner, EMPTY_ROWS, 0, 0);
         rows(painter, x, top, XP_W, 0, snap(inner * Math.clamp(progress, 0, 1)), XP_ROWS, 0, 0);
         if (level >= 0) {
             String text = Integer.toString(level);
-            strong(painter, text, snap(x + (XP_W - MEASURE.width(text, VALUE)) / 2), digitTop(line), VALUE, XP_TEXT);
+            TextStyle style = between && UiFonts.smooth() ? LEVEL : VALUE;
+            strong(painter, text, snap(x + (XP_W - MEASURE.width(text, style)) / 2),
+                    digitTop(top + (between ? LEVEL_DIP : NUMBER_DIP), style), style, XP_TEXT);
         }
     }
 
-    /** Where the numbers of health and mana end above the screen's bottom, for the level between them. */
-    static float numberLine(int screenHeight) {
-        return screenHeight - ROWS_BOTTOM - BAR_LIFT - BAR_H + NUMBER_DIP;
-    }
-
-    /** Where a line of {@link #VALUE} starts so that its digits end at {@code line}. */
-    private static float digitTop(float line) {
-        return snap(line - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * VALUE.size());
+    /** Where a line of this style starts so that its digits end at {@code line}. */
+    private static float digitTop(float line, TextStyle style) {
+        return snap(line - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * style.size());
     }
 
     /** {@code v} on the device pixel grid. */
@@ -547,7 +550,7 @@ public final class StatBars {
             v = compact(value);
         }
         float width = MEASURE.width(v, VALUE);
-        float ty = digitTop(top + NUMBER_DIP);
+        float ty = digitTop(top + NUMBER_DIP, VALUE);
         float tx = snap(x + (BAR_W - width - gap - plusWidth) / 2);
         int color = !bar.health ? MANA_TEXT : bonus > 0 ? GOLD_TEXT : low ? LOW_TEXT : HEALTH_TEXT;
         if (!plus.isEmpty()) {

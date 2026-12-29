@@ -301,7 +301,7 @@ public record BoardCards(BoardLook look, int tint, boolean icons) {
         }
         out.fillRect(x, top, width, tall, 0, BoardLook.seen(ink.back(), ink.game() ? 0.75f : 1, opacity));
         if (look == BoardLook.LEDGER) {
-            out.fillRect(x, top, 2 * px, tall, 0, tint);
+            out.fillRect(x, top, 2 * px, tall, 0, ink.tint());
         }
     }
 

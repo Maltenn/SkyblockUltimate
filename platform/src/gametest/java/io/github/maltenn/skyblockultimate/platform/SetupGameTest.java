@@ -165,11 +165,26 @@ final class SetupGameTest {
         hold(new Rect(solid.x() + 3 + (solid.width() - 6) * 0.71f, solid.y() + 12, 0, 0));
         release();
         check.accept("setup: the look's own opacity can be reached", own(Appearance.CARD_OPACITY) == 71L);
-        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        check.accept("setup: holiday edges are on until switched off", own(Appearance.SEASON));
         point(new Rect(1, 1, 1, 1));
         shot("cards-holiday");
+        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        check.accept("setup: the holiday edges are off", !own(Appearance.SEASON));
+        for (String style : List.of("One line", "Ring", "Big number", "Tiles", "No panel")) {
+            click(tour(t -> t.optionRect("Style", style)));
+            point(new Rect(1, 1, 1, 1));
+            shot("cards-docked-" + style.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+        }
+        check.accept("setup: without a panel the shadow stands where the opacity was", tour(t -> t.optionRect("Opacity", "")).width() == 0
+                && tour(t -> t.optionRect("Drop shadow", "")).width() > 0);
+        Rect dark = tour(t -> t.optionRect("Drop shadow", ""));
+        hold(new Rect(dark.x() + 1, dark.y() + 12, 1, 1));
+        release();
+        check.accept("setup: the shadow goes away", own(Appearance.DROP_SHADOW) == 0L);
+        point(new Rect(1, 1, 1, 1));
+        shot("cards-no-shadow");
         click(tour(t -> t.hitRect("Reset")));
-        check.accept("setup: no holiday edges after Reset", !own(Appearance.SEASON));
+        check.accept("setup: the holiday edges are back after Reset", own(Appearance.SEASON));
 
         // A design switches on the area it needs, and the game's own switches it off.
         go("tab");
@@ -182,6 +197,16 @@ final class SetupGameTest {
         shot("tab-numbers");
         click(tour(t -> t.optionRect("Style", "Side strip")));
         shot("tab-strip");
+        click(tour(t -> t.hitRect("Reset")));
+        go("text");
+        click(tour(t -> t.optionRect("Color", "Tide")));
+        point(new Rect(1, 1, 1, 1));
+        shot("color-tide");
+        go("screens");
+        shot("color-tide-title");
+        go("scoreboard");
+        shot("color-tide-scoreboard");
+        go("text");
         click(tour(t -> t.hitRect("Reset")));
         go("notices");
         click(tour(t -> t.optionRect("Small notices", "Unroll")));

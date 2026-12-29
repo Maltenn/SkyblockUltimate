@@ -52,7 +52,7 @@ public final class XpBarHook {
             float top = graphics.guiHeight() - BAR_TOP;
             StatBars.drawXp(painter, graphics.guiWidth() / 2f - 91, top,
                     skyblock == null ? progress : skyblock.progress(), number,
-                    besideBars() ? StatBars.numberLine(graphics.guiHeight()) : top + StatBars.NUMBER_DIP);
+                    besideBars());
             ours = shows;
             drawn = null;
             VanillaStyle.drawn(VanillaStyle.Area.XP_BAR);
@@ -65,7 +65,7 @@ public final class XpBarHook {
         }
     }
 
-    /** Whether the level stands on one line with the numbers of health and mana: only while all three are together. */
+    /** Whether the level stands between our health and mana bars: only while all three are together. */
     private static boolean besideBars() {
         return StatBars.healthOn() && StatBars.manaOn() && !VanillaMover.moved(VanillaElement.EXPERIENCE_BAR)
                 && !VanillaMover.moved(VanillaElement.HEALTH_AND_FOOD);

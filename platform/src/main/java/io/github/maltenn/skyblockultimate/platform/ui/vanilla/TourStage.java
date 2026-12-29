@@ -501,7 +501,7 @@ public final class TourStage {
     /** The experience bar in a 182 by 60 box; {@code beside} our health and mana the level stands on their line. */
     private void xp(boolean ours, boolean beside) {
         if (ours) {
-            StatBars.drawXp(out, 0, 30, 0.62f, 39, beside ? StatBars.numberLine(60) : 30 + StatBars.NUMBER_DIP);
+            StatBars.drawXp(out, 0, 30, 0.62f, 39, beside);
             return;
         }
         blit("hud/experience_bar_background", 0, 31, 182, 5);
@@ -565,7 +565,7 @@ public final class TourStage {
             int beat = moving && !still() ? (int) (now() / 1600) % 3 : 0;
             long hp = beat == 1 ? 1310 : beat == 2 ? 1980 : 2450;
             StatBars.draw(out, health, hp, 2600, 0, x, bottom, !still());
-            StatBars.draw(out, mana, beat == 1 ? 640 : 1120, 1240, 0, x + 101, bottom, !still());
+            StatBars.draw(out, mana, beat == 1 ? 640 : 1120, 1240, 0, x + 91 + StatBars.MANA_X, bottom, !still());
             return;
         }
         hearts(x, bottom - 9, 10);
