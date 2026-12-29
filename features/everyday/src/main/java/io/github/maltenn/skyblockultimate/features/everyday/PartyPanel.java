@@ -51,6 +51,10 @@ public final class PartyPanel implements Feature {
                 PartyPatterns.MEMBER_LEFT);
         observed.accept("SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt",
                 PartyPatterns.MEMBER_OFFLINE);
+        observed.accept("Odin PartyUtils.kt (leaderDisconnected), noammaddons PartyUtils.kt (memberDisconnected), Skysoft ChatTabMessageRouter.kt",
+                PartyPatterns.DISCONNECTED);
+        observed.accept("Odin PartyUtils.kt (leaderRejoined), noammaddons PartyUtils.kt (rejoined), Skysoft ChatTabMessageRouter.kt",
+                PartyPatterns.REJOINED);
         observed.accept("SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt",
                 PartyPatterns.TRANSFERRED);
         observed.accept("SBO PartyFinderManager.kt (leaderChangeRegexes)",
@@ -78,6 +82,7 @@ public final class PartyPanel implements Feature {
     private ValuePublisher<Long> away;
     private ValuePublisher<Long> farthest;
     private ValuePublisher<Boolean> allInRange;
+    private ValuePublisher<Long> needsHelp;
     private ValuePublisher<PartyCard.View> view;
     private PartyCard.View lastView;
     private PartyBook book;
@@ -90,6 +95,7 @@ public final class PartyPanel implements Feature {
     private InstantSource clock;
     private static final AcrossWarps<AtomicReference<PartyBook>> LAST = new AcrossWarps<>(AtomicReference::new);
     private final PartyRange range = new PartyRange();
+    private final PartyNeeds needs = new PartyNeeds();
     private final Map<String, Long> warned = new HashMap<>();
     private boolean all;
     private int tabSize = -1;
@@ -120,6 +126,7 @@ public final class PartyPanel implements Feature {
         away = context.own(values.publish(ValueKey.of("party.away", Long.class)));
         farthest = context.own(values.publish(ValueKey.of("party.farthest", Long.class)));
         allInRange = context.own(values.publish(ValueKey.of("party.all_in_range", Boolean.class)));
+        needsHelp = context.own(values.publish(PartyCard.NEEDS));
         view = context.own(values.publish(PartyCard.VIEW));
         context.own(context.service(Hud.class).add(PartyCard.widget()));
         state.party().ifPresentOrElse(info -> book.packet(info, party::name), party::refresh);
@@ -190,6 +197,12 @@ public final class PartyPanel implements Feature {
             book.listHeader((int) m.number("count"), clock.millis());
             return;
         }
+        if (m.pattern() == PartyPatterns.DISCONNECTED || m.pattern() == PartyPatterns.REJOINED) {
+            if (m.pattern() == PartyPatterns.DISCONNECTED) book.disconnected(m.group("player"), clock.millis());
+            else book.rejoined(m.group("player"));
+            publish();
+            return;
+        }
         PartyBook.Change change = switch (m.pattern().key().value()) {
             case "chat.party.you_joined" -> book.youJoined(m.group("player"));
             case "chat.party.member_joined", "chat.party.finder_joined" -> book.joined(m.group("player"));
@@ -232,6 +245,7 @@ public final class PartyPanel implements Feature {
 
     private void resetRange() {
         range.reset();
+        needs.reset();
         publish();
     }
 
@@ -254,6 +268,8 @@ public final class PartyPanel implements Feature {
         var keys = new HashSet<String>();
         Map<String, PartyCard.Row> exits = null;
         double radius = enabled ? settings.get(RADIUS) : 0;
+        long now = clock.millis(), helpless = 0;
+        needs.begin(values.get(InFight.WHAT).orElse(""), others.stream().map(PartyBook.Entry::key).collect(Collectors.toSet()));
         for (var e : others) {
             String key = e.key();
             keys.add(key);
@@ -262,7 +278,9 @@ public final class PartyPanel implements Feature {
             var reading = enabled ? range.update(key, feet, here ? party.position(key) : Optional.empty(),
                     here, radius)
                     : new PartyRange.Reading(PartyRange.Mark.AWAY, 0);
-            var row = new PartyCard.Row(e.label(), e.role(), reading.mark(), reading.distance());
+            var need = needs.of(key, book.offline(e, now), here, enabled ? reading.mark() : null, now);
+            if (need != PartyNeeds.Need.NONE) helpless++;
+            var row = new PartyCard.Row(e.label(), e.role(), reading.mark(), reading.distance(), need);
             rows.add(row);
             if (!enabled) continue;
             far = Math.max(far, reading.distance());
@@ -283,6 +301,7 @@ public final class PartyPanel implements Feature {
         farthest.set(far);
         boolean together = inside > 0 && inside == others.size();
         allInRange.set(together);
+        needsHelp.set(helpless);
         if (settings.get(SHOW_SELF)) book.self().ifPresent(e ->
                 rows.add(new PartyCard.Row(e.label(), e.role(), PartyRange.Mark.IN, 0)));
         boolean hidden = !settings.get(IN_DUNGEONS) && values.get(SkyblockValues.ISLAND).filter("dungeon"::equals).isPresent();

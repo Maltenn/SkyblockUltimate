@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -47,7 +46,7 @@ import java.util.function.Predicate;
  * computed {@code 1:50pm} stood beside the sidebar's {@code 2:00pm}); without a sidebar it falls
  * back to the calculation. Publishes {@code clock.date}, {@code clock.time} and, per event,
  * {@code event.<id>.seconds} (until it starts; 0 while it runs) and {@code event.<id>.active}, so
- * custom widgets and rules can use them. Reminds the player shortly before chosen events start and
+ * custom widgets and rules can use them. Reminds the player shortly before the events they turned on start and
  * fires the triggers {@code event.starting_soon} and {@code event.started}.
  */
 @RegisterFeature(id = "everyday.event_timers")
@@ -67,12 +66,7 @@ public final class EventTimers implements Feature {
      * editor to keep it.
      */
     public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.event_timers.soon_minutes", 5, 0, 30);
-    /** Events reminded by default: the ones players plan around. */
-    private static final Set<SkyblockEvent> REMINDED = Set.of(SkyblockEvent.DARK_AUCTION,
-            SkyblockEvent.JERRYS_WORKSHOP,
-            SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
-            SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO, SkyblockEvent.FISHING_FESTIVAL);
-    /** One switch per event. Each is its own public field, because only those are listed on the settings screen. */
+    /** One switch per event, all off: nobody is reminded of an event without asking for it (Marc, 2026-12-28). Each is its own public field, because only those are listed on the settings screen. */
     public static final Setting<Boolean> REMIND_DARK_AUCTION = remind(SkyblockEvent.DARK_AUCTION).main();
     public static final Setting<Boolean> REMIND_JACOBS_CONTEST = remind(SkyblockEvent.JACOBS_CONTEST).main();
     public static final Setting<Boolean> REMIND_SPOOKY_FESTIVAL = remind(SkyblockEvent.SPOOKY_FESTIVAL).main();
@@ -112,7 +106,7 @@ public final class EventTimers implements Feature {
     }
 
     private static Setting<Boolean> remind(SkyblockEvent event) {
-        return Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event)).onlyIf(REMIND);
+        return Setting.toggle("everyday.event_timers.remind." + event.id(), false).onlyIf(REMIND);
     }
 
     private static final List<SkyblockEvent> EVENTS = List.of(SkyblockEvent.values());

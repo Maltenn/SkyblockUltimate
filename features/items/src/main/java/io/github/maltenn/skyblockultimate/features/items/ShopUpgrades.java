@@ -151,7 +151,7 @@ public final class ShopUpgrades implements Feature {
         context.scheduler().every(20, this::update);
 
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Shop upgrades")
-                .placement(Placement.below(Id.of("items.cookie_bits"), 4))
+                .placement(Placement.below(Id.of("everyday.bits"), 4))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .hiddenByDefault()
                 .preview(CARD, new Card(List.of(new Line("Minion Slots V", "2d 4h", false),

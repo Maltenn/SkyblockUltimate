@@ -56,7 +56,7 @@ public final class ItemKeys {
     private KeyMapping buy;
     private BooleanSupplier buyEnabled = () -> false;
 
-    /** Whether the key for the buy list does anything right now. */
+    /** Whether the key for the shopping list does anything right now. */
     public void buying(BooleanSupplier enabled) {
         buyEnabled = enabled;
     }

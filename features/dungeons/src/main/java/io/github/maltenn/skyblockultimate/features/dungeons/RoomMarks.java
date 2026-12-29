@@ -57,6 +57,8 @@ public final class RoomMarks implements Feature {
     /** The action bar still shows the room before this long. */
     private static final long SETTLE_MS = 1500;
     private static final KeptRun<Run> RUN = new KeptRun<>();
+    /** So that Undo still works after a warp. */
+    private static final Kept<RoomMarkCommand.LastImport> IMPORT = new Kept<>(RoomMarkCommand.LastImport::new);
     private final RunClock clock = new RunClock();
     private final RoomMarkBook book = new RoomMarkBook();
     private final List<SecretSignals.Chime> waiting = new ArrayList<>();
@@ -148,9 +150,11 @@ public final class RoomMarks implements Feature {
             book.load(text);
             refresh();
         }));
+        var commands = context.service(ModCommands.class);
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
                 new RoomMarkCommand(book, () -> boss == null ? room : new RoomInfo(boss.room(), "boss", "", Set.of(), BossRoom.FRAME),
-                        () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes)));
+                        () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes, IMPORT.open(context),
+                        (line, button, input) -> commands.offer(context.featureId(), line, button, "room", input))));
         context.own(() -> live = false);
         context.own(this::release);
         for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, LABELS, RANGE, ROUTE, BUILT_IN))
@@ -303,6 +307,10 @@ public final class RoomMarks implements Feature {
                 }
                 watches.add(sounds.watch(Set.of(SecretChime.DEATH, SecretChime.HARP)));
             }
+        }
+        if (room != null && room.frame() != null && book.settle(room.name(), room.frame().top())) {
+            saved = book.save();
+            settings.set(SAVED, saved);
         }
         goals = null;
         builtIn = List.of();

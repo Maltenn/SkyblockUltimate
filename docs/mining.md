@@ -1674,9 +1674,9 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
 The King row and reminder start once you have met a King (#1118).
-`king_remind`, `don` and `raffle` default on, `sound` defaults off. `cult_remind_seconds` defaults to 60
-(0 disables, maximum 600). `cult_anywhere` extends the warning beyond the mines
-(default off). `cult_hud_minutes` defaults to 10 (0–60).
+`king_remind`, `don` and `raffle` default on, `sound` defaults off. `cult_remind_seconds` defaults to 0,
+no reminder (maximum 600). `cult_anywhere` extends the warning beyond the mines
+(default off). `cult_hud_minutes` defaults to 0, only a running meeting (0–60).
 
 Values under `mining.` include `king_today`, `king_met_today`, `king_left_seconds`,
 `king_next_missing`, `king_next_missing_seconds`, `kings_met`, `king_talisman`, `king_show`,

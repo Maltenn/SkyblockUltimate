@@ -20,26 +20,38 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import java.util.*;
 
+/**
+ * The one list of what the player wants to get: what to craft first, what is at hand, where to buy the rest and what it costs.
+ * Until 2026-12-28 there were two, the buy list and the craft plan; {@link CraftSteps} is what was the plan's alone.
+ */
 @RegisterFeature(id = "items.shopping_list")
 public final class ShoppingList implements Feature, ModCommands.Command {
     private static final String ID = "items.shopping_list";
     public static final Setting<String> ITEMS = Setting.text(ID + ".items", "").main();
-    public static final Setting<Boolean> FOLLOW = Setting.toggle(ID + ".follow_plans", true);
+    /** The targets of the old craft plan, put there by the settings file and joined into each profile's list once. */
+    static final Setting<String> PLANS = Setting.text(ID + ".plans", "");
+    public static final Setting<String> MAKE = Setting.choice(ID + ".make", "cheapest", "cheapest", "craft");
     public static final Setting<String> PRICE = Setting.choice(ID + ".price", "instant", "instant", "order");
-    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".depth", 6, 1, 10);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
+    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".depth", 6, 1, 10).more();
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12).more();
     public static final Setting<Boolean> MENU = Setting.toggle(ID + ".menu_panel", true);
-    public static final Setting<Long> MULTIPLIER = Setting.wholeNumber(ID + ".menu_multiplier", 1, 1, 1000);
+    public static final Setting<Long> MULTIPLIER = Setting.wholeNumber(ID + ".menu_multiplier", 1, 1, 1000).more();
+    public static final Setting<String> AMOUNTS = Setting.text(ID + ".amounts", "").onlyIf(MENU);
+    public static final Setting<Boolean> CLICK = Setting.toggle(ID + ".bazaar_click", true).onlyIf(MENU).more();
     public static final Setting<Boolean> BAZAAR = Setting.toggle(ID + ".bazaar_panel", true);
     public static final Setting<Boolean> SIGN = Setting.toggle(ID + ".sign", true);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".done_line", true);
-    public static final Setting<String> ISLANDS = Setting.text(ID + ".islands", "");
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
+    public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
+    public static final Setting<Long> LORE_MINUTES = Setting.wholeNumber(ID + ".lore_minutes", 30, 0, 240).more();
+    public static final Setting<Boolean> REMEMBER = Setting.toggle(ID + ".remember", true).more();
+    public static final Setting<String> ISLANDS = Setting.text(ID + ".islands", "").more();
 
     static final ValueKey<Long> TARGETS = ValueKey.of(ID + "_targets", Long.class);
     static final ValueKey<Long> READY = ValueKey.of(ID + "_ready", Long.class);
     static final ValueKey<Long> COUNT = ValueKey.of(ID + "_items", Long.class);
     static final ValueKey<Long> UNITS = ValueKey.of(ID + "_units", Long.class);
-    static final ValueKey<Double> COST = ValueKey.of(ID + "_cost", Double.class);
+    static final ValueKey<Double> TOTAL = ValueKey.of(ID + "_cost", Double.class);
     static final ValueKey<Double> PROGRESS = ValueKey.of(ID + "_progress", Double.class);
     static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
     static final ValueKey<ShoppingListCard> CARD = ValueKey.of(ID + "_card", ShoppingListCard.class);
@@ -51,6 +63,11 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     private Triggers triggers;
     private Prices prices;
     private Recipes recipes;
+    private CraftSteps steps;
+    /** Beside a recipe while the list is empty: only what the player asked to see there. */
+    private Element small = Element.EMPTY;
+    private ShoppingListPanel.Extras smallOf;
+    private Element smallToggle;
     private CraftCosts costs;
     private InstantSource clock;
     private Tracker tracker;
@@ -86,7 +103,6 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
-        recipes = context.service(Recipes.class);
         costs = context.service(CraftCosts.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("shopping_list"));
@@ -94,7 +110,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         ready = context.own(values.publish(READY));
         count = context.own(values.publish(COUNT));
         units = context.own(values.publish(UNITS));
-        cost = context.own(values.publish(COST));
+        cost = context.own(values.publish(TOTAL));
         progress = context.own(values.publish(PROGRESS));
         next = context.own(values.publish(NEXT));
         card = context.own(values.publish(CARD));
@@ -103,22 +119,25 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         context.own(context.service(SignSuggestions.class).add(context.featureId(), sign));
         clipboard = context.service(ClipboardText.class);
         panels = context.service(MenuPanels.class);
+        steps = new CraftSteps(context, this::list, () -> dirty = baseline = true);
+        recipes = steps.recipes();
         context.own(panels.add(context.featureId(), contents -> menuPanel(contents.menu().orElse(null)),
-                element -> element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey))) : Optional.empty()));
+                element -> element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey)))
+                        : settings.get(CLICK) ? steps.bazaar().part(element) : Optional.empty()));
         context.own(context.service(ModCommands.class).add(context.featureId(), "buy", this));
         context.on(ItemKeyPressed.class, event -> {
             if (event.action().equals("buy_list")) pick(event);
         });
-        var preview = Ui.card("Buy list", Ui.row("Wheat", "×1,234 · 4.8k coins"), Ui.meter(0.4f));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Buy list")
-                .placement(Placement.below(Id.of("items.supercraft_presets"), 4))
+        var preview = Ui.card("Shopping list", Ui.row("Craft first", "Enchanted Bread ×3"), Ui.row("Wheat", "×1,234 · 4.8k coins"), Ui.meter(0.4f));
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Shopping list")
+                .placement(Placement.below(Id.of("items.sack_contents"), 4))
                 .activity(CARD).happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(c -> r.get(HudWidget.EXPANDED).orElse(false)
                         ? c.details() : c.normal()).orElse(Element.EMPTY))
                 .preview(CARD, new ShoppingListCard(preview, preview)).build()));
 
-        for (var setting : List.of(ITEMS, FOLLOW, PRICE, DEPTH, ROWS, MENU, MULTIPLIER, BAZAAR, SIGN,
-                LINE, ISLANDS, SupercraftPresets.TARGETS)) {
+        for (var setting : List.of(ITEMS, MAKE, PRICE, DEPTH, ROWS, MENU, MULTIPLIER, BAZAAR, SIGN,
+                LINE, ISLANDS, AMOUNTS, CLICK, TOOLTIP, COST, LORE_MINUTES)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> {
                 if (setting == ITEMS) {
@@ -129,9 +148,10 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                     }
                 }
                 dirty = true;
-                if (setting == ITEMS || setting == FOLLOW || setting == SupercraftPresets.TARGETS) {
-                    baseline = true;
+                if (setting == ITEMS || setting == MAKE || setting == DEPTH || setting == LORE_MINUTES) baseline = true;
+                if (setting == ITEMS) {
                     clear();
+                    steps.refresh(false);
                 }
                 if (setting == SIGN) sign.update(previous, settings.get(SIGN));
             }));
@@ -186,7 +206,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         String key = settings.get(MENU) ? ShoppingListPanel.recipe(menu, prices).orElse(null) : null;
         if (key != null) {
             String text = ShoppingListBook.lists(settings.get(ITEMS), key, ShoppingListBook.name(prices, key))
-                    ? "Take off buy list" : "Add to buy list";
+                    ? "Take off shopping list" : "Add to shopping list";
             if (!key.equals(toggleKey) || !text.equals(toggleText)) {
                 toggleKey = key;
                 toggleText = text;
@@ -194,10 +214,27 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             }
         } else toggle = Element.EMPTY;
         if (key == null) toggleKey = "";
+        var extras = steps.extras();
         var body = panel == null ? Element.EMPTY : panel.draw(menu, settings.get(MENU),
-                settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR), toggle);
+                settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR), toggle, extras);
+        if (body != Element.EMPTY) return body;
         // Beside every recipe, also for players without a list: only the small button then, no card.
-        return body != Element.EMPTY ? body : toggle;
+        if (key == null || extras.unlock().isEmpty() && extras.below().isEmpty()) return toggle;
+        if (smallOf != extras || smallToggle != toggle) {
+            var rows = new ArrayList<Element>(extras.unlock());
+            rows.addAll(extras.below());
+            rows.add(toggle);
+            small = Ui.card(Ui.header(extras.below().isEmpty() ? "Recipe" : "Craft amounts"), rows);
+            smallOf = extras;
+            smallToggle = toggle;
+        }
+        return small;
+    }
+
+    /** What the player wants, as far as it is known which profile is open. */
+    private String list() {
+        // The settings editor still holds the last profile's text while the new UUID is in flight.
+        return profile == null ? Objects.requireNonNullElse(pending, "") : settings.get(ITEMS);
     }
 
     private void toggle(String key) {
@@ -208,10 +245,10 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     private String change(String key, long amount) {
         String name = ShoppingListBook.name(prices, key);
         var next = ShoppingListBook.toggle(settings.get(ITEMS), key, name, amount);
-        if (next.isEmpty()) return "The buy list holds " + PinList.MOST + " items";
+        if (next.isEmpty()) return "The shopping list holds " + ShoppingListBook.MOST + " items";
         settings.set(ITEMS, next.get().text());
         panels.refresh();
-        return name + (next.get().pinned() ? " is on the buy list" : " is off the buy list");
+        return name + (next.get().pinned() ? " is on the shopping list" : " is off the shopping list");
     }
 
     /** The key over an item in any menu, a Forge recipe's too. */
@@ -219,37 +256,37 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         String name = WikiTitles.clean(event);
         String key = event.item().map(prices::priceKey).filter(id -> !id.isBlank())
                 .or(() -> prices.idForName(name)).orElse(null);
-        alerts.urgent(key == null ? name.isEmpty() ? "Point at an item" : name + " can't go on the buy list"
+        alerts.urgent(key == null ? name.isEmpty() ? "Point at an item" : name + " can't go on the shopping list"
                 : change(key, 1), 2);
     }
 
     /** {@code /sbu buy Enchanted Bread 64}, another amount to change it, the same again to take it off, or {@code clear}. */
     @Override public String run(String input) {
-        if (input.isEmpty()) return settings.get(ITEMS).isBlank() ? "Name an item, then how many" : "Buy list: "
-                + String.join(", ", ShoppingListBook.resolve(settings.get(ITEMS), "", prices, recipes).goals().stream()
+        if (input.isEmpty()) return settings.get(ITEMS).isBlank() ? "Name an item, then how many" : "Shopping list: "
+                + String.join(", ", ShoppingListBook.resolve(settings.get(ITEMS), prices, recipes).goals().stream()
                 .map(g -> ShoppingListCard.count(g.amount()) + "× " + ShoppingListBook.name(prices, g.key())).toList());
         if (input.equalsIgnoreCase("copy")) {
             if (previous == null || previous.leaves().isEmpty()) return "Nothing left to buy";
             return clipboard.write(previous.leaves().stream().map(l -> l.units() + "x " + l.name())
-                    .collect(java.util.stream.Collectors.joining("\n"))) ? "Buy list copied" : "Clipboard unavailable";
+                    .collect(java.util.stream.Collectors.joining("\n"))) ? "Shopping list copied" : "Clipboard unavailable";
         }
         if (input.equalsIgnoreCase("clear")) {
             settings.set(ITEMS, "");
-            return "Buy list cleared";
+            return "Shopping list cleared";
         }
         var amount = java.util.regex.Pattern.compile("(?<name>.+?)[ :](?<count>[\\d.,]+[kKmMbB]?)").matcher(input);
         // A name may end in a number, so the whole text goes first.
         String name = input;
         long count = 1;
         boolean counted = false;
-        var book = ShoppingListBook.resolve(ShoppingListBook.targetKey(input), "", prices, recipes);
+        var book = ShoppingListBook.resolve(ShoppingListBook.targetKey(input), prices, recipes);
         if (book.goals().isEmpty() && amount.matches()) {
             counted = true;
             name = amount.group("name");
             count = PinList.parse("x:" + amount.group("count")).pins().stream().findFirst()
                     .map(PinList.Pin::goal).filter(OptionalLong::isPresent).map(OptionalLong::getAsLong)
                     .orElseThrow(() -> new IllegalArgumentException("How many? " + amount.group("count")));
-            book = ShoppingListBook.resolve(ShoppingListBook.targetKey(name), "", prices, recipes);
+            book = ShoppingListBook.resolve(ShoppingListBook.targetKey(name), prices, recipes);
         }
         if (book.goals().isEmpty()) return "Unknown item: " + name;
         String key = book.goals().getFirst().key();
@@ -260,7 +297,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             if (resized.isPresent()) {
                 settings.set(ITEMS, resized.get());
                 panels.refresh();
-                return listed + ": " + ShoppingListCard.count(count) + " on the buy list";
+                return listed + ": " + ShoppingListCard.count(count) + " on the shopping list";
             }
         }
         return change(key, count);
@@ -280,13 +317,16 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             if (pending == null && synced.text != null && !synced.text.equals(settings.get(ITEMS))) {
                 pending = settings.get(ITEMS);
             }
-            String text = pending == null ? ShoppingListBook.restore(tracker) : pending;
-            if (pending != null) ShoppingListBook.save(tracker, pending);
+            String stored = pending == null ? ShoppingListBook.restore(tracker) : pending;
+            String text = ShoppingListBook.join(tracker, stored, settings.get(PLANS));
+            if (pending != null || !text.equals(stored)) ShoppingListBook.save(tracker, text);
+            if (!settings.get(PLANS).isBlank()) ShoppingListBook.joined(tracker);
             pending = null;
             if (!text.equals(settings.get(ITEMS))) settings.set(ITEMS, text);
             synced.text = settings.get(ITEMS);
         }
         dirty = baseline = true;
+        steps.refresh(false);
     }
 
     private void reset() {
@@ -299,6 +339,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         previous = null;
         lastInputs = null;
         panel = null;
+        steps.needs(null);
         sign.update(null, false);
         targets.clear();
         ready.clear();
@@ -312,19 +353,17 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     }
 
     private void refresh() {
-        // The settings editor still holds the last profile's text while the new UUID is in flight.
-        String items = profile == null ? Objects.requireNonNullElse(pending, "") : settings.get(ITEMS);
-        String plans = settings.get(FOLLOW) ? settings.get(SupercraftPresets.TARGETS) : "";
-        if (items.isBlank() && plans.isBlank()) return;
+        String items = list();
+        if (items.isBlank()) return;
         if (!dirty && recipeVersion == recipes.version() && costVersion == costs.version()
                 && previous != null && previous.npc() == (prices.valuation() == Valuation.NPC)) return;
         dirty = false;
         recipeVersion = recipes.version();
         costVersion = costs.version();
-        var book = ShoppingListBook.resolve(items, plans, prices, recipes);
+        var book = ShoppingListBook.resolve(items, prices, recipes);
         var snapshot = sacks;
         long now = clock.millis();
-        var stock = CraftPlanner.stock(new CraftPlanBook(), null, inventory, snapshot, now, 0);
+        var stock = CraftPlanner.stock(steps.book(), steps.open(), inventory, snapshot, now, settings.get(LORE_MINUTES));
         var inputs = new ShoppingListPlan.Inputs(recipes, prices, costs, key -> {
             String name = ShoppingListBook.name(prices, key);
             var held = stock.apply(new CraftPlanBook.Item(name, Optional.of(key)));
@@ -334,7 +373,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             return new CraftPlanner.Stock(held.amount(), held.mark(),
                     SackCard.age(Math.max(0, now - entry.get().readMillis())));
         }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
-                key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key));
+                key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key),
+                settings.get(MAKE).equals("craft"));
         var plan = inputs.plan(book);
         if (plan.targets().isEmpty()) {
             clear();
@@ -354,7 +394,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         if (plan.leaves().isEmpty()) next.clear(); else next.set(plan.leaves().getFirst().name());
         var view = ShoppingListCard.build(plan, settings.get(ROWS).intValue(), settings.get(ISLANDS),
                 values.get(SkyblockValues.ISLAND).orElse(""),
-                currency -> ShopOffer.balance(values, currency));
+                currency -> ShopOffer.balance(values, currency), name -> steps.book().lock(name), settings.get(COST));
+        steps.needs(plan);
         if (view == null) card.clear(); else card.set(view);
         transitions(plan, inputs);
         previous = plan;
@@ -373,7 +414,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                 if (!increased) continue;
                 lastReady = target.name();
                 triggers.fire(READY.id(), Map.of("item", target.name(), "amount", target.goal().amount()));
-                // Craft plan counts the same item to the same end.
+                // CraftSteps counts the same item to the same end.
                 String news = OneVoice.crafted(target.name());
                 if (settings.get(LINE) && !(target.done() && voice.told(news))) {
                     alerts.line(target.name() + (target.done() ? " done" : " ready to craft"), 3);

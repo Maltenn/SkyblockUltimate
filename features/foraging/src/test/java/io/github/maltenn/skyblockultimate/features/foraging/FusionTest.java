@@ -288,7 +288,7 @@ class FusionTest {
         assertTrue(draw(-1, false).contains("Counts one until"));
         page("Fusion Box");
         String view = draw(-1, false);
-        assertTrue(view.contains("×7 · +700"), view);
+        assertTrue(view.contains("×7 · +693"), view);
         assertTrue(view.contains("5 Cinderbat + 2 Birries"), view);
         chat(LINE);
         // Two shards come out: 400 for 100, six more times.

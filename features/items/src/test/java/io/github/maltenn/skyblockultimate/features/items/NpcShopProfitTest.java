@@ -260,7 +260,7 @@ class NpcShopProfitTest {
         var god = trade("GOD_POTION_2", "God Potion", "1,500 Bits");
         game.prices().bazaar("GOD_POTION_2", 3100000, 3000000);
         assertFalse(panel(menu("community_shop", "Community Shop", god)).contains("Resale"));
-        assertTrue(lines(god, false).contains("Coins per Bit: 2k"));
+        // Coins per Bit is a line of Bits and Booster Cookie (features/everyday, BitsShop).
         assertFalse(lines(god, false).stream().anyMatch(s -> s.startsWith("Resale") || s.startsWith("Per Bits")));
         for (String type : List.of("bazaar", "auction_view", "community_shop")) {
             assertFalse(panel(menu(type, "Shop", ring)).contains("Resale"));

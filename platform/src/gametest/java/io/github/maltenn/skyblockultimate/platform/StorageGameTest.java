@@ -92,7 +92,7 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 mod.commandKeys().sender.sink = sink;
                 c.options.guiScale().set(scale);
                 c.resizeGui();
-                mod.services().modCommands().run("find forget all");
+                for (int i = 0; i < 2; i++) mod.services().modCommands().run("find forget all"); // it asks first
                 previous.ifPresent(mod.session()::accept);
                 mod.session().accept(board);
             });

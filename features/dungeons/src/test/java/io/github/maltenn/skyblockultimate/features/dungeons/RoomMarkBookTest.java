@@ -161,6 +161,47 @@ class RoomMarkBookTest {
         assertTrue(book.on("Route"));
     }
 
+    private static RoomMark foreign(String room, int x, int y) {
+        return new RoomMark(room, "mark", x, y, 0, "", 0, RoomMark.WAITING, new RoomMarkLook(-1, "box", ""), "Odin");
+    }
+
+    @Test void marksOfAnotherModWaitForTheHeightOfTheirRoom() {
+        book.place("Altar", new Vec3(1, -30, 0), "Mine");
+        var brought = book.bring(List.of(foreign("Altar", 1, 70), foreign("Altar", 2, 70), foreign("Altar", 3, 300), foreign("Andesite", 2, 70)), true);
+        assertEquals(4, brought.added().size());
+        var copy = new RoomMarkBook();
+        copy.load(book.save());
+        assertEquals(book.all(), copy.all());
+        assertTrue(book.settle("Altar", 100));
+        assertFalse(book.settle("Altar", 100));
+        // One stood on a mark of the player, one lay far above the roof.
+        assertEquals(List.of(1, 2), book.inRoom("Altar").stream().map(RoomMark::x).toList());
+        assertEquals("pack", book.inRoom("Altar").getLast().source());
+        assertEquals(-30, book.inRoom("Altar").getLast().y());
+        assertTrue(book.inRoom("Andesite").getFirst().waiting());
+        copy.load(book.save());
+        assertEquals(book.all(), copy.all());
+        assertEquals(new RoomMarkBook.Brought(List.of(), 2, 0), copy.bring(List.of(foreign("Altar", 2, 70), foreign("Andesite", 2, 70)), true),
+                "the roof is remembered, so the same pack brings nothing twice");
+        assertEquals(2, book.undo(brought.added()));
+        assertEquals(List.of("Mine"), book.all().stream().map(RoomMark::label).toList());
+        assertEquals(2, copy.clear(null, "imported"));
+    }
+
+    @Test void aBigPackLeavesRoomForThePlayer() {
+        var many = new ArrayList<RoomMark>();
+        for (String room : RoomMarkBook.ROOMS) for (int x = 0; x < 61; x++) many.add(foreign(room, x, 70));
+        var brought = book.bring(many, true);
+        assertEquals(RoomMarkBook.FOREIGN, brought.added().size());
+        assertEquals(many.size() - RoomMarkBook.FOREIGN, brought.over());
+        assertTrue(brought.added().stream().filter(m -> m.room().equals(brought.added().getFirst().room())).count() <= RoomMarkBook.FOREIGN_ROOM);
+        assertTrue(book.place("Altar", P, "Mine"));
+        assertTrue(book.learn("Altar", "chest", P, taken, true).isPresent());
+        var copy = new RoomMarkBook();
+        copy.load(book.save());
+        assertEquals(book.all(), copy.all());
+    }
+
     @Test void theirMineIsNeverASecondMine() {
         book.merge(List.of(new RoomMark("Altar", "mark", 1, 0, 0, "", 0, "imported", RoomMarkLook.PLAIN, "mine")), true);
         assertEquals(Map.of("Imported", 1), book.packs());

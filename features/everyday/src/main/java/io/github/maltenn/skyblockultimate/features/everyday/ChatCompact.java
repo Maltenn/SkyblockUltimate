@@ -37,8 +37,6 @@ public final class ChatCompact implements Feature {
     public static final Setting<Long> COINS_MIN = Setting.wholeNumber(PREFIX + "coins_min", 10000, 1000, 1000000000).onlyIf(COINS);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> STASH = Setting.toggle(PREFIX + "stash", true);
-    public static final Setting<Boolean> STASH_REPEATS = Setting.toggle(PREFIX + "stash_repeats", true).more().onlyIf(STASH);
-    public static final Setting<Long> STASH_MIN = Setting.wholeNumber(PREFIX + "stash_min", 0, 0, 1000000000).onlyIf(STASH);
     public static final Setting<Boolean> STASH_ADDED = Setting.toggle(PREFIX + "stash_added", true);
     static final ValueKey<Long> COMPACTED = ValueKey.of("chat_compact.compacted", Long.class);
     static final ValueKey<String> LAST_KIND = ValueKey.of("chat_compact.last_kind", String.class);
@@ -95,7 +93,7 @@ public final class ChatCompact implements Feature {
         context.own(context.service(ChatFilter.class).addFold(context.featureId(), stash));
         context.own(settings.onChange(ENABLED, ignored -> stash.clear()));
         context.own(settings.onChange(STASH, ignored -> stash.clear()));
-        context.own(settings.onChange(STASH_MIN, ignored -> stash.clear()));
+        context.own(settings.onChange(ChatFilters.STASH_MIN, ignored -> stash.clear()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> stash.clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> stash.clear()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> stash.clear()));

@@ -44,7 +44,7 @@ public final class SlayerLevel implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("combat.slayer_level.hud", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("combat.slayer_level.panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("combat.slayer_level.tooltip", true);
-    public static final Setting<Boolean> ALERT = Setting.toggle("combat.slayer_level.alert", true);
+    public static final Setting<Boolean> ALERT = Setting.toggle("combat.slayer_level.alert", false);
     public static final Setting<Long> NEAR = Setting.wholeNumber("combat.slayer_level.near_bosses", 1, 0, 20);
     public static final Setting<Long> BONUS = Setting.wholeNumber("combat.slayer_level.xp_bonus_percent", 0, 0, 200);
 

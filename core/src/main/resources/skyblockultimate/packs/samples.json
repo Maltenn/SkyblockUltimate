@@ -15,7 +15,7 @@
           "garden.fever_fx.enabled": true,
           "garden.bps.low_alert": 10,
           "performance.particles.enabled": true,
-          "everyday.chat_repeat.enabled": true
+          "everyday.chat_filter.repeats": true
         },
         "look": "SBU1-UkgKJQVQYSi44IWSJlvkxP4",
         "hud": {
@@ -91,7 +91,7 @@
           "performance.fire.enabled": true,
           "performance.status_icons.enabled": true,
           "performance.dead.enabled": true,
-          "everyday.chat_repeat.enabled": true,
+          "everyday.chat_filter.repeats": true,
           "items.inventory_tidy.enabled": true
         },
         "look": "SBU1-UpAJAytwAUi5oKWSgKZEj4Y"

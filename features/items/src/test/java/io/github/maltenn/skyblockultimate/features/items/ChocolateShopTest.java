@@ -43,6 +43,8 @@ class ChocolateShopTest {
                 .contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), shops));
         settings = game.kernel().settings();
+        assertFalse(settings.get(YEARLY), "off until the player asks");
+        settings.set(YEARLY, true);
         values = game.session().values();
         game.prices().npc("BAR", 4200).npc("B", 756);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

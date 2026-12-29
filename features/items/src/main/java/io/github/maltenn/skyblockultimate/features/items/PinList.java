@@ -18,6 +18,11 @@ record PinList(List<Pin> pins, int errors) {
     private static final Pattern AMOUNT = Pattern.compile("(\\d+(?:,\\d{3})*+(?:\\.\\d+)?)([kKmMbB]?)");
 
     static PinList parse(String text) {
+        return parse(text, MOST);
+    }
+
+    /** @param most how many entries count, the rest is left out */
+    static PinList parse(String text, int most) {
         var pins = new ArrayList<Pin>();
         var seen = new HashSet<String>();
         int errors = 0;
@@ -40,7 +45,7 @@ record PinList(List<Pin> pins, int errors) {
             }
             if (bad) errors++;
             pins.add(new Pin(query, goal, low));
-            if (pins.size() == MOST) break;
+            if (pins.size() == most) break;
         }
         return new PinList(List.copyOf(pins), errors);
     }
@@ -50,6 +55,10 @@ record PinList(List<Pin> pins, int errors) {
 
     /** Takes a pin off by any of its spellings, goals included, or puts the item last. Empty when 12 are taken. */
     static Optional<Toggled> toggle(String text, String id, String name) {
+        return toggle(text, id, name, MOST);
+    }
+
+    static Optional<Toggled> toggle(String text, String id, String name, int most) {
         var kept = new ArrayList<String>();
         boolean found = false;
         for (String part : SEPARATOR.split(text == null ? "" : text)) {
@@ -61,7 +70,7 @@ record PinList(List<Pin> pins, int errors) {
         if (found) return Optional.of(new Toggled(String.join("; ", kept), false));
         // INK_SACK:4 would read as a goal of four, so such an item goes by its name.
         String query = id.isEmpty() || id.matches(".*[;,:<].*") ? name : id;
-        if (query.isBlank() || query.matches(".*[;,:<].*") || parse(text).pins().size() >= MOST) return Optional.empty();
+        if (query.isBlank() || query.matches(".*[;,:<].*") || parse(text, most).pins().size() >= most) return Optional.empty();
         kept.add(query);
         return Optional.of(new Toggled(String.join("; ", kept), true));
     }

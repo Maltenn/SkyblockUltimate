@@ -1,4 +1,4 @@
-package io.github.maltenn.skyblockultimate.features.performance;
+package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import java.time.Duration;

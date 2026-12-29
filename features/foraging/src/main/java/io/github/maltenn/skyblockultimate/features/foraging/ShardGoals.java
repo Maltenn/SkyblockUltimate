@@ -94,7 +94,10 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     private GoalBook book;
     private BoxBook box;
     private GoalPlan plan = GoalPlan.NONE;
+    /** The Fusion Machine's own book, as {@link #look} read it last. */
+    private FusionBook fused = new FusionBook();
     private Element view = Element.EMPTY;
+    private Map<String, Long> amounts = Map.of();
     private String moved = "";
     private long movedAt;
     private boolean due, dueLive;
@@ -291,10 +294,14 @@ public final class ShardGoals implements Feature, ModCommands.Command {
         return source.equals("buy_order") ? prices.bazaarSell(id) : prices.bazaarBuy(id);
     }
 
+    private long stock(String id) {
+        return amounts.getOrDefault(id, 0L) + book.change(id) + fused.delta(id);
+    }
+
     private GoalPlan look() {
-        var amounts = box.amounts();
-        var fused = FusionBook.decode(fusionTracker::label);
-        return GoalPlan.of(book, box, id -> amounts.getOrDefault(id, 0L) + book.change(id) + fused.delta(id),
+        amounts = box.amounts();
+        fused = FusionBook.decode(fusionTracker::label);
+        return GoalPlan.of(book, box, this::stock,
                 values.get(Attributes.TABLE).orElse(null), this::price, clock.millis());
     }
 
@@ -328,7 +335,8 @@ public final class ShardGoals implements Feature, ModCommands.Command {
         if (moved.isEmpty() || plan.row(moved) == null) card.clear();
         else card.set(new GoalCard(plan, moved));
         parts.clear();
-        view = GoalCard.panel(plan, values.get(SkyblockValues.ISLAND).orElse(""), settings.get(ROWS), parts);
+        view = GoalCard.panel(plan, values.get(SkyblockValues.ISLAND).orElse(""), settings.get(ROWS),
+                GoalFusion.ways(plan, fused, this::stock, this::price), parts);
         panels.refresh();
     }
 

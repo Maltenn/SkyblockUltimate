@@ -212,7 +212,7 @@ public final class CommandTable {
             cmd("find", Group.FIND, "Which chest on your island has it").also("chest", "chests")
                     .needs("items.island_chests", SKYBLOCK)
                     .form("<item>", "Mark the chests", "enchanted iron").form("clear", "Take the marks away")
-                    .form("forget all", "Forget every chest of this profile"),
+                    .form("forget all", "Forget every chest of this profile; it asks first"),
             cmd("storage", Group.FIND, "Search everything you own").also("backpack", "enderchest", "sacks", "items")
                     .needs("items.storage", SKYBLOCK)
                     .form("", "Open the storage screen")
@@ -294,8 +294,9 @@ public final class CommandTable {
                     .form("set <look>", "Change the nearest: color, shape, size, kind, class or phase", "set red box large")
                     .form("remove", "Take the nearest away")
                     .form("share", "Copy this room's").form("share all", "Copy every room's")
-                    .form("import", "Look at marks you copied").form("import confirm", "Add them")
+                    .form("import", "Look at marks you copied, also an Odin pack").form("import confirm", "Add them")
                     .form("import cancel", "Leave them out")
+                    .form("import undo", "Take the last import back")
                     .form("pack", "List your packs").form("pack use <pack>", "New marks go there", "pack use solo")
                     .form("clear mine", "Remove your marks in this room, or: clear mine all")
                     .form("clear learned", "Forget the secrets found here, or: clear learned all")
@@ -323,6 +324,16 @@ public final class CommandTable {
                     .form("", "Show them").form("<time>", "Count down", "4m")
                     .form("start <timer> <time>", "Start timer a, b or c", "start a 4m")
                     .form("pause", "Pause, or go on").form("lap", "Note a lap").form("finish", "Stop it").form("reset", "Set it back"),
+            cmd("carry", Group.TRACK, "Count what you carry others through").also("carries", "customer", "customers", "boost")
+                    .needs("combat.carry", SKYBLOCK)
+                    .form("list", "Show your customers")
+                    .form("add <player> <carry> <amount> [price each]", "Note an order", "add Steve eman4 5 1.2m")
+                    .form("done <player> <carry> [amount]", "Count by hand; -1 takes one back", "done Steve eman4")
+                    .form("paid <player> <coins>", "Note coins you got", "paid Steve 3m")
+                    .form("price <player> <carry> <coins>", "Price of one", "price Steve eman4 1.2m")
+                    .form("remove <player> [carry]", "Take one away", "remove Steve")
+                    .form("undo", "Take back the last change").form("clear done", "Take finished customers away")
+                    .form("clear", "Delete all; it asks first").form("clear confirm", "Really delete all"),
             cmd("safari", Group.TRACK, "What your last Safari visits brought").also("critter", "critters")
                     .needs("foraging.safari_runs", SKYBLOCK)
                     .form("", "Your last visits"),
@@ -405,7 +416,7 @@ public final class CommandTable {
             cmd("shops", Group.TRACK, "What you bought from and sold to NPCs").also("trades", "purchases", "shophistory")
                     .needs("items.npc_history", SKYBLOCK).same(Map.of("list", "", "reset", "clear"))
                     .form("", "Your last trades").form("<item>", "Only this item", "bait").form("clear", "Forget them all"),
-            cmd("buy", Group.TRACK, "What you still have to buy").also("shopping", "shoppinglist", "buylist", "materials")
+            cmd("buy", Group.TRACK, "What you still have to get").also("shopping", "shoppinglist", "buylist", "materials", "plan", "craftplan")
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
                     .form("<item> <amount>", "How many you need", "Enchanted Iron 128")

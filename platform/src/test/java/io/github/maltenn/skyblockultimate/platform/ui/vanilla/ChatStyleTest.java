@@ -8,8 +8,10 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Range;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatFilters;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.Tab;
 import java.util.ArrayList;
@@ -38,6 +40,19 @@ class ChatStyleTest {
         ChatPatterns.register(catalog);
         ChatStyle.setCatalog(catalog);
         ChatStyle.reset();
+    }
+
+    /** Chat filter lists the switches, the chat's look reads them: the same ids and defaults on both sides. */
+    @Test
+    void theSystemTabSwitchesAreThoseOfChatFilter() {
+        var listed = java.util.Map.of(ChatFold.SEPARATORS, ChatFilters.TAB_SEPARATORS, ChatFold.LOBBY, ChatFilters.TAB_LOBBY,
+                ChatFold.ABILITY, ChatFilters.TAB_ABILITY, ChatFold.ADS, ChatFilters.TAB_ADS,
+                ChatFold.SKY_MALL, ChatFilters.TAB_SKY_MALL, ChatFold.SACKS, ChatFilters.TAB_SACKS,
+                ChatFold.TRAVEL, ChatFilters.TAB_TRAVEL, ChatFold.PRESENCE, ChatFilters.TAB_PRESENCE);
+        for (ChatFold fold : ChatFold.values()) {
+            assertEquals(listed.get(fold).id(), ChatStyle.foldSetting(fold).id());
+            assertEquals(listed.get(fold).defaultValue(), ChatStyle.foldSetting(fold).defaultValue());
+        }
     }
 
     @AfterEach

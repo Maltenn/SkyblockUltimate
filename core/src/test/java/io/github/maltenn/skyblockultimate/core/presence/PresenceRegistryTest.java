@@ -87,14 +87,14 @@ class PresenceRegistryTest {
     }
 
     @Test void privateSourcesAndPrefixes() {
-        for (String key : List.of("party.members", "chat.bridge_last_name", "combat.player_tags_names",
+        for (String key : List.of("party.members", "chat.bridge_last_name", "combat.player_tags_names", "carry.last_customer",
                 "dungeon.team_lowest", "garden.plot", "prices.item", "garden.visitor_names")) {
             values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(key, String.class)).set("private");
         }
         values.publish(SkyblockValues.ISLAND).set("garden");
         values.publish(SkyblockValues.AREA).set("private");
         registry.show(lines("{party.members}{chat.bridge_last_name}{combat.player_tags_names}",
-                "{dungeon.team_lowest}{garden.plot}{prices.item}"));
+                "{dungeon.team_lowest}{garden.plot}{prices.item}{carry.last_customer}"));
         assertEquals(1, send(0).size());
         registry.show(lines("{skyblock.area}", "safe"));
         var second = send(15);
@@ -103,6 +103,17 @@ class PresenceRegistryTest {
         registry.show(lines("{prices.item}", "{garden.visitor_names}"));
         assertEquals(1, send(30).size());
         assertTrue(errors.isEmpty());
+    }
+
+    @Test void buttons() {
+        var button = new PresenceActivity.Button("Open", "https://example.com/a");
+        registry.show(lines("safe", "").with(List.of(button)));
+        assertEquals("[{\"label\":\"Open\",\"url\":\"https://example.com/a\"}]", send(0).getAsJsonArray("buttons").toString());
+        registry.show(lines("safe", ""));
+        assertFalse(send(15).has("buttons"));
+        assertThrows(IllegalArgumentException.class, () -> new PresenceActivity.Button("x".repeat(33), "https://example.com"));
+        assertThrows(IllegalArgumentException.class, () -> new PresenceActivity.Button("Open", "http://example.com"));
+        assertThrows(IllegalArgumentException.class, () -> lines("", "").with(List.of(button, button, button)));
     }
 
     @Test void stackAndPoll() {

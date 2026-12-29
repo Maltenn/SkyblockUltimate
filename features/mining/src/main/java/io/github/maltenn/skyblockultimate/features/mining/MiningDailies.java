@@ -49,9 +49,9 @@ public final class MiningDailies implements Feature {
     static final long RAFFLE_ENDING = 30;
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> KING_REMIND = Setting.toggle(ID + ".king_remind", true);
-    public static final Setting<Long> CULT_REMIND_SECONDS = Setting.wholeNumber(ID + ".cult_remind_seconds", 60, 0, 600);
+    public static final Setting<Long> CULT_REMIND_SECONDS = Setting.wholeNumber(ID + ".cult_remind_seconds", 0, 0, 600);
     public static final Setting<Boolean> CULT_ANYWHERE = Setting.toggle(ID + ".cult_anywhere", false);
-    public static final Setting<Long> CULT_HUD_MINUTES = Setting.wholeNumber(ID + ".cult_hud_minutes", 10, 0, 60);
+    public static final Setting<Long> CULT_HUD_MINUTES = Setting.wholeNumber(ID + ".cult_hud_minutes", 0, 0, 60);
     public static final Setting<Boolean> DON = Setting.toggle(ID + ".don", true);
     public static final Setting<Boolean> RAFFLE = Setting.toggle(ID + ".raffle", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
@@ -320,12 +320,16 @@ public final class MiningDailies implements Feature {
         if (active && !cultRunning) triggers.fire(Id.of("mining.cult_started"), Map.of());
         cultRunning = active;
         long until = seconds(now, meeting.start());
-        if (!active && (arrivalSeconds >= 2 || ready() || until == settings.get(CULT_REMIND_SECONDS))
-                && until <= settings.get(CULT_REMIND_SECONDS) && (inMines() || settings.get(CULT_ANYWHERE))
+        long remind = settings.get(CULT_REMIND_SECONDS);
+        long lead = remind > 0 ? remind : 60; // the player's own rules hear of it also without the reminder
+        if (!active && (arrivalSeconds >= 2 || ready() || until == lead)
+                && until <= lead && (inMines() || settings.get(CULT_ANYWHERE))
                 && state.lastCultStart() != meeting.start().getEpochSecond()) {
             stampCult(meeting.start());
-            alerts.line("Star Cult meeting in " + countdown(until), 5);
-            ping();
+            if (remind > 0) {
+                alerts.line("Star Cult meeting in " + countdown(until), 5);
+                ping();
+            }
             triggers.fire(Id.of("mining.cult_soon"), Map.of("seconds", until));
         }
     }

@@ -56,6 +56,8 @@ class SlayerLevelTest {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         lines = Lines.of(harness);
+        assertFalse(harness.kernel().settings().get(SlayerLevel.ALERT), "off until the player turns it on");
+        harness.kernel().settings().set(SlayerLevel.ALERT, true);
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));

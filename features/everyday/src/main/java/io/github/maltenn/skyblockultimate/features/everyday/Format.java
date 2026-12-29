@@ -15,6 +15,11 @@ final class Format {
         return ShortNumber.of(value);
     }
 
+    /** One decimal below 1,000 (170.5), otherwise short (1.2M). */
+    static String coins(double value) {
+        return Math.abs(value) < 1_000 ? one(value) : shortNumber(value);
+    }
+
     /** {@code +1,234} or {@code −12}, with the minus sign losses have on every card. */
     static String signed(long value) {
         String digits = Long.toString(value);

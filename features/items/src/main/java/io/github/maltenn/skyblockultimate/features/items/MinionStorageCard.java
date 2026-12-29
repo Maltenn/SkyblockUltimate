@@ -55,7 +55,7 @@ final class MinionStorageCard {
             rows.add(Ui.row("Storage", "Full", Tone.DANGER));
         } else if (output.hoursToFull().isPresent()) {
             long minutes = output.minutes();
-            rows.add(Ui.row("Full in", CookieAndBits.duration(minutes * 60),
+            rows.add(Ui.row("Full in", FactoryCards.shortTime(minutes * 60),
                     output.hoursToFull().getAsDouble() < 1 ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (output.itemsPerHour() > 0) {

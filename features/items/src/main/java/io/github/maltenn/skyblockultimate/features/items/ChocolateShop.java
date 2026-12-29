@@ -32,7 +32,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
     public static final Setting<Long> WARN_PERCENT = Setting.wholeNumber(ID + ".warn_percent", 50, 1, 100);
     public static final Setting<Boolean> GUARD = Setting.toggle(ID + ".guard", false);
     public static final Setting<Long> GUARD_PERCENT = Setting.wholeNumber(ID + ".guard_percent", 0, 0, 100);
-    public static final Setting<Boolean> YEARLY = Setting.toggle(ID + ".yearly_line", true);
+    public static final Setting<Boolean> YEARLY = Setting.toggle(ID + ".yearly_line", false);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 30, 0, 240);
 
     public static final ValueKey<Long> BALANCE = ValueKey.of("items.chocolate_balance", Long.class);
@@ -107,7 +107,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         session = COUNTS.of(values);
         blocked.set(session.count);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate value")
-                .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
+                .placement(Placement.below(Id.of("everyday.bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(
                         r.get(BALANCE).map(n -> wallet == null ? "~" + Format.shortNumber(n)

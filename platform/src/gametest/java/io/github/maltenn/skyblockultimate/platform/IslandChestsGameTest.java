@@ -42,7 +42,7 @@ record IslandChestsGameTest(ClientGameTestContext context, TestSingleplayerConte
                 chat("Profile ID: 00000000-0000-0000-0000-000000001234");
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
                 if (!testProfile()) throw new AssertionError("Missing chest test profile");
-                mod.services().modCommands().run("find forget all");
+                forgetChests();
             });
             open(single, 27);
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -79,7 +79,7 @@ record IslandChestsGameTest(ClientGameTestContext context, TestSingleplayerConte
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(c -> {
-                if (testProfile()) mod.services().modCommands().run("find forget all");
+                if (testProfile()) forgetChests();
                 mod.session().accept(location);
                 mod.session().accept(board);
                 profile.ifPresent(name -> chat("You are playing on profile: " + name));
@@ -87,6 +87,11 @@ record IslandChestsGameTest(ClientGameTestContext context, TestSingleplayerConte
             });
             for (var pos : positions) world.getServer().runCommand("setblock " + coords(pos) + " air");
         }
+    }
+
+    /** It asks first, so it takes two. */
+    private void forgetChests() {
+        for (int i = 0; i < 2; i++) mod.services().modCommands().run("find forget all");
     }
 
     private boolean testProfile() {
