@@ -398,4 +398,26 @@ class BloodCampTest {
         assertFalse(game.session().mobs().wanted());
         assertTrue(shapes().isEmpty());
     }
+
+    /** Marc's F5 run of 2026-12-29: "Kill blood" came while he was 128 m away. */
+    @Test
+    void fromAfarBloodIsQuiet() {
+        tracker.setLabel("F5.history", HISTORY);
+        watcher(OPEN);
+        scan();
+        assertEquals(0L, values.get(LEFT).orElseThrow());
+        game.accept(new Facts.Entities("Me", 120, 64, 0, List.of()));
+        watcher(MOVE);
+        for (int i = 0; i < 40; i++) {
+            now += 1000;
+            game.ticks(20);
+        }
+        assertEquals(List.of(), game.alerts());
+        assertTrue(values.get(LEFT).isEmpty(), "nobody can count the mobs from there");
+        assertTrue(values.get(CARD).isEmpty());
+        scan();
+        game.ticks(2);
+        assertTrue(values.get(CARD).isPresent());
+    }
+
 }

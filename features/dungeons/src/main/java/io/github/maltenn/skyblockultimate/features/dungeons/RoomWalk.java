@@ -110,7 +110,7 @@ final class RoomWalk {
             Arrays.fill(out, -1);
             Arrays.fill(in, -1);
         }
-        for (; linked < nodes && budget > 0; budget -= digs == null ? 8 : 10) link(linked++);
+        for (; linked < nodes && budget > 0; budget -= 8) link(linked++);
         return budget;
     }
 

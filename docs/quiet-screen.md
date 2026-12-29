@@ -96,8 +96,8 @@ Activities, as many cards as were up together:
 | souls | 15 | 2 | `everyday.full_inventory`, `everyday.griffin_check` |
 | kuudra | 14 | 2 | `combat.kuudra_overview`, `everyday.full_inventory` |
 | dungeon | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.score`, `dungeons.teammates`, `everyday.full_inventory` |
-| dungeon map | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
-| role | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
+| dungeon map | 13 | 4 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score` (since 2026-12-29 the map speaks for the team) |
+| role | 13 | 4 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score` |
 | garden | 12 | 2 | `everyday.full_inventory`, `garden.hud` |
 | guides | 12 | 2 | `combat.blaze_fire`, `combat.rescue` |
 | rift | 12 | 1 | `everyday.full_inventory` |

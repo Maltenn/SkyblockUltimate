@@ -84,6 +84,35 @@ class WholeRunTest {
 
     private static final String BOSS = "You come back when the boss starts";
 
+    /** With the map in the hand it says who is where, dead or low, and the team card is not needed. */
+    @Test
+    void theMapSpeaksForTheTeam(@TempDir Path folder) {
+        var screen = new RunScreen(folder);
+        var map = new MapFixtures().tile(0, 30).tile(1, 63).tile(2, 63).tile(6, 63).tile(7, 63)
+                .mark(0, "frame").mark(1, "player").mark(2, "player").mark(6, "player").mark(7, "player");
+        screen.game.services().setDungeonMaps(new io.github.maltenn.skyblockultimate.api.world.DungeonMaps() {
+            @Override public boolean available() { return true; }
+            @Override public java.util.Optional<io.github.maltenn.skyblockultimate.api.world.MapPicture> latest() {
+                return java.util.Optional.of(map.picture(1));
+            }
+        });
+        screen.enter("77CK", "F7");
+        screen.tab(0, 0, 0, 0);
+        screen.start();
+        screen.seconds(40);
+        for (String mate : List.of("Player2", "Player3", "Player4", "Player5")) {
+            assertTrue(screen.card("dungeons.map").contains(mate), screen.cards.toString());
+        }
+        screen.dead("Player3", true);
+        screen.seconds(15);
+        assertTrue(screen.card("dungeons.map").contains("Dead"), screen.cards.toString());
+        assertFalse(screen.up.containsKey("dungeons.teammates"), screen.up.toString());
+        // The map, the run, the next step, and its words under the crosshair for a moment.
+        assertTrue(screen.mostCards <= 4, screen.crowd);
+        assertEquals(3, screen.cards.keySet().stream().filter(id -> !id.equals("dungeons.copilot_aim")).count(), screen.cards.toString());
+        assertEquals(List.of(), screen.game.errors());
+    }
+
     /** What must hold for every run, then out to the Dungeon Hub. */
     private static void over(RunScreen screen, int savers) {
         var said = new java.util.ArrayList<>(screen.said());

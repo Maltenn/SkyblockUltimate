@@ -9740,7 +9740,7 @@
           "where": "Full run in a party, F7 best, with your usual class",
           "todo": [
             "Read your role at the top before the start",
-            "Follow the line and the mark on the dungeon map",
+            "Follow the line and the mark on the dungeon map, and read the lines under it",
             "Try /sbu role rush, then /sbu role auto",
             "On F7, read your line in each boss phase",
             "F7: carry one of Maxor's crystals slowly",
@@ -9749,7 +9749,7 @@
           "judge": [
             "The role is what the party expects of your class",
             "The line goes through open doors, never into a wall",
-            "The marked room is one worth going to next",
+            "The marked room is one worth going to next, and nobody else is sent there", "The lines under the map say what each teammate really does",
             "A door teammate has opened is not called locked",
             "Your terminals on F7 match who does what",
             "Place your crystal goes away once it is placed",

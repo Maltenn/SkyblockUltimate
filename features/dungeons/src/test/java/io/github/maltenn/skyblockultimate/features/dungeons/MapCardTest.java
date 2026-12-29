@@ -141,11 +141,26 @@ class MapCardTest {
     }
 
     @Test void legendOnlyForPresentKinds() {
-        String card = MapCard.preview().toString();
+        var f = new MapFixtures().tile(0, GREEN).tile(1, 66);
+        String card = MapCard.render(card(f, new MapCard.Options(10, true, true, true, true, true, true, true, true, false,
+                MapPalette.DEFAULTS))).toString();
         assertTrue(card.contains("Entrance"));
         assertTrue(card.contains("Puzzle"));
         assertFalse(card.contains("Trap"));
         assertFalse(card.contains("0 rooms"));
+    }
+
+    @Test void theTeamStandsUnderTheMapAndIsNoWider() {
+        var f = new MapFixtures().tile(0, GREEN).tile(1, 63);
+        for (int cell : new int[] {6, 10, 16}) {
+            var plain = card(f, options(cell, true, true));
+            var with = new MapCard(plain.grid(), plain.layout(), plain.marks(), plain.me(), 0, "↑", plain.options(), Map.of(), Map.of(), -1,
+                    List.of(new TeamJobs.Job("Sixteen_Letters1", DungeonClass.TANK, "Clears Dueces Wild Long Hall", Tone.NEUTRAL, 125),
+                            new TeamJobs.Job("Al", null, "Dead", Tone.DANGER, 0)));
+            assertEquals(size(MapCard.render(plain)).width(), size(MapCard.render(with)).width(), "cell " + cell);
+            assertTrue(size(MapCard.render(with)).height() <= size(MapCard.render(plain)).height() + 20);
+            assertTrue(MapCard.render(with).toString().contains("2m 5s"));
+        }
     }
 
     @Test void aSpecialRoomHasASignOnlyWithSafeColors() {

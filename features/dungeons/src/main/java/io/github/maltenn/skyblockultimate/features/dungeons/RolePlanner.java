@@ -60,6 +60,13 @@ final class RolePlanner {
         Need(SpeedrunRole role, boolean key, String doorman, long camping, boolean cleared, long secrets, boolean enough) {
             this(role, key, doorman, camping, cleared, secrets, enough, false, false);
         }
+
+        /** The same but for the clock. */
+        boolean same(Need other) {
+            return other != null && role == other.role && key == other.key && doorman.equals(other.doorman)
+                    && camping < 0 == other.camping < 0 && cleared == other.cleared && secrets == other.secrets
+                    && enough == other.enough && waiting == other.waiting && alone == other.alone;
+        }
     }
 
     private record Link(int edge, int to, boolean open) {}
@@ -84,6 +91,9 @@ final class RolePlanner {
     private View view;
     private Map<Integer, List<Link>> links;
     private Ways ways, roots;
+    /** Ways of the grid the doors were read from: it stays the same while people walk about. */
+    private MapDecoder read;
+    private final Map<Integer, Ways> walked = new HashMap<>();
 
     void reset() {
         given.clear();
@@ -97,6 +107,11 @@ final class RolePlanner {
     RoleStep next(View seen, Need need, long time) {
         view = seen;
         now = time;
+        if (read != seen.grid) {
+            read = seen.grid;
+            links = links();
+            walked.clear();
+        }
         for (var mate : seen.mates) {
             int in = room(mate.tile());
             if (!mate.name().isEmpty() && (!stays.containsKey(mate.name()) || stays.get(mate.name()).room != in)) {
@@ -105,7 +120,6 @@ final class RolePlanner {
         }
         int own = room(seen.own);
         if (own < 0) return null;
-        links = links();
         ways = walk(own, false);
         int start = own;
         for (var room : seen.grid.rooms()) if (room.kind() == Kind.ENTRANCE) start = room.first();
@@ -157,6 +171,10 @@ final class RolePlanner {
     }
 
     private Ways walk(int from, boolean locked) {
+        return walked.computeIfAbsent(locked ? ~from : from, _ -> search(from, locked));
+    }
+
+    private Ways search(int from, boolean locked) {
         var out = new Ways(new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>());
         out.steps.put(from, 0);
         out.seconds.put(from, 0.0);

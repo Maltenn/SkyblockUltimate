@@ -345,4 +345,17 @@ class DungeonRoomsTest {
         }
         assertTrue(game.session().mobs().areaRequests().stream().anyMatch(r -> r.far()));
     }
+
+    /** The line of blocks between two squares is no room. In Marc's run of 2026-12-29 it emptied the reading 27 times. */
+    @Test void aStepOnTheLineBetweenSquaresIsStillTheRoom() {
+        visit(0, B);
+        assertEquals("First", values.get(ROOM).orElseThrow());
+        game.accept(new Facts.Entities("Me", -168.5, 70, -185, List.of()));
+        game.ticks(20);
+        assertEquals("First", values.get(ROOM).orElseThrow());
+        assertEquals(6L, values.get(SECRETS).orElseThrow());
+        read(1);
+        assertTrue(values.get(ROOM).isEmpty(), "the next square is another room until it is known");
+    }
+
 }

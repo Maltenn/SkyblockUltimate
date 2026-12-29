@@ -132,6 +132,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         context.own(settings.onChange(ROLE, _ -> {
             planner.reset();
             planned = null;
+            thoughtOver = null;
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "role", this));
         context.scheduler().every(4, this::update);
@@ -185,9 +186,22 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             return;
         }
         // Between two rooms the last step still holds.
-        if (view.own() >= 0) planned = planner.next(view, need(mine, roles, team, self), clock.millis());
+        if (view.own() >= 0) {
+            var need = need(mine, roles, team, self);
+            // Nothing new on the map or with the team: once a second is enough for what only takes time.
+            if (view != thoughtOver || !need.same(needed) || ++rested >= 5) {
+                planned = planner.next(view, need, clock.millis());
+                thoughtOver = view;
+                needed = need;
+                rested = 0;
+            }
+        }
         show(planned, view);
     }
+
+    private RolePlanner.View thoughtOver;
+    private RolePlanner.Need needed;
+    private int rested;
 
     private RolePlanner.Need need(SpeedrunRole mine, Map<String, SpeedrunRole> roles, List<TeamBook.Mate> team, TeamBook.Mate self) {
         String doorman = team.stream().filter(m -> m != self && m.living() && roles.get(m.name()) == SpeedrunRole.DOOR)
@@ -209,7 +223,10 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     }
 
     private void show(RoleStep next, RolePlanner.View view) {
-        if (next == null) planned = null;
+        if (next == null) {
+            planned = null;
+            thoughtOver = null;
+        }
         step.set(next);
         boolean away = next != null && !next.route().isEmpty();
         mark.set(away && settings.get(MAP_MARK) ? next.tile() : null);

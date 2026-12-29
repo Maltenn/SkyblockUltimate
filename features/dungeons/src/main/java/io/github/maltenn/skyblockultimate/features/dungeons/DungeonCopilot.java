@@ -284,8 +284,10 @@ public final class DungeonCopilot implements Feature {
             }
         }
         away = gone;
+        // The steps around it are for the moment it changes. After that one line is enough.
+        boolean fresh = clock.millis() < wordsUntil;
         String role = state.job() == null ? "" : state.job().title;
-        var next = new CopilotView(style, rendered, trail.done(), coming, role, turn, meters, clock.millis() < wordsUntil, away);
+        var next = new CopilotView(style, rendered, fresh ? trail.done() : "", fresh ? coming : "", role, turn, meters, fresh, away);
         if (!next.equals(view)) {
             view = next;
             // A turn of the head changes nothing on the ladder.
