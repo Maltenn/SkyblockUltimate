@@ -120,10 +120,17 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
                 Element.flex(Element.column(1,
                         Ui.flat(new Span(item, ThemeTokens.TEXT, true)),
                         Ui.flat(Span.of(source + "  " + filled + "/" + size, ThemeTokens.TEXT_MUTED))))));
-        rows.add(row != null ? slots() : Ui.meter(size == 0 ? 0 : (float) filled / size, filled == size ? Tone.SUCCESS : Tone.ACCENT));
+        String title = first ? (filled == size ? "All drops found" : "New in your log") : "Collection log ×" + count;
+        if (row != null) {
+            // A box of its own: a card of the HUD keeps two lines and would leave out the row the item falls into.
+            rows.addFirst(Element.row(10, Element.flex(Ui.flat(Span.of(title, ThemeTokens.HUD_LABEL))),
+                    Ui.flat(Span.of(logFilled + "/" + logSize, ThemeTokens.HUD_LABEL))));
+            rows.add(slots());
+            return new Element.Box(new Element.Flow(false, rows, 5, Align.STRETCH), CARD);
+        }
+        rows.add(Ui.meter(size == 0 ? 0 : (float) filled / size, filled == size ? Tone.SUCCESS : Tone.ACCENT));
         String luck = luck();
         if (!luck.isEmpty()) rows.add(Ui.hint(luck));
-        String title = first ? (filled == size ? "All drops found" : "New in your log") : "Collection log ×" + count;
         return Ui.card(Ui.header(title, Ui.chip(logFilled + "/" + logSize, Tone.ACCENT)), rows);
     }
 

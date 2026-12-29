@@ -24,7 +24,7 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   card** (`banner_look`, also **New drop** in the setup tour) has four: **Door** (the default: two stone doors slide apart,
   the item stands in the light, flies into its slot, and they shut before the banner goes), **Party** (a large name, and
   confetti in the colours of the item's own picture; the rarity's colour while a head's skin is not loaded), **Into the
-  slot** (only the row, with the rate) and **Plain card** with the whole log's count (Classic starts with it). Door and Party
+  slot** (only the row, with the rate) and **Plain card** with the whole log's count over the same row (Classic starts with it). Door and Party
   stay at least 4.5 seconds, so that the item gets there. With Reduce motion each of them stands still with everything in its
   place, the door open. Both are an `Element.Reveal`: 232 x 80, drawn by `core.ui.Reveal` from the time since it began,
   and never outside of that box (`RevealTest`).

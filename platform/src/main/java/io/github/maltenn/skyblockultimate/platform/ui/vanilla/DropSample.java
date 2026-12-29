@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +29,13 @@ final class DropSample {
         return switch (look) {
             case "party" -> new Element.Reveal(Element.Reveal.Scene.PARTY, ITEM, NAME, "Revenant Horror 8/12", RGB, LENGTH_MS, SLOTS, 4);
             case "door" -> new Element.Reveal(Element.Reveal.Scene.DOOR, ITEM, NAME, "Revenant Horror 8/12", RGB, LENGTH_MS, SLOTS, 4);
-            case "card" -> Ui.card(Ui.header("New in your log", Ui.chip("112/542", Tone.ACCENT)),
+            case "card" -> new Element.Box(new Element.Flow(false, List.of(
+                    Element.row(10, Element.flex(Ui.flat(Span.of("New in your log", ThemeTokens.HUD_LABEL))),
+                            Ui.flat(Span.of("112/542", ThemeTokens.HUD_LABEL))),
                     Element.row(6, new Element.ItemIcon(ITEM, 16), Element.flex(Element.column(1,
                             Ui.flat(new Span(NAME, ThemeTokens.TEXT, true)),
                             Ui.flat(Span.of("Revenant Horror  8/12", ThemeTokens.TEXT_MUTED))))),
-                    row());
+                    row()), 5, Align.STRETCH), BoxStyle.HUD_PANEL.withPadding(new Insets(7, 6, 7, 7)).withMinSize(132, 0));
             default -> slot();
         };
     }
