@@ -196,6 +196,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             terrainOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.ground")) {
+            groundOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.crowd")) {
             crowdOnly(context, mod);
             return;
@@ -983,6 +987,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = worlds.create()) {
             context.waitTicks(60);
             new FarTerrainCostTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -Dsbu.gametest.ground=true}: ways over the ground itself, on ordinary terrain. */
+    private void groundOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var worlds = context.worldBuilder().adjustSettings(settings -> {
+            settings.setWorldType(settings.getNormalPresetList().getFirst());
+            settings.setSeed("1612");
+        });
+        try (TestSingleplayerContext world = worlds.create()) {
+            context.waitTicks(60);
+            new GroundWayGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {

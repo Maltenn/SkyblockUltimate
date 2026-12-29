@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-29**: **Guide lines find their own way over the real ground** (Marc asked for best routes from scanned maps, #1612). The mod reads the
+  chunks the game loads anyway and keeps only where a player can stand, on the player's PC. We ship no copy of Hypixel's builds.
 - **2026-12-28**: **The screen stays quiet by default** (Marc, #1597). Everything stays the default preset but adds no cards. Off, kept as options:
   tunnel map, warp suggestion card, shaft pity, cold, Mining XP, gem distance, Vitality, and the same kind of card in every other area. The suggested
   warp gets a key. Chat stands beside the hotbar. Goal: the screen decides by itself what is needed now. Rules and counts: [quiet-screen.md](quiet-screen.md).

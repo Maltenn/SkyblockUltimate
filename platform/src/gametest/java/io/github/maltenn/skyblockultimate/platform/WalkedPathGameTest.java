@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.features.world.WalkedGround;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -47,10 +48,16 @@ final class WalkedPathGameTest {
                 paths().forget();
             });
             context.waitTicks(20);
+            seenGround();
+            context.runOnClient(c -> {
+                mod.kernel().settings().set(WalkedGround.GROUND, false);
+                paths().forget();
+            });
             around();
             closedWay();
             readyMade();
         } finally {
+            context.runOnClient(c -> mod.kernel().settings().reset(WalkedGround.GROUND));
             command("line off");
             context.runOnClient(c -> paths().forget());
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -59,6 +66,26 @@ final class WalkedPathGameTest {
             run("tp @a " + back.x + " " + back.y + " " + back.z);
             context.waitTicks(20);
         }
+    }
+
+    /** Nobody walked here, but the game shows the blocks: the line goes round the wall, and round another one that comes. */
+    private void seenGround() {
+        command("line 24 150 0 vein");
+        context.waitTicks(80);
+        var lines = lines();
+        check.accept("without any walk the line goes round the wall " + lines, lines.size() > 5 && lines.stream().noneMatch(this::throughTheWall));
+        SbuClientGameTest.frameShot(context, "sbu-seen-ground");
+        // Its far end is closed too now, and there is a door in the middle.
+        run("fill 12 150 8 12 153 14 deepslate_bricks");
+        run("fill 12 150 -4 12 151 -4 air");
+        context.waitTicks(120);
+        var through = lines();
+        check.accept("a new opening is found " + through, through.stream().anyMatch(l -> (l.from().x() < WALL) != (l.to().x() < WALL)
+                && Math.abs(l.from().z() + 3.5) < 2));
+        run("fill 12 150 9 12 153 14 air");
+        run("fill 12 150 -4 12 151 -4 deepslate_bricks");
+        command("line off");
+        context.waitTicks(40);
     }
 
     private void around() {

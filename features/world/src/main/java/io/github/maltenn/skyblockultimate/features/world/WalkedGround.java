@@ -20,9 +20,11 @@ import java.util.Locale;
 public final class WalkedGround implements Feature, ModCommands.Command {
     public static final Setting<Boolean> MAPPED = Setting.toggle("world.walked_paths.mapped", true);
 
+    public static final Setting<Boolean> GROUND = Setting.toggle("world.walked_paths.ground", true);
+
     private WalkedPaths paths;
     private Id owner;
-    private Subscription mapped;
+    private Subscription mapped, surveyed;
 
     @Override
     public void activate(FeatureContext context) {
@@ -33,6 +35,9 @@ public final class WalkedGround implements Feature, ModCommands.Command {
         mapped(settings.get(MAPPED));
         context.own(settings.onChange(MAPPED, this::mapped));
         context.own(() -> mapped(false));
+        surveyed(settings.get(GROUND));
+        context.own(settings.onChange(GROUND, this::surveyed));
+        context.own(() -> surveyed(false));
         context.own(context.service(ModCommands.class).add(context.featureId(), "paths", this));
     }
 
@@ -45,14 +50,30 @@ public final class WalkedGround implements Feature, ModCommands.Command {
         }
     }
 
+    private void surveyed(boolean wanted) {
+        if (wanted == (surveyed != null)) return;
+        if (wanted) surveyed = paths.surveyed(owner);
+        else {
+            surveyed.close();
+            surveyed = null;
+        }
+    }
+
     @Override
     public String run(String input) {
         if (!input.isEmpty() && !input.equals("forget")) throw new IllegalArgumentException("/sbu paths counts what is known here, /sbu paths clear starts over");
         if (!paths.here()) return "Paths are not remembered on this island";
         if (input.isEmpty()) {
             long known = paths.known();
-            return known == 0 ? "No paths known here yet, just walk"
+            var survey = paths.survey();
+            String text = known == 0 ? "No paths known here yet, just walk"
                     : String.format(Locale.ROOT, "%,d blocks of paths known here", known);
+            if (survey.chunks() > 0) text += String.format(Locale.ROOT, ". The ground of %,d chunks is mapped", survey.chunks());
+            if (survey.ways() > 0 && survey.known() > survey.best()) {
+                text += String.format(Locale.ROOT, ". It made %,d guide lines %,d blocks shorter since you started the game",
+                        survey.ways(), survey.known() - survey.best());
+            }
+            return text;
         }
         return paths.forget() ? "Paths on this island forgotten" : "No paths known here";
     }

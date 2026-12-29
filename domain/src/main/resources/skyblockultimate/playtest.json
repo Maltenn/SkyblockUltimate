@@ -2272,8 +2272,9 @@
             "Type /sbu paths"
           ],
           "judge": [
-            "The first line is hollow dots, on the ground, around walls",
-            "The line goes round the building the way you walked, solid",
+            "The line leads around walls and is a sensible, short way",
+            "It never leads into a wall, off a cliff or over a launch pad by accident",
+            "The line back is the shorter way round the building, solid",
             "It never crosses the gap as a solid line",
             "Parts you have not walked are faint"
           ],

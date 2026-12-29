@@ -24,6 +24,20 @@ public interface WalkedPaths {
      */
     Subscription mapped(Id owner);
 
+    /**
+     * Also finds ways over the ground itself while this is open and {@link #learn} is too: the game's loaded chunks are
+     * read once per visit, and only where a player can stand is kept. A {@link Trail} then answers with the known way
+     * at once and with the best one a moment later. Only trails that are asked again do so.
+     */
+    default Subscription surveyed(Id owner) {
+        throw new UnsupportedOperationException("These paths cannot read the ground");
+    }
+
+    /** What is known of the ground here, and what it was good for since the game started. */
+    default Survey survey() {
+        return Survey.NONE;
+    }
+
     /** One destination followed over time. Keep it in a field; it needs no closing. */
     Trail trail();
 
@@ -54,6 +68,17 @@ public interface WalkedPaths {
 
     /** Forgets this island, on disk too. False when nothing was known. */
     boolean forget();
+
+    /**
+     * @param chunks of this island whose ground is known
+     * @param ways found over the ground where a known way led there too
+     * @param known blocks of those known ways together
+     * @param best blocks of the ways over the ground instead of them
+     */
+    @Experimental
+    record Survey(int chunks, int ways, long known, long best) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0);
+    }
 
     /** A straight piece of ground, both ends at foot height. */
     @Experimental
@@ -121,7 +146,7 @@ public interface WalkedPaths {
     /** What a step of a way is made of. */
     @Experimental
     enum Ground {
-        /** The player walked it. */
+        /** The player walked it, or the game showed its blocks. */
         WALKED,
         /** It comes with the mod: not walked by this player, and the map may have changed since. */
         MAPPED,

@@ -161,6 +161,10 @@ Read the last one before picking up anything the other side started.
   next tree (`foraging.tree_regrow`), encounters on the Safari card, catches left to a certain Gold or Diamond trophy fish, `mining.breakpoints.ping_cue`
   (off, experimental `PlayerPosition.digging()`). What those mods have beyond that is small or against our rules: do not compare them again.
 
+- **The ground itself (#1612, 2026-12-29):** guide lines work out the best way from the chunks the game loads (`world.walked_paths.ground`, `TerrainSearch` in
+  `core/world`; [how](docs/combat-fishing.md#the-ground-itself-1612)). A trail answers with the known way at once and with the best one when it is asked again,
+  so keep one `Trail` in a field and never make a new one per question. The map holds heights only: never add block names or offer it to features.
+
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
 
