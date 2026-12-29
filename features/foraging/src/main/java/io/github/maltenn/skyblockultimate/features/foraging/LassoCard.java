@@ -20,7 +20,7 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
                 .activity(LassoHunt.PROGRESS, LassoHunt.READY)
                 .happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).content(LassoCard::render)
-                .preview(KEY, new LassoCard(null, null, 0, true))
+                .preview(KEY, new LassoCard(null, null, 0, false))
                 .preview(LassoHunt.TARGET, "Cinderbat").preview(LassoHunt.PROGRESS, 64L)
                 .preview(LassoHunt.SECONDS_LEFT, 1.4).preview(LassoHunt.READY, false)
                 .preview(LassoHunt.STAGE, 1L).preview(LassoHunt.LEARNING, false)

@@ -125,7 +125,7 @@ final class TimiteDisplay {
 
     HudWidget widget() {
         return HudWidget.builder("world.rift_timite").name("Timite")
-                .placement(Placement.below(Id.of("world.rift_time"), 4)).show(Show.WHEN_ACTIVE)
+                .placement(Placement.below(Id.of("world.rift_time"), 4)).takesTurns("world.rift_snake", 5).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(ACTIVE).orElse(false)).content(this::card)
                 .preview(ACTIVE, true).preview(TIMITE, 12L).preview(OBSOLITE, 3L).preview(YOUNGITE, 40L)
                 .preview(MOTES, 1200L).preview(MOTES_PER_HOUR, 3400L).preview(EVOLVE_LEFT_TENTHS, 14L).build();
@@ -139,6 +139,12 @@ final class TimiteDisplay {
     private Element card(ValueReader v) {
         if (!v.get(ACTIVE).orElse(false)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
+        // What to do with the gun first: a folded card keeps its first rows.
+        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Time Gun", "Stop", Tone.SUCCESS));
+        else v.get(EVOLVE_LEFT_TENTHS).filter(n -> n > 0)
+                .ifPresent(n -> rows.add(Ui.row("Keep aiming", TimiteClock.seconds(n))));
+        v.get(EXPIRING).ifPresent(n -> v.get(NEXT_EXPIRY).ifPresent(s ->
+                rows.add(Ui.row("Turning back", n + " · next " + s + "s"))));
         var mined = new StringJoiner(" · ");
         v.get(TIMITE).ifPresent(n -> mined.add("Timite " + n));
         v.get(OBSOLITE).ifPresent(n -> mined.add("Obsolite " + n));
@@ -147,11 +153,6 @@ final class TimiteDisplay {
         v.get(MOTES).ifPresent(n -> rows.add(Ui.row("Motes", "+" + numbers.compact(n)
                 + rate(v, MOTES_PER_HOUR))));
         v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable")));
-        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Time Gun", "Stop", Tone.SUCCESS));
-        else v.get(EVOLVE_LEFT_TENTHS).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Keep aiming", TimiteClock.seconds(n))));
-        v.get(EXPIRING).ifPresent(n -> v.get(NEXT_EXPIRY).ifPresent(s ->
-                rows.add(Ui.row("Turning back", n + " · next " + s + "s"))));
         var times = new StringJoiner(" · ");
         v.get(TIMITE_MS).ifPresent(n -> times.add("Timite " + TimiteClock.seconds((n + 50) / 100)));
         v.get(OBSOLITE_MS).ifPresent(n -> times.add("Obsolite " + TimiteClock.seconds((n + 50) / 100)));

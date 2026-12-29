@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.foraging.CapsuleHelper
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -241,6 +242,7 @@ class CapsuleHelperTest {
             chat(THROW_LINE);
             assertEquals(i >= 3, values.get(SECONDS_LEFT).isPresent());
             assertEquals(i >= 3, card().contains("About 1.5s left"));
+            assertFalse(card().contains("This critter"), "only with the details key");
             assertEquals(i == 5, marks().isEmpty());
             if (i == 5) {
                 settings.set(SKIP_SURE, false);
@@ -256,6 +258,8 @@ class CapsuleHelperTest {
         assertEquals(2, marks().size());
         advance(100);
         assertEquals(1.4, values.get(SECONDS_LEFT).orElseThrow());
+        values.publish(HudWidget.EXPANDED).set(true);
+        assertTrue(card().contains("This critter"));
     }
 
     private void inventory(int n) {

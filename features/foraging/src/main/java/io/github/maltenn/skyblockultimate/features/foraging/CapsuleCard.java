@@ -18,16 +18,18 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
     static HudWidget widget() {
         return HudWidget.builder("foraging.capsule").name("Capsule").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
-                .placement(Placement.below(Id.of("foraging.lasso"), 4)).content(CapsuleCard::render)
+                .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).takesTurns("foraging.lasso", 10)
+                .content(CapsuleCard::render)
                 .preview(KEY, new CapsuleCard("Rockmite", 1, 2, null, 700, 1.4,
                         new CapsuleBook.Record(5, 2, 2, 4, 2100), 12L, 0L, false)).build();
     }
 
     static Element render(ValueReader reader) {
-        return reader.get(KEY).map(CapsuleCard::draw).orElse(Element.EMPTY);
+        boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
+        return reader.get(KEY).map(card -> card.draw(details)).orElse(Element.EMPTY);
     }
 
-    private Element draw() {
+    private Element draw(boolean details) {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Target", target));
         Element chip;
@@ -44,7 +46,7 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
             }
             rows.add(Ui.hint(timing + (number > 1 ? " · throw " + number : "")));
         }
-        if (stats.thrown() > 1) rows.add(Ui.row("This critter", stats.caught() + "/" + stats.thrown() + " caught"));
+        if (details && stats.thrown() > 1) rows.add(Ui.row("This critter", stats.caught() + "/" + stats.thrown() + " caught"));
         if (plain != null) {
             String count = plain + " left" + (masterful > 0 ? " · " + masterful + " Masterful" : "");
             rows.add(low ? Ui.row("Capsules", count, Tone.WARNING) : Ui.row("Capsules", count));

@@ -211,6 +211,17 @@ class ParkQuestsTest {
     }
 
     @Test
+    void theCardStaysOnTheIslandOfItsQuest() {
+        chat(BIRCH);
+        assertTrue(values.get(CARD).isPresent());
+        location("hub");
+        assertTrue(values.get(CARD).isEmpty(), "Charlie is in The Park");
+        assertEquals("Charlie", values.get(NPC).orElseThrow());
+        location("foraging_1");
+        assertTrue(values.get(CARD).isPresent());
+    }
+
+    @Test
     void baselineAndCrossings() {
         var ready = listen("ready");
         chat(APPLE);

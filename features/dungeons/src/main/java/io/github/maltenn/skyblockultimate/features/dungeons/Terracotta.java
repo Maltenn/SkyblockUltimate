@@ -38,7 +38,7 @@ public final class Terracotta implements Feature {
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.terracotta_left", Long.class);
     public static final ValueKey<Long> WAITING = ValueKey.of("dungeon.terracotta_waiting", Long.class);
     public static final ValueKey<Double> NEXT = ValueKey.of("dungeon.terracotta_next", Double.class);
-    private static final ValueKey<Card> CARD = ValueKey.of("dungeon.terracotta_card", Card.class);
+    static final ValueKey<Card> CARD = ValueKey.of("dungeon.terracotta_card", Card.class);
 
     private final TickClock clock = new TickClock();
     private final TerracottaPhase phase = new TerracottaPhase();
@@ -74,7 +74,7 @@ public final class Terracotta implements Feature {
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("F6 Terracottas")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
-                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(Terracotta::content)
+                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(v -> DungeonCard.alone(v, Terracotta::content))
                 .preview(CARD, new Card(48, null, 3, "4.2s", false, true)).build()));
 
         var chat = context.service(ChatPatterns.class);
@@ -223,7 +223,7 @@ public final class Terracotta implements Feature {
         else card.set(value);
     }
 
-    private record Card(long elapsed, Long left, int waiting, String next, boolean warning, boolean available) {}
+    record Card(long elapsed, Long left, int waiting, String next, boolean warning, boolean available) {}
 
     static Element content(ValueReader values) {
         return values.get(CARD).map(Terracotta::render).orElse(Element.EMPTY);

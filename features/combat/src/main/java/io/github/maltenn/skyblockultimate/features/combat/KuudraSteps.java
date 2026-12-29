@@ -84,7 +84,9 @@ final class KuudraSteps {
         if (tier >= 3 && stage.compareTo(Stage.READY) >= 0) advance(Stage.DPS);
     }
 
+    /** Whoever comes late, or back after a disconnect, starts at the step that is said next; an end alone is no run. */
     private void advance(Stage next) {
-        if (stage != Stage.IDLE && stage.compareTo(next) < 0) stage = next;
+        if (stage == Stage.IDLE && next == Stage.DONE) return;
+        if (stage.compareTo(next) < 0) stage = next;
     }
 }

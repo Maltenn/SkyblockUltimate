@@ -77,7 +77,7 @@ public final class SpringBoots implements Feature {
         lastJump = context.own(values.publish(LAST_JUMP));
         window = context.own(values.publish(WINDOW));
         card = context.own(values.publish(SpringCard.KEY));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spring Boots")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.tick_timers", 20).name("Spring Boots")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(SpringCard.KEY).happening(v -> v.get(SpringCard.KEY).isPresent())
                 .content(SpringCard::content).preview(SpringCard.KEY, new SpringCard(6, 18.5, false, .8f, false))

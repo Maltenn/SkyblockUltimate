@@ -18,6 +18,14 @@ New in place of what left: the small **Pickobulus** card in the top right corner
 chest, a compass or a Mineshaft about to close. Skill XP, drill fuel and Vitality left the line above the hotbar (options under **Chat**), chat stands
 left of the hotbar where there are 150 px for it, and the suggested warp is a key (**Controls, Use the suggested warp**), one command per press.
 
+Cards that cannot matter at once take turns (`takesTurns`): Diana's at `world.diana_burrows`, fishing's at `fishing.tracker`. A card whose facts stand
+in the world as a label (burrows, a totem) rests until there is something the label does not say.
+
+Since the second pass (alpha 37), more cards share a place or rest: mining at the top right (`mining.ability`), lasso, capsule, shard goals and the
+Park quest, one Kuudra card (the overview), the boss clock (`dungeons.tick_timers`) and the areas of the Crimson Isle (`combat.area_bosses`). Goldor
+tasks, Guardians and Terracottas stand on the dungeon card. The slayer card waits for the last five kills, a danger or the end; the team card for
+somebody low or dead; the inventory card for no free slot. A card of such a place that the player moves leaves it and keeps its own spot.
+
 ## Before and after
 
 Counted with `./gradlew :bench:cardCount` on the preset Everything. Before is alpha 35. A busy scene is made up and fuller than real play. Its full
@@ -28,14 +36,14 @@ inventory brings the one card that nearly every row still has.
 | Crimson Isle | 109 | 44 | 18 | 2 |
 | Crystal Hollows | 103 | 40 | 18 | 1 |
 | The Park | 100 | 39 | 18 | 3 |
-| Hub | 108 | 45 | 18 | 4 |
-| Glacite Mineshaft | 101 | 40 | 18 | 2 |
-| Torrhus Canyon | 103 | 39 | 17 | 1 |
-| Kuudra | 107 | 42 | 17 | 1 |
+| Hub | 108 | 46 | 18 | 3 |
+| Glacite Mineshaft | 101 | 40 | 18 | 1 |
+| Torrhus Canyon | 103 | 38 | 17 | 1 |
+| Kuudra | 107 | 41 | 17 | 1 |
 | Dwarven Mines, Glacite Tunnels | 107 | 41 | 17 | 1 |
-| The End | 103 | 40 | 16 | 1 |
+| The End | 103 | 39 | 16 | 1 |
 | The Farming Islands | 99 | 41 | 16 | 2 |
-| Galatea | 102 | 39 | 16 | 1 |
+| Galatea | 102 | 38 | 16 | 1 |
 | Garden | 105 | 39 | 16 | 2 |
 | The Rift | 116 | 44 | 16 | 1 |
 | Spider's Den | 100 | 39 | 15 | 1 |
@@ -45,7 +53,7 @@ inventory brings the one card that nearly every row still has.
 | Lotus Atoll | 99 | 38 | 15 | 1 |
 | Gold Mine | 97 | 38 | 15 | 1 |
 | Deep Caverns | 98 | 39 | 15 | 1 |
-| Safari | 99 | 40 | 15 | 1 |
+| Safari | 99 | 41 | 15 | 1 |
 | Jerry's Workshop | 98 | 39 | 15 | 1 |
 | Private Island | 98 | 38 | 11 | 1 |
 
@@ -53,9 +61,9 @@ Activities, as many cards as were up together:
 
 | Activity | Before | Now | What is left |
 | --- | --- | --- | --- |
-| diana | 17 | 4 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows`, `world.diana_rare` |
-| souls | 15 | 3 | `everyday.full_inventory`, `everyday.griffin_check`, `world.diana_burrows` |
-| kuudra | 14 | 2 | `combat.kuudra_supplies`, `everyday.full_inventory` |
+| diana | 17 | 2 | `everyday.full_inventory`, `world.diana_rare` |
+| souls | 15 | 2 | `everyday.full_inventory`, `everyday.griffin_check` |
+| kuudra | 14 | 2 | `combat.kuudra_overview`, `everyday.full_inventory` |
 | dungeon | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.score`, `dungeons.teammates`, `everyday.full_inventory` |
 | dungeon map | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
 | role | 13 | 5 | `dungeons.copilot`, `dungeons.copilot_aim`, `dungeons.map`, `dungeons.score`, `dungeons.teammates` |
@@ -65,12 +73,12 @@ Activities, as many cards as were up together:
 | commission | 11 | 0 | nothing |
 | mining | 11 | 1 | `everyday.full_inventory` |
 | nest | 11 | 1 | `combat.end_protector` |
-| build | 10 | 1 | `combat.kuudra_supplies` |
-| egg | 10 | 1 | `foraging.quests` |
+| build | 10 | 1 | `combat.kuudra_overview` |
+| egg | 10 | 0 | nothing |
 | goldor | 10 | 3 | `dungeons.devices`, `dungeons.terminal_hud`, `dungeons.tick_timers` |
 | isle | 10 | 2 | `combat.blaze_fire`, `everyday.full_inventory` |
 | puzzle | 10 | 2 | `dungeons.ice_fill`, `dungeons.teammates` |
-| shaft | 10 | 1 | `mining.now` |
+| shaft | 10 | 0 | nothing |
 | hotspot | 9 | 0 | nothing |
 | dragon | 8 | 1 | `dungeons.m7_dragons` |
 

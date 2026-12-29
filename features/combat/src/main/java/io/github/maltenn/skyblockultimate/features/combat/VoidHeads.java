@@ -162,7 +162,7 @@ public final class VoidHeads implements Feature {
         for (var setting : List.of(LINE, LABELS, COLOR, AIM_COLOR)) {
             context.own(settings.onChange(setting, ignored -> markersDirty = true));
         }
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.void_heads")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.void_heads").hiddenByDefault()
                 .name("Nukekubi heads").placement(Placement.below(Id.of("combat.slayer"), 4))
                 .show(Show.ALWAYS).content(this::content)
                 .preview(VISIBLE, true).preview(VoidGlyphs.SKULLS, 2L).preview(DPS, 8000L)

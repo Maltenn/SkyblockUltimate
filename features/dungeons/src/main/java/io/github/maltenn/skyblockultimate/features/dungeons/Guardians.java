@@ -109,7 +109,7 @@ public final class Guardians implements Feature {
         publish();
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("F3 Guardians")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
-                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(Guardians::content)
+                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(v -> DungeonCard.alone(v, Guardians::content))
                 .preview(CARD, GuardianCard.PREVIEW).build()));
 
         var chat = context.service(ChatPatterns.class);

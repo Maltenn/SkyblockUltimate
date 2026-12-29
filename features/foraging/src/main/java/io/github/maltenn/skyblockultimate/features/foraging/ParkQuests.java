@@ -164,8 +164,9 @@ public final class ParkQuests implements Feature {
         context.own(settings.onChange(HUD, ignored -> display()));
         context.own(settings.onChange(MARKER, ignored -> mark()));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud.foraging.quests")
-                .placement(Placement.below(Id.of("foraging.wood_rate"), 4))
-                .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
+                .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).takesTurns("foraging.lasso", -20)
+                // No standing card: it shows when something about the quest changes, the line leads meanwhile.
+                .show(Show.WHEN_ACTIVE).activity(CARD)
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, ParkQuestCard.preview()).build()));
@@ -370,9 +371,12 @@ public final class ParkQuests implements Feature {
     }
 
     private void display() {
-        if (book.open() == null || !settings.get(HUD)) card.clear();
+        if (book.open() == null || !settings.get(HUD) || !onIsland(book.open())) card.clear();
         else card.set(new ParkQuestCard(book.open(), book.completed(), total, estimated, guidance));
     }
+
+    /** The first quest is done in the Hub, the others in The Park. */
+    private boolean onIsland(ParkQuestChain q) { return island.equals(q.index() == 1 ? "hub" : "the_park"); }
 
     private void scan() {
         if (demand == null) return;
@@ -408,7 +412,7 @@ public final class ParkQuests implements Feature {
 
     private void mark() {
         var q = book.open();
-        if (q == null || !settings.get(MARKER) || !island.equals(q.index() == 1 ? "hub" : "the_park")) {
+        if (q == null || !settings.get(MARKER) || !onIsland(q)) {
             seen = null;
             goal = null;
             ground.rest();

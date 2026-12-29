@@ -201,7 +201,8 @@ public final class GoldenFish implements Feature {
         context.scheduler().every(20, this::tick);
         context.own(context.service(Hud.class).add(HudWidget.builder("fishing.golden_fish")
                 .name("hud.fishing.golden_fish").placement(Placement.below(Id.of("fishing.trophy_collection"), 4))
-                .content(GoldenFish::content).activity(STATE, HOOKS)
+                .takesTurns("fishing.tracker", 30).content(GoldenFish::content).activity(STATE, HOOKS)
+                .happening(v -> v.get(CARD).filter(c -> c.phase == State.SPAWNED || c.phase == State.WEAK).isPresent())
                 .preview(STATE, "window").preview(SECONDS, 552L).preview(WINDOW_SHARE, 30L).preview(CAST_LEFT, 125L)
                 .preview(CARD, new Card(State.WINDOW, 552, 0, 168, 30, 125, 20, -1, 10, 0, "", -1, -1, 0, 0, 0))
                 .build()));
@@ -412,6 +413,9 @@ public final class GoldenFish implements Feature {
     }
 
     static Element content(ValueReader values) {
+        // Read so that the HUD watches them: a change wakes the card for a moment.
+        values.get(STATE);
+        values.get(HOOKS);
         Card c = values.get(CARD).orElse(null);
         if (c == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();

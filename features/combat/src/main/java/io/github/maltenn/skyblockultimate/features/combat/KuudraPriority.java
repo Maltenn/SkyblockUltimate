@@ -80,6 +80,8 @@ public final class KuudraPriority implements Feature {
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::stop);
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_priority")
+                // The overview names the crate, so this card is for players who have the overview off.
+                .takesTurns("combat.kuudra_overview", -10)
                 .name("Kuudra crate order").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PRIORITY).happening(v -> v.get(CARD).isPresent())
                 .content(KuudraPriority::content).preview(CARD, new Card("Square", "Shop", null, "Triangle", "Equals")).build()));

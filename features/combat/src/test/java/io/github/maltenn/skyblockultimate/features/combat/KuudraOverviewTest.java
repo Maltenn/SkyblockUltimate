@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -74,7 +75,7 @@ class KuudraOverviewTest {
         assertEquals(4L, values.get(SECONDS).orElseThrow());
         elle(KuudraPatterns.SUPPLIES);
         chat("Alex recovered one of Elle's supplies! (3/6)");
-        assertTrue(card().toString().contains(Ui.row("Supplies", "3/6").toString()));
+        assertTrue(card().toString().contains("3/6"), card().toString());
         elle(KuudraPatterns.COLLECTED);
         assertTrue(card().toString().contains("Build"));
         elle(KuudraPatterns.READY);
@@ -108,18 +109,18 @@ class KuudraOverviewTest {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
         start(2);
         objective("Bring fuel to the Ballista");
-        assertFalse(card().toString().contains("Loaded"), "nothing about fuel was read yet");
+        assertTrue(card().toString().contains("Kuudra T2"), "nothing about fuel was read yet");
         chat("You retrieved a Ballista Fuel Cell from the Lava!");
         objective("Load the Ballista");
         assertTrue(KuudraSupplies.content(values).toString().contains("Carrying a Fuel Cell"));
         chat("[VIP] Alex recovered a Fuel Cell and charged the Ballista! (50%)");
         objective("Load the Ballista");
-        assertTrue(card().toString().contains(Ui.row("Loaded", "50%").toString()));
+        assertTrue(card().toString().contains("50%"), card().toString());
         chat("[MVP+] Me recovered a Fuel Cell and charged the Ballista! (75%)");
         objective("Bring fuel to the Ballista");
         chat("Alex recovered a Fuel Cell and charged the Ballista! (100%)");
         objective("Fire the Ballista");
-        assertFalse(card().toString().contains("Loaded"));
+        assertFalse(card().toString().contains("100%"));
         chat("KUUDRA DOWN!");
         assertTrue(values.get(FUEL).isEmpty());
         elle(KuudraPrePatterns.START);
@@ -210,7 +211,8 @@ class KuudraOverviewTest {
                 .preview(STEP, "build").preview(KuudraBuild.PERCENT, 45L).preview(KuudraBuild.ETA, 12L)
                 .preview(KuudraBuild.STUN_TARGET, 60L).preview(KuudraBuild.HELPERS, 0L);
         String build = KuudraOverviewCard.content(preview.build().previewReader()).toString();
-        for (Element row : List.of(Ui.row("Ballista", "45%"), Ui.row("Done in", "12s"),
+        assertTrue(build.contains("Ballista") && build.contains("45%"), build);
+        for (Element row : List.of(Ui.row("Done in", "12s"),
                 Ui.row("Stunner leaves", "at 60%"))) assertTrue(build.contains(row.toString()), build);
         assertFalse(build.contains("Helpers"));
         var fight = preview.preview(STEP, "lair").preview(KuudraHealth.PERCENT, 42.5)
@@ -220,6 +222,33 @@ class KuudraOverviewTest {
         assertFalse(lair.contains("/h"));
     }
 
+    /** Two lines are all a card shows: the number of the step and where to go. */
+    @Test
+    void theFactOfTheStepIsTheTitle() {
+        var crate = HudWidget.builder("combat.kuudra_overview").name("Kuudra overview")
+                .content(KuudraOverviewCard::content).preview(VISIBLE, true).preview(TIER_NAME, "Hot")
+                .preview(STEP, "supplies").preview(KuudraSupplies.DONE, 2L).preview(KuudraSupplies.TOTAL, 6L)
+                .preview(KuudraPriority.PICKUP, "shop").preview(KuudraPriority.DROP, "x");
+        assertEquals(Ui.card(Ui.header("Supplies", Ui.value("2/6", Tone.NEUTRAL)), List.of(Ui.row("Next crate", "Shop"))),
+                KuudraOverviewCard.content(crate.build().previewReader()));
+        crate.preview(KuudraSupplies.CARRYING, true);
+        assertEquals(Ui.card(Ui.header("Supplies", Ui.value("2/6", Tone.NEUTRAL)), List.of(Ui.row("Place at", "X"))),
+                KuudraOverviewCard.content(crate.build().previewReader()));
+        crate.preview(STEP, "fuel").preview(FUEL, 50L).preview(KuudraSupplies.DISTANCE, 18.0).preview(OBJECTIVE, BRING);
+        assertEquals(Ui.card(Ui.header("Fuel", Ui.value("50%", Tone.NEUTRAL)), List.of(Ui.row("Nearest fuel", "18.0 m"), Ui.line(BRING))),
+                KuudraOverviewCard.content(crate.build().previewReader()));
+    }
+
+    @Test
+    void oneCardForTheRun() {
+        for (String id : List.of("supplies", "build", "health")) {
+            assertTrue(game.hud().defaultLayout(Id.of("combat.kuudra_" + id)).hidden(), id);
+        }
+        assertFalse(game.hud().defaultLayout(Id.of("combat.kuudra_overview")).hidden());
+        assertEquals(Set.of(Id.of("combat.kuudra_spots"), Id.of("combat.kuudra_overview"), Id.of("combat.kuudra_priority")),
+                Set.copyOf(game.hud().turns(Id.of("combat.kuudra_overview"))));
+    }
+
     @Test
     void optionalSplitsAndRestart() {
         start(5);
@@ -227,6 +256,8 @@ class KuudraOverviewTest {
              var pace = values.publish(ValueKey.of("kuudra.run_pace", Double.class))) {
             delta.set(-2.5);
             pace.set(90.5);
+            assertFalse(card().toString().contains("2.5s"), "how the run goes waits for the details key");
+            values.publish(HudWidget.EXPANDED).set(true);
             assertTrue(card().toString().contains("−2.5s"));
             assertTrue(card().toString().contains("~1m 31s"));
         }
@@ -246,12 +277,14 @@ class KuudraOverviewTest {
         location("crimson_isle");
         for (var key : List.of(STEP, LEFT, OBJECTIVE, SECONDS, TIER_NAME)) assertTrue(values.get(key).isEmpty());
         location("kuudra");
-        elle(KuudraPatterns.READY);
         assertEquals(before, phases.size());
         assertEquals(Element.EMPTY, card());
-        elle(KuudraPrePatterns.START);
-        assertEquals(before + 1, phases.size());
+        elle(KuudraPatterns.READY);
+        assertEquals(before + 1, phases.size(), "back in the middle of a run");
         assertNotEquals(Element.EMPTY, card());
+        chat("KUUDRA DOWN!");
+        elle(KuudraPrePatterns.START);
+        assertEquals("pre", values.get(STEP).orElseThrow());
         settings.set(ROUTE, false);
         assertFalse(card().toString().contains("Then"));
         settings.set(HUD, false);

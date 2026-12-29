@@ -41,7 +41,7 @@ public final class AirAlert implements Feature {
         var seconds = context.own(values.publish(AIR_SECONDS));
         var low = context.own(values.publish(LOW_AIR));
         low.set(false);
-        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.air")
+        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.air").hiddenByDefault()
                 .name("hud.fishing.air").placement(Placement.below(Id.of("combat.slayer"), 4))
                 .takesTurns("fishing.tracker", 50).activity(LOW_AIR)
                 .happening(v -> v.get(LOW_AIR).orElse(false)).content(AirAlert::line)

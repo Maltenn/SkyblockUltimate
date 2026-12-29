@@ -160,6 +160,16 @@ class GardenTest {
         assertFalse(plain(GardenHud.content(reader)).contains("Contest"), "a contest the player is not farming in");
         map.put(Pests.ALIVE, 1L);
         assertTrue(GardenHud.happening(reader), "a pest");
+        map.put(PestFinder.NEXT_PLOT, "5");
+        map.put(PestFinder.NEXT_DISTANCE, 48L);
+        map.put(Fortune.PENALTY, 5L);
+        String pests = plain(GardenHud.content(reader));
+        assertTrue(pests.startsWith("[" + GardenHud.PEST_ICON + "] Pests 1 · plot 5, 48 m · −5% Fortune"), pests);
+        assertFalse(pests.contains("Next pests"), "said once");
+        map.put(PestFinder.NEXT_DISTANCE, 0L);
+        assertTrue(plain(GardenHud.content(reader)).contains("Pests 1 · plot 5, here"));
+        map.remove(Pests.ALIVE);
+        assertTrue(plain(GardenHud.content(reader)).contains("Next pests plot 5, here"), "the pest row is off");
     }
 
     @Test

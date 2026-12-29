@@ -94,8 +94,8 @@ public final class FullInventory implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.full_inventory")
                 .name("Inventory space").rows(1).show(Show.WHEN_ACTIVE).activity(EMPTY_SLOTS)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR),
-                        Anchor.TOP_LEFT, Anchor.BOTTOM_RIGHT, -4, -4, 1))
-                .content(FullInventory::content).preview(CARD, 2).build()));
+                        Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, 4, -4, 1))
+                .content(FullInventory::content).preview(CARD, 0).build()));
 
         context.on(ProfileChanged.class, change -> {
             // The first name after a warp is not a switch. The ID below tells.
@@ -167,8 +167,9 @@ public final class FullInventory implements Feature {
         showCard();
     }
 
+    /** The card waits until nothing fits any more; the early line and sound come before that. */
     private void showCard() {
-        int visible = !skipped && space.low() && settings.get(HUD) ? space.empty() : -1;
+        int visible = !skipped && space.full() && settings.get(HUD) ? space.empty() : -1;
         if (values.get(CARD).orElse(-1) == visible) return;
         if (visible < 0) card.clear();
         else card.set(visible);

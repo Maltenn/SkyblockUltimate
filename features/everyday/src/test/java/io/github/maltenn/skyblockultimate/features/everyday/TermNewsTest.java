@@ -214,7 +214,7 @@ class TermNewsTest {
     }
 
     @Test
-    void behindMoreItIsNotToldYet() {
+    void behindMoreItIsToldInItsOwnLine() {
         game.accept(new Facts.Chat(GameText.of("[Auction] Sky bought Book for 812,000,000 coins CLICK"), false));
         var counts = Stream.of("items.bazaar_orders_claimable", "mining.forge_ready", "dungeon.croesus_unclaimed",
                 "items.shop_upgrades_ready", "garden.contest_unclaimed", "combat.boss_rewards_waiting")
@@ -227,8 +227,8 @@ class TermNewsTest {
         next();
         warp("hub", APPLE);
         seconds(8);
-        assertEquals(8, rows().size());
-        assertFalse(rows().contains("New mayor Cole + Paul"), () -> "the ninth of eight: " + rows());
+        assertEquals(3, rows().size());
+        assertFalse(rows().contains("New mayor Cole + Paul"), () -> "behind three others: " + rows());
         frame();
         seconds(80);
         counts.forEach(count -> count.set(0L));
@@ -236,7 +236,8 @@ class TermNewsTest {
         now = now.plusSeconds(3_600);
         warp("hub", APPLE);
         seconds(8);
-        assertTrue(!mayorLines().isEmpty() || rows().contains("New mayor Cole + Paul"), () -> lines + " " + rows());
+        assertEquals(1, mayorLines().size(), lines::toString);
+        assertFalse(rows().contains("New mayor Cole + Paul"), () -> "told once: " + rows());
     }
 
     @Test

@@ -433,8 +433,8 @@ a detected throw and increases the risk of picking a neighbour's bar. `ready_sou
 pings once per stage. `lead_ms` moves that ping up to 1000 ms early based on the
 estimate (default 0). The early ping can be wrong. Wait for the actual REEL cue.
 `ready_title` adds a brief title on that cue (off by default). `session_row` shows
-the catch rate and `result_card` keeps results on screen for three seconds, both on
-by default.
+the catch rate (off by default) and `result_card` keeps results on screen for three
+seconds (on by default).
 
 ### Values and rules
 
@@ -905,11 +905,11 @@ A goal is what the attribute still needs to its maximum, or a number of shards i
 - **Fuse:** the same hover says how to fuse the shard with what you have to spare, the cheapest pair first and never shards of
   another goal, or else its recipe in words ("Shulker family + Cave Dweller family"). It knows your own fusions and the
   [list](research/fusion-list.md), marked "not tried yet".
-- **HUD:** the card shows after a goal moved and hides `stay` minutes later (default 3).
+- **HUD:** the card shows the goal that moved and hides `stay` minutes later (default 1). The details key adds the closest other goals.
 - **Reached:** one line, once. What a menu read shows as reached is not announced, nor is anything after a warp.
   A maxed attribute leaves the list by itself.
 
-Settings under `foraging.shard_goals.`: `panel`, `rows` (5), `stay` (3), `reached`. Values: `foraging.goals_open`,
+Settings under `foraging.shard_goals.`: `panel`, `rows` (5), `stay` (1), `reached`. Values: `foraging.goals_open`,
 `goals_missing`, `goals_cost`. Trigger: `foraging.goal_reached` (name, id, have, need).
 
 Not in: importing a SkyShards list. Two mods read two different formats and there is no real export to test against.
@@ -1269,7 +1269,7 @@ the oldest pending target. A repeat throw number counts consecutive escapes of t
 kind since its last catch this session. After three results the meter estimates time
 left from the last 20 catches and escapes of that kind on this profile. Until then
 the timer counts up. “Any moment” means the usual time has passed. The final result
-stays for three seconds. Details show catches out of throws and both inventory counts.
+stays for three seconds. The details key shows catches out of throws and both inventory counts.
 
 ### Aiming (`foraging.capsule_aim`)
 
@@ -1663,7 +1663,9 @@ No commands, clicks or outgoing chat. Moving Gimmiegold heads get a mark only wi
 This follows Hypixel's own area unlocks, separate from mod progression. It stays
 quiet in the Hub and The Park until a gate names a quest. The latest gate chat
 or gate tag within 16 blocks opens that quest and marks earlier ones done.
-The card returns on later visits to either island. A ✔ in Complete Objectives
+The card shows for ten seconds when something about the quest changes and when you
+arrive on its island: the Hub for the first quest, The Park for the others. The line and
+the mark lead in between. A ✔ in Complete Objectives
 lore or a Quest menu closes a finished quest. A ✖ corrects its done flag.
 The helper never picks the next quest just because one finished.
 

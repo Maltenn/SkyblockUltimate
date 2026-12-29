@@ -139,8 +139,12 @@ number for widgets and rules. A claim lowers the count on the page at once and t
 ### Kuudra overview
 
 **Kuudra overview** (`combat.kuudra_overview`, SAFE, on by default) appears when Elle
-goes fishing and hides at completion. It shows the current objective, seconds in the
-step and remaining route. The header warns of floor danger. The card reads crate
+goes fishing and hides at completion. Whoever joins late or comes back after a disconnect gets it with the next step.
+It is the one card of a run: the title is the number of the step (**Supplies 2/6**, **Ballista 62%**, **Fuel 50%**), the line under it
+what to do (**Next crate**, **Place at**, **Nearest fuel**, **Stunner leaves**). Seconds in the
+step, run time, your best and the next step wait for the details key. Supplies, Ballista build and Kuudra health are cards to add
+in `/sbu hud`; Crate order shows only with the overview off, and a pearl throw takes its place while you hold a pearl.
+The title warns of floor danger. The card reads crate
 priority, supply counts, ballista progress and boss damage from the existing combat
 features. Splits adds the signed split difference and projected run time when available.
 Under `combat.kuudra_overview.`, `hud` and `route` start on. Turn on `alert_step` for
@@ -160,7 +164,7 @@ Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdow
 
 Every route opens with `pre`, `supplies` and `build`. Basic and Hot end with
 `fuel`: **Bring fuel to the Ballista**, **Load the Ballista** while you carry a Fuel Cell and **Fire the Ballista** once
-the chat says 100% (or Elle says Kuudra has re-emerged, a line only the wikis have). **Loaded** shows the last percentage from
+the chat says 100% (or Elle says Kuudra has re-emerged, a line only the wikis have). The title shows the last percentage from
 chat and is left out until one was read. On these two tiers the phase stands on this card alone: the Supplies and Kuudra
 cards leave their Phase row out while it is up.
 Burning and Fiery combine stun and damage under `stun` unless chat confirms
@@ -884,8 +888,8 @@ altar sacrifices, party messages and a reset command are outside this tracker.
 
 In The End, the Bosses card adds the spot to its existing Protector row, for example
 **Stage 4/5 · North-east**. Area bosses still owns that stage text, title and sound.
-The Protector card below it shows contribution during the rise and fight, then the
-result for 60 seconds. All reads are passive.
+The Protector card below it shows Zealot kills until 100 and your damage during the rise and fight, then the
+result for 60 seconds. Its health is on the scoreboard only. All reads are passive.
 
 Four sources update the Protector values. The latest signal wins during the buildup.
 
@@ -2457,9 +2461,9 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
-  progress are on the sidebar, so the card leaves them out. In a fight it shows the boss's health
-  and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
-  The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)
+  progress are on the sidebar, so the card leaves them out. It is quiet until something matters: the boss within 5 kills (or your
+  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit show after the quest.
+  The rest (boss health, average time from quest start to kill, profit per hour, last drop, RNG meter, slayer level)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
@@ -2564,7 +2568,7 @@ changes and ride timers for other bosses remain separate work.
 #### Nukekubi heads (#407, `combat.void_heads`)
 
 On by default in The End during your own Voidgloom fight, including Tier IV lasers.
-The Heads card sits below Slayer. It uses the same unnamed player-head stands within
+The Slayer card counts the heads; the Heads card (below Slayer) is one to add in `/sbu hud`. It uses the same unnamed player-head stands within
 20 blocks as [the glyph feature](#yang-glyphs-and-nukekubi-skulls-329-combatvoid_glyph).
 Configure detection once under `combat.void_glyph`. Heads are known by their skin. `skull_guess`
 is only a fallback until the first known skin since the game started. A warp during a fight
@@ -3339,8 +3343,8 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 
 `fishing.air` samples local vitals every client tick on every SkyBlock island. After half a
 second of samples it estimates time from air lost over up to six seconds, including ticks
-when Respiration saved a breath. The estimate rounds up to whole seconds. A title, a short bell and
-one line in the fishing tracker’s place warn at four seconds by default. The title is there because
+when Respiration saved a breath. The estimate rounds up to whole seconds. A title and
+a short bell warn at four seconds by default. A card in the fishing tracker’s place is off by default (`/sbu hud`). The title is there because
 drowning starts within seconds. `fishing.air.sound` (on) rings the bell. This is the only warning for air:
 the one of Extra Stats is gone and its saved settings move here. The line clears on
 surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
@@ -3366,7 +3370,8 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
   from `legendary` to include more species. Raising it never excludes a marked rare.
 - Each visible body gets a box with its name, health and estimated time left. Yours stand
   out at full brightness. Others have half opacity and an “· other” label. Neither boxes nor
-  labels show through walls. The **Rare** card lists up to four, yours first, then nearest.
+  labels show through walls. The **Rare** card lists up to four, yours first, then nearest. It, the Golden Fish, the
+  Slugfish and the Totem cards take turns in the fishing tracker’s place, in that order.
 - Ownership is an estimate. After your catch line, the nearest new matching creature within
   12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
   this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
@@ -6241,18 +6246,19 @@ Hub, also in another lobby. What is gone clears itself after three seconds besid
 A burrow nobody saw for 30 minutes goes. Poof, another profile, the Alpha network, the
 end of the ritual and turning the feature off clear everything. A game restart does too.
 
-Follow the line to number one. The Burrows card shows the next kind and direct
-distance and counts every confirmed burrow by kind. The marker limit only
+Follow the line to number one. The marks say kind, step and distance, so the Burrows card rests. It comes up when a cast
+failed, when no spade particles can be read, and to say where to cast next. With the details key, or with `labels` off,
+it shows the next kind and direct distance and counts every confirmed burrow by kind. Sphinx, rare mobs, the Griffin check
+and shared mobs take turns at its place, in that order. The marker limit only
 controls how much of the route you see.
 
 ### Route
 
 With two or more stops, the numbers include every known burrow and the current
 guess. The card shows stop count and total cost in seconds or metres. If a
-warp helps on leg one, its command appears on the first label and the card.
-Bind Command key 1 in Controls and use `/sbu key set 1 warp {diana.route_warp}`.
-Each deliberate press goes through the shared rate gate and sends at most one
-command. Without a suggestion the template sends nothing. There is no retry.
+warp helps on leg one, the key **Use the suggested warp** (Controls, not set at first) takes it. Nothing on screen names
+it (Marc, 2026-12-28). Each deliberate press goes through the shared rate gate and sends at most one
+command. The value `diana.route_warp` still works in `/sbu key set 1 warp {diana.route_warp}`. There is no retry.
 
 Under `world.diana_burrows.`, `route` defaults to `planned`. It minimises the
 weighted sum of arrival costs, so a nearby group can come before a closer isolated
@@ -6378,7 +6384,7 @@ as below for the one block it names. Ground that cannot hold a burrow clears the
 stays possible.
 
 With `cast_advice` (on), the card says where the next cast can still find something new:
-**New burrow: cast here** or **cast from /warp X**. It appears outside a chain, after a cast
+**New burrow: cast here** or **cast from Castle**; the key for the suggested warp goes there. It appears outside a chain, after a cast
 that pointed at a burrow you already had, or once nothing is left to dig. Outside a chain the
 spade points at the burrow nearest to you (measured by SBO), so each cast also rules out the
 ground closer to you. Only your own casts, the burrows already marked and the known warp
@@ -6494,7 +6500,7 @@ A cast, a new burrow dig, death, a profile change or leaving the lobby cancels i
 Under `world.diana_burrows`, `spade_reminder` starts on. Skip the line when the
 route already leads to another active chain or a marked burrow, open guess or
 remaining arrow target is within `spade_distance` (90 blocks, adjustable from
-0 to 300). With `cast_advice` on, the same line can suggest **cast from /warp castle**
+0 to 300). With `cast_advice` on, the same line can suggest **cast from Castle**
 or another better spot. Existing cast advice takes priority. `spade_sound` adds
 an optional ping and starts off. **UNVERIFIED** how soon a new cast works after
 the last dig. Check this in the optional Burrow chains playtest.
@@ -7458,7 +7464,7 @@ The card shows the command, blocks saved and distance to the target. Type `/warp
 `/travel` or a matching prefix such as `/warp ca`. Enter fills in the suggested command
 locally. Once the field already reads `/warp castle`, for example, Enter sends it as
 usual. The feature itself never sends chat or commands. The card is off by default (#1597). The key **Use the suggested warp** (Controls, not set at first)
-sends the one suggested command per press, through the same limiter as every command key.
+sends the one suggested command per press, a warp on the Diana route first, through the same limiter as every command key.
 
 ### Landings
 
@@ -8585,7 +8591,7 @@ All keys start with `fishing.totem.`.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `hud` | on | Show the Totem card. |
+| `hud` | on | Show the Totem card when the time runs out or you are out of reach. The label at the totem has the time; the details key shows the card. |
 | `own_only` | on | Only select your own totem. |
 | `range` | 30 | Effect radius in blocks, adjustable from 4 to 32. The item says 30 (live, 2026-12-14). |
 | `ring` | on | Draw a 48-segment ground circle. |
@@ -8718,6 +8724,8 @@ clock and recast deadline. Trophy Collection handles catch alerts. The details s
 session catches, the latest measured wait, the mean of up to five recent waits and any
 bait reduction. A spawn with no known start still gets alerts and a countdown but adds
 no sample. The history survives island changes. Changing profile clears it.
+
+The card shows while the fish is up, for a moment when the window opens, and when a cast is due.
 
 **The mark.** A label above the fish shows **Golden Fish 1/3 · 0:42**, and a green
 **Reel in!** once it is weak or after the third hook. Blocks in front hide it. SkyHanni

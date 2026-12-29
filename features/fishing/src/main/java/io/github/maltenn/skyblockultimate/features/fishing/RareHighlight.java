@@ -268,7 +268,7 @@ public final class RareHighlight implements Feature {
     private static HudWidget widget() {
         return HudWidget.builder("fishing.rare_highlight").name("hud.fishing.rare_highlight")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f)).takesTurns("fishing.tracker", 40)
                 // Your own creature keeps the card up as long as it lives, another player's shows for a moment.
                 .content(RareHighlight::content).activity(NEARBY).happening(RareHighlight::own).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(

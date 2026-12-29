@@ -41,7 +41,7 @@ import java.util.Optional;
 public final class PickaxeAbility implements Feature {
     public static final ValueKey<String> ABILITY = ValueKey.of("mining.ability", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("mining.ability_left", Long.class);
-    public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.ability.ready_alert", true);
+    public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.ability.ready_alert", false);
     /** Learned cooldowns, {@code name=seconds} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> LEARNED = Setting.text("mining.ability.learned", "");
 

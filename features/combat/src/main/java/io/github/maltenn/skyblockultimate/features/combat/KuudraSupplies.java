@@ -112,7 +112,7 @@ public final class KuudraSupplies implements Feature {
             announce();
         }));
         refresh();
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_supplies")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_supplies").hiddenByDefault()
                 .name("Kuudra supplies").placement(Placement.below(Id.of("combat.kuudra_poison"), 4))
                 .show(Show.ALWAYS).content(KuudraSupplies::content)
                 .preview(VISIBLE, true).preview(PHASE, "supplies").preview(DONE, 3L).preview(TOTAL, 6L)

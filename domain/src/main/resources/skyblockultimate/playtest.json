@@ -148,7 +148,7 @@
           ],
           "judge": [
             "One bell near four seconds left, even with slower air loss",
-            "Line clears on surfacing, no repeat until well refilled",
+            "No repeat until well refilled",
             "Extra Stats gives no second warning"
           ],
           "features": [
@@ -3549,14 +3549,14 @@
           "title": "Waiting for you",
           "where": "Hub, first thing after a night away",
           "todo": [
-            "Stay in the Hub for a minute and read the card",
+            "Stay in the Hub and read the card",
             "Collect an auction or claim a Bazaar order on it",
             "Take back an auction that did not sell, if you have one",
             "Type /sbu today before you leave"
           ],
           "judge": [
             "Every row is true, and nothing it lists was also a notice",
-            "A row goes once it is done, the card after a minute",
+            "A row goes once it is done, the card after 20 seconds",
             "Auctions to collect matches Manage Auctions",
             "Before you leave shows what still runs"
           ],
@@ -11866,7 +11866,7 @@
           "judge": [
             "Numbers visit near groups before far ones",
             "Line to 1 does not flip while flying",
-            "Warp row only when the warp is faster",
+            "No warp text on screen",
             "Chain end comes after nearby burrows"
           ],
           "features": [
@@ -11882,16 +11882,15 @@
           "title": "Diana travel times and warp key",
           "where": "Hub, while Diana is mayor",
           "todo": [
-            "Bind Command key 1 in Controls",
-            "/sbu key set 1 warp {diana.route_warp}",
-            "Dig ten burrows, warping when the card says so",
+            "Bind Use the suggested warp in Controls",
+            "Dig ten burrows, press the key when one is far",
             "Press the key once right after a warp"
           ],
           "judge": [
-            "Route row shows seconds",
-            "Key warps only when the card shows a warp",
+            "Route row shows seconds with the details key",
+            "Key warps only when it is faster",
             "Second press after landing sends nothing",
-            "Warp row appears less for slow warps"
+            "Slow warps are offered less"
           ],
           "features": [
             "diana-travel"
@@ -11972,7 +11971,7 @@
             "No guess after a failed use",
             "Treasure burrows still show as Treasure",
             "Note how many trail particles one use sends",
-            "Cast hint names a warp that really helps"
+            "Cast hint names a place that really helps"
           ],
           "features": [
             "diana-spade"

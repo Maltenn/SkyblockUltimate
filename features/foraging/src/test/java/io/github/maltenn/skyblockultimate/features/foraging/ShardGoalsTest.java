@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -115,6 +116,21 @@ class ShardGoalsTest {
         assertTrue(values.get(GoalCard.KEY).isEmpty(), "quiet again after a while");
         chat(CAUGHT);
         assertEquals(1, reached.size(), "told once");
+    }
+
+    @Test void theCardNamesTheGoalThatMovedAndGoesAfterAMinute() {
+        box(3, 5);
+        shard("add cinderbat 5");
+        assertEquals("Hideonleaf: 0/40", shard("add hideonleaf 40"));
+        chat(CAUGHT);
+        String card = GoalCard.render(values).toString();
+        assertTrue(card.contains("Cinderbat"), card);
+        assertFalse(card.contains("Hideonleaf"), card);
+        values.publish(HudWidget.EXPANDED).set(true);
+        assertTrue(GoalCard.render(values).toString().contains("Hideonleaf"), "the details key shows the others");
+        now = now.plusSeconds(61);
+        game.ticks(101);
+        assertTrue(values.get(GoalCard.KEY).isEmpty());
     }
 
     private void boxFeature(boolean on) {

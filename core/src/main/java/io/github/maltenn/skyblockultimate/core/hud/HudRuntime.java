@@ -270,13 +270,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         places.clear();
         Set<Id> shared = new HashSet<>();
         for (Slot slot : order) {
-            if (!slot.widget.place().equals(slot.widget.id())) {
-                shared.add(slot.widget.place());
+            if (!slot.place().equals(slot.widget.id())) {
+                shared.add(slot.place());
             }
         }
         for (Slot slot : order) {
-            if (shared.contains(slot.widget.place())) {
-                places.computeIfAbsent(slot.widget.place(), id -> new ArrayList<>()).add(slot);
+            if (shared.contains(slot.place())) {
+                places.computeIfAbsent(slot.place(), id -> new ArrayList<>()).add(slot);
             }
         }
         places.values().forEach(list -> list.sort(java.util.Comparator.comparingInt((Slot s) -> s.widget.turn()).reversed()));
@@ -911,7 +911,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** Whether another card of its place is on screen: they take turns in place, like pages of one card. */
     private boolean swapping(Slot slot) {
-        List<Slot> cards = focus == null ? places().get(slot.widget.place()) : null;
+        List<Slot> cards = focus == null ? places().get(slot.place()) : null;
         if (cards == null) {
             return false;
         }
@@ -1160,6 +1160,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.returning = false;
             }
             WidgetLayout entry = slot.entry(context);
+            boolean apart = !slot.widget.place().equals(slot.widget.id())
+                    && !CardFlow.untouched(entry.placement(), defaultPlacement(slot.widget.id()));
+            if (apart != slot.apart) {
+                slot.apart = apart;
+                placesDirty = true;
+            }
             if (!entry.style().equals(slot.style)) {
                 slot.style = entry.style();
                 slot.redo();
@@ -1181,11 +1187,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         seats.clear();
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
-            if (focus != null || !places().containsKey(slot.widget.place())) {
+            if (focus != null || !places().containsKey(slot.place())) {
                 seats.add(slot.seat.of(slot.widget.id(), slot.entry));
                 continue;
             }
-            Id place = slot.widget.place();
+            Id place = slot.place();
             Slot front = slot.turnTaken ? null : front(place);
             if (front == null) {
                 slot.turnTaken = false;
@@ -1613,7 +1619,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     @Override
     public Id place(Id widget) {
-        return slot(widget).widget.place();
+        return slot(widget).place();
     }
 
     @Override
@@ -1832,6 +1838,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     private final class Slot {
         final HudWidget widget;
+        /** The player gave this card, which takes turns, a spot of its own: it stands there and waits for no other. */
+        boolean apart;
         DrawList drawList = new DrawList();
         /** The content before the last rebuild, drawn while a widget that became empty fades out. */
         DrawList ghostList = new DrawList();
@@ -1859,6 +1867,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double landsAt = Double.NEGATIVE_INFINITY;
         java.util.function.Consumer<Boolean> visibility;
         boolean shown;
+
+        /** The card whose place it shares, or itself. */
+        Id place() {
+            return apart ? widget.id() : widget.place();
+        }
 
         void report(boolean visibleNow) {
             shown = visibleNow;

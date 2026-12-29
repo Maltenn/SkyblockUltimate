@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -206,6 +208,11 @@ class TotemOfCorruptionTest {
         assertTrue(limits.current().local().particles().isEmpty());
     }
 
+    private boolean happening() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return game.hud().happening(Id.of("fishing.totem"));
+    }
+
     @Test
     void otherPlayersAndOwnFirst() {
         stack(1, "Alex", "38s");
@@ -214,12 +221,14 @@ class TotemOfCorruptionTest {
         var card = values.get(CARD).orElseThrow();
         assertEquals(Tone.NEUTRAL, card.tone());
         assertEquals("Alex", card.owner());
+        assertFalse(happening(), "the label at the totem says it all");
         assertEquals("Alex · 38s", ((Shape.Label) shapes().getLast()).text());
         read(1, tag(1, "Totem of Corruption", 0, 64), tag(2, "Owner: Alex", 0, 65),
                 tag(4, "Totem of Corruption", 32, 64), tag(5, "Owner: Me", 32, 65), tag(6, "45s", 32, 66));
         assertEquals(2L, values.get(COUNT).orElseThrow());
         assertEquals("Me", values.get(OWNER).orElseThrow());
         assertEquals(Tone.WARNING, values.get(CARD).orElseThrow().tone());
+        assertTrue(happening(), "out of reach");
         settings.set(RANGE, 32L);
         assertTrue(values.get(IN_RANGE).orElseThrow());
         settings.set(HUD, false);

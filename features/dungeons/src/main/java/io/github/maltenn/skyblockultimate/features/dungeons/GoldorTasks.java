@@ -49,7 +49,7 @@ public final class GoldorTasks implements Feature {
     public static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("dungeon.p3_nearest_distance", Double.class);
     /** The middle of the task {@link #NEAREST} is about. */
     static final ValueKey<Vec3> NEAREST_AT = ValueKey.of("dungeons.p3_nearest_at", Vec3.class);
-    private static final ValueKey<GoldorCard> CARD = ValueKey.of("dungeon.p3_card", GoldorCard.class);
+    static final ValueKey<GoldorCard> CARD = ValueKey.of("dungeon.p3_card", GoldorCard.class);
 
     /** The phase in progress. It waits out a disconnect. */
     private static final class Phase {
@@ -134,7 +134,7 @@ public final class GoldorTasks implements Feature {
         tasks = new Output<>(BossJobs.Tasks.KEY);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Goldor tasks")
                 .placement(Placement.below(Id.of("dungeons.term_times"), 4)).show(Show.WHEN_ACTIVE)
-                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(GoldorTasks::content)
+                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(v -> DungeonCard.alone(v, GoldorTasks::content))
                 .preview(CARD, GoldorCard.preview()).build()));
         for (var setting : List.of(HUD, COMPACT, TALLY, MELODY, SHOW_NEAREST, MARKS, MARK_TERMINALS,
                 MARK_LEVERS, MARK_DEVICES, MAX_MARKS, ALERT_LAST, SOUND)) {
@@ -175,6 +175,12 @@ public final class GoldorTasks implements Feature {
             refresh();
         });
         sidebar();
+    }
+
+    /** On the dungeon card the tasks take one line, and the mark in the world shows the nearest. */
+    static Element part(ValueReader values) {
+        return values.get(CARD).map(c -> c.small().render(values.get(HudWidget.EXPANDED).orElse(false)))
+                .orElse(Element.EMPTY);
     }
 
     static Element content(ValueReader values) {
