@@ -67,7 +67,7 @@ final class NetWorthTracker {
         best = ctx.own(values.publish(BEST));
         show = ctx.own(values.publish(SHOW));
         stale = ctx.own(values.publish(STALE_AGE));
-        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("everyday.networth").name("Net worth")
+        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("everyday.networth").hiddenByDefault().name("Net worth")
                 .placement(Placement.below(Id.of("everyday.auctions"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(TOTAL, SELL).content(r -> {
                     long amount = r.get(TOTAL).orElse(0L);

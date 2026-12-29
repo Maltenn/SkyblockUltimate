@@ -261,7 +261,7 @@ public final class RiftGuide implements Feature {
             });
         }
         if (settings.get(HUD)) {
-            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_guide")
+            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_guide").hiddenByDefault()
                     .name("Rift Guide").show(Show.WHEN_ACTIVE).activity(DONE, TOTAL, LEFT_HERE, NEXT)
                     .content(this::card).onClick(() -> detailPage++)
                     .preview(DONE, 5L).preview(TOTAL, 9L).preview(LEFT_HERE, 2L)

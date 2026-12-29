@@ -71,7 +71,7 @@ public final class Contest implements Feature {
         context.on(InventorySnapshot.class, this::inventory);
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
-        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.contest")
+        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.contest").hiddenByDefault()
                 .name("Starlyn contest").show(Show.WHEN_ACTIVE).activity(LEFT)
                 .placement(Placement.below(Id.of("foraging.sweep"), 4))
                 .happening(r -> r.get(LEFT).isPresent()).content(Contest::card)

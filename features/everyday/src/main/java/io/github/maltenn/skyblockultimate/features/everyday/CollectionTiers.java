@@ -123,7 +123,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         context.scheduler().every(20, this::publish);
         context.scheduler().every(1200, this::save);
         context.own(context.service(ModCommands.class).add(context.featureId(), "collection", this));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Collection")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Collection")
                 .placement(Placement.below(Id.of("everyday.skill_tracker"), 4))
                 .show(Show.WHEN_ACTIVE).activity(HAVE)
                 .content(v -> v.get(CARD).map(Card::draw).orElse(Element.EMPTY))

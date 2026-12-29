@@ -250,7 +250,7 @@ class PresetsTest {
         assertEquals(List.of(), problems);
         for (String area : PresetCatalog.AREAS) {
             assertFalse(all.entries(area, "minimal").settings().isEmpty(), area);
-            assertFalse(all.entries(area, "everything").cards().isEmpty(), area);
+            assertTrue(all.entries(area, "everything").cards().isEmpty(), "every helper, but no card on top: " + area);
             assertTrue(all.entries(area, "balanced").settings().isEmpty(), area);
         }
     }

@@ -53,3 +53,12 @@ tasks.register('longSession', JavaExec) {
     maxHeapSize = '1g'
     args project.findProperty('hours') ?: '8'
 }
+
+// How many cards stand on the screen at once, island by island (docs/quiet-screen.md): `-Pplays=<folder>;<folder>`.
+tasks.register('cardCount', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.maltenn.skyblockultimate.bench.CardCount'
+    maxHeapSize = '4g'
+    args project.hasProperty('plays') ? project.property('plays').split(';').toList()
+            : [project(':testkit').file('src/test/resources/recordings/live')]
+}

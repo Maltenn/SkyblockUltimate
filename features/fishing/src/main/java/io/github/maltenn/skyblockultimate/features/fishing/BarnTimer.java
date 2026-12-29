@@ -155,7 +155,7 @@ public final class BarnTimer implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         refresh();
-        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.barn_timer")
+        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.barn_timer").hiddenByDefault()
                 .name("hud.fishing.barn_timer").placement(Placement.below(Id.of("fishing.areas"), 4))
                 .content(BarnTimer::content).activity(OWN, LAST_CLEARED)
                 .preview(OWN, 8L).preview(LAST_CLEARED, 10L)

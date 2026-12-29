@@ -19,10 +19,7 @@
       "items.enchant_lore.enabled": false,
       "items.wardrobe.enabled": false
     },
-    "cards": {
-      "items.minion_helper": false,
-      "items.bazaar_watch": false
-    }
+    "cards": {}
   },
   "everything": {
     "settings": {
@@ -39,14 +36,6 @@
       "items.pet_leveling.panel": true,
       "items.slot_text.community_upgrades": true
     },
-    "cards": {
-      "items.bazaar_fill": true,
-      "items.bazaar_flip": true,
-      "items.bazaar_limit": true,
-      "items.experiment_profit": true,
-      "items.evolving": true,
-      "items.chocolate_factory": true,
-      "items.sack_pins": true
-    }
+    "cards": {}
   }
 }

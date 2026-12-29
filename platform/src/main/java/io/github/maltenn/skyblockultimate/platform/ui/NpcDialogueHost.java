@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.lang.ref.WeakReference;
@@ -249,7 +250,7 @@ public final class NpcDialogueHost {
                     }
                     float lift = closedChatLift(graphics.guiWidth());
                     float side = ChatBacking.inset();
-                    if (lift <= 0 && side == 0) {
+                    if (lift == 0 && side == 0) {
                         vanilla.extractRenderState(graphics);
                         return;
                     }
@@ -268,9 +269,12 @@ public final class NpcDialogueHost {
         }
     }
 
-    /** How far up the chat is drawn now, for the box or for the health bar, in GUI pixels. */
+    /** How far up the chat is drawn now, for the box or for the health bar, in GUI pixels; below 0 beside the hotbar. */
     public static float closedChatLift(int guiWidth) {
-        return Math.max(chatLift(), StatBars.chatClearance(guiWidth));
+        float up = Math.max(chatLift(), StatBars.chatClearance(guiWidth));
+        float down = ChatStyle.drop(guiWidth);
+        // Beside the hotbar it stands lower, and comes up with the box from there.
+        return down == 0 ? up : up - down * (1 - up / CHAT_LIFT);
     }
 
     /** How far the chat moves up while the box shows (eased with the box's fade), in GUI pixels. */

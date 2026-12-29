@@ -274,6 +274,8 @@ public final class CardIcons {
             Map.entry("mining.forge", new Icon("minecraft:anvil", 0xFF9F43)),
             Map.entry("mining.fossil_profit", new Icon("minecraft:bone_block", 0xDFE4FF)),
             Map.entry("mining.gem_profit", new Icon("minecraft:amethyst_shard", 0xB58CFF)),
+            Map.entry("mining.now", new Icon("minecraft:iron_pickaxe", 0xDFE4FF)),
+            Map.entry("mining.ability", new Icon("minecraft:diamond_pickaxe", 0x8FE6FF)),
             Map.entry("mining.hud", new Icon("minecraft:iron_pickaxe", 0xDFE4FF)),
             Map.entry("mining.nucleus_profit", new Icon("minecraft:end_crystal", 0xFF8EE0)),
             Map.entry("mining.pickobulus", new Icon("minecraft:tnt", 0x8FE6FF)),

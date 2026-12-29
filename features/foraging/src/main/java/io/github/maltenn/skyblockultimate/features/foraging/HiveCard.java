@@ -16,7 +16,7 @@ record HiveCard(long ready, long known, String nearest, boolean round, String lo
     static final ValueKey<HiveCard> KEY = ValueKey.of("foraging.honeyhive_card", HiveCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("foraging.honeyhive").name("Honeyhives").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.honeyhive").hiddenByDefault().name("Honeyhives").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.critters"), 4)).content(HiveCard::render)
                 .preview(KEY, new HiveCard(3, 5, "18 m ↗", false, "", 0, 2460, "Looted 5 · Queen Bee 1 · Beekeeper +20%"))

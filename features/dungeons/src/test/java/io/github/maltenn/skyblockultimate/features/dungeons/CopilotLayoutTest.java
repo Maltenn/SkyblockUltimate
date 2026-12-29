@@ -53,6 +53,10 @@ class CopilotLayoutTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "dungeon", null));
         game.hud().setTheme(Themes.MODERN);
+        Id rooms = Id.of("dungeons.rooms");
+        if (game.hud().widgets().contains(rooms)) {
+            game.hud().layout().put(null, rooms, game.hud().defaultLayout(rooms).withHidden(false)); // the player added it
+        }
         var editor = new HudEditor(game.hud().layout(), game.hud(), ignored -> {});
         int width = 1920 / scale;
         int height = 1080 / scale;

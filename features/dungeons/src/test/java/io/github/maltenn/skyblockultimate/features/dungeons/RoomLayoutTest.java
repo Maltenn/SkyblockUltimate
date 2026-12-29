@@ -62,7 +62,11 @@ class RoomLayoutTest {
     }
 
     private static Map<Id, Rect> layout(HudRuntime hud, Set<Id> excluded, int scale) {
-        var editor = new HudEditor(new HudLayout(), new Tab(hud, excluded), ignored -> {});
+        var added = new HudLayout();
+        for (String card : List.of("dungeons.rooms", "dungeons.breaker")) {
+            added.put(null, Id.of(card), hud.defaultLayout(Id.of(card)).withHidden(false));
+        }
+        var editor = new HudEditor(added, new Tab(hud, excluded), ignored -> {});
         var state = new VanillaLayout.State(1, 13, 86, 320, 180, 1, 0, 0, 1, false, 0, 0, 0);
         int width = 1920 / scale;
         int height = 1080 / scale;

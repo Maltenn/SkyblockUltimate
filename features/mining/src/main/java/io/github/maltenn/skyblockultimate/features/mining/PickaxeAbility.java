@@ -4,13 +4,22 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.LinkedHashMap;
@@ -79,6 +88,11 @@ public final class PickaxeAbility implements Feature {
         usedAt = -1;
         readyAt = -1;
         announcedAt = -SAME_READY;
+        context.own(context.service(Hud.class).add(HudWidget.builder("mining.ability").name("hud.mining.ability")
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8)).rows(1)
+                .show(Show.WHEN_ACTIVE).activity(ABILITY, LEFT)
+                .content(PickaxeAbility::card)
+                .preview(ABILITY, "Pickobulus").preview(LEFT, 33L).build()));
 
         Runnable publish = () -> {
             if (ability == null) {
@@ -129,6 +143,15 @@ public final class PickaxeAbility implements Feature {
         context.own(values.observe(Hotm.ABILITY, ignored -> publish.run()));
         publish.run();
         context.scheduler().every(10, publish);
+    }
+
+    /** The ability and its time, small in the corner. */
+    static Element card(ValueReader values) {
+        var left = values.get(LEFT);
+        String name = values.get(ABILITY).orElse("");
+        if (name.isEmpty() || left.isEmpty()) return Element.EMPTY;
+        return Ui.card(Element.EMPTY, Ui.row(name, left.get() > 0 ? "in " + MiningTab.duration(left.get()) : "Ready",
+                left.get() > 0 ? Tone.NEUTRAL : Tone.SUCCESS));
     }
 
     /** Sky Mall shortens the cooldown for one day only, so the learned time is kept without it. */

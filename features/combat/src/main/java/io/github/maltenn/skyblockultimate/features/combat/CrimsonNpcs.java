@@ -153,7 +153,7 @@ public final class CrimsonNpcs implements Feature {
         context.own(chat.on(context.featureId(), CrimsonNpcPatterns.SIRIH,
                 m -> hear(NpcAsk.SIRIH, "", m.text().contains("✆"))));
         context.own(chat.on(context.featureId(), CrimsonNpcPatterns.AVORIUS, m -> hear(NpcAsk.AVORIUS, "", false)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Crimson errands")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Crimson errands")
                 .placement(Placement.below(Id.of("combat.crimson_minibosses"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(NpcAskCard::render).orElse(Element.EMPTY))

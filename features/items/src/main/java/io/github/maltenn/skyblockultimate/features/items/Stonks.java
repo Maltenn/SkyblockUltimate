@@ -85,7 +85,7 @@ public final class Stonks implements Feature {
         position = context.own(values.publish(POSITION));
         bestProfit = context.own(values.publish(BEST_PROFIT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Stonks Auction")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Stonks Auction")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8)).takesTurns("everyday.event_timers", 20)
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(CARD).map(StonksCard::happening).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.draw(r.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))

@@ -91,7 +91,7 @@ public final class ContestMedals implements Feature {
         publish(GAP, Card::gap);
         publish(NEED, Card::need);
         publish(CARD, c -> settings.get(SHOW) && !c.estimates().isEmpty() ? c : null);
-        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_medals")
+        ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_medals").hiddenByDefault()
                 .name("hud.garden.contest_medals").placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(c -> ContestPaceCards.hud(c, v.get(HudWidget.EXPANDED).orElse(false)))

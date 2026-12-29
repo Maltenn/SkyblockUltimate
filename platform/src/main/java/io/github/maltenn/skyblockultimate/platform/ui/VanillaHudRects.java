@@ -264,6 +264,7 @@ public final class VanillaHudRects {
 
     /** Call once per client tick. */
     public void tick(Minecraft client) {
+        ChatStyle.fit();
         if (actionBarTicks > 0 && --actionBarTicks == 0) {
             actionBarWidth = 0;
         }

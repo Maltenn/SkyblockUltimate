@@ -11,7 +11,7 @@ record PunchCard(long count, long max, long seconds, boolean known, List<String>
     static final ValueKey<PunchCard> CARD = ValueKey.of("world.punch_card", PunchCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("world.rift_crafting").name("Punchcard")
+        return HudWidget.builder("world.rift_crafting").hiddenByDefault().name("Punchcard")
                 .placement(Placement.below(Id.of("world.rift_time"), 4)).show(Show.WHEN_ACTIVE).rows(2)
                 .happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

@@ -340,7 +340,7 @@ public final class RiftEffigies implements Feature {
         widget = null;
         if (demand == null || !settings.get(HUD)) return;
         Row unknown = new Row(State.UNKNOWN, 0);
-        widget = context.service(Hud.class).add(HudWidget.builder("world.rift_effigies").name("Blood Effigies")
+        widget = context.service(Hud.class).add(HudWidget.builder("world.rift_effigies").hiddenByDefault().name("Blood Effigies")
                 .show(Show.WHEN_ACTIVE).activity(VIEW, LINE, SkyblockValues.AREA)
                 .happening(RiftEffigies::active)
                 .content(this::card).preview(STANDING, 1L).preview(KNOWN, 4L).preview(LINE, true)

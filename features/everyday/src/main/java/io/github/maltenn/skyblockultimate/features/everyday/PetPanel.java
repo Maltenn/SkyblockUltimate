@@ -47,7 +47,7 @@ public final class PetPanel implements Feature {
                 alerts.chat(pet.get("name") + " reached max level. Switch pets to keep earning XP.");
             }
         })));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.pet")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.pet").hiddenByDefault()
                 .name("hud.everyday.pet")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .activity(NAME, LEVEL, PERCENT)

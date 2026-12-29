@@ -242,7 +242,7 @@ class MetalDetectorTest {
     }
 
     private String panel() {
-        return MiningTest.plain(MiningHud.content(values));
+        return MiningTest.plain(MiningHud.now(values));
     }
 
     @Test

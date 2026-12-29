@@ -171,7 +171,7 @@ public final class BankInterest implements Feature {
                 page == menu ? notes.getOrDefault(item.slot(), List.of()) : List.of()));
         context.own(settings.onChange(MENU_LINES, on -> sky.menu().ifPresent(this::menu)));
         context.scheduler().every(20, this::check);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bank interest")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Bank interest")
                 .takesTurns("everyday.coin_tracker", 20).rows(1)
                 .happening(r -> r.get(SOON).orElse(false)).content(BankInterest::content)
                 .preview(SOON, true).preview(SECONDS, 480L).preview(DEPOSIT, 6_000_000L)

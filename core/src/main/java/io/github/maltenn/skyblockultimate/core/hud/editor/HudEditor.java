@@ -465,7 +465,8 @@ public final class HudEditor {
         }
         java.util.function.ToDoubleFunction<Id> hang = id -> standIns.containsKey(id) || docked.containsKey(id) ? 0 : catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
                 * entry(id).placement().scale();
-        List<Rect> fixed = keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList();
+        List<Rect> fixed = java.util.stream.Stream.concat(java.util.stream.Stream.of(CardFlow.sight(screen())),
+                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull)).toList();
         List<Rect> kept = preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of();
         Dock.Scene scene = new Dock.Scene(away.order(), this::knownPlacement, docked,
                 id -> catalog.sharesPanels() && !standIns.containsKey(id) && catalog.docks(cardAt(id)), dockWidths, free, bars, loose,

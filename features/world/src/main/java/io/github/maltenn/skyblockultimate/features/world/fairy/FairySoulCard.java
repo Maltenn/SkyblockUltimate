@@ -58,7 +58,7 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
     private static String missing(int souls) { return souls + " in places we do not know"; }
 
     static HudWidget widget() {
-        return HudWidget.builder("world.fairy_souls").name("Fairy Souls").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("world.fairy_souls").hiddenByDefault().name("Fairy Souls").show(Show.WHEN_ACTIVE)
                 .takesTurns("world.enigma_souls", 10)
                 .rows(2).happening(reader -> reader.get(CARD).isPresent())
                 .preview(CARD, new FairySoulCard("Hub", "12/81", 0, 24L, "12/295", 18, List.of(), new Tia(7, 5)))

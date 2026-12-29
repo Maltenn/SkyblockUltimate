@@ -137,7 +137,7 @@ public final class CrimsonQuests implements Feature {
         dailyMinibossesLeftOut = context.own(values.publish(DAILY_MINIBOSSES_LEFT));
         questsCardOut = context.own(values.publish(CARD));
         questsRecentOut = context.own(values.publish(RECENT));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Faction quests")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Faction quests")
                 .placement(Placement.below(Id.of("combat.ashfang"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(r -> r.get(RECENT).orElse(false) || r.get(QUESTS_OPEN).orElse(0L) > 0
                         || r.get(QUESTS_READY).orElse(0L) > 0)

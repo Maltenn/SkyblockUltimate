@@ -184,6 +184,7 @@ class ExtraStatsTest {
 
     @Test
     void vitalityThresholdAndWithdrawal() {
+        settings.set(SHOW_VITALITY, true);
         var low = listen("vitality_low");
         bar("40/100\uE028");
         assertEquals(40, values.get(VITALITY_PERCENT).orElseThrow());

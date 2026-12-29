@@ -277,7 +277,7 @@ public final class FishingTracker implements Feature {
         context.scheduler().every(100, publish);
         publish.run();
 
-        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.tracker")
+        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.tracker").hiddenByDefault()
                 .name("hud.fishing.tracker")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.slayer")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))

@@ -115,7 +115,7 @@ public final class Montezuma implements Feature {
         distance = context.own(values.publish(DISTANCE));
         view = context.own(values.publish(VIEW));
         context.own((Subscription) this::stop);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.montezuma").name("Montezuma")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.montezuma").hiddenByDefault().name("Montezuma")
                 .show(Show.WHEN_ACTIVE).happening(reader -> reader.get(VIEW).isPresent())
                 .preview(VIEW, new View(4, 0, "Dreadfarm", 62, "Break the cracked wall: Horsezooka"))
                 .content(reader -> reader.get(VIEW).map(Montezuma::render).orElse(Element.EMPTY)).build()));

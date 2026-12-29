@@ -171,7 +171,7 @@ class PresetFilesTest {
         }
     }
 
-    /** As full as each place really gets on Everything: what one player does there has all of these up at once. */
+    /** As full as each place gets for a player who added every card that helps there: all of these up at once. */
     private static final List<Moment> MOMENTS = List.of(
             new Moment("hub", "always", "everyday.event_timers everyday.pet everyday.cooldowns everyday.effects everyday.quiver "
                     + "everyday.pickup_log everyday.skyblock_xp"),
@@ -179,7 +179,7 @@ class PresetFilesTest {
                     + "everyday.event_timers everyday.pet"),
             new Moment("garden", "farming", "garden.hud garden.pest_profit garden.vacuum everyday.event_timers everyday.pet"),
             new Moment("mining_3", "mining", "mining.hud mining.pickobulus mining.gem_profit mining.flowstate everyday.event_timers everyday.pet"),
-            new Moment("crystal_hollows", "mining", "mining.hud mining.hollows_map mining.nucleus_profit mining.chest_loot everyday.event_timers "
+            new Moment("crystal_hollows", "mining", "mining.hud mining.hollows_map mining.nucleus_profit mining.chest_loot "
                     + "everyday.pet"),
             new Moment("mineshaft", "mining", "mining.hud mining.corpse_profit everyday.event_timers everyday.pet"),
             new Moment("hub", "combat", "combat.slayer combat.slayer_profit combat.ability_areas combat.bestiary everyday.event_timers "
@@ -214,6 +214,7 @@ class PresetFilesTest {
                     () -> Instant.parse("2026-12-14T18:00:00Z"), Bench.modules().toArray(ModuleDescriptor[]::new)), Presets.EVERYTHING);
             game.warp("mini1", moment.island(), "Papaya", "00000000-0000-0000-0000-000000000000");
             game.ticks(2);
+            game.showEveryCard(); // the player added all of these
             game.hud().setCardLook(CardLook.BADGE);
             Set<String> there = new java.util.HashSet<>();
             game.hud().widgets().forEach(id -> there.add(id.value()));

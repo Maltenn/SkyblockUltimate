@@ -71,6 +71,20 @@ public final class ChatStyle {
     public static final Setting<Long> WIDTH = Setting.wholeNumber("appearance.chat.width", 236, 160, 400);
     /** How many lines show while the chat is closed. */
     public static final Setting<Long> LINES = Setting.wholeNumber("appearance.chat.lines", 6, 3, 12);
+    /**
+     * The closed chat stands beside the hotbar, down in the corner, instead of over it (Marc, 2026-12-28), as wide
+     * as the room there where the window has enough of it.
+     */
+    public static final Setting<Boolean> BESIDE = Setting.toggle("appearance.chat.beside_hotbar", true);
+    /** Skill XP and drill fuel in the line over the hotbar: the scoreboard, the tab list and our cards have both. */
+    public static final Setting<Boolean> GAINS = Setting.toggle("appearance.chat.action_bar_gains", false);
+    public static final Setting<Boolean> VITALITY = Setting.toggle("appearance.chat.action_bar_vitality", false);
+    /** Narrower than this the chat reads badly, and it goes over the hotbar as before. */
+    private static final float LEAST_BESIDE = 150;
+    /** From the chat to the hotbar. */
+    private static final float BESIDE_GAP = 6;
+    /** How far down from the game's place the closed chat stands beside the hotbar: its panel ends at the cards' margin. */
+    private static final float DROP = 29;
     /** How solid the panel behind new lines is, its border included, in percent; the open chat is a step more solid. */
     public static final Setting<Long> PANEL_OPACITY = Setting.wholeNumber("appearance.chat.panel_opacity", 52, 0, 100);
     private static final float OPEN_STEP = 0.32f;
@@ -214,14 +228,15 @@ public final class ChatStyle {
 
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
-        List<Setting<?>> list = new ArrayList<>(List.of(SIZE, WIDTH, LINES, PANEL_OPACITY, BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
-                STAT_BARS, BAR_NUMBERS));
+        List<Setting<?>> list = new ArrayList<>(List.of(SIZE, WIDTH, LINES, BESIDE, PANEL_OPACITY, BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
+                GAINS, VITALITY, STAT_BARS, BAR_NUMBERS));
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
             active = true;
             for (Setting<?> setting : all) {
-                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS
+                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != GAINS && setting != VITALITY
+                        && setting != STAT_BARS
                         && setting != BAR_NUMBERS && setting != PANEL_OPACITY) {
                     context.own(settings.onChange(setting, value -> relayout()));
                 }
@@ -327,7 +342,55 @@ public final class ChatStyle {
 
     /** The chat's width in GUI pixels: our setting, unless the player moved the game's slider. */
     public static int width(int game) {
-        return on() && !own(Minecraft.getInstance().options.chatWidth()) ? settings.get(WIDTH).intValue() : game;
+        if (!on() || own(Minecraft.getInstance().options.chatWidth())) {
+            return game;
+        }
+        int guiWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int wanted = settings.get(WIDTH).intValue();
+        return beside(guiWidth) ? Math.min(wanted, (int) room(guiWidth, ChatBacking.inset())) : wanted;
+    }
+
+    /** How wide the chat can be beside the hotbar, in GUI pixels. */
+    static float room(float guiWidth, float inset) {
+        return guiWidth / 2 - 91 - BESIDE_GAP - TEXT_ROOM - inset;
+    }
+
+    /** What the panel takes beside the chat's own width. */
+    private static final int TEXT_ROOM = 10;
+
+    /** Whether the closed chat stands beside the hotbar on a screen this wide. */
+    public static boolean beside(float guiWidth) {
+        return on() && settings.get(BESIDE) && room(guiWidth, ChatBacking.inset()) >= LEAST_BESIDE
+                && !own(Minecraft.getInstance().options.chatWidth())
+                && !io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.moved(
+                        io.github.maltenn.skyblockultimate.api.hud.VanillaElement.HOTBAR);
+    }
+
+    /** How far down the closed chat stands from the game's own place, in GUI pixels. */
+    public static float drop(float guiWidth) {
+        return beside(guiWidth) ? DROP : 0;
+    }
+
+    /** Whether the player wants Skill XP and drill fuel over the hotbar. */
+    static boolean gains() {
+        return setting(GAINS);
+    }
+
+    /** Whether the player wants Vitality over the hotbar. */
+    static boolean vitality() {
+        return setting(VITALITY);
+    }
+
+    private static int fitted = -1;
+
+    /** Breaks the lines anew after the window or its GUI scale changed the room beside the hotbar. Once a tick. */
+    public static void fit() {
+        int now = on() ? width() : -1;
+        if (now != fitted) {
+            boolean first = fitted < 0;
+            fitted = now;
+            if (!first && now >= 0) relayout();
+        }
     }
 
     /** {@link #width(int)} from the game's options. */
@@ -367,14 +430,14 @@ public final class ChatStyle {
             return null;
         }
         int line = (int) (9 * (spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
-        float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : 0;
+        float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : -drop(guiWidth);
         float top = guiHeight - 40 - lift - ChatRoom.LEAST * line * scale() - ChatRoom.GAP;
-        return new Rect(0, top, Math.min(reach(), guiWidth / 2f), guiHeight - 37 - top);
+        return new Rect(0, top, Math.min(reach(), guiWidth / 2f), guiHeight - 37 - lift - top);
     }
 
     /** How far the closed chat reaches over the screen, in GUI pixels. */
     static float reach() {
-        return width() + 10 + ChatBacking.inset();
+        return width() + TEXT_ROOM + ChatBacking.inset();
     }
 
     /** The fold settings, for the game test. */

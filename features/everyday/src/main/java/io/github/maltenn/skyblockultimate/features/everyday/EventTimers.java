@@ -267,7 +267,7 @@ public final class EventTimers implements Feature {
         update.run();
         context.scheduler().every(20, update);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers").hiddenByDefault()
                 .name("hud.everyday.event_timers")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
                 // Round 4: When active like every card; it shows around a reminded event, or pinned.

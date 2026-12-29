@@ -45,6 +45,7 @@ class WarpSuggestTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(WarpSuggest.HUD, true);
         var triggers = game.kernel().services().get(Triggers.class);
         triggers.listen(WarpSuggest.SUGGESTED, suggested::add);
         triggers.listen(WarpSuggest.WARP_LEARNED, learned::add);

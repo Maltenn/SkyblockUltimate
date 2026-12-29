@@ -13,10 +13,7 @@
       "garden.sowdust.enabled": false,
       "garden.anita_plan.enabled": false
     },
-    "cards": {
-      "garden.visitor_stock": false,
-      "garden.contest_rewards": false
-    }
+    "cards": {}
   },
   "everything": {
     "settings": {
@@ -24,13 +21,6 @@
       "garden.sprays.show_unsprayed": true,
       "garden.pest_cooldown.pace": true
     },
-    "cards": {
-      "garden.best_crop": true,
-      "garden.pest_profit": true,
-      "garden.rare_crops": true,
-      "garden.harvest_feast": true,
-      "garden.tool_level": true,
-      "garden.vacuum": true
-    }
+    "cards": {}
   }
 }

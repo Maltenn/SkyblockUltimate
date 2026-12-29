@@ -168,7 +168,7 @@ public final class Spooky implements Feature {
         context.own(settings.onChange(CANDY, ignored -> refresh()));
         context.own(settings.onChange(WINDOW, ignored -> refresh()));
         context.scheduler().every(20, this::refresh);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spooky Festival")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Spooky Festival")
                 .placement(Placement.below(Id.of("everyday.jerry"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(ACTIVE, FINAL_CANDY).happening(Spooky::takingPart)
                 .content(SpookyCard::content).preview(ACTIVE, true).preview(SECONDS_LEFT, 2530L)

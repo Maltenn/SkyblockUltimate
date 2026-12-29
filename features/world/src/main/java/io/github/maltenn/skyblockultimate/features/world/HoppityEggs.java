@@ -142,7 +142,7 @@ public final class HoppityEggs implements Feature {
         display = context.own(values.publish(DISPLAY));
         missed = context.own(values.publish(MissedEggs.KEY));
         PRESENCE.open(context);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.hoppity_eggs")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.hoppity_eggs").hiddenByDefault()
                 .name("Hoppity eggs").placement(Placement.below(Id.of("world.diana_loot"), 4))
                 .happening(r -> r.get(DISPLAY).isPresent())
                 .content(r -> r.get(DISPLAY).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

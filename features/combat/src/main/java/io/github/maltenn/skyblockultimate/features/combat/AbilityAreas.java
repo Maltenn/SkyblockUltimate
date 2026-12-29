@@ -166,7 +166,7 @@ public final class AbilityAreas implements Feature {
                 GYRO_REACH, HEIGHT, COUNT, CARD, HIDE_FLAMES, VEIL_COLOR, VEIL_ENDING_COLOR, GYRO_COLOR)) {
             context.own(settings.onChange(setting, v -> configure()));
         }
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ability_areas")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ability_areas").hiddenByDefault()
                 .name("hud.combat.ability_areas").placement(Placement.below(Id.of("combat.fire_freeze"), 4))
                 .show(Show.WHEN_ACTIVE).activity(ABILITY_AREAS_CARD)
                 .happening(v -> v.get(ABILITY_AREAS_CARD).isPresent()).content(AbilityAreas::content)

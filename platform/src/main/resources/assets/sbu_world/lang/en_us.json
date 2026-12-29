@@ -753,7 +753,7 @@
   "skyblockultimate.setting.world.walked_paths.mapped.desc": "Where you have not walked yet, lead along paths that come with the mod. Drawn as hollow dots.",
   "skyblockultimate.setting.world.walked_paths.mapped.words": "navigation map first visit new island dashed pathfinder built in",
   "skyblockultimate.feature.world.warp_suggest": "Warp suggestions",
-  "skyblockultimate.feature.world.warp_suggest.desc": "Says which warp is closest to where you are going and offers its command in chat.",
+  "skyblockultimate.feature.world.warp_suggest.desc": "Finds the closest warp to where you are going. Set a key for it in Controls, or type /warp.",
   "skyblockultimate.feature.world.warp_suggest.words": "fastest travel nearest shortest teleport scroll navigation castle route which warp do i use",
   "skyblockultimate.setting.world.warp_suggest.use_markers": "Go by temporary markers too",
   "skyblockultimate.setting.world.warp_suggest.target": "Waypoint you are going to",

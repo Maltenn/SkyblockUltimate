@@ -149,7 +149,7 @@ public final class FireFreeze implements Feature {
                 HEIGHT, COOLDOWN_SECONDS, AGAIN_SECONDS, IMMUNE, PROFESSOR, PROFESSOR_SECONDS)) {
             context.own(settings.onChange(setting, value -> configure()));
         }
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.fire_freeze")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.fire_freeze").hiddenByDefault()
                 .name("hud.combat.fire_freeze").placement(Placement.below(Id.of("combat.ragnarock"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(FireFreeze::content)

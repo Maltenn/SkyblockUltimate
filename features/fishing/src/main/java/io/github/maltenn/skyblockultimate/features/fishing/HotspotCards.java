@@ -18,7 +18,7 @@ final class HotspotCards {
     record Card(boolean inside, Row main, double outside, String radar, long distance, List<Row> others, int learned) {}
 
     static HudWidget widget() {
-        return HudWidget.builder("fishing.hotspots").name("hud.fishing.hotspots")
+        return HudWidget.builder("fishing.hotspots").hiddenByDefault().name("hud.fishing.hotspots")
                 .placement(Placement.below(Id.of("fishing.barn_timer"), 4))
                 .show(Show.WHEN_ACTIVE).activity(Hotspots.CARD).happening(v -> v.get(Hotspots.CARD).isPresent())
                 .content(HotspotCards::content)

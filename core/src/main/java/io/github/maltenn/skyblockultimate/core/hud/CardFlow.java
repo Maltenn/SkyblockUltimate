@@ -31,6 +31,12 @@ public final class CardFlow {
     static final float GAP = 4;
     /** The HUD's margin to the screen's edges, {@code hud_margin}. */
     static final float MARGIN = 8;
+    private static final float SIGHT = 14;
+
+    /** The middle of the screen, where the player aims: no card moves there or stays there by itself. */
+    public static Rect sight(Rect screen) {
+        return new Rect(screen.x() + screen.width() / 2 - SIGHT, screen.y() + screen.height() / 2 - SIGHT, 2 * SIGHT, 2 * SIGHT);
+    }
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;

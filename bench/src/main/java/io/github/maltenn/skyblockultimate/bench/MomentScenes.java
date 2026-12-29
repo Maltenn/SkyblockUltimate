@@ -333,7 +333,7 @@ final class MomentScenes {
             scenes.frame("commission frame");
         });
         scenes.target = null;
-        if (game.session().values().get(Id.of("mining.commissions")).isEmpty()) {
+        if (Scenes.measures() && game.session().values().get(Id.of("mining.commissions")).isEmpty()) {
             throw new IllegalStateException("The commissions were not read");
         }
     }
@@ -457,7 +457,7 @@ final class MomentScenes {
             game.session().values().get(Id.of("dragon.fight_damage")).ifPresent(damage::add);
             scenes.frame("nest frame");
         });
-        if (damage.size() < 2) {
+        if (Scenes.measures() && damage.size() < 2) {
             throw new IllegalStateException("The dragon's fight does not follow the sidebar: " + damage);
         }
     }
@@ -482,7 +482,7 @@ final class MomentScenes {
             }
         }
         scenes.counted = false;
-        if (lines.size() < 2) {
+        if (Scenes.measures() && lines.size() < 2) {
             throw new IllegalStateException("No tooltip says anything");
         }
     }

@@ -141,7 +141,7 @@ public final class MobHealth implements Feature {
             }
             picker.died(event.id());
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.health")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.health").hiddenByDefault()
                 .name("Target health").placement(new Placement(new Placement.Target.Vanilla(VanillaElement.BOSS_BAR),
                         Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 6, 1f))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(TARGET_NAME).isPresent())

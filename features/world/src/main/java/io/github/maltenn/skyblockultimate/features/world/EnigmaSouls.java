@@ -499,7 +499,7 @@ public final class EnigmaSouls implements Feature {
 
     private void updateWidget() {
         if (widget != null) widget.close();
-        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.enigma_souls")
+        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.enigma_souls").hiddenByDefault()
                 .name("Enigma Souls").show(Show.WHEN_ACTIVE).activity(FOUND, GUIDING).content(this::card)
                 .preview(GUIDING, true).preview(FOUND, 31L).preview(TOTAL, 52L).preview(KNOWN, 40L)
                 .preview(NEAREST, "Tough Bark Soul").preview(NEAREST_DISTANCE, 24.5)

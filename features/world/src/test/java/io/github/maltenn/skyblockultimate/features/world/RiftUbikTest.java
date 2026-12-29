@@ -26,6 +26,7 @@ class RiftUbikTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.showEveryCard();
         game.services().triggers().listen(Id.of("world.ubik_started"), starts::add);
         game.services().triggers().listen(Id.of("world.ubik_ready"), fields -> ready++);
         warp("rift", 1);

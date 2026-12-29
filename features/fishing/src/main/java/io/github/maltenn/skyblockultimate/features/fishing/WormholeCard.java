@@ -12,7 +12,7 @@ import java.util.List;
 
 record WormholeCard(boolean inside, long nearest, double outside, List<Long> others, int learned) {
     static HudWidget widget() {
-        return HudWidget.builder("fishing.wormholes").name("hud.fishing.wormholes")
+        return HudWidget.builder("fishing.wormholes").hiddenByDefault().name("hud.fishing.wormholes")
                 .placement(Placement.below(Id.of("fishing.barn_timer"), 4)).takesTurns("fishing.hotspots", 20)
                 .show(Show.WHEN_ACTIVE).activity(Wormholes.CARD).happening(v -> v.get(Wormholes.CARD).isPresent())
                 .content(v -> v.get(Wormholes.CARD).map(c -> c.content(v.get(HudWidget.EXPANDED).orElse(false)))

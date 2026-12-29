@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -25,7 +26,8 @@ import java.util.regex.Pattern;
 /**
  * One mining panel over the other mining features' values: the event in the header, then each
  * commission with a meter and the time left at your pace, commissions per hour, powder with its
- * rate and the pickaxe ability. A part is left out while its feature is off or has nothing to say.
+ * rate and the pickaxe ability. The scoreboard has most of it, so the player adds this panel; what to do right now has
+ * a small card of its own. A part is left out while its feature is off or has nothing to say.
  */
 @RegisterFeature(id = "mining.hud", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
         MiningTab.MINESHAFT, "dwarven_mines", "glacite_mineshafts", Cold.SAFARI})
@@ -36,21 +38,21 @@ public final class MiningHud implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        HudWidget.Builder widget = HudWidget.builder("mining.hud")
+        HudWidget.Builder widget = HudWidget.builder("mining.hud").hiddenByDefault()
                 .name("hud.mining.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
                 .activity(Powder.Type.MITHRIL.goal(), Powder.Type.GEMSTONE.goal(), Powder.Type.GLACITE.goal(),
                         Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
-                        Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
+                        Mineshafts.PITY,
                         ScrapTracker.IN_SHAFT, ScrapTracker.THIS_SHAFT, ScrapTracker.FIRST_SECONDS,
                         ScrapTracker.MAYHEM, ScrapTracker.SCRAPS_SESSION, ScrapTracker.SCRAPS_TOTAL,
                         ScrapTracker.PER_HOUR, ScrapTracker.PER_HOUR_TOTAL, ScrapTracker.BEST_FIRST,
                         ScrapTracker.AVG_FIRST, ScrapTracker.BUFFED_AVG_FIRST, ScrapTracker.PLAIN_AVG_FIRST,
                         ScrapTracker.SHAFT_SHARE, ScrapTracker.LAST_SHAFT, ScrapTracker.SCRAP_SHOW,
                         ScrapTracker.SPLIT_MAYHEM,
-                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
+                        CommissionTarget.TARGET, CrystalNucleus.FOUND,
                         TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
                         Muncher.SHOW, Muncher.FOSSIL, Muncher.HAVE, Muncher.SOURCE,
                         MiningDailies.KING_TODAY, MiningDailies.KING_MET_TODAY,
@@ -122,14 +124,6 @@ public final class MiningHud implements Feature {
                 .preview(CommissionTarget.TARGET, "Goblin")
                 .preview(CommissionTarget.KIND, "mob")
                 .preview(CommissionTarget.NEAR, 3L)
-                .preview(MetalDetector.STATE, "narrowing")
-                .preview(MetalDetector.SPOTS, 4L)
-                .preview(MetalDetector.READINGS, 2L)
-                .preview(MetalDetector.HINT, "Move 8 m east")
-                .preview(WishingCompass.STATE, "solved")
-                .preview(WishingCompass.TARGET, "Mines of Divan")
-                .preview(WishingCompass.DISTANCE, 142L)
-                .preview(WishingCompass.ERROR, 4.0)
                 .preview(Cold.LEVEL, 80L)
                 .preview(Cold.LEFT, 100L)
                 .preview(MiningEvents.EVENT, "2x Powder")
@@ -152,6 +146,19 @@ public final class MiningHud implements Feature {
                 .preview(PickaxeAbility.ABILITY, "Mining Speed Boost")
                 .preview(PickaxeAbility.LEFT, 0L);
         context.own(context.service(Hud.class).add(widget.build()));
+        context.own(context.service(Hud.class).add(HudWidget.builder("mining.now").name("hud.mining.now")
+                .placement(Placement.below(Id.of("mining.hud"), 4))
+                .content(MiningHud::now)
+                .activity(WishingCompass.STATE, MetalDetector.STATE, Mineshafts.PORTAL, Mineshafts.CAVE_IN)
+                .preview(MetalDetector.STATE, "narrowing")
+                .preview(MetalDetector.SPOTS, 4L)
+                .preview(MetalDetector.READINGS, 2L)
+                .preview(MetalDetector.HINT, "Move 8 m east")
+                .preview(WishingCompass.STATE, "solved")
+                .preview(WishingCompass.TARGET, "Mines of Divan")
+                .preview(WishingCompass.DISTANCE, 142L)
+                .preview(WishingCompass.ERROR, 4.0)
+                .preview(Mineshafts.PORTAL, 24L).build()));
     }
 
     private static void scrapRows(ValueReader values, List<Element> rows) {
@@ -232,17 +239,9 @@ public final class MiningHud implements Feature {
         });
     }
 
-    static Element content(ValueReader values) {
-        // No title and one meter-free row per commission (density first): an event about to start
-        // (a warning) leads, then the commissions; the ability, powder and the event already on
-        // the sidebar wait for the details key.
+    /** What to do right now and what is about to close: all that the screen shows of this unless the player wants more. */
+    static Element now(ValueReader values) {
         List<Element> rows = new ArrayList<>();
-        // On the Critter Safari only its Icy Biome is of interest here.
-        if (values.get(SkyblockValues.ISLAND).filter(Cold.SAFARI::equals).isPresent()) {
-            coldRows(values, rows);
-            return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
-        }
-        PerkGoals.rows(values, rows, false);
         values.get(MetalDetector.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             var hint = values.get(MetalDetector.HINT);
             if ("solved".equals(state)) {
@@ -269,6 +268,25 @@ public final class MiningHud implements Feature {
                         .orElseGet(() -> Ui.row("Compass", "Following the trail")));
             }
         });
+        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
+                s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
+        values.get(Mineshafts.CAVE_IN).filter(seconds -> seconds > 0).ifPresent(seconds ->
+                rows.add(Ui.row("Entrance closes in", seconds + "s",
+                        seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.NEUTRAL)));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
+    }
+
+    static Element content(ValueReader values) {
+        // No title and one meter-free row per commission (density first): an event about to start
+        // (a warning) leads, then the commissions; the ability, powder and the event already on
+        // the sidebar wait for the details key.
+        List<Element> rows = new ArrayList<>();
+        // On the Critter Safari only its Icy Biome is of interest here.
+        if (values.get(SkyblockValues.ISLAND).filter(Cold.SAFARI::equals).isPresent()) {
+            coldRows(values, rows);
+            return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
+        }
+        PerkGoals.rows(values, rows, false);
         long open = values.get(TreasureChests.SHOW).orElse(false) ? values.get(TreasureChests.OPEN).orElse(0L) : 0;
         if (open > 0) {
             long next = values.get(TreasureChests.NEXT).orElse(0L);
@@ -317,8 +335,6 @@ public final class MiningHud implements Feature {
             });
         }
         coldRows(values, rows);
-        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
-                s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
         values.get(Mineshafts.KIND).ifPresent(kind -> {
             // News on arrival. Later the player knows it.
             if (values.get(Mineshafts.CAVE_IN).orElse(0L) > 0 || values.get(HudWidget.EXPANDED).orElse(false)) {
@@ -326,12 +342,8 @@ public final class MiningHud implements Feature {
                         .map(n -> " · last " + ShaftLog.ago(n + 1)).orElse(" · first")));
             }
         });
-        values.get(Mineshafts.CAVE_IN).ifPresent(seconds -> {
-            Tone tone = seconds == 0 ? Tone.NEUTRAL
-                    : seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.NEUTRAL;
-            rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : "closes in " + seconds + "s", tone));
-            values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("Time in shaft", MiningTab.duration(s))));
-        });
+        values.get(Mineshafts.CAVE_IN).flatMap(ignored -> values.get(Mineshafts.ELAPSED)).ifPresent(s ->
+                rows.add(Ui.row("Time in shaft", MiningTab.duration(s))));
         if (values.get(ScrapTracker.SCRAP_SHOW).orElse(false)) scrapRows(values, rows);
         if (values.get(Mineshafts.SHOW).orElse(true)) {
             String state = values.get(Mineshafts.STATE).orElse("live");

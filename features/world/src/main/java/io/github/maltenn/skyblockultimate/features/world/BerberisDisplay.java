@@ -159,7 +159,7 @@ final class BerberisDisplay {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("world.rift_berberis").name("Wilted Berberis")
+        return HudWidget.builder("world.rift_berberis").hiddenByDefault().name("Wilted Berberis")
                 .placement(Placement.below(Id.of("world.rift_time"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(SHOW).orElse(false)).content(BerberisDisplay::card)
                 .preview(SHOW, true).preview(GATHERED, 12L).preview(PER_HOUR, 240.0)
