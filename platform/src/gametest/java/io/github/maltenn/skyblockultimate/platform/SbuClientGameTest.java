@@ -5151,9 +5151,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         String[] ranks = {"§b", "§6", "§a", "§7", "§b"};
         for (int i = 0; i < count - unseen; i++) {
             int level = Math.max(1, 402 - i * 17);
-            String name = NAMES[i % NAMES.length] + (i < NAMES.length ? "" : i);
+            String name = NAMES[i % NAMES.length];
+            name = i < NAMES.length ? name : name.substring(0, Math.min(14, name.length())) + i;
             players.get(i / 19).add("§8[§" + (level > 240 ? "9" : level > 120 ? "b" : "f") + level + "§8] " + ranks[i % ranks.length]
-                    + (name.length() > 16 ? name.substring(name.length() - 16) : name) + (i % 6 == 1 ? " §6☀" : ""));
+                    + name + (i % 6 == 1 ? " §6☀" : ""));
         }
         return new String[][] {players.get(0).toArray(String[]::new), players.get(1).toArray(String[]::new),
             {"               §3§lInfo", "§b§lArea: §7Dwarven Mines", " Server: §8mini12AB", " Gems: §a148", " Fairy Souls: §d15§f/§d15",

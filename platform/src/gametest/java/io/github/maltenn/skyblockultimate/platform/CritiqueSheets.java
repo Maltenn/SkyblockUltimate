@@ -473,7 +473,7 @@ final class CritiqueSheets {
             var ahead = client.player.getLookAngle();
             var shapes = new java.util.ArrayList<Shape>();
             for (int i = -3; i <= 3; i++) {
-                var at = eyes.add(ahead.scale(12)).add(new net.minecraft.world.phys.Vec3(-ahead.z, 0, ahead.x).normalize().scale(i * 2.5));
+                var at = eyes.add(ahead.scale(12)).add(new net.minecraft.world.phys.Vec3(-ahead.z, 0, ahead.x).normalize().scale(i * 4.2));
                 shapes.add(new Shape.Label(new Vec3(at.x, at.y, at.z), "Umber Collector 0%", 0xFF8FB4FF, true, true));
             }
             return mod.kernel().services().get(WorldShapes.class).add(shapes);
@@ -488,7 +488,9 @@ final class CritiqueSheets {
                 for (String way : ways) {
                     context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.sampleNames(way));
                     context.waitTicks(8);
-                    shot("strip-" + way + "-" + count);
+                    // The labels in the world are only on a frame the game drew itself.
+                    DrawnFrame.save(context, net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots")
+                            .resolve(String.format(java.util.Locale.ROOT, "crit-%d-%s-%02d-strip-%s-%d.png", scale, look, ++number, way, count)));
                 }
                 context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
             }

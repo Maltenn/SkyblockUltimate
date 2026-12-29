@@ -1363,7 +1363,7 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
 - **Everybody counted is shown or counted as more.** Hypixel's number runs about a second ahead of its rows when somebody joins, and
   its two columns hold 38 names: "+5 more" says the rest, in every design.
 - **Nothing of ours shows through the list, in any design.** World labels, bars and item marks that touch it are not drawn, the chat leaves when its
-  lines would touch it, and the bars around the hotbar leave together when it covers part of them. The world still shows through.
+  lines would touch it, the crosshair leaves under it, and the bars around the hotbar leave together when it covers part of them. The world still shows through.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a

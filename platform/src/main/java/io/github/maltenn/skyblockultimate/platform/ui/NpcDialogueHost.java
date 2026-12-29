@@ -233,6 +233,24 @@ public final class NpcDialogueHost {
                 LOG.warn("Skyblock Ultimate: the NPC dialogue cannot hide {}; it stays under the box", part, e);
             }
         }
+        // Under a see-through tab list the crosshair lies between its words.
+        try {
+            HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> new HudElement() {
+                @Override
+                public void update(DeltaTracker delta) {
+                    vanilla.update(delta);
+                }
+
+                @Override
+                public void extractRenderState(GuiGraphicsExtractor graphics) {
+                    if (!TabListStyle.covers(new Rect(graphics.guiWidth() / 2f - 5, graphics.guiHeight() / 2f - 5, 10, 10))) {
+                        vanilla.extractRenderState(graphics);
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            LOG.warn("Skyblock Ultimate: the crosshair stays under the tab list", e);
+        }
         // The chat lifts above the box while it shows, so its newest lines are never cut by it.
         try {
             HudElementRegistry.replaceElement(VanillaHudElements.CHAT, vanilla -> new HudElement() {
