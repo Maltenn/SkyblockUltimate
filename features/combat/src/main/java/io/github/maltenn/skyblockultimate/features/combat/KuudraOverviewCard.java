@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraOverview.*;
 
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 final class KuudraOverviewCard {
     private static final ValueKey<Double> DELTA = ValueKey.of("kuudra.split_delta", Double.class);
@@ -33,7 +35,7 @@ final class KuudraOverviewCard {
         String name = reader.get(TIER_NAME).orElse("");
         int tier = KuudraSteps.number(name);
         Tone tone = reader.get(KuudraDanger.LEVEL).orElse(0L) > 0 ? Tone.WARNING : Tone.NEUTRAL;
-        var header = Ui.header(tier == 0 ? "Kuudra" : "Kuudra T" + tier, Ui.value(label(step), tone));
+        var header = Ui.header(title(reader, step), Ui.value(fact(reader, step).orElse(label(step)), tone));
         var rows = new ArrayList<Element>();
         String objective = reader.get(OBJECTIVE).orElse("");
         reader.get(KuudraClocks.SECONDS).ifPresent(left -> {
@@ -48,8 +50,8 @@ final class KuudraOverviewCard {
             case "supplies" -> supplies(reader, rows, objective);
             case "build" -> build(reader, rows, tier, objective);
             case "fuel" -> {
+                if (objective.equals(BRING)) nearest(reader, rows, "Nearest fuel");
                 rows.add(Ui.line(objective));
-                reader.get(FUEL).filter(n -> n < 100).ifPresent(n -> rows.add(Ui.row("Loaded", n + "%")));
             }
             case "dps", "lair" -> {
                 rows.add(Ui.line(objective));
@@ -63,6 +65,8 @@ final class KuudraOverviewCard {
             }
             default -> rows.add(Ui.line(objective));
         }
+        // How the run goes changes nothing you do now.
+        if (!reader.get(HudWidget.EXPANDED).orElse(false)) return Ui.card(header, rows);
         positive(reader, rows, SECONDS, "Phase time", "s");
         reader.get(DELTA).filter(n -> n != 0)
                 .ifPresent(n -> rows.add(Ui.row("Against your best", String.format(Locale.ROOT, "%+.1fs", n).replace('-', '−'))));
@@ -72,26 +76,46 @@ final class KuudraOverviewCard {
         return Ui.card(header, rows);
     }
 
+    /** The number of the step stands in the title; a step without one is named after the tier. */
+    private static Optional<String> fact(ValueReader r, String step) {
+        return switch (step) {
+            case "supplies" -> r.get(KuudraSupplies.TOTAL).filter(n -> n > 0)
+                    .map(n -> r.get(KuudraSupplies.DONE).orElse(0L) + "/" + n);
+            case "build" -> r.get(KuudraBuild.PERCENT).filter(n -> n > 0).map(n -> n + "%");
+            case "fuel" -> r.get(FUEL).filter(n -> n < 100).map(n -> n + "%");
+            default -> Optional.empty();
+        };
+    }
+
+    private static String title(ValueReader r, String step) {
+        if (fact(r, step).isPresent()) return step.equals("build") ? "Ballista" : label(step);
+        int tier = KuudraSteps.number(r.get(TIER_NAME).orElse(""));
+        return tier == 0 ? "Kuudra" : "Kuudra T" + tier;
+    }
+
+    private static void nearest(ValueReader r, List<Element> rows, String label) {
+        r.get(KuudraSupplies.DISTANCE).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row(label, n + " m")));
+    }
+
     private static void supplies(ValueReader r, List<Element> rows, String objective) {
-        long done = r.get(KuudraSupplies.DONE).orElse(0L);
-        long total = r.get(KuudraSupplies.TOTAL).orElse(0L);
-        rows.add(total > 0 ? Ui.row("Supplies", done + "/" + total) : Ui.line(objective));
-        if (r.get(KuudraSupplies.CARRYING).orElse(false)) rows.add(Ui.line("Carrying a crate"));
-        else {
+        if (r.get(KuudraSupplies.CARRYING).orElse(false)) {
+            rows.add(r.get(KuudraPriority.DROP).map(CrateSpot::parse).map(s -> Ui.row("Place at", s.label))
+                    .orElseGet(() -> Ui.line("Carrying a crate")));
+        } else {
             r.get(KuudraPriority.PICKUP).map(CrateSpot::parse).ifPresent(s -> rows.add(Ui.row("Next crate", s.label)));
-            r.get(KuudraSupplies.DISTANCE).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Nearest crate", n + " m")));
+            nearest(r, rows, "Nearest crate");
+            if (rows.isEmpty()) rows.add(Ui.line(objective));
         }
         positive(r, rows, KuudraSupplies.PILES, "Piles", "");
     }
 
     private static void build(ValueReader r, List<Element> rows, int tier, String objective) {
-        rows.add(r.get(KuudraBuild.PERCENT).filter(n -> n > 0)
-                .map(n -> Ui.row("Ballista", n + "%")).orElseGet(() -> Ui.line(objective)));
+        if (fact(r, "build").isEmpty()) rows.add(Ui.line(objective));
+        if (tier >= 3) r.get(KuudraBuild.STUN_TARGET).filter(n -> n > 0)
+                .ifPresent(n -> rows.add(Ui.row("Stunner leaves", "at " + n + "%")));
         positive(r, rows, KuudraBuild.ETA, "Done in", "s");
         positive(r, rows, KuudraBuild.HELPERS, "Players building", "");
         positive(r, rows, KuudraBuild.PILES_LEFT, "Piles left", "");
-        if (tier >= 3) r.get(KuudraBuild.STUN_TARGET).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Stunner leaves", "at " + n + "%")));
     }
 
     private static void positive(ValueReader r, List<Element> rows, ValueKey<Long> key, String label, String unit) {

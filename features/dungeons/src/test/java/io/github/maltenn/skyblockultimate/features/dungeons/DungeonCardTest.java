@@ -92,6 +92,26 @@ class DungeonCardTest {
     }
 
     @Test
+    void theBossRoomsShareTheCard() {
+        clearing();
+        values.put(DungeonCard.STAGE, "boss");
+        put(GoldorTasks.CARD, GoldorCard.preview());
+        String goldor = card();
+        assertTrue(goldor.contains("Section 2/4") && goldor.contains("Term "), goldor);
+        assertFalse(goldor.contains("Nearest"), "the mark in the world shows it");
+        values.remove(GoldorTasks.CARD);
+        put(Guardians.CARD, GuardianCard.PREVIEW);
+        assertTrue(card().contains("Hold Laser"), card());
+        values.remove(Guardians.CARD);
+        put(Terracotta.CARD, new Terracotta.Card(48, null, 3, "4.2s", false, true));
+        assertTrue(card().contains("Next in"), card());
+    }
+
+    private <T> void put(ValueKey<T> key, T value) {
+        values.put(key, value);
+    }
+
+    @Test
     void theBossRoomDropsWhatNoLongerCounts() {
         clearing();
         values.put(DungeonCard.BLOOD_DONE, true);

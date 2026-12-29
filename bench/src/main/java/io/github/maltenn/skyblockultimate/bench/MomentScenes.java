@@ -414,6 +414,7 @@ final class MomentScenes {
     /** Six piles that get built, once all supplies are in. */
     private void ballista() {
         scenes.join("mini38A", "kuudra", "Kuudra's Hollow (T5)");
+        scenes.say("", "[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
         scenes.say("", "[NPC] Elle: The supplies are in the lava!");
         for (int i = 1; i <= 6; i++) {
             scenes.say("", "Ash recovered one of Elle's supplies! (" + i + "/6)");

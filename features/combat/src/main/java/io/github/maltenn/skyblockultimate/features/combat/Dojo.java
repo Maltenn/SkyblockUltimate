@@ -100,7 +100,7 @@ public final class Dojo implements Feature {
         bestOut = context.own(values.publish(ValueKey.of(ID + "_best", Long.class)));
         cardOut = context.own(values.publish(CARD));
         recentOut = context.own(values.publish(RECENT));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dojo")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 50).name("Dojo")
                 .placement(Placement.below(Id.of("combat.crimson_quests"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent() || reader.get(RECENT).isPresent())
                 .content(reader -> reader.get(CARD).orElse(Element.EMPTY))

@@ -14,6 +14,10 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
                 List.of(new MelodyCalls.Call("Sam", "2/3")));
     }
 
+    GoldorCard small() {
+        return new GoldorCard(section, true, null, open, players, self, melody);
+    }
+
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
         if (section != null) progress(rows);

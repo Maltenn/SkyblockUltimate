@@ -334,14 +334,24 @@ public final class SlayerTracker implements Feature {
         return Optional.empty();
     }
 
+    /** From here on the boss is near enough to say so, whatever the warning is set to. */
+    private static final long SOON_KILLS = 5;
+    /** A boss with less time than this is about to leave. */
+    private static final long LATE_SECONDS = 30;
+
     /** The boss's own clock, {@code 02:41}, as every other time here is written. */
     static String timeLeft(String clock) {
+        long seconds = seconds(clock);
+        return seconds == Long.MAX_VALUE ? clock : SkyblockCalendar.countdown(seconds);
+    }
+
+    /** That clock in seconds, or the largest number when it is no clock. */
+    private static long seconds(String clock) {
         int colon = clock.indexOf(':');
         try {
-            return SkyblockCalendar.countdown(Long.parseLong(clock.substring(0, Math.max(0, colon))) * 60
-                    + Long.parseLong(clock.substring(colon + 1)));
+            return Long.parseLong(clock.substring(0, Math.max(0, colon))) * 60 + Long.parseLong(clock.substring(colon + 1));
         } catch (NumberFormatException e) {
-            return clock;
+            return Long.MAX_VALUE;
         }
     }
 
@@ -374,13 +384,14 @@ public final class SlayerTracker implements Feature {
         // No title: the sidebar already names the quest and its progress (density first). In a
         // fight the HUD shows health and the timer (a phase warning first); else kills and profit.
         // The rest waits for the details key.
+        boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         List<Element> rows = new ArrayList<>();
-        values.get(KILLS_LEFT).filter(k -> k > 0).ifPresent(k -> {
+        values.get(KILLS_LEFT).filter(k -> k > 0 && (details || k <= Math.max(warning, SOON_KILLS))).ifPresent(k -> {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
             rows.add(Ui.keyRow("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
-            if (others > 0) {
+            if (details && others > 0) {
                 values.get(KILLS_LEFT_BY_MOB).ifPresent(list -> {
                     String hint = java.util.Arrays.stream(list.split(" · "))
                             .filter(entry -> !entry.equals(target.orElse("") + " " + k))
@@ -420,7 +431,7 @@ public final class SlayerTracker implements Feature {
             case "soon" -> values.get(VoidLaser.NEXT_HEALTH).ifPresent(n ->
                     rows.add(Ui.row("Laser in", shortNumber(n) + " HP", Tone.WARNING)));
             default -> {
-                if (values.get(HudWidget.EXPANDED).orElse(false)) {
+                if (details) {
                     values.get(VoidLaser.NEXT_HEALTH).ifPresent(n -> rows.add(Ui.row("Next laser", shortNumber(n) + " HP")));
                 }
             }
@@ -441,26 +452,33 @@ public final class SlayerTracker implements Feature {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
         }
         if (health.isPresent()) {
-            rows.add(Ui.row("Boss health", shortNumber(health.get())));
-            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", timeLeft(t))));
+            // Both stand above the boss's head.
+            if (details) rows.add(Ui.row("Boss health", shortNumber(health.get())));
+            values.get(BossHighlight.TIMER).ifPresent(t -> {
+                boolean late = seconds(t) < LATE_SECONDS;
+                if (details || late) rows.add(Ui.row("Time left", timeLeft(t), late ? Tone.WARNING : Tone.NEUTRAL));
+            });
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }
-        if (session > 0 || rate > 0) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
+        SlayerWrong.rows(rows, values);
+        // During a quest only what to do now: the counts wait for its end or for the details key.
+        boolean counts = details || boss.isEmpty();
+        if (counts && (session > 0 || rate > 0)) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
                 Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
-        boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";
         String unit = details ? values.get(SlayerProfit.PROFIT_PER_BOSS)
                 .map(n -> " · " + SlayerProfit.compact(n) + "/boss").orElse("") : "";
-        profit.ifPresent(p -> {
+        profit.filter(p -> counts).ifPresent(p -> {
             Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
             rows.add(Ui.itemRow(COIN_ICON, "Session profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
+        if (!details) return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
         average.ifPresent(a -> rows.add(Ui.row("Avg boss time", SkyblockCalendar.countdown(a))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
-        if (details && values.get(SlayerProfit.PROFIT_BREAKDOWN).orElse(true)) {
+        if (values.get(SlayerProfit.PROFIT_BREAKDOWN).orElse(true)) {
             values.get(SlayerProfit.PROFIT_DROPS).ifPresent(n -> rows.add(Ui.row("Drop value", SlayerProfit.compact(n))));
             values.get(SlayerProfit.PROFIT_SACKS).ifPresent(n -> rows.add(Ui.row("Sack value", SlayerProfit.compact(n))));
             values.get(SlayerProfit.PROFIT_MOB_COINS).filter(n -> n != 0)
@@ -470,7 +488,6 @@ public final class SlayerTracker implements Feature {
             values.get(SlayerProfit.PROFIT_BEST_TIER).ifPresent(label -> rows.add(Ui.hint(label)));
         }
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.row("Last drop", d)));
-        SlayerWrong.rows(rows, values);
         SlayerRng.rows(rows, values, rate);
         SlayerLevel.rows(rows, values);
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);

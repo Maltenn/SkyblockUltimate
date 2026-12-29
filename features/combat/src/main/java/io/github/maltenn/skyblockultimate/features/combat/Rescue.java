@@ -124,7 +124,7 @@ public final class Rescue implements Feature {
         distance = context.own(values.publish(DISTANCE));
         open = context.own(values.publish(OPEN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Rescue mission")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 20).name("Rescue mission")
                 .placement(Placement.below(Id.of("combat.crimson_npcs"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(RescueCard::render).orElse(Element.EMPTY))

@@ -173,10 +173,30 @@ class CombatTest {
         assertEquals(1, lines.size());
     }
 
+    /** The scoreboard has the quest and the boss its name tag: the card waits until something is near. */
+    @Test
+    void theSlayerCardIsQuietUntilItMatters() {
+        var quest = io.github.maltenn.skyblockultimate.api.hud.HudWidget.builder("combat.slayer").name("Slayer")
+                .content(SlayerTracker::content).preview(SlayerTracker.BOSS, "Revenant Horror IV")
+                .preview(SlayerTracker.SESSION, 3L).preview(SlayerProfit.PROFIT_SESSION, 50_000L)
+                .preview(SlayerTracker.KILLS_LEFT, 40L);
+        assertEquals(Element.EMPTY, SlayerTracker.content(quest.build().previewReader()));
+        String near = SlayerTracker.content(quest.preview(SlayerTracker.KILLS_LEFT, 5L).build().previewReader()).toString();
+        assertTrue(near.contains("Boss in") && !near.contains("Bosses killed"), near);
+        quest.preview(SlayerTracker.KILLS_LEFT, 0L).preview(BossHighlight.HEALTH, 2_000_000L).preview(BossHighlight.TIMER, "02:41");
+        assertEquals(Element.EMPTY, SlayerTracker.content(quest.build().previewReader()));
+        String late = SlayerTracker.content(quest.preview(BossHighlight.TIMER, "00:29").build().previewReader()).toString();
+        assertTrue(late.contains("Time left") && !late.contains("Boss health"), late);
+        quest.preview(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED, true);
+        String all = SlayerTracker.content(quest.build().previewReader()).toString();
+        for (String part : List.of("Boss health", "Bosses killed", "Session profit")) assertTrue(all.contains(part), part);
+    }
+
     @Test
     void slayerLeavesTheSidebarSlotFreeForIslandCards() {
         assertEquals(Element.EMPTY, SlayerTracker.content(values));
         harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
+        values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED).set(true);
         for (String island : List.of("hub", "garden", "dungeon")) {
             harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
             harness.accept(sidebar("Slayer Quest", " Revenant Horror IV", " (1,234/2,400) Combat XP"));

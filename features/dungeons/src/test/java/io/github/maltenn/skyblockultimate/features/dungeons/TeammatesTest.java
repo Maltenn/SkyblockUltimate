@@ -205,11 +205,14 @@ class TeammatesTest {
         tab("Healer");
         hp("10k");
         assertEquals("healer", values.get(MY_CLASS).orElseThrow());
+        var needed = TeamCard.widget().happening();
+        assertFalse(needed.test(values), "a Healer sees the card when somebody needs help, too");
         assertEquals(4L, values.get(ALIVE).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("500/1000\uE010"), true));
         assertTrue(card().contains("500 HP · 50%"), card());
         hp("2200");
         assertEquals(1L, values.get(LOW).orElseThrow());
+        assertTrue(needed.test(values));
         assertEquals("Ash", values.get(LOWEST).orElseThrow());
         assertEquals(22L, values.get(LOWEST_PERCENT).orElseThrow());
         assertEquals(List.of(Map.of("player", "Ash", "health", 2200L, "percent", 22L, "class", "mage")), lows);

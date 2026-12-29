@@ -28,7 +28,6 @@ final class ProtectorFight {
     void hp(long value) { sidebarHp = value; }
     void clearSidebarHp() { sidebarHp = null; }
     Long hp() { return sidebarHp != null ? sidebarHp : mobHp; }
-    long maxHp() { return max; }
     void damage(double value) { damage = value; }
     Double damage() { return damage; }
 

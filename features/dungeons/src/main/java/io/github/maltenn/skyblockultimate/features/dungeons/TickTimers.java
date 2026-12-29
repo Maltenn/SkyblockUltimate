@@ -340,10 +340,10 @@ public final class TickTimers implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return values.get(CARD).map(TickTimers::render).orElse(Element.EMPTY);
+        return values.get(CARD).map(card -> render(card, values.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY);
     }
 
-    private static Element render(Card card) {
+    private static Element render(Card card, boolean details) {
         String label = switch (card.kind) {
             case STORM -> "Storm pads in";
             case GOLDOR_START -> "Terminals in";
@@ -363,16 +363,17 @@ public final class TickTimers implements Feature {
             boolean last = card.crushes == 2;
             body.add(Ui.row("Crushed", card.crushes + (last ? " · last pillar" : ""), last ? Tone.WARNING : Tone.NEUTRAL));
         }
-        body.add(lagRow("Server lag", card.lag));
-        if (card.summarized) body.add(lagRow("Run lag", card.run));
+        lagRow(body, "Server lag", card.lag, details);
+        if (card.summarized) lagRow(body, "Run lag", card.run, details);
         // An exact count needs no word; an estimate says so beside its "~".
         if (card.source != Source.EXACT) body.add(Ui.hint("Estimated"));
         return Ui.card(Ui.header(label, Ui.value(text, soon ? Tone.WARNING : Tone.NEUTRAL)), body);
     }
 
-    private static Element lagRow(String label, Double value) {
-        if (value == null) return Ui.row(label, "Not known", Tone.NEUTRAL);
-        return Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "−") + "s",
-                value >= 1 ? Tone.DANGER : value >= .3 ? Tone.WARNING : Tone.NEUTRAL);
+    /** Under a second of lag moves no timing the player could feel. */
+    private static void lagRow(List<Element> body, String label, Double value, boolean details) {
+        if (value == null || !details && value < 1) return;
+        body.add(Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "−") + "s",
+                value >= 1 ? Tone.DANGER : value >= .3 ? Tone.WARNING : Tone.NEUTRAL));
     }
 }

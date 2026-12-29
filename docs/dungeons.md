@@ -336,10 +336,11 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 - Always: floor, time and score. Nothing in the start room.
 - Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic. Three Weirdos joins with the first clue heard.
 - Deaths above 0; "Blood done" from then on.
-- Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align,
-  the puzzles and the blood room. They draw their own card only when the score card is off,
+- Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align, the Goldor tasks
+  (one line, without the nearest task), the F3 Guardians, the F6 Terracottas, the puzzles and the blood room. They draw their own card only when the score card is off,
   in the settings or in the HUD editor.
-- Finished puzzles leave. Starred mobs are off the card and hidden by default; tick timers are their own card.
+- Finished puzzles leave. Starred mobs are off the card and hidden by default; tick timers are their own card, and
+  Spring Boots and the M7 dragons take turns with them. Lag shows there from one second on.
 - Your secrets, bonus events, unclaimed chests, full speed and best time wait for the details key.
 
 The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
@@ -1551,7 +1552,7 @@ live run. A teammate who warps to you with an Aspect of the Void looks the same 
 
 The Team card sits just left of the sidebar in a dungeon. It counts living players and
 shows each member's class, level and health. It stays while somebody is dead or low, while a class is
-missing or doubled before the start, and all run long for a Healer; otherwise it shows for ten seconds
+missing or doubled before the start (for a Healer too); otherwise it shows for ten seconds
 when the party, a death or a revive changes. Health moving does not wake it. Before the first health rows or elapsed
 time, it flags missing and doubled classes. A unique class doubles its positive bonuses.
 Missing classes require a complete tab roster with known classes. Spirit Leap and this

@@ -220,7 +220,7 @@ class WholeRunTest {
             }
             // The terminals are counted again from the next task line; who did what before is gone.
             if (section == 1 && rejoin) {
-                assertTrue(screen.card("dungeons.terminal_hud").startsWith("Section 2/4  8/8"), screen.cards.toString());
+                assertTrue(screen.card("dungeons.score").contains("Section 2/4  8/8"), screen.cards.toString());
             }
             if (section < 3) screen.say("The gate has been destroyed!");
             screen.seconds(3);

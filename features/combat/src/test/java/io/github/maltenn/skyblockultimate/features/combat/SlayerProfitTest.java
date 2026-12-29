@@ -134,6 +134,8 @@ class SlayerProfitTest {
         chat(SUMMARY, "+4 Wolf Tooth (Slayer Sack)");
         assertEquals(4, tracker.session("tokens_sven"));
         assertTrue(values.get(SlayerProfit.PROFIT_UNPRICED).orElseThrow());
+        assertFalse(SlayerTracker.content(values).toString().contains("Session profit"), "not during a quest");
+        values.publish(HudWidget.EXPANDED).set(true);
         assertTrue(SlayerTracker.content(values).toString().contains("~+50k"));
         chat(KILL);
         harness.kernel().events().post(new ProfileChanged(Optional.of("One"), "Two"));

@@ -212,6 +212,7 @@ class BloodfiendTest {
     void card() {
         read("Me", "400/1,800❤", RIDE);
         assertEquals(400L, values.get(BossHighlight.HEALTH).orElseThrow());
+        values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED).set(true);
         String card = SlayerTracker.content(values).toString();
         for (String word : List.of("Mania", "Steak", "Boss health", "400")) assertTrue(card.contains(word), card);
     }
