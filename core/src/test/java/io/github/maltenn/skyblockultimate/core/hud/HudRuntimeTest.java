@@ -965,6 +965,29 @@ class HudRuntimeTest {
         assertEquals(first.bottom() + CardFlow.GAP, hud.drawnRects().get(Id.of("test.turn")).y());
     }
 
+    @Test
+    void aCardThePlayerMovedLeavesTheTurn() {
+        Id place = Id.of("test.place");
+        Id turn = Id.of("test.turn");
+        Placement corner = Placement.screen(Anchor.TOP_LEFT, 8, 8);
+        hud.add(HudWidget.builder(place.value()).placement(corner).content(v -> Element.text("Base")).build());
+        hud.add(HudWidget.builder(turn.value()).placement(corner).takesTurns(place.value(), 10)
+                .content(v -> Element.text("Turn")).build());
+        frame(null);
+        assertFalse(hud.drawnRects().containsKey(place), "one card for both");
+        layout.put(null, turn, hud.defaultLayout(turn).withHidden(false));
+        frame(null);
+        assertFalse(hud.drawnRects().containsKey(place), "switching it on is not moving it");
+        layout.put(null, turn, hud.defaultLayout(turn).withPlacement(Placement.screen(Anchor.TOP_LEFT, 90, 40)));
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(turn).x());
+        assertEquals(8, hud.drawnRects().get(place).x());
+        assertEquals(turn, hud.place(turn));
+        layout.put(null, turn, null);
+        frame(null);
+        assertFalse(hud.drawnRects().containsKey(place), "and back in the turn");
+    }
+
     /** A card that is off is not built until the held layer asks, and its warning decides which entry counts. */
     @Test
     void aCardThatIsOffAndWarnsDoesNotFlashUpWithTheHeldLayer() {
