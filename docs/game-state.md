@@ -1469,7 +1469,7 @@ target the keys after domain catalogue registration. Until then the reader uses 
 | `menu.loadout.icon` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, "Loadout 1" to "Loadout 12") (audit 2026-12-21) · `Loadout 7` |
 | `menu.loadout.locked` | observed | SBO LoadoutKeybinds.kt · `Loadout 12 Locked` |
 | `menu.loadout.equip_hint` | verified | silent recordings 2026-12-30 · `Left-click to equip!` stays on every usable icon |
-| `chat.loadout.equipped` | verified | silent recordings 2026-12-30 · `You equipped Loadout 1!`, `You equipped Loadout 2!`, `You equipped Loadout 3!` |
+| `chat.loadout.equipped` | observed | live recording 2026-12-30 (silent capture, three swaps) · `You equipped Loadout 1!`, `You equipped Loadout 2!`, `You equipped Loadout 3!` |
 | `chat.loadout.renamed` | unverified | no reference · `You equipped Mining!` requires an exact icon name and a left click within two seconds |
 | `menu.loadout.edit_hint` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, every loadout icon) (audit 2026-12-21) · `Right-click to edit` |
 | `menu.loadout.unused` | observed | SkyHanni LoadoutApi.kt · `You must customize this loadout first!`, `This loadout has to be customized first.` |
