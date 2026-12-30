@@ -81,6 +81,9 @@ how old is my item > items.details
 item creation date > items.details
 midas price paid > items.details
 pet candy used > items.details
+compare armor with what I wear > items.compare
+is this item better than mine > items.compare
+item stat difference > items.compare
 dungeon item quality > items.dungeon_quality
 50/50 > items.dungeon_quality
 skeleton master chestplate > items.dungeon_quality

@@ -588,6 +588,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
         viewKeys.register(keyCategory);
         itemHooks.nameOnly(viewKeys::nameOnly);
+        itemHooks.comparing(viewKeys::comparing);
+        itemKeys.comparing(key -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("items.compare")) == FeatureState.ACTIVE && viewKeys.pins(key));
         CameraLock.install(services.cameraInput(), this, keyCategory);
         ToolKeyHook.install(services.toolKeys(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

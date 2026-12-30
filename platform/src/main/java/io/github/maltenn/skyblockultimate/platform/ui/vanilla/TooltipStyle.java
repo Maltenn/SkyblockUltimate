@@ -70,10 +70,10 @@ public final class TooltipStyle {
 
     /** What the item hooks read about the item whose lines were just collected. */
     private record Details(String name, ItemStack stack, SkyblockItem item, PriceCard price, boolean shift,
-            Function<TextPattern, Pattern> patterns) {
+            boolean compare, Function<TextPattern, Pattern> patterns) {
     }
 
-    private record Key(long content, boolean shift, PriceCard price, int theme, boolean all, int scale, int room, boolean smooth) {
+    private record Key(long content, boolean shift, boolean compare, PriceCard price, int theme, boolean all, int scale, int room, boolean smooth) {
     }
 
     private static Details details;
@@ -105,7 +105,12 @@ public final class TooltipStyle {
     /** Called by the item hooks after they added their lines: what the card needs beyond the text. */
     public static void describe(ItemStack stack, SkyblockItem item, PriceCard price, boolean shift,
             Function<TextPattern, Pattern> patterns) {
-        details = new Details(stack.getHoverName().getString(), stack, item, price, shift, patterns);
+        details = new Details(stack.getHoverName().getString(), stack, item, price, shift, false, patterns);
+    }
+
+    /** The same for a comparison: our lines stand first and all of them show, without a price of the item. */
+    public static void compare(ItemStack stack, SkyblockItem item, Function<TextPattern, Pattern> patterns) {
+        details = new Details(stack.getHoverName().getString(), stack, item, null, false, true, patterns);
     }
 
     /**
@@ -243,11 +248,12 @@ public final class TooltipStyle {
         String name = StyledText.plain(texts.getFirst());
         Details known = details != null && details.name().equals(name) ? details : null;
         boolean shift = known == null ? Minecraft.getInstance().hasShiftDown() : known.shift();
+        boolean compare = known != null && known.compare();
         boolean ctrl = Minecraft.getInstance().hasControlDown();
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : kept != null ? kept : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, compare, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -261,7 +267,7 @@ public final class TooltipStyle {
             }
         }
         card = ItemCard.of(theme, font, new ItemCard.Input(stack, known == null ? null : known.item(), price, texts.getFirst(),
-                lore, context, shift, ctrl), known == null ? TextPattern::compiled : known.patterns(), room);
+                lore, context, shift, ctrl, compare), known == null ? TextPattern::compiled : known.patterns(), room);
         cardKey = key;
         return card;
     }
@@ -360,11 +366,11 @@ public final class TooltipStyle {
             int centerX, int centerY, int room) {
         Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
         Font font = Minecraft.getInstance().font;
-        Key key = new Key(centerX, false, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key(centerX, false, false, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (!key.equals(sampleKey)) {
             sampleKey = key;
             sample = ItemCard.of(theme, font, new ItemCard.Input(stack, null, price, lines.getFirst(),
-                    lines.subList(1, lines.size()), List.of(), false, false), TextPattern::compiled, room);
+                    lines.subList(1, lines.size()), List.of(), false, false, false), TextPattern::compiled, room);
         }
         if (sample == null) {
             return null;

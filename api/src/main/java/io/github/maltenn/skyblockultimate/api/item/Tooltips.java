@@ -122,6 +122,26 @@ public interface Tooltips {
         return () -> {};
     }
 
+    /** Says what an item changes against the one it would replace. */
+    @Experimental
+    @FunctionalInterface
+    interface Comparer {
+        /**
+         * What stands in place of the item's lore, empty to leave the tooltip as it is. {@code Name: value} lines become
+         * two columns in our tooltip card. Called every frame of a hover while the key is held: return cached lines.
+         */
+        List<LoreLine> lines(SkyblockItem item);
+    }
+
+    /**
+     * Shows a comparison while the player holds the compare key over an item. The first writer with an answer wins.
+     * Pressing the key together with Shift posts {@link ItemKeyPressed} with the action {@code compare_pin}.
+     */
+    @Experimental
+    default Subscription compare(Id owner, Comparer comparer) {
+        return () -> { };
+    }
+
     Subscription add(Id owner, Provider provider);
 
     /** Platforms without modifier information report Shift as released. */

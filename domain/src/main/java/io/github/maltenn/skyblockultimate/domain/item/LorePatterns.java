@@ -35,11 +35,7 @@ public final class LorePatterns {
             "(?:⦾ )?Ability: (?<name>.+?)(?: {1,2}(?<key>[A-Z]{4,}(?: [A-Z]+)*))?",
             "Ability: Wither Impact  RIGHT CLICK", "Ability: Mining Speed Boost  RIGHT CLICK", "Ability: Party Time!",
             "⦾ Ability: Wither Impact  RIGHT CLICK");
-    /** Source: Skyblocker ItemUtilsTest.java, SkyHanni FarmingFortuneDisplay.kt; OBSERVED */
-    public static final TextPattern SET_BONUS = TextPattern.of("item.lore.set_bonus",
-            "(?<kind>Full Set|Tiered) Bonus: (?<name>.+?)(?: \\((?<worn>[0-9])/(?<total>[0-9])\\))?",
-            "Full Set Bonus: Witherborn (0/4)", "Tiered Bonus: Arcane Vision (0/4)", "Tiered Bonus: Dominus (0/4)",
-            "Tiered Bonus: Hydra Strike (0/4)");
+    public static final TextPattern SET_BONUS = StatPatterns.SET_BONUS;
     /**
      * Current lore ends the cost with the intelligence glyph U+E003 (live recording 2026-12-14).
      * Source: Skyblocker ItemAbility.java, ItemUtilsTest.java; live recording 2026-12-14; OBSERVED
@@ -85,6 +81,7 @@ public final class LorePatterns {
         catalog.observed("Skyblocker ItemAbility.java, live recording 2026-12-17", AbilityLore.ABILITY, AbilityLore.MANA, AbilityLore.COOLDOWN);
         catalog.observed("Skyblocker ItemAbility.java", ABILITY, MANA_COST, COOLDOWN);
         catalog.observed("Skyblocker ItemUtils.java", FUEL);
+        catalog.observed("live recording 2026-12-14", StatPatterns.BREAKING_POWER);
         catalog.observed("SkyHanni PetStoragePatterns.kt", PET_PROGRESS, PET_MAX, PET_XP);
         catalog.observed("SkyHanni UtilsPatterns.kt", NOT_RARITY);
         catalog.add(BowPatterns.INSTANT, Confidence.OBSERVED, "live recording 2026-12-14, Skysoft ShortbowCooldownHider.kt");
