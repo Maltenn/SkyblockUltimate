@@ -55,8 +55,10 @@ final class DamagePets {
     /**
      * @param stats what the stats menu counts
      * @param perks what it says in words
+     * @param bound nobody can buy it
+     * @param open what it may add on top, which nobody counts here, or empty
      */
-    private record Row(Map<String, Double> stats, Map<String, Double> perks) {
+    private record Row(Map<String, Double> stats, Map<String, Double> perks, boolean bound, String open) {
     }
 
     private static final class Data {
@@ -65,7 +67,8 @@ final class DamagePets {
         static {
             for (String line : UpgradeTable.resource("damage_pets.tsv")) {
                 String[] c = line.split("\t", -1);
-                ROWS.put(new Pet(c[0], Rarity.valueOf(c[1]), 0), new Row(numbers(c[2]), numbers(c[3])));
+                ROWS.put(new Pet(c[0], Rarity.valueOf(c[1]), 0), new Row(numbers(c[2]), numbers(c[3]),
+                        c[4].equals("bound"), c[5].equals("-") ? "" : c[5]));
             }
         }
 
@@ -83,13 +86,18 @@ final class DamagePets {
     private DamagePets() {
     }
 
-    /** Every pet of the table at its top level. */
+    /** Every pet somebody could buy, at its top level. */
     static List<Pet> all() {
-        return Data.ROWS.keySet().stream().map(Pet::top).toList();
+        return Data.ROWS.entrySet().stream().filter(row -> !row.getValue().bound()).map(row -> row.getKey().top()).toList();
     }
 
     private static Optional<Row> row(Pet pet) {
         return Optional.ofNullable(Data.ROWS.get(new Pet(pet.type(), pet.tier(), 0)));
+    }
+
+    /** What a pet may do on top of the numbers here, empty when all of it is counted. */
+    static String open(Pet pet) {
+        return row(pet).map(Row::open).orElse("");
     }
 
     static boolean known(Pet pet) {
@@ -115,6 +123,11 @@ final class DamagePets {
         var out = new HashMap<String, Double>();
         double grown = grown(pet);
         row(pet).ifPresent(row -> row.perks().forEach((perk, top) -> {
+            int held = perk.indexOf('#');
+            if (held >= 0) {
+                if (player.weapon().id().equals(perk.substring(held + 1))) put(out, perk.substring(0, held), top * grown);
+                return;
+            }
             int at = perk.indexOf('@');
             String kind = at < 0 ? "" : perk.substring(at + 1);
             double share = at < 0 ? 1 : kind.equals("dungeon") ? player.target() == DamageTarget.CATACOMBS ? 1 : 0

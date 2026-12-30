@@ -39,8 +39,11 @@ Terminator in the hand (it divides Crit Chance by four).
 - **Another weapon or set** is compared without the upgrades on either and needs 2% to be named. It stands next to the upgrades for the old piece, and
   those say "Look at … first". A purse is never spent on it, because it would change all the rest.
 - **What needs a level, a floor or a slayer first** comes last with that need. Gear that is worn proves what was cleared.
-- **Pets count what they and their text say at the top level.** The old pet is taken off first. A young pet comes under "Needs something first" with the
-  XP it takes: a Common Griffin has the same Strength, Crit Damage and Attack Speed at level 100 as a Mythic one, for a small part of the price.
+- **Pets count what they and their text say at the top level.** The old pet is taken off first, so every pet with such a stat is in the table, not only
+  the good ones. A young pet comes under "Needs something first" with the XP it takes. Rarities of one pet often have the same stats and differ in their
+  perks: a Common Griffin has the Strength, Crit Damage and Attack Speed of a Mythic one, but not Sacred Strength (+15% Strength from Epic on).
+- **A pet perk that is not counted is said.** Perks that need something nobody reads (Defense, a Gold collection, mobs that hit you) stand in the details
+  as "Not counted", for the pet that is offered and for the one that is out. The builder stops when a pet no longer has such a perk.
 - **A perk that is not always on counts by how often it is:** the Tiger's +100% against a lone mob counts for bosses, the Skeleton's combo by half, the
   Lion's bonus after a hit taken not at all.
 - **What does less than 0.01% for a million coins** is left out, the same line as in Missing upgrades.
@@ -59,6 +62,8 @@ is fixed now:
 - Pets missing altogether, although the first good one is worth more than any book.
 - A pet from an auction advised to a player who has the same one at home.
 - "No price" above every line on Ironman.
+- Pets out that the table did not know (Tyrannosaurus, Rat, Phoenix, Megalodon and more) counted as no pet, so any swap looked too good.
+- The Ender Dragon's +50 Damage and +30 Strength for the Aspect of the Dragons, and the like for the Pigman and Yeti Swords, left out.
 
 ## Not counted
 

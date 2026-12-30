@@ -122,6 +122,47 @@ class DamagePlanTest {
     }
 
     @Test
+    void perksTellRaritiesOfOnePetApart() {
+        prices.lowestBin("GRIFFIN;0+100", 1e6).lowestBin("GRIFFIN;5+100", 60e6);
+        var plan = plan(with(";COMMON;0", 0));
+        var common = find(plan, "swap/pet/GRIFFIN;0").orElseThrow();
+        var mythic = find(plan, "swap/pet/GRIFFIN;5").orElseThrow();
+        // Sacred Strength, although the numbers on top of both pets are the same.
+        assertTrue(mythic.percent() > common.percent() + 1, common + " " + mythic);
+        assertTrue(mythic.more().stream().anyMatch(line -> line.startsWith("Not counted: better Diana mobs")), mythic.toString());
+    }
+
+    @Test
+    void aPerkForOneWeaponCountsWithThatWeaponOnly() {
+        var dragon = DamagePets.Pet.decode("ENDER_DRAGON;LEGENDARY;100").orElseThrow();
+        var player = with(";COMMON;0", 0);
+        var aspect = player(item("ASPECT_OF_THE_DRAGON", "", "LEGENDARY SWORD"), null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING);
+        assertEquals(50, DamagePets.perks(dragon, aspect).get("damage"), 1e-9);
+        assertEquals(30, DamagePets.perks(dragon, aspect).get("strength"), 1e-9);
+        assertEquals(0, DamagePets.perks(dragon, player).getOrDefault("damage", 0.0), 1e-9);
+        var pigman = DamagePets.Pet.decode("PIGMAN;LEGENDARY;100").orElseThrow();
+        assertEquals(0, DamagePets.perks(pigman, player).getOrDefault("damage", 0.0), 1e-9);
+    }
+
+    @Test
+    void thePetThatIsOutIsNeverTakenForNothing() {
+        prices.lowestBin("TIGER;4+100", 40e6);
+        double alone = find(plan(with(";COMMON;0", 0)), "swap/pet/TIGER;4").orElseThrow().percent();
+        for (String out : List.of("TYRANNOSAURUS;LEGENDARY;100", "RAT;MYTHIC;100", "PHOENIX;VERY_SPECIAL;100", "MEGALODON;LEGENDARY;100")) {
+            assertTrue(find(plan(with(out, 0)), "swap/pet/TIGER;4").map(DamagePlan.Step::percent).orElse(0.0) < alone - 5, out);
+        }
+        // What nobody can count is said beside the advice.
+        var tank = find(plan(with("ANKYLOSAURUS;LEGENDARY;100", 0)), "swap/pet/TIGER;4").orElseThrow();
+        assertTrue(tank.more().stream().anyMatch(line -> line.startsWith("Your Ankylosaurus also has half your Defense as Strength")), tank.toString());
+    }
+
+    @Test
+    void petsBoundToTheirOwnerAreNotOffered() {
+        assertTrue(DamagePets.all().stream().noneMatch(pet -> pet.type().equals("KUUDRA") || pet.type().equals("GRANDMA_WOLF")));
+        assertTrue(DamagePets.known(DamagePets.Pet.decode("KUUDRA;LEGENDARY;100").orElseThrow()));
+    }
+
+    @Test
     void whatThePlayerOwnsIsNotSoldToThem() {
         prices.lowestBin("TIGER;3+100", 18e6).lowestBin("LION;2+100", 9e6);
         var plan = plan(with("WOLF;EPIC;40", 0, "TIGER;LEGENDARY;90", "WOLF;EPIC;40"));

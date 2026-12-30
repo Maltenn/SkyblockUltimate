@@ -666,7 +666,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 best = model.gain(pet(pet));
                 steps.add(new Step("swap/pet/" + pet.key(), Source.PETS, Kind.FREE, pet.key(), "Take out your " + pet.name(),
                         "Level " + pet.level() + (out.type().isEmpty() ? "" : ", instead of your " + out.name()), best, pet(pet),
-                        OptionalDouble.empty(), Map.of(), List.of(LEFT_OUT)));
+                        OptionalDouble.empty(), Map.of(), notCounted(pet, out)));
             }
             var raise = new ArrayList<>(player.pets().owned());
             if (DamagePets.known(out) && raise.stream().noneMatch(pet -> pet.key().equals(out.key()))) raise.add(out);
@@ -682,7 +682,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 var more = new ArrayList<String>();
                 if (pet.type().equals("GOLDEN_DRAGON")) more.add(player.bank() > 0 ? "Counted with the " + Format.coins(player.bank()) + " in your bank"
                         : "The coins in your bank would add more");
-                more.add(LEFT_OUT);
+                more.addAll(notCounted(pet, out));
                 String name = word(pet.tier().name().toLowerCase(Locale.ROOT)) + " " + pet.name();
                 var grown = positive(prices.lowestBin(pet.key() + "+" + pet.cap()));
                 if (!market || grown.isPresent()) {
@@ -702,10 +702,20 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         private void level(DamagePets.Pet pet, double percent) {
             if (percent < LEAST) return;
             steps.add(new Step("pet/" + pet.key(), Source.PETS, Kind.PLAY, pet.key(), pet.name() + " to level " + pet.cap(),
-                    "Pet, yours is " + pet.level(), percent, pet(pet.top()), OptionalDouble.empty(), Map.of(), List.of(LEFT_OUT)));
+                    "Pet, yours is " + pet.level(), percent, pet(pet.top()), OptionalDouble.empty(), Map.of(),
+                    notCounted(pet, player.pets().out().orElse(DamagePets.Pet.NONE))));
         }
 
-        private static final String LEFT_OUT = "Pet items are left out";
+        /** A perk that is left out may turn the order around, on either side, so it is said. */
+        private static List<String> notCounted(DamagePets.Pet pet, DamagePets.Pet out) {
+            var lines = new ArrayList<String>();
+            String its = DamagePets.open(pet);
+            if (!its.isEmpty()) lines.add("Not counted: " + its);
+            String old = pet.key().equals(out.key()) ? "" : DamagePets.open(out);
+            if (!old.isEmpty()) lines.add("Your " + out.name() + " also has " + old + ", not counted");
+            lines.add("Pet items are left out");
+            return lines;
+        }
 
         private static OptionalDouble positive(OptionalDouble price) {
             return price.orElse(0) > 0 && Double.isFinite(price.getAsDouble()) ? price : OptionalDouble.empty();
