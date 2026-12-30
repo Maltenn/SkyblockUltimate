@@ -402,6 +402,13 @@ Read the last one before picking up anything the other side started.
   Rivals read up to 2026-12-30: start the next round from the table in [rivals.md](docs/audits/2026-12-30/rivals.md). `mayor.perk.mythological_ritual.active` has no value while nobody knows the mayor: read it with
   `orElse(true)`, so Diana features also run then. How likely a burrow is on a block comes from `HubTerrain.frequency`.
 
+- **Feature round 2 (2026-12-30, #1709 to #1711), what no other mod answers:** next candidates in [feature-candidates.md](docs/research/feature-candidates.md).
+  What pays you best: `/sbu earned` ranks activities by the player's own coins an hour, with a goal in hours ([how](docs/everyday.md#what-pays-you-best)). `Tracker.activeTime` is no clock for a rate where gains lie more than
+  3 minutes apart: use `PayClock`. A new money counter goes into `Earnings.SOURCES` and `PayActivity`, or into `Earnings.ASIDE` with the reason; `PayTest` checks it.
+  Minion planner: `/sbu minions` ([how](docs/prices.md#minion-planner-sbu-minions)). What a minion makes comes only from `MinionYield` and `minion_facts.tsv` (`tools/recipes/build_minion_facts.py`, a source per row); a changed drop must match `minion_wiki_check.tsv` or be explained.
+  Clean out: `/sbu clean` gives everything owned one verdict with its reason ([how](docs/prices.md#clean-out-itemsclean_out)). `CleanRules` holds the order, a doubt goes to "Your call" and never into the total, a new reason to keep goes into `CleanReserved`.
+  A feature that joins `SackCounts.READING` or `EquipmentReading.READING` is also named in the reader lists of `CraftStepsTest`, `NpcShopProfitTest`, `SlotMarksGameTest` and `EquipmentTest`. `-PsbuCritique` with `-PsbuPages=dyes,earned` takes only those pages.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
