@@ -62,6 +62,18 @@ public interface ItemUpgrades {
         return OptionalInt.empty();
     }
 
+    /** What a player must have reached to use it. Empty when the list names nothing, or nothing readable. */
+    @Experimental
+    default List<ItemNeed> needs(String id) {
+        return List.of();
+    }
+
+    /** How the game says one gets it, a sentence. The list has it for accessories; empty when it says nothing. */
+    @Experimental
+    default Optional<String> source(String id) {
+        return Optional.empty();
+    }
+
     /**
      * Whether the item list gives this ordinary item a price to become a dungeon item. Such an item takes no stars
      * before that. Not every one of them has a Catacombs level, and some items with one take stars as they are.
