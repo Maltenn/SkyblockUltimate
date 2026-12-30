@@ -77,6 +77,7 @@ final class AccessoryDetails {
             note(body, hint);
         }
         tiers(body, step);
+        if (step.gain() > 0) worth(body, step.gain());
         return body;
     }
 
@@ -94,6 +95,7 @@ final class AccessoryDetails {
         }
         if (recombs.size() > NAMES) body.add(Ui.hint("+" + (recombs.size() - NAMES) + " more"));
         note(body, "It stays when you craft the next tier, not when you buy it.");
+        worth(body, gain);
         return body;
     }
 
@@ -116,11 +118,17 @@ final class AccessoryDetails {
         return ColorRef.token("rarity_" + rarity.name().toLowerCase(Locale.ROOT));
     }
 
-    private void gain(List<Element> body, int gain, OptionalDouble coins, boolean open) {
+    private static void gain(List<Element> body, int gain, OptionalDouble coins, boolean open) {
         body.add(Ui.keyRow("Accessory Power", "+" + gain));
+        if (open && coins.isPresent()) body.add(Ui.row("Per AP", Format.shortNumber(coins.getAsDouble() / gain) + " coins"));
+    }
+
+    /** What the points are good for. Below what has to be done, which is what the player came for. */
+    private void worth(List<Element> body, int gain) {
+        section(body, "What it gives");
         if (power.isPresent()) {
             long now = power.getAsLong();
-            body.add(Ui.row("Your total", ShoppingListCard.count(now) + " to " + ShoppingListCard.count(now + gain)));
+            body.add(Ui.row("Your AP", ShoppingListCard.count(now) + " to " + ShoppingListCard.count(now + gain)));
             double before = PowerStoneMath.multiplier(now);
             if (before > 0) {
                 double more = 100 * (PowerStoneMath.multiplier(now + gain) / before - 1);
@@ -128,7 +136,6 @@ final class AccessoryDetails {
             }
         }
         body.add(Ui.row("SkyBlock XP", "+" + gain));
-        if (open && coins.isPresent()) body.add(Ui.row("Per AP", Format.shortNumber(coins.getAsDouble() / gain) + " coins"));
     }
 
     private void ways(List<Element> body, Step step) {
@@ -161,20 +168,10 @@ final class AccessoryDetails {
     }
 
     private void needs(List<Element> body, Step step) {
-        var needs = new LinkedHashMap<String, AccessoryNeed>();
-        var shown = step.route().shown();
-        if (shown != null && step.way() != Way.BUY) for (var need : shown.needs()) highest(needs, need);
-        for (var need : step.route().use()) highest(needs, need);
+        var needs = step.needs();
         if (needs.isEmpty()) return;
         section(body, "Needs");
-        needs.values().forEach(need -> need(body, need));
-    }
-
-    /** Of several tiers of one collection the one that is the furthest away says it all. */
-    private static void highest(Map<String, AccessoryNeed> needs, AccessoryNeed need) {
-        String what = need.text().replaceFirst(" (?:[IVXL]+|\\d+)$", "");
-        var other = needs.get(what);
-        if (other == null || other.state() == State.MET || need.state() != State.MET && need.share() <= other.share()) needs.put(what, need);
+        needs.forEach(need -> need(body, need));
     }
 
     private static void need(List<Element> body, AccessoryNeed need) {
@@ -196,9 +193,7 @@ final class AccessoryDetails {
             section(body, craft == later ? cheaper ? "Cheaper once unlocked" : "To " + craft.word().toLowerCase(Locale.ROOT) + " it" : "To "
                     + craft.word().toLowerCase(Locale.ROOT) + " it instead");
             if (craft == later && craft.known()) body.add(Ui.row(craft.word(), Format.coins(craft.coins())));
-            var needs = new LinkedHashMap<String, AccessoryNeed>();
-            for (var need : craft.needs()) highest(needs, need);
-            for (var need : needs.values()) if (step.route().use().stream().noneMatch(use -> use.text().equals(need.text()))) need(body, need);
+            for (var need : AccessoryNeed.highest(craft.needs())) if (step.route().use().stream().noneMatch(use -> use.text().equals(need.text()))) need(body, need);
         } else section(body, "Materials");
         if (step.held() != null && craft.steps().stream().flatMap(made -> made.inputs().stream()).anyMatch(input -> input.key().equals(step.held().id()))) {
             boolean own = steps.owned.containsKey(step.held().id());
@@ -237,9 +232,7 @@ final class AccessoryDetails {
         if (cheaper && craft != later) {
             section(body, "Cheaper once unlocked");
             body.add(Ui.row(later.word(), Format.coins(later.coins())));
-            var needs = new LinkedHashMap<String, AccessoryNeed>();
-            for (var need : later.needs()) if (need.state() != State.MET) highest(needs, need);
-            needs.values().forEach(need -> need(body, need));
+            for (var need : AccessoryNeed.highest(later.needs())) if (need.state() != State.MET) need(body, need);
         }
     }
 

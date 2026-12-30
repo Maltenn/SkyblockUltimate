@@ -3086,6 +3086,31 @@
           "optional": true
         },
         {
+          "id": "accessory_power_page",
+          "title": "Accessory Power page",
+          "where": "Anywhere, /accessorybag",
+          "todo": [
+            "Page through your whole Accessory Bag",
+            "Click What to get next on the card",
+            "Open the menus the top line names, then /sbu ap",
+            "Pick a craft, compare it with its recipe",
+            "Look at Most AP and To earn"
+          ],
+          "judge": [
+            "Unlocked collections are not listed as needed",
+            "Materials match the recipe in the game",
+            "The Auction House price is close to the real one",
+            "Nothing you already own is advised"
+          ],
+          "features": [
+            "item-accessories"
+          ],
+          "enable": [
+            "items.accessories"
+          ],
+          "optional": true
+        },
+        {
           "id": "power_stones",
           "title": "Power comparison and stones",
           "where": "The Hub, Maxwell; then the Power Stones Guide",

@@ -73,7 +73,7 @@ class AccessoryPageTest {
         assertEquals("Craft · saves 272k", ring.note());
         assertEquals("With your purse: +3 AP for 128k", ring.group());
         var details = details(page, RING);
-        assertTrue(details.containsAll(List.of("Your total : 600 to 603", "Buy, Auction House : 400k", "Craft : 128k",
+        assertTrue(details.containsAll(List.of("Your AP : 600 to 603", "Buy, Auction House : 400k", "Craft : 128k",
                 "Crafting saves 272k", "Raw Cod VII : Done")), details.toString());
         assertTrue(details.stream().anyMatch(line -> line.startsWith("128× ") && line.endsWith(": 128k")), details.toString());
         assertEquals("viewrecipe BAIT_RING", main(page, RING));
@@ -219,5 +219,16 @@ class AccessoryPageTest {
         }
         for (String name : List.of("Jacobus", "Elizabeth")) if (!places.contains(name)) lost.add(name);
         assertEquals(Set.of(), lost);
+    }
+
+    @Test
+    void theHighestTierOfEachNeedStandsForAll() {
+        var needs = java.util.List.of(need("Raw Cod VI"), need("Raw Cod IX"), need("Zombie Slayer 5"), need("Raw Cod VII"), need("Zombie Slayer 4"));
+        assertEquals(java.util.List.of("Raw Cod IX", "Zombie Slayer 5"),
+                AccessoryNeed.highest(needs).stream().map(AccessoryNeed::text).toList());
+    }
+
+    private static AccessoryNeed need(String text) {
+        return new AccessoryNeed(text, AccessoryNeed.State.UNKNOWN, "", -1);
     }
 }

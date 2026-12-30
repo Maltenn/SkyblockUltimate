@@ -1624,6 +1624,36 @@ the old item sells at its quoted value.
 | --- | --- | --- |
 | `accessory.cheap_mp` | name, mp, coins_per_mp | A market refresh takes the best rate across the threshold from above, once per candidate per hour. First readings and world or profile changes stay quiet. |
 
+### The Accessory Power page (`/sbu ap`, #1659)
+
+**What to get next** on the card in the bag, or `/sbu ap`, opens a full page: a list on the left, everything about the chosen piece on the right.
+
+| Tab | What stands there |
+| --- | --- |
+| Best value | What can be done now, cheapest coins per AP first: what the purse (or the set budget) pays for, then what to save up for, then what needs a free slot, then what is still locked, nearest first |
+| Most AP | The best end of every line, most AP first, whatever it costs |
+| To earn | What coins cannot buy: Rift finds, quests, contacts for the Abicase |
+
+The details name the gain, the price per AP, **Buy or craft** with what the cheaper way saves, what has to be unlocked and how far the player is, every
+material with what is already held and what is still to buy, the crafts in order, and the tiers of the line. **Cheaper once unlocked** says when a collection would
+make the piece cheaper than buying it today. The buttons do one thing each: wiki, shopping list, Bazaar or Auction House, recipe, the way to the seller.
+
+How it is worked out (`AccessorySteps`, `AccessoryRoutes`):
+
+- A line may jump: Talisman to Artifact at once when that costs less per AP than the Ring first. Later steps of a line assume the earlier ones are done.
+- Every material is bought or crafted, whichever costs less, down through the whole recipe. The order counts
+  every material at its price; **Still to buy** in the details takes off what the player holds.
+- A craft the player has not unlocked is never the advised way. Its needs come from the collection and slayer menus. A menu nobody opened makes a need
+  **unknown**: the row says "Check …" and the top line names the menus to open. Unknown is never treated as locked or as done.
+- Crafting keeps a recombobulator, buying does not, and the gain counts that.
+- On Ironman, Stranded and Bingo there are no market prices: the order goes by what is ready and what is held.
+
+`AccessoryStore.READING.join(ctx)` gives other features the same result (the damage page uses it). The page itself is a `RankedPage`
+(experimental, `api.ui`), which any feature can open through `RankedPages`.
+
+Limits: the needs of trophy fish and frogs and of Melody's Hair are always unknown, Heart of the Mountain is only known while a mining feature runs, and the
+price of more bag slots is described but not part of the order.
+
 ### Not verified yet
 
 - Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
