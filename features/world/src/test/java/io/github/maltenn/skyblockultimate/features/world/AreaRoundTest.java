@@ -271,7 +271,7 @@ class AreaRoundTest {
             feet = led();
             game.ticks(1);
         }
-        assertEquals(List.of(), lines);
+        assertEquals(List.of("Safari Bells · all 7 visited"), lines, "only the end is said");
         // The player keeps lines after arrival. It stays at the last bell and starts nothing again.
         Vec3 last = led();
         feet = SPAWN;
