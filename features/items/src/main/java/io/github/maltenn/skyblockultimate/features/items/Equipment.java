@@ -101,20 +101,27 @@ public final class Equipment implements Feature {
         var worn = slots ? worn().orElse(null) : null;
         if (worn == null) return List.of();
         double total = 0;
-        for (var kind : WornKind.values()) total += coins(worn.book().slot(worn.active(), kind));
+        int priced = 0;
+        for (var kind : WornKind.values()) {
+            double coins = coins(worn.book().slot(worn.active(), kind));
+            total += coins;
+            if (coins > 0) priced++;
+        }
+        // An empty slot, an unseen one or a piece without a price is not in the sum.
+        String sum = "\u00a77" + (priced == WornKind.values().length ? "All four" : priced + " pieces") + " \u00a76" + Format.coins(total);
         var pieces = new ArrayList<InventoryColumn.Piece>();
-        for (var kind : WornKind.values()) pieces.add(piece(kind, worn.book().slot(worn.active(), kind), total));
+        for (var kind : WornKind.values()) pieces.add(piece(kind, worn.book().slot(worn.active(), kind), priced > 1 ? sum : ""));
         return pieces;
     }
 
-    private InventoryColumn.Piece piece(WornKind kind, WornSlot slot, double total) {
+    private InventoryColumn.Piece piece(WornKind kind, WornSlot slot, String sum) {
         var lines = new ArrayList<String>();
         if (slot.state() == WornSlot.State.WORN) {
             if (slot.tip().isEmpty()) lines.add(slot.name());
             else lines.addAll(slot.tip());
             double coins = coins(slot);
             if (coins > 0) lines.addAll(List.of("", "\u00a77Worth about \u00a76" + Format.coins(coins)));
-            if (total > coins) lines.add("\u00a77All four \u00a76" + Format.coins(total));
+            if (!sum.isEmpty()) lines.add(sum);
         } else {
             lines.add("\u00a7f" + kind.label(slot.typeWord()));
             lines.add(slot.state() == WornSlot.State.EMPTY ? "\u00a77Empty" : "\u00a77Not seen");

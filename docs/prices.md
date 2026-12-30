@@ -2698,7 +2698,7 @@ Using an item, Quick Craft, salvage and trades ask nothing: `items.protect_use`,
 
 The `sell` switch defaults on, `salvage` and `trade` off. NPC sales also warn when the NPC pays
 strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
-`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). Both quotes must be known for this check. For example,
+`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). A lower `min_value` also asks about a sale that loses at least that much. Both quotes must be known for this check. For example,
 selling 250 gems worth 5,000 each at 1,000 each loses exactly 1M coins and triggers a warning.
 
 The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in
