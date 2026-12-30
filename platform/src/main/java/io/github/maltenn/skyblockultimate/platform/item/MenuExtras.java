@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -57,6 +58,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -121,6 +123,10 @@ public final class MenuExtras {
 
     private final MenuButtonsHost buttons;
     private final TakenPress presses = new TakenPress();
+    /** How long the server may take to answer a click before the same one counts again. */
+    private static final long ANSWER_NANOS = 1_000_000_000L;
+    private MenuItem pressed;
+    private long pressedAt;
 
     public MenuExtras(MenuSearchState search, MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
@@ -571,7 +577,7 @@ public final class MenuExtras {
         if (player == null || !player.containerMenu.getCarried().isEmpty()) {
             // Beside the menu a click throws the carried stack on the ground, so a card never lets one through.
             var frame = ContainerStyle.frame(screen);
-            return part.filter(p -> p.click().isPresent() || p.local().isPresent()).isEmpty()
+            return part.filter(p -> p.click().isPresent() || p.local().isPresent() || p.press().isPresent()).isEmpty()
                     && frame != null && frame.contains((float) event.x(), (float) event.y());
         }
         if (local.isPresent()) {
@@ -581,12 +587,33 @@ public final class MenuExtras {
             }
             return false;
         }
+        var press = part.flatMap(PanelPart::press);
+        if (press.isPresent()) {
+            if (io.github.maltenn.skyblockultimate.platform.ui.MouseButtons.toolkit(event) == 0) press(screen, press.get());
+            return false;
+        }
         var click = part.flatMap(PanelPart::click);
         if (click.isEmpty()) {
             return true;
         }
         buttons.press(click.get(), event);
         return false;
+    }
+
+    /**
+     * One click on a panel is one click on the menu's own item. A second one before the menu changed is dropped: on a pet
+     * it would undo the first.
+     */
+    private void press(Screen screen, MenuItem item) {
+        long now = System.nanoTime();
+        if (item.equals(pressed) && now - pressedAt < ANSWER_NANOS) return;
+        if (!(screen instanceof ContainerScreen menu) || !SlotPress.available() || Minecraft.getInstance().player == null
+                || menu.getMenu() != Minecraft.getInstance().player.containerMenu
+                || !state.menu().flatMap(open -> open.item(item.slot())).equals(Optional.of(item))) return;
+        if (SlotPress.click(menu, item)) {
+            pressed = item;
+            pressedAt = now;
+        }
     }
 
     private void drawSearch(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,

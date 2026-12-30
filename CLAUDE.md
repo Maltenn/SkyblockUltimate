@@ -353,6 +353,9 @@ Read the last one before picking up anything the other side started.
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
+- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` (off by default, GREY) lists the most used pets, one click summons one
+  ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
@@ -400,7 +403,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 494 steps in 13 areas, 54 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 500 steps in 13 areas, 54 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

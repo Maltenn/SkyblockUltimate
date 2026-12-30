@@ -2659,7 +2659,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.essence_menu` | observed | `Your Essence`, `Essence Guide` · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.essence_owned` | observed | `You currently own 2,275` (amount made up) · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.choose_pet` | observed | `Choose Pet`, `(1/3) Choose Pet` · Skyblocker ChoosePetLevelAdder.java |
-| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger`, `[Lvl 200] [122✦] Golden Dragon` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.pet_exception` | observed | `Except if:` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.bingo_card` | observed | `Bingo Card` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
@@ -3455,6 +3455,7 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
 | `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
 | `menu.pets.page` | verified | testkit recordings/live, without a search · `(1/3) Pets`; SkyHanni also has `Pets (1/3)` |
+| `menu.pets.summon` | verified | testkit recordings/live, every pet not equipped · `Left-click to summon!` |
 
 ## Pet leveling (#580)
 

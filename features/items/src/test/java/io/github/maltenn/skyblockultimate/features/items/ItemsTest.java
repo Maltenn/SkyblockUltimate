@@ -229,9 +229,9 @@ class ItemsTest {
 
     @Test
     void slotText() {
-        assertEquals(Optional.of("100"), slotText(item(
+        assertEquals(Optional.of("99"), slotText(item(
                 "{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"ENDER_DRAGON\\\",\\\"tier\\\":\\\"LEGENDARY\\\"}\"}",
-                "[Lvl 100] Ender Dragon", 1)));
+                "[Lvl 99] Ender Dragon", 1)));
         assertEquals(Optional.of("2"), slotText(item("{\"id\":\"HYPERION\",\"upgrade_level\":7}", "Hyperion", 1)));
         assertEquals(Optional.of("V"), slotText(item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"ultimate_wise\":5}}",
                 "Enchanted Book", 1)));

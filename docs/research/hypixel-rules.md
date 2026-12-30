@@ -88,14 +88,16 @@ Hypixel's approval of a backend or a future official route. Features must not as
 ## 5. Design rules derived (see architecture.md §10)
 
 1. Information and display only; no input, movement, packet or menu-interaction capability in the
-   API. Two things a player's own key press may do besides a command (Marc, 2026-12-28, [decisions.md](../decisions.md)), both off by default:
+   API. Three things a player's own press may do besides a command (Marc, 2026-12-28 and 2026-12-30, [decisions.md](../decisions.md)), all off by default:
    - **Own movement and break keys while holding a farming tool** (`garden.farm_keys`, api `ToolKeys`). One key stands for one of the
      game's own actions, for as long as the player holds it. A feature only says when the keys count; it cannot press, hold or release one.
    - **One key press clicks one slot of the open menu** (`items.page_keys`, api `MenuKeys`). A feature only names the slot; the
      platform clicks it once, from inside the key press, through the game's own click, so item guards see it.
+   - **One click on a row of our panel clicks one slot of the open menu** (`items.frequent_pets`, api `PanelPart.press`). The same single
+     click by the platform, only while the slot still holds the item the row shows. Two steps (turn the page, then summon) are two clicks.
 
-   The line: one key press is at most one action the player asked for. Never a series, never held or repeated for the player,
-   never toggled, never sent by itself, by a rule, a timer or a game event. Hypixel has not confirmed either; the kill switch covers both.
+   The line: one press is at most one action the player asked for. Never a series, never held or repeated for the player,
+   never toggled, never sent by itself, by a rule, a timer or a game event. Hypixel has not confirmed any of them; the kill switch covers all.
    Guards may stop a first click (Inferno minion fuel, Garden visitors); the second one always goes through.
 2. One outbound gateway; one command per deliberate input.
 3. Nothing hidden revealed (no invisible entities, no through-wall information the game hides).

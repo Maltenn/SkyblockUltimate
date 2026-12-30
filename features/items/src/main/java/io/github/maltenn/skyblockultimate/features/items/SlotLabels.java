@@ -311,8 +311,7 @@ final class SlotLabels {
         }
         if (pet == null) pet = match(PET_LEVEL, slot.name());
         if (pet == null) return Optional.empty();
-        int level = count(pet, "level");
-        return number(level, level >= 100 ? GOLD : WHITE);
+        return SlotText.petLevel(pet.group("name").strip().toUpperCase(java.util.Locale.ROOT).replace(' ', '_'), count(pet, "level"));
     }
 
     private static Optional<SlotDecoration> bingo(MenuItem slot) {

@@ -48,8 +48,9 @@ class SlotLabelsReplayTest {
         label(item("{\"id\":\"KEY\"}", "Burning Kuudra Key"), "3", GREEN);
         label(item("{\"id\":\"RANCHERS_BOOTS\"}", "Boots", "Current Speed Cap: 450"), "450", RED);
         label(item("{\"id\":\"FIRST_MASTER_STAR\",\"upgrade_level\":4}", "Star"), "4", GOLD);
-        label(item("{\"id\":\"PET\",\"petInfo\":{\"type\":\"RABBIT\",\"tier\":\"COMMON\"}}",
-                "[Lvl 99] Rabbit", "Current Bonus: 3"), "99", WHITE);
+        var pet = item("{\"id\":\"PET\",\"petInfo\":{\"type\":\"RABBIT\",\"tier\":\"COMMON\"}}",
+                "[Lvl 99] Rabbit", "Current Bonus: 3");
+        assertEquals(Optional.of(SlotDecoration.small("99", WHITE)), overlays.decoration(pet, Optional.empty()));
         game.kernel().settings().set(MASTER_STAR, false);
         for (int i = 0; i < 20; i++) overlays.tick();
         assertTrue(overlays.decoration(star, Optional.empty()).isEmpty());
@@ -64,8 +65,12 @@ class SlotLabelsReplayTest {
     }
 
     private void check(Setting<Boolean> setting, String type, String title, MenuItem slot, String value, int colour) {
+        check(setting, type, title, slot, SlotDecoration.text(value, colour));
+    }
+
+    private void check(Setting<Boolean> setting, String type, String title, MenuItem slot, SlotDecoration mark) {
         Menu menu = menu(type, title, slot);
-        var expected = Optional.of(SlotDecoration.text(value, colour));
+        var expected = Optional.of(mark);
         assertEquals(expected, overlays.menuSlotDecoration(slot, menu), title);
         game.kernel().settings().set(setting, false);
         assertTrue(overlays.menuSlotDecoration(slot, menu).isEmpty(), title);
@@ -205,10 +210,13 @@ class SlotLabelsReplayTest {
     @Test
     void choosePetReadsTheRuleFirst() {
         for (String title : List.of("Choose Pet", "(1/3) Choose Pet")) {
-            check(AUTOPET_LEVEL, "unknown", title, icon("[Lvl 87] Black Cat"), "87", WHITE);
-            check(AUTOPET_LEVEL, "unknown", title, icon("\u2B50 [Lvl 100] Bee"), "100", GOLD);
+            check(AUTOPET_LEVEL, "unknown", title, icon("[Lvl 87] Black Cat"), SlotDecoration.small("87", WHITE));
+            check(AUTOPET_LEVEL, "unknown", title, icon("\u2B50 [Lvl 139] Golden Dragon"), SlotDecoration.small("139", GOLD));
+            absent("unknown", title, icon("\u2B50 [Lvl 100] Bee"));
+            absent("unknown", title, icon("[Lvl 200] [122✦] Golden Dragon"));
         }
-        check(AUTOPET_LEVEL, "unknown", "Choose Pet", icon("Rule 1", "Equip: \u2B50 [Lvl 42] Tiger"), "42", WHITE);
+        check(AUTOPET_LEVEL, "unknown", "Choose Pet", icon("Rule 1", "Equip: \u2B50 [Lvl 42] Tiger"),
+                SlotDecoration.small("42", WHITE));
         absent("unknown", "Choose Pet", icon("Rule 1", "Equip: [Lvl 42] Tiger", "Except if:"));
         absent("unknown", "Choose Pet", icon("Go Back"));
         absent("unknown", "Choose Pet", at(8, "minecraft:player_head", "[Lvl 87] Black Cat"));
