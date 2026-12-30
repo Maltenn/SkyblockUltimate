@@ -120,6 +120,12 @@ class RareDropsTest {
         settings.set(ALWAYS, "");
         settings.set(DROP_LEVEL, "rare");
         assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        settings.set(DROP_LEVEL, "very_rare");
+        settings.set(LINE, true);
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"), "a player who set the alert up gets it");
+        settings.set(LINE, false);
+        settings.set(TITLE_TEXT, "Got {name}");
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"), "own words too");
     }
 
     @Test

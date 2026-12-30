@@ -337,6 +337,7 @@ public final class ChatAlerts implements Feature, RareDrops.Listener {
     private boolean routine(RareDrops.Drop drop, DropBook.Seen seen) {
         DropLine line = drop.line();
         return !settings.get(DROP_LEVEL).equals("rare") // asked for all of them
+                && !settings.get(LINE) && text(settings, TITLE_TEXT).equals(TITLE_TEXT.defaultValue()) // set up by hand
                 && ORDER.indexOf(line.kind()) < 2 && !line.pet() && !line.rarity().equals(DropLine.DYE) && !listed(ALWAYS, line)
                 && seen.sinceMs().orElse(Long.MAX_VALUE) < ROUTINE_MILLIS
                 && drop.price().orElse(Double.MAX_VALUE) * line.count() < ROUTINE_COINS;
