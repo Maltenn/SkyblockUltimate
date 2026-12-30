@@ -36,6 +36,8 @@ public final class CardPlaces {
             // What you are doing.
             Map.entry("world.diana_burrows", 50),
             Map.entry("world.races", 48),
+            // Before the fishing card: what a fish needs matters while the line is out.
+            Map.entry("combat.quest_plan", 47),
             Map.entry("everyday.carnival", 46),
             Map.entry("fishing.tracker", 45),
             Map.entry("world.rift_snake", 45),

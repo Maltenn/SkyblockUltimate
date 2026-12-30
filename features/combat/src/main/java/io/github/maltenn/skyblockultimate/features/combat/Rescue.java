@@ -50,7 +50,7 @@ public final class Rescue implements Feature {
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
     public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more().onlyIf(BUNDLED);
     public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false).more();
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10).onlyIf(ROUTE);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 0, 0, 10).onlyIf(ROUTE);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 3, 1, 6);
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFFF8A94");
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off",
@@ -92,6 +92,10 @@ public final class Rescue implements Feature {
     /** Around the guards, and the rest of the mission: it has a time limit, so what can wait does. */
     private GuideLines.Line guarded, mission;
     private Vec3 target;
+    /** The rest of the route as a trail, made again with every stop. */
+    private Route left = Route.NONE;
+    private Vec3 leftFrom;
+    private int leftIndex;
     private Subscription timer;
     private final RescueBook book = new RescueBook();
     private RescueRoutes routes;
@@ -276,6 +280,8 @@ public final class Rescue implements Feature {
         cancel();
         book.end();
         target = null;
+        left = Route.NONE;
+        leftFrom = null;
         shapes.set(List.of());
         way.hide();
         guarded.rest();
@@ -336,7 +342,8 @@ public final class Rescue implements Feature {
      * wrong. Not a safe way: we do not know where guards walk.
      *
      * <p>The way to the agent gives way to a line the player asked for. The way to the first stop does not: that other
-     * line knows no guard places. On the route itself there is no line along the ground, but what can wait still does.
+     * line knows no guard places. On the route itself the trail runs along its stops: they are the way that worked, so no
+     * shorter one is looked for.
      */
     private void lead() {
         lead(context.service(PlayerPosition.class).feet().orElse(null));
@@ -366,7 +373,17 @@ public final class Rescue implements Feature {
             else mission.lead(!next.isEmpty());
             guarded.rest();
         }
+        if (route && to == null && !mission.waits()) next = left();
         way.show(next, null, color());
+    }
+
+    private Route left() {
+        if (leftFrom != book.target() || leftIndex != book.stop()) {
+            leftFrom = book.target();
+            leftIndex = book.stop();
+            left = book.left();
+        }
+        return left;
     }
 
     private String sourceName() {

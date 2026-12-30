@@ -183,7 +183,9 @@ class RescueTest {
         menu();
         hear(RescuePatterns.START);
         assertEquals("learned", values.get(SOURCE).orElseThrow());
-        assertEquals(6, shapes().size());
+        assertEquals(1, shapes().size(), "the next stop, the trail does the rest");
+        settings.set(AHEAD, 2L);
+        assertEquals(3, shapes().size());
         for (Shape shape : shapes()) {
             assertFalse(switch (shape) {
                 case Shape.Outline o -> o.throughWalls();
@@ -204,7 +206,7 @@ class RescueTest {
             });
         }
         settings.set(AHEAD, 0L);
-        assertEquals(2, shapes().size());
+        assertEquals(1, shapes().size());
         for (int i = 0; i < 3; i++) {
             walk(i);
             assertEquals(i + 2L, values.get(STOP).orElseThrow());
@@ -270,8 +272,9 @@ class RescueTest {
         hear(RescuePatterns.RECRUITER);
         hear(RescuePatterns.START);
         settings.set(COLOR, "80445566");
+        settings.set(AHEAD, 1L);
         assertEquals(0x80445566, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).argb());
-        assertEquals(0x40445566, assertInstanceOf(Shape.Outline.class, shapes().get(2)).argb());
+        assertEquals(0x40445566, assertInstanceOf(Shape.Outline.class, shapes().get(1)).argb());
         settings.set(ROUTE, false);
         assertTrue(shapes().isEmpty());
         settings.set(ROUTE, true);

@@ -452,6 +452,10 @@ public final class CommandTable {
             cmd("bosses", Group.TRACK, "Your fastest Slayer fights").also("slayer", "records", "pb")
                     .needs("combat.slayer_best", SKYBLOCK)
                     .form("", "All records").form("forget <boss> <tier>", "Start one again", "forget revenant 4"),
+            cmd("faction", Group.FIND, "The way to your next faction quest").also("commissions", "townboard", "reputation")
+                    .needs("combat.crimson_quests", "on the Crimson Isle")
+                    .form("", "Begin, or say which is next").form("next", "Another quest first")
+                    .form("<quest>", "This one next", "ashfang").form("stop", "No more way"),
             cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("pause", "Stop counting, or go on")

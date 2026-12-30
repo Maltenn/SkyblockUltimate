@@ -684,10 +684,7 @@ class OneLineTest {
         return guide("combat.crimson_quests", "CrimsonQuests", ready ? Rank.TIMED : Rank.STARTED, 0xE8B84A, () -> {
             tab("Info", "Mage Reputation:", " 3,000", "Faction Quests:", " ✖ Force Rank A", " ✖ Slugfish x1");
             if (ready) chat("You completed your Dojo quest! Visit the Town Board to claim the rewards.");
-            else {
-                area("Dragontail");
-                menu("Dojo", "Dojo", "");
-            }
+            else game.services().modCommands().run("faction");
         });
     }
 

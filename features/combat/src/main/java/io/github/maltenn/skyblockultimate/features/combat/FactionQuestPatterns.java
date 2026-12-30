@@ -13,18 +13,19 @@ final class FactionQuestPatterns {
             "(?i)Kill Kuudra (?<tier>Basic|Hot|Burning|Fiery|Infernal) Tier",
             "Kill Kuudra Hot Tier", "Kill Kuudra Basic Tier", "Kill Kuudra Fiery Tier");
 
-    /** Source: SkyHanni QuestLoader.kt category.name and QuestCategory.kt; OBSERVED */
+    /** Source: recording 2026-12-30 (not committed): the board is five blocks in a row, each with the menu of one quest,
+     * which lies in slot 22 (Rescue was not seen); SkyHanni QuestLoader.kt category.name and QuestCategory.kt; VERIFIED */
     static final TextPattern PAGE = TextPattern.of("menu.combat.faction_quest_page",
             "(?i)(?<category>Fishing|Rescue|Miniboss|Fetch|Dojo|Kuudra)",
             "Fishing", "Rescue", "Miniboss", "Fetch", "Dojo", "Kuudra");
 
-    /** Source: SkyHanni DailyQuestHelper.kt townboard.completed; OBSERVED */
+    /** Source: recording 2026-12-30 (not committed), SkyHanni DailyQuestHelper.kt townboard.completed; VERIFIED */
     static final TextPattern COMPLETE = TextPattern.of("menu.combat.faction_quest_complete", "COMPLETE", "COMPLETE");
 
-    /** Source: SkyHanni DailyQuestHelper.kt townboard.minibossamount; OBSERVED */
+    /** Source: recording 2026-12-30 (not committed), SkyHanni DailyQuestHelper.kt townboard.minibossamount; VERIFIED */
     static final TextPattern MINIBOSS = TextPattern.of("menu.combat.faction_quest_miniboss",
             "(?:.* )?miniboss (?<amount>[1-9])(?: times?!)?",
-            "Kill the Ashfang miniboss 2 times!", "Kill the Mage Outlaw miniboss 1 time!",
+            "Kill the Magma Boss miniboss 1 time!", "Kill the Ashfang miniboss 2 times!", "Kill the Mage Outlaw miniboss 1 time!",
             "miniboss 1 time!", "Kill the Barbarian Duke X miniboss 2");
 
     private FactionQuestPatterns() {}

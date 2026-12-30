@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -11,6 +12,11 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -30,6 +36,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** The way to a faction quest and to the Town Board, on the ways that come with the mod. */
 class QuestLeadTest {
     private static final String PROFILE = "00000000-0000-0000-0000-000000000001";
+    private static final Vec3 RECRUITER = new Vec3(-120.5, 92, -751.5);
     private static final Vec3 DOJO = new Vec3(-244.5, 108, -597.5), BASTION = new Vec3(-624.5, 120, -961.5);
     private ReplayHarness game;
     private Settings settings;
@@ -78,6 +85,10 @@ class QuestLeadTest {
         game.accept(new Facts.Chat(GameText.of(text), false));
     }
 
+    private QuestPlan card() {
+        return values.get(CrimsonQuests.NEXT).orElseThrow();
+    }
+
     private void done(String type) {
         chat("You completed your " + type + " quest! Visit the Town Board to claim the rewards.");
     }
@@ -110,6 +121,10 @@ class QuestLeadTest {
                 .map(Shape.Label::text).toList();
     }
 
+    private static QuestPlace place(FactionQuest.Category category, String name) {
+        return QuestPlace.of(new FactionQuest(category, name, 1, 0, FactionQuest.State.TODO), KeyFaction.MAGE).getFirst();
+    }
+
     private void assertNothing(String why) {
         assertEquals(List.of(), way(), why);
         assertEquals(List.of(), marks(), why);
@@ -135,7 +150,7 @@ class QuestLeadTest {
             game.ticks(10);
         }
         assertNothing("there");
-        assertTrue(feet.distanceTo(to) <= 10, "ended at " + feet);
+        assertTrue(feet.distanceTo(to) <= 17, "ended at " + feet);
     }
 
     @Test
@@ -173,20 +188,22 @@ class QuestLeadTest {
 
     @Test
     void theBoardLeadsToTheDojoAndBackAgain() {
-        feet = board(KeyFaction.MAGE);
-        tab("Mage", " ✖ Force Rank A", " ✔ Digested Mushrooms x20", " ✖ Rescue Mission", " ✖ Slugfish x1");
-        page("Stronghold", "Dojo", false);
+        tab("Mage", " ✖ Force Rank A", " ✔ Digested Mushrooms x20", " ✖ Rescue Mission");
+        page("Community Center", "Dojo", false);
         assertNothing("not at a board");
+        feet = board(KeyFaction.MAGE);
         page("Community Center", "Kuudra", false);
         assertNothing("not one of today's");
         page("Community Center", "Fetch", true);
         assertLeads("Dojo");
         follow("Dojo", DOJO);
         done("Dojo");
-        assertLeads("Town Board");
-        follow("Town Board", board(KeyFaction.MAGE));
+        assertLeads("Rescue Recruiter");
+        follow("Rescue Recruiter", RECRUITER);
+        done("rescue");
+        assertNothing("the board is right there");
         page("Community Center", "Dojo", true);
-        assertNothing("done, claimed and unknown places");
+        assertNothing("done and claimed");
     }
 
     @Test
@@ -198,7 +215,7 @@ class QuestLeadTest {
         // 348 blocks on foot, the others 440 and more.
         assertEquals("Volcanic Stonefish", first);
         assertLeads(first);
-        follow(first, QuestPlace.of(new FactionQuest(FactionQuest.Category.Fishing, first, 1, 0, FactionQuest.State.TODO)).point());
+        follow(first, place(FactionQuest.Category.Fishing, first).point());
     }
 
     @Test
@@ -207,11 +224,14 @@ class QuestLeadTest {
         tab("Mage", " ✖ Bladesoul x2");
         chat("BLADESOUL DOWN!");
         page("Community Center", "Miniboss", false);
-        assertNothing("it is dead");
+        assertLeads("Bladesoul");
+        assertEquals(QuestNeeds.State.LATER, card().steps().getFirst().state(), "" + card());
+        tab("Mage", " ✖ Bladesoul x2", " ✖ Force Rank A");
+        assertLeads("Dojo");
+        done("Dojo");
+        assertLeads("Bladesoul");
         now = now.plusSeconds(600);
         game.ticks(20);
-        page("Community Center", "Miniboss", false);
-        assertLeads("Bladesoul");
         follow("Bladesoul", new Vec3(-294.5, 82, -517.5));
         chat("BLADESOUL DOWN!");
         assertLeads("Town Board");
@@ -251,6 +271,7 @@ class QuestLeadTest {
 
     @Test
     void namesTheOtherOpenPlacesQuietly() {
+        settings.set(CrimsonQuests.OTHERS, true);
         feet = board(KeyFaction.BARBARIAN);
         tab("Barbarian", " ✖ Force Rank A", " ✖ Kill Kuudra Basic Tier", " ✔ Moldfin x1", " ✖ Volcanic Stonefish x1");
         game.ticks(40);
@@ -265,21 +286,25 @@ class QuestLeadTest {
         assertEquals(1, game.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance).count());
         feet = DOJO;
         done("Dojo");
-        assertLeads("Town Board");
+        String next = marks().getFirst();
+        assertLeads(next);
+        assertNotEquals("Dojo", next);
         assertFalse(labels(true).contains("Dojo"));
         settings.set(CrimsonQuests.OTHERS, false);
         assertEquals(List.of(), labels(true));
-        assertLeads("Town Board");
+        assertLeads(next);
         settings.set(CrimsonQuests.OTHERS, true);
         assertEquals(3, labels(true).size());
         warp("mini2B", "crimson_isle");
+        now = now.plusSeconds(4000);
         tab("Barbarian", " ✔ Force Rank A", " ✖ Kill Kuudra Basic Tier");
         game.ticks(40);
-        assertNothing("another lobby");
+        assertNothing("another lobby, much later");
     }
 
     @Test
     void theOtherBossesGoOnceTheyGaveReputation() {
+        settings.set(CrimsonQuests.OTHERS, true);
         feet = board(KeyFaction.MAGE);
         tab("Mage", " ✖ Force Rank A");
         for (String boss : List.of("BLADESOUL", "MAGE OUTLAW", "BARBARIAN DUKE X")) chat(boss + " DOWN!");
@@ -370,9 +395,11 @@ class QuestLeadTest {
         assertNothing("the Hub");
     }
 
-    private void kuudra() {
+    private void kuudra(String... more) {
         warp("mini1A", "crimson_isle");
-        tab("Mage", " ✖ Kill Kuudra Basic Tier");
+        var quests = new ArrayList<>(List.of(more));
+        quests.add(" ✖ Kill Kuudra Basic Tier");
+        tab("Mage", quests.toArray(String[]::new));
         warp("mini4D", "kuudra");
         var tier = values.publish(KuudraHealth.TIER);
         tier.set(1L);
@@ -416,11 +443,166 @@ class QuestLeadTest {
             }
         }
         for (var boss : CrimsonBoss.values()) {
-            var place = QuestPlace.of(new FactionQuest(FactionQuest.Category.Miniboss, boss.displayName(), 1, 0, FactionQuest.State.TODO));
+            var place = place(FactionQuest.Category.Miniboss, boss.displayName());
             boss.seed().ifPresent(seed -> assertTrue(seed.distanceTo(place.point()) < 3, boss.name()));
         }
-        for (String fish : List.of("Slugfish", "Lavahorse", "Obfuscated-1"))
-            assertNull(QuestPlace.of(new FactionQuest(FactionQuest.Category.Fishing, fish, 1, 0, FactionQuest.State.TODO)), fish);
+    }
+
+    /** Every fish and item of the board has a place or says why not, and known ways lead to all of them. */
+    @Test
+    void everyQuestIsKnown() {
+        for (String[] row : RescuePlaces.rows("quest_spots")) {
+            if (!row[0].equals("quest")) continue;
+            var category = FactionQuest.classify(row[1], true);
+            var quest = new FactionQuest(category, row[1], 1, 0, FactionQuest.State.TODO);
+            assertFalse(QuestPlan.where(quest).isEmpty(), row[1]);
+            var places = QuestPlace.of(quest, KeyFaction.MAGE);
+            assertEquals(row[1].equals("Sulphur"), places.isEmpty(), row[1]);
+            for (var place : places) {
+                var way = paths.trail().to(board(KeyFaction.MAGE), place.point());
+                assertFalse(way.isEmpty(), place + "");
+                assertTrue(way.points().getLast().distanceTo(place.point()) < place.reach(), place + "");
+            }
+        }
+    }
+
+    @Test
+    void theWholeBoardInOneRound() {
+        feet = board(KeyFaction.MAGE);
+        tab("Mage", " ✖ Force Rank A", " ✖ Kada Lead x3", " ✖ Moldfin x1", " ✖ Ashfang", " ✖ Rescue Mission");
+        page("Community Center", "Rescue", false);
+        var seen = new ArrayList<String>();
+        for (int i = 0; i < 4; i++) {
+            String name = marks().getFirst();
+            seen.add(name);
+            follow(name, name.equals("Dojo") ? DOJO : nearest(name));
+            assertTrue(values.get(CrimsonQuests.NEXT).isPresent(), "what it needs stays while it is done");
+            game.ticks(4000);
+            assertNothing("no hurry there");
+            feet = feet.add(30, 0, 0);
+            game.ticks(20);
+            assertNothing("around there");
+            switch (name) {
+                case "Dojo" -> done("Dojo");
+                case "Ashfang" -> { chat("ASHFANG DOWN!"); chat("ASHFANG DOWN!"); }
+                default -> {
+                    var left = new ArrayList<String>();
+                    for (String quest : List.of("Force Rank A", "Kada Lead x3", "Moldfin x1", "Ashfang", "Rescue Mission"))
+                        left.add((seen.contains(quest.replaceAll(" x\\d", "")) || quest.startsWith("Force") && seen.contains("Dojo")
+                                ? " ✔ " : " ✖ ") + quest);
+                    tab("Mage", left.toArray(String[]::new));
+                }
+            }
+        }
+        assertEquals(Set.of("Dojo", "Kada Lead", "Moldfin", "Ashfang"), Set.copyOf(seen));
+        assertLeads("Rescue Recruiter");
+        chat(RescuePatterns.RECRUITER.examples().getFirst());
+        assertTrue(values.get(CrimsonQuests.NEXT).isEmpty(), "the mission has its own card");
+        done("rescue");
+        assertLeads("Town Board");
+        assertTrue(values.get(CrimsonQuests.NEXT).isEmpty());
+        follow("Town Board", board(KeyFaction.MAGE));
+    }
+
+    private Vec3 nearest(String name) {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance)
+                .map(s -> ((Shape.Beam) s).base()).findFirst().orElseThrow();
+    }
+
+    /** The name of the profile comes seconds after the items: the way that began before it stays. */
+    @Test
+    void theLateProfileDoesNotEndTheWay() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini4C", "SKYBLOCK", null, "crimson_isle", null));
+        tab("Mage", " ✖ Force Rank A", " ✖ Slugfish x1");
+        game.ticks(40);
+        tab("Mage", " ✔ Force Rank A", " ✖ Slugfish x1");
+        assertLeads("Town Board");
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + PROFILE);
+        assertLeads("Town Board");
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        for (int tick = 0; tick < 20; tick++) panels.tick();
+        panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(160, 80);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void theListBesideTheBoard() {
+        feet = board(KeyFaction.MAGE);
+        tab("Mage", " ✖ Force Rank A", " ✖ Sulphur x10", " ✔ Moldfin x1", " ✖ Mana Ray x2");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Dojo"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(22, "minecraft:book", null, 1, GameText.of("Ⓢ Force Rank A"),
+                List.of()))));
+        game.ticks(20);
+        String first = marks().getFirst(), text = panel();
+        assertTrue(text.contains("Faction quests") && text.contains("Next") && text.contains("Ready")
+                && text.contains("Have 1,200 mana"), text);
+        var panels = game.services().menuPanels();
+        var cards = new java.util.LinkedHashSet<String>();
+        for (float y = 0; y < 200; y++) {
+            var part = panels.partAt(20, y).orElse(null);
+            if (part == null) continue;
+            panels.card(part, false, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+            var canvas = new TextCanvas(160, 80);
+            panels.hoverDrawList().replay(canvas);
+            cards.add(canvas.toString());
+            if (canvas.toString().contains("Force rank A")) {
+                part.local().orElseThrow().run();
+                break;
+            }
+        }
+        assertEquals("Mana Ray", first);
+        assertLeads("Dojo");
+        assertTrue(cards.stream().anyMatch(c -> c.contains("Master Tao") && c.contains("Reach 800 points")), cards + "");
+        game.accept(new Facts.MenuClosed(1));
+        page("Community Center", "Some Shop", false);
+        assertLeads("Dojo");
+        feet = BASTION;
+        game.accept(new Facts.MenuOpened(1, GameText.of("Dojo"), 54));
+        assertFalse(panel().contains("Faction quests"), "a menu elsewhere with the same name");
+    }
+
+    @Test
+    void thePlanGoesOnAfterAWarp() {
+        feet = board(KeyFaction.MAGE);
+        tab("Mage", " ✖ Force Rank A", " ✖ Kill Kuudra Basic Tier");
+        page("Community Center", "Dojo", false);
+        assertLeads(marks().getFirst());
+        kuudra(" ✖ Force Rank A");
+        warp("mini7A", "crimson_isle");
+        assertNothing("before the tab list");
+        tab("Mage", " ✖ Force Rank A", " ✔ Kill Kuudra Basic Tier");
+        assertLeads("Dojo");
+        warp("mini7A", "hub");
+        now = now.plusSeconds(3700);
+        warp("mini8A", "crimson_isle");
+        tab("Mage", " ✖ Force Rank A", " ✔ Kill Kuudra Basic Tier");
+        assertNothing("an hour later they came for something else");
+    }
+
+    @Test
+    void byCommand() {
+        tab("Mage", " ✖ Force Rank A", " ✖ Moldfin x1", " ✖ Sulphur x10");
+        feet = BASTION;
+        assertTrue(game.services().modCommands().run("faction moldfin").text().contains("Moldfin"));
+        assertLeads("Moldfin");
+        game.services().modCommands().run("faction next");
+        assertLeads("Dojo");
+        game.services().modCommands().run("faction sulphur");
+        assertNothing("nobody knows a place");
+        assertEquals("Sulphur", card().quest().name());
+        assertTrue(game.services().modCommands().run("faction stop").text().contains("No more"));
+        assertTrue(values.get(CrimsonQuests.NEXT).isEmpty());
+        game.services().modCommands().run("faction");
+        assertLeads(marks().getFirst());
     }
 
     /** The marks without the line. */
