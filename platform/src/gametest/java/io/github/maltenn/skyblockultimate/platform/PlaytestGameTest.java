@@ -115,7 +115,8 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             check.accept("the overrides are gone", client(() -> switches.stream().filter(s -> s != held).noneMatch(settings::isOverridden)
                     && !settings.get(off)));
             check.accept("somebody else's override stays", client(() -> settings.isOverridden(held) && !settings.get(held)));
-            check.accept("and the player's settings are as before", client(() -> settings.toJson().equals(before)));
+            String changed = changed(before, client(() -> settings.toJson()));
+            check.accept("and the player's settings are as before" + changed, changed.isEmpty());
             check.accept("the card is gone and the others are back", until(() -> mod.hud().runtime().focus() == null
                     && !mod.hud().runtime().onScreen(CARD)));
             log(log, recording, steps.getFirst().id(), steps.get(1).id());
@@ -128,6 +129,16 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
                 mod.kernel().features().refresh();
             });
         }
+    }
+
+    /** The lines of the saved settings that are not the same any more, shortened. */
+    private static String changed(String before, String after) {
+        if (before.equals(after)) return "";
+        var was = before.lines().toList();
+        var is = after.lines().toList();
+        return " (" + java.util.stream.Stream.concat(was.stream().filter(l -> !is.contains(l)).map(l -> "- " + l.strip()),
+                is.stream().filter(l -> !was.contains(l)).map(l -> "+ " + l.strip()))
+                .map(l -> l.substring(0, Math.min(200, l.length()))).toList() + ")";
     }
 
     /** The marker file: every step entered and left, in order, and the end; the recording beside it is closed. */
