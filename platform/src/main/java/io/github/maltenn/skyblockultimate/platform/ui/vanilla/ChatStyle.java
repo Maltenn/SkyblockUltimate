@@ -447,7 +447,7 @@ public final class ChatStyle {
     }
 
     /** How far the closed chat reaches over the screen, in GUI pixels. */
-    static float reach() {
+    public static float reach() {
         return width() + TEXT_ROOM + ChatBacking.inset();
     }
 
