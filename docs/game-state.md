@@ -1496,6 +1496,10 @@ bottom-row item arrives. The editor at tick 12434 is excluded.
 | `item.equipment.type_line` | verified | 2026-12-14-menus.jsonl.gz (marked belt synthetic) · `EPIC NECKLACE`, `MYTHIC CLOAK`, `EPIC BELT`, `LEGENDARY GLOVES`, `a LEGENDARY BELT a` |
 | `chat.equipment.equipped` | observed | SBO EquipmentReader.kt · `You equipped a Molten Necklace!` |
 
+The Loadouts menu shows the worn pieces in slots 10, 19, 28 and 37 with these type lines, and comes back with the new ones
+0.13 to 0.17 s after a swap, together with `You equipped Loadout 2!` in chat (silent recording 2026-12-30). The worn
+loadout's own icon looks like every other: green name and `Left-click to equip!`.
+
 The type accepts a dungeon prefix and maps bracelets to the gloves slot. Equipment Sets
 reuses `menu.wardrobe.selector` above. The equipped column layout and chat timing need
 [live checks](prices.md#equipment-beside-the-inventory-445-itemsequipment).

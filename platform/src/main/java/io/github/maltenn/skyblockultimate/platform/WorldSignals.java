@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -69,6 +70,7 @@ public final class WorldSignals implements Particles {
     private final Map<String, Integer> watched = new HashMap<>();
     private final Map<String, Integer> sent = new HashMap<>();
     private boolean sentFailed;
+    private Consumer<ClientboundLevelParticlesPacket> packets;
     private final Kernel kernel;
     private final ItemBridge items;
     private final BooleanSupplier active;
@@ -591,6 +593,11 @@ public final class WorldSignals implements Particles {
         return !sentFailed && CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
     }
 
+    /** Every particle packet, for the silent recording; null ends it. */
+    static void listenPackets(Consumer<ClientboundLevelParticlesPacket> listener) {
+        if (current != null) current.packets = listener;
+    }
+
     /** RGB of a dust particle, -1 for every other kind. */
     public static int dustColor(ParticleOptions options) {
         if (!(options instanceof DustParticleOptions dust)) return -1;
@@ -602,8 +609,10 @@ public final class WorldSignals implements Particles {
         WorldSignals hook = current;
         if (hook == null) return;
         try {
-            if (!Minecraft.getInstance().isSameThread() || hook.sentFailed || hook.sent.isEmpty()
+            if (!Minecraft.getInstance().isSameThread() || hook.sentFailed || hook.sent.isEmpty() && hook.packets == null
                     || !hook.active.getAsBoolean()) return;
+            if (hook.packets != null) hook.packets.accept(packet);
+            if (hook.sent.isEmpty()) return;
             String type = GameIds.of(packet.particle().getType());
             if (hook.sent.containsKey(type)) {
                 hook.kernel.events().post(new ParticleSent(type, new Vec3(packet.x(), packet.y(), packet.z()),

@@ -80,6 +80,7 @@ public final class VanillaHudRects {
     /** The widest boss bar name the game itself draws now, 0 while we draw the bars (the name is inside them). */
     private int bossNameWidth;
     private int bossNameShown;
+    private float bossSize = 1;
     private int titleWidth;
     private int subtitleWidth;
     private int titleTicks;
@@ -166,8 +167,15 @@ public final class VanillaHudRects {
             out = new EnumMap<>(out);
             out.put(VanillaElement.BOSS_BAR, new Rect(guiWidth / 2f - bossNameWidth / 2f, bars.y(), bossNameWidth, bars.height()));
         }
+        bossSize = Sizes.of(Sizes.BOSS_BARS);
+        bars = out.get(VanillaElement.BOSS_BAR);
+        if (bossSize != 1 && bars != null) {
+            out = new EnumMap<>(out);
+            out.put(VanillaElement.BOSS_BAR, new Rect(bars.centerX() - bars.width() * bossSize / 2, bars.y() * bossSize,
+                    bars.width() * bossSize, bars.height() * bossSize));
+        }
         chat = ChatStyle.leastPlace(guiWidth, guiHeight);
-        VanillaMoves.Parts measured = VanillaMoves.Parts.of(out);
+        VanillaMoves.Parts measured = VanillaMoves.Parts.of(out).withSidebarMargin(ours ? SidebarStyle.MARGIN : 1);
         // Our board is moved by where it stands without its step down under news, so that the step stays a step;
         // until it was drawn once nobody knows its place, and it stays.
         return !ours ? measured : measured.withBox(VanillaElement.SIDEBAR,
@@ -248,8 +256,12 @@ public final class VanillaHudRects {
      * draws its own, and once the player moved it.
      */
     public Rect board() {
-        return board == null || moves.containsKey(VanillaElement.SIDEBAR) ? null
-                : new Rect(board.x(), board.y(), board.width() - SidebarStyle.MARGIN, board.height());
+        if (board == null || VanillaMover.moved(VanillaElement.SIDEBAR)) {
+            return null;
+        }
+        Rect seen = new Rect(board.x(), board.y(), board.width() - SidebarStyle.MARGIN, board.height());
+        VanillaMoves.Move size = moves.get(VanillaElement.SIDEBAR);
+        return size == null ? seen : size.apply(seen);
     }
 
     /** What is measured now, for the game test and {@code /sbu status}. */
@@ -283,7 +295,7 @@ public final class VanillaHudRects {
         }
         boolean moved = width >= 0 && (boardChanged(next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD),
                 SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
-        if (moved || bossNameWidth != bossNameShown || !next.equals(state)) {
+        if (moved || bossNameWidth != bossNameShown || bossSize != Sizes.of(Sizes.BOSS_BARS) || !next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
         }

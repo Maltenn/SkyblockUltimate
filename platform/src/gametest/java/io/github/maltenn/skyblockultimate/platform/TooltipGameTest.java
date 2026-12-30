@@ -350,6 +350,7 @@ final class TooltipGameTest {
         Map<String, double[]> averages = new HashMap<>();
         averages.put("HYPERION", new double[] {1_031_000_000d, 1_027_500_000d});
         averages.put("GOLDEN_DRAGON;4", new double[] {1_052_000_000d, 1_061_000_000d});
+        averages.put("ASPECT_OF_THE_DRAGON", new double[] {4_000_000d, 4_000_000d});
         moreBazaar.forEach(bazaar::putIfAbsent);
         moreBins.forEach(bins::putIfAbsent);
         Prices service = mod.kernel().services().get(Prices.class);

@@ -20,14 +20,21 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.Source;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -38,6 +45,7 @@ public final class DungeonSpecial implements Feature {
     public static final Setting<Boolean> MIMIC_ALERT = Setting.toggle("dungeons.special.mimic_alert", true);
     public static final Setting<Boolean> PRINCE_ALERT = Setting.toggle("dungeons.special.prince_alert", true);
     public static final Setting<Boolean> BAT_ALERT = Setting.toggle("dungeons.special.bat_alert", true);
+    public static final Setting<Boolean> MIMIC_CHEST = Setting.toggle("dungeons.special.mimic_chest", true);
     public static final Setting<Boolean> MIMIC_HINT = Setting.toggle("dungeons.special.mimic_hint", true);
     public static final Setting<Long> HINT_CLEARED = Setting.wholeNumber("dungeons.special.mimic_hint_cleared", 80, 0, 100);
 
@@ -73,6 +81,9 @@ public final class DungeonSpecial implements Feature {
     static final TextPattern NAME = TextPattern.of("mob.dungeon.mimic", "^Mimic$", "Mimic");
 
     private static final String ZOMBIE = "minecraft:zombie";
+    /** The Mimic waits in the only kind of chest with a red latch. Source: Odin Mimic.kt (trappedChestTint); OBSERVED */
+    private static final String CHEST = "minecraft:trapped_chest";
+    private static final int CHEST_COLOR = 0xFFF7768E;
 
     private final RunClock clock = new RunClock();
     private final BonusEvents events = new BonusEvents(clock);
@@ -83,6 +94,9 @@ public final class DungeonSpecial implements Feature {
     private Mobs mobs;
     private Subscription watching;
     private Subscription bodies;
+    private Subscription chests;
+    private WorldShapes.Handle marks;
+    private List<Vec3> marked = List.of();
     /** Small zombies without armour that were in sight: only the Mimic looks like that before the boss. */
     private final Set<Integer> small = new HashSet<>();
     private ValuePublisher<String> mimic;
@@ -94,6 +108,7 @@ public final class DungeonSpecial implements Feature {
     private Values values;
     private InstantSource time;
     private double cleared;
+    private boolean over;
     private TabList lastTab;
 
     @Override
@@ -118,18 +133,28 @@ public final class DungeonSpecial implements Feature {
         context.own(chat.on(me, PRINCE_LINE, m -> report(PRINCE, Source.HYPIXEL, "")));
         context.own(chat.on(me, BAT_LINE, m -> report(BAT, Source.HYPIXEL, "")));
         context.own(chat.on(me, MIMIC_LINE, m -> report(MIMIC, Source.HYPIXEL, "")));
+        context.own(chat.on(me, DungeonStats.TEAM_SCORE, m -> {
+            over = true;
+            chests();
+        }));
         context.own(chat.on(me, PARTY, m -> {
             String what = m.group("what");
             BonusEvent event = what == null ? MIMIC : BonusEvent.valueOf(what.toUpperCase(Locale.ROOT));
             report(event, Source.PARTY, m.group("player"));
         }));
+        marks = context.own(context.service(WorldShapes.class).add(List.of()));
+        context.own(values.observe(DungeonCard.STAGE, ignored -> chests()));
+        context.own(settings.onChange(MIMIC_CHEST, ignored -> chests()));
         context.own(this::stopWatching);
         context.on(MobDied.class, death -> {
             if (watching != null && NAME.compiled().matcher(death.name()).matches()) {
                 report(MIMIC, Source.SEEN, "");
             }
         });
-        context.on(MobsUpdated.class, scan -> mimics());
+        context.on(MobsUpdated.class, scan -> {
+            mimics();
+            chests();
+        });
         context.on(BodyDeath.class, death -> {
             if (watching != null && small.contains(death.id()) && values.get(DungeonCard.STAGE).isEmpty()) {
                 report(MIMIC, Source.SEEN, "");
@@ -147,6 +172,27 @@ public final class DungeonSpecial implements Feature {
             watching = null;
             small.clear();
         }
+        chests();
+    }
+
+    /** Marks the chest itself, never through a wall: until the Mimic is out, the player sees no more than its red latch. */
+    private void chests() {
+        boolean wanted = watching != null && !over && settings.get(MIMIC_CHEST) && values.get(DungeonCard.STAGE).isEmpty()
+                && (events.source(MIMIC) == null || events.source(MIMIC) == Source.INFERRED);
+        if (!wanted && chests != null) {
+            chests.close();
+            chests = null;
+        } else if (wanted && chests == null) chests = mobs.watchBlocks(Set.of(CHEST));
+        var next = chests == null ? List.<Vec3>of() : mobs.blocks().stream()
+                .filter(b -> b.block().equals(CHEST) && b.holder() == BlockSeen.Holder.PLACED).map(BlockSeen::position).toList();
+        if (next.equals(marked)) return;
+        marked = next;
+        var shapes = new ArrayList<Shape>();
+        for (var at : next) {
+            shapes.add(new Shape.Outline(new Box(at, at.add(1, 1, 1)), CHEST_COLOR, true, false));
+            shapes.add(new Shape.Label(at.add(0.5, 1.4, 0.5), "Mimic", CHEST_COLOR, false, false));
+        }
+        marks.set(shapes);
     }
 
     private void mimics() {
@@ -162,7 +208,9 @@ public final class DungeonSpecial implements Feature {
     private void sidebar(Sidebar sidebar) {
         var lines = DungeonText.lines(sidebar);
         boolean previousRun = clock.floor() != null;
-        if (events.update(lines) && previousRun) {
+        boolean fresh = events.update(lines);
+        if (fresh) over = false;
+        if (fresh && previousRun) {
             // The tab may still show 100% from the previous run.
             lastTab = state.tabList();
         }
@@ -224,6 +272,7 @@ public final class DungeonSpecial implements Feature {
         boolean first = events.report(event, source);
         if (event == BAT && events.source(BAT) != null) events.bat(source, player);
         publish();
+        if (event == MIMIC) chests();
         if (!first) {
             return;
         }

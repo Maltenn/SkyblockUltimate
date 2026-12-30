@@ -706,7 +706,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-rng-empty | Reminder when no RNG drop is chosen | SH | missing | low | S | done | #1410. Needs a recording: the RNG button with nothing chosen. |
 | slayer-focus | Fades what stands between you and your boss | SH | missing | med | M | done | #1411, `combat.slayer_focus`, off by default. |
 | slayer-full-names | No name tags on unhurt quest mobs | SH | missing | low | S | done | #1411, `combat.quest_cleanup`, off by default. |
-| slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, `combat.quest_cleanup`. |
+| slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, since 2026-12-30 `combat.spawn_effects`, on by default. |
 
 ### Combat & mobs
 
@@ -1027,6 +1027,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | blocked | Licence checked 2026-12-24: Skyblocker's room layouts and secrets derive from DungeonRoomsMod, GPL-3.0, which an LGPL mod cannot take in without becoming GPL. No other source found: Odin (BSD-3) has room names and cores but no layouts, Skytils is AGPL-3.0, SkyHanni-REPO, meowdding-repo and Skysoft have none. Reopen with openly licensed layouts or an F1+ recording. |
 | dungeon-claims | Hide opened chests in Croesus, an Architect's First Draft after a failed puzzle | SH/Odin | done | med | S | done | PR #1178, #1166. In `dungeons.croesus` and `dungeons.puzzle_status`. Adds `SkyblockState.struckLore`. Crossed-out key text UNVERIFIED. Live check pending. |
 | dungeon-term-audio | Own sounds for a terminal click and a finished terminal | Odin | done | med | M | done | PR #1185, #1174. `dungeons.term_sounds`, off by default, also in practice. Pling volume and pitch UNVERIFIED. Live check pending. |
+| dungeon-term-wasted | A slot flashes when a terminal click did nothing | wish (#1685) | missing | med | S | done | `dungeons.wasted_clicks`, on by default. Live check pending. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | done | #862, done: PR #869 (relaunched once: a shown line may finish its 4 s); needs a live recording |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | done | PR #979 (#963), merged 2026-12-22 11:42 after the client game test (815 pass, only known #959). A dead player hears the best way back since 2026-12-27 (branch swarm/r10-runs). |
 | dungeon-roles | Speedrun role with route and next job | none | missing | high | L | done | #1363, asked by Marc. No rival has it. Open questions for Lucas: #1365 |

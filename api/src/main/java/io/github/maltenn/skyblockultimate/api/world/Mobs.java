@@ -341,8 +341,8 @@ public interface Mobs {
     }
 
     /**
-     * Colour (0xRRGGBB) of the first non-blank character on the mob's top tag line in the
-     * latest read. Empty for an unknown mob, an uncoloured character or unavailable colours.
+     * Colour (0xRRGGBB) of the first character that is neither blank nor one of Hypixel's icons on the
+     * mob's top tag line in the latest read. Empty for an unknown mob, an uncoloured character or unavailable colours.
      * Filled only while someone holds {@link #need()}.
      */
     @Experimental

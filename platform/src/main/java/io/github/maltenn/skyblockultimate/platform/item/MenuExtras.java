@@ -232,7 +232,8 @@ public final class MenuExtras {
 
     private boolean allowPress(Screen screen, MouseButtonEvent event) {
         return presses.press(event.button(),
-                buttons.allowClick(screen, event) && allowClick(screen, event) && allowPanelClick(screen, event));
+                buttons.allowClick(screen, event) && allowClick(screen, event) && allowColumnClick(screen, event)
+                        && allowPanelClick(screen, event));
     }
 
     private boolean allowClick(Screen screen, MouseButtonEvent event) {
@@ -339,6 +340,10 @@ public final class MenuExtras {
                     drawPanels(screen, graphics, painter, theme, slots, room, taken, minX);
                 }
                 if (panel == null) lastPanel = null;
+                InventoryColumnHook.at(screen, graphics.mouseX(), graphics.mouseY()).ifPresent(slot -> {
+                    var part = InventoryColumnHook.piece(slot).part();
+                    part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), InventoryColumnHook.place(screen, slot)));
+                });
                 hover = lastHover;
                 covered = panel == null ? hover == null ? List.of() : List.of(hover)
                         : hover == null ? List.of(panel) : List.of(panel, hover);
@@ -564,6 +569,18 @@ public final class MenuExtras {
         return panel != null && screen == lastScreen && vertical != 0 && onSkyblock.getAsBoolean()
                 && panel.contains((float) x, (float) y)
                 && panels.wheel((float) x - panel.x(), (float) y - panel.y(), vertical > 0 ? -2 : 2);
+    }
+
+    /** A click on a picture of worn equipment never reaches the game: nothing can be put there. */
+    private boolean allowColumnClick(Screen screen, MouseButtonEvent event) {
+        if (!onSkyblock.getAsBoolean()) return true;
+        var slot = InventoryColumnHook.at(screen, event.x(), event.y());
+        if (slot.isEmpty()) return true;
+        var player = Minecraft.getInstance().player;
+        if (player != null && player.containerMenu.getCarried().isEmpty()) {
+            InventoryColumnHook.piece(slot.getAsInt()).part().click().ifPresent(button -> buttons.press(button, event));
+        }
+        return false;
     }
 
     private boolean allowPanelClick(Screen screen, MouseButtonEvent event) {
