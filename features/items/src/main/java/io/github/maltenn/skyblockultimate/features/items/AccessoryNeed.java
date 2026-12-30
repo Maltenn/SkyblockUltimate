@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,6 +18,8 @@ import java.util.OptionalLong;
  */
 record AccessoryNeed(String text, State state, String progress, double share) {
     enum State { MET, MISSING, UNKNOWN }
+
+    private static final String TIER = " (?:[IVXL]+|\\d+)$";
 
     private static final Map<String, String> SLAYERS = Map.of("zombie", "Zombie", "spider", "Spider", "wolf", "Wolf",
             "enderman", "Enderman", "blaze", "Blaze", "vampire", "Vampire");
@@ -67,6 +70,20 @@ record AccessoryNeed(String text, State state, String progress, double share) {
                         + (need.level() > 0 ? " " + need.level() : ""), State.UNKNOWN, "", -1);
             }
         }
+    }
+
+    /** One need per collection, slayer or level: the highest tier of each says it all. */
+    static List<AccessoryNeed> highest(List<AccessoryNeed> needs) {
+        var highest = new LinkedHashMap<String, AccessoryNeed>();
+        for (var need : needs) highest.merge(need.text().replaceFirst(TIER, ""), need, (a, b) -> b.tier() > a.tier() ? b : a);
+        return List.copyOf(highest.values());
+    }
+
+    private int tier() {
+        String last = text.substring(text.lastIndexOf(' ') + 1);
+        if (last.matches("\\d{1,4}")) return Integer.parseInt(last);
+        for (int tier = 1; tier <= 50; tier++) if (last.equals(CollectionProgress.roman(tier))) return tier;
+        return 0;
     }
 
     static State worst(List<AccessoryNeed> needs) {

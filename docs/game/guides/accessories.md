@@ -158,7 +158,7 @@ Heirloom (32 Glistening Scales, one from each Hub Guardian), with 112 Enchanted 
 - **Old lists are wrong after 0.28.** Mine Affinity and Scavenger left the Combat Merchant (Scavenger: Gold Ingot V, 16 Enchanted Gold and a Golden Sword).
   Magnetic Talisman moved from Emerald III to **Redstone VIII** and costs far more now. The MCW stage lists still show some old places.
 - **The Sea Creature Talisman is no beginner's piece any more.** Until 0.28 it was 18 plain Sponge at Sponge III; now it is Sponge IV and 8 Enchanted Sponge, 1,280 plain (MCW; an Enchanted
-  Sponge takes 160 since the same patch, before 40). Recipe viewers fed by NotEnoughUpdates data, ours too, still show 18 Sponge.
+  Sponge takes 160 since the same patch, before 40). Recipe viewers fed by NotEnoughUpdates data may still show 18 Sponge; ours is corrected.
 - **Do not buy old Personal Compactors** (4000 to 7000 without a skill name). The live bag has no slot for them [rec].
 - **Dante's Ring** costs 2M coins for 3 AP. The Dante's Talisman can no longer be had and counts as the same family.
 - **Wearing a hat accessory on your head** gives no AP, and it does not belong there. The game tells you so.

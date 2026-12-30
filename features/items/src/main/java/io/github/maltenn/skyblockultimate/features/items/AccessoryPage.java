@@ -304,7 +304,7 @@ final class AccessoryPage implements RankedPage {
                 else menus.add(menu);
             }
         }
-        if (!pages.isEmpty()) menus.add("the " + and(pages) + last);
+        if (!pages.isEmpty()) menus.add("the " + (pages.size() > 3 ? "Collections pages" : and(pages) + last));
         return and(menus);
     }
 

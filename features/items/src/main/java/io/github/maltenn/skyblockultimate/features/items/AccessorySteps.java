@@ -43,7 +43,7 @@ final class AccessorySteps {
             var needs = new ArrayList<>(route.use());
             var craft = way == Way.BUY ? null : route.shown();
             if (craft != null) needs.addAll(craft.needs());
-            return needs;
+            return AccessoryNeed.highest(needs);
         }
         /** How far the least advanced of the missing needs is, 0 for one that nobody can count. */
         private double share() {
