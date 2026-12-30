@@ -159,7 +159,7 @@ public final class Equipment implements Feature {
     /** Coins for a remembered piece: with its upgrades when the menu showed them, else a plain copy. 0 when unknown. */
     private double coins(WornSlot slot) {
         if (!worth || slot.state() != WornSlot.State.WORN || prices.valuation() == Valuation.NPC) return 0;
-        return slot.coins() > 0 ? slot.coins() : prices.lowestBin(slot.skyblockId().orElse("")).orElse(0);
+        return slot.coins() > 0 ? slot.coins() : prices.usualBin(slot.skyblockId().orElse("")).orElse(0);
     }
 
     Optional<PanelPart> part(Element element) {

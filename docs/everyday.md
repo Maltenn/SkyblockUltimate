@@ -125,7 +125,8 @@ and sellable portion. Nothing is uploaded or requested.
   The ≈ sign reflects rounding of k, M and B balances.
 - Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
   that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
-  active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
+  active pet only counts through the pets menu. Another order in the Pets menu (Sort) puts other pets on every page:
+  the pets read before count until as many pages are read again. Rift snapshots leave armor and inventory alone.
 - Sacks use known quantities and the oldest entry time. Ender Chest pages and
   backpacks count item by item once you have opened them (from the
   [storage preview](prices.md#backpack-and-ender-chest-previews-379), which keeps them), with your

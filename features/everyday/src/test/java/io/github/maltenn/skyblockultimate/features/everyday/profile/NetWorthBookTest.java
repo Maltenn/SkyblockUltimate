@@ -58,7 +58,7 @@ class NetWorthBookTest {
                 "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.of(pet), Map.of());
         book.menu(page("pets", "1/1", item), 10);
         assertFalse(book.value("pet.name", "Dragon", 11));
-        assertEquals("ENDER_DRAGON;4", book.holdings().get(PETS).items().getFirst().key());
+        assertEquals("ENDER_DRAGON;4+100", book.holdings().get(PETS).items().getFirst().key());
         book.value("items.sack_stock", new SackStock(List.of(
                 new SackStock.Entry("A", Optional.of("A"), 10, true, 3),
                 new SackStock.Entry("B", Optional.of("B"), 20, true, 2))), 20);
@@ -221,5 +221,58 @@ class NetWorthBookTest {
         } finally {
             TextPattern.applyRemote(Map.of(), ignored -> false);
         }
+    }
+
+    private static SkyblockItem pet(String type, int level) {
+        var info = new PetInfo(type, Rarity.LEGENDARY, OptionalInt.of(level), 0, Optional.empty(), Optional.empty());
+        return new SkyblockItem("PET", Optional.empty(), type, List.of(), 1, Optional.empty(),
+                "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.of(info), Map.of());
+    }
+
+    private static MenuContents pets(String detail, String order, SkyblockItem item) {
+        var plain = page("pets", detail, item).menu().orElseThrow();
+        var items = new ArrayList<>(plain.items());
+        items.add(new MenuItem(52, "minecraft:hopper", Optional.empty(), 1, "Sort", List.of("", "▶ " + order)));
+        return new MenuContents(Optional.of(new Menu("pets", "pets", Optional.of(detail), 54, items)), List.of(item));
+    }
+
+    private static List<String> keys(NetWorthBook book) {
+        return book.holdings().get(PETS).items().stream().map(Stack::key).sorted().toList();
+    }
+
+    /** In the live recording of 2026-12-14 a click on Sort took 1.5B of pets out of the net worth. */
+    @Test void sortingThePetsMenuLosesNoPet() {
+        var prices = new FixedPrices();
+        var book = new NetWorthBook(prices);
+        var dragon = pet("GOLDEN_DRAGON", 137);
+        var bee = pet("BEE", 8);
+        book.menu(pets("1/2", "Rarity", dragon), 10);
+        book.menu(pets("2/2", "Rarity", bee), 20);
+        var both = List.of("BEE;4", "GOLDEN_DRAGON;4+100");
+        assertEquals(both, keys(book));
+        book.menu(pets("1/2", "A to Z", bee), 30);
+        assertEquals(both, keys(book), "page 1 in the new order says nothing about the dragon");
+        // Before the buttons have loaded the order is not known.
+        assertFalse(book.menu(page("pets", "1/2", dragon), 35));
+        book = NetWorthBook.load(prices, book.save(new Sheet(0, 0, 0, 0, List.of())));
+        assertEquals(both, keys(book));
+        book.menu(pets("2/2", "A to Z", dragon), 40);
+        assertEquals(both, keys(book));
+        book.menu(pets("2/2", "A to Z", bee), 50);
+        assertEquals(List.of("BEE;4", "BEE;4"), keys(book), "read again in the same order: the dragon is gone");
+    }
+
+    @Test void aTrainedPetCountsAtThePriceOfATrainedOne() {
+        var prices = new FixedPrices().lowestBin("GUARDIAN;4", 100_000).lowestBin("GUARDIAN;4+100", 5_000_000);
+        var live = new NetWorthPrices(prices);
+        live.reset("auto", "");
+        var book = new NetWorthBook(prices);
+        book.pricing(live);
+        book.menu(page("pets", "1/2", pet("GUARDIAN", 1)), 10);
+        book.menu(page("pets", "2/2", pet("GUARDIAN", 100)), 20);
+        assertEquals(List.of(100_000.0, 5_000_000.0), book.holdings().get(PETS).items().stream()
+                .map(stack -> live.price(stack).orElseThrow()).toList());
+        // Remembered from an earlier day, and nobody sells one with this skin any more.
+        assertEquals(5_000_000, live.price(new Stack("GUARDIAN;4@GUARDIAN_X+100", null, null, 1, false)).orElseThrow());
     }
 }
