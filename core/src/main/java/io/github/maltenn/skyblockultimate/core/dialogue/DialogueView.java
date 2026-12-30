@@ -22,7 +22,8 @@ import java.util.Locale;
  *
  * <p>Parts, back to front: the lit sheet with an accent edge along its top; the portrait frame that breaks out above it
  * at the left (Hades); the name plate on the top edge in the signature gradient; the text; and on the top edge at the
- * right the key that closes it. The platform draws the NPC's bust (its 3D skin, head and upper body, posed by {@link
+ * right the key that closes it. When the game asks for an answer, the answers stand under the text, each with its key;
+ * the text then has fewer rows, so that the box keeps its place under the crosshair. The platform draws the NPC's bust (its 3D skin, head and upper body, posed by {@link
  * PortraitIdle}) into {@link Layout#portrait()}, then {@link #paintPortraitOverlay} over it.
  */
 public final class DialogueView {
@@ -38,6 +39,10 @@ public final class DialogueView {
     static final float TEXT_TOP = 11;
     static final float TEXT_BOTTOM = 5;
     static final int MOST_ROWS = 4;
+    /** One row of answers, and the gap over the first. */
+    static final float ANSWER = 13;
+    static final float ANSWER_GAP = 3;
+    private static final int MOST_COLUMNS = 3;
     /** The name plate and the key stand this far over the box's top edge. */
     private static final float PLATE_RISE = 8;
 
@@ -50,19 +55,21 @@ public final class DialogueView {
      * @param left what the closed chat takes at the left: over the hotbar the box moves over a little, at most until it
      *     starts where the hotbar does
      * @param top where it hangs from the top of the screen, or below 0 for over the hotbar
+     * @param right where the scoreboard begins, for a box that hangs beside it; 0 for none
      */
-    public record Place(float left, float top) {
-        public static final Place OVER_HOTBAR = new Place(0, -1);
+    public record Place(float left, float top, float right) {
+        public static final Place OVER_HOTBAR = new Place(0, -1, 0);
 
         /**
          * @param chat how far the closed chat reaches over the screen
          * @param underBossBars where the boss bars end
+         * @param scoreboard where the scoreboard begins at the right, or 0
          */
-        public static Place beside(float chat, float underBossBars, float screenWidth, float screenHeight) {
-            Place over = new Place(chat > 0 ? chat + 2 : 0, -1);
+        public static Place beside(float chat, float underBossBars, float scoreboard, float screenWidth, float screenHeight) {
+            Place over = new Place(chat > 0 ? chat + 2 : 0, -1, 0);
             boolean room = chat < Layout.of(screenWidth, screenHeight, over, 1).box().x()
                     && screenHeight / 2 >= BOTTOM + UNDER_CROSSHAIR + PLATE_RISE + height(MOST_ROWS);
-            return room ? over : new Place(0, underBossBars + 5);
+            return room ? over : new Place(0, underBossBars + 5, scoreboard);
         }
     }
 
@@ -71,11 +78,18 @@ public final class DialogueView {
      * width and height, drawn at that size and moved down, so the box keeps its distance to hotbar, crosshair and chat.
      */
     public record Screen(float width, float height, float size, Place place) {
-        /** @param chat and {@code underBossBars}: as for {@link Place#beside} */
-        public static Screen of(float screenWidth, float screenHeight, float size, float chat, float underBossBars) {
+        /** With the place that {@link Place#beside} finds for a box of that size. */
+        public static Screen of(float screenWidth, float screenHeight, float size, float chat, float underBossBars, float board) {
+            Screen over = overHotbar(screenWidth, screenHeight, size);
+            Place place = Place.beside(chat / size, underBossBars / size, board / size, over.width, over.height);
+            // From the top nothing moves down, so there the middle of the screen is the real one.
+            return new Screen(over.width, place.top() >= 0 ? screenHeight / size : over.height, size, place);
+        }
+
+        public static Screen overHotbar(float screenWidth, float screenHeight, float size) {
             float width = screenWidth / size;
             float height = 2 * ((screenHeight / 2 - BOTTOM) / size + BOTTOM);
-            return new Screen(width, height, size, Place.beside(chat / size, underBossBars / size, width, height));
+            return new Screen(width, height, size, Place.OVER_HOTBAR);
         }
 
         /** How far everything moves down after it was made larger. */
@@ -90,15 +104,63 @@ public final class DialogueView {
     }
 
     private static float height(float rows) {
-        return Math.max(FRAME - PLATE_RISE + 3, TEXT_TOP + rows * LINE + TEXT_BOTTOM);
+        return height(rows, 0);
+    }
+
+    private static float height(float rows, float below) {
+        return Math.max(FRAME - PLATE_RISE + 3, TEXT_TOP + rows * LINE + below + TEXT_BOTTOM);
+    }
+
+    /** Rows of text that leave the crosshair free over so many pixels of answers. */
+    static int most(Place place, float screenHeight, float below) {
+        float free = screenHeight / 2 - UNDER_CROSSHAIR - PLATE_RISE - (place.top() >= 0 ? place.top() : BOTTOM);
+        return Math.clamp((int) ((free - TEXT_TOP - TEXT_BOTTOM - below) / LINE), 1, MOST_ROWS);
+    }
+
+    /** How the answers stand: side by side when they are short, one below the other otherwise. */
+    private static int columns(List<NpcDialogue.Answer> answers, float width, TextMeasurer measure) {
+        float widest = 0;
+        for (var answer : answers) {
+            widest = Math.max(widest, cap(answer, measure) + 4 + measure.width(answer.label(), TextStyle.BODY) + 8);
+        }
+        for (int columns = Math.min(MOST_COLUMNS, answers.size()); columns > 1; columns--) {
+            if (widest * columns <= width) {
+                return columns;
+            }
+        }
+        return answers.size() > 4 ? 2 : 1; // more rows would reach the crosshair
+    }
+
+    private static float cap(NpcDialogue.Answer answer, TextMeasurer measure) {
+        return answer.key().isEmpty() ? 7 : Math.max(11, measure.width(answer.key(), TextStyle.CHIP) + 6);
+    }
+
+    private static float below(List<NpcDialogue.Answer> answers, float width, TextMeasurer measure) {
+        return answers.isEmpty() ? 0 : ANSWER_GAP + ANSWER * Math.ceilDiv(answers.size(), columns(answers, width, measure));
+    }
+
+    /** Where each answer stands, in the order of the answers. */
+    public static List<Rect> answers(Layout layout, List<NpcDialogue.Answer> answers, TextMeasurer measure) {
+        if (answers.isEmpty()) {
+            return List.of();
+        }
+        Rect t = layout.text();
+        int columns = columns(answers, t.width(), measure);
+        float w = t.width() / columns;
+        float y = layout.box().bottom() - TEXT_BOTTOM - ANSWER * Math.ceilDiv(answers.size(), columns);
+        List<Rect> places = new ArrayList<>();
+        for (int i = 0; i < answers.size(); i++) {
+            places.add(new Rect(t.x() + i % columns * w, y + i / columns * ANSWER, w, ANSWER));
+        }
+        return places;
     }
 
     /** How many characters of plain text the box holds at once. */
-    public static int room(float screenWidth, TextMeasurer measure) {
+    public static int room(float screenWidth, TextMeasurer measure, Page page) {
         float letter = measure.width("the quick brown fox jumps over it", TextStyle.BODY) / 33;
         float width = Layout.of(screenWidth, 360, Place.OVER_HOTBAR, 1).text().width();
         // A little less: rows break at words.
-        return Math.max(30, (int) (MOST_ROWS * width / letter * 0.85f));
+        return Math.max(30, (int) (page.most * width / letter * 0.85f));
     }
 
     /**
@@ -110,11 +172,23 @@ public final class DialogueView {
     public record Layout(Rect box, Rect frame, Rect portrait, Rect text) {
         /** @param rows rows of text, also between two whole numbers while the box grows */
         public static Layout of(float screenWidth, float screenHeight, Place place, float rows) {
+            return of(screenWidth, screenHeight, place, rows, 0);
+        }
+
+        public static Layout of(float screenWidth, float screenHeight, Place place, Page page) {
+            return of(screenWidth, screenHeight, place, page.shown, page.below);
+        }
+
+        /** @param below what the answers take under the text */
+        private static Layout of(float screenWidth, float screenHeight, Place place, float rows, float below) {
             float w = Math.min(WIDTH, screenWidth - 8);
             float middle = (screenWidth - w) / 2;
             float x = Math.round(Math.clamp(place.left(), middle,
                     Math.max(middle, Math.min(screenWidth / 2 - 91, screenWidth - w - 4))));
-            float h = height(rows);
+            if (place.right() > 0) {
+                x = Math.round(Math.clamp(place.right() - 4 - w, Math.min(4, x), x));
+            }
+            float h = height(rows, below);
             // Over the hotbar it grows upwards, from the top downwards: the portrait stays where it is.
             boolean hangs = place.top() >= 0;
             float y = hangs ? place.top() + PLATE_RISE : screenHeight - BOTTOM - h;
@@ -123,7 +197,8 @@ public final class DialogueView {
             float inset = (FRAME - FACE) / 2;
             Rect face = new Rect(frame.x() + inset, frame.y() + inset, FACE, FACE);
             float tx = frame.right() + 9;
-            return new Layout(box, frame, face, new Rect(tx, box.y() + TEXT_TOP, x + w - 9 - tx, h - TEXT_TOP - TEXT_BOTTOM));
+            return new Layout(box, frame, face, new Rect(tx, box.y() + TEXT_TOP, x + w - 9 - tx,
+                    h - TEXT_TOP - TEXT_BOTTOM - below));
         }
 
         /** All of it: the box with what stands out above it. */
@@ -140,27 +215,57 @@ public final class DialogueView {
         private List<String> rows = List.of();
         private float shown = 1;
         private float top;
+        private float below;
+        private int most = MOST_ROWS;
+        /** Only the last sentences stand here. */
+        private boolean question;
+        private int typed;
+        private int hover = -1;
         private double at = Double.NEGATIVE_INFINITY;
 
         /** Brings the page up to {@code now}. A page not drawn for a moment starts at its place, without growing. */
-        void update(NpcDialogue dialogue, float textWidth, TextMeasurer measure, double now, boolean motion) {
-            if (!dialogue.text().equals(text) || textWidth != width) {
+        void update(NpcDialogue dialogue, Place place, float screenHeight, float textWidth, TextMeasurer measure, double now,
+                boolean motion) {
+            float targetBelow = DialogueView.below(dialogue.answers(), textWidth, measure);
+            int before = most;
+            most = targetBelow == 0 ? MOST_ROWS : most(place, screenHeight, targetBelow);
+            if (!dialogue.text().equals(text) || textWidth != width || most != before) {
                 text = dialogue.text();
                 width = textWidth;
                 rows = page(text, width, measure);
+                question = false;
+                if (targetBelow > 0 && rows.size() > most) {
+                    question(measure);
+                }
             }
-            int typed = dialogue.typedChars(now);
+            typed = question ? Integer.MAX_VALUE : dialogue.typedChars(now);
             int used = 1;
             for (int i = 0, start = 0; i < rows.size() && start < typed; start += rows.get(i++).length()) {
                 used = i + 1;
             }
-            float target = Math.min(used, MOST_ROWS);
-            float targetTop = Math.max(0, used - MOST_ROWS);
+            float target = Math.min(used, most);
+            float targetTop = Math.max(0, used - most);
             double passed = now - at;
             at = now;
             float step = !motion || passed > 500 || passed < 0 ? 1 : (float) (1 - Math.exp(-passed / EASE_MS));
             shown = near(shown + (target - shown) * step, target);
             top = near(top + (targetTop - top) * step, targetTop);
+            below = near(below + (targetBelow - below) * step, targetBelow);
+        }
+
+        /** The answers leave no room for all of it: as many of the last sentences as fit, since the question comes last. */
+        private void question(TextMeasurer measure) {
+            for (int i = 1; i < text.length(); i++) {
+                char at = text.charAt(i);
+                if (at == '\n' || at == ' ' && ".!?".indexOf(text.charAt(i - 1)) >= 0) {
+                    List<String> last = page(text.substring(i + 1), width, measure);
+                    if (last.size() <= most && !last.getFirst().isBlank()) {
+                        rows = last;
+                        question = true;
+                        return;
+                    }
+                }
+            }
         }
 
         private static float near(float value, float target) {
@@ -168,8 +273,13 @@ public final class DialogueView {
         }
 
         /** Rows the box is tall now. */
-        public float shown() {
+        float shown() {
             return shown;
+        }
+
+        /** The answer under the mouse, or -1. */
+        public void hover(int answer) {
+            hover = answer;
         }
     }
 
@@ -196,8 +306,8 @@ public final class DialogueView {
     public static Layout paint(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, Page page,
             float screenWidth, float screenHeight, Place place, String keyLabel, double now, boolean motion) {
         float textWidth = Layout.of(screenWidth, screenHeight, place, 1).text().width();
-        page.update(dialogue, textWidth, measure, now, motion);
-        Layout l = Layout.of(screenWidth, screenHeight, place, page.shown);
+        page.update(dialogue, place, screenHeight, textWidth, measure, now, motion);
+        Layout l = Layout.of(screenWidth, screenHeight, place, page);
         Rect b = l.box();
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 6);
         int accent = theme.color(ThemeTokens.ACCENT);
@@ -227,7 +337,7 @@ public final class DialogueView {
 
         // The text. Wrapped as a whole, so words never jump to the next row while they are typed.
         Rect t = l.text();
-        int before = dialogue.typedChars(now);
+        int before = page.typed;
         out.pushClip(t.x(), t.y() - 2, t.width() + 4, t.height() + 3);
         for (int i = 0; i < page.rows.size() && before > 0; i++) {
             String row = page.rows.get(i);
@@ -240,10 +350,19 @@ public final class DialogueView {
         }
         out.popClip();
 
+        if (page.below > 0 && !dialogue.answers().isEmpty()) {
+            out.pushClip(t.x() - 3, b.bottom() - TEXT_BOTTOM - page.below, t.width() + 6, page.below + 2);
+            var places = answers(l, dialogue.answers(), measure);
+            for (int i = 0; i < places.size(); i++) {
+                answer(out, theme, measure, dialogue.answers().get(i), places.get(i), i == page.hover);
+            }
+            out.popClip();
+        }
+
         // The name plate on the top edge: the signature gradient, the name in caps on it.
         float keyLeft = closeKey(out, theme, measure, keyLabel, b.right() - 7, b.y() - PLATE_RISE + 1);
         float plateX = t.x() - 3;
-        String name = fit(dialogue.speaker().toUpperCase(Locale.ROOT), keyLeft - 6 - plateX - 16, measure);
+        String name = fit(dialogue.speaker().toUpperCase(Locale.ROOT), keyLeft - 6 - plateX - 16, TextStyle.CARD_TITLE, measure);
         float plateW = measure.width(name, TextStyle.CARD_TITLE) + 16;
         float plateH = 15;
         float plateY = b.y() - PLATE_RISE;
@@ -260,9 +379,32 @@ public final class DialogueView {
         return l;
     }
 
-    private static String fit(String name, float width, TextMeasurer measure) {
+    /** One answer: its key as a small cap, then its words. */
+    private static void answer(Painter out, Theme theme, TextMeasurer measure, NpcDialogue.Answer answer, Rect at, boolean hover) {
+        float cap = cap(answer, measure);
+        float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 3), 2);
+        int lit = theme.color(answer.again() ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT);
+        if (hover) {
+            out.fillRect(at.x() - 2, at.y(), at.width() - 1, ANSWER - 1, r, Colors.withAlpha(theme.color(ThemeTokens.ACCENT), 0x50));
+        }
+        if (answer.key().isEmpty()) {
+            out.fillRect(at.x() + 2, at.y() + 5, 3, 3, 0, lit);
+        } else {
+            out.fillRect(at.x(), at.y() + 1, cap, 11, r, Colors.withAlpha(lit, 0x30));
+            out.strokeRect(at.x(), at.y() + 1, cap, 11, 1, r, Colors.withAlpha(lit, 0xB0));
+            out.text(answer.key(), at.x() + (cap - measure.width(answer.key(), TextStyle.CHIP)) / 2,
+                    at.y() + 1 + Math.round((11 - measure.lineHeight(TextStyle.CHIP)) / 2), TextStyle.CHIP,
+                    theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        }
+        String words = answer.again() ? "Again: " + answer.label() : answer.label();
+        out.text(fit(words, at.width() - cap - 8, TextStyle.BODY, measure), at.x() + cap + 4,
+                at.y() + Math.round((ANSWER - measure.lineHeight(TextStyle.BODY)) / 2), TextStyle.BODY,
+                answer.again() ? lit : theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+    }
+
+    private static String fit(String name, float width, TextStyle style, TextMeasurer measure) {
         String out = name;
-        while (out.length() > 4 && measure.width(out, TextStyle.CARD_TITLE) > width) {
+        while (out.length() > 4 && measure.width(out, style) > width) {
             out = out.substring(0, out.length() - 2).strip() + "…";
         }
         return out;

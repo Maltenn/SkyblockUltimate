@@ -1147,14 +1147,13 @@ public final class TourStage {
             graphics.text(font, line, 6, Math.round(h) - 28, -1, true);
             return;
         }
-        var screen = DialogueView.Screen.of(w, h, Sizes.of(Sizes.NPC_DIALOGUE), 0, 0);
-        float down = screen.down() + NPC_DROP;
-        out.pushTransform(0, down, screen.size());
+        var screen = DialogueView.Screen.overHotbar(w, h, Sizes.of(Sizes.NPC_DIALOGUE));
+        out.pushTransform(0, screen.down() + NPC_DROP, screen.size());
         DialogueView.Layout layout = DialogueView.paint(out, theme, MEASURE, dialogue, page, screen.width(), screen.height(),
                 screen.place(), "Enter", now(), !still());
-        Rect face = screen.real(layout.portrait());
-        PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), Math.round(face.x() + 5 * screen.size()),
-                Math.round(face.y() + NPC_DROP + 8 * screen.size()), Math.round(face.width() - 10 * screen.size()));
+        Rect face = layout.portrait();
+        PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), Math.round(face.x()) + 5,
+                Math.round(face.y()) + 8, Math.round(face.width()) - 10);
         DialogueView.paintPortraitOverlay(out, theme, layout);
         out.popTransform();
     }

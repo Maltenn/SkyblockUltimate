@@ -26,6 +26,8 @@ public final class NpcTalk {
     static final double ANSWER_MS = 5_000;
     /** A call the player let ring for a while, for lines that say they come over the phone. */
     static final double CALL_MS = 60_000;
+    /** A question of the NPC the player talks with comes within this time, also after a menu. */
+    static final double MET_MS = 60_000;
     private static final String PHONE = "✆";
     /** The level in the name tag of a mob: a click on one is a fight. */
     private static final String MOB = "[Lv";
@@ -37,6 +39,8 @@ public final class NpcTalk {
     private double rangAt = Double.NEGATIVE_INFINITY;
     private String partner = "";
     private double partnerAt = Double.NEGATIVE_INFINITY;
+    private String met = "";
+    private double metAt = Double.NEGATIVE_INFINITY;
 
     /**
      * The player clicked somebody.
@@ -70,9 +74,20 @@ public final class NpcTalk {
         if (takesCommissions(who, text, island)) return false;
         boolean goesOn = who.equals(partner) && (showing || now - partnerAt <= NpcDialogue.CONTINUE_MS);
         if (!goesOn && now - answeredAt > ANSWER_MS && !calls(text, now) && !clickedOn(who, now)) return false;
-        partner = who;
-        partnerAt = now;
+        partner = met = who;
+        partnerAt = metAt = now;
         return true;
+    }
+
+    /**
+     * Whether the player talks with this NPC, so that a question of theirs may use the number keys. True also after a
+     * menu of theirs, but not once the player does something else.
+     *
+     * @param who the name, or empty when the question names nobody
+     */
+    public boolean with(String who, double now) {
+        return now - metAt <= MET_MS && (who.isEmpty() || who.equals(met)) || now - answeredAt <= ANSWER_MS
+                || now - clickedAt <= CLICK_MS && (who.isEmpty() ? used : clickedOn(who, now));
     }
 
     /** King Yolkar in the Hollows wants an egg, and Emissaries on the Garden are visitors: those do talk. */
@@ -105,13 +120,15 @@ public final class NpcTalk {
      * stays in chat, until the player speaks to somebody again.
      */
     public void over() {
-        reset();
-    }
-
-    /** Forgets everything, for another server. */
-    public void reset() {
         clicked = List::of;
         clickedAt = answeredAt = rangAt = partnerAt = Double.NEGATIVE_INFINITY;
         partner = "";
+    }
+
+    /** Forgets everything: another server, or the player fights or walks off. */
+    public void reset() {
+        over();
+        metAt = Double.NEGATIVE_INFINITY;
+        met = "";
     }
 }

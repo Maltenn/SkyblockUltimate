@@ -1,11 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatBridge;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatConfirm;
 import io.github.maltenn.skyblockultimate.features.everyday.SoundBoard;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
 import java.net.URI;
@@ -22,7 +22,6 @@ import net.minecraft.network.chat.Component;
 
 /** Yes and No through the real keyboard, on lines a real server sent; then the sound picker. */
 final class PromptKeyGameTest {
-    private static final Id CARD = Id.of("everyday.chat_confirm");
     private static final String YES = "key.skyblockultimate.prompt_yes", NO = "key.skyblockultimate.prompt_no";
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -48,6 +47,7 @@ final class PromptKeyGameTest {
             return sink;
         });
         try {
+            numbers();
             bind(InputConstants.KEY_Y, InputConstants.KEY_N);
             answers();
             hoppity();
@@ -61,11 +61,86 @@ final class PromptKeyGameTest {
         }
     }
 
+    /** Marc's own example, 2026-12-30: long answers, one number each, in the small box. */
+    private void numbers() {
+        Component question = Component.literal("Select an option: ").append(choice("[Why are you so cold?]", "/selectnpcoption cold 1"))
+                .append(Component.literal(" ")).append(choice("[What can I find in the Glacite Tunnels?]", "/selectnpcoption cold 2"))
+                .append(Component.literal(" ")).append(choice("[Why do you enjoy the cold so very much, of all the things down here?]",
+                        "/selectnpcoption cold 3")).append(Component.literal(" ")).append(choice("[Bye.]", "/selectnpcoption cold 4"));
+        say(question);
+        context.waitTicks(10);
+        check.accept("a question nobody asked for shows nothing", !shown());
+        press(InputConstants.KEY_2);
+        check.accept("and leaves the number keys to the hotbar", sent.isEmpty() && slot() == 1);
+
+        int[] sizes = {2, 3, 4};
+        for (int scale : sizes) {
+            size(scale);
+            talk("Cold Enjoyer", "The Glacite Tunnels are cold, and I would not have it any other way. What brings you down here?");
+            say(question);
+            context.waitTicks(25);
+            check.accept("the answers show at size " + scale, shown() && context.computeOnClient(c ->
+                    NpcDialogueHost.instance().model().answers().stream().map(a -> a.key()).toList()).equals(List.of("1", "2", "3", "4")));
+            context.takeScreenshot("sbu-answers-" + scale);
+            press(InputConstants.KEY_7);
+            check.accept("a number without an answer is the hotbar's", slot() == 6 && shown());
+            press(InputConstants.KEY_3);
+            check.accept("one press gives that answer " + sent, sent.equals(List.of("selectnpcoption cold 3")) && slot() == 6);
+            context.waitTicks(20);
+            check.accept("then the box is gone", !context.computeOnClient(c -> NpcDialogueHost.showing()));
+            sent.clear();
+        }
+        size(2);
+        talk("Trevor", "Ready for another hunt?");
+        say(offer("n"));
+        context.waitTicks(20);
+        context.setScreen(() -> new ChatScreen("", false));
+        context.waitTicks(5);
+        check.accept("answers stay with the chat open", shown());
+        press(InputConstants.KEY_1);
+        check.accept("a number is typing there " + sent, sent.isEmpty());
+        var at = context.computeOnClient(c -> NpcDialogueHost.instance().answerPlaces().getFirst());
+        context.getInput().setCursorPos(at.centerX() * 2, at.centerY() * 2);
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-answers-chat");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        check.accept("a click gives the answer " + sent, sent.equals(List.of("chatprompt n YES")));
+        context.setScreen(() -> null);
+        sent.clear();
+
+        talk("Trevor", "One more?");
+        say(offer("m"));
+        context.waitTicks(20);
+        press(InputConstants.KEY_ESCAPE);
+        check.accept("Escape closes the answers, not the game", !shown() && context.computeOnClient(c -> c.gui.screen() == null));
+        context.waitTicks(20);
+        press(InputConstants.KEY_1);
+        check.accept("and they stay away", !shown() && sent.isEmpty() && slot() == 0);
+    }
+
+    private void talk(String who, String text) {
+        context.runOnClient(c -> NpcDialogueHost.instance().talkTo(who));
+        say(Component.literal("[NPC] " + who + ": " + text));
+    }
+
+    private int slot() {
+        return context.computeOnClient(c -> c.player.getInventory().getSelectedSlot());
+    }
+
+    private void size(int scale) {
+        context.runOnClient(c -> {
+            c.options.guiScale().set(scale);
+            c.resizeGui();
+        });
+        context.waitTicks(5);
+    }
+
     private void answers() {
         say(Component.literal("[NPC] Trevor: Ready for another hunt?"));
         say(offer("a"));
         context.waitTicks(20);
-        check.accept("the Confirm card shows", shown());
+        check.accept("with a Yes key the answers show", shown());
         context.takeScreenshot("sbu-prompt-card");
 
         context.setScreen(() -> new ChatScreen("", false));
@@ -86,7 +161,7 @@ final class PromptKeyGameTest {
         press(InputConstants.KEY_N);
         check.accept("No runs the other command " + sent, sent.size() == 2 && sent.get(1).equals("chatprompt b NO"));
         context.waitTicks(5);
-        check.accept("an answered card is gone", !shown());
+        check.accept("answered answers are gone", !shown());
 
         say(Component.literal("[NPC] Merchant: That will be 500,000 coins. Deal?"));
         say(offer("c"));
@@ -110,7 +185,7 @@ final class PromptKeyGameTest {
         // Any way out counts, as a click on the line does.
         context.runOnClient(c -> c.getConnection().sendCommand("chatprompt d NO"));
         context.waitTicks(5);
-        check.accept("a click in chat closes the card", !shown());
+        check.accept("a click in chat ends the question", !shown());
         press(InputConstants.KEY_Y);
         check.accept("and leaves nothing to answer " + sent, sent.size() == 3);
     }
@@ -120,8 +195,9 @@ final class PromptKeyGameTest {
         say(Component.literal("✆ RING...  ").append(choice("[PICK UP]", "/cb 1-2")));
         say(Component.literal("✆ Hoppity ✆ "));
         context.waitTicks(10);
-        check.accept("the later caller names the existing pickup card", shown() && context.computeOnClient(c ->
-                mod.session().values().get(ChatConfirm.SUBJECT).orElse("").equals("Hoppity")));
+        check.accept("the later caller names the call", shown() && context.computeOnClient(c ->
+                mod.session().values().get(ChatConfirm.SUBJECT).orElse("").equals("Hoppity")
+                && NpcDialogueHost.instance().model().speaker().equals("Hoppity")));
         check.accept("the warning never answers a call", sent.size() == before);
         press(InputConstants.KEY_Y);
         check.accept("the shared Yes key still answers once", sent.size() == before + 1
@@ -219,6 +295,6 @@ final class PromptKeyGameTest {
     }
 
     private boolean shown() {
-        return context.computeOnClient(c -> mod.hud().runtime().onScreen(CARD));
+        return context.computeOnClient(c -> NpcDialogueHost.showing() && NpcDialogueHost.instance().model().asking());
     }
 }
