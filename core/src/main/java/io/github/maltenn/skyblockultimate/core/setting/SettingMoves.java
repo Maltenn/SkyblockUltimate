@@ -175,7 +175,7 @@ final class SettingMoves {
     }
 
     /** The last change of defaults in {@link #once}. */
-    static final int DEFAULTS = 3;
+    static final int DEFAULTS = 4;
 
     /**
      * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
@@ -187,6 +187,7 @@ final class SettingMoves {
         var moves = new SettingMoves(saved);
         if (number(done) < 2) moves.calmGuards();
         if (number(done) < 3) moves.fewerGuards();
+        if (number(done) < 4) moves.chosenWarnings();
         if (number(done) >= 1) return;
         moves.reminders();
         // The chat's look hid lines on its own. It does so through Chat filter now.
@@ -216,6 +217,19 @@ final class SettingMoves {
         }
         if (number(saved.get(id("items.protection.sell_min_loss"))) == 100_000) take("items.protection.sell_min_loss");
         if ("Recombobulator 3000, Booster Cookie".equals(text("items.bulk_sell.keep"))) take("items.bulk_sell.keep");
+    }
+
+    /**
+     * The warnings before a slayer boss and before a new egg became off (Marc, 2026-12-30). Whoever had set one up keeps it;
+     * a choice that is saved stays what it is.
+     */
+    private void chosenWarnings() {
+        String soon = "combat.slayer.spawn_soon", egg = "world.hoppity_eggs.warn";
+        for (String on : List.of(soon, egg)) {
+            if (saved.keySet().stream().anyMatch(id -> id.value().startsWith(on + "_"))) {
+                saved.putIfAbsent(id(on), new JsonPrimitive(true));
+            }
+        }
     }
 
     /**
