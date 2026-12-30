@@ -242,13 +242,17 @@ final class TooltipGameTest {
     }
 
     private void gear(ItemStack chest, ItemStack sword, ItemStack drill) {
+        // The mod reads what the player carries while no menu is open.
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.closeContainer();
             player.setItemSlot(EquipmentSlot.CHEST, chest);
             player.getInventory().setItem(1, sword);
             player.getInventory().setItem(2, drill);
         });
         context.waitTicks(20);
+        open();
+        SbuClientGameTest.clearToasts(context);
     }
 
     /** Whether the tooltip of the hovered item says this. */
