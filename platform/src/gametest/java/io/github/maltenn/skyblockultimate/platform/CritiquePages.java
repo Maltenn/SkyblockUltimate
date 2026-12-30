@@ -298,7 +298,25 @@ final class CritiquePages {
     private void accessories() {
         page("ap", "accessory-power");
         page("dyes", "dyes");
+        paid();
         close();
+    }
+
+    /** What pays best, with a goal, a lucky find, something too short and coins without an hour. */
+    private void paid() {
+        context.runOnClient(c -> {
+            var trackers = mod.kernel().services().get(Trackers.class);
+            String day = java.time.LocalDate.now() + " 0 ";
+            trackers.tracker(Id.of("everyday.earnings")).setLabel("paid", String.join("\n",
+                    day + "slayer 46000000 12000 4100000", day + "farming 31000000 9400 400000", day + "fishing 98000000 7200 61000000",
+                    day + "dungeons 12000000 5400 2600000", day + "ghosts 2100000 900 1000000"));
+            trackers.tracker(Id.of("everyday.earnings")).setLabel("goal", "1200000000");
+            if (trackers.tracker(Id.of("items.bazaar_flip")).total("profit") == 0) {
+                trackers.tracker(Id.of("items.bazaar_flip")).add("profit", 5_400_000);
+            }
+        });
+        context.waitTicks(45);
+        page("earned", "earned");
     }
 
     private void recipes() {

@@ -366,12 +366,13 @@ public final class CommandTable {
                     .form("add <shard> <amount>", "Only so many", "add Grove 10")
                     .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all; it asks first")
                     .form("clear confirm", "Really remove all"),
-            cmd("earned", Group.TRACK, "Coins you earned, all features together").also("earnings", "income", "made")
+            cmd("earned", Group.TRACK, "What you earned and what pays you best").also("earnings", "income", "made", "coins per hour")
                     .needs("everyday.earnings", SKYBLOCK)
-                    .form("", "For the time the card shows").form("session", "Since you joined")
+                    .form("", "Coins an hour by activity, and your goal").form("session", "Since you joined")
                     .form("today", "Today").form("week", "This week").form("month", "This month")
                     .form("mayor", "Under this mayor").form("total", "In all")
-                    .form("days", "Each of the past days"),
+                    .form("days", "Each of the past days").form("goal", "How far your goal is")
+                    .form("goal <amount or item>", "Save for something", "goal 500m").form("goal off", "Remove the goal"),
             cmd("today", Group.TRACK, "What is ready, idle and open today").also("waiting", "ready", "idle", "claim", "agenda")
                     .needs("everyday.waiting", SKYBLOCK)
                     .form("", "Show the card for a minute, or hide it"),

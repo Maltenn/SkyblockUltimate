@@ -79,6 +79,11 @@ final class EarnedDays {
         return day.equals(today) ? "Today" : day.plusDays(1).equals(today) ? "Yesterday" : NAME.format(day);
     }
 
+    /** {@code Dec 30} */
+    static String name(LocalDate day) {
+        return NAME.format(day);
+    }
+
     String say(LocalDate today) {
         if (days.isEmpty()) return "No days kept yet";
         var out = new StringBuilder("Earned by day:");
