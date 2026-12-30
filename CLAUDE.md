@@ -287,6 +287,10 @@ Read the last one before picking up anything the other side started.
 - **Whole-mod bug sweep (#1419, 2026-12-24):** about 200 fixes, [overview](docs/audits/2026-12-24/sweep/README.md). For every feature: a value others read comes from a
   `SharedReading`, never from one card; forget on `ProfileSwitch`, not when the id arrives; redraw on `Tracker.onReset`; rest on a visited island or Garden (`ownOnly`).
 
+- **Party finder for everything (#100, Marc 2026-12-30):** server and live connection are here (`tools/backend`, `PartyLink`, experimental `api.online.PartyFinder`),
+  the screen is closed client code and never goes into this repository. One lobby for all eleven activities, one WebSocket, only while somebody looks, leads or waits.
+  A leader's press sends one `/party invite`; nothing invites, accepts or kicks by itself. Not deployed: [backend.md](docs/backend.md#party-finder-live-2026-12-30-issue-100).
+
 - **Backend and live data hardened (2026-12-24):** rate limits, party safety, reports, client ownership and Discord admin commands are built, not
   deployed ([backend.md](docs/backend.md) section 15). Prices: a run that looks wrong keeps the old files (data repository README, "When a prices run fails").
   `modVersions` in live data takes suffixes (`until 0.1.0-alpha.7`) from the next alpha on; the rules are in [data-repo.md](docs/data-repo.md).

@@ -14,7 +14,9 @@ import net.minecraft.client.Minecraft;
 public final class OnlineHost {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private final BackendClient backend;
+    private final PartyLink parties;
     private PrivacyDesk desk;
+    private Runnable agree = () -> { };
 
     public OnlineHost(String version, Consumer<String> log) {
         backend = new BackendClient(BackendAddress.current(),
@@ -22,13 +24,23 @@ public final class OnlineHost {
                 new SessionServiceJoin(() -> Minecraft.getInstance().getUser(), (profile, accessToken, serverId) ->
                         Minecraft.getInstance().services().sessionService().joinServer(profile, accessToken, serverId)),
                 InstantSource.system(), log);
+        parties = new PartyLink(backend, InstantSource.system(), () -> agree.run());
+    }
+
+    public PartyLink parties() {
+        return parties;
     }
 
     public BackendClient backend() {
         return backend;
     }
 
-    public PrivacyDesk privacy(Path folder, Consumer<String> say, SettingsStore settings, Runnable switchOff) {
+    public PrivacyDesk privacy(Path folder, Consumer<String> say, SettingsStore settings, Runnable switchOff,
+            Runnable refresh) {
+        agree = () -> backend.place().ifPresent(place -> {
+            OnlineFeatures.agree(settings, place);
+            refresh.run();
+        });
         OnlineFeatures.endHoldWhenOff(settings);
         desk = new PrivacyDesk(backend, folder, InstantSource.system(), say,
                 place -> settings.set(OnlineFeatures.AGREED, place), switchOff);
@@ -40,6 +52,7 @@ public final class OnlineHost {
             desk.remind();
         }
         backend.tick(onSkyblock, () -> inView(client));
+        parties.tick();
     }
 
     public void shutdown() {

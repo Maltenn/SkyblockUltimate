@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.online.Cosmetics;
 import io.github.maltenn.skyblockultimate.api.online.PartyFinder;
+import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Listing;
 import io.github.maltenn.skyblockultimate.platform.net.BackendException.Kind;
 import java.io.IOException;
 import java.net.URI;
@@ -30,6 +31,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -40,7 +42,7 @@ import java.util.function.Supplier;
  * <p>It signs in only when something needs it, through Mojang ({@link MojangJoin}). Our own session token
  * lives in memory for as long as online features are on. No message or log line quotes a request.
  */
-public final class BackendClient implements Cosmetics, PartyFinder {
+public final class BackendClient implements Cosmetics {
     static final Duration FIRST_WAIT = Duration.ofSeconds(30);
     static final Duration LONGEST_WAIT = Duration.ofMinutes(30);
     /** The server may ask for more than our own waits, within reason. */
@@ -50,6 +52,17 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     static final int SCAN_TICKS = 20;
     private static final String TOKEN = "[A-Za-z0-9_.-]{1,2048}";
     private static final String NONCE = "[0-9a-f]{40}";
+
+    /** For the list and the socket: every activity at once. */
+    static final String ALL = "all";
+
+    /** One answer to {@link #load}. */
+    record Listings(String activity, List<Listing> listings, Instant loaded) {
+    }
+
+    /** What the server made of a party call: its answer, or its word for why not. */
+    record Reply(JsonObject body, String refused) {
+    }
 
     /** What came of one request: a value, or why not. */
     record Result<T>(T value, Kind failure) {
@@ -250,10 +263,15 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         };
     }
 
-    @Override
-    public boolean load(String activity) {
+    /**
+     * Asks once for the open listings of {@code activity} or of {@link #ALL}; the answer goes to whoever started this.
+     *
+     * @return false when nothing was sent: off, one is under way, or too soon after the last or after a failure
+     */
+    boolean load(String activity) {
         Instant now = clock.instant();
-        if (session == null || !consent() || loading || !ACTIVITIES.contains(activity)
+        if (session == null || !consent() || loading
+                || !PartyFinder.ACTIVITIES.contains(activity) && !activity.equals(ALL)
                 || holds(nextLoad, now, BETWEEN_LOADS) || waiting(now)) {
             return false;
         }
@@ -270,6 +288,46 @@ public final class BackendClient implements Cosmetics, PartyFinder {
             }
         });
         return true;
+    }
+
+    /** Who plays here. */
+    UUID me() {
+        return mojang.account().id();
+    }
+
+    /** One call of the party finder that the player's press asked for. A refusal is an answer, not a failure. */
+    void party(String method, String path, JsonObject body, Consumer<Result<Reply>> then) {
+        Session mine = session;
+        ask(s -> {
+            try {
+                return new Reply(call(s, method, "/v1/party/" + path, body), "");
+            } catch (BackendException e) {
+                if (e.code.isEmpty() || e.code.equals("rate_limited") || e.kind != Kind.REFUSED && e.kind != Kind.BUSY) {
+                    throw e;
+                }
+                return new Reply(new JsonObject(), e.code);
+            }
+        }, result -> then.accept(session == mine ? result : new Result<>(null, Kind.STOPPED)));
+    }
+
+    /**
+     * Opens the live connection of the party finder. Everything arrives on the client thread, in {@link #tick}.
+     *
+     * @param then the socket; an empty answer when the server is there but gives none, as behind some networks
+     */
+    void live(Consumer<BackendJson.Event> heard, IntConsumer closed, Consumer<Result<Optional<BackendHttp.Socket>>> then) {
+        ask(s -> {
+            try {
+                return Optional.of(socket(s, "/v1/party/" + ALL + "/ws", text -> BackendJson.event(text)
+                                .ifPresent(event -> answers.add(() -> heard.accept(event))),
+                        code -> answers.add(() -> closed.accept(code))));
+            } catch (BackendException e) {
+                if (e.kind == Kind.AWAY || e.kind == Kind.REFUSED) {
+                    return Optional.empty();
+                }
+                throw e;
+            }
+        }, then);
     }
 
     /** Everything the backend keeps about the player, as a new file in {@code folder}. Also for a banned player. */
@@ -357,10 +415,16 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         }
     }
 
-    private Kind blocked() {
+    /** Why nothing at all can be sent now, or null. */
+    Kind blocked() {
         return address.isEmpty() ? Kind.NO_ADDRESS : session == null || !session.open ? Kind.OFF
                 : !consent() ? Kind.NOT_AGREED
                 : holds(askedToWait, clock.instant(), LONGEST_ASKED) ? Kind.BUSY : null;
+    }
+
+    /** The last thing that went wrong, or null when the last request was answered. */
+    Kind problem() {
+        return last;
     }
 
     /** Whether requests nobody typed have to wait. */
@@ -428,22 +492,46 @@ public final class BackendClient implements Cosmetics, PartyFinder {
 
     // From here on: the worker's thread.
 
+    private interface Sender {
+        BackendHttp.Answer send(String token) throws BackendException;
+    }
+
     private JsonObject call(Session s, String method, String path, JsonObject body) throws BackendException {
+        return checked(signedIn(s, token -> send(s, method, path, token, body)));
+    }
+
+    private BackendHttp.Socket socket(Session s, String path, Consumer<String> heard, IntConsumer closed) throws BackendException {
+        var socket = new BackendHttp.Socket[1];
+        BackendHttp.Answer refused = signedIn(s, token -> {
+            stillOpen(s);
+            BackendHttp.Opened opened = http().open(path, token, heard, closed);
+            socket[0] = opened.socket();
+            return socket[0] != null ? new BackendHttp.Answer(200, new JsonObject(), 0) : asked(opened.refused());
+        });
+        checked(refused);
+        if (!s.open) {
+            socket[0].drop();
+        }
+        return socket[0];
+    }
+
+    /** Sends with a session, once more with a new one when the server has ended it early. */
+    private BackendHttp.Answer signedIn(Session s, Sender sender) throws BackendException {
         MojangJoin.Account account = mojang.account();
         boolean fresh = s.token == null || !account.equals(s.account) || !clock.instant().isBefore(s.renewAt);
         if (fresh) {
             signIn(s, account);
         }
-        BackendHttp.Answer answer = send(s, method, path, s.token, body);
+        BackendHttp.Answer answer = sender.send(s.token);
         if (answer.status() == 401 && !fresh) {
             // Ended early, by a sign-out elsewhere or a new server secret: once more with a new session.
             signIn(s, account);
-            answer = send(s, method, path, s.token, body);
+            answer = sender.send(s.token);
         }
         if (answer.status() == 401) {
             s.token = null;
         }
-        return checked(answer);
+        return answer;
     }
 
     /**
@@ -501,10 +589,18 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         if (holds(askedToWait, clock.instant(), LONGEST_ASKED)) {
             throw new BackendException(Kind.BUSY);
         }
+        return asked(http().send(method, path, token, body));
+    }
+
+    private BackendHttp http() {
         if (http == null) {
             http = connect.apply(address.orElseThrow());
         }
-        BackendHttp.Answer answer = http.send(method, path, token, body);
+        return http;
+    }
+
+    /** Remembers when the server asked us to stay away for a while. */
+    private BackendHttp.Answer asked(BackendHttp.Answer answer) {
         if (answer.status() >= 400 && answer.retryAfter() > 0) {
             // Also for the next session: switching off and on again is no way around it.
             askedToWait = clock.instant().plusSeconds(Math.min(answer.retryAfter(), LONGEST_ASKED.toSeconds()));
@@ -531,6 +627,6 @@ public final class BackendClient implements Cosmetics, PartyFinder {
             case 429 -> Kind.BUSY;
             case 503 -> code.equals("disabled") ? Kind.CLOSED : Kind.AWAY;
             default -> status >= 500 ? Kind.AWAY : Kind.REFUSED;
-        });
+        }, code);
     }
 }

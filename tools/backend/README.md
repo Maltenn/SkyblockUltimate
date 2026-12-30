@@ -4,7 +4,7 @@ The mod's own small service: Mojang sign-in, accounts and SkyBlock profiles, cos
 party finder with Discord voice channels, and self-service privacy. Design and reasons:
 [docs/backend.md](../../docs/backend.md). The mod never needs it to play; everything degrades to local.
 
-Cloudflare Workers + D1 (SQLite) + one Durable Object class (`PartyLobby`, one per activity).
+Cloudflare Workers + D1 (SQLite) + one Durable Object class (`PartyLobby`, one lobby for all activities).
 Node 22+. License LGPL-3.0-or-later like the rest of the repo.
 
 ## Run the tests
@@ -98,13 +98,14 @@ not treated specially, until #93 decides both; `via` is kept so either answer ca
 | `PUT /v1/cosmetics/equipped {slot, cosmeticId \| null}` | Session. Only free items or ones granted by the server |
 | `POST /v1/cosmetics/lookup {uuids: [≤100]}` | Session. `{players: {uuid: {slot: id}}}` for mod users who wear something |
 
-**Party finder** (`:activity` is one of `slayer diana fishing mining garden rift carries other`)
+**Party finder** (`:activity` is one of `slayer diana fishing mining garden foraging combat rift events carries other`;
+the list and the socket also take `all`)
 
 | Call | What |
 | --- | --- |
 | `GET /v1/party/activities` | Public. Activities and preset tags |
 | `GET /v1/party/:activity/listings` | Session. Open listings |
-| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player over all activities; lasts 30 min |
+| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player over all activities; lasts 30 min, and closes 3 min after the leader's last socket ends |
 | `PATCH /v1/party/:activity/listings/mine {slotsFilled?, note?, tags?}` | Session. Renews it; a full party closes it |
 | `DELETE /v1/party/:activity/listings/mine` | Session |
 | `POST /v1/party/:activity/listings/:id/join` | Session. "Ask to join"; the leader then clicks Invite in game (`/party invite <name>`) |

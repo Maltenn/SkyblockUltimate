@@ -58,7 +58,7 @@ public final class CosmeticsCacheGameTest {
     private final List<String> hosts = new CopyOnWriteArrayList<>();
     private final List<String> joined = new CopyOnWriteArrayList<>();
     private final List<String> logged = new ArrayList<>();
-    private final List<PartyFinder.Listings> loaded = new ArrayList<>();
+    private final List<BackendClient.Listings> loaded = new ArrayList<>();
     private volatile Instant now = Instant.parse("2026-12-25T12:00:00Z");
     private volatile long stallMillis;
     private volatile boolean mojangRefuses;
