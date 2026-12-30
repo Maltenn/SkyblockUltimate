@@ -1,10 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.PerFeature;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,13 +15,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
  * The {@link WorldShapes} service. {@code platform} draws {@link #shapes()} every frame; the list is
  * rebuilt only after a change, so drawing allocates nothing in steady state.
  */
-public final class WorldShapeRegistry implements WorldShapes {
+public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldShapes> {
     /** Most shapes drawn in one frame, so a broken feature cannot stall the game. */
     public static final int MAX_SHAPES = 2_000;
 
@@ -29,6 +32,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     private boolean dirty;
     private List<Tagged> tagged = List.of();
     private boolean safeColors;
+    private Predicate<Id> shown = feature -> true;
 
     /** @param owner the handle the shapes belong to, the same one for as long as it lives */
     public record Tagged(String category, List<Shape> shapes, Tone target, Object owner, boolean living) {}
@@ -52,8 +56,24 @@ public final class WorldShapeRegistry implements WorldShapes {
 
     @Override
     public Handle add(List<? extends Shape> shapes) {
+        return add(null, shapes);
+    }
+
+    @Override
+    public WorldShapes forFeature(Id id) {
+        return shapes -> add(id, shapes);
+    }
+
+    /** Which features' groups are drawn. Call again whenever the answer may have changed. */
+    public void setShown(Predicate<Id> next) {
+        thread.check("WorldShapes.setShown");
+        shown = Objects.requireNonNull(next);
+        dirty = true;
+    }
+
+    private Handle add(Id feature, List<? extends Shape> shapes) {
         thread.check("WorldShapes.add");
-        Group group = new Group(List.copyOf(shapes));
+        Group group = new Group(feature, List.copyOf(shapes));
         groups.add(group);
         dirty = true;
         return group;
@@ -67,6 +87,7 @@ public final class WorldShapeRegistry implements WorldShapes {
             for (Group group : groups) {
                 int remaining = MAX_SHAPES - all.size();
                 if (remaining == 0) break;
+                if (group.feature != null && !shown.test(group.feature)) continue;
                 List<Shape> own = safeColors ? group.safe() : group.shapes;
                 if (own.isEmpty()) continue;
                 List<Shape> batch = own.size() <= remaining ? own : List.copyOf(own.subList(0, remaining));
@@ -81,6 +102,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     }
 
     private final class Group implements Handle {
+        private final Id feature;
         private List<Shape> shapes;
         private List<Shape.Label> words = List.of();
         private Map<Integer, Tone> meanings = Map.of();
@@ -117,7 +139,8 @@ public final class WorldShapeRegistry implements WorldShapes {
             }
         }
 
-        Group(List<Shape> shapes) {
+        Group(Id feature, List<Shape> shapes) {
+            this.feature = feature;
             this.shapes = shapes;
         }
 

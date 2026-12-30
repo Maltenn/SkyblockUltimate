@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -97,6 +99,34 @@ class CommissionBoardTest {
         pass(CommissionBoard.HOLD);
         assertEquals("Glacite Collector: Glacite", targets());
         assertEquals(1, finished);
+    }
+
+    private boolean busy() {
+        return game.kernel().services().get(Doing.class).now().equals(java.util.Optional.of(Activity.COMMISSIONS));
+    }
+
+    /** Being in the mines is no sign of it, and neither is a list of commissions that stands still. */
+    @Test
+    void workingAtOneIsDoingCommissions() {
+        game.kernel().services().get(Doing.class).follow();
+        pass(60_000);
+        assertFalse(busy());
+        tab("Umber Collector: 92%", "Glacite Collector: 20%");
+        assertTrue(busy());
+    }
+
+    @Test
+    void theMenuIsASignTooButProgressBesideAFinishedOneLeftLyingIsNot() {
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        tab("Umber Collector: DONE", "Glacite Collector: 20%");
+        assertTrue(busy());
+        pass(20 * 60_000);
+        assertFalse(busy());
+        tab("Umber Collector: DONE", "Glacite Collector: 22%");
+        assertFalse(busy());
+        menu(open(11, "Glacite Collector", 22));
+        assertTrue(busy());
     }
 
     /** On joining a mineshaft, as recorded on 2026-12-30: the chat line comes 0.15 to 0.8 s before the first tab list. */

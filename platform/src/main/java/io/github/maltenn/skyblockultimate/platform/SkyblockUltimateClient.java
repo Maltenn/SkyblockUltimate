@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.alert.NarratorState;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -163,6 +164,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ActivityScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -459,6 +461,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
+            return true;
+        });
+        services.installActivityMenu(() -> {
+            openPage = () -> Minecraft.getInstance().gui.setScreen(new ActivityScreen(hud, services.doing(),
+                    Islands.id(session.values().get(SkyblockValues.ISLAND).orElse(""))));
             return true;
         });
         services.installWarpScreen(model -> {

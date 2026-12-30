@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -86,6 +88,7 @@ public final class Relics implements Feature {
     private Values values;
     private InstantSource clock;
     private AtomicLong until;
+    private Doing doing;
     private boolean guiding;
     private ValuePublisher<Long> found, total, left, unknown;
     private ValuePublisher<Boolean> done;
@@ -102,6 +105,7 @@ public final class Relics implements Feature {
         position = context.service(PlayerPosition.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         UNTIL.open(context);
         // Waypoints are kept under the live name of the island.
         island = values.get(SkyblockValues.ISLAND).orElse("combat_1");
@@ -131,6 +135,8 @@ public final class Relics implements Feature {
             @Override public String run(String input) { return command(input); }
             @Override public List<String> suggest(String typed) { return List.of("all", "none"); }
         }));
+        context.own(doing.onChange(this::picked));
+        picked();
     }
 
     private void load() {
@@ -143,7 +149,16 @@ public final class Relics implements Feature {
     /** The player deals with relics now. */
     private void look() {
         until.set(clock.millis() + GUIDES);
+        doing.did(Activity.SOULS, Doing.SURE);
         save();
+    }
+
+    private boolean asked() {
+        return doing.picked().filter(Activity.SOULS::equals).isPresent();
+    }
+
+    private void picked() {
+        if (asked() && clock.millis() >= until.get()) look();
     }
 
     private void save() {
@@ -219,7 +234,7 @@ public final class Relics implements Feature {
             }
         }
         boolean guided = guiding;
-        guiding = book.started() && !book.done() && clock.millis() < until.get();
+        guiding = (book.started() || asked()) && !book.done() && clock.millis() < until.get();
         Vec3 feet = book.done() ? null : position.feet().orElse(null);
         if (!force && guided == guiding && Objects.equals(feet, previous)) return;
         previous = feet;

@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -94,6 +96,19 @@ class RelicsTest {
         walk(beside(1, 100));
         assertTrue(shapes().isEmpty());
         assertTrue(game.said().isEmpty(), game.said().toString());
+    }
+
+    @Test
+    void pickingSoulsStartsTheGuide() {
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        doing.pick(Optional.of(Activity.FISHING));
+        walk(beside(1, 100));
+        assertFalse(card());
+        doing.pick(Optional.of(Activity.SOULS));
+        walk(beside(1, 100));
+        assertTrue(card());
+        assertEquals(1, count(Shape.Beam.class));
     }
 
     @Test

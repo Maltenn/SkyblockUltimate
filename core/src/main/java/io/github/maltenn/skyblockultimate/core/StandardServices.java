@@ -58,6 +58,7 @@ import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -78,6 +79,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.command.ActivityMenu;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -122,6 +124,7 @@ import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.doing.DoingState;
 import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
 import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
@@ -255,6 +258,7 @@ public final class StandardServices {
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
     private WarpScreen warpScreen;
+    private ActivityMenu activityMenu;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final MenuSearchState menuSearch = new MenuSearchState();
@@ -262,6 +266,7 @@ public final class StandardServices {
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
+    private final DoingState doing;
     private final FigureRegistry figures;
     private final MarkerLookRegistry markerLooks;
     private final MenuScaleRegistry menuScale;
@@ -710,6 +715,10 @@ public final class StandardServices {
             kernel.clientThread().check("ListEditor.open");
             return listEditor != null && listEditor.open(list);
         });
+        services.register(ActivityMenu.class, () -> {
+            kernel.clientThread().check("ActivityMenu.open");
+            return activityMenu != null && activityMenu.open();
+        });
         services.register(WarpScreen.class, model -> {
             kernel.clientThread().check("WarpScreen.open");
             return warpScreen != null && warpScreen.open(model);
@@ -814,8 +823,15 @@ public final class StandardServices {
         paths = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, clock,
                 configDir.resolve("paths"), io, problems);
         services.register(WalkedPaths.class, paths);
-        services.register(GuideLines.class, new GuideLineOrder(kernel.clientThread(), kernel.features(),
-                kernel.scheduler().scopedTo(OWNER)));
+        var guideLines = new GuideLineOrder(kernel.clientThread(), kernel.features(), kernel.scheduler().scopedTo(OWNER));
+        services.register(GuideLines.class, guideLines);
+        doing = new DoingState(kernel.clientThread(), kernel.features(), kernel.scheduler().scopedTo(OWNER), clock, values);
+        doing.setApplied(() -> {
+            worldShapes.setShown(doing::wants);
+            waypoints.setShown(doing::wants);
+            guideLines.setShown(doing::wants);
+        });
+        services.register(Doing.class, doing);
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
@@ -997,6 +1013,9 @@ public final class StandardServices {
     /** The screen for saved marks, which only the game window has. */
     public void installListEditor(ListEditor editor) { listEditor = editor; }
 
+    /** The menu for what the player does now, which only the game window has. */
+    public void installActivityMenu(ActivityMenu menu) { activityMenu = menu; }
+
     /** The picture of the islands with their warps, which only the game window has. */
     public void installWarpScreen(WarpScreen screen) { warpScreen = screen; }
 
@@ -1141,6 +1160,10 @@ public final class StandardServices {
 
     public FigureRegistry figures() {
         return figures;
+    }
+
+    public DoingState doing() {
+        return doing;
     }
 
     public WorldShapeRegistry worldShapes() {
