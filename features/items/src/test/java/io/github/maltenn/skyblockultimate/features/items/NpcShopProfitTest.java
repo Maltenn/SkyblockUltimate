@@ -356,7 +356,7 @@ class NpcShopProfitTest {
     }
 
     private void sacksOff() {
-        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch", "kits")) {
+        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch", "kits", "clean_out")) {
             settings.set(Setting.toggle("items." + feature + ".enabled", true), false);
         }
     }

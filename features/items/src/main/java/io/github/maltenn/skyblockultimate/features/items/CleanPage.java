@@ -29,6 +29,12 @@ final class CleanPage implements RankedPage {
 
     @Override public List<String> tabs() { return List.of("Can go", "Your call", "Keep"); }
 
+    /** The first with something in it. */
+    @Override
+    public int startTab() {
+        return clean.lines().stream().filter(clean::shown).mapToInt(line -> tab(line.verdict().group())).min().orElse(0);
+    }
+
     @Override
     public long version() {
         if (++ticks % LOOK == 0) clean.look();

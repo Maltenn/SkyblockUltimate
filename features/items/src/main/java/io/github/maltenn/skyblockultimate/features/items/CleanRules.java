@@ -118,7 +118,9 @@ final class CleanRules {
         }
         if (held.id().equals(Kit.PET)) return pet(held, spare);
         String doubt = spare ? "" : doubt(held);
-        return held.gear() ? gear(held, spare, doubt) : stack(held, spare, doubt);
+        // A book can have an id of its own and is still a Bazaar product.
+        boolean product = GearFacts.kind(held.words()).isEmpty() && known.prices().bazaarSell(held.key()).isPresent();
+        return held.gear() && !product ? gear(held, spare, doubt) : stack(held, spare, doubt);
     }
 
     private Verdict keep(Held held, String reason) {

@@ -236,10 +236,12 @@ public final class CleanOut implements Feature {
 
     private String kits() { return trackers.tracker(Id.of("items.kits")).label("kits").orElse(""); }
 
-    /** Whether it is worth a row. What a Museum or a salvager takes has no coins to go by. */
+    /** Whether it is worth a row. What has no price could be worth a lot, so only small sums are left out. */
     boolean shown(Line line) {
         var group = line.verdict.group();
-        return group == CleanRules.Group.DONATE || group == CleanRules.Group.SALVAGE || line.verdict.coins() >= settings.get(MIN_VALUE);
+        double coins = line.verdict.coins();
+        return group == CleanRules.Group.DONATE || group == CleanRules.Group.SALVAGE || coins >= settings.get(MIN_VALUE)
+                || said.containsKey(line.held.row()) || coins <= 0 && (group == CleanRules.Group.CHECK || line.held.gear());
     }
 
     void say(Held held, Said word) {

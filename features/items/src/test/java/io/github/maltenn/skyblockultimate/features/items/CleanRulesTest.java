@@ -42,7 +42,7 @@ class CleanRulesTest {
     private boolean coop;
     private int played = 20;
     private MuseumNeeds needs;
-    private long minGain = 5;
+    private static final long MIN_GAIN = 5;
 
     private final ItemUpgrades upgrades = new ItemUpgrades() {
         @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
@@ -85,7 +85,7 @@ class CleanRulesTest {
     }
 
     private CleanRules rules(List<Held> all) {
-        return new CleanRules(new CleanRules.Known(prices, upgrades, new SaleFees(true, 0.0125, 0.01), minGain,
+        return new CleanRules(new CleanRules.Known(prices, upgrades, new SaleFees(true, 0.0125, 0.01), MIN_GAIN,
                 new SalvageVerdict.Rules(50, 100_000, true, true), 1_000_000, needs, bag, coop, played,
                 held -> Optional.ofNullable(said.get(held.row())), held -> Optional.ofNullable(reserved.get(held.id())),
                 held -> held.print().map(used::get)), all);
@@ -305,10 +305,10 @@ class CleanRulesTest {
         prices.bazaar("NPC_THING", 100, 90).npc("NPC_THING", 400);
         is(NPC, "An NPC pays more", judge(stack("NPC_THING", 64)));
         prices.bazaar("THIN_BOOK", 90_000_000, 3_000_000);
-        minGain = 5;
-        said.clear();
         var thin = judge(stack("THIN_BOOK", 1));
         assertTrue(thin.group() == CHECK || thin.reason().equals("As a sell offer"), thin.toString());
+        prices.bazaar("GOOD_BOOK", 1_000_000, 990_000);
+        assertEquals(BAZAAR, judge(plain("GOOD_BOOK", "")).group(), "also with an id of its own");
         prices.lowestBin("LONE_THING", 5_000_000);
         is(CHECK, "Only on the Auction House", judge(stack("LONE_THING", 1, "Words")));
         is(CHECK, "Open Backpack 3 once more", judge(stack("LONE_THING", 1)));
