@@ -3119,6 +3119,8 @@ world.punch_full	The Punchcard is full
 world.punch_left_here	Players here you have not punched
 world.punch_max	Players the card holds
 world.punch_seconds	Rift time from the card
+world.quests_done	Tasks done on the island you follow
+world.quests_total	Tasks of the island you follow
 world.race_best_millis	Best time in milliseconds
 world.race_delta_millis	Behind your best in milliseconds
 world.race_millis	Race time in milliseconds

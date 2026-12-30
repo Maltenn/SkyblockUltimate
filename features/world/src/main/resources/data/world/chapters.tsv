@@ -1,0 +1,273 @@
+# The tasks of Hypixel's island chapters: which there are, their names in the game, and where to go for each.
+# Sources: the Minecraft Wiki's pages Chapters/* (names of the tasks; read 2026-12-30), docs/game/guides/ and one live menu.
+# The hints are our own words. Order within a chapter: ours, to save walking. Page names of the last tasks are not checked live.
+# where: a place of area_places.csv, on the set's own island unless @island follows. done: what ticks it off; empty = the player or the menu.
+# id: what progress is saved under, here and in what reads skyblock.chapters. Never change one, also not when its task gets another name.
+set	chapter	id	task	hint	where	done
+golemforge	1	buy_the_better_pickaxe	Buy the Better Pickaxe	Get the Iron one, 25 coins	npc:Thomas Pickson Jr.	
+golemforge	1	enter_the_copper_mine	Enter the Copper Mine	West of the village	npc:Copper Forger	area:Copper Mine
+golemforge	1	reach_copper_ingot_collection_i	Reach Copper Ingot Collection I	50 ingots. Stay until 250, for later	npc:Copper Forger	coll:Copper Ingot:1
+golemforge	1	hold_a_golemheart_ripper	Hold a Golemheart Ripper	4 Copper Ingots and 2 Sticks		own:Golemheart Ripper
+golemforge	1	extract_a_golemheart	Extract a Golemheart	Heat it with magma, then trace the line	area:Golemheart Mine	
+golemforge	1	forge_a_copper_golem_pet	Forge a Copper Golem Pet	9 Golemheart Chambers, 64 Copper Ingots	npc:Golemsmith Gertrude	
+golemforge	1	summon_a_copper_golem_pet	Summon a Copper Golem Pet	Right-click it, then pick it in Pets		
+golemforge	2	enter_the_iron_mine	Enter the Iron Mine	North-west of the village	npc:Iron Forger	area:Iron Mine
+golemforge	2	reach_iron_ingot_collection_i	Reach Iron Ingot Collection I	50 ingots. Go on to 100 for the armor	npc:Iron Forger	coll:Iron Ingot:1
+golemforge	2	wear_a_full_set_of_prospector_armor	Wear a full set of Prospector Armor	24 Blocks of Iron, from Iron II		
+golemforge	2	reforge_a_pickaxe	Reforge a Pickaxe	Needs Mining V and 500 coins	npc:Blacksmith William	
+golemforge	2	forge_an_iron_golem_pet	Forge an Iron Golem Pet	9 Golemheart Chambers, 64 Iron Ingots	npc:Golemsmith Gertrude	
+golemforge	3	talk_to_banker_john	Talk to Banker John	He is in the bank	npc:Banker John	npc:Banker John
+golemforge	3	talk_to_rusty	Talk to Rusty	He sells lost quest rewards back	npc:Rusty	npc:Rusty
+golemforge	3	enter_the_gold_mine	Enter the Gold Mine	Up the stairs near Rusty	npc:Gold Forger	area:Gold Mine
+golemforge	3	reach_gold_ingot_collection_iii	Reach Gold Ingot Collection III	250 ingots, with an Iron Pickaxe	npc:Gold Forger	coll:Gold Ingot:3
+golemforge	3	hold_a_golemheart_extractor	Hold a Golemheart Extractor	From Gold II: Ripper, 64 Gold, a Stick		own:Golemheart Extractor
+golemforge	3	hold_a_fancy_sword	Hold a Fancy Sword	From Gold III, not II as the menu says		own:FANCY_SWORD
+golemforge	3	forge_a_golemheart_lantern	Forge a Golemheart Lantern	27 Chambers, 64 each of three ingots	npc:Golemsmith Gertrude	own:Golemheart Lantern
+deep_caverns	1	use_your_fancy_sword_to_kill_a_lapis_zombie	Use your Fancy Sword to kill a Lapis Zombie	They walk around the Lapis Quarry	area:Lapis Quarry	
+deep_caverns	1	reach_lapis_lazuli_collection_iii	Reach Lapis Lazuli Collection III	1,250, each ore gives a few	area:Lapis Quarry	coll:Lapis Lazuli:3
+deep_caverns	1	find_the_enchanted_cult	Find the Enchanted Cult	Left from the lift, all the way back	inside:Enchanted Cultgrounds	
+deep_caverns	1	complete_elder_paiges_request	Complete Elder Paige's Request	Enchant a pickaxe, then talk again	npc:Elder Paige	
+deep_caverns	1	talk_to_walter	Talk to Walter	You need not buy anything	npc:Walter	npc:Walter
+deep_caverns	1	wear_a_full_set_of_lapis_armor	Wear a Full Set of Lapis Armor	Prospector set, 16 Enchanted Lapis		wear:LAPIS_ARMOR_HELMET,LAPIS_ARMOR_CHESTPLATE,LAPIS_ARMOR_LEGGINGS,LAPIS_ARMOR_BOOTS
+deep_caverns	2	enter_the_redstone_caverns	Enter the Redstone Caverns	From the cult, take the path down	npc:Lift Operator (Redstone Caverns)	area:Redstone Caverns
+deep_caverns	2	talk_to_the_redstone_miner	Talk to the Redstone Miner	He sells Accessory Bag slots	npc:Redstone Miner	npc:Redstone Miner
+deep_caverns	2	reach_redstone_dust_collection_iii	Reach Redstone Dust Collection III	750, with an Iron Pickaxe or better	npc:Redstone Miner	coll:Redstone Dust:3
+deep_caverns	2	hold_a_personal_mining_compactor_4000	Hold a Personal Mining Compactor 4000	From Redstone II: 6 Enchanted Redstone		own:PERSONAL_COMPACTOR_MINING_4000
+deep_caverns	2	find_the_piglins_den	Find the Piglin's Den	Follow the path and keep right	npc:Piglin Chief	area:Piglin's Den
+deep_caverns	3	enter_slimehill	Enter Slimehill	The path goes on from the Piglins	npc:Lift Operator (Slimehill)	area:Slimehill
+deep_caverns	3	find_slimehold	Find Slimehold	The villagers' town, near the lift	npc:Smithmonger	
+deep_caverns	3	talk_to_the_smithmonger	Talk to the Smithmonger	The blacksmith's house in Slimehold	npc:Smithmonger	npc:Smithmonger
+deep_caverns	3	reach_emerald_collection_iii	Reach Emerald Collection III	250 emeralds	npc:Emerald Miner	coll:Emerald:3
+deep_caverns	3	craft_a_talisman_of_coins	Craft a Talisman of Coins	From Emerald II: 128 Emeralds		own:COIN_TALISMAN
+deep_caverns	3	give_a_pet_an_ore_laser	Give a Pet an Ore Laser	Right-click a summoned pet with it		
+deep_caverns	4	enter_the_diamond_reserve	Enter the Diamond Reserve	The path down from the Smithmonger	npc:Lift Operator (Diamond Reserve)	area:Diamond Reserve
+deep_caverns	4	reach_diamond_collection_iii	Reach Diamond Collection III	250. The mobs here hit hard	npc:Diamond Miner	coll:Diamond:3
+deep_caverns	4	wear_a_full_set_of_speckled_equipment	Wear a Full Set of Speckled Equipment	416 Diamonds and 416 Emeralds		
+fishing_outpost	1	talk_to_angler_marvin	Talk to Angler Marvin	Open his challenge menu too	npc:Angler Marvin	npc:Angler Marvin
+fishing_outpost	1	talk_to_angler_angus	Talk to Angler Angus	He gives 16 Fish Bait	npc:Angler Angus	npc:Angler Angus
+fishing_outpost	1	purchase_a_diamond_sword_from_the_fishing_merchant	Purchase a Diamond Sword from the Fishing Merchant	50 coins. It hits sea creatures harder	npc:Fishing Merchant	
+fishing_outpost	2	talk_to_gavin	Talk to Gavin	Below the merchant's floor	npc:Gavin	npc:Gavin
+fishing_outpost	2	catch_a_hub_sea_creature	Catch a Hub Sea Creature	Any of the six. Fish near the Outpost	area:Fishing Outpost	
+fishing_outpost	2	obtain_a_beginner_fishing_sack	Obtain a Beginner Fishing Sack	100 coins at the merchant	npc:Fishing Merchant	own:BEGINNER_FISHING_SACK
+fishing_outpost	3	catch_a_sea_archer	Catch a Sea Archer	The uncommon one. Marvin gives a charm	area:Fishing Outpost	catch:Sea Archer
+fishing_outpost	3	upgrade_your_dolphin_pet_at_kat	Upgrade your Dolphin Pet at Kat	Pet, small charm and 100 coins	npc:Kat	
+fishing_outpost	3	wear_a_full_set_of_angler_armor_and_equipment	Wear a full set of Angler Armor and Equipment	Eight pieces, 100 coins each	npc:Fishing Merchant	
+backwater_bayou	1	learn_about_junk	Learn About Junk	Talk to Junker Joel	npc:Junker Joel	
+backwater_bayou	1	apply_a_rod_part	Apply a Rod Part	Take Joel's sinker to Roddy	npc:Roddy	
+backwater_bayou	1	learn_about_hotspots	Learn About Hotspots	Talk to Hattie, then fish behind her	npc:Hattie	
+backwater_bayou	2	purchase_treasure_bait	Purchase Treasure Bait	Junker Joel sells it	npc:Junker Joel	own:TREASURE_BAIT
+backwater_bayou	2	catch_a_rusty_coin	Catch a Rusty Coin	Fish with a Junk Sinker on the rod		
+backwater_bayou	2	catch_a_trash_gobbler	Catch a Trash Gobbler	A common sea creature here		catch:Trash Gobbler
+backwater_bayou	2	catch_a_dumpster_diver	Catch a Dumpster Diver	An uncommon sea creature here		catch:Dumpster Diver
+backwater_bayou	2	reach_lily_pad_collection_i	Reach Lily Pad Collection I	Sea creatures here drop them		coll:Lily Pad:1
+backwater_bayou	3	purchase_a_junk_talisman	Purchase a Junk Talisman	Goes into the Accessory Bag	npc:Junker Joel	own:JUNK_TALISMAN
+backwater_bayou	3	purchase_a_challenging_rod	Purchase a Challenging Rod	A better rod, for junk	npc:Junker Joel	own:CHALLENGE_ROD
+backwater_bayou	3	purchase_a_piece_of_backwater_armor	Purchase a Piece of Backwater Armor	Trade in your Angler pieces	npc:Junker Joel	own:BACKWATER_HELMET,BACKWATER_CHESTPLATE,BACKWATER_LEGGINGS,BACKWATER_BOOTS
+backwater_bayou	3	purchase_a_hermit_crab_pet	Purchase a Hermit Crab Pet	Kat upgrades it in later chapters	npc:Junker Joel	
+backwater_bayou	3	catch_a_hotspot_sea_creature	Catch a Hotspot Sea Creature	Cast into a ring of particles		
+backwater_bayou	3	reach_lily_pad_collection_iii	Reach Lily Pad Collection III	Sea creatures here drop them		coll:Lily Pad:3
+backwater_bayou	4	upgrade_hermit_crab_pet_to_uncommon_at_kat	Upgrade Hermit Crab Pet to Uncommon at Kat	She is at Pet Care in the Hub	npc:Kat@hub	
+backwater_bayou	4	apply_a_stingy_sinker_to_your_rod	Apply a Stingy Sinker to Your Rod	It sometimes saves your bait	npc:Roddy	
+backwater_bayou	4	purchase_a_junk_ring	Purchase a Junk Ring	The next step of the talisman	npc:Junker Joel	own:JUNK_RING
+backwater_bayou	4	catch_a_busted_belt_buckle	Catch a Busted Belt Buckle	A rarer kind of junk		
+backwater_bayou	4	catch_a_banshee	Catch a Banshee	A rare sea creature here		catch:Banshee
+backwater_bayou	4	reach_lily_pad_collection_v	Reach Lily Pad Collection V	Sea creatures here drop them		coll:Lily Pad:5
+backwater_bayou	5	apply_a_bronze_ship_helm	Apply a Bronze Ship Helm	Craft it from Bronze Bowls		
+backwater_bayou	5	apply_a_bronze_ship_engine	Apply a Bronze Ship Engine	Buy it from Joel, fit it to the Ship	npc:Junker Joel	
+backwater_bayou	5	upgrade_hermit_crab_pet_to_rare_at_kat	Upgrade Hermit Crab Pet to Rare at Kat	She is at Pet Care in the Hub	npc:Kat@hub	
+backwater_bayou	5	apply_a_speedy_line_to_your_rod	Apply a Speedy Line to Your Rod	Bites come faster with it	npc:Roddy	
+backwater_bayou	5	catch_a_bayou_sludge	Catch a Bayou Sludge	An epic sea creature here		catch:Bayou Sludge
+backwater_bayou	5	reach_lily_pad_collection_vii	Reach Lily Pad Collection VII	Sea creatures here drop them		coll:Lily Pad:7
+backwater_bayou	6	purchase_a_junk_artifact	Purchase a Junk Artifact	The last step of the talisman	npc:Junker Joel	own:JUNK_ARTIFACT
+backwater_bayou	6	apply_a_bronze_ship_hull	Apply a Bronze Ship Hull	From Bronze Bowls and Torn Cloth		
+backwater_bayou	6	upgrade_hermit_crab_pet_to_epic_at_kat	Upgrade Hermit Crab Pet to Epic at Kat	She is at Pet Care in the Hub	npc:Kat@hub	
+backwater_bayou	6	catch_an_alligator	Catch an Alligator	A legendary sea creature here		catch:Alligator
+backwater_bayou	6	catch_an_old_leather_boot	Catch an Old Leather Boot	The rarest kind of junk		
+backwater_bayou	6	reach_lily_pad_collection_viii	Reach Lily Pad Collection VIII	Sea creatures here drop them		coll:Lily Pad:8
+backwater_bayou	7	purchase_a_gold_bottle_cap	Purchase a Gold Bottle Cap	Maxes Luck of the Sea on a rod		own:GOLD_BOTTLE_CAP
+backwater_bayou	7	apply_a_treasure_hook_to_your_rod	Apply a Treasure Hook to Your Rod	Joel sells it, Roddy fits it	npc:Junker Joel	
+backwater_bayou	7	craft_a_bayou_water_orb	Craft a Bayou Water Orb	Also a part of later crafts		own:BAYOU_WATER_ORB
+backwater_bayou	7	upgrade_hermit_crab_pet_to_legendary_at_kat	Upgrade Hermit Crab Pet to Legendary at Kat	She is at Pet Care in the Hub	npc:Kat@hub	
+backwater_bayou	7	catch_a_titanoboa	Catch a Titanoboa	Mythic, the hardest creature here		catch:Titanoboa
+backwater_bayou	7	reach_lily_pad_collection_ix	Reach Lily Pad Collection IX	Sea creatures here drop them		coll:Lily Pad:9
+lotus_atoll	1	talk_to_researcher_ribery	Talk to Researcher Ribery	His journal lists all Trophy Frogs	npc:Researcher Ribery	npc:Researcher Ribery
+lotus_atoll	1	catch_a_bronze_trophy_frog	Catch a BRONZE Trophy Frog	Fish here. Ribery trades them for Lotus		
+lotus_atoll	1	catch_an_atoll_croaker	Catch an Atoll Croaker	A common sea creature here		catch:Atoll Croaker
+lotus_atoll	2	talk_to_researcher_lily	Talk to Researcher Lily	She knows how to get Reality Hoppers	npc:Researcher Lily	npc:Researcher Lily
+lotus_atoll	2	talk_to_researcher_tina	Talk to Researcher Tina	She explains Trophy Chance	npc:Researcher Tina	npc:Researcher Tina
+lotus_atoll	2	catch_a_silver_trophy_frog	Catch a SILVER Trophy Frog	More Trophy Chance helps		
+lotus_atoll	2	catch_a_bullfrog	Catch a Bullfrog	Wear a Red Sweater, or it never bites		
+lotus_atoll	2	hunt_a_lotusfish	Hunt a Lotusfish	With a Fishing Net		shard:Lotusfish
+lotus_atoll	2	hunt_a_lotum	Hunt a Lotum	It jumps between the lotus. Chase it		shard:Lotum
+lotus_atoll	2	catch_a_lotus_guardian	Catch a Lotus Guardian	An uncommon sea creature here		catch:Lotus Guardian
+lotus_atoll	2	catch_a_gorf	Catch a gorF	A rare sea creature here		catch:gorF
+lotus_atoll	2	reach_lotus_collection_ii	Reach Lotus Collection II	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:2
+lotus_atoll	2	craft_froggles	Craft Froggles	From Lotus I. They show Wormholes		own:FROGGLES
+lotus_atoll	3	talk_to_researcher_kay	Talk to Researcher Kay	She keeps to herself	npc:Researcher Kay	npc:Researcher Kay
+lotus_atoll	3	catch_a_reality_hopper	Catch a Reality Hopper	Fish in a Wormhole, Lily helps	npc:Researcher Lily	
+lotus_atoll	3	explode_a_lily_pad	Explode a Lily Pad	Push pads together until one bursts		
+lotus_atoll	3	catch_a_drowned_captain	Catch a Drowned Captain	An epic sea creature here		catch:Drowned Captain
+lotus_atoll	3	hunt_a_tewtil	Hunt a Tewtil	Feed it until it bursts	area:Tewtil Tunnel	shard:Tewtil
+lotus_atoll	3	reach_lotus_collection_iv	Reach Lotus Collection IV	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:4
+lotus_atoll	3	craft_silver_froggles	Craft Silver Froggles	From Lotus IV		own:FROGGLES_SILVER
+lotus_atoll	4	talk_to_researcher_timmy	Talk to Researcher Timmy	He knows when it rains next	npc:Researcher Timmy	npc:Researcher Timmy
+lotus_atoll	4	catch_a_wetlands_frog	Catch a Wetlands Frog	Only while it rains	npc:Researcher Timmy	
+lotus_atoll	4	catch_a_sea_frog	Catch a Sea Frog	Fish while you are under water		
+lotus_atoll	4	catch_a_tree_frog	Catch a Tree Frog	Fish while you stand on leaves		
+lotus_atoll	4	catch_a_cave_frog	Catch a Cave Frog	Only in the Lotus Eater's Cave	area:Lotus Eater's Cave	
+lotus_atoll	4	catch_a_highlands_frog	Catch a Highlands Frog	Only in the Lotus Highlands	area:Lotus Highlands	
+lotus_atoll	4	donate_a_frogcoin	Donate a Frogcoin	Into the water of the Eater's Cave	area:Lotus Eater's Cave	
+lotus_atoll	4	hunt_a_flipflopper	Hunt a Flipflopper	Can come out of a bursting Lily Pad		shard:Flipflopper
+lotus_atoll	4	catch_a_puddle_jumper	Catch a Puddle Jumper	A legendary sea creature here		catch:Puddle Jumper
+lotus_atoll	4	catch_all_12_unique_bronze_trophy_frogs	Catch all 12 unique BRONZE Trophy Frogs	Ribery's journal shows what is missing	npc:Researcher Ribery	
+lotus_atoll	4	reach_lotus_collection_vi	Reach Lotus Collection VI	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:6
+lotus_atoll	5	catch_a_gold_trophy_frog	Catch a GOLD Trophy Frog	Trophy Chance and patience		
+lotus_atoll	5	hunt_a_seashine	Hunt a Seashine	From a bursting Lily Pad, Medium Net		shard:Seashine
+lotus_atoll	5	catch_all_12_unique_silver_trophy_frogs	Catch all 12 unique SILVER Trophy Frogs	Ribery's journal shows what is missing	npc:Researcher Ribery	
+lotus_atoll	5	reach_lotus_collection_vii	Reach Lotus Collection VII	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:7
+lotus_atoll	5	craft_gold_froggles	Craft Gold Froggles	From Lotus VII		own:FROGGLES_GOLD
+lotus_atoll	6	apply_a_puddle_jumper_hook_to_your_rod	Apply a Puddle Jumper Hook to Your Rod	From Lotus VIII. Roddy fits rod parts	npc:Roddy@backwater_bayou	
+lotus_atoll	6	apply_a_trophy_line_to_your_rod	Apply a Trophy Line to Your Rod	Roddy fits it, in the Bayou	npc:Roddy@backwater_bayou	
+lotus_atoll	6	catch_a_diamond_trophy_frog	Catch a DIAMOND Trophy Frog	Trophy Chance and much patience		
+lotus_atoll	6	catch_a_frog_prince	Catch a Frog Prince	A mythic sea creature here		catch:Frog Prince
+lotus_atoll	6	catch_all_12_unique_gold_trophy_frogs	Catch all 12 unique GOLD Trophy Frogs	Ribery's journal shows what is missing	npc:Researcher Ribery	
+lotus_atoll	6	reach_lotus_collection_ix	Reach Lotus Collection IX	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:9
+lotus_atoll	7	obtain_a_lily_pad_minion_xi_upgrade_stone	Obtain a Lily Pad Minion XI Upgrade Stone	The Lotus Eater sells it	npc:The Lotus Eater	
+lotus_atoll	7	craft_a_diamond_lotus	Craft a Diamond Lotus	Also a part of dear crafts		own:LOTUS_DIAMOND
+lotus_atoll	7	reach_lotus_collection_xi	Reach Lotus Collection XI	Trade Trophy Frogs with Ribery	npc:Researcher Ribery	coll:Lotus:11
+lotus_atoll	7	craft_diamond_froggles	Craft Diamond Froggles	From Lotus XI		own:FROGGLES_DIAMOND
+lotus_atoll	7	catch_all_12_unique_diamond_trophy_frogs	Catch all 12 unique DIAMOND Trophy Frogs	Ribery's journal shows what is missing	npc:Researcher Ribery	
+moonglade_marsh	1	talk_to_swoop	Talk to Swoop	Break the berry, cut one Fig Tree	npc:Swoop	
+moonglade_marsh	1	talk_to_david_and_his_hunters	Talk to David and his Hunters	Talk to Hina and Swoop first	npc:David Hunterborough	
+moonglade_marsh	1	use_the_fusion_machine	Use the Fusion Machine	Put two shards in	place:Fusion Machine	
+moonglade_marsh	2	participate_in_a_daily_agatha_contest	Participate in a Daily Agatha Contest	Any score counts	npc:Agatha	
+moonglade_marsh	2	obtain_10_fig_tree_gifts	Obtain 10 Fig Tree Gifts	Start at the trunk		
+moonglade_marsh	2	kill_chillshots	Kill Chillshots	In a hidden cavern below the village	npc:Hina	
+moonglade_marsh	2	catch_verdant_shards	Catch Verdant Shards	Green fish, use a Fishing Net		
+moonglade_marsh	2	catch_azure_shards	Catch Azure Shards	Blue fish, rarer than Verdant		
+moonglade_marsh	3	reach_uncommon_in_agathas_contest	Reach Uncommon in Agatha's Contest	Trees, shards and fish give points	npc:Agatha	
+moonglade_marsh	3	obtain_100_fig_tree_gifts	Obtain 100 Fig Tree Gifts	Faster together with others		
+moonglade_marsh	3	hold_a_fig_hew	Hold a Fig Hew	From the Fig Log collection		own:FIG_AXE
+moonglade_marsh	3	collect_berries_from_bushes	Collect Berries from Bushes	Click bushes. Mobs can jump out		
+moonglade_marsh	3	obtain_a_shard_using_a_lushlilac_bonbon	Obtain a Shard using a Lushlilac Bonbon	Eat it, then kill mobs		
+moonglade_marsh	3	catch_mossybit_shards	Catch Mossybit Shards	Frogs around the lake in the middle		
+moonglade_marsh	3	find_something_on_the_ground	Find something on the ground	Click what shines on the ground		
+moonglade_marsh	4	reach_rare_in_agathas_contest	Reach Rare in Agatha's Contest	More Sweep, more points	npc:Agatha	
+moonglade_marsh	4	obtain_250_fig_tree_gifts	Obtain 250 Fig Tree Gifts	More Sweep cuts more at once		
+moonglade_marsh	4	buy_a_shard_from_kiara	Buy a Shard from Kiara	She sells amphibians and reptiles	npc:Kiara	
+moonglade_marsh	4	level_up_a_perk_in_rosemarys_shop	Level up a perk in Rosemary's Shop	Paid with Forest Essence	npc:Rosemary	
+moonglade_marsh	4	tune_a_beacon	Tune a beacon	Match color, speed and pitch	place:Moonglade Beacon	
+moonglade_marsh	4	collect_sea_lumies	Collect Sea Lumies	They grow under water		
+moonglade_marsh	4	fish_up_a_wetwing	Fish up a Wetwing	A sea creature here		
+moonglade_marsh	4	catch_cod_shards	Catch Cod Shards	Under water, with a Fishing Net		
+moonglade_marsh	4	catch_salmon_shards	Catch Salmon Shards	In the lake, with a Fishing Net		
+moonglade_marsh	5	reach_50_sweep	Reach 50 Sweep	Check your stats with the axe in hand		
+moonglade_marsh	5	obtain_10_mangrove_tree_gifts	Obtain 10 Mangrove Tree Gifts	Start at the branches		
+moonglade_marsh	5	reach_epic_in_agathas_contest	Reach Epic in Agatha's Contest	Play the contest that suits you	npc:Agatha	
+moonglade_marsh	5	hold_a_figstone_splitter	Hold a Figstone Splitter	The next axe after the Fig Hew		own:FIGSTONE_AXE
+moonglade_marsh	5	fish_a_flexbone_in_the_tomb_floodway	Fish a Flexbone in the Tomb Floodway	More treasure bites here	area:Tomb Floodway	
+moonglade_marsh	5	catch_hideonleaf_shards	Catch Hideonleaf Shards	Shulkers. Stand on their shell	round:Hideonleafs	
+moonglade_marsh	5	catch_coralot_shards	Catch Coralot Shards	They flee when you move. Sneak		
+moonglade_marsh	5	catch_dreadwing_shards	Catch Dreadwing Shards	Phantoms, with a Lasso		
+moonglade_marsh	5	find_a_mudworm	Find a Mudworm	It comes out of the ground		
+moonglade_marsh	5	obtain_a_shard_using_a_huntrap	Obtain a Shard using a Huntrap	Craft one from Tender Wood		
+moonglade_marsh	5	obtain_a_shard_only_obtainable_from_a_fusion	Obtain a Shard only obtainable from a Fusion	/sbu fusions shows which	place:Fusion Machine	
+moonglade_marsh	5	apply_a_booster	Apply a Booster	Goes on any foraging gear		
+moonglade_marsh	6	reach_legendary_in_agathas_contest	Reach Legendary in Agatha's Contest	Play the contest that suits you	npc:Agatha	
+moonglade_marsh	6	obtain_100_mangrove_tree_gifts	Obtain 100 Mangrove Tree Gifts	70 Sweep or more makes it quick		
+moonglade_marsh	6	reach_agatha_level_4	Reach Agatha Level 4	Her contests raise it	npc:Agatha	
+moonglade_marsh	6	become_a_starborn_temple_benefactor	Become a Starborn Temple Benefactor	A secret room under water	place:Starborn Temple	
+moonglade_marsh	6	get_at_least_100_pressure_resistance	Get at least 100 Pressure Resistance	From armor and equipment for diving		
+moonglade_marsh	6	kill_drowned_creatures	Kill Drowned Creatures	Deep under the lake	area:Drowned Reliquary	
+moonglade_marsh	6	find_a_piranha	Find a Piranha	Your fishing bobber can lure one		
+moonglade_marsh	6	catch_stridersurfer_shards	Catch Stridersurfer Shards	In the lava corner of the island	area:Stride-Ember Fissure	
+moonglade_marsh	6	fuse_into_elemental_shards	Fuse into Elemental Shards	See what a fusion gives first	place:Fusion Machine	
+moonglade_marsh	6	obtain_5_shards_using_a_huntrap	Obtain 5 Shards using a Huntrap	Five traps can stand at once		
+moonglade_marsh	6	obtain_25_shards_using_a_lushlilac_bonbon	Obtain 25 Shards using a Lushlilac Bonbon	Eat one before a long fight		
+moonglade_marsh	6	apply_3_different_boosters_on_the_same_item	Apply 3 different boosters on the same item	Three kinds on one piece of gear		
+moonglade_marsh	6	upgrade_a_beacon	Upgrade a Beacon	Only the Moonglade Beacon counts	place:Moonglade Beacon	
+moonglade_marsh	6	complete_the_tier_x_of_brians_challenge	Complete the Tier X of Brian's challenge	Stand in the soul fire, high Defense	npc:Brian	
+moonglade_marsh	6	reach_hotf_tier_4	Reach HOTF Tier 4	Heart of the Forest XP from trees		
+moonglade_marsh	7	reach_200_sweep	Reach 200 Sweep	Axe, armor and Heart of the Forest		
+moonglade_marsh	7	obtain_500_mangrove_tree_gifts	Obtain 500 Mangrove Tree Gifts	A long one. Do the rest beside it		
+moonglade_marsh	7	wear_a_full_set_of_the_fig_armor	Wear a full set of the Fig Armor	From the Fig Log collection		wear:FIG_HELMET,FIG_CHESTPLATE,FIG_LEGGINGS,FIG_BOOTS
+moonglade_marsh	7	find_a_beaconmite	Find a Beaconmite	Can come out while tuning a beacon	place:Moonglade Beacon	
+moonglade_marsh	7	catch_an_invisibug	Catch an Invisibug	Watch for small particles in the air		
+moonglade_marsh	7	catch_lumisquid_shards	Catch Lumisquid Shards	Deep water, or use a Huntrap	area:Squid Cave	
+moonglade_marsh	7	catch_shellwise_shards	Catch Shellwise Shards	A turtle that takes many hits		
+moonglade_marsh	7	catch_joydive_shards	Catch Joydive Shards	Hides in its hole when scared		
+moonglade_marsh	7	catch_spike_shards	Catch Spike Shards	Keep your distance		
+moonglade_marsh	7	obtain_25_shards_using_a_huntrap	Obtain 25 Shards using a Huntrap	Set them again whenever you pass		
+moonglade_marsh	7	max_out_a_foraging_attribute	Max out a Foraging Attribute	Keep fusing the same shard		
+moonglade_marsh	7	fuse_with_a_chameleon	Fuse with a Chameleon	Use a Chameleon Shard in a fusion	place:Fusion Machine	
+moonglade_marsh	7	obtain_a_bambuleaf_mochibear_and_bambloom	Obtain a Bambuleaf, Mochibear, and Bambloom	Pandas that change with the season		
+moonglade_marsh	7	purchase_a_shiniest	Purchase a Shiniest	Jade Dragons like these		
+moonglade_marsh	7	find_a_tree_the_fish	Find a Tree the Fish	Rare, from Tree Gifts		
+moonglade_marsh	7	find_a_swamp_the_fish	Find a Swamp the Fish	Rare, from fishing here		
+moonglade_marsh	7	find_a_mob_the_fish	Find a Mob the Fish	Rare, from mobs here		
+moonglade_marsh	7	show_15_different_fish_to_coral	Show 15 Different Fish to Coral	She wants fish with a name	npc:Coral	
+torrhus_canyon	1	talk_to_miria	Talk to Miria	She runs the daily contests here	npc:Miria	npc:Miria
+torrhus_canyon	1	loot_a_honeyhive	Loot a Honeyhive	One is right by the entrance	round:Honeyhives	
+torrhus_canyon	1	open_a_helix_tree_gift	Open a Helix Tree Gift	Cut the beige helix first, then the red		
+torrhus_canyon	2	participate_in_mirias_contest	Participate in Miria's Contest	Any score counts	npc:Miria	
+torrhus_canyon	2	purchase_a_hint_from_freddy	Purchase a Hint from Freddy	He tells where critters are	npc:Freddy	
+torrhus_canyon	2	obtain_10_helix_tree_gifts	Obtain 10 Helix Tree Gifts	Cut the beige helix first, then the red		
+torrhus_canyon	2	hunt_a_bunbun	Hunt a Bunbun	They hop around. Use a Lasso		shard:Bunbun
+torrhus_canyon	2	hunt_a_firefox	Hunt a Firefox	From Helix Tree Gifts. Use a Lasso		shard:Firefox
+torrhus_canyon	2	hunt_a_groundhog	Hunt a Groundhog	From Helix Tree Gifts. Use a Lasso		shard:Groundhog
+torrhus_canyon	3	reach_uncommon_in_mirias_contest	Reach Uncommon in Miria's Contest	Gives a Basic Safari Ticket	npc:Miria	
+torrhus_canyon	3	obtain_a_safari_belt_from_andrea	Obtain a Safari Belt from Andrea	She is at the Safari entrance	npc:Andrea	
+torrhus_canyon	3	enter_the_critter_safari	Enter the Critter Safari	Needs any Safari Ticket	npc:Safari Manager	island:safari
+torrhus_canyon	3	catch_5_unique_critters_in_the_critter_safari	Catch 5 Unique Critters in the Critter Safari	Each of the four biomes has its own	npc:Safari Manager	
+torrhus_canyon	3	obtain_25_helix_tree_gifts	Obtain 25 Helix Tree Gifts	Swoop pays for tree milestones		
+torrhus_canyon	3	hunt_a_drybark	Hunt a Drybark	From Helix Tree Gifts. Use a Lasso		shard:Drybark
+torrhus_canyon	3	hunt_a_puck	Hunt a Puck	From Helix Tree Gifts. Use a Lasso		shard:Puck
+torrhus_canyon	3	pick_up_a_floor_drop	Pick up a Floor Drop	Click what shines on the ground		
+torrhus_canyon	3	craft_a_fun_sized_pot_of_honeycomb	Craft a Fun-Sized Pot of Honeycomb	From Honeycomb I		own:FUN_SIZED_POT_OF_HONEYCOMB
+torrhus_canyon	4	reach_rare_in_mirias_contest	Reach Rare in Miria's Contest	Gives an Economy Safari Ticket	npc:Miria	
+torrhus_canyon	4	catch_10_unique_critters_in_the_critter_safari	Catch 10 Unique Critters in the Critter Safari	Each of the four biomes has its own	npc:Safari Manager	
+torrhus_canyon	4	purchase_a_perk_from_the_safari_essence_shop	Purchase a Perk from the Safari Essence Shop	Archie sells them	npc:Archie	
+torrhus_canyon	4	hunt_a_hideonsun	Hunt a Hideonsun	Orange shulkers, well hidden	round:Hideonsuns	shard:Hideonsun
+torrhus_canyon	4	hunt_a_dustybit	Hunt a Dustybit	Chase it along the Spring Path	area:Spring Path	shard:Dustybit
+torrhus_canyon	4	hunt_a_mountain_goat	Hunt a Mountain Goat	Lasso it from a distance	area:Spring Path	shard:Mountain Goat
+torrhus_canyon	4	hunt_a_sepialot	Hunt a Sepialot	Sneak up with a Fishing Net	area:Torrhus Springs	shard:Sepialot
+torrhus_canyon	4	hunt_a_solar	Hunt a Solar	Near the surface, with a Fishing Net	area:Torrhus Springs	shard:Solar
+torrhus_canyon	4	hunt_a_grizzly_bear	Hunt a Grizzly Bear	Rare from Tree Gifts. Be ready to fight		shard:Grizzly Bear
+torrhus_canyon	4	catch_a_haggard_while_fishing	Catch a Haggard while Fishing	A common sea creature here		catch:Haggard
+torrhus_canyon	4	catch_a_brineling_while_fishing	Catch a Brineling while Fishing	An uncommon sea creature here		catch:Brineling
+torrhus_canyon	4	catch_a_sprawl_while_fishing	Catch a Sprawl while Fishing	A rare sea creature here		catch:Sprawl
+torrhus_canyon	4	obtain_ruby_veilshrooms	Obtain Ruby Veilshrooms	On the ground, or from sea creatures		own:RUBY_VEILSHROOM
+torrhus_canyon	4	obtain_100_helix_tree_gifts	Obtain 100 Helix Tree Gifts	A long one. Do the rest beside it		
+torrhus_canyon	5	reach_epic_in_mirias_contest	Reach Epic in Miria's Contest	Gives a Premium Safari Ticket	npc:Miria	
+torrhus_canyon	5	catch_20_unique_critter_in_the_critter_safari	Catch 20 Unique Critter in the Critter Safari	Each of the four biomes has its own	npc:Safari Manager	
+torrhus_canyon	5	claim_a_safari_milestone_from_andrea	Claim a Safari Milestone from Andrea	It upgrades your Safari Belt	npc:Andrea	
+torrhus_canyon	5	purchase_a_booster_upgrade_from_maxim	Purchase a Booster Upgrade from Maxim	Makes a Common Booster Uncommon	npc:Maxim	
+torrhus_canyon	5	purchase_a_shard_from_sanger	Purchase a Shard from Sanger	He moves to another place every day	round:Sanger Spots	
+torrhus_canyon	5	use_a_pot_of_honey_to_attract_a_critter_to_a_tree	Use a Pot of Honey to attract a Critter to a Tree	Smear it on a tree and wait		
+torrhus_canyon	5	hunt_a_blue_jay	Hunt a Blue Jay	On the highest peaks. Sneak, use a Lasso	area:Torrhus Heights	shard:Blue Jay
+torrhus_canyon	5	hunt_a_goldolot	Hunt a Goldolot	A rare golden Sepialot	area:Torrhus Springs	shard:Goldolot
+torrhus_canyon	5	hunt_an_ember	Hunt an Ember	Deeper in the springs, Fishing Net	area:Spring Depths	shard:Ember
+torrhus_canyon	5	kill_an_ant	Kill an Ant	They are pests: bring a Vacuum	area:Ant's Cave	
+torrhus_canyon	5	kill_a_queen_ant	Kill a Queen Ant	Break Anthills to find one	area:Ant's Cave	
+torrhus_canyon	5	catch_a_stingray_shard	Catch a Stingray Shard	A treasure catch, anywhere here		shard:Stingray
+torrhus_canyon	5	catch_a_giant_water_bug	Catch a Giant Water Bug	Only in the hotspot deep down	area:Hotspot Haven	shard:Giant Water Bug
+torrhus_canyon	5	obtain_250_helix_tree_gifts	Obtain 250 Helix Tree Gifts	A long one. Do the rest beside it		
+torrhus_canyon	6	reach_legendary_in_mirias_contest	Reach Legendary in Miria's Contest	Gives a First-Class Safari Ticket	npc:Miria	
+torrhus_canyon	6	catch_30_unique_critter_in_the_critter_safari	Catch 30 Unique Critter in the Critter Safari	Each of the four biomes has its own	npc:Safari Manager	
+torrhus_canyon	6	hold_a_helix_chopper	Hold a Helix Chopper	From Helix Log VI		own:HELIX_CHOPPER
+torrhus_canyon	6	hunt_a_water_snake	Hunt a Water Snake	Deep down, Turbo Fishing Net or better	area:Spring Depths	shard:Water Snake
+torrhus_canyon	6	hunt_a_sneaky_tiki_shrieky_tiki_or_cheeky_tiki	Hunt a Sneaky Tiki, Shrieky Tiki, or Cheeky Tiki	Solve its puzzle, then a Black Hole	area:Torrhus Heights	
+torrhus_canyon	6	hunt_a_beeheemoth	Hunt a Beeheemoth	A giant bee. Needs a group with Lassos		shard:Beeheemoth
+torrhus_canyon	6	catch_a_torrid_while_fishing	Catch a Torrid while Fishing	An epic sea creature here		catch:Torrid
+torrhus_canyon	6	catch_a_silkbreeze_while_fishing	Catch a Silkbreeze while Fishing	A legendary sea creature here		catch:Silkbreeze
+torrhus_canyon	6	obtain_500_helix_tree_gifts	Obtain 500 Helix Tree Gifts	A long one. Do the rest beside it		
+torrhus_canyon	7	purchase_a_tier_xii_upgrade_stone_from_ant	Purchase a Tier XII Upgrade Stone from Ant	For foraging minions	npc:Ant	
+torrhus_canyon	7	activate_the_starborn_temple	Activate the Starborn Temple	Deep in the springs	place:Starborn Temple	
+torrhus_canyon	7	hold_a_honeycomb_necklace	Hold a Honeycomb Necklace	From Honeycomb IX		own:HONEYCOMB_NECKLACE
+torrhus_canyon	7	hold_a_veilshroom_bracelet	Hold a Veilshroom Bracelet	From Ruby Veilshroom IX		own:VEILSHROOM_BRACELET
+torrhus_canyon	7	wear_a_full_set_of_helix_armor	Wear a Full Set of Helix Armor	From Helix Log VIII		wear:HELIX_ARMOR_HELMET,HELIX_ARMOR_CHESTPLATE,HELIX_ARMOR_LEGGINGS,HELIX_ARMOR_BOOTS
+torrhus_canyon	7	reach_a_hidden_bracket_in_mirias_contest	Reach a Hidden Bracket in Miria's Contest	There are brackets above Legendary	npc:Miria	
+torrhus_canyon	7	upgrade_your_safari_belt_to_mythic	Upgrade your Safari Belt to Mythic	Claim all of Andrea's milestones	npc:Andrea	
+torrhus_canyon	7	catch_a_giant_isopod_while_fishing	Catch a Giant Isopod while Fishing	A mythic sea creature here		catch:Giant Isopod
+torrhus_canyon	7	complete_the_critterdex	Complete the Critterdex	Every critter of the Safari	npc:Andrea	
+torrhus_canyon	7	obtain_1000_helix_tree_gifts	Obtain 1000 Helix Tree Gifts	A long one. Do the rest beside it		

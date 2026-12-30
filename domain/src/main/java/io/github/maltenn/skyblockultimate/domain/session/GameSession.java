@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.QuestPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
@@ -248,6 +249,9 @@ public final class GameSession {
         patterns.observed("SkyHanni SlayerApi.kt", GuidePatterns.SLAYER_STARTED);
         patterns.observed("Skyblocker SlayerManager.java", GuidePatterns.SLAYER_DONE);
         patterns.observed("SkyHanni KuudraApi.kt chat.complete", GuidePatterns.KUUDRA_DOWN);
+        patterns.observed("live recording 2026-12-14", QuestPatterns.CHAPTERS, QuestPatterns.QUEST_LOG, QuestPatterns.CHAPTER, QuestPatterns.COUNT,
+                QuestPatterns.NOT_BEGUN, QuestPatterns.STEP, QuestPatterns.MORE, QuestPatterns.STARTED);
+        patterns.unverified(QuestPatterns.COMPLETED, QuestPatterns.TASK_DONE);
         patterns.observed("Skyblocker DungeonManager.java, Odin ExtraStats.kt", InFight.TEAM_SCORE);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
