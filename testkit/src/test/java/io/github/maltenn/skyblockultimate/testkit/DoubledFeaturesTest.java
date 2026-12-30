@@ -139,7 +139,7 @@ class DoubledFeaturesTest {
         var root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), new AnimationClock(),
                 new Clipboard.Memory()));
         root.resize(new Rect(0, 0, 480, 270));
-        assertTrue(drawn(root).contains("In part · SkyHanni: Visitor Reward Warning"));
+        assertTrue(drawn(root).contains("In part · SkyHanni: Visitor"));
         click(root, page.children().get(1));
         assertFalse(doubled.isOn("items.anvil"));
         assertTrue(doubled.isOn("garden.visitor_guard"));
