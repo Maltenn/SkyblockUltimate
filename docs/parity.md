@@ -196,6 +196,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 03:46: nothing to land. Started hunt-cloak-next (#1639, Codex), the first ready row since the guides changed: the foraging guide of PR #1638 shows that the cheapest Sweep is one shard each of the cheapest missing attributes, and no mod says so.
 - 2026-12-29 03:02: PR #1604 merged: the Bingo Card is ready for January (#1603, built by the manager itself). The guide update of PR #1602 showed it: the card that starts on 1 January, 05:00 UTC has two goals called "Taking Flight" and asks for an Uncommon Rock Pet, and five tips were out of date. Local gate (15,848 tests), GitHub CI and its game test green; not checked live. It reaches players only with a release built after this. No Codex worker started: no row is ready.
 - 2026-12-28 21:40: PR #1600 merged: launcher-java-args (#1595, Codex; the manager took out a new refusal of `-XX:MaxHeapSize` that would have stopped saved setups from starting). 110 launcher tests and GitHub CI with its game test green; Minecraft not started with these options, no effect measured. Nothing started: no row is ready after batch 13 (#1590).
 - 2026-12-28 21:05: nothing to land. Started launcher-java-args (#1595, Codex). #1594 (tab out) and the open PRs #1590 and #1593 belong to other sessions.
@@ -917,6 +918,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-shard-sources | Where a shard comes from | SO | missing | med | S | done | #1399. Data: NotEnoughUpdates-REPO (MIT). |
 | hunt-tools-search | Hunting tools in the storage search | SO | missing | low | S | done | #1399, `items.storage`. |
 | hunt-pickup-shards | Caught shards in the pickup log | SO | missing | low | S | done | #1399. |
+| hunt-cloak-next | Cheapest attributes for the next David's Cloak milestone | own | missing | med | S | codex | #1639, in `foraging.attributes`. Started 2026-12-30 by the manager, from the foraging guide of PR #1638: 45 different attributes cost about 0.6M coins for +30 Sweep. All 30 milestone counts read from the Minecraft Wiki's copy of the menu. |
 
 ### Garden & farming
 
