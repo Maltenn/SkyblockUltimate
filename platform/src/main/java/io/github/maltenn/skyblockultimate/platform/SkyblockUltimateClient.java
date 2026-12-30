@@ -163,6 +163,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -462,6 +463,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
+            return true;
+        });
+        services.installRankedPages(page -> {
+            openPage = () -> RankedScreen.open(hud, page, command -> commandKeys.sender.send(command, "Page", ""));
             return true;
         });
         services.installWarpScreen(model -> {
