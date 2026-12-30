@@ -227,6 +227,9 @@ public final class CommandTable {
                     .form("uses:<item>", "What it is needed for", "uses:diamond")
                     .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill")
                     .form("@now", "What you can craft now"),
+            cmd("ap", Group.FIND, "What gives you more Accessory Power").also("mp", "accessories", "talismans", "magical power")
+                    .needs("items.accessories", SKYBLOCK)
+                    .form("", "Every accessory and upgrade, best value first"),
             cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")

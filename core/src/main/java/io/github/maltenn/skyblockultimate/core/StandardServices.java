@@ -80,6 +80,7 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.command.ActivityMenu;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -257,6 +258,7 @@ public final class StandardServices {
     private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
+    private RankedPages rankedPages;
     private WarpScreen warpScreen;
     private ActivityMenu activityMenu;
     private final RecipeRegistry recipes;
@@ -719,6 +721,10 @@ public final class StandardServices {
             kernel.clientThread().check("ActivityMenu.open");
             return activityMenu != null && activityMenu.open();
         });
+        services.register(RankedPages.class, page -> {
+            kernel.clientThread().check("RankedPages.open");
+            return rankedPages != null && rankedPages.open(page);
+        });
         services.register(WarpScreen.class, model -> {
             kernel.clientThread().check("WarpScreen.open");
             return warpScreen != null && warpScreen.open(model);
@@ -1009,6 +1015,9 @@ public final class StandardServices {
     public CommandOfferRegistry commandOffers() { return commandOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
+
+    /** The platform's screen for ranked lists. Without one the service answers false. */
+    public void installRankedPages(RankedPages pages) { rankedPages = pages; }
 
     /** The screen for saved marks, which only the game window has. */
     public void installListEditor(ListEditor editor) { listEditor = editor; }

@@ -175,8 +175,7 @@ public final class PartyInviteCard implements Feature, CommandAliases.Provider {
 
     static HudWidget widget() {
         return HudWidget.builder(ID).name("Party invite").rows(2)
-                // A question in chat runs out sooner, so the invite waits behind it.
-                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24)).takesTurns("everyday.chat_confirm", -10)
+                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24))
                 .happening(reader -> reader.get(VIEW).isPresent()).content(PartyInviteCard::content)
                 .preview(VIEW, new View(List.of(new Row("Steve", 48, false)), false))
                 .preview(CommandOffers.KEYS, new Keys("J", "")).build();

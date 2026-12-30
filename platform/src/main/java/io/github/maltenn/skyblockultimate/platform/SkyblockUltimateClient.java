@@ -165,6 +165,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ActivityScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -471,6 +472,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     Islands.id(session.values().get(SkyblockValues.ISLAND).orElse(""))));
             return true;
         });
+        services.installRankedPages(page -> {
+            openPage = () -> RankedScreen.open(hud, page, command -> commandKeys.sender.send(command, "Page", ""));
+            return true;
+        });
         services.installWarpScreen(model -> {
             openPage = () -> WarpMapScreen.open(hud, model,
                     (word, ask) -> commandKeys.sender.send("warp " + word, "Warp screen", ask));
@@ -610,8 +615,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         suggestedWarp = new SuggestedWarpKey(keyCategory, session.values(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock());
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
-                () -> session.context().onSkyblock(),
-                card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
+                () -> session.context().onSkyblock(), dialogue);
         commandOffers = new CommandOfferKeys(keyCategory, services.commandOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
