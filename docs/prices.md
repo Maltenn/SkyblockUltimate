@@ -3500,6 +3500,63 @@ the minion is picked up or the hopper is gone. Minion value also counts the coin
 Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [shopping list](#shopping-list-itemsshopping_list).
 
+## Minion planner (`/sbu minions`)
+
+`items.minion_planner` (#1710) ranks every minion for you. Nothing shows until you type `/sbu minions`; `/sbu minions 3d` also
+says how often you empty them, `/sbu minions 20m` what one may cost, `/sbu minions auto` goes back to purse and bank.
+
+| Tab | Order |
+| --- | --- |
+| Coins | Coins a day, after tax and what the fuel costs |
+| Payback | Days until the minion has paid for itself, within 30 days |
+| Skill XP | Skill XP a day when you collect by hand |
+| Next slot | The cheapest crafts to your next minion slot, from the Crafted Minions menu |
+
+For each minion it takes the tier, fuel and pair of upgrades that earn most, within your budget and a payback of 180 days
+(`patience_days`). Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
+lack), **Earns little** and **No price**. On the right: what a day makes, when storage is full, what each upgrade and fuel adds and
+when it has paid back, a hopper against collecting by hand, the unlock, buying against crafting, and how much of the daily sales a
+full island of them would be: from 10% on it says that they sell slowly.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `empty` | `1d` | How often you empty them: `12h`, `1d`, `3d`, `7d`, `14d` |
+| `budget` | 0 | Coins for one minion; 0 is purse and bank, and no limit where nothing sells for coins (NPC prices) |
+| `fuel` | `auto` | `auto` compares Enchanted Lava, Magma and Plasma Bucket; or one of them, or `none` |
+| `upgrades` | `auto` | `auto` tries every pair; or `none`, `compactor`, `compactor_diamonds` |
+| `patience_days` | 180 | The longest payback a dearer tier may have |
+
+Items count at the price source of Minion storage, materials at that of the Minion helper, and on Ironman both at NPC value.
+
+**The engine** (`MinionYield`) is shared with [Minion storage](#minion-storage-xp-and-production-514-itemsminion_storage), so the
+page and the panel beside a minion say the same. Two actions are one harvest; speed boosts add up; the compactor turns items into
+the enchanted forms that pay more, and never into one that a day cannot fill; when storage is full, production stops.
+
+**The data** is `minion_facts.tsv`: drops, what a compactor makes of them, unlocks, fuels and upgrades, one source per row.
+`python3 -I tools/recipes/build_minion_facts.py <NEU checkout> <cache folder>` builds it from NotEnoughUpdates-REPO (MIT) and facts of both
+wikis, and checks them against each other. `differ` marks a drop on which the wikis disagree, `single` one that only one source
+gives (the minions of 0.28), `low` a weak one (Sponge). The page says so on that minion.
+
+**Checked.** The Minecraft Wiki has its own calculator. Its table for 24 hours, a Super Compactor, no fuel and NPC prices
+(2026-12-30) agrees with ours within 0.3% for over 60 minions at tiers I, V and XI (`minion_wiki_check.tsv`, `MinionYieldTest`), and
+a few minions are worked out by hand in the same test. We differ on purpose here:
+
+| Minion | Why |
+| --- | --- |
+| Sponge | The wiki still makes an Enchanted Sponge of 40 Sponge. Since 0.28 it takes 160, a quarter of the income |
+| Melon | The wiki prices a block of nine slices as one slice |
+| Red Sand, Flower | Its NPC prices are missing or others |
+| Cod | Raw Cod sells for more at an NPC than the cooked form the wiki compacts to |
+| Logs, Melon, Pumpkin, Sponge | The wiki counts you at home. We count you away: 3 logs instead of 4, half of the others |
+
+**Prices nobody can sell at.** Raw materials have thin buy orders and few offers: 163,000 bones at 8 coins do not exist. A raw item
+is therefore worth at least its share of the enchanted item when it is bought, as it already was when sold. That makes tiers dearer
+and paybacks longer than in lists that take the raw price.
+
+**Left out,** because it is not proven or fits one minion only: Potato Spreading, Berberis Fuel Injector, Krampus and other
+one-minion upgrades, crystals, Beacon and other boosts of the island, Derpy's double output, the Fishing Minion (no recipe) and the
+[Inferno Minion](#inferno-minion), which has its own card. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
+
 ## Bingo minion crafts (`items.bingo_minions`)
 
 On a Bingo profile, new minion tiers you can craft right now from your inventory and sacks (`sacks`, on): the next tier
@@ -3552,9 +3609,9 @@ When a collection shows another skill than the one learned, the game has changed
 and when it is full. Product, tier speed and storage come from
 `features/items/src/main/resources/data/items/minions.tsv`, built by
 `python3 -I tools/recipes/build_minions.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
-beside the file). What one harvest gives (`HARVEST` in that script) comes from the minion data of the Hypixel SkyBlock Wiki
-(2026-02-03, facts only) and our [minion guide](game/guides/minions.md): logs count 3, what they give while you are away. A Sven
-Minion shows no estimate, because no source says what it makes. The menu's own numbers always win, because they include every boost. When the
+beside the file). What one harvest gives, second drops too, is in `minion_facts.tsv`, the table of the
+[Minion planner](#minion-planner-sbu-minions), with the same engine behind both. The second drops of the table count until your
+own minion shows its real mix. The menu's own numbers always win, because they include every boost. When the
 table's speed is shown, the card says **Tier speed, without fuel**.
 
 **Storage chest.** Open the chest beside a minion and it shows the XP, items and free slots inside.

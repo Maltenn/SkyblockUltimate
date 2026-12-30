@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 379 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 380 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -209,7 +209,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (225, 10 off by default)
+### Regulars of one activity (226, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -249,6 +249,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
+| Minion planner | What the minions of 0.28 make in a harvest: Sven, Cod, Salmon, Tropical Fish, Pufferfish, Squid, Sponge, Copper and Lily Pad | Empty one, come back after a day and compare with /sbu minions (`hub.minion_planner`) | Wrong coins a day for these minions |
 | Inferno Minion | Rates of Chili, Vertex, Reaper Pepper and Apex, taken from the wiki | Collect a minion with Hypergolic fuel after a day and compare (`hub.inferno_minion`) | Wrong estimate |
 | Experiment profit | Superpairs (...), Chronomatron (...), Experimentation Table, You claimed the ... rewards! | Play one round of each experiment (`hub.experiment_profit`) | No experiment profit and no board marks |
 | Exp Sharing | Exp Sharing pet menu and its slots | Open Exp Sharing in the Pets menu with a pet in a slot (`hub.exp_share`) | The shared XP line is missing |

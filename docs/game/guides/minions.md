@@ -104,7 +104,7 @@ Buy the material when it costs a coin or two each: your own minions make the res
 ## How far to upgrade
 
 Days until the extra output has made back the extra material, counted in the minion's own item, no boosts *(ours)*. Prices cancel out, so this holds on any day.
-Since 0.28 an Enchanted Sponge takes 160 Sponge (40 before).
+Since 0.28 an Enchanted Sponge takes 160 Sponge (40 before). A Cactus Minion gives 3 a harvest, not 1 as an earlier version of this page counted.
 
 | Minion | Tier I | I to V | V to VII | VII to IX | IX to XI | Items per day, I / V / XI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ Since 0.28 an Enchanted Sponge takes 160 Sponge (40 before).
 | Tropical Fish, Pufferfish, Salmon | 1.4 h | 7 | 69 | 203 | 657 | 1,137 / 1,440 / 2,400 |
 | Ghast | 1.8 h | 18 | 91 | 289 | 450 | 864 / 982 / 1,350 |
 | Sponge | 2.7 h | 14 | 134 | 390 | 1,249 | 576 / 732 / 1,234 |
-| Cactus | 1.9 h | 21 | 172 | 358 | 1,280 | 1,600 / 1,878 / 2,880 |
+| Cactus | 0.6 h | 7 | 57 | 119 | 427 | 4,800 / 5,634 / 8,640 |
 
 - **An empty slot beats any upgrade.** A second Tier I minion doubles what one makes, for 80 items.
 - **Tier V is the first stop** for all of them, except crops: leave those at III or IV.
@@ -345,6 +345,7 @@ harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a 
 - **`minions.tsv`:** the Fishing Minion is a legacy entry with 30 s at XII. Its recipes are not in our data, so it is never suggested as a craft.
 - **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` goes to 700 (extra slot 22). The maximum is 33 (recorded), so read the next step from the menu's own line until somebody has seen the count for the last slot.
 - **Slot path (`items.minion_helper`):** already the cheapest set of crafts. Add "this gives you slot 17" and the SkyBlock XP of the same crafts.
+- **`/sbu minions`** ranks every minion with your prices ([how](../../prices.md#minion-planner-sbu-minions)); its numbers replace the lists above, which age with the market.
 - **Upgrade advice:** show days to pay back for the next tier **against the current tier**, not for the whole minion, and compare it with filling an empty slot. The same for buckets, Infusion, Free Will and Flycatcher.
 - **Full in N:** 960 items or 960 enchanted items. Say "full in 3 h, add a compactor" on the first full minion.
 - **Derpy:** a reminder the day before his term, "empty your minions". Only when he is really elected.
