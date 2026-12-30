@@ -66,19 +66,31 @@ final class MotionSheets {
         this.check = check;
     }
 
-    /** Every sheet, in Overhaul and Lite; {@code openChest} opens a SkyBlock menu. Leaves Overhaul on. */
+    /** Every sheet in one go; {@code openChest} opens a SkyBlock menu. Leaves Overhaul on, as each of the pieces does. */
     void run(Runnable openChest, Runnable closeChest) {
         for (String look : List.of("overhaul", "lite", "classic")) {
-            context.computeOnClient(client -> {
-                Looks.choose(mod.kernel().settings(), look);
-                mod.kernel().settings().set(Looks.LEVEL_MOMENT, "lift");
-                return null;
-            });
-            context.getInput().setCursorPos(0, 0);
-            context.waitTicks(5);
-            levels(look);
-            drops(look);
+            moments(look);
         }
+        menus(openChest, closeChest);
+        styles(openChest, closeChest);
+    }
+
+    /** New levels and drops, in one look. */
+    void moments(String look) {
+        context.computeOnClient(client -> {
+            Looks.choose(mod.kernel().settings(), look);
+            mod.kernel().settings().set(Looks.LEVEL_MOMENT, "lift");
+            return null;
+        });
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(5);
+        levels(look);
+        drops(look);
+        overhaul();
+    }
+
+    /** What opens and closes, in Overhaul and Lite. */
+    void menus(Runnable openChest, Runnable closeChest) {
         for (String look : List.of("overhaul", "lite")) {
             context.computeOnClient(client -> {
                 Looks.choose(mod.kernel().settings(), look);
@@ -96,17 +108,26 @@ final class MotionSheets {
             drop(look);
             wipe(look);
         }
-        context.computeOnClient(client -> {
-            Looks.choose(mod.kernel().settings(), "overhaul");
-            return null;
-        });
-        context.waitTicks(3);
+        overhaul();
         pause();
+    }
+
+    /** Every style of motion, and the part of the setup tour that picks one. */
+    void styles(Runnable openChest, Runnable closeChest) {
+        overhaul();
         for (MotionStyle style : MotionStyle.values()) {
             style(style, openChest, closeChest);
         }
         tourOfStyles();
         context.runOnClient(client -> mod.kernel().settings().reset(Appearance.MOTION));
+    }
+
+    private void overhaul() {
+        context.computeOnClient(client -> {
+            Looks.choose(mod.kernel().settings(), "overhaul");
+            return null;
+        });
+        context.waitTicks(3);
     }
 
     // ---- the styles of motion (round 18) ----------------------------------------------------------
@@ -767,7 +788,12 @@ final class MotionSheets {
             int y = (int) Math.max(0, area.y() * s);
             int w = (int) Math.min(image.getWidth() - x, area.width() * s);
             int h = (int) Math.min(image.getHeight() - y, area.height() * s);
-            return image.getSubimage(x, y, w, h);
+            // A copy: a sub-image would keep the whole screen in memory for every frame of a film.
+            BufferedImage part = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = part.createGraphics();
+            g.drawImage(image, -x, -y, null);
+            g.dispose();
+            return part;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
