@@ -1299,6 +1299,8 @@ before profit means no sale median yet. The second dragon step starts at the gua
 price before fees. Sales subtract the BIN fee and claim tax as George does. For example,
 a 46M lowest BIN and 45M median give 43.65M net after 900k and 450k in fees. A 1M purchase
 leaves 42.65M, or 1.68 coins per XP for a Legendary Blue Whale.
+The buyer at Fann sees a separate comparison. With those same live offers, 45M extra divided
+by 25,353,230 XP is 1.77 coins per XP before fees.
 
 The Pets card ranks unfinished pets on this page by return per remaining XP. Prorating gain
 over the remaining fraction gives the same rate as full gain divided by the rarity's full XP
@@ -1363,6 +1365,7 @@ Hold **Shift** on a pet that Kat can raise, in any menu or your inventory. Every
 ```
 Kat: Legendary for 498.5k coins · 7d
 + 64 Enchanted Raw Fish · 12 in sacks
+With items: 562.5k
 Needs Taming 20
 Level 100 becomes 96
 Upgrade, then sell: +1.2M (170k a day)
@@ -1370,6 +1373,13 @@ Upgrade, then sell: +1.2M (170k a day)
 
 - **Coins** include the 0.3% discount per pet level, so a level 100 pet pays 30% less. Materials stay the same.
 - **Sacks** come from Sack contents. Green means enough lie there.
+- **With items** adds Kat's discounted coins to every material at Bazaar instant buy, then lowest BIN
+  if the Bazaar has no price. Even items in sacks have value because you could sell them. The line needs
+  at least one material and a price for each.
+- **Buy one instead** appears when the finished rarity costs less than the whole step. Use the higher
+  of lowest BIN and one-day median, or the available one. A `~` means no median. At levels 2–19 the
+  comparison assumes the replacement starts at level 1 and says so. From level 20 on, skip the suggestion
+  because Kat preserves the pet's XP. A cheaper purchase replaces the loss line on a level 1 pet.
 - **Taming** shows only when the level last seen in Your Skills is too low (1, 5, 10, 20, 25 by step).
 - **Level** shows when the same XP makes a lower level in the next rarity.
 - **Upgrade, then sell** compares two sales after auction fees, minus coins and materials. It takes the lower of
@@ -1382,12 +1392,26 @@ Upgrade, then sell: +1.2M (170k a day)
 
 Values: `items.kat_waiting` (the pet that is done) and `items.kat_free` (after you collected one, until her menu is opened again).
 
-**Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more to reach +11 Magic
-Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
-your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
-Common 1 up to Mythic 6 for the best copy, and 1 more at its top level (200 for the dragons that go there). The rule adds up
-to the exact score in the recording of 2026-12-17. The mod adds up the pages you turned and gives advice only while the sum is the
-number Hypixel shows, so a page that is missing or out of date means no advice.
+**Next Pet Score reward** (`score`, on). The Pet Score Rewards icon shows the points left to the
+next Magic Find. Turn the pages until their sum agrees with Hypixel's score. The best copy of each
+kind counts once, Common 1 to Mythic 6, plus one at its cap (200 for some dragons). Kat keeps the
+XP, so a maxed pet can lose its bonus. The pages survive warps and clear on a profile switch.
+
+**Cheapest way** shows the total cost, number of pets and combined Kat time. The first three actions
+come in order of coins per point. For each kind, compare stopping at every rarity. Combine at most
+one choice per kind to minimize coins for at least the missing points, including overshoots.
+If priced choices fall short, only the best single action appears. No priced action means no advice.
+
+- Start with the best pet you own, a craft, a plain coin shop offer or lowest BIN. Buyers pay no
+  auction fees. Skip offers with requirements, including Angler Marvin's Dolphin, and other currencies.
+  A Common within 5% of crafting favors buying. **Craft** assumes you can make it. Known locks from
+  the crafting planner rule a recipe out, but an unseen collection may still be needed.
+- **Longest Kat step** (`score_time`) allows one hour, one day (default) or any length per upgrade.
+  Each step uses the level discount, Taming gate and full material value. Tier Boost blocks an owned
+  copy and Rock upgrades stay out. On Ironman, Stranded and Bingo only crafts and Kat remain, with
+  materials at known NPC sale value. A missing material price rules the route out.
+- Widgets and rules can read `items.kat_score_missing` once the score agrees and a reward remains.
+  A complete plan also gives `items.kat_plan_coins` and `items.kat_plan_pets`.
 
 **Beside Kat** ("Pet Sitter") a list ranks the pets you carry by profit per day, because her one place is blocked
 until the upgrade is done. A step shorter than a day counts as one day. Pets without a known profit follow with
@@ -1428,7 +1452,7 @@ a mining boost is right.
 
 Open a training slot at Fann in the Hub and select a pet. **Level** predicts the final level.
 **XP** counts only what fits below the cap and lists any waste separately. **Cost** divides
-coins by useful XP. **Bits** shows useful XP per Bit. Free shows level and XP only.
+coins by useful XP. **Bits** shows useful XP per Bit. Free has no training cost or resale line.
 For example, 3M coins and 500 Bits for 2.5M usable XP give 1.20 coins/XP and 5,000 XP per Bit.
 With only 500k XP left, the same offer costs 6.00 coins/XP and gives 1,000 XP per Bit.
 
@@ -1438,6 +1462,12 @@ sale has no one-day median. **Coins per Bit** divides that balance by the Bits s
 this with other ways to spend Bits. The card assigns no coin price to them. Missing
 level prices (#585) hide both money rows. Without exactly one readable pet the card
 uses the full promised XP for ratios and skips the level, comparison and resale estimate.
+
+**Level 100 offer** appears with comparisons (`fann_compare`) when the two live lowest BINs are
+known and the level 100 copy costs more. Divide the difference from the plain pet price by the XP
+from level 1 to 100, even for dragons. Buyers pay the asking prices, so this uses neither seller fees
+nor a sale median. Only a rate below the current training's coins per useful XP gets the accent.
+No auction comparison on Ironman, Stranded or Bingo.
 
 **Compared** lists the types you selected for this pet in game order and marks as **cheapest**
 the lowest coin cost per useful XP. Changing pets or closing the menu (including to

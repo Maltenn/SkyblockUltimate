@@ -185,6 +185,7 @@ class PetLevelProfitTest {
         String text = draw(turbo);
         assertTrue(text.contains("Fann") && text.contains("550k") && text.contains("Resale"), text);
         assertTrue(text.contains("Coins per Bit") && text.contains("0.04 coins/XP"), text);
+        assertTrue(text.contains("Level 100 offer") && text.contains("1.77 coins/XP"), text);
         assertFalse(text.contains("Compared"));
         var values = game.session().values();
         assertEquals(550000L, values.get(PetLevelProfit.FANN_XP).orElseThrow());
@@ -197,6 +198,7 @@ class PetLevelProfitTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
         assertTrue(values.get(PetLevelProfit.FANN_NET).orElseThrow() < 0);
         assertTrue(draw(turbo).contains("-"));
+        assertFalse(draw(turbo).contains("Level 100 offer"));
         assertEquals(1, triggers.size());
         assertFalse(draw(FannOfferTest.menu(List.of(), whale)).contains("Fann"));
         noTrainingValues();
@@ -208,6 +210,7 @@ class PetLevelProfitTest {
         String bee = draw(FannOfferTest.training("Turbo!", pet("BEE", 0)));
         assertFalse(bee.contains("Compared") || bee.contains("Resale"));
         assertTrue(bee.contains("Cost"));
+        assertFalse(bee.contains("Level 100 offer"));
         assertEquals(3, triggers.size());
         assertFalse(panel("pets", whale).contains("Fann"));
         noTrainingValues();
@@ -221,6 +224,7 @@ class PetLevelProfitTest {
         settings.set(PetLevelProfit.FANN_COMPARE, false);
         draw(light);
         String free = draw(FannOfferTest.training("Free", whale));
+        assertFalse(free.contains("Level 100 offer"));
         assertTrue(free.contains("Level") && free.contains("XP"));
         assertFalse(free.contains("Compared") || free.contains("Cost") || free.contains("Resale"));
         String capped = draw(FannOfferTest.training("Light", pet("BLUE_WHALE", 25353230 - 430000)));

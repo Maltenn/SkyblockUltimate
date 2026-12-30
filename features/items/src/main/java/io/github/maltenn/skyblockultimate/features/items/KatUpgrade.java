@@ -15,7 +15,6 @@ import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
@@ -25,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -57,6 +57,7 @@ public final class KatUpgrade implements Feature {
     public static final Setting<Boolean> DONE = Setting.toggle(ID + ".done", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> SCORE = Setting.toggle(ID + ".score", true);
+    public static final Setting<String> SCORE_TIME = Setting.choice(ID + ".score_time", "day", "hour", "day", "any");
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> PETS_PANEL = Setting.toggle(ID + ".pets_panel", false);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
@@ -74,6 +75,12 @@ public final class KatUpgrade implements Feature {
     static final ValueKey<String> WAITING = ValueKey.of("items.kat_waiting", String.class);
     /** True while the last pet was collected and her menu was not opened since: no text says that she took one. */
     static final ValueKey<Boolean> FREE = ValueKey.of("items.kat_free", Boolean.class);
+    static final ValueKey<Long> PLAN_COINS = ValueKey.of("items.kat_plan_coins", Long.class);
+    static final ValueKey<Long> PLAN_PETS = ValueKey.of("items.kat_plan_pets", Long.class);
+    static final ValueKey<Long> MISSING = ValueKey.of("items.kat_score_missing", Long.class);
+    private ValuePublisher<Long> planCoins;
+    private ValuePublisher<Long> planPets;
+    private ValuePublisher<Long> missing;
     private static final String SAVED = "kat";
     /** After two weeks it is no news any more. */
     private static final long FORGET = 14 * 86_400;
@@ -95,7 +102,12 @@ public final class KatUpgrade implements Feature {
     private Menu read;
     private List<SkyblockItem> here = List.of();
     private MenuItem icon;
-    private Instant iconUntil = Instant.MIN;
+    private PetScorePlan route;
+    private Map<String, PetScore.Copy> planned;
+    private CraftPlanBook book;
+    private long plannedVersion;
+    private Valuation valuation;
+    private int target;
     private List<MenuLine> iconLines = List.of();
 
     private record Cached(SkyblockItem item, Instant until, List<TooltipLine> lines) {}
@@ -121,7 +133,20 @@ public final class KatUpgrade implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         waiting = context.own(values.publish(WAITING));
         free = context.own(values.publish(FREE));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> publish()));
+        planCoins = context.own(values.publish(PLAN_COINS));
+        planPets = context.own(values.publish(PLAN_PETS));
+        missing = context.own(values.publish(MISSING));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            publish();
+            pages.clear();
+            read = null;
+            resetPlan();
+        }));
+        context.on(PricesUpdated.class, ignored -> resetPlan());
+        context.own(values.observe(ExpShare.TAMING, ignored -> resetPlan()));
+        context.own(settings.onChange(SCORE_TIME, ignored -> resetPlan()));
+        context.own(settings.onChange(SCORE, ignored -> resetPlan()));
+        resetPlan();
         publish();
         var alerts = context.service(Alerts.class);
         var chat = context.service(ChatPatterns.class);
@@ -187,7 +212,7 @@ public final class KatUpgrade implements Feature {
     }
 
     /** Hypixel says on the pet whether Kat takes it. The table alone would offer steps that are gone. */
-    private static boolean hasNextStep(SkyblockItem item) {
+    static boolean hasNextStep(SkyblockItem item) {
         if (item.pet().isEmpty()) return false;
         for (String line : item.lore()) {
             // A word first: a matcher for every line of 36 pets costs too much.
@@ -239,60 +264,70 @@ public final class KatUpgrade implements Feature {
         return PetScore.points(plan.type(), plan.to(), plan.levelAfter()) - before;
     }
 
-    /** What is left to the next Magic Find, and a cheap way there. */
+    private void resetPlan() {
+        last = null;
+        route = null;
+        icon = null;
+        refreshPlan(SCORES.of(values));
+    }
+
+    private void refreshPlan(PetScore score) {
+        var reward = score.reward();
+        if (!settings.get(SCORE) || !score.known() || reward == null || reward.next() == 0) {
+            route = null;
+            missing.clear();
+            planCoins.clear();
+            planPets.clear();
+            return;
+        }
+        int gap = reward.next() - reward.score();
+        var known = CraftSteps.observations(values);
+        if (route != null && planned == score.copies() && target == gap && plannedVersion == recipes.version()
+                && valuation == prices.valuation() && book == known) return;
+        planned = score.copies();
+        target = gap;
+        plannedVersion = recipes.version();
+        valuation = prices.valuation();
+        book = known;
+        icon = null;
+        long limit = switch (settings.get(SCORE_TIME)) {
+            case "hour" -> 3600;
+            case "day" -> 86_400;
+            default -> Long.MAX_VALUE;
+        };
+        route = PetScorePlan.find(score, gap, new PetRoute.Search(prices, recipes, table(), known,
+                values.get(ExpShare.TAMING).orElse(Long.MAX_VALUE), limit));
+        missing.set((long) gap);
+        if (route.complete()) {
+            planCoins.set(Math.round(route.coins()));
+            planPets.set((long) route.actions().size());
+        } else {
+            planCoins.clear();
+            planPets.clear();
+        }
+    }
+
     private List<MenuLine> score(MenuItem item) {
-        Instant now = clock.instant();
-        if (item == icon && now.isBefore(iconUntil)) return iconLines;
-        icon = item;
-        iconUntil = now.plusSeconds(1);
-        iconLines = List.of();
+        var score = SCORES.of(values);
+        if (item == icon && (route == null || plannedVersion == recipes.version()
+                && valuation == prices.valuation())) return iconLines;
         var reward = PetScore.reward(item);
-        if (reward == null || reward.next() == 0) return iconLines;
+        if (reward == null || reward.next() == 0) return List.of();
         var found = new ArrayList<MenuLine>();
         found.add(new MenuLine(reward.after(), new TooltipLine((reward.next() - reward.score()) + " more to reach +"
                 + reward.find() + " Magic Find", TooltipLine.YELLOW)));
-        var score = SCORES.of(values);
-        if (score.known()) {
-            cheapest(score).ifPresent(way -> found.add(new MenuLine(reward.after(),
-                    new TooltipLine("Cheap way: " + way.text(), TooltipLine.GREEN))));
+        if (score.known() && reward.equals(score.reward())) {
+            refreshPlan(score);
+            if (route.complete()) found.add(new MenuLine(reward.after(), new TooltipLine(route.summary(), TooltipLine.GREEN)));
+            for (var action : route.actions().stream().limit(3).toList()) {
+                String text = route.complete() ? action.text() : "Cheap way: " + action.text() + " score";
+                found.add(new MenuLine(reward.after(), new TooltipLine(text, TooltipLine.GREEN)));
+            }
         } else if (score.pagesLeft()) {
             found.add(new MenuLine(reward.after(), new TooltipLine("Turn every page for a cheap way", TooltipLine.GRAY)));
         }
+        icon = item;
         return iconLines = List.copyOf(found);
-    }
-
-    /** @param rough whether a material has no price */
-    private record Way(String what, double coins, int gain, boolean rough) {
-        String text() {
-            return what + " · " + Format.coins(Math.round(coins)) + (rough ? " + items" : "") + " · +" + gain + " score";
-        }
-    }
-
-    /** Fewest coins for a point: a step at Kat, or a pet of a kind she raises from the Auction House. */
-    private Optional<Way> cheapest(PetScore score) {
-        var ways = new ArrayList<Way>();
-        pages.values().stream().flatMap(List::stream).forEach(item -> plan(item).filter(plan -> !plan.blocked()).ifPresent(plan -> {
-            int gain = gain(plan, score.best(plan.type()));
-            if (gain > 0) ways.add(new Way(Part.name(plan.type()) + " to " + plan.tier() + " at Kat",
-                    plan.cost().orElse(plan.coins()), gain, plan.cost().isEmpty() && !plan.needs().isEmpty()));
-        }));
-        if (prices.valuation() != Valuation.NPC) {
-            var pets = new HashSet<String>();
-            table().steps().forEach((from, step) -> {
-                pets.add(from);
-                pets.add(step.to());
-            });
-            for (String pet : pets) {
-                int split = pet.lastIndexOf(';');
-                var tier = Rarity.values()[Integer.parseInt(pet.substring(split + 1))];
-                String type = pet.substring(0, split);
-                int gain = PetScore.points(type, tier, 1) - score.best(type);
-                double price = gain > 0 ? prices.lowestBin(pet).orElse(0) : 0;
-                if (price > 0) ways.add(new Way("buy " + Part.name(tier.name()) + " " + Part.name(type), price, gain, false));
-            }
-        }
-        return ways.stream().min(Comparator.comparing(Way::rough).thenComparingDouble(way -> way.coins() / way.gain())
-                .thenComparing(Way::what));
     }
 
     static List<TooltipLine> lines(KatPlan plan) {
@@ -309,13 +344,19 @@ public final class KatUpgrade implements Feature {
             }
             lines.add(new TooltipLine(text, need.covered() ? TooltipLine.GREEN : TooltipLine.GRAY));
         }
+        if (!plan.needs().isEmpty()) plan.cost().ifPresent(total ->
+                lines.add(new TooltipLine("With items: " + Format.coins(Math.round(total)), TooltipLine.GOLD)));
         if (plan.taming().isPresent()) {
             lines.add(new TooltipLine("Needs Taming " + plan.taming().getAsLong(), TooltipLine.RED));
         }
         if (plan.levelAfter() < plan.level()) {
             lines.add(new TooltipLine("Level " + plan.level() + " becomes " + plan.levelAfter(), TooltipLine.GRAY));
         }
-        if (plan.profit().isPresent()) {
+        if (plan.alternative().isPresent()) {
+            String label = plan.level() == 1 ? "Buy one instead" : "Buy one instead (level 1)";
+            lines.add(new TooltipLine(label + ": " + (plan.rough() ? "~" : "")
+                    + Format.coins(Math.round(plan.alternative().getAsDouble())), TooltipLine.GREEN));
+        } else if (plan.profit().isPresent()) {
             boolean gain = plan.profit().getAsDouble() > 0;
             String text = "Upgrade, then sell: " + plan.gain();
             if (gain && plan.time().toDays() > 1) text += " (" + Format.coins(Math.round(plan.perDay())) + " a day)";
@@ -356,7 +397,10 @@ public final class KatUpgrade implements Feature {
             here = upgradable(contents.items());
             if (!search) {
                 pages.put(menu.title(), here);
-                SCORES.of(values).read(menu, contents.items());
+                var score = SCORES.of(values);
+                score.read(menu, contents.items());
+                last = null;
+                refreshPlan(score);
             }
         }
         if (!settings.get(PETS_PANEL)) return Element.EMPTY;

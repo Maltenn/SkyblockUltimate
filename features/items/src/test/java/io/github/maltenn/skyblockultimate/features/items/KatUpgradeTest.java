@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -30,6 +31,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
@@ -74,6 +77,7 @@ class KatUpgradeTest {
         now = now.plusSeconds(2);
         return game.services().tooltips().lines(item, true).stream().map(TooltipLine::text)
                 .filter(s -> s.startsWith("Kat") || s.startsWith("+ ") || s.startsWith("Needs Taming")
+                        || s.startsWith("With items") || s.startsWith("Buy one")
                         || s.contains(" becomes ") || s.startsWith("Upgrade,") || s.endsWith(" Pet Score")).toList();
     }
 
@@ -89,7 +93,7 @@ class KatUpgradeTest {
 
     @Test void costTimeAndProfitOfAFreshPet() {
         double gain = AuctionFees.afterBin(5e6, .01) - AuctionFees.afterBin(1.5e6, .01) - 498_500 - 64_000;
-        assertEquals(List.of("Kat: Legendary for 498.5k coins · 7d", "+ 64 Enchanted Raw Fish",
+        assertEquals(List.of("Kat: Legendary for 498.5k coins · 7d", "+ 64 Enchanted Raw Fish", "With items: 562.5k",
                 "Upgrade, then sell: +" + Format.coins(Math.round(gain)) + " (" + Format.coins(Math.round(gain / 7)) + " a day)"),
                 lines(pet("FLYING_FISH", "EPIC", 0)));
         assertTrue(game.services().tooltips().lines(pet("FLYING_FISH", "EPIC", 0), true).stream()
@@ -100,8 +104,23 @@ class KatUpgradeTest {
 
     @Test void aTrainedPetPaysLessKeepsItsXpAndGetsNoGuess() {
         // 30% off at level 100; the same XP is level 96 as a Legendary.
-        assertEquals(List.of("Kat: Legendary for 350k coins · 7d", "+ 64 Enchanted Raw Fish", "Level 100 becomes 96"),
+        assertEquals(List.of("Kat: Legendary for 350k coins · 7d", "+ 64 Enchanted Raw Fish", "With items: 414k", "Level 100 becomes 96"),
                 lines(pet("FLYING_FISH", "EPIC", 18_608_500)));
+    }
+
+    @Test void compareOnlyLowLevelsAndGuardAgainstAnOutlier() {
+        sack(64);
+        game.prices().lowestBin("FLYING_FISH;4", 10_000);
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        assertFalse(lines(fish).getLast().startsWith("Buy one"), "median still high");
+        game.prices().averageBin("FLYING_FISH;4", 550_000, 0);
+        assertEquals("Buy one instead: 550k", lines(fish).getLast());
+        assertFalse(lines(fish).stream().anyMatch(s -> s.startsWith("Upgrade,")));
+        var curve = new io.github.maltenn.skyblockultimate.api.item.PetLeveling("LION", Rarity.COMMON);
+        game.prices().lowestBin("LION;1", 1000);
+        assertEquals("Buy one instead (level 1): ~1k",
+                lines(pet("LION", "COMMON", curve.totalFor(19))).getLast());
+        assertFalse(lines(pet("LION", "COMMON", curve.totalFor(20))).getLast().startsWith("Buy"));
     }
 
     @Test void sacksTamingAndTierBoost() {
@@ -253,16 +272,17 @@ class KatUpgradeTest {
     }
 
     @Test void theNextPetScoreRewardAndACheapWay() {
-        // Epic 4, Common 1 and a second Lion that does not count; a Legendary at its top level 5 + 1.
+        // Epic 4, Common 1 and a second Lion that does not count; a Legendary 5 and a Common Rock 1.
         var fish = pet("FLYING_FISH", "EPIC", 0);
-        var lions = new SkyblockItem[] {pet("LION", "COMMON", 0), pet("LION", "COMMON", 0), pet("BEE", "LEGENDARY", 30_000_000)};
+        var lions = new SkyblockItem[] {pet("LION", "COMMON", 0), pet("LION", "COMMON", 0), pet("BEE", "LEGENDARY", 0), pet("ROCK", "COMMON", 0)};
         assertEquals(List.of("14 more to reach +2 Magic Find", "Turn every page for a cheap way"), pets("(1/2) Pets", 11, fish));
         assertEquals(List.of(), score(fish), "not before the pets add up");
         assertEquals(List.of("14 more to reach +2 Magic Find", "Cheap way: Lion to Uncommon at Kat · 15k · +1 score"),
                 pets("(2/2) Pets", 11, lions));
         assertEquals(List.of("+1 Pet Score"), score(fish));
         game.prices().lowestBin("LION;2", 20_000);
-        assertEquals("Cheap way: buy Rare Lion · 20k · +2 score", pets("(2/2) Pets", 11, lions).getLast());
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals("Cheap way: Buy Rare Lion · 20k · +2 score", pets("(2/2) Pets", 11, lions).getLast());
         game.prices().valuation(Valuation.NPC);
         assertEquals("Cheap way: Lion to Uncommon at Kat · 15k · +1 score", pets("(2/2) Pets", 11, lions).getLast());
         warp(2);
@@ -276,6 +296,109 @@ class KatUpgradeTest {
 
     private List<String> score(SkyblockItem item) {
         return lines(item).stream().filter(line -> line.endsWith(" Pet Score")).toList();
+    }
+
+    @Test void planValuesFollowThePagesWarpAndProfile() {
+        var values = game.session().values();
+        var whale = pet("BLUE_WHALE", "LEGENDARY", 0);
+        var lion = pet("LION", "EPIC", 0);
+        pets("(1/2) Pets", 9, whale);
+        assertTrue(values.get(KatUpgrade.MISSING).isEmpty());
+        assertEquals(List.of("1 more to reach +1 Magic Find", "Cheapest way: 50 · 1 pet",
+                "Buy Common Bee from NPC · 50 · +1"), pets("(2/2) Pets", 9, lion));
+        assertEquals(50L, values.get(KatUpgrade.PLAN_COINS).orElseThrow());
+        assertEquals(1L, values.get(KatUpgrade.PLAN_PETS).orElseThrow());
+        assertEquals(1L, values.get(KatUpgrade.MISSING).orElseThrow());
+        warp(2);
+        assertEquals(50L, game.session().values().get(KatUpgrade.PLAN_COINS).orElseThrow());
+        game.prices().lowestBin("ZOMBIE;0", 30);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(30L, game.session().values().get(KatUpgrade.PLAN_COINS).orElseThrow());
+        game.warp("mini3", "hub", "Pear", "00000000-0000-0000-0000-000000000002").ticks(2);
+        assertTrue(game.session().values().get(KatUpgrade.PLAN_COINS).isEmpty());
+        assertEquals(2, pets("(2/2) Pets", 9, lion).size());
+        assertTrue(game.session().values().get(KatUpgrade.MISSING).isEmpty());
+    }
+
+    @Test void aCheaperRatioCanOvershootAndTwoRaresBeatFinishingOnePet() {
+        game.prices().lowestBin("ARMADILLO;2", 30).lowestBin("RAT;3", 38)
+                .lowestBin("ZOMBIE;2", 30).lowestBin("ZOMBIE;4", 120)
+                .lowestBin("POTION_SPEED;1", 1).lowestBin("NEW_YEAR_CAKE;3", 1);
+        var search = search(new CraftPlanBook(), 20, 3600);
+        var score = new PetScore();
+        var three = PetScorePlan.find(score, 3, search);
+        assertEquals(30, three.coins(), "the Rat is cheaper per point but costs more");
+        var six = PetScorePlan.find(score, 6, search);
+        assertEquals(60, six.coins());
+        assertEquals(2, six.actions().size());
+        assertTrue(six.actions().stream().allMatch(a -> a.tier() == Rarity.RARE));
+        assertTrue(search.routes("DOLPHIN", Rarity.COMMON, Set.of(), null).getFirst().coins().isEmpty());
+        assertTrue(search.routes("BLACK_CAT", Rarity.LEGENDARY, Set.of(), null).getLast().coins().isEmpty());
+    }
+
+    private PetRoute.Search search(CraftPlanBook book, long taming, long seconds) {
+        var recipes = game.services().recipes();
+        return new PetRoute.Search(game.prices(), recipes, KatTable.of(recipes.byKind(RecipeKind.KAT_UPGRADE)),
+                book, taming, seconds);
+    }
+
+    @Test void craftingLockNearTieAndKatSteps() {
+        var book = new CraftPlanBook();
+        var search = search(book, 5, 20);
+        game.prices().bazaar("ROTTEN_FLESH", 1, .5);
+        assertTrue(search.routes("ZOMBIE", Rarity.COMMON, Set.of(), null).getFirst().coins().isEmpty());
+        game.prices().bazaar("EGG", 36, 20).lowestBin("ZOMBIE;0", 106);
+        var routes = search.routes("ZOMBIE", Rarity.EPIC, Set.of(), null);
+        assertEquals(PetRoute.Source.CRAFT, routes.getFirst().source());
+        assertEquals(100 + 498 + 2492 + 384, routes.get(2).coins().orElseThrow());
+        assertEquals(30, routes.get(2).time().toSeconds(), "each step fits even though the sum does not");
+        assertTrue(routes.get(3).coins().isEmpty());
+        game.prices().lowestBin("ZOMBIE;0", 105);
+        assertEquals(PetRoute.Source.BUY, search.routes("ZOMBIE", Rarity.COMMON, Set.of(), null).getFirst().source());
+        game.prices().lowestBin("ZOMBIE;0", 500);
+        book.replace("Rotten Flesh", List.of(new CraftPlanUnlocks.Unlock("Zombie Pet", "Rotten Flesh", "I",
+                OptionalDouble.of(40), false, "", false)));
+        assertEquals(500, search.routes("ZOMBIE", Rarity.COMMON, Set.of(), null).getFirst().coins().orElseThrow());
+        assertTrue(search(book, 4, 3600).routes("ZOMBIE", Rarity.RARE, Set.of(), null).getLast().coins().isEmpty());
+    }
+
+    @Test void fourPetsShowThreeActionsAndRepriceOnlyOnChange() {
+        game.prices().lowestBin("ARMADILLO;2", 30).lowestBin("ZOMBIE;2", 45)
+                .lowestBin("GUARDIAN;2", 60).lowestBin("RAT;0", 5);
+        var lines = pets("Pets", 0);
+        assertEquals(5, lines.size());
+        assertEquals("Cheapest way: 140 · 4 pets", lines.get(1));
+        assertEquals("Buy Common Rat · 5 · +1", lines.get(2));
+        assertEquals("Buy Rare Armadillo · 30 · +3", lines.get(3));
+        assertEquals("Buy Rare Zombie · 45 · +3", lines.get(4));
+        game.prices().lowestBin("RAT;0", 10);
+        assertEquals(lines, pets("Pets", 0), "a new frame or second does not rerun the search");
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals("Cheapest way: 145 · 4 pets", pets("Pets", 0).get(1));
+        settings.set(KatUpgrade.SCORE, false);
+        assertTrue(game.session().values().get(KatUpgrade.PLAN_COINS).isEmpty());
+    }
+
+    @Test void noMarketUsesOnlyKnownCostsAndRespectsTheTimeLimit() {
+        game.prices().valuation(Valuation.NPC).lowestBin("RAT;4", 1);
+        var lion = pet("LION", "COMMON", 0);
+        assertEquals(2, pets("Pets", 1, lion).size());
+        assertTrue(game.session().values().get(KatUpgrade.PLAN_COINS).isEmpty());
+        settings.set(KatUpgrade.SCORE_TIME, "hour");
+        assertEquals(List.of("9 more to reach +1 Magic Find"), pets("Pets", 1, lion));
+        settings.set(KatUpgrade.SCORE_TIME, "any");
+        assertEquals(2, pets("Pets", 1, lion).size());
+        assertEquals(1, pets("Pets", 1, pet("LION", "COMMON", 0, ",\"heldItem\":\"PET_ITEM_TIER_BOOST\"", KAT)).size());
+        settings.set(KatUpgrade.SCORE_TIME, "day");
+        assertEquals(1, pets("Pets", 2, pet("LION", "COMMON", 6_000_000)).size(),
+                "a max Common falls below max at Uncommon and adds no point");
+        var own = PetScore.Copy.of(pet("LION", "COMMON", 30_000_000).pet().orElseThrow(), true);
+        game.prices().npc("EGG", 5).npc("ROTTEN_FLESH", 1);
+        var zombie = search(new CraftPlanBook(), 1, 60).routes("ZOMBIE", Rarity.COMMON, Set.of(), null).getFirst();
+        assertEquals(PetRoute.Source.CRAFT, zombie.source());
+        assertEquals(69, zombie.coins().orElseThrow());
+        assertEquals(10_500, search(new CraftPlanBook(), 1, 86400)
+                .routes("LION", Rarity.UNCOMMON, Set.of(), own).getLast().coins().orElseThrow());
     }
 
     @Test void dragonsCountTheirTopLevelAt200() {

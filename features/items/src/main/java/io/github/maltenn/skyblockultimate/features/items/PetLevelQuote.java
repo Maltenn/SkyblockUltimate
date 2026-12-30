@@ -45,6 +45,18 @@ record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, Optional
                 median.isEmpty());
     }
 
+    /** What a buyer pays per XP at today's asking prices, before any seller fees. */
+    static OptionalDouble offerRate(String type, Rarity tier, Prices prices) {
+        if (prices.valuation() == Valuation.NPC) return OptionalDouble.empty();
+        String key = type + ";" + tier.ordinal();
+        double start = valid(prices.lowestBin(key)).orElse(0);
+        double end = valid(prices.lowestBin(key + "+100")).orElse(0);
+        if (start == 0 || end <= start) return OptionalDouble.empty();
+        var curve = new PetLeveling(type, tier);
+        double xp = curve.totalFor(100) - curve.totalFor(1);
+        return xp > 0 ? OptionalDouble.of((end - start) / xp) : OptionalDouble.empty();
+    }
+
     private static OptionalDouble valid(OptionalDouble price) {
         return price.orElse(0) > 0 && Double.isFinite(price.getAsDouble()) ? price : OptionalDouble.empty();
     }

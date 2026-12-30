@@ -20,10 +20,30 @@ final class PetScore {
     /** @param after the lore line with the score */
     record Reward(int after, int score, int next, int find) {}
 
-    private final Map<String, Map<String, Integer>> pages = new HashMap<>();
-    private Map<String, Integer> best = Map.of();
+    record Copy(Rarity tier, double xp, int level, int points, boolean eligible) {
+        static Copy of(PetInfo pet, boolean kat) {
+            double xp = Double.isFinite(pet.exp()) ? Math.max(0, pet.exp()) : 0;
+            int level = new PetLeveling(pet.type(), pet.tier()).levelAt(xp).level();
+            return new Copy(pet.tier(), xp, level, PetScore.points(pet.type(), pet.tier(), level),
+                    kat && pet.heldItem().filter("PET_ITEM_TIER_BOOST"::equals).isEmpty());
+        }
+
+        static Copy better(Copy a, Copy b) {
+            if (a.points != b.points) return a.points > b.points ? a : b;
+            if (a.eligible != b.eligible) return a.eligible ? a : b;
+            if (a.tier != b.tier) return a.tier.compareTo(b.tier) > 0 ? a : b;
+            return a.xp >= b.xp ? a : b;
+        }
+    }
+
+    private final Map<String, Map<String, Copy>> pages = new HashMap<>();
     private String count = "";
-    private int shown = -1;
+    private Map<String, Copy> best = Map.of();
+    private int total;
+    private Reward reward;
+
+    Reward reward() { return reward; }
+    Map<String, Copy> copies() { return best; }
 
     static int points(String type, Rarity tier, int level) {
         if (tier.compareTo(Rarity.MYTHIC) > 0) return 0;
@@ -41,21 +61,26 @@ final class PetScore {
         String now = end > 0 ? menu.title().substring(menu.title().indexOf('/') + 1, end) : "1";
         if (!now.equals(count)) pages.clear();
         count = now;
-        var page = new HashMap<String, Integer>();
-        for (var item : items) item.pet().ifPresent(pet -> page.merge(pet.type(), points(pet), Math::max));
+        var page = new HashMap<String, Copy>();
+        for (var item : items) item.pet().ifPresent(pet ->
+                page.merge(pet.type(), Copy.of(pet, KatUpgrade.hasNextStep(item)), Copy::better));
         pages.put(menu.title(), page);
-        best = new HashMap<>();
-        for (var each : pages.values()) each.forEach((type, points) -> best.merge(type, points, Math::max));
+        var merged = new HashMap<String, Copy>();
+        for (var each : pages.values()) each.forEach((type, copy) -> merged.merge(type, copy, Copy::better));
+        if (!merged.equals(best)) {
+            best = Map.copyOf(merged);
+            total = best.values().stream().mapToInt(Copy::points).sum();
+        }
+        reward = null;
         for (var item : menu.items()) {
             if (!item.name().equals(ICON)) continue;
-            var reward = reward(item);
-            shown = reward == null ? -1 : reward.score();
+            reward = reward(item);
         }
     }
 
     /** Only true while the pets seen add up to Hypixel's own number: then no page is missing or out of date. */
     boolean known() {
-        return shown >= 0 && best.values().stream().mapToInt(Integer::intValue).sum() == shown;
+        return reward != null && total == reward.score();
     }
 
     boolean pagesLeft() {
@@ -63,7 +88,8 @@ final class PetScore {
     }
 
     int best(String type) {
-        return best.getOrDefault(type, 0);
+        var copy = best.get(type);
+        return copy == null ? 0 : copy.points();
     }
 
     /** The score and the first reward above it, or null. {@code next} is 0 once every reward is there. */

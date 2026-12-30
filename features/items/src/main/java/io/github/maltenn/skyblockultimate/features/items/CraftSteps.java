@@ -126,6 +126,7 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         private final Set<Goal> announced = new HashSet<>();
         private final Set<Goal> ready = new HashSet<>();
         private long crafted;
+        private CraftPlanBook observations = new CraftPlanBook();
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private Kept kept = new Kept();
@@ -264,7 +265,12 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         save();
     }
 
+    static CraftPlanBook observations(Values values) {
+        return values.get(SkyblockValues.PROFILE_ID).map(id -> KEPT.of(values, id)).orElseGet(() -> KEPT.of(values)).observations;
+    }
+
     private void save() {
+        kept.observations = book.observations();
         if (profile != null && settings.get(ShoppingList.REMEMBER)) book.encode().forEach(tracker::setLabel);
     }
 

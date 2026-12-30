@@ -45,6 +45,14 @@ final class CraftPlanBook {
     /** By item id, for recipes this profile has not opened yet. */
     private Function<String, Optional<Recipe>> catalogue = id -> Optional.empty();
 
+    /** Share the profile's observations without retaining the planner or its catalogue callback. */
+    CraftPlanBook observations() {
+        var copy = new CraftPlanBook();
+        copy.recipes.putAll(recipes);
+        copy.unlocks.putAll(unlocks);
+        return copy;
+    }
+
     void catalogue(Function<String, Optional<Recipe>> source) {
         catalogue = source;
     }
@@ -88,6 +96,11 @@ final class CraftPlanBook {
         }
         return new Saved(new Recipe(new Item(reading.item(), reading.itemId()), reading.perCraft(),
                 List.copyOf(materials), reading.locked()), now, Map.copyOf(owned));
+    }
+
+    /** Whether the recipe page of this id said it is not unlocked, when it was last open. */
+    boolean lockedId(String key) {
+        return byId(key).filter(Recipe::locked).isPresent();
     }
 
     /** Ids whose recipe page said it is not unlocked, when it was last open. */
