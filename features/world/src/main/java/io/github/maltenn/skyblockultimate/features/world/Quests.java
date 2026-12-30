@@ -135,7 +135,7 @@ public final class Quests implements Feature, ModCommands.Command {
         card = context.own(values.publish(CARD));
         progress = context.own(values.publish(SkyblockValues.CHAPTERS));
         way = new StepWay(context, WAY, COLOR, this::walk);
-        context.own(context.service(Hud.class).add(GuideCard.widget("world.quests", "Quest", 2, CARD,
+        context.own(context.service(Hud.class).add(GuideCard.widget("world.quests", "Quest", CARD,
                 new GuideCard("Backwater Bayou IV", 5, 6, "Fish up a Titanoboa", List.of("Fish in the Bayou"), "Backwater Bayou", null),
                 this::open)));
         context.own(context.service(ModCommands.class).add(context.featureId(), "quests", this));
@@ -389,7 +389,7 @@ public final class Quests implements Feature, ModCommands.Command {
         return AreaGuide.nearest(landings, there, points)
                 .or(() -> WarpList.BUNDLED.towards(there).stream().map(WarpList.Warp::id)
                         .filter(id -> landings.access(id) != LandingBook.Access.LOCKED).findFirst())
-                .map(id -> " · /warp " + id).orElse("");
+                .map(id -> GuideCard.WARP + id).orElse("");
     }
 
     /** Also while the player stands still: ways load in the background, and another guide can go first. */

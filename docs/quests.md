@@ -17,8 +17,8 @@ and a small card shows the step to do now, with the way there. Issue #1687. Noth
 
 - **List:** the step to do now, the seven islands with how far you are, the quests of your Quest Log, and other quests with who gives them.
   Words search all 267 tasks and 50 quests. A press on a task does that one next.
-- **Card:** the chapter with "5/6", the task, how far its place is or its island with the warp to it, and one
-  short line on how. Two lines show, the details key shows them all.
+- **Card:** the chapter with "5/6", the task, how far its place is, and one short line on how. On another
+  island it begins with where to go and the warp. One line shows, the details key shows them all.
 - **Way:** a marker and one guide line (rank `STARTED`), gone once you were there. Never on the Alpha network.
 - **What is done** comes from the game's own menus, whenever you open them: `/chapters` (the sum), an island's page (each chapter), a chapter's page
   (which tasks) and `/quests` (the steps). While only a number is known, the step is to open the page that says more. Nothing is guessed.

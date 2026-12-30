@@ -77,9 +77,20 @@ record QuestsGameTest(ClientGameTestContext context, SkyblockUltimateClient mod,
         context.takeScreenshot("sbu-quests-card-" + gui);
         check.accept("Enter closes the list and the task is the step" + at, context.computeOnClient(c -> c.gui.screen() == null
                 && mod.session().values().get(STEP).orElse("").contains("Titanoboa")));
+        island("hub", "Hub");
+        context.takeScreenshot("sbu-quests-away-" + gui);
+        island("backwater_bayou", "Backwater Bayou");
         context.runOnClient(c -> mod.services().modCommands().run("quests stop"));
         context.waitTicks(4);
         check.accept("/sbu quests stop ends it" + at, context.computeOnClient(c -> mod.session().values().get(STEP).isEmpty()));
+    }
+
+    private void island(String mode, String map) {
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, map));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(20);
     }
 
     /** What the menu of the Bayou's chapters says: the first two done, some of the others. */
