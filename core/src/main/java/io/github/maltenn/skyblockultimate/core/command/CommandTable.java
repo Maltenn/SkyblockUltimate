@@ -220,6 +220,15 @@ public final class CommandTable {
                     .form("tag <words>", "Your own words for the held item", "tag fishing set")
                     .form("tag", "Clear the held item's words")
                     .form("tags", "Edit your item tags"),
+            cmd("kit", Group.FIND, "Sets of what you carry, and where the missing things are").also("kits", "outfit", "gear")
+                    .needs("items.kits", SKYBLOCK).same(Map.of("remove", "delete"))
+                    .form("", "Look through your kits and change them")
+                    .form("<kit>", "What you miss and where it is", "fishing")
+                    .form("save <name>", "Save what you carry and wear", "save fishing")
+                    .form("add <kit>", "Add the held item", "add fishing")
+                    .form("stop", "No more marks in menus")
+                    .form("rename <kit> to <name>", "Another name", "rename fishing to lava fishing")
+                    .form("delete <kit>", "Delete it", "delete fishing"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")
