@@ -84,9 +84,13 @@ class SlayerBestTest {
     }
 
     private void boss(String player, String timer) {
+        boss(player, timer, "1M");
+    }
+
+    private void boss(String player, String timer, String health) {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 2.9),
-                tag(21, "☠ Revenant Horror 1M❤", 67.4), tag(22, timer, 67.1),
+                tag(21, "☠ Revenant Horror " + health + "❤", 67.4), tag(22, timer, 67.1),
                 tag(23, "Spawned by: " + player, 66.8))));
     }
 
@@ -97,6 +101,23 @@ class SlayerBestTest {
         sidebar(SlayerTracker.SLAY);
         now = now.plusMillis(millis);
         chat(KILL);
+    }
+
+    @Test
+    void theBossTimeRunsFromItsBodyToItsEmptyNameTag() {
+        start("hub");
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        now = now.plusSeconds(10);
+        sidebar(SlayerTracker.SLAY);
+        now = now.plusMillis(900);
+        boss("Me", "02:59");
+        now = now.plusMillis(1900);
+        boss("Me", "02:57", "0");
+        now = now.plusMillis(1400);
+        chat(KILL);
+        assertEquals(1.9, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
+        assertEquals("Revenant IV slain: Quest 14s · first time, Boss 1.9s · first time", popup());
     }
 
     @Test

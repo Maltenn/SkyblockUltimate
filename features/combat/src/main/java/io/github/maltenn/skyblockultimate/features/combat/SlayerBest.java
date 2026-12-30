@@ -251,6 +251,7 @@ public final class SlayerBest implements Feature {
         for (var mob : event.mobs()) {
             if (mob.boss() && mob.ownedByPlayer()) {
                 clock.ownBoss(mob.id(), FightPatterns.timer(mob.lines()), now);
+                mob.health().ifPresent(health -> clock.health(mob.id(), health, now));
                 update(now);
                 return;
             }

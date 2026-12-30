@@ -2959,8 +2959,10 @@ the trackers are paused. A slain boss and its later claim line are one kill, als
 slayer profit and the fight records had seen before it. Hypixel shows no such number, so kills from before the mod are not in it.
 Maddox's menu shows all bosses by tier, and a boss's own menu its tiers with the best boss and quest time.
 
-Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
-the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
+Quest progress arms the clock. Timing starts when your own boss appears and ends when its name tag shows 0 health.
+In Marc's recording of 2026-12-30 (178 Revenant Horror V) the sidebar's `Slay the boss!` came 0.9 s before the boss and the kill message
+1.4 s after 0 health, so neither may be used while the boss is in sight. A boss not seen within two seconds of the sidebar line counts
+from that line, and one whose death was not seen until the message. Joining an active fight gives an estimate marked
 `Start of the fight not seen`. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or

@@ -86,6 +86,32 @@ class FightClockTest {
     }
 
     @Test
+    void countsFromTheBossItselfToItsEmptyNameTag() {
+        // The order of Marc's 178 kills on 2026-12-30: sidebar, body 0.9 s later, tag at 0, message 1.4 s later.
+        arm("Revenant Horror V");
+        quest("Revenant Horror V", SlayerTracker.SLAY, 1000);
+        clock.ownBoss(1, Optional.of("02:59"), 1900);
+        clock.health(1, 10_000_000, 1900);
+        clock.ownBoss(1, Optional.of("02:58"), 2500);
+        clock.health(1, 0, 3800);
+        clock.health(1, 0, 4500);
+        clock.bossDied(1, 4800);
+        var fight = clock.slain(5200).orElseThrow();
+        assertTrue(fight.clean());
+        assertEquals(1900, fight.millis());
+    }
+
+    @Test
+    void healthThatComesBackWasNoDeathAndABossSeenLateKeepsTheSidebarStart() {
+        arm(REV);
+        quest(REV, SlayerTracker.SLAY, 1000);
+        clock.ownBoss(1, Optional.empty(), 3001);
+        clock.health(1, 0, 4000);
+        clock.health(1, 500, 4100);
+        assertEquals(4000, clock.slain(5000).orElseThrow().millis());
+    }
+
+    @Test
     void cancellationsAndMissingSidebarGrace() {
         arm(REV);
         assertTrue(clock.slain(1).isEmpty());
