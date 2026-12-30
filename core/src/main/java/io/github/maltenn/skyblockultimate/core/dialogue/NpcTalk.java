@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.dialogue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -10,6 +11,9 @@ import java.util.function.Supplier;
  * a text box when he sends his messages to everyone in the lobby"). The game marks both the same way, so the
  * player's own doing decides: the NPC they clicked, the answer they gave in chat, the Abiphone that rings. What such an
  * NPC says next belongs to it, until they pause. Everything else stays in chat only. No list of names.
+ *
+ * <p>Whoever takes commissions never opens the box (Marc, 2026-12-30: "the player will know they can turn in their
+ * commissions"): the King, the Emissaries in the mines, and Queen Mismyla on the phone.
  *
  * <p>Pure state over the clock of the dialogue box, which stands still while a screen is open.
  */
@@ -60,13 +64,23 @@ public final class NpcTalk {
      * One NPC line. True when it is said to the player.
      *
      * @param showing the box shows this NPC now
+     * @param island where the player is, as an id of {@link Islands}
      */
-    public boolean hears(String who, String text, boolean showing, double now) {
+    public boolean hears(String who, String text, boolean showing, String island, double now) {
+        if (takesCommissions(who, text, island)) return false;
         boolean goesOn = who.equals(partner) && (showing || now - partnerAt <= NpcDialogue.CONTINUE_MS);
         if (!goesOn && now - answeredAt > ANSWER_MS && !calls(text, now) && !clickedOn(who, now)) return false;
         partner = who;
         partnerAt = now;
         return true;
+    }
+
+    /** King Yolkar in the Hollows wants an egg, and Emissaries on the Garden are visitors: those do talk. */
+    private static boolean takesCommissions(String who, String text, String island) {
+        boolean mines = island.equals("dwarven_mines");
+        return mines && who.startsWith("King ")
+                || (mines || island.equals("crystal_hollows")) && who.startsWith("Emissary ")
+                || who.equals("Queen Mismyla") && text.strip().startsWith(PHONE);
     }
 
     private boolean calls(String text, double now) {

@@ -11,7 +11,7 @@ class NpcTalkTest {
     private final NpcTalk talk = new NpcTalk();
 
     private boolean hears(String who, String text, double now) {
-        return talk.hears(who, text, false, now);
+        return talk.hears(who, text, false, "hub", now);
     }
 
     @Test
@@ -29,7 +29,7 @@ class NpcTalkTest {
         assertTrue(hears(DON, "FEED ME", 9_000), "goes on");
         assertFalse(hears("Jacob", "My contest has started!", 9_100), "somebody else, far away");
         assertFalse(hears(DON, "I WANT TO SPEAK TO YOUR MANAGER", 60_000), "to everybody again");
-        assertTrue(talk.hears(DON, "FEED ME", true, 70_000), "while the box still shows him");
+        assertTrue(talk.hears(DON, "FEED ME", true, "hub", 70_000), "while the box still shows him");
     }
 
     @Test
@@ -68,6 +68,24 @@ class NpcTalkTest {
         assertFalse(hears(DON, "FEED ME", 41_000));
         talk.rang(100_000);
         assertTrue(hears("Chuckleton", "Hello adventurer!", 103_000), "not everybody has the sign");
+    }
+
+    private boolean clicked(String who, String island) {
+        talk.reset();
+        talk.clicked(() -> List.of(who), true, 0);
+        return talk.hears(who, "Hello Adventurer!", false, island, 100);
+    }
+
+    @Test
+    void whoeverTakesCommissionsOpensNoBox() {
+        assertFalse(clicked("King Thormyr", "dwarven_mines"));
+        assertFalse(clicked("Emissary Carlton", "dwarven_mines"));
+        assertFalse(clicked("Emissary Braum", "crystal_hollows"));
+        assertTrue(clicked("Emissary Carlton", "garden"), "a visitor");
+        assertTrue(clicked("King Yolkar", "crystal_hollows"), "wants a Goblin Egg");
+        assertTrue(clicked("Queen Mismyla", "dwarven_mines"), "in person");
+        talk.rang(1_000);
+        assertFalse(talk.hears("Queen Mismyla", "✆ Hello?", false, "hub", 2_000), "called for commissions");
     }
 
     @Test

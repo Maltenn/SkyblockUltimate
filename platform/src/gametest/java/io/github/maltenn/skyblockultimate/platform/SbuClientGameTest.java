@@ -297,7 +297,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("commands", 20, () -> new CommandsGameTest(context, mod, this::check).run()),
                 new Section("hud_share", 60, () -> new HudShareGameTest(context, mod, this::check).run()),
                 new Section("block_sight", 3, () -> new BlockSightGameTest(context, world, mod, this::check).run()),
-                new Section("walked_path", 105, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
+                new Section("walked_path", 100, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
                 new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
                 new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
                 new Section("figures", 20, () -> new FigureGameTest(context, world, mod, this::check).run()),
@@ -345,8 +345,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("chat_copy", 11, () -> new ChatCopyGameTest(context, world, mod, this::check).run()),
                 new Section("chat_history", 3, () -> chatHistory(context, world)),
                 new Section("npc_dialogue", 157, () -> npcDialogue(context, world)),
-                new Section("looks", 103, () -> looks(context, world, mod)),
-                new Section("motion", 1030, () -> motion(context, world, mod)),
+                new Section("looks", 150, () -> looks(context, world, mod)),
+                new Section("moments_overhaul", 400, () -> new MotionSheets(context, mod, this::check).moments("overhaul")),
+                new Section("moments_lite", 130, () -> new MotionSheets(context, mod, this::check).moments("lite")),
+                new Section("moments_classic", 130, () -> new MotionSheets(context, mod, this::check).moments("classic")),
+                new Section("motion", 150, () -> motion(context, world, mod, MotionSheets::menus)),
+                new Section("motion_styles", 260, () -> motion(context, world, mod, MotionSheets::styles)),
                 new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
                 new Section("armor_color", 1, () -> armorColor(context, mod)),
                 new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
@@ -787,9 +791,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** Motion sheets that open a chest: {@code sheets} gets how to open and how to close it. */
+    private interface ChestSheets {
+        void run(MotionSheets sheets, Runnable openChest, Runnable closeChest);
+    }
+
     /** The contact sheets of how the menus move (round 8). */
-    private void motion(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
-        new MotionSheets(context, mod, this::check).run(() -> {
+    private void motion(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+            ChestSheets which) {
+        which.run(new MotionSheets(context, mod, this::check), () -> {
             java.util.Set<Integer> filler = new java.util.HashSet<>();
             for (int i = 0; i < 54; i++) {
                 if (!BUTTONS.containsKey(i)) {
@@ -815,7 +825,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // As in the whole test: a card belongs to its feature, which runs only on SkyBlock.
             context.runOnClient(client -> mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden")));
             context.waitTicks(5);
-            motion(context, world, mod);
+            motion(context, world, mod, MotionSheets::run);
             pauseMenu(context, mod);
         }
         write();
