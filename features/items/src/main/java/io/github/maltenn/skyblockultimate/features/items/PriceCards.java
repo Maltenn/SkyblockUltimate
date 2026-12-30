@@ -53,6 +53,8 @@ final class PriceCards implements Tooltips.PriceProvider {
         }
         if (settings.get(PriceTooltips.LOWEST_BIN)) {
             row(rows, "Lowest BIN", prices.lowestBin(key), count);
+            String like = prices.upgradedKey(item);
+            if (!like.equals(key)) row(rows, "Lowest BIN", ListingPrice.words(like).orElse(""), prices.lowestBin(like), count);
             for (int days : new int[] {1, 3}) {
                 row(rows, days + " day average", prices.averageBin(key, days), count);
             }

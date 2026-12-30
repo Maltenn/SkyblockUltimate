@@ -19,12 +19,19 @@ record ListingQuote(long price, double lowest, double usual, double fee, double 
 
     static ListingQuote quote(OptionalDouble unit, OptionalDouble typical, OptionalDouble npc,
                               int count, boolean bin, boolean common, String mode, long percent, long timeFee, double claim) {
+        return quote(unit, unit, typical, npc, count, bin, common, mode, percent, timeFee, claim);
+    }
+
+    /** @param ask what to undercut, where that is not the lowest BIN itself ({@link ListingPrice}) */
+    static ListingQuote quote(OptionalDouble unit, OptionalDouble ask, OptionalDouble typical, OptionalDouble npc,
+                              int count, boolean bin, boolean common, String mode, long percent, long timeFee, double claim) {
         double lowest = unit.orElse(0) * count;
+        double undercut = ask.orElse(0) * count;
         double usual = typical.orElse(0) * count;
-        if (!(lowest > 1) || !Double.isFinite(lowest)) {
+        if (!(lowest > 1) || !Double.isFinite(lowest) || !(undercut > 1) || !Double.isFinite(undercut)) {
             return new ListingQuote(0, lowest, usual, 0, 0, "no_data", false);
         }
-        long price = Math.max(1, (long) (lowest - 1));
+        long price = Math.max(1, (long) (undercut - 1));
         if ("round".equals(mode)) {
             long step = 1;
             while (price / step >= 1000) {

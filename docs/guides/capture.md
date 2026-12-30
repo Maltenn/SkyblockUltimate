@@ -18,7 +18,7 @@ mod sends the server nothing extra for it. All captures together take at most 2 
 ## What is in a file
 
 One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a recording like `/sbu record` writes, so
-`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and ten more kinds of lines:
+`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and eleven more kinds of lines:
 
 | Line | What |
 | --- | --- |
@@ -30,6 +30,7 @@ One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a r
 | `item_try` | a drop, by key or in a menu, and every click, right click (`use`, `frame`) and menu close our item protection stopped. `sent` is false for a stopped one |
 | `broke` | a block the player broke or mined |
 | `people` | the 30 nearest other players the game has loaded: name, place, direction, item in hand. Twice a second, only when changed |
+| `particles` | which particles the server sent within 6 blocks of the player in half a second, and how many packets of each. Dust has its color behind it (`minecraft:dust#ff0000`) |
 | `dungeon_map` | the map in the hotbar during a run: colors (128 x 128 bytes, deflated, Base64; null when only the heads moved) and heads |
 | `guide` | the line along the ground: which feature has it, where it ends, 0 steps while no way is drawn |
 
@@ -82,6 +83,7 @@ On the PC that has them:
 | 2026-12-30 | same | The line jumped to the gem veins and back 15 times under 2 s, mostly on reaching a stop | The line stays with the route at a stop |
 | 2026-12-30 | same | No place was known for Glacite, so the route led nowhere for 15 and 30 s | One place added, from where Marc mined it |
 | 2026-12-30 | same | Quick Craft asked for every one of 11 equal gem crafts | Goes to the item protection rework |
+| 2026-12-30 | `CaptureFileTest` failed once on a busy PC (cause likely, not proven) | A new file had one try, and one failure ended the recording until the next start. At quit, the writer waited for the disk at the lowest priority | Four tries, never over an existing file, a failed clean-up ends nothing, normal priority while the game quits |
 
 ## For developers
 
