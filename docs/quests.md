@@ -24,6 +24,10 @@ and a small card shows the step to do now, with the way there. Issue #1687. Noth
   (which tasks) and `/quests` (the steps). While only a number is known, the step is to open the page that says more. Nothing is guessed.
 - **Ticked off live** (`world.quests.auto`, on): an NPC spoke, an area or island was entered, a collection rose, a sea creature or shard was caught,
   an item is held or a set worn. Only on islands whose menu was read once. The rest is yours to tick: `/sbu quests next`.
+- When the page of a chapter does not say which tasks are done, its tasks become the steps one by one: `next` ticks one off, `skip` shows another. Both
+  words also do that before the page was opened.
+- A quest whose giver was asked and that is not in the whole Quest Log ends with "not in your Quest Log": it was finished long ago or cannot begin yet.
+- What can be done anywhere, such as a craft, never sends the player to the island.
 - When a menu knows of fewer done tasks than we do, the menu is right and our ticks of that chapter go.
 - A quest that was in the Quest Log and is not any more is done. When the sidebar had the step we show and goes on, the card asks for `/quests`.
 - "OBJECTIVE COMPLETE" in chat names its quest and steps only in the text under the mouse; from there the card goes on by itself. When all steps have

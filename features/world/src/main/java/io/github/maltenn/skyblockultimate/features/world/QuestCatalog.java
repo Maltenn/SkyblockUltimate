@@ -52,9 +52,16 @@ final class QuestCatalog {
     /**
      * @param id for saves, unique on its island and never changed
      * @param title as in the game
-     * @param at where to go, or null for anywhere on the island
+     * @param at where to go, or null for no place: anywhere on the island, or in the game when {@link #anywhere}
      */
-    record Task(String id, String title, String hint, Where at, Done done) {}
+    record Task(String id, String title, String hint, Where at, Done done) {
+        private static final List<String> ANYWHERE = List.of("Hold", "Wear", "Craft", "Apply", "Give", "Summon", "Max", "Get", "Purchase");
+
+        /** Whether it is no matter on which island the player does it, such as a craft. */
+        boolean anywhere() {
+            return at == null && (ANYWHERE.contains(title.substring(0, Math.max(0, title.indexOf(' ')))) || title.endsWith(" Sweep"));
+        }
+    }
 
     record Chapter(int number, List<Task> tasks) {
         String roman() { return QuestCatalog.roman(number); }

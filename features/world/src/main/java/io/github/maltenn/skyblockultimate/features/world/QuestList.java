@@ -81,8 +81,14 @@ final class QuestList extends StepList {
         var set = book.following();
         String icon = set == null ? BOOK : set.icon();
         var page = new Rows();
-        if (step.task() == null) page.add(step.title(), "", step.hint(), "", tip(icon, step.title(), step.hint()), () -> {});
-        else {
+        if (step.task() == null) {
+            page.add(step.title(), "", step.hint(), "", tip(icon, step.title(), step.hint()), () -> {});
+            if (book.asks()) page.add("Go through its tasks here", "", "You say which are done", "Show tasks",
+                    tip(icon, "Go through its tasks here", "For when the game's page does not help."), () -> {
+                host.skip();
+                render();
+            });
+        } else {
             page.add(step.title(), "", step.hint(), "Task done", tip(icon, step.title(), step.hint()), () -> {
                 host.next();
                 render();

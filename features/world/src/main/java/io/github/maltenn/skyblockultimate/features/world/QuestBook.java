@@ -217,7 +217,10 @@ final class QuestBook {
     /** From the menu of all sets. */
     void total(Chapters set, int done) {
         if (done == set.size()) counts(set, set.list().stream().mapToInt(chapter -> chapter.tasks().size()).toArray());
-        else if (done == 0) counts(set, new int[set.list().size()]);
+        else if (done == 0) {
+            for (String key : List.of("done.", "live.", "hand.")) write.accept(key + set.id(), "");
+            counts(set, new int[set.list().size()]);
+        }
         else {
             // The chapters are read on their own menu. What was read there and does not add up any more is old.
             int[] counts = counts(set);
@@ -290,13 +293,17 @@ final class QuestBook {
         // A quest that ran and is no longer there is done: the log has no way to drop one.
         if (whole && log() != null) completed(log().stream().map(Logged::name)
                 .filter(name -> quests.stream().noneMatch(quest -> same(quest.name(), name))).toList());
+        // They spoke with its giver and it does not run: it was finished before, or cannot begin yet.
+        String followed = quest();
+        boolean missing = whole && followed != null && !read.apply("talked").isEmpty() && !completed(followed)
+                && quests.stream().noneMatch(quest -> same(quest.name(), followed));
         var all = new HashMap<String, Logged>();
         var order = new ArrayList<String>();
         var before = log();
         for (var from : whole || before == null ? List.of(quests) : List.of(before, quests)) for (Logged quest : from) {
             if (all.put(quest.name(), quest) == null) order.add(quest.name());
         }
-        write.accept("talked", "");
+        write.accept("talked", missing ? "missing" : "");
         // The first line keeps an empty log apart from one that was never open.
         write.accept("log", "-" + order.stream().map(all::get)
                 .map(quest -> "\n" + quest.name() + "\t" + quest.step() + "\t" + quest.done()).collect(Collectors.joining()));
@@ -333,6 +340,9 @@ final class QuestBook {
         String text = read.apply("completed");
         return text.isEmpty() ? Set.of() : Set.of(text.split(" "));
     }
+
+    /** Whether the quest that is followed is not in the Quest Log although its giver was asked. */
+    boolean missing() { return quest() != null && read.apply("talked").equals("missing"); }
 
     /** The quest that is followed went on: what to do next is in the Quest Log. */
     void talked() { write.accept("talked", "yes"); }
@@ -401,11 +411,35 @@ final class QuestBook {
         var left = left(set, chapter);
         for (Chapter other : set.list()) for (Task task : other.tasks())
             if (task.id().equals(picked) && !done(set, other, task).orElse(false)) return step(task);
-        if (!sure(set, chapter))
+        if (asks(set, chapter))
             return new Step("Click Chapter " + chapter.roman() + " in " + command, "It shows which tasks are left", null, null, true);
         // Kat is in the Hub: first what can be done here.
-        return step(left.stream().filter(task -> task.at() == null ? here.equals(set.island()) : task.at().island().equals(here))
+        return step(left.stream().filter(task -> task.at() == null ? task.anywhere() || here.equals(set.island()) : task.at().island().equals(here))
                 .findFirst().orElse(left.getFirst()));
+    }
+
+    /** Only the number of done tasks is known, and the chapter's page can still say more. */
+    private boolean asks(Chapters set, Chapter chapter) {
+        return !sure(set, chapter) && !read.apply("unread." + set.id()).equals(chapter.roman());
+    }
+
+    /**
+     * The page of the chapter does not say which tasks are done: from now on they are steps, for the player to tick.
+     *
+     * @return whether that changed the step
+     */
+    boolean unread() {
+        if (!asks()) return false;
+        var set = following();
+        write.accept("unread." + set.id(), current(set).roman());
+        return true;
+    }
+
+    /** Whether the step is to open the page of a chapter. */
+    boolean asks() {
+        var set = following();
+        var chapter = set == null || !known(set) ? null : current(set);
+        return chapter != null && asks(set, chapter);
     }
 
     private static Step step(Task task) { return new Step(task.title(), task.hint(), task.at(), task, false); }

@@ -45,7 +45,13 @@ final class QuestMenus {
         if (match(QuestPatterns.QUEST_LOG, title).matches()) return log(menu, book);
         if (match(QuestPatterns.COMPLETED, title).matches()) return completed(menu, book);
         for (var set : QuestCatalog.sets()) if (title.equals(set.name())) return chapters(menu, set, book);
-        return page(menu, title, book);
+        if (page(menu, title, book)) return true;
+        // The page the player was sent to, and it does not say which tasks are done: then he has to.
+        var name = match(QuestPatterns.CHAPTER, title);
+        var set = book.following();
+        return set != null && name.find() && book.current(set) == set.list().stream()
+                .filter(chapter -> chapter.number() == GuidePatterns.level(name.group("number"))).findFirst().orElse(null)
+                && book.unread();
     }
 
     private boolean sets(Menu menu, QuestBook book) {
@@ -104,7 +110,8 @@ final class QuestMenus {
         if (best == null || best.getValue().size() < A_PAGE) return false;
         var set = sets.get(best.getKey());
         // Nothing reads as done although the game counted some: the page looks other than we think.
-        if (book.known(set) && book.done(set, best.getKey()) > 0 && !best.getValue().containsValue(true)) return false;
+        if (book.known(set) && book.done(set, best.getKey()) > 0 && !best.getValue().containsValue(true))
+            return set == book.following() && best.getKey() == book.current(set) && book.unread();
         book.read(set, best.getKey(), best.getValue());
         return true;
     }
@@ -118,7 +125,8 @@ final class QuestMenus {
     private boolean log(Menu menu, QuestBook book) {
         var quests = new ArrayList<Logged>();
         for (MenuItem item : menu.items()) {
-            if (item.lore().stream().noneMatch(line -> match(QuestPatterns.STARTED, line.strip()).matches())) continue;
+            // "Find all Fairy Souls" has steps and no "Started:".
+            if (item.lore().stream().noneMatch(line -> match(QuestPatterns.STEP, line).matches())) continue;
             var quest = quest(item.name().strip(), item.lore());
             if (!quest.step().isEmpty()) quests.add(quest);
         }

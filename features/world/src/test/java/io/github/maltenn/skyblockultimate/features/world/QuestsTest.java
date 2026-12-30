@@ -186,6 +186,70 @@ class QuestsTest {
     }
 
     @Test
+    void aPageThatCannotBeReadIsNoDeadEnd() {
+        bayou(1, 0, 0, 0, 0, 0, 0);
+        type("bayou");
+        assertEquals("Click Chapter I in /chapters bayou", step());
+        menu("Chapter II", item(3, "minecraft:paper", "Something new"));
+        assertEquals("Click Chapter I in /chapters bayou", step(), "another page");
+        menu("Backwater Bayou ➜ Chapter I", item(3, "minecraft:paper", "Something new"));
+        var tasks = set("backwater_bayou").chapter(1).tasks();
+        assertEquals(tasks.getFirst().title(), step());
+        type("next");
+        assertEquals(tasks.get(1).title(), step(), "one was done, and it is that one");
+        assertEquals(State.OPEN, task("backwater_bayou", tasks.get(1).id()).state());
+        bayou(6, 1, 0, 0, 0, 0, 0);
+        assertEquals("Click Chapter II in /chapters bayou", step());
+        assertTrue(type("skip").contains("one by one"));
+        assertEquals(set("backwater_bayou").chapter(2).tasks().getFirst().title(), step());
+    }
+
+    @Test
+    void zeroInTheMenuForgetsOurTicks() {
+        bayou(0, 0, 0, 0, 0, 0, 0);
+        type("bayou");
+        var first = set("backwater_bayou").chapter(1).tasks().getFirst();
+        type("next");
+        assertEquals(State.DONE, task("backwater_bayou", first.id()).state());
+        menu("Chapters", item(13, "minecraft:player_head", "Backwater Bayou", "Total Progress", "0/38"));
+        assertEquals(State.OPEN, task("backwater_bayou", first.id()).state());
+    }
+
+    @Test
+    void aQuestWithoutAStartIsRead() {
+        type("find all fairy souls");
+        menu("Quest Log", item(10, "minecraft:player_head", "Find all Fairy Souls", "", " ✖ Found: 274/295", "", "Forever ongoing quest..."),
+                item(50, "minecraft:book", "Completed Quests"));
+        assertEquals("Found: 274/295", step());
+    }
+
+    @Test
+    void aQuestThatIsNotInTheLogEnds() {
+        warp("hub", 1);
+        type("library card");
+        String person = QuestBook.person(QuestBook.known(values.get(Quests.NAME).orElseThrow()).orElseThrow().at().name());
+        chat("[NPC] " + person + ": Hello!");
+        assertEquals("Open /quests", step());
+        log("Another quest", "Do that.");
+        assertTrue(card().isEmpty());
+        assertTrue(finished.isEmpty(), "nobody saw it end");
+        assertTrue(game.said().toString().contains("not in your Quest Log"), game.said().toString());
+    }
+
+    @Test
+    void whatCanBeDoneAnywhereSendsNobodyAway() {
+        warp("hub", 1);
+        bayou(0, 0, 0, 0, 0, 0, 0);
+        var orb = set("backwater_bayou").list().stream().flatMap(chapter -> chapter.tasks().stream())
+                .filter(task -> task.id().equals("craft_a_bayou_water_orb")).findFirst().orElseThrow();
+        assertTrue(orb.anywhere());
+        var fish = set("backwater_bayou").list().stream().flatMap(chapter -> chapter.tasks().stream())
+                .filter(task -> task.id().equals("catch_a_trash_gobbler"))
+                .findFirst().orElseThrow();
+        assertFalse(fish.anywhere());
+    }
+
+    @Test
     void aTaskIsTickedOffWhenItHappensAndStaysOverAWarp() {
         bayou(0, 0, 0, 0, 0, 0, 0);
         type("bayou");

@@ -72,6 +72,7 @@ public final class Quests implements Feature, ModCommands.Command {
     static final Id TRACKER = Id.of("world_quests");
     static final int COLOR = 0xFFE0AF68;
     private static final String NONE = "Nothing followed. See /sbu quests";
+    private static final String UNREAD = "Its tasks one by one: /sbu quests next ticks one off, skip shows another";
     /** Shards that came from somebody else, a fusion or a box were not caught by the player. */
     private static final Set<ShardLines.Source> CAUGHT = EnumSet.of(ShardLines.Source.HUNT, ShardLines.Source.FISHING,
             ShardLines.Source.CHARM, ShardLines.Source.CAPTURE);
@@ -332,6 +333,10 @@ public final class Quests implements Feature, ModCommands.Command {
             if (set != null && book.known(set) && book.finished(set)) finish(set.id(), set.name());
             else if (quest != null && book.completed(quest) && book.logged(quest).isEmpty())
                 finish(QuestBook.known(quest).map(QuestCatalog.Quest::id).orElse(QuestCatalog.fold(quest)), quest);
+            else if (book.missing()) {
+                book.stop();
+                alerts.line(quest + " · not in your Quest Log", 4);
+            }
         }
         show();
     }
@@ -381,7 +386,7 @@ public final class Quests implements Feature, ModCommands.Command {
 
     /** Which island the step is on, when it is not this one, and how to get there. */
     private void elsewhere(String here, Chapters set) {
-        String there = now.open() ? "" : now.at() != null ? now.at().island() : set != null ? set.island() : "";
+        String there = now.open() ? "" : now.at() != null ? now.at().island() : now.task() != null && now.task().anywhere() ? "" : set != null ? set.island() : "";
         String wanted = there.isEmpty() || here.isEmpty() || there.equals(here) ? "" : there + "/" + now.title();
         if (wanted.equals(awayFor)) return;
         awayFor = wanted;
@@ -438,12 +443,14 @@ public final class Quests implements Feature, ModCommands.Command {
             case "" -> context.scheduler().after(1, this::open);
             case "next", "done" -> {
                 if (now == null) throw new IllegalArgumentException(NONE);
+                if (now.task() == null && unread()) return UNREAD;
                 if (now.task() == null) return "Your menu says when this is done: "
                         + (book.following() == null ? "/quests" : "/chapters " + book.following().command());
                 next();
             }
             case "skip" -> {
                 if (now == null) throw new IllegalArgumentException(NONE);
+                if (now.task() == null && unread()) return UNREAD;
                 if (!skip()) return "There is no other task here";
             }
             case "stop", "off" -> {
@@ -498,7 +505,15 @@ public final class Quests implements Feature, ModCommands.Command {
         settle();
     }
 
+    /** The way out when the page of a chapter does not help: its tasks one by one. */
+    private boolean unread() {
+        if (!book.unread()) return false;
+        show();
+        return true;
+    }
+
     private boolean skip() {
+        if (now != null && now.task() == null && unread()) return true;
         var set = book.following();
         boolean other = set != null && book.skip(set, island());
         show();
