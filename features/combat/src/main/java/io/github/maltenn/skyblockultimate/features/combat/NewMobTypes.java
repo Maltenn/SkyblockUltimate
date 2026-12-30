@@ -219,7 +219,7 @@ public final class NewMobTypes implements Feature {
 
     private void killed(KillCredited kill) {
         if (!book.watching() || kill.death().lines().isEmpty()) return;
-        var fresh = book.killed(TypeTag.types(kill.death().lines().getFirst()));
+        var fresh = book.killed(TypeTag.types(kill.death().lines()));
         if (fresh.isEmpty()) return;
         save();
         String names = fresh.stream().map(MobType::longName).collect(Collectors.joining(", "));

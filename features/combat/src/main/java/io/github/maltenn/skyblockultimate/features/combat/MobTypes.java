@@ -219,8 +219,9 @@ public final class MobTypes implements Feature {
         long range = settings.get(RANGE);
         // Mobs.nearby() is nearest first. Keep reading after a match for unknown glyphs.
         for (Mob mob : nearby) {
-            String line = mob.lines().isEmpty() ? "" : mob.lines().getFirst();
-            var found = lines.get(line);
+            // "MINIBOSS", "BOSS" or a speech bubble can float above the name.
+            Optional<List<MobType>> found = Optional.empty();
+            for (int i = 0; i < mob.lines().size() && found.isEmpty(); i++) found = lines.get(mob.lines().get(i));
             if (matched) continue;
             boolean exact = mob.name().equals(name.orElse(null))
                     && (level.isEmpty() || mob.level().orElse(-1) == level.get());

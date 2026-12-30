@@ -71,6 +71,16 @@ class MobTypesTest {
     }
 
     @Test
+    void aSpeechBubbleAboveTheNameKeepsTheTypes() {
+        start(false);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(3, SeenEntity.MOB, null, 3, 64, 0, 0.6, 2),
+                new SeenEntity(103, SeenEntity.NAME_TAG, ZOMBIE, 3, 66, 0, 0, 0),
+                new SeenEntity(104, SeenEntity.NAME_TAG, "What was that?", 3, 66.3, 0, 0, 0))));
+        assertEquals("Undead", values.get(MobTypes.TARGET_TYPES).orElseThrow());
+    }
+
+    @Test
     void settingsInvalidateEditsAndRespectDungeon() {
         start(false);
         assertEquals("[Lv1] Undead Graveyard Zombie 100/100❤", edit(ZOMBIE).orElseThrow().spans().getFirst().text());
