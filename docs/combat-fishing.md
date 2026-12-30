@@ -2074,7 +2074,7 @@ when present. `runic_kills`, `corrupted_kills` and `runes_dropped` are session c
 
 - `combat.special_spotted` carries kind, name, level (−1 if unknown), distance, source
   (tag, name or health) and confirmed. Muting alerts leaves this trigger active.
-- `combat.special_killed` carries kind and name for your own kill: a mob you left-clicked within about
+- `combat.special_killed` carries kind, name and level (−1 when no tag said it) for your own kill: a mob you left-clicked within about
   ten seconds of its death, or a bow or ability kill that shows Combat XP (#1360). That proof comes up to
   a second later, so `after_runic` can miss a rune whose chat line is faster.
 - `combat.rune_drop` carries rune, tier, count and `after_runic`. This flag requires
