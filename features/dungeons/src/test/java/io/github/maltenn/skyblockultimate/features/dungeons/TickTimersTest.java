@@ -140,7 +140,7 @@ class TickTimersTest {
         for (int i = 0; i < 5; i++) network(10);
         assertEquals(50L, values.get(NEXT).orElseThrow());
         assertEquals(2.5, values.get(LAG).orElseThrow());
-        assertTrue(card().contains("Server lag"), card());
+        assertFalse(card().contains("Server lag"), "the end of the run says it: " + card());
         assertTrue(game.alerts().isEmpty());
         for (int i = 0; i < 5; i++) network(10);
         assertEquals("goldor", values.get(PHASE).orElseThrow());
@@ -251,13 +251,13 @@ class TickTimersTest {
         now += 9000;
         beats(63);
         assertEquals(1L, values.get(NEXT).orElseThrow());
-        assertTrue(card().contains("1 tick · "), card());
+        assertTrue(card().contains("0.05s"), card());
         assertFalse(card().contains("~"), card());
         assertTrue(game.alerts().isEmpty());
         beats(1);
         assertEquals("goldor", values.get(PHASE).orElseThrow());
         assertEquals(60L, values.get(NEXT).orElseThrow());
-        assertTrue(card().contains("~60 ticks"), "no greeting yet: " + card());
+        assertTrue(card().contains("~3.00s"), "no greeting yet: " + card());
         chat(GOLD);
         assertFalse(card().contains("~"), card());
         assertEquals("exact", ends.getFirst().get("source"));
@@ -385,11 +385,11 @@ class TickTimersTest {
         chat(GREETING);
         network(20);
         assertEquals("server", values.get(SOURCE).orElseThrow());
-        assertTrue(card().contains("~20 ticks"), card());
+        assertTrue(card().contains("~1.00s"), card());
         beats(1);
         chat(GOLD);
         assertEquals("exact", values.get(SOURCE).orElseThrow());
-        assertTrue(card().contains("60 ticks"), card());
+        assertTrue(card().contains("3.00s"), card());
         assertFalse(card().contains("~"), "his greeting starts the cycle: " + card());
     }
 

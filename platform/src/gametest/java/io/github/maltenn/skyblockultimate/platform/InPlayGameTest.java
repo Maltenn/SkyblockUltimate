@@ -12,6 +12,9 @@ import io.github.maltenn.skyblockultimate.core.hud.CardFlow;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -71,6 +74,12 @@ final class InPlayGameTest {
         scenes.put("diana", this::diana);
         scenes.put("rift", this::rift);
         scenes.put("den", this::den);
+        scenes.put("park", this::park);
+        scenes.put("island", this::island);
+        scenes.put("commissions", this::commissions);
+        scenes.put("mineshaft", this::mineshaft);
+        scenes.put("goldor", this::goldor);
+        scenes.put("blaze", this::blaze);
         String only = System.getProperty("sbu.scene");
         try {
             WorldShapeRenderer.drawAnywhere = true;
@@ -177,11 +186,7 @@ final class InPlayGameTest {
         raw(List.of("§712/29/26 §8m1A 822,-168", "  ", " Early Winter 31st", " §77:50am", " §7⏣ §cThe Catacombs §7(F7)", "§fKeys: §c■ §c✗ §8■ §a1x",
                 "§fTime Elapsed: §a05m 33s", "§fCleared: §640% §8(70)", "          ", "§e[M] §bAsh §a24,180§c❤", "§e[T] §bBay §a31,000§c❤", "§e[H] §bOak §e9,100§c❤",
                 "§e[A] §bElm §a18,000§c❤", "§ewww.hypixel.net"));
-        context.runOnClient(c -> accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, texts("         Party (5)",
-                "[402] Player0 ☘ (Berserk XX)", "[312] Ash ♲ (Mage XLII)", "[280] Bay (Tank XL)", "[250] Oak (Healer XXX)", "[260] Elm (Archer XXXI)", "",
-                "       Player Stats", "Downed: NONE", " Time: N/A", " Revive: N/A", "", "Team Deaths: 0", " Your Milestone: ☠❻", "", "Discoveries: 3", " Secrets Found: 2",
-                " Crypts: 1", "", "       Dungeon Stats", "Dungeon: Catacombs", " Opened Rooms: 15", " Completed Rooms: 12", " Secrets Found: 41.1%",
-                " Time: 05m 33s", "", "Puzzles: (3)", " ???: [✦]", " Quiz: [✔]", " Tic Tac Toe: [✦]"))));
+        dungeonTab();
         say("§e[NPC] §bMort§f: §rHere, I found this map when I first entered the dungeon.");
         for (int i = 0; i < 8; i++) mob(i % 2 == 0 ? "husk" : "wither_skeleton", "§6✯ §c" + (i % 2 == 0 ? "Zombie Commander" : "Skeleton Master") + " §a4.2M§c❤", i % 4 * 3 - 4, 6 + i / 4 * 4, 2.2);
         chat("§a§lBUFF! §fYou found a §r§dBlessing of Power II§r§f!", "§e[SKULL] Wither Skull§f: Ah well.", "§cThe §r§c§lBLOOD DOOR§r§c has been opened!",
@@ -357,6 +362,102 @@ final class InPlayGameTest {
         look("den", 2, 2);
     }
 
+    private void park() {
+        go("foraging_1", "The Park", -360, 92, -10, "podzol", 0, 5);
+        hold("golden_axe", "TREECAPITATOR_AXE", "Toil Treecapitator", "EPIC AXE");
+        board("§aDark Thicket", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: The Park", " Server: mini20A", " Rain: 12m", "", profile(), "", "Skills: Foraging 40: 12%");
+        for (int i = 0; i < 3; i++) run("fill " + (x - 5 + i * 5) + " " + y + " " + (z + 8) + " " + (x - 5 + i * 5) + " " + (y + 7) + " " + (z + 8) + " dark_oak_log");
+        context.runOnClient(c -> {
+            for (int i = 0; i < 8; i++) event(new BlockMined("minecraft:dark_oak_log", new Vec3(x - 5, y + i, z + 8), now()));
+        });
+        chat("§9[Sacks] §r§a+512 §r§eitems§r§e.§r§8 (Last 30s.)", "§7[§a88§7] §7Melon: any party for spirits");
+        for (int i = 0; i < 3; i++) mob("wolf", "§8[§7Lv55§8] §2✿ §cPack Spirit §a6,000§f/§a6,000§c❤", i * 4 - 4, 7, 1.2);
+        settle(80);
+        look("park", 2, 2);
+    }
+
+    private void island() {
+        go("dynamic", "Private Island", 7, 100, 7, "grass_block", 0, 5);
+        board("§aYour Island", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Private Island", " Server: mini20A", " Crystals: 4", " Minions: 25/25", "", profile(), "", "Skills: Farming 50: 40%", "",
+                "Bank: 412M", " Interest: 12h");
+        for (int i = 0; i < 6; i++) run("setblock " + (x - 5 + i * 2) + " " + y + " " + (z + 6) + " chest");
+        chat("§eYou have §r§a5 items §r§estashed away!", "§7[§a88§7] §7Melon: visit me");
+        settle(80);
+        look("island", 1, 1);
+    }
+
+    private void commissions() {
+        go("mining_3", "Dwarven Mines", 60, 197, -90, "light_blue_wool", 0, 8);
+        hold("prismarine_shard", "DIVAN_DRILL", "Auspicious Divan's Drill", "MYTHIC DRILL");
+        board("§3Upper Mines", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Dwarven Mines", " Server: mini20A", "", profile(), "", "Commissions:", " Upper Mines Mithril: 40%", " Goblin Slayer: 12%",
+                " Lava Springs Titanium: 0%", " Mithril Miner: DONE", "", "Powders:", " Mithril: 1,234,567", " Gemstone: 812,345", " Glacite: 40,000", "",
+                "Forges:", " 1) Refined Mithril: 2h 12m", " 2) Ready!", "", "Pickaxe Ability:", " Pickobulus: Available");
+        for (int i = 0; i < 4; i++) mob("husk", "§8[§7Lv25§8] §cGoblin §a800§f/§a800§c❤", i * 4 - 6, 7, 2.2);
+        chat("§a§lMithril Miner §r§eCommission Complete! Visit the King §r§eto claim your rewards!", "§aYou received §f+1,204 §2᠅ Mithril Powder§a.",
+                "§a§lPickobulus §r§ais now available!");
+        settle(80);
+        look("commissions", 2, 2);
+    }
+
+    private void mineshaft() {
+        go("mineshaft", "Mineshaft", -190, 10, -160, "packed_ice", 0, 8);
+        hold("prismarine_shard", "DIVAN_DRILL", "Auspicious Divan's Drill", "MYTHIC DRILL");
+        board("§bGlacite Mineshafts", "§fPurse: §612,480,221", "§fCold: §b-32❄");
+        tab("Area: Mineshaft", " Server: mini20A", "", profile(), "", "Frozen Corpses:", " Lapis: NOT LOOTED", " Umber: NOT LOOTED", " Tungsten: LOOTED", "",
+                "Commissions:", " Corpse Looter: 50%", " Glacite Collector: 34%", "", "Pickaxe Ability:", " Pickobulus: 32s");
+        run("fill " + (x + 2) + " " + y + " " + (z + 8) + " " + (x + 6) + " " + (y + 3) + " " + (z + 9) + " magenta_stained_glass");
+        run("summon armor_stand " + (x - 3) + ".5 " + y + " " + (z + 6) + ".5 {Tags:[\"sbu_play\"],NoGravity:1b,ShowArms:1b,equipment:{head:{id:\"minecraft:sea_lantern\"},chest:{id:\"minecraft:leather_chestplate\"}}}");
+        chat("§5§lPRISTINE! §fYou found §a❈ Flawed Peridot Gemstone §8x24§f!", "§aYou received §f+204 §b᠅ Glacite Powder§a.");
+        settle(100);
+        look("mineshaft", 2, 2);
+    }
+
+    private void dungeonTab() {
+        context.runOnClient(c -> accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, texts("         Party (5)",
+                "[402] Player0 ☘ (Berserk XX)", "[312] Ash ♲ (Mage XLII)", "[280] Bay (Tank XL)", "[250] Oak (Healer XXX)", "[260] Elm (Archer XXXI)", "",
+                "       Player Stats", "Downed: NONE", " Time: N/A", " Revive: N/A", "", "Team Deaths: 0", " Your Milestone: ☠❻", "", "Discoveries: 3", " Secrets Found: 2",
+                " Crypts: 1", "", "       Dungeon Stats", "Dungeon: Catacombs", " Opened Rooms: 15", " Completed Rooms: 12", " Secrets Found: 41.1%",
+                " Time: 05m 33s", "", "Puzzles: (3)", " ???: [✦]", " Quiz: [✔]", " Tic Tac Toe: [✦]"))));
+    }
+
+    private void goldor() {
+        go("dungeon", "The Catacombs (F7)", 100, 115, 60, "deepslate_tiles", 0, 5);
+        hold("bow", "TERMINATOR", "Precise Terminator", "MYTHIC DUNGEON BOW");
+        raw(List.of("§712/29/26 §8m1A Goldor", "  ", " Early Winter 31st", " §77:50am", " §7⏣ §cThe Catacombs §7(F7)", "§fTime Elapsed: §a08m 33s", "§fCleared: §6100% §8(300)",
+                "          ", "§e[M] §bAsh §a24,180§c❤", "§e[T] §bBay §a31,000§c❤", "§e[H] §bOak §e9,100§c❤", "§e[A] §bElm §a18,000§c❤", "§ewww.hypixel.net"));
+        dungeonTab();
+        say("§aArcher Milestone §r§e❻§r§a: You have dealt §r§c9,204,000§r§a Total Damage so far! §r§a8m 10s");
+        for (String line : List.of("§4[BOSS] Maxor§r§c: §r§cWELL! WELL! WELL! LOOK WHO'S HERE!", "§4[BOSS] Storm§r§c: §r§cPathetic Maxor, just like expected.",
+                "§4[BOSS] Storm§r§c: §r§cI should have known that I stood no chance.", "§4[BOSS] Goldor§r§c: §r§cWho dares trespass into my domain?")) {
+            say(line);
+            context.waitTicks(30);
+        }
+        for (int i = 0; i < 3; i++) {
+            tag(i < 2 ? "§cInactive Terminal" : "§cNot Activated", i * 5 - 5, 8, 2);
+        }
+        chat("§bAsh§r§a activated a terminal! (§r§c1§r§a/7)", "§bElm§r§a completed a device! (§r§c2§r§a/7)", "§9Party §8> §b[MVP] Ash§f: 3 done");
+        settle(60);
+        // Next, score and the hit countdown: the fight needs all three, the last two in one panel.
+        look("goldor", 3, 2);
+    }
+
+    private void blaze() {
+        go("crimson_isle", "Crimson Isle", -480, 100, -900, "netherrack", 0, 8);
+        hold("diamond_sword", "HEARTMAW_DAGGER", "Heroic Mawdredge Dagger", "LEGENDARY SWORD");
+        board("§cSmoldering Tomb", "§fPurse: §612,480,221", "    ", "§fSlayer Quest", "§5Inferno Demonlord IV", "§eSlay the boss!");
+        tab("Area: Crimson Isle", " Server: mini74K", "", profile());
+        chat("§5§lSLAYER QUEST STARTED!", "   §5§l» §7Slay §c10,000 Combat XP §7worth of Blazes§7.");
+        mob("blaze", "§c☠ §bInferno Demonlord §a45M§c❤", 0, 5, 2.4);
+        tag("§eSpawned by: §bPlayer0", 0, 5, 2.15);
+        tag("§f§lASHEN ♨8 §c03:41", 0, 5, 2.65);
+        for (int i = 0; i < 6; i++) mob("blaze", "§8[§7Lv95§8] §c♨ §cSmoldering Blaze §a5.5M§f/§a5.5M§c❤", i % 3 * 5 - 5, 10 + i / 3 * 3, 2.4);
+        settle(60);
+        look("blaze", 2, 2);
+    }
+
     // --- how a scene is set up --------------------------------------------------------------------------------------
 
     /** A warp: a stage of one block to stand on, and the server tells where the player is. */
@@ -502,6 +603,14 @@ final class InPlayGameTest {
             });
             return out;
         });
+        String under = context.computeOnClient(c -> {
+            Rect chat = ChatBacking.lines();
+            int w = c.getWindow().getGuiScaledWidth(), h = c.getWindow().getGuiScaledHeight();
+            float half = ActionBarStyle.drawnWidth(net.minecraft.network.chat.Component.literal(BAR)) / 2f;
+            Rect line = new Rect(w / 2f - half, h - 69, 2 * half, 11);
+            return half > 0 && chat != null && chat.intersects(line) && !ChatStyle.beside(w) ? chat + " over " + line : "";
+        });
+        check.accept(name + ": chat leaves the line over the hotbar free " + under, under.isEmpty());
         check.accept(name + ": cards stand clear of the crosshair and of each other, none wide " + wrong, wrong.isEmpty());
     }
 

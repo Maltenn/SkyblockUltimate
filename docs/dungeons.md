@@ -2665,7 +2665,8 @@ New samples can correct the meter in either direction. A rewind of at least thre
 counts as a resync internally and never repeats a cycle alert. **Client** uses elapsed
 time when server readings are unavailable and shows `?` for lag.
 
-Lag is elapsed time less 50 ms per tick. Run lag sums completed phases with measurements,
+Lag is elapsed time less 50 ms per tick. The card shows it only with the details key held: nobody can act on it in a fight,
+and the run summary names what it cost. Run lag sums completed phases with measurements,
 including countdowns. Defeat, a new session, island, server or profile change, or switching
 the feature off clears the run silently.
 
@@ -2689,7 +2690,7 @@ the feature off clears the run silently.
 Under `dungeons.tick_timers.`, changes apply immediately. `hud` hides only the card when
 off. `storm`, `goldor` and `necron` enable individual timers, `lightning` and `pillar` the two
 rows on Storm's card, `pillar_alert` the Crush Storm alert and `crushes` the count with its last-pillar line. All default on.
-`unit` accepts `ticks`, `seconds` or `both` (default).
+`unit` accepts `ticks`, `seconds` or `both`; the default is `seconds`.
 
 | Setting | Default ticks | Range |
 | --- | ---: | ---: |
