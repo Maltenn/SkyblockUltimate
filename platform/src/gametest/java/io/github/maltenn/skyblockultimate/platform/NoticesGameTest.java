@@ -163,7 +163,7 @@ final class NoticesGameTest {
                 .stream().anyMatch(m -> m.content().getString().matches("(?s)\\[SBU] [\\d.]+ ms {2}\\S+ {2}\\(\\d+/s\\)"))));
     }
 
-    /** Space is a jump first: it moves the dialogue on only while a jump could not matter. */
+    /** Space is a jump first: it closes the dialogue box only while a jump could not matter. */
     private void space() {
         var host = NpcDialogueHost.instance();
         var settings = mod.kernel().settings();
@@ -172,7 +172,7 @@ final class NoticesGameTest {
             settings.override(NpcDialogueHost.SPACE, true);
         });
         try {
-            check.accept("on quiet ground Space moves the dialogue on", advances(host));
+            check.accept("on quiet ground Space closes the box", advances(host));
             context.getInput().holdKey(options -> options.keyUp);
             check.accept("walking, it stays a jump", !advances(host));
             context.getInput().releaseKey(options -> options.keyUp);
@@ -180,9 +180,9 @@ final class NoticesGameTest {
             check.accept("sneaking too", !advances(host));
             context.getInput().releaseKey(options -> options.keyShift);
             island("dungeon");
-            check.accept("in a dungeon too", !advances(host));
+            check.accept("in a dungeon there is no box at all", !opens(host));
             island("kuudra");
-            check.accept("against Kuudra too", !advances(host));
+            check.accept("against Kuudra neither", !opens(host));
             island("garden");
             SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_SLAYER);
             check.accept("a slayer quest is read", until(() -> mod.session().values().get(BOSS).isPresent()));
@@ -195,8 +195,16 @@ final class NoticesGameTest {
             context.waitFor(c -> c.player.hurtTime > 0, 100);
             context.waitTicks(2);
             check.accept("just hurt too", !advances(host));
+            context.runOnClient(c -> {
+                host.model().reset();
+                host.talkTo("Tester");
+                host.onChat("[NPC] Tester: You are bleeding, " + UUID.randomUUID());
+            });
+            check.accept("a box opens", until(() -> host.model().open()));
+            world.getServer().runCommand("damage @p 1 minecraft:generic");
+            check.accept("a hit sends the box away", until(() -> Minecraft.getInstance().player.hurtTime > 0 && !host.model().open()));
             context.waitTicks(105);
-            check.accept("and in peace again it moves on", advances(host));
+            check.accept("and in peace again it closes the box", advances(host));
         } finally {
             context.getInput().releaseKey(options -> options.keyUp);
             context.getInput().releaseKey(options -> options.keyShift);
@@ -213,24 +221,23 @@ final class NoticesGameTest {
         }
     }
 
-    /** Two fresh lines, the first typed out, then Space: whether the second one shows. */
+    /** A fresh line, then Space: whether that closed the box. */
     private boolean advances(NpcDialogueHost host) {
+        check.accept("the box opens", opens(host));
+        return context.computeOnClient(c -> NpcDialogueHost.onKey(InputConstants.KEY_SPACE, true) && !host.model().open());
+    }
+
+    private boolean opens(NpcDialogueHost host) {
         context.runOnClient(c -> host.model().reset());
         context.waitTicks(3);
         context.waitFor(c -> c.player.onGround(), 100);
         String who = "Tester " + UUID.randomUUID().toString().substring(0, 4);
         context.runOnClient(c -> {
             host.talkTo(who);
-            host.onChat("[NPC] " + who + ": One.");
-            host.onChat("[NPC] " + who + ": Two.");
+            host.onChat("[NPC] " + who + ": One line that takes a moment to read, so that the box is still there.");
         });
-        check.accept("the box opens", until(() -> host.model().open()));
-        until(() -> host.model().typedOut(host.clock()));
-        check.accept("on its first line", client(() -> host.model().number() == 1));
-        return context.computeOnClient(c -> {
-            boolean took = NpcDialogueHost.onKey(InputConstants.KEY_SPACE, true);
-            return took && (host.model().number() == 2 || !host.model().open());
-        });
+        context.waitTicks(10);
+        return client(() -> host.model().open());
     }
 
     private void island(String mode) {

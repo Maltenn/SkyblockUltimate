@@ -132,6 +132,7 @@ public final class TourStage {
     private final StatBars.Bar tileHealth = new StatBars.Bar(true);
     private final SeasonEdge edges = new SeasonEdge();
     private final NpcDialogue dialogue = new NpcDialogue();
+    private final DialogueView.Page page = new DialogueView.Page();
     private GuiGraphicsExtractor graphics;
     private MinecraftPainter out;
     private Theme theme;
@@ -968,7 +969,7 @@ public final class TourStage {
         float y = side ? 10 : 30;
         chest(menuTheme(), x, y, side);
         float below = y + 78 + 8;
-        if (below + 60 < h - DialogueView.TOP - 4) {
+        if (below + 60 < h - (DialogueView.BOTTOM - NPC_DROP) - DialogueView.FRAME - 8) {
             Theme inventory = settings.get(Appearance.SURFACE_CONTAINERS) ? menuTheme() : null;
             panel(inventory, x, below, 176, 60);
             title(inventory, "Inventory", x + 8, below + 6);
@@ -1075,6 +1076,9 @@ public final class TourStage {
         out.fillRect(x + 17, y + 1, 1, 17, 0, 0xFFFFFFFF);
     }
 
+    /** The samples have no hotbar, so the box stands lower than in the game. */
+    private static final float NPC_DROP = DialogueView.BOTTOM - 8;
+
     /** An NPC talking: in our box, or as the line Hypixel puts in chat. */
     private void npc() {
         if (!settings.get(Appearance.SURFACE_NPC_DIALOGUE)) {
@@ -1084,11 +1088,13 @@ public final class TourStage {
             graphics.text(font, line, 6, Math.round(h) - 28, -1, true);
             return;
         }
-        DialogueView.Layout layout = DialogueView.paint(out, theme, MEASURE, dialogue, w, h, "Enter", now(), !still());
+        out.pushTransform(0, NPC_DROP, 1);
+        DialogueView.Layout layout = DialogueView.paint(out, theme, MEASURE, dialogue, page, w, h, DialogueView.Place.OVER_HOTBAR, "Enter", now(), !still());
         Rect face = layout.portrait();
-        PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), Math.round(face.x()) + 6,
-                Math.round(face.y()) + 12, Math.round(face.width()) - 12);
+        PlayerFaceExtractor.extractRenderState(graphics, DefaultPlayerSkin.getDefaultSkin(), Math.round(face.x()) + 5,
+                Math.round(face.y() + NPC_DROP) + 8, Math.round(face.width()) - 10);
         DialogueView.paintPortraitOverlay(out, theme, layout);
+        out.popTransform();
     }
 
     // ---- pause menu -----------------------------------------------------------------------------
