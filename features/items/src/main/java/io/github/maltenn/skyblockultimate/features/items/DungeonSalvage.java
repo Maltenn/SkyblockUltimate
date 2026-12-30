@@ -42,7 +42,8 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
 
     public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "marks", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-    public static final Setting<Boolean> GUARD = Setting.toggle(PREFIX + "guard", true);
+    /** Off by default: the K says it, SkyBlock has its own Confirm Salvage, and a bad sale is {@link ItemProtection}'s. */
+    public static final Setting<Boolean> GUARD = Setting.toggle(PREFIX + "guard", false);
     public static final Setting<Long> SAFE_VALUE = Setting.wholeNumber(PREFIX + "safe_value", 100_000, 0, Long.MAX_VALUE);
     public static final Setting<Long> KEEP_QUALITY = Setting.wholeNumber(PREFIX + "keep_quality", 50, 0, 50);
     public static final Setting<Boolean> KEEP_STARRED = Setting.toggle(PREFIX + "keep_starred", true);

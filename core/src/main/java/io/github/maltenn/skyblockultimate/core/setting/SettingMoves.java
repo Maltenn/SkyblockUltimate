@@ -124,7 +124,7 @@ final class SettingMoves {
     }
 
     /** The last change of defaults in {@link #once}. */
-    static final int DEFAULTS = 2;
+    static final int DEFAULTS = 3;
 
     /**
      * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
@@ -135,6 +135,7 @@ final class SettingMoves {
     static void once(Map<Id, JsonElement> saved, JsonElement done) {
         var moves = new SettingMoves(saved);
         if (number(done) < 2) moves.calmGuards();
+        if (number(done) < 3) moves.fewerGuards();
         if (number(done) >= 1) return;
         moves.reminders();
         // The chat's look hid lines on its own. It does so through Chat filter now.
@@ -151,6 +152,19 @@ final class SettingMoves {
         if ("legendary".equals(text("items.protection.min_rarity"))) take("items.protection.min_rarity");
         if (is(saved.get(id("items.museum.guard")), true)) take("items.museum.guard");
         if (number(saved.get(id("items.dungeon_salvage.keep_quality"))) == 45) take("items.dungeon_salvage.keep_quality");
+    }
+
+    /**
+     * Using, crafting, salvaging and trading an item ask nothing any more (Marc, 2026-12-30: "it even asks me before I drink
+     * a god potion"). A stored old default follows; other limits and lists stay.
+     */
+    private void fewerGuards() {
+        for (String on : List.of("items.protect_use.enabled", "items.quick_craft.enabled", "items.protection.salvage",
+                "items.protection.trade", "items.dungeon_salvage.guard")) {
+            if (is(saved.get(id(on)), true)) take(on);
+        }
+        if (number(saved.get(id("items.protection.sell_min_loss"))) == 100_000) take("items.protection.sell_min_loss");
+        if ("Recombobulator 3000, Booster Cookie".equals(text("items.bulk_sell.keep"))) take("items.bulk_sell.keep");
     }
 
     /**

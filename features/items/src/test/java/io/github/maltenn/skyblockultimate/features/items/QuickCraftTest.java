@@ -47,6 +47,9 @@ class QuickCraftTest {
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         settings = harness.kernel().settings();
+        assertTrue(craft(expensive).isEmpty(), "a dear result is no loss");
+        settings.set(Setting.toggle("items.quick_craft.enabled", false), true);
+        harness.kernel().features().refresh();
         harness.kernel().services().get(Triggers.class).listen(QuickCraftGuard.STOPPED, events::add);
     }
 
@@ -66,6 +69,7 @@ class QuickCraftTest {
         assertEquals(950_000_000.0, values.get(QuickCraftGuard.KEPT).orElseThrow());
         assertTrue(craft(expensive).isEmpty());
         assertEquals(0.0, values.get(QuickCraftGuard.KEPT).orElseThrow());
+        assertTrue(craft(expensive).isEmpty(), "the yes holds for the next one of the same");
         assertEquals(1L, values.get(QuickCraftGuard.BLOCKED).orElseThrow());
         assertEquals(expensive.name(), values.get(QuickCraftGuard.LAST).orElseThrow());
         assertEquals(List.of(Map.of("item", expensive.name(), "value", 950_000_000.0, "reason", reason)), events);
@@ -120,7 +124,7 @@ class QuickCraftTest {
         assertTrue(guard.check(unknown, Action.DROP).isEmpty());
         assertTrue(guard.check(unknown, Action.SELL).isEmpty());
         assertTrue(craft(unknown).isPresent());
-        settings.set(Setting.toggle("items.quick_craft.enabled", true), false);
+        settings.set(Setting.toggle("items.quick_craft.enabled", false), false);
         harness.kernel().features().refresh();
         assertTrue(craft(expensive).isEmpty());
         assertTrue(harness.session().values().get(QuickCraftGuard.BLOCKED).isEmpty());

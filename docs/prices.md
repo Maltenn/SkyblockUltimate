@@ -222,15 +222,15 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min`, `.sought` |
-| `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, guard on keepers, value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
+| `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, a guard on keepers (off by default), value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
-| `items.protection` | Warns before bad NPC sales, salvage and trades, and before anything happens to a locked item. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
-| `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
-| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
+| `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
+| `items.quick_craft` | Off by default. Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
+| `items.protect_use` | Off by default. Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.evolving`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (3) |
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
@@ -2289,7 +2289,7 @@ The first matching rule wins.
    Plain gear is safe only when the unit value times the stack size is strictly below
    the limit. More expensive gear gets no verdict.
 
-The guard stops a keeper on salvage or NPC sale, except one that only the Museum misses: that is a mark, not a lock.
+The guard is off by default (Marc, 2026-12-30): the K says it, and SkyBlock has its own Confirm Salvage. Turned on, it stops a keeper on salvage or NPC sale, except one that only the Museum misses: that is a mark, not a lock.
 Repeat the same input within three seconds to confirm. The Salvage and Confirm Salvage buttons do not ask again about it. The session value `dungeon_salvage.blocked` counts stopped inputs, including a
 bulk action once. The trigger of the same name fires per protected stack with `item` (name),
 `reason` and `action` (`salvage` or `sell`). `items.protection` independently handles locks,
@@ -2304,7 +2304,7 @@ No reference confirms a potion name without VIII, so that variant is excluded.
 ### Settings
 
 `items.dungeon_salvage.enabled` defaults to on across SkyBlock. Under `items.dungeon_salvage.`,
-`marks`, `tooltip` and `guard` switch the three parts independently and default to on.
+`marks` and `tooltip` default to on, `guard` to off. They switch the three parts independently.
 `keep_starred`, `keep_shiny` and `keep_museum` also default to on. `safe_value` defaults to 100,000 coins
 (0 to Long.MAX_VALUE). `keep_quality` defaults to 50, perfect rolls only (0 to 50; it was 45 until 2026-12-29).
 
@@ -2619,7 +2619,7 @@ The label previews the next Tab choice and shows its position only for multiple 
 The [Huntrap guard](foraging.md#huntrap-guard-598) uses `Action.MENU` for pickup, shift-click and number-key swaps on a menu’s own slots when no other action recognises the menu.
 
 Drops, NPC sales, salvage and trades use whole-stack value (`min_value` defaults to 1M, 0 disables it), rarity
-(`min_rarity` defaults to legendary, including pet tiers) and the same lock list. Hold an item and
+(`min_rarity` is off by default, includes pet tiers) and the same lock list. Hold an item and
 run `/sbu protect` to toggle its slot lock. The comma-separated `items.protection.locked` setting
 stores a UUID when present and otherwise the item ID, covering every stack of that ID.
 
@@ -2631,10 +2631,27 @@ button that completes it does not ask again. `min_rarity` is `off` by default (i
 from `min_value` (1M coins). A shop that pays nearly the full worth is never asked about. Locked items always ask, whatever
 the switches say. Saved old defaults follow once (`SettingMoves.calmGuards`).
 
-The `sell`, `salvage` and `trade` switches default on. NPC sales also warn when the NPC pays
+**Fewer still (Marc, 2026-12-30: "It even asks me before I drink a god potion").** Being rare or dear is never a reason to
+ask. A question by default needs three things: the player loses something for good, it is likely a mistake, and SkyBlock does
+not ask itself. What is left:
+
+| Asks by default | When |
+| --- | --- |
+| Locked items and slots | always, the player asked for it |
+| Sale to an NPC | pays under half and loses 1M coins or more |
+| Sell Inventory or Sacks Now | 500k or more lost on items going for under half |
+| [Bazaar order](#bazaar-order-check-itemsorder_guard), [BIN auction](#one-more-click-for-a-bin-far-from-the-market) | the typed price is far off |
+| [Supercraft](#supercraft-loss-guard-itemssupercraft_loss) | the materials sell for far more than the result |
+| [Inferno Minion fuel](#inferno-minion) | a click that would throw burning fuel away (Marc, 2026-12-28) |
+
+Using an item, Quick Craft, salvage and trades ask nothing: `items.protect_use`, `items.quick_craft`, `salvage`, `trade` and
+`dungeon_salvage.guard` are off, and `bulk_sell.keep` is empty. Each can be turned on. Saved old defaults follow once
+(`SettingMoves.fewerGuards`). A new guard follows the same three points.
+
+The `sell` switch defaults on, `salvage` and `trade` off. NPC sales also warn when the NPC pays
 strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
-`sell_min_loss` (default 100,000 coins). Both quotes must be known for this check. For example,
-selling 25 gems worth 5,000 each at 1,000 each loses exactly 100,000 coins and triggers a warning.
+`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). Both quotes must be known for this check. For example,
+selling 250 gems worth 5,000 each at 1,000 each loses exactly 1M coins and triggers a warning.
 
 The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in
 recognised menus: a shop, a salvage menu and a trade take an item on a plain click too. A click that would also
@@ -2946,7 +2963,8 @@ and catalogue pictures live, especially items without a known appearance.
 
 ## Quick craft (#272)
 
-`items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks
+Off by default since 2026-12-30: a dear result is no loss, and the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) covers
+a bad Supercraft. `items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks
 the output stack at or above `min_value` (100,000 coins by default). It uses the item ID or,
 for icons without one, a price lookup by plain name. Ingredient costs are outside this estimate.
 With `unknown` on (default), missing prices prompt at `min_rarity` (default rare) or when rarity
@@ -2954,7 +2972,8 @@ is missing. Choose `off` to prompt for every unknown price. Use `allow` for case
 or names separated by spaces or commas. Comma-delimited phrases also match as full names.
 Each word still counts separately, so use an ID for a precise exception.
 
-Click the same suggestion again within 3 seconds to confirm. `items.quick_craft_blocked` counts
+Click the same suggestion again within 3 seconds to confirm. The yes holds for 60 seconds after each craft: making six gems
+stopped every other click before (recording 2026-12-30). `items.quick_craft_blocked` counts
 stopped clicks this session and `items.quick_craft_last` gives the last name. Confirmation reverses
 the known output value in `items.quick_craft_kept_value`. Each stop fires `items.quick_craft_stopped`
 with `item`, `value` (−1 if unknown) and `reason`. Hook failures let the click through.
@@ -2971,6 +2990,8 @@ allow list. The first click lights that one up while the second counts. Its tool
 untouched. SkyHanni darkens everything outside a curated list; ours leaves cheap results bright.
 
 ## Consumable use guard (#371)
+
+**Off by default** (Marc, 2026-12-30): using an item is what it is for. Whoever wants it turns on Consumable protection.
 
 On any SkyBlock island, `items.protect_use` checks right-clicks in the air and on blocks.
 It recognizes [lore hints](game-state.md#consumable-lore-hints-371) so new items with matching
@@ -5236,8 +5257,8 @@ items" are filled in from your inventory or sacks only when they add up to Hypix
 the Instasell Ignore List and category pages leave products out.
 
 The first click is held back, and a second within three seconds sells, when items at under half price lose
-`min_loss` (500,000) coins together, or the sale holds something from `keep` (Recombobulator 3000 and Booster
-Cookie), an item locked with `/sbu protect`, or a stack in a [locked slot](#slot-locks-436-itemsslot_lock). An
+`min_loss` (500,000) coins together, or the sale holds something from `keep` (empty by default: a fair sale is no
+loss, however rare the item), an item locked with `/sbu protect`, or a stack in a [locked slot](#slot-locks-436-itemsslot_lock). An
 item hidden inside "Other items" is only noticed when that sum agrees.
 
 **Text.** Button names and lines come word for word from our recording of 2026-12-14. No reference mod reads them.
