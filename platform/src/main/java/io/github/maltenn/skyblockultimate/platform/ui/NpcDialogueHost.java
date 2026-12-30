@@ -374,7 +374,8 @@ public final class NpcDialogueHost {
                 return false;
             }
             String who = npc.get().name();
-            return talk.hears(who, npc.get().text(), model.open() && who.equals(model.speaker()), clock)
+            return talk.hears(who, npc.get().text(), model.open() && who.equals(model.speaker()),
+                    Islands.id(island.get().orElse("")), clock)
                     && model.offer(who, npc.get().text(), clock);
         } catch (RuntimeException e) {
             fail(e);
