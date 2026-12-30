@@ -277,6 +277,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.gear_score` | observed | Skyblocker ItemUtilsTest.java · `Gear Score: 1561 (5000)` |
 | `item.lore.gem_slots` | observed | live recording 2026-12-14 · Skyblocker ItemUtilsTest.java · `[⚔] [⚔]` |
 | `item.lore.ability` | observed | Skyblocker ItemAbility.java · `Ability: Wither Impact  RIGHT CLICK` |
+| `item.lore.breaking_power` | observed | live recording 2026-12-14 · `Breaking Power 10` |
 | `item.lore.set_bonus` | observed | Skyblocker ItemUtilsTest.java · `Full Set Bonus: Witherborn (0/4)` |
 | `item.lore.mana_cost` | observed | Skyblocker ItemAbility.java · `Mana Cost: 150` |
 | `item.lore.cooldown` | observed | Skyblocker ItemAbility.java · `Cooldown: 120s` |

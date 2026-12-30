@@ -1582,6 +1582,32 @@
           ]
         },
         {
+          "id": "item_compare",
+          "title": "Item comparison",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Wear armor and keep a weapon and a tool in the hotbar",
+            "Hold V over other armor in the Auction House",
+            "Hold V over another sword, then a tool",
+            "Open the Equipment menu, then hold V over another belt",
+            "Press Shift+V on one ring, then hold V over a second"
+          ],
+          "judge": [
+            "Plus and minus fit the lore of both items",
+            "Dungeon numbers stand in brackets",
+            "The auction price stays under the comparison",
+            "The belt is compared with the worn one",
+            "The second ring is compared with the pinned one"
+          ],
+          "features": [
+            "item-compare"
+          ],
+          "enable": [
+            "items.compare"
+          ],
+          "optional": true
+        },
+        {
           "id": "item_details",
           "title": "Item details",
           "where": "Anywhere, Auction House for samples",

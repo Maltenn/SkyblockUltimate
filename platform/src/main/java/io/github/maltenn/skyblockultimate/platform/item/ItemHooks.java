@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
+import io.github.maltenn.skyblockultimate.domain.item.LoreLayout;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -400,6 +401,37 @@ public final class ItemHooks {
         nameOnly = held;
     }
 
+    private BooleanSupplier comparing = () -> false;
+
+    /** While this holds, the tooltip of a piece of gear says what it changes against the one it would replace. */
+    public void comparing(BooleanSupplier held) {
+        comparing = held;
+    }
+
+    /** Puts the comparison in place of the lore. False leaves the tooltip to be written as usual. */
+    private boolean compare(ItemStack stack, List<Component> lines) {
+        var item = bridge.read(stack);
+        if (item.isEmpty()) return false;
+        var comparison = tooltips.comparison(item.get());
+        if (comparison.isEmpty()) return false;
+        boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
+        List<Component> written = new java.util.ArrayList<>(comparison.size() + 1);
+        for (var line : comparison) {
+            var text = Component.empty();
+            for (var span : line.spans()) {
+                text.append(Component.literal(span.text()).withStyle(style -> style.withColor(span.rgb())
+                        .withBold(span.bold()).withItalic(false).withInsertion(styled ? TooltipStyle.TRAY : null)));
+            }
+            written.add(text);
+        }
+        ItemStack display = ItemLookHook.tooltip(stack, lines);
+        ItemViewKeys.keepFoot(lines, GameTexts::plain, plain -> LoreLayout.of(plain, i -> false, patterns).rarityLine());
+        if (!styled && lines.size() > 1) written.add(Component.empty());
+        lines.addAll(1, written);
+        if (styled) TooltipStyle.compare(display, item.get(), patterns);
+        return true;
+    }
+
     public ItemBridge bridge() {
         return bridge;
     }
@@ -413,6 +445,14 @@ public final class ItemHooks {
             Pattern rule = patterns.apply(LorePatterns.SEPARATOR);
             ItemViewKeys.keepName(lines, GameTexts::plain, line -> rule.matcher(line).matches());
             return;
+        }
+        if (comparing.getAsBoolean() && !lines.isEmpty() && onSkyblock.getAsBoolean() && Minecraft.getInstance().isSameThread()) {
+            try {
+                if (compare(stack, lines)) return;
+            } catch (RuntimeException | LinkageError e) {
+                comparing = () -> false;
+                LOG.warn("Item comparison is off for this session", e);
+            }
         }
         boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
         if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {

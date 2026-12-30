@@ -57,9 +57,14 @@ final class ItemCard {
     private static final int MAX_CONTEXT_ROWS = 2;
     private static final int GOLD = 0xFFAA00;
 
-    /** What the card is made from. */
+    /**
+     * What the card is made from.
+     *
+     * @param compare whether {@code context} is a comparison: it then stands above what is left of the lore
+     */
     record Input(ItemStack stack, SkyblockItem item, PriceCard price, FormattedCharSequence name,
-                 List<FormattedCharSequence> lore, List<FormattedCharSequence> context, boolean shift, boolean ctrl) {
+                 List<FormattedCharSequence> lore, List<FormattedCharSequence> context, boolean shift, boolean ctrl,
+                 boolean compare) {
     }
 
     /** What every draw needs. */
@@ -178,11 +183,19 @@ final class ItemCard {
                 ? List.of(new Text(List.of(text(input.context().size() + " more with Ctrl", TextStyle.CAPTION,
                         theme.color(ThemeTokens.TEXT_MUTED))), false))
                 : context();
+        if (input.compare()) {
+            List<Block> rest = blocks;
+            blocks = new ArrayList<>(context);
+            context = rest;
+        }
         if (!context.isEmpty()) {
             if (!blocks.isEmpty()) {
                 blocks.add(new Gap(compact ? 2 : 3));
-                blocks.add(new Rule());
-                blocks.add(new Gap(compact ? 2 : 3));
+                // What a menu adds to an item begins with a rule of its own.
+                if (!(context.getFirst() instanceof Rule)) {
+                    blocks.add(new Rule());
+                    blocks.add(new Gap(compact ? 2 : 3));
+                }
             }
             blocks.addAll(context);
         }
@@ -261,7 +274,7 @@ final class ItemCard {
     /** Lines other features added to the item: a few at once, the rest and the upgrade detail with Shift. */
     private List<Block> context() {
         List<Block> rows = new ArrayList<>();
-        int shown = input.shift() || input.context().size() <= MAX_CONTEXT_ROWS + 1 ? input.context().size() : MAX_CONTEXT_ROWS;
+        int shown = input.shift() || input.compare() || input.context().size() <= MAX_CONTEXT_ROWS + 1 ? input.context().size() : MAX_CONTEXT_ROWS;
         for (FormattedCharSequence text : input.context().subList(0, shown)) {
             String plain = StyledText.plain(text);
             int colon = plain.indexOf(": ");
@@ -1263,10 +1276,11 @@ final class ItemCard {
                 : Component.literal(text).withStyle(s)).getVisualOrderText();
     }
 
-    /** A line of one of our features: its one colour through the same table as the lore. */
+    /** A line of one of our features: its colours through the same table as the lore. */
     private FormattedCharSequence own(FormattedCharSequence text) {
         var color = StyledText.firstStyle(text).getColor();
-        return color == null ? lore(text) : flat(text, TextStyle.BODY, server(color.getValue()));
+        return color == null || !text.accept((index, style, codepoint) -> Character.isWhitespace(codepoint)
+                || color.equals(style.getColor())) ? lore(text) : flat(text, TextStyle.BODY, server(color.getValue()));
     }
 
     private static int server(int rgb) {

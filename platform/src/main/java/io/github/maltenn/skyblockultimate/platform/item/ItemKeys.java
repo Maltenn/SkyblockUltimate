@@ -53,6 +53,13 @@ public final class ItemKeys {
         pinAction = action;
     }
 
+    private Predicate<KeyEvent> pins = key -> false;
+
+    /** Which press pins the hovered item, so that others are compared with it. */
+    public void comparing(Predicate<KeyEvent> press) {
+        pins = press;
+    }
+
     private KeyMapping buy;
     private BooleanSupplier buyEnabled = () -> false;
 
@@ -362,6 +369,7 @@ public final class ItemKeys {
                 var action = pinAction.get();
                 if (action.isPresent()) return lookup(screen, action.get());
             }
+            if (pins.test(key)) return lookup(screen, "compare_pin");
             if (buy != null && buy.matches(key) && buyEnabled.getAsBoolean()) return lookup(screen, "buy_list");
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {

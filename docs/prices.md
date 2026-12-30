@@ -243,6 +243,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| [`items.compare`](#item-comparison-itemscompare) | Hold V over gear: what it changes against the worn piece, the hotbar weapon or tool, or a pinned item | `compare.price`, the key in Controls |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, worn mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
@@ -294,6 +295,38 @@ Needs recording. Run the optional **Item details** playtest. Recordings omit cus
 so also compare the stack fields directly. Check the paid wording and sum, the key
 `additional_coins`, which maxed pets hide candy, current egg thresholds and whether
 `blocks_walked` exists before step one. The time zone of legacy text dates is unknown.
+
+## Item comparison (`items.compare`)
+
+On by default. Hold **V** over gear in any menu (**Compare hovered item** in Minecraft's Controls) and the
+tooltip says what the item changes, instead of what it is. Name, rarity line and what the menu wrote below
+(price, seller) stay. It sends nothing.
+
+| Hovered | Compared with |
+| --- | --- |
+| Helmet, chestplate, leggings, boots | the worn piece |
+| Necklace, cloak, belt, gloves or bracelet | the worn piece; look into the Equipment menu once |
+| Weapon or tool | the one in the hotbar for the same job, then the one in the hand, then the rarest. A sword may take the place of any sword; other tools only of one for the same job |
+| Anything, after **Shift** together with V over another item of its kind | that pinned item. The same press on it takes the pin away; ten minutes without a use as well |
+| Pets and accessories | only a pinned one |
+
+- **Stats:** `Health: 350 +15 (+395)` is the new value, the change, and in brackets the change in dungeons, as
+  the game's lore writes them. In a dungeon the dungeon numbers come first and stand alone. Stars have a line.
+- **Enchantments** gained and lost, ultimate first, then by what they are worth. Levels that rise or fall say the old one.
+- **Bonus** and **ability** lines name what is lost and gained, for worn armor with the pieces of the set.
+- **Overall** is one sum such as `+6.7% damage, +3.9% defense` ([how](research/upgrade-value.md)). It stays away when it
+  could mislead: another job, two different weapons, an enchantment the tables do not know, a tool's fortune for
+  one crop or block, equipment seen without its enchantments, inside a dungeon. For another armor piece or tool it
+  reads **Without bonuses**, because no table weighs set bonuses and passive text.
+- **Price** (`items.compare.price`): the auction's own price, else what copies like it cost, against the same for yours.
+  Not shown on Ironman. A difference below 2% is "about the same".
+
+The comparison is worked out once per hovered item and again only after a change of worn gear, inventory, island or
+prices. Code: `ItemCompare` picks the other item, `GearFacts` reads the lore, `GearDiff` writes the lines,
+`UpgradeWorth.changes` makes the sum, and the experimental `Tooltips.compare` puts it into the tooltip.
+
+Limits: percentages use the totals of a finished player. Passive text without a header and the damage of abilities are
+not compared. Not checked live yet (playtest step **Item comparison**).
 
 ## Armour colours (`items.armor_color`)
 
