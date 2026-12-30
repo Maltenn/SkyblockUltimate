@@ -4174,7 +4174,7 @@ never presses the key or changes movement, and never switches sprint back on by 
 
 | Setting | What |
 | --- | --- |
-| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option on Hold |
+| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option back to what it was before the feature first set it, or to what you last chose in Controls |
 | `icon` | `always` (default) or `on`, only while sprint is on |
 | `color` | Color of the running figure, else the accent color |
 
