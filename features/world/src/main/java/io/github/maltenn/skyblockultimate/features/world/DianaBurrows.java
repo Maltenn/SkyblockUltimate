@@ -74,6 +74,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<String> COLOR_UNKNOWN = Setting.color(PREFIX + "color_unknown", "FFC0CAF5");
 
     public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).more();
+    public static final Setting<Boolean> ARROW_WORDS = Setting.toggle(PREFIX + "arrow_words", true).more().onlyIf(ARROW);
+    static final ValueKey<String> ARROW_RANGE = ValueKey.of("diana.arrow_range", String.class);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<String> GUESS_COLOR = Setting.color(PREFIX + "guess_color", "FFB18CFF").onlyIf(GUESS);
 
@@ -150,7 +152,8 @@ public final class DianaBurrows implements Feature {
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, start, mob, treasure, distance;
-    private ValuePublisher<String> next;
+    private ValuePublisher<String> next, arrowRange;
+    private SpadeGuesser.Arrow arrow;
     private String hint;
     public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks").more();
     public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true).more();
@@ -231,6 +234,7 @@ public final class DianaBurrows implements Feature {
         mob = context.own(values.publish(MOB));
         treasure = context.own(values.publish(TREASURE));
         next = context.own(values.publish(NEXT));
+        arrowRange = context.own(values.publish(ARROW_RANGE));
         distance = context.own(values.publish(DISTANCE));
         guesser = new SpadeGuesser(context, values, particles, position, chains, kept.guesses);
         count = context.own(values.publish(CHAINS_ACTIVE));
@@ -342,7 +346,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS, THROUGH_WALLS,
-                CAST_ADVICE, ALL_CHAINS, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
+                CAST_ADVICE, ALL_CHAINS, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, ARROW_WORDS, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
@@ -554,6 +558,8 @@ public final class DianaBurrows implements Feature {
             treasure.clear();
             next.clear();
             distance.clear();
+            arrow = null;
+            arrowRange.clear();
             clearRoute();
             draw(List.of(), null);
             return;
@@ -599,7 +605,10 @@ public final class DianaBurrows implements Feature {
                         .map(Burrow::centre).toList(), landings);
         if (place == null) castFrom.clear();
         else castFrom.set(place);
-        boolean needed = failed || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
+        arrow = player == null ? null : guesser.arrowAt(player, now);
+        if (arrow == null) arrowRange.clear();
+        else arrowRange.set(arrow.band().value);
+        boolean needed = failed || arrow != null || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::pulse);
         if (!needed && timer != null) {
             timer.close();
@@ -856,6 +865,8 @@ public final class DianaBurrows implements Feature {
                 for (var other : guesser.others(b)) output.add(new Shape.Outline(
                         Box.block(other.x(), other.y(), other.z()).grow(.02), OTHER_COLOUR, false, false));
         }
+        if (arrow != null && settings.get(ARROW_WORDS) && !rare())
+            output.add(new Shape.Label(arrow.top(), arrow.band().words, colour(BurrowKind.GUESS, false), false, false));
         if (!drawn.equals(output)) {
             drawn = List.copyOf(output);
             shapes.set(drawn);

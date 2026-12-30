@@ -370,6 +370,10 @@ Read the last one before picking up anything the other side started.
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
+- **Small player wishes (#1685, 2026-12-30):** Diana arrows say Near, Medium or Far (`diana.arrow_range`), pets past the maximum say which level they would be (`PetLeveling.uncapped`), a wasted terminal
+  click flashes (`dungeons.wasted_clicks`; clicks a terminal did not take come from `TermView.listen`), and the button that buys an overpriced BIN says how much too much. Big text (`Alerts.title`) lies behind an open
+  menu: a warning about a menu goes on the button itself, with `Tooltips.addMenu`.
+
 - **Accessory Power page (#1659, 2026-12-30):** `/sbu ap` ranks every accessory by coins per AP, craft or buy, with what the player still has to unlock ([how](docs/prices.md#the-accessory-power-page-sbu-ap-1659)).
   A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.
   A need nobody has seen is "Check …", never locked or done.
@@ -380,6 +384,9 @@ Read the last one before picking up anything the other side started.
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
+
+- **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
+  A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).
 
 - **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
   Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.
