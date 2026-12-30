@@ -353,6 +353,19 @@ class ItemsTest {
         assertEquals(3L, values.get(ItemProtection.BLOCKED).orElseThrow());
     }
 
+    /** The default loss of a bad sale must not switch off a lower "Guard from". */
+    @Test
+    void aLowerLimitAlsoGuardsSales() {
+        var guard = harness.services().itemGuard();
+        harness.prices().bazaar("GEM", 510_000, 500_000).npc("GEM", 10);
+        var gem = item("{\"id\":\"GEM\"}", "Gem", 1);
+        assertTrue(guard.check(gem, Action.SELL).isEmpty(), "under a million");
+        harness.kernel().settings().set(ItemProtection.MIN_VALUE, 200_000L);
+        assertTrue(guard.check(gem, Action.SELL).isPresent());
+        harness.prices().npc("GEM", 400_000);
+        assertTrue(guard.check(item("{\"id\":\"GEM\"}", "Gem", 1), Action.SELL).isEmpty(), "nearly the full worth");
+    }
+
     @Test
     void protectionByValueAndRarity() {
         var guard = harness.services().itemGuard();
