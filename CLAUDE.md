@@ -370,6 +370,9 @@ Read the last one before picking up anything the other side started.
 - **More damage (Marc, 2026-12-30, #1658):** `/sbu damage` puts gear, attributes, Accessory Power, pets, essence perks and skills on one scale, percent more damage for the coins
   ([method and limits](docs/research/damage-page.md)). A new source of damage is a method of `DamagePlan.Builder` that says which stats it adds; `DamageModel` alone turns stats into percent. Pets: `tools/pets`.
 
+- **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
+  Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
