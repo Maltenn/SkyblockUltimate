@@ -345,7 +345,7 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
   reports unlocks anything; grants come only from the admin API for now.
 - **Party finder:** one `PartyLobby` Durable Object for all activities with SQLite storage, 30-minute
   listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
-  `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
+  `listing.remove`, `join.request` and `join.withdrawn` to the leader only), "Ask to join" requests, preset tags,
   filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
   (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
 - **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;

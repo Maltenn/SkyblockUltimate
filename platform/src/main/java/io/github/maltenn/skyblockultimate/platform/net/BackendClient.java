@@ -322,10 +322,14 @@ public final class BackendClient implements Cosmetics {
                                 .ifPresent(event -> answers.add(() -> heard.accept(event))),
                         code -> answers.add(() -> closed.accept(code))));
             } catch (BackendException e) {
-                if (e.kind == Kind.AWAY || e.kind == Kind.REFUSED) {
-                    return Optional.empty();
+                if (s.token == null || e.kind != Kind.AWAY && e.kind != Kind.REFUSED) {
+                    throw e;
                 }
-                throw e;
+                if (e.kind == Kind.AWAY) {
+                    // No connection, or none for sockets only? A dead server must not count as an answer.
+                    call(s, "GET", "/v1/me", null);
+                }
+                return Optional.empty();
             }
         }, then);
     }

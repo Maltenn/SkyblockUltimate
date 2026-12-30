@@ -242,16 +242,21 @@ describe('limits', () => {
     for (const l of leaders) await drop('rift', l.token);
   });
 
-  it('asking, withdrawing and asking again does not ring the leader again', async () => {
+  it('the leader sees who asks, withdraws and asks again', async () => {
     const [leader, joiner] = [await someone(), await someone()];
     const { listing } = (await post('rift', leader.token)).body;
     const sock = await open('rift', leader.token);
-    for (let i = 0; i < 3; i++) {
-      await call('POST', joinPath('rift', listing.id), { token: joiner.token });
-      await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
-    }
-    await pause(); // time for a second ring, should there be one
-    await soon(() => expect(sock.seen.filter((m) => m.type === 'join.request')).toHaveLength(1));
+    const said = () => sock.seen.filter((m) => m.type.startsWith('join.')).map((m) => m.type);
+    await call('POST', joinPath('rift', listing.id), { token: joiner.token });
+    await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
+    await call('DELETE', joinPath('rift', listing.id), { token: joiner.token }); // nothing left to say
+    await call('POST', joinPath('rift', listing.id), { token: joiner.token });
+    await soon(() => expect(said()).toEqual(['join.request', 'join.withdrawn', 'join.request']));
+    expect(sock.seen.find((m) => m.type === 'join.withdrawn')).toMatchObject({ listingId: listing.id, uuid: joiner.uuid });
+    // A player whose account is deleted is no longer there to invite either.
+    await stubOf('rift').forget(joiner.uuid);
+    await soon(() => expect(said()).toHaveLength(4));
+    expect(said()[3]).toBe('join.withdrawn');
     sock.ws.close();
     await drop('rift', leader.token);
   });

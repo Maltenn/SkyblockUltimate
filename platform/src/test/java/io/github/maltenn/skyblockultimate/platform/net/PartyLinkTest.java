@@ -231,6 +231,9 @@ class PartyLinkTest {
         fake.answer("POST /v1/party/fishing/listings/mine/requests/" + BackendJson.plain(OTHER) + "/accept", 200, "{}");
         assertTrue(told(then -> link.invited(OTHER, then)).ok());
         assertTrue(board().mine().orElseThrow().requests().getFirst().invited());
+        sockets.clients.getFirst().send("{\"type\":\"join.withdrawn\",\"listingId\":\"0b\",\"uuid\":\""
+                + BackendJson.plain(OTHER) + "\",\"name\":\"Asker\"}");
+        until(() -> board().mine().orElseThrow().requests().isEmpty());
         fake.answer("PATCH /v1/party/fishing/listings/mine", 200, "{\"removed\":\"0b\"}");
         assertTrue(told(then -> link.change(Change.filled(5), then)).ok());
         assertTrue(board().mine().isEmpty());
@@ -294,6 +297,40 @@ class PartyLinkTest {
         sockets.status = 101;
         clock.pass(Duration.ofMinutes(1));
         until(() -> link.link() == Link.LIVE);
+    }
+
+    @Test
+    void aServerThatDiesIsNoNetworkWithoutSockets() throws IOException {
+        live();
+        sockets.status = 502;
+        fake.answer("GET /v1/me", 502, "{}");
+        sockets.clients.getFirst().close(1011);
+        until(() -> link.link() == Link.CONNECTING);
+        clock.pass(Duration.ofSeconds(10));
+        until(() -> link.link() == Link.AWAY);
+        assertEquals("on, last problem: away", client.status());
+        assertEquals(0, fake.count("GET /v1/party/all/listings"), "no list is asked of a dead server");
+        fake.answer("GET /v1/me", 200, "{}");
+        fake.answer("GET /v1/party/all/listings", 200, "{\"listings\":[]}");
+        clock.pass(Duration.ofMinutes(1));
+        until(() -> link.link() == Link.SLOW);
+    }
+
+    @Test
+    void aConnectionThatSaysNothingMoreIsReplaced() throws IOException {
+        live();
+        clock.pass(PartyLink.PING);
+        until(() -> !sockets.clients.getFirst().heard.isEmpty());
+        // Sent after the pong, so the pong has arrived when this has.
+        sockets.clients.getFirst().send("{\"type\":\"listing.remove\",\"id\":\"0a\"}");
+        until(() -> board().listings().isEmpty());
+        sockets.mute = true;
+        clock.pass(PartyLink.PING);
+        until(() -> sockets.clients.getFirst().heard.size() == 2);
+        clock.pass(PartyLink.PING);
+        until(() -> link.link() == Link.CONNECTING);
+        clock.pass(Duration.ofMinutes(1));
+        until(() -> link.link() == Link.LIVE && sockets.clients.size() == 2);
     }
 
     @Test

@@ -114,7 +114,7 @@ the list and the socket also take `all`)
 | `DELETE /v1/party/:activity/listings/:id/join` | Session. Withdraws a request |
 | `GET /v1/party/:activity/listings/:id/voice` | Session. The voice channel and invite, for the leader and accepted players only |
 | `POST /v1/party/:activity/listings/:id/report {reason}` | Session. Reasons are in `/v1/party/activities`; one per player and listing, 10 a day |
-| `GET /v1/party/:activity/ws` | Session, WebSocket. `snapshot`, `listing.upsert`, `listing.remove`, `join.request` (leader only) and `join.accepted` (that player only); send `{"type":"ping"}` for `{"type":"pong"}` |
+| `GET /v1/party/:activity/ws` | Session, WebSocket. `snapshot`, `listing.upsert`, `listing.remove`, `join.request` and `join.withdrawn` (leader only) and `join.accepted` (that player only); send `{"type":"ping"}` for `{"type":"pong"}` |
 
 **Who owns the client** (#700; one purchase, one Minecraft account)
 

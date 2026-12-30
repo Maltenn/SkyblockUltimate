@@ -65,6 +65,8 @@ public final class PartyLink implements PartyFinder {
     private Instant liveSince = Instant.MIN;
     private Instant nextTry = Instant.MIN;
     private Instant nextPing = Instant.MIN;
+    /** Whether anything came since the last ping, which the server always answers. */
+    private boolean answered;
     private Instant nextFetch = Instant.MIN;
     private int failures;
 
@@ -140,7 +142,12 @@ public final class PartyLink implements PartyFinder {
         } else if (socket != null) {
             if (!now.isBefore(nextPing)) {
                 nextPing = now.plus(PING);
-                socket.send(PING_TEXT);
+                if (answered) {
+                    answered = false;
+                    socket.send(PING_TEXT);
+                } else {
+                    socket.drop(); // half dead, as after a change of network: it closes, and a new one follows
+                }
             }
         } else {
             if (!connecting && !now.isBefore(nextTry)) {
@@ -166,6 +173,8 @@ public final class PartyLink implements PartyFinder {
         int number = ++attempt;
         boolean[] ended = {false};
         connecting = true;
+        answered = true;
+        nextPing = now.plus(PING);
         client.live(event -> {
             if (attempt == number) {
                 heard(event);
@@ -194,7 +203,6 @@ public final class PartyLink implements PartyFinder {
                 }
             } else if (!ended[0]) {
                 socket = opened;
-                nextPing = clock.instant().plus(PING);
             }
         });
     }
@@ -225,7 +233,11 @@ public final class PartyLink implements PartyFinder {
     }
 
     private void heard(BackendJson.Event event) {
+        answered = true;
         switch (event.type()) {
+            case "pong" -> {
+                return;
+            }
             case "snapshot" -> {
                 live = true;
                 fallback = false;
@@ -237,6 +249,11 @@ public final class PartyLink implements PartyFinder {
             case "join.request" -> {
                 if (event.id().equals(mine)) {
                     event.requests().forEach(this::put);
+                }
+            }
+            case "join.withdrawn" -> {
+                if (event.id().equals(mine)) {
+                    event.requests().forEach(gone -> requests.remove(gone.player()));
                 }
             }
             case "join.accepted" -> {

@@ -23,6 +23,8 @@ final class FakeSocketServer implements AutoCloseable {
     /** What a request for a socket gets, 101 for a socket. */
     volatile int status = 101;
     volatile String greeting = "";
+    /** A connection that still looks open and says nothing any more. */
+    volatile boolean mute;
 
     /** One open socket, as the server sees it. */
     static final class Client {
@@ -130,7 +132,7 @@ final class FakeSocketServer implements AutoCloseable {
     }
 
     /** What the mod sends is short and masked. */
-    private static void listen(InputStream in, Client client) throws IOException {
+    private void listen(InputStream in, Client client) throws IOException {
         while (true) {
             int kind = in.read();
             if (kind < 0 || (kind & 15) == 8) {
@@ -141,6 +143,9 @@ final class FakeSocketServer implements AutoCloseable {
             byte[] body = in.readNBytes(length);
             for (int i = 0; i < body.length; i++) {
                 body[i] ^= mask[i % 4];
+            }
+            if (!mute) {
+                client.send("{\"type\":\"pong\"}");
             }
             client.heard.add(new String(body, StandardCharsets.UTF_8));
         }

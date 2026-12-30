@@ -145,7 +145,7 @@ final class BackendJson {
         String id = text(from, "listingId", ID);
         return Optional.of(new Event(type, id.isEmpty() ? text(from, "id", ID) : id,
                 from.get("listing") instanceof JsonObject one ? listing(one).stream().toList() : listings(from),
-                type.equals("join.request") ? request(from).stream().toList() : List.of(), invite(from).orElse("")));
+                type.startsWith("join.") ? request(from).stream().toList() : List.of(), invite(from).orElse("")));
     }
 
     static Optional<Listing> listing(JsonObject from) {

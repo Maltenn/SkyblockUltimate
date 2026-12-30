@@ -182,17 +182,13 @@ export class PartyLobby extends DurableObject {
     if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE listing_id = ? AND state != 'withdrawn' AND hidden = 0", listingId).n >= MAX_REQUESTS) {
       return refuse(429, 'too_many_requests');
     }
-    if (known) {
-      // Withdrawn a moment ago: back on the leader's list, without ringing them a second time. It waits its full
-      // time again; with the old one it could be dropped a second later.
-      this.sql.exec(
-        "UPDATE requests SET state = 'waiting', hidden = ?, at = ? WHERE listing_id = ? AND uuid = ?",
-        shadow ? 1 : 0, Date.now(), listingId, player.uuid,
-      );
-      return done;
-    }
+    // Withdrawn a moment ago: back on the leader's list with its full time again. The mod rings once per player.
     const t = Date.now();
-    this.sql.exec('INSERT INTO requests (listing_id, uuid, name, at, hidden) VALUES (?, ?, ?, ?, ?)', listingId, player.uuid, player.name, t, shadow ? 1 : 0);
+    this.sql.exec(
+      `INSERT INTO requests (listing_id, uuid, name, at, hidden) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT DO UPDATE SET state = 'waiting', name = excluded.name, at = excluded.at, hidden = excluded.hidden`,
+      listingId, player.uuid, player.name, t, shadow ? 1 : 0,
+    );
     if (!shadow) this.#send(row.leader_uuid, { type: 'join.request', listingId, uuid: player.uuid, name: player.name, at: t });
     return done;
   }
@@ -201,6 +197,7 @@ export class PartyLobby extends DurableObject {
   async withdraw(listingId, activity, uuid) {
     this.#expire();
     if (!this.#one('SELECT id FROM listings WHERE id = ? AND activity = ?', listingId, activity)) return refuse(404, 'no_request');
+    this.#offTheList(uuid, listingId);
     const { rowsWritten } = this.sql.exec(
       "UPDATE requests SET state = 'withdrawn' WHERE listing_id = ? AND uuid = ? AND state != 'withdrawn'", listingId, uuid,
     );
@@ -255,6 +252,7 @@ export class PartyLobby extends DurableObject {
   async forget(uuid) {
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid);
     if (row) this.#delete(row.id);
+    this.#offTheList(uuid);
     this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
     this.sql.exec('DELETE FROM ended WHERE leader_uuid = ?', uuid);
     this.sql.exec('DELETE FROM budget WHERE uuid = ?', uuid);
@@ -267,6 +265,7 @@ export class PartyLobby extends DurableObject {
   async ban(uuid) {
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid);
     if (row) this.#delete(row.id);
+    this.#offTheList(uuid);
     this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
     this.#disconnect(uuid);
     await this.#schedule();
@@ -276,6 +275,7 @@ export class PartyLobby extends DurableObject {
   /** Hides (or shows again) the listing of a player who was shadow-flagged, and their requests. */
   async shadow(uuid, hidden) {
     this.#expire();
+    if (hidden) this.#offTheList(uuid);
     this.sql.exec('UPDATE requests SET hidden = ? WHERE uuid = ?', hidden ? 1 : 0, uuid);
     const row = this.#one('SELECT id, hidden, activity FROM listings WHERE leader_uuid = ?', uuid);
     if (!row || Boolean(row.hidden) === hidden) return;
@@ -447,6 +447,15 @@ export class PartyLobby extends DurableObject {
       const shows = ws.deserializeAttachment()?.activity ?? ALL;
       if ((shows === ALL || shows === activity) && (but === undefined || !this.ctx.getTags(ws).includes(but))) send(ws, text);
     }
+  }
+
+  /** Tells the leaders who see this player's requests, or the one for `listingId`, that it is gone. Before it changes. */
+  #offTheList(uuid, listingId = null) {
+    const rows = [...this.sql.exec(
+      `SELECT l.leader_uuid AS leader, r.listing_id AS listingId, r.name AS name FROM requests r JOIN listings l ON l.id = r.listing_id
+       WHERE r.uuid = ?1 AND (?2 IS NULL OR r.listing_id = ?2) AND r.state != 'withdrawn' AND r.hidden = 0`, uuid, listingId,
+    )];
+    for (const { leader, ...request } of rows) this.#send(leader, { type: 'join.withdrawn', uuid, ...request });
   }
 
   #send(uuid, message) {
