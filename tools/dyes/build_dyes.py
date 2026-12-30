@@ -30,7 +30,7 @@ CREATURES = ROOT / "features/fishing/src/main/resources/data/fishing/sea_creatur
 #   lead: an NPC for /sbu area, or a warp
 DYES = """
 DYE_AQUAMARINE|Aquamarine|7FFFD4|play|sea creatures|mix|200|mf|yes|-|Water sea creatures||
-DYE_ARCHFIEND|Archfiend|B80036|coins|rolls|pick|0|-|yes|-|Archfiend Dice||A roll costs 666,666 coins, a High Class roll 6,666,666. The dice pay part of it back.
+DYE_ARCHFIEND|Archfiend|B80036|coins|rolls|pick|0|-|yes|-|Archfiend Dice||The dice pay part of it back.
 DYE_BONE|Bone|E3DAC9|play|kills|pick|3000|mf|yes|-|Skeletons|/warp deep|
 DYE_COPPER|Brass|B87333|play|visitors|mix|12|-|yes|-|Garden visitors|/warp garden|Three times as likely from a charmed visitor.
 DYE_BRICK_RED|Brick Red|CB4154|play|bosses|pick|0|mf|yes|rng.slayer.spider,-,25000000|Tarantula Broodfather|Maddox|

@@ -17,7 +17,7 @@ final class DyesPage implements RankedPage {
     private static final String HAD = "You had one", PLAYED = "You already play for it", PLAY = "By playing", COINS = "For coins",
             SHOP = "In a shop", SOLD = "Sold now and then";
     private static final int LOOK_TICKS = 40;
-    private static final int DARK = 120;
+    private static final int DARK = 140;
 
     private final Supplier<Facts> source;
     private final InstantSource clock;
@@ -123,31 +123,26 @@ final class DyesPage implements RankedPage {
         if (plan == null) return dye.cost() > 0 ? Format.shortNumber(dye.cost()) + " " + dye.currency() : dye.from();
         int times = facts.boosts().getOrDefault(dye.id(), 1);
         String from = plan.best() != null && plan.best().label().startsWith(dye.from()) ? plan.best().label() : dye.from();
-        return (times > 1 ? times + "× this year · " : "") + from;
+        return (times > 1 ? times + "× · " : "") + from;
     }
 
     @Override
     public String facts() {
         read();
-        return DyeTable.ALL.stream().filter(facts::has).count() + " of " + DyeTable.ALL.size();
+        return DyeTable.ALL.stream().filter(facts::has).count() + " of " + DyeTable.ALL.size()
+                + (facts.guide() ? "" : " · open Vincent's Dye Guide");
     }
 
     @Override
     public List<Element> summary() {
         read();
-        var lines = new ArrayList<Element>();
-        if (!facts.boosts().isEmpty()) {
-            var three = names(3);
-            var two = names(2);
-            var text = new StringJoiner(" · ");
-            if (!three.isEmpty()) text.add("3× " + three);
-            if (!two.isEmpty()) text.add("2× " + two);
-            lines.add(Ui.row("Year " + facts.year(), text.toString()));
-            if (!facts.seen()) lines.add(Ui.hint("Worked out. Vincent's menu shows it too"));
-        }
-        if (!facts.guide()) lines.add(Ui.hint("Open Vincent's Dye Guide to count the dyes you had before"));
-        else if (facts.magicFind().isEmpty()) lines.add(Ui.hint("Open your stats once to count Magic Find"));
-        return lines;
+        if (facts.boosts().isEmpty()) return List.of();
+        var three = names(3);
+        var two = names(2);
+        var text = new StringJoiner(" · ");
+        if (!three.isEmpty()) text.add("3× " + three);
+        if (!two.isEmpty()) text.add("2× " + two);
+        return List.of(Ui.row("Year " + facts.year() + (facts.seen() ? "" : ", worked out"), text.toString()));
     }
 
     private String names(int times) {
@@ -180,8 +175,8 @@ final class DyesPage implements RankedPage {
         if (plan != null) play(body, dye, plan);
         else if (dye.cost() > 0) shop(body, dye);
         else body.add(Ui.row(dye.way() == Way.BUNDLE ? "Bundle" : "From", dye.from()));
+        if (plan == null) price(body, dye);
         if (plan == null && !dye.note().isEmpty()) note(body, dye.note());
-        price(body, dye);
         return body;
     }
 
@@ -191,20 +186,24 @@ final class DyesPage implements RankedPage {
         if (Double.isFinite(plan.hours())) body.add(Ui.row("At a usual pace", hours(plan.hours())));
         if (Double.isFinite(plan.coins())) body.add(Ui.row("Costs", coins(plan) + " coins"));
         if (!dye.note().isEmpty()) note(body, dye.note());
+        price(body, dye);
 
         section(body, "Your odds now");
         var bonus = facts.bonus(dye);
-        body.add(Ui.columnNames("1 in", "Done"));
+        // A column of dashes says nothing.
+        boolean some = dye.sources().stream().anyMatch(source -> facts.done().getOrDefault(source.key(), 0L) > 0);
+        if (some) body.add(Ui.columnNames("1 in", "Done"));
         for (Source source : dye.sources()) {
             long done = facts.done().getOrDefault(source.key(), 0L);
-            body.add(Ui.columns(source.label(), Ui.value(oneIn(1 / DyePlan.chance(dye, source, bonus))),
+            String odds = oneIn(1 / DyePlan.chance(dye, source, bonus));
+            body.add(!some ? Ui.row(source.label(), "1 in " + odds) : Ui.columns(source.label(), Ui.value(odds),
                     Ui.value(source.counted() ? done == 0 ? "–" : Format.shortNumber(done) : "")));
         }
         if (plan.hadOne() >= .001) {
             body.add(Ui.row("Chance so far", (dye.meter().isPresent() ? "at least " : "") + percent(plan.hadOne())));
-            note(body, "What you did does not raise the next chance.");
+            note(body, "Every try has the same chance.");
         }
-        if (dye.sources().stream().noneMatch(Source::counted)) note(body, "The mod cannot count these yet.");
+        if (dye.sources().stream().noneMatch(Source::counted)) note(body, "Not counted yet.");
         meter(body, dye);
         bonuses(body, dye, bonus);
     }
@@ -217,7 +216,7 @@ final class DyesPage implements RankedPage {
         body.add(Ui.row("Filled", state.read() ? Format.shortNumber(state.xp()) + " of " + Format.shortNumber(goal) : "Not seen"));
         if (state.read()) body.add(Ui.meter(state.xp() / (float) goal));
         note(body, state.picked() ? "Picked. Up to 3× the odds, and certain when full."
-                : "Pick the dye there, the average counts on it: up to 3× the odds, and certain when full.");
+                : "Pick the dye there. Up to 3× the odds, and certain when full.");
     }
 
     private void bonuses(List<Element> body, Dye dye, DyePlan.Bonus bonus) {
@@ -229,14 +228,14 @@ final class DyesPage implements RankedPage {
                     body.add(Ui.row("Year " + next.year(), next.times() + "× in " + left(next.year(), true))));
         }
         if (dye.factor() == Factor.MAGIC_FIND) {
-            body.add(Ui.row("Magic Find", facts.magicFind().isEmpty() ? "Not seen"
+            body.add(Ui.row("Magic Find", facts.magicFind().isEmpty() ? "Open your stats"
                     : "+" + Format.coins(Math.min(bonus.magicFind(), DyePlan.MAGIC_FIND_CAP)) + "%"));
-            if (dye.sources().stream().anyMatch(s -> s.own().equals("none"))) note(body, "Not for every source of this dye.");
+            if (dye.sources().stream().anyMatch(s -> s.own().equals("none"))) note(body, "Not for every source.");
         }
-        if (dye.factor() == Factor.OVERBLOOM) note(body, "Overbloom raises them too. It is not in the numbers above.");
+        if (dye.factor() == Factor.OVERBLOOM) note(body, "Overbloom helps too, but is not counted here.");
         if (dye.extra()) {
             if (bonus.extra() > 0) body.add(Ui.row("Miracle Chance", "+" + Format.coins(bonus.extra()) + "%"));
-            note(body, "A Bucket of Dye and a Four-Leaf Clover help too. They are not in the numbers above.");
+            note(body, "A Bucket of Dye and a Four-Leaf Clover help too, but are not counted here.");
         }
     }
 
@@ -251,7 +250,6 @@ final class DyesPage implements RankedPage {
 
     private void price(List<Element> body, Dye dye) {
         if (!facts.market()) return;
-        section(body, "Auction House");
         Double now = facts.prices().get(dye.id());
         Double usual = facts.usual().get(dye.id());
         body.add(Ui.row("Lowest BIN", now == null ? "No price" : Format.shortNumber(now)));

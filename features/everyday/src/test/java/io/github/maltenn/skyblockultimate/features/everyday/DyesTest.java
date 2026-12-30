@@ -84,7 +84,7 @@ class DyesTest {
 
     @Test void everyDyeOnceInEveryOrder() {
         open();
-        assertEquals("0 of 70", page.facts());
+        assertEquals("0 of 70 · open Vincent's Dye Guide", page.facts());
         for (int tab = 0; tab < page.tabs().size(); tab++) {
             assertEquals(70, page.rows(tab).stream().map(Row::id).distinct().count());
             assertEquals(70, page.rows(tab).size());
@@ -107,13 +107,13 @@ class DyesTest {
         var first = page.rows(DyesPage.CLOSEST).getFirst();
         assertEquals("DYE_MATCHA", first.id());
         assertEquals("You already play for it", first.group());
-        assertEquals("3× this year · Revenant Horror III", first.note());
+        assertEquals("3× · Revenant Horror III", first.note());
         assertEquals("50M", first.price());
         var text = details("DYE_MATCHA");
         assertTrue(text.contains("Revenant Horror III : 166.7k : 900"), text);
         assertTrue(text.contains("Revenant Horror I : 833.3k : –"), text);
         assertTrue(text.contains("Filled : Not seen"), text);
-        assertTrue(text.contains("Magic Find : Not seen"), text);
+        assertTrue(text.contains("Magic Find : Open your stats"), text);
         assertEquals("sbu area Maddox", page.actions("DYE_MATCHA").getLast().command().map(MenuButton::command).orElseThrow());
 
         long version = page.version();
@@ -156,13 +156,12 @@ class DyesTest {
         assertTrue(details("DYE_CYCLAMEN").contains("Common mobs : 5M : 4"));
         profile(2);
         open();
-        assertTrue(details("DYE_CYCLAMEN").contains("Common mobs : 5M : –"));
+        assertTrue(details("DYE_CYCLAMEN").contains("Common mobs : 1 in 5M"));
     }
 
     @Test void vincentsMenusAreBelieved() {
         open();
-        assertEquals("Year 535 : 3× Matcha · 2× Aquamarine, Celeste", text(page.summary().getFirst()));
-        assertTrue(page.summary().stream().anyMatch(line -> text(line).startsWith("Worked out")));
+        assertEquals("Year 535, worked out : 3× Matcha · 2× Aquamarine, Celeste", text(page.summary().getFirst()));
         assertTrue(details("DYE_ARCHFIEND").contains("Year 536 : 3× in 5d"), details("DYE_ARCHFIEND"));
         game.menuInTwoParts(1, "Dyes", List.of(
                 dye(10, "Matcha Dye", "Combinable in Anvil", "", "This dye is 3x as common during", "SkyBlock Year 535!"),
@@ -170,7 +169,6 @@ class DyesTest {
                 dye(12, "Jade Dye", "This dye is 2x as common during", "SkyBlock Year 534!")));
         open();
         assertEquals("Year 535 : 3× Matcha · 2× Aquamarine, Celeste", text(page.summary().getFirst()));
-        assertFalse(page.summary().stream().anyMatch(line -> text(line).startsWith("Worked out")));
         // He says something else: only he counts, and nothing is worked out any more.
         game.menuInTwoParts(2, "Dyes", List.of(dye(10, "Jade Dye", "This dye is 2x as common during", "SkyBlock Year 535!")));
         open();
@@ -178,13 +176,13 @@ class DyesTest {
         assertFalse(details("DYE_ARCHFIEND").contains("Year 536"));
         now = now.plusSeconds(SkyblockCalendar.YEAR_SECONDS);
         open();
-        assertEquals("Year 536 : 3× Archfiend · 2× Wild Strawberry, Pelt", text(page.summary().getFirst()));
+        assertEquals("Year 536, worked out : 3× Archfiend · 2× Wild Strawberry, Pelt", text(page.summary().getFirst()));
     }
 
     @Test void theGuideAndOwnDropsAreNotCountedTwice() {
         game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Jade Dye", "count", 1L));
         open();
-        assertEquals("1 of 70", page.facts());
+        assertEquals("1 of 70 · open Vincent's Dye Guide", page.facts());
         assertEquals("You had one", row(DyesPage.CLOSEST, "DYE_JADE").group());
         game.menuInTwoParts(1, "Dye Guide", List.of(dye(10, "Jade Dye", "You've dropped: 1", "You've bought: 1"),
                 dye(11, "Mango Dye", "You've dropped: 0", "You've bought: 0")));
@@ -200,7 +198,7 @@ class DyesTest {
         game.prices().valuation(Valuation.NPC);
         open();
         assertEquals("", row(DyesPage.CLOSEST, "DYE_MATCHA").price());
-        assertFalse(details("DYE_MATCHA").contains("Auction House"));
+        assertFalse(details("DYE_MATCHA").contains("Lowest BIN"));
         assertTrue(page.actions("DYE_JADE").stream().noneMatch(action -> action.label().equals("Auctions")));
     }
 

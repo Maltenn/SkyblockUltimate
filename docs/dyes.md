@@ -22,7 +22,8 @@ not bring it closer; the page says so and shows the chance to have had one by no
 - **Year:** two dyes are twice and one is three times as common in each SkyBlock year. Vincent's menu "Dyes" says which,
   and the page believes it. Before anybody opened it, `DyeYears` works them out: the dyes of odd and even places in a fixed
   list take turns, and the year is the seed of the shuffle. That gives 45 of the 47 years on record (489 to 535), the last
-  18 without a gap. When the menu contradicts it, only the menu counts and no later year is shown.
+  18 without a gap. When the menu contradicts it, only the menu counts and no later year is shown. Until
+  the menu was opened the page says "worked out" beside the year.
 - **Magic Find:** what the stats menu said (kept by [Diana rates](combat-fishing.md)), up to 500, only for sources where it
   counts. The setting "Your Magic Find" replaces it.
 - **Miracle Chance:** from the Attribute menu, 0.1% per level.
