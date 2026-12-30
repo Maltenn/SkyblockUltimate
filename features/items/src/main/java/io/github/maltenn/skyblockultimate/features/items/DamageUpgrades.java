@@ -1,0 +1,293 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * {@code /sbu damage}: everything that would raise the player's damage, whatever part of the game it comes from, the
+ * most for the coins first. It only remembers what the player opens and wears anyway and works nothing out before
+ * somebody asks.
+ */
+@RegisterFeature(id = "items.damage")
+public final class DamageUpgrades implements Feature {
+    private static final String AUTO = "auto";
+    public static final Setting<String> STYLE = Setting.choice("items.damage.style", AUTO,
+            AUTO, "melee", "arrows", "ability");
+    public static final Setting<String> TARGET = Setting.choice("items.damage.target", DamageTarget.ANYTHING.id(), 
+            DamageTarget.ids().toArray(String[]::new));
+    private static final ValueKey<AttributeLevels> ATTRIBUTES = ValueKey.of("foraging.attr_table", AttributeLevels.class);
+    private static final ValueKey<Long> POINTS = ValueKey.of("accessory.tuning_points", Long.class);
+    private static final ValueKey<String> TUNING = ValueKey.of("accessory.tuning", String.class);
+    private static final ValueKey<String> BEST = ValueKey.of("accessory.best", String.class);
+    private static final ValueKey<Long> BEST_POWER = ValueKey.of("accessory.best_mp", Long.class);
+    private static final ValueKey<Double> BEST_COST = ValueKey.of("accessory.best_cost", Double.class);
+    private static final ValueKey<Long> CATACOMBS = ValueKey.of("dungeons.catacombs_level", Long.class);
+    private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining");
+
+    /** What the player last fought with. Farming in between changes nothing. */
+    private static final class Gear {
+        private SkyblockItem weapon;
+        private List<SkyblockItem> armor = List.of();
+    }
+
+    private static final Kept<Gear> GEAR = new Kept<>(Gear::new);
+
+    private Values values;
+    private Settings settings;
+    private Prices prices;
+    private ItemUpgrades upgrades;
+    private SkyblockState game;
+    private InstantSource clock;
+    private Tracker tracker;
+    private Tracker stones;
+    private Gear gear;
+    private Map<Integer, SkyblockItem> worn = Map.of();
+    private Map<Integer, SkyblockItem> inventory = Map.of();
+    private long version;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        upgrades = context.service(ItemUpgrades.class);
+        game = context.service(SkyblockState.class);
+        clock = context.service(InstantSource.class);
+        var trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(context.featureId());
+        stones = trackers.tracker(Id.of("items.power_stones"));
+        EquipmentReading.READING.join(context);
+        ProgressReading.READING.join(context);
+        gear = GEAR.open(context);
+        context.on(WornSnapshot.class, event -> {
+            worn = event.slots();
+            armor();
+        });
+        context.on(InventorySnapshot.class, event -> inventory = event.slots());
+        context.own(values.observe(SkyblockValues.HELD_ITEM, item -> item.ifPresent(this::held)));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            gear = GEAR.of(values);
+            version++;
+        }));
+        context.on(MenuChanged.class, event -> {
+            if (event.contentsArrived()) event.menu().ifPresent(this::read);
+        });
+        context.on(PricesUpdated.class, event -> version++);
+        for (var key : List.of(ATTRIBUTES, WornFacts.Gear.KEY)) context.own(values.observe(key, seen -> version++));
+        for (var setting : List.of(STYLE, TARGET)) context.own(settings.onChange(setting, changed -> version++));
+        var page = new DamagePage(this, settings, prices);
+        var pages = context.service(RankedPages.class);
+        context.own(context.service(ModCommands.class).add(context.featureId(), "damage", new ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                choose(input);
+                page.begin();
+                return pages.open(page) ? "" : "Only in the game";
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return words();
+            }
+        }));
+    }
+
+    private static List<String> words() {
+        var words = new ArrayList<String>();
+        for (var target : DamageTarget.values()) words.add(target.label.toLowerCase(Locale.ROOT));
+        words.addAll(List.of("auto", "melee", "arrows", "abilities"));
+        return words;
+    }
+
+    /** {@code /sbu damage voidgloom}: the page for that fight. */
+    private void choose(String input) {
+        String word = input.strip().toLowerCase(Locale.ROOT);
+        if (word.isEmpty()) return;
+        for (var target : DamageTarget.values()) {
+            if (word.equals(target.label.toLowerCase(Locale.ROOT)) || word.equals(target.id())) {
+                settings.set(TARGET, target.id());
+                return;
+            }
+        }
+        if (word.equals("abilities") || word.equals("mage")) word = "ability";
+        if (word.equals("bow")) word = "arrows";
+        if (!STYLE.choices().contains(word)) throw new IllegalArgumentException("Type one of: " + String.join(", ", words()));
+        settings.set(STYLE, word);
+    }
+
+    long version() {
+        return version;
+    }
+
+    private void held(SkyblockItem item) {
+        if (item.equals(gear.weapon) || !DamageInput.weapon(item)) return;
+        gear.weapon = item;
+        version++;
+    }
+
+    private void armor() {
+        var pieces = new ArrayList<SkyblockItem>();
+        for (int slot = 39; slot >= 36; slot--) {
+            var piece = worn.get(slot);
+            if (piece != null && DamageInput.fights(piece)) pieces.add(piece);
+        }
+        // Farming armor is not taken for the set of a player who fights in another.
+        if (pieces.equals(gear.armor) || pieces.isEmpty() && worn.values().stream().anyMatch(piece -> !piece.id().isEmpty())) return;
+        gear.armor = List.copyOf(pieces);
+        version++;
+    }
+
+    private void read(Menu menu) {
+        if (menu.type().equals("equipment_and_stats") || DamageStats.BREAKDOWN.compiled().matcher(menu.title()).matches()) {
+            totals(menu);
+        } else {
+            EssenceShop.read(game, menu).ifPresent(shop -> perks(shop, menu));
+        }
+    }
+
+    /** The stats menu says what gear, pet, skills, powers and all the rest come to. */
+    private void totals(Menu menu) {
+        var held = values.get(SkyblockValues.HELD_ITEM);
+        // Dungeons raise every stat, and a Terminator divides the Crit Chance.
+        if (InFight.dungeon(values)
+                || held.filter(item -> DamageGear.plain(item.id()).equals("TERMINATOR")).isPresent()) return;
+        var totals = DamageStats.read(menu);
+        if (totals.isEmpty() || worn.isEmpty()) return;
+        var pieces = new ArrayList<SkyblockItem>();
+        for (int slot = 36; slot <= 39; slot++) if (worn.get(slot) != null) pieces.add(worn.get(slot));
+        held.ifPresent(pieces::add);
+        tracker.setLabel("body", DamageStats.body(totals.get(), pieces, clock.millis(), "").encode());
+        version++;
+    }
+
+    private void perks(EssenceShop shop, Menu menu) {
+        var levels = new TreeMap<>(levels(tracker.label("essence").orElse("")));
+        var before = Map.copyOf(levels);
+        for (var perk : DamagePlan.PERKS) {
+            if (!perk.essence().equals(shop.type())) continue;
+            boolean there = menu.items().stream().anyMatch(item -> item.name().startsWith(perk.name()));
+            if (!there) continue;
+            var open = shop.perks().stream().filter(tile -> tile.name().startsWith(perk.name())).findFirst();
+            // A tile without a price has every tier.
+            if (open.isEmpty()) levels.put(perk.name(), EssencePerks.load().tiers(perk.essence(), perk.name()).size());
+            else if (open.get().known()) levels.put(perk.name(), open.get().next() - 1);
+        }
+        if (levels.equals(before)) return;
+        var out = new StringBuilder();
+        levels.forEach((name, level) -> out.append(name).append('=').append(level).append(';'));
+        tracker.setLabel("essence", out.toString());
+        version++;
+    }
+
+    static Map<String, Integer> levels(String text) {
+        var levels = new HashMap<String, Integer>();
+        for (String part : text.split(";")) {
+            int cut = part.indexOf('=');
+            if (cut <= 0) continue;
+            try {
+                levels.put(part.substring(0, cut), Math.clamp(Integer.parseInt(part.substring(cut + 1)), 0, 100));
+            } catch (NumberFormatException damaged) {
+                // The next look at the shop brings it back.
+            }
+        }
+        return levels;
+    }
+
+    /** {@code 34 Strength, 20 Crit Damage}. */
+    static Map<String, Integer> tuning(String text) {
+        var points = new HashMap<String, Integer>();
+        for (String part : text.split(", ")) {
+            int cut = part.indexOf(' ');
+            if (cut <= 0) continue;
+            try {
+                points.merge(DamageStats.key(part.substring(cut + 1)), Integer.parseInt(part.substring(0, cut)), Integer::sum);
+            } catch (NumberFormatException damaged) {
+                return Map.of();
+            }
+        }
+        return points;
+    }
+
+    DamageInput input() {
+        var weapon = weapon();
+        var equipment = values.get(WornFacts.Gear.KEY).filter(seen -> seen.unread() == 0).map(WornFacts.Gear::pieces);
+        var skills = new HashMap<String, Long>();
+        for (String skill : SKILLS) {
+            values.get(ValueKey.of("skill." + skill + ".level", Long.class)).ifPresent(level -> skills.put(skill, level));
+        }
+        String style = settings.get(STYLE);
+        Style fights = style.equals(AUTO) ? DamageInput.style(weapon) : Style.valueOf(style.toUpperCase(Locale.ROOT));
+        int catacombs = values.get(CATACOMBS).map(Long::intValue)
+                .orElseGet(() -> gear.armor.stream().flatMapToInt(piece -> ReforgeJobs.cata(piece).stream()).max().orElse(0));
+        return new DamageInput(weapon, gear.armor, equipment,
+                tracker.label("body").flatMap(DamageStats.Body::decode), values.get(ATTRIBUTES), skills,
+                levels(tracker.label("essence").orElse("")), accessories(), tuning(values.get(TUNING).orElse("")),
+                values.get(POINTS).orElse(0L), fights, DamageTarget.of(settings.get(TARGET)), Math.max(0, catacombs));
+    }
+
+    private DamageInput.Accessories accessories() {
+        return new DamageInput.Accessories(values.get(PowerStones.MP).orElse(0L), values.get(PowerStones.SELECTED).orElse(""),
+                PowerStoneBook.decode(stones.label("book").orElse("")), values.get(BEST).orElse(""), values.get(BEST_POWER).orElse(0L),
+                values.get(BEST_COST).orElse(0.0));
+    }
+
+    /** What was last fought with, else the strongest weapon in the hotbar. */
+    private SkyblockItem weapon() {
+        if (gear.weapon != null) return gear.weapon;
+        var found = new ArrayList<SkyblockItem>();
+        for (int slot = 0; slot < 9; slot++) {
+            var item = inventory.get(slot);
+            if (item != null && DamageInput.swings(item)) found.add(item);
+        }
+        return found.stream().max(Comparator.<SkyblockItem, Boolean>comparing(DamageInput::weapon)
+                .thenComparingDouble(item -> DamageStats.full(item).getOrDefault("damage", 0.0))).orElse(null);
+    }
+
+    DamagePlan plan(DamageInput input) {
+        var progress = values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE);
+        return DamagePlan.of(input, prices, upgrades, UpgradeAudit.mining(values),
+                slayer -> progress.slayer(slayer.substring(0, 1).toUpperCase(Locale.ROOT) + slayer.substring(1)).orElse(-1));
+    }
+
+    long purse() {
+        return values.get(SkyblockValues.PURSE).orElse(0L);
+    }
+
+    long now() {
+        return clock.millis();
+    }
+}

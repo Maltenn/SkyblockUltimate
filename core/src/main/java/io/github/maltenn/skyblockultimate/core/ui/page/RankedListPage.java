@@ -55,6 +55,8 @@ public final class RankedListPage extends Component implements CloseButton.Host 
     private List<RankedPage.Row> rows = List.of();
     private List<Line> lines = List.of();
     private List<Action> actions = List.of();
+    private List<Action> options = List.of();
+    private List<Button> optionButtons = List.of();
     private List<Button> usual = List.of();
     private Button main;
     private String picked = "";
@@ -89,10 +91,29 @@ public final class RankedListPage extends Component implements CloseButton.Host 
         version = model.version();
         summary = List.copyOf(model.summary());
         if (tabs != null && !tabs.tabs().equals(model.tabs()) && model.tabs().size() == tabs.tabs().size()) tabs.tabs(model.tabs());
+        options();
         rows = List.copyOf(model.rows(tab));
         fill();
         measured = null;
         relayout();
+    }
+
+    private void options() {
+        var now = List.copyOf(model.options());
+        boolean same = names(now).equals(names(options));
+        options = now;
+        if (same) return;
+        var next = new ArrayList<Button>();
+        for (int i = 0; i < now.size(); i++) {
+            int at = i;
+            next.add(adopt(new Button(now.get(i).label(), () -> run(options, at))));
+        }
+        optionButtons = List.copyOf(next);
+    }
+
+    /** The buttons beside the title, in order. */
+    public List<Button> optionButtons() {
+        return optionButtons;
     }
 
     /** The lines that fit the search. The picked row stays picked while it is there. */
@@ -185,7 +206,7 @@ public final class RankedListPage extends Component implements CloseButton.Host 
             Button accent = null;
             for (int i = 0; i < now.size(); i++) {
                 int at = i;
-                var button = adopt(new Button(now.get(i).label(), () -> run(at)));
+                var button = adopt(new Button(now.get(i).label(), () -> run(actions, at)));
                 if (now.get(i).main() && accent == null) accent = button.primary();
                 else next.add(button);
             }
@@ -199,9 +220,9 @@ public final class RankedListPage extends Component implements CloseButton.Host 
         return actions.stream().map(action -> (action.main() ? "!" : "") + action.label()).toList();
     }
 
-    private void run(int index) {
-        if (index >= actions.size()) return;
-        Action action = actions.get(index);
+    private void run(List<Action> from, int index) {
+        if (index >= from.size()) return;
+        Action action = from.get(index);
         if (action.local().isPresent()) {
             action.local().get().run();
             refresh();
@@ -253,6 +274,7 @@ public final class RankedListPage extends Component implements CloseButton.Host 
         if (tabs != null) all.add(tabs);
         all.add(list);
         all.add(details);
+        all.addAll(optionButtons);
         all.addAll(usual);
         if (main != null) all.add(main);
         all.add(search);
@@ -274,7 +296,7 @@ public final class RankedListPage extends Component implements CloseButton.Host 
         }
         sheet = SheetFrame.centred(bounds(), MAX_W, MAX_H);
         frame.place(sheet, tabs, true, ctx);
-        frame.bar(model.title(), model.facts(), search, List.of(), ctx);
+        frame.bar(model.title(), model.facts(), search, optionButtons, ctx);
         frame.foot(usual, null, main, ctx);
         Rect body = frame.body();
         summaryNodes = nodes(summary, body.width());

@@ -73,6 +73,7 @@ public final class PartyFinder implements Feature {
     private Tracker tracker;
     private Party party;
     private OwnClasses own;
+    private ValuePublisher<Long> catacombs;
     private Subscription views;
     /** A party was red for its level, so one that is not red can be joined. */
     private boolean locksSeen;
@@ -92,6 +93,7 @@ public final class PartyFinder implements Feature {
             var key = ValueKey.of("dungeons.class_level_" + cls.id, Long.class);
             levels.put(cls, context.own(values.publish(key)));
         }
+        catacombs = context.own(values.publish(ValueKey.of("dungeons.catacombs_level", Long.class)));
         profile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
         context.own(values.observe(CataProgress.KEY, known -> known.ifPresent(progress -> {
@@ -186,6 +188,8 @@ public final class PartyFinder implements Feature {
             if (own.level(cls) < 0) value.clear();
             else value.set((long) own.level(cls));
         });
+        if (own.catacombs() < 0) catacombs.clear();
+        else catacombs.set((long) own.catacombs());
     }
 
     private void read(Menu next) {

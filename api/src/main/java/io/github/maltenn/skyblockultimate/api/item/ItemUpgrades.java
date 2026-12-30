@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.item;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -108,6 +109,18 @@ public interface ItemUpgrades {
     @Experimental
     default Optional<CatalogFacts> facts(String id) {
         return Optional.empty();
+    }
+
+    /** A weapon or a piece of armor with its plain stats. Empty for everything else and for gear of the Rift. */
+    @Experimental
+    default Optional<GearFacts> gear(String id) {
+        return Optional.empty();
+    }
+
+    /** Every weapon and piece of armor the list has stats for, in no order. */
+    @Experimental
+    default Collection<GearFacts> allGear() {
+        return List.of();
     }
 
     default Optional<MuseumEntry> museum(String id) {
