@@ -249,6 +249,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
+| [`items.clean_out`](#clean-out-itemsclean_out) | `/sbu clean`: what you own by value, and what to sell, donate, salvage or keep | `clean_out.min_value` |
 | [`items.kits`](#kits-itemskits) | Save what you carry as a named kit; later see what is missing and where it lies | `kits.panel` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
@@ -2639,6 +2640,42 @@ Hold an item and type `/sbu storage tag fishing set`: every search now finds it 
 storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
 so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `items.storage.tag_mark` (off) puts a small # on every tagged item's slot. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
 opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works). Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+
+## Clean out (`items.clean_out`)
+
+`/sbu clean` lists everything the mod remembers you own, by value, with one verdict and a short reason (#1711): **List on the
+Auction House**, **Sell on the Bazaar**, **Sell to an NPC**, **Donate to the Museum** or **Salvage** under *Can go*, everything
+doubtful under *Your call*, the rest under *Keep*. The title adds up the coins after fees and the slots of *Can go* alone.
+Nothing is moved, sold or clicked for you, and there is no card.
+
+**Where it looks** is what [Storage search](#storage-search-946) remembers: backpacks, Ender Chest, sacks, island chests, the
+inventory, wardrobe and bags. Each place says when it was last seen. Rift Storage is left out. `items.clean_out.min_value`
+(50,000) moves smaller sums into one line.
+
+**Verdicts reuse what the mod already says elsewhere**: `ListingPrice` and `SaleFees` for the Auction House, `SellQuote` (with
+`items.bulk_sell.min_gain_percent`) for the Bazaar or an NPC, `SalvageVerdict` with the salvage settings, and what the Museum menu
+showed as missing. The Museum comes before a sale below `items.museum.resale_min`; an armor set only counts when all of
+its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
+
+| Stays in Keep | Your call |
+| --- | --- |
+| Worn, in a wardrobe set, the Accessory Bag, a toolkit or the Personal Vault | Anything upgraded: stars, recombobulated, books, gems, a reforge |
+| In one of your [kits](#kits-itemskits) | Gear for a job (mining, farming, fishing, a dungeon class) or with Magic Find |
+| On the shopping list, or a material any craft on it needs | Three or more pieces of one armor |
+| Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
+| Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
+| Held or worn in the last 30 days, gear in your inventory, consumables | A price that rests on fewer than 3 listings, or 1.5x over the usual one |
+| Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
+
+Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
+wearing it. Days count from the first start with this feature; only gear with an id of its own is noticed, as a one-way fingerprint.
+
+**Your word** wins: **Keep** and **Don't need it** hold per profile, **Undo** takes them back. Not even *Don't need it* lets go of
+something worn, locked, in a kit or on a list. **Mark in menus**, or `/sbu clean mark` for all of *Can go*, outlines slots in
+gold for 15 minutes; `/sbu clean stop` ends it. The main button opens the place, or outlines the chest at home.
+
+To know what a stored piece is worth, storage pages now also keep what was put into gear (stars, books, gems and the like, never
+an owner's name or the item's id). Pages read before say "Open Backpack 3 once more".
 
 ## Kits (`items.kits`)
 
