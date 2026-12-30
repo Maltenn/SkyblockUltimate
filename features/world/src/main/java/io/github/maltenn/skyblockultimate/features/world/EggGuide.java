@@ -35,6 +35,7 @@ final class EggGuide {
     private final BooleanSupplier hunt;
     private final Supplier<List<EggSpots.Spot>> known;
     private final Predicate<EggSpots.Spot> found;
+    private final EggLooks looks;
     private final Runnable changed;
     private final WorldShapes.Handle marks;
     private final LeadLine line;
@@ -46,20 +47,24 @@ final class EggGuide {
     private Subscription ticks, waypoint;
     /** What this cast said last. Places that were visited in vain are only gone from {@link #places}. */
     private EggTrail.Guess guess, said;
+    /** Set while the trail ends where the player saw no egg. */
+    private boolean refused;
     private List<EggSpots.Spot> places = List.of();
     private final Map<EggSpots.Spot, Long> arrived = new HashMap<>();
     private long since;
 
     /**
      * @param known the places on this island, empty where there are no eggs
+     * @param looks which of them hold no egg: nothing marks or leads to those
      * @param changed called when there is a guess, another one or none any more
      */
     EggGuide(FeatureContext context, BooleanSupplier hunt, Supplier<List<EggSpots.Spot>> known,
-            Predicate<EggSpots.Spot> found, Runnable changed) {
+            Predicate<EggSpots.Spot> found, EggLooks looks, Runnable changed) {
         this.context = context;
         this.hunt = hunt;
         this.known = known;
         this.found = found;
+        this.looks = looks;
         this.changed = changed;
         settings = context.service(Settings.class);
         values = context.service(Values.class);
@@ -83,6 +88,17 @@ final class EggGuide {
 
     boolean active() { return !places.isEmpty(); }
 
+    List<EggSpots.Spot> places() { return places; }
+
+    /** Gives up places that turned out to hold no egg. */
+    void looked() {
+        var left = places.stream().filter(place -> !looks.empty(place)).toList();
+        if (left.size() == places.size()) return;
+        // The trail still flies, and may yet end at another place.
+        if (!left.isEmpty() || cast != null) show(left);
+        else clear();
+    }
+
     /** Whether this place is marked already. */
     boolean marks(Vec3 place) { return places.stream().anyMatch(p -> middle(p).distanceTo(place) <= 5); }
 
@@ -94,6 +110,7 @@ final class EggGuide {
         if (cast != null && cast.flying(use.atMillis())) return;
         cast = new EggTrail(use.eye(), use.atMillis());
         said = null;
+        refused = false;
         if (listening.isEmpty()) {
             listening.add(particles.watchSent(Set.of(EggTrail.PARTICLE)));
             listening.add(mobs.watchBodies(Set.of(BOBBER)));
@@ -104,8 +121,17 @@ final class EggGuide {
 
     private void sent(ParticleSent packet) {
         if (cast == null || !cast.accept(packet, bobbers())) return;
-        var next = cast.guess(values.get(SkyblockValues.ISLAND).orElse(""), known.get());
-        if (next == null || next.equals(said)) return;
+        var next = cast.guess(values.get(SkyblockValues.ISLAND).orElse(""),
+                known.get().stream().filter(place -> !looks.empty(place)).toList());
+        if (next == null) return;
+        refused = !next.listed() && looks.emptyNear(next.places().getFirst(), EggTrail.CLOSE);
+        if (refused) {
+            said = null;
+            arrived.clear();
+            if (active()) show(List.of());
+            return;
+        }
+        if (next.equals(said)) return;
         guess = said = next;
         since = packet.atMillis();
         arrived.clear();
@@ -119,7 +145,8 @@ final class EggGuide {
     private void tick() {
         long now = time.millis();
         if (cast != null && cast.finished(now)) {
-            if (said == null && cast.flew())
+            if (refused) context.service(Alerts.class).line("Egglocator points where you saw no egg", 4);
+            else if (said == null && cast.flew())
                 context.service(Alerts.class).line("Egglocator trail unclear: use it again", 4);
             listenNoMore();
         }

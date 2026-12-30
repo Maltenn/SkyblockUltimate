@@ -99,6 +99,31 @@ class CommissionBoardTest {
         assertEquals(1, finished);
     }
 
+    /** On joining a mineshaft, as recorded on 2026-12-30: the chat line comes 0.15 to 0.8 s before the first tab list. */
+    @Test
+    void oneThatIsDoneBeforeTheFirstListIsSaidOnce() {
+        game.warp("mini34C", MiningTab.MINESHAFT, "Mango", "00000000-0000-0000-0000-000000000000");
+        complete("MINESHAFT EXPLORER");
+        assertEquals(1, finished);
+        assertTrue(game.said().getLast().contains("Mineshaft Explorer done"), game.said().toString());
+        tab("Mineshaft Explorer: DONE", "Scrap Collector: 0%");
+        tab("Mineshaft Explorer: DONE", "Scrap Collector: 5%");
+        assertEquals(1, finished);
+        // Claimed, given again and done again: that is another one.
+        tab("Mineshaft Explorer: 0%", "Scrap Collector: 5%");
+        tab("Mineshaft Explorer: DONE", "Scrap Collector: 5%");
+        assertEquals(2, finished);
+    }
+
+    @Test
+    void aListFromBeforeDoesNotSayItAgain() {
+        game.warp("mini34C", MiningTab.MINESHAFT, "Mango", "00000000-0000-0000-0000-000000000000");
+        complete("SCRAP COLLECTOR");
+        tab("Scrap Collector: 95%", "Corpse Looter: 0%");
+        tab("Scrap Collector: DONE", "Corpse Looter: 0%");
+        assertEquals(1, finished);
+    }
+
     @Test
     void theMenuShowsTheNextOneBeforeTheTabList() {
         tab("Umber Collector: DONE", "Glacite Collector: 20%");

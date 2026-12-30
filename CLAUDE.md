@@ -169,6 +169,7 @@ Read the last one before picking up anything the other side started.
 - **Silent recording (Marc, 2026-12-29):** `/sbu record silent` (or `/sbu capture on`) records every visit to SkyBlock on the player's PC with nothing on screen: what arrives when, clicks,
   drops, held items, steps, the players around, the dungeon map, and when our cards, alerts and guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
+  First read (2026-12-30, 47 minutes of mining): a guide needs slack at its goal and keeps the last way for a moment, or its line blinks; news can come before the first tab list of an island, so a chat line counts alone.
 
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
@@ -343,6 +344,13 @@ Read the last one before picking up anything the other side started.
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
+- **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
+  ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
+  after it, and has nothing to click through.
+
+- **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
+  ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
@@ -352,6 +360,10 @@ Read the last one before picking up anything the other side started.
 
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
+
+- **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
+  `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
+  A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

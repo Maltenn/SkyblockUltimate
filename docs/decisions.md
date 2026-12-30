@@ -2,12 +2,19 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **The best upgrades are those with the most gain per coin** (Marc, #1649: "not just the cheapest upgrade as a lot of upgrades are
+  useless"). Missing upgrades and Gear upgrades sort by what a step does for the job of the piece, divided by its price, and leave out what does nothing.
+  On fighting gear only damage and defense count, equally (Marc: "just focus on whatever would raise damage or defense the most on that specific item").
+  The estimates behind it are ours: [upgrade-value.md](research/upgrade-value.md).
 - **2026-12-30**: **Using an item never asks, and being rare is no reason to ask** (Marc: "Still way too many rare item protections. It even asks me
   before I drink a god potion"). Consumable and Quick Craft protection are off, salvage and trades ask only about locked items, an NPC sale from 1M
   coins lost. What still asks: [prices.md](prices.md#item-protection-itemguard-service).
 - **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
   it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
   game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.
+- **2026-12-30**: **The NPC dialogue box is never in the way** (Marc: "more often than not it is an annoyance rather than a benefit"). One small box over the
+  hotbar with everything an NPC says as one text, nothing to click through, gone for any menu or other screen and not back after it, and only for lines you have not
+  read before. Hotbar, crosshair and chat stay in sight; this replaces "it should cover your hotbar" of round 5. How: [design-language.md](design/overhaul/design-language.md), 9.10a.
 - **2026-12-30**: **Whoever takes commissions says nothing in the dialogue box** (Marc: "The player will know they can turn in their commissions"): the
   King, the Emissaries in the mines and Queen Mismyla on the phone, their first greeting too. The lines stay in chat. The **Hand in** mark no longer
   lists the finished commissions over the NPC.

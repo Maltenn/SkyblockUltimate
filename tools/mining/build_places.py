@@ -42,8 +42,9 @@ GEMS = {**{g: g + " Gemstone" for g in ("Aquamarine", "Citrine", "Onyx", "Perido
                                         "Sapphire", "Topaz")}, "Tungsten": "Tungsten", "Umber": "Umber"}
 LABELS = "src/main/java/de/hysky/skyblocker/skyblock/dwarven/MiningLocationLabel.java"
 TUNNELS_CW = "data/glaciteTunnels.json"
-EMPTY = {"Royal Palace": "no job leads here", "Dwarven Base Camp": "no job leads here",
-         "Glacite Glacite": "not in the source"}
+EMPTY = {"Royal Palace": "no job leads here", "Dwarven Base Camp": "no job leads here"}
+# In none of the sources. One place, not all there are.
+OURS = [("mining_3", "Glacite Glacite", 51, 115, 277, "DERIVED", "where Marc mined it in his recordings of 2026-12-30")]
 
 
 class Graph:
@@ -141,6 +142,7 @@ def commissions(mines, tunnels, skyblocker, coleweight):
         rows.append(("mining_3", "Glacite " + gem, *cell, "OPEN_DATA", note))
     for place, why in EMPTY.items():
         rows.append(("mining_3", place, "", "", "", "SEED", why))
+    rows += OURS
     old = (OUT / "commission_places.csv").read_text(encoding="utf-8").splitlines()
     rows += [r.split(",", 6) for r in old if r.startswith("crystal_hollows,")]
     write("commission_places", [

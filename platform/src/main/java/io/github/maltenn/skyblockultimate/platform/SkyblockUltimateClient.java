@@ -391,6 +391,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         dialogue.setSkinMemory(new io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory(
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("npc-skins.json"), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem)));
+        dialogue.setHeard(new io.github.maltenn.skyblockultimate.core.dialogue.NpcHeard(
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("npc-heard.json"), io,
+                problem -> LOG.warn("Skyblock Ultimate: {}", problem)));
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> client.execute(() -> {
                     ChatStyle.sessionEnded();

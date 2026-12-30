@@ -89,6 +89,16 @@ class NpcTalkTest {
     }
 
     @Test
+    void afterAMenuTheRestStaysInChatUntilTheNextClick() {
+        talk.clicked(() -> List.of("Kat"), true, 0);
+        assertTrue(hears("Kat", "Hello!", 100));
+        talk.over();
+        assertFalse(hears("Kat", "I will take good care of it.", 1_000));
+        talk.clicked(() -> List.of("Kat"), true, 2_000);
+        assertTrue(hears("Kat", "Hello again!", 2_100));
+    }
+
+    @Test
     void anotherServerForgets() {
         talk.clicked(() -> List.of(DON), true, 0);
         assertTrue(hears(DON, "FEED ME", 10));

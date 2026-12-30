@@ -238,7 +238,8 @@ public final class Facts {
     /**
      * The player tried to drop an item, or our item protection stopped a click.
      *
-     * @param how {@code drop} for the key in the world, else the kind of click in a menu
+     * @param how {@code drop} for the key in the world, {@code use} or {@code frame} for a stopped right click,
+     *     {@code close} for a menu kept open, else the kind of click in a menu
      * @param slot the menu slot, -1 in the world
      * @param sent whether it went to the server; false when our protection stopped it
      */
