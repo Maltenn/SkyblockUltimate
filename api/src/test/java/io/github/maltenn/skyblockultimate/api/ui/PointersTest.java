@@ -66,6 +66,20 @@ class PointersTest {
         assertTrue(left(outside) + width(outside) <= 100);
     }
 
+    private static Element picture(Element you) {
+        return ((Element.Box) ((Element.Stack) you).children().get(1)).child();
+    }
+
+    @Test
+    void alongAnEdgeTheCutPictureIsMadeOnce() {
+        var first = picture(Pointers.you(MAP, 100, 60, 30, 2.5f, 90));
+        assertSame(first, picture(Pointers.you(MAP, 100, 60, 60, 2.5f, 90)));
+        var corner = picture(Pointers.you(MAP, 100, 60, 2.5f, 2.5f, 90));
+        assertNotEquals(first, corner);
+        assertNotEquals(corner, picture(Pointers.you(MAP, 100, 60, 2.5f, 2.5f, 180)));
+        assertEquals(first, picture(Pointers.you(MAP, 100, 60, 30, 2.5f, 90)));
+    }
+
     @Test
     void everyDirectionHasItsOwnArrow() {
         List<Element> seen = new ArrayList<>();

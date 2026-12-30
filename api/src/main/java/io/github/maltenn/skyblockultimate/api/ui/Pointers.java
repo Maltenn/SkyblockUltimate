@@ -25,6 +25,12 @@ public final class Pointers {
     private static final Element.Pixels[] YOUS = new Element.Pixels[TURNS + 1];
     private static final java.util.Map<Arrow, Element.Pixels> MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** The last cut picture of each direction: along an edge it stays the same for as long as the player walks there. */
+    private static final Cut[] CUTS = new Cut[TURNS + 1];
+
+    private record Cut(int col, int row, int cols, int rows, Element.Pixels picture) {
+    }
+
     private record Arrow(int size, int turn, ColorRef color) {
     }
 
@@ -56,7 +62,7 @@ public final class Pointers {
         int cols = Math.min(YOU, (int) Math.floor(width - left)) - col, rows = Math.min(YOU, (int) Math.floor(height - top)) - row;
         if (cols <= 0 || rows <= 0) return map;
         var dot = you(degrees);
-        if (cols < YOU || rows < YOU) dot = cut(dot, col, row, cols, rows);
+        if (cols < YOU || rows < YOU) dot = cut(degrees < 0 ? TURNS : turn(degrees), dot, col, row, cols, rows);
         return new Element.Stack(List.of(map, new Element.Box(dot, BoxStyle.NONE.withPadding(new Insets(left + col, top + row, 0, 0)))),
                 Anchor.TOP_LEFT);
     }
@@ -81,6 +87,14 @@ public final class Pointers {
             for (int i = 0; i < colors.length; i++) colors[i] = shape[i] ? color : CLEAR;
             return picture(size, colors);
         });
+    }
+
+    private static Element.Pixels cut(int at, Element.Pixels from, int col, int row, int cols, int rows) {
+        var last = CUTS[at];
+        if (last == null || last.col != col || last.row != row || last.cols != cols || last.rows != rows) {
+            CUTS[at] = last = new Cut(col, row, cols, rows, cut(from, col, row, cols, rows));
+        }
+        return last.picture;
     }
 
     private static Element.Pixels cut(Element.Pixels from, int col, int row, int cols, int rows) {
