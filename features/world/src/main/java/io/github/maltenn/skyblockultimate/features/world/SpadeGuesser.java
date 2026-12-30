@@ -138,7 +138,7 @@ final class SpadeGuesser {
                 if (guess == null) hintUntil = packet.atMillis() + 10_000;
                 return true;
             }
-            var next = new SpadeGuess(ArrowChain.onGrass(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
+            var next = new SpadeGuess(ArrowChain.likely(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
                 replace(next, null, false, packet.atMillis());
                 announce(guess, position.feet().orElse(ray.origin()), alert);
@@ -161,7 +161,12 @@ final class SpadeGuesser {
                 : combine(base, cast, trail.fits(), trail.count());
         if (next == null) return false;
         boolean known = next.confirm(tracker.burrows()) != null;
-        if (exact) casts.cast(trail.eye(), cast.stop.centre(), known);
+        if (exact) {
+            boolean first = told != trail;
+            again = known || collecting && (!first && again || opens(cast.stop, correction));
+            told = trail;
+            casts.cast(trail.eye(), cast.stop.centre(), again, first);
+        }
         if (known) {
             // The first estimates are often far off. Only a block ends the cast, an area waits for its later points.
             if (next.exactBlocks()) trail.answer();
@@ -199,13 +204,15 @@ final class SpadeGuesser {
         if (narrowed && !foreign(base)) link(next, now);
         for (int i = parked.size() - 1; i >= 0; i--) {
             SpadeGuess other = parked.get(i);
-            if (other == base || other.owner == 0 || other.owner == next.owner || close(other, next.stop)) {
+            if (other == base || (other.owner == 0 ? !collecting : other.owner == next.owner) || close(other, next.stop)) {
                 other.close();
                 parked.remove(i);
             }
         }
         if (guess != null && !correction) {
-            if (guess.exactBlocks() && guess.owner != next.owner && chains.running(guess.owner)) park();
+            boolean waits = guess.owner == 0 ? collecting && !close(guess, next.stop)
+                    : guess.owner != next.owner && chains.running(guess.owner);
+            if (guess.exactBlocks() && waits) park();
             else clear("replaced");
         }
         display(next);
@@ -219,10 +226,27 @@ final class SpadeGuesser {
         parked.add(old);
     }
 
-    /** One settled cast: where it was made, the block it points at and whether that burrow was marked already. */
-    interface Casts { void cast(Vec3 eye, Vec3 target, boolean known); }
+    /**
+     * One settled cast: where it was made, the block it points at and whether that burrow was marked already. Later points
+     * of the same cast can correct it: then {@code first} is false.
+     */
+    interface Casts { void cast(Vec3 eye, Vec3 target, boolean known, boolean first); }
 
-    private Casts casts = (eye, target, known) -> {};
+    private Casts casts = (eye, target, known, first) -> {};
+    /** The cast last told about, and whether it brought nothing new. */
+    private SpadeTrail told;
+    private boolean again;
+    private boolean collecting;
+
+    /** For somebody who wants all chains first: a guess that no chain needs yet waits too instead of making room for the next. */
+    void collect(boolean on) { collecting = on; }
+
+    /** Whether an open guess of an earlier cast is this burrow. */
+    private boolean opens(Burrow b, boolean correction) {
+        if (guess != null && !correction && guess.exactBlocks() && close(guess, b)) return true;
+        for (SpadeGuess other : parked) if (close(other, b)) return true;
+        return false;
+    }
 
     void onCast(Casts listener) { casts = listener; }
 
@@ -369,6 +393,8 @@ final class SpadeGuesser {
     String suffix(Burrow b) {
         SpadeGuess at = of(b);
         if (at == null || at.chain == null || at.chain.size() <= 1) return "";
+        int chance = HubTerrain.hub().chance(at.chain.blocks());
+        if (chance > 0) return " " + chance + "%";
         int index = at.chain.index();
         return " " + index + "/" + (index + at.chain.size() - 1);
     }

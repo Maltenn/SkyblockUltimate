@@ -1299,6 +1299,44 @@ class DianaBurrowsTest {
         assertTrue(values.get(CAST_FROM).isEmpty());
     }
 
+    /** Source of the idea: SBO's Look For Max Chains. Each cast is kept until the chains are all known. */
+    @Test
+    void collectsChainsBeforeTheFirstDig() {
+        start(true);
+        settings.set(ALL_CHAINS, true);
+        assertEquals(SpadeAdvice.HERE, values.get(CAST_FROM).orElseThrow(), "with nothing known any place finds one");
+        assertTrue(hud().contains("Cast here"));
+        target = feet.add(60, 0, 0);
+        cast();
+        now += 3100;
+        game.ticks(4);
+        assertEquals(1, outlines());
+        Vec3 home = feet;
+        feet = home.add(0, 0, 30);
+        target = feet.add(40, 0, 0);
+        cast();
+        now += 3100;
+        game.ticks(4);
+        assertEquals(2, outlines(), "the first guess waits");
+        assertTrue(answers.isEmpty());
+        // Three more casts at the waiting ones bring nothing new. The fourth ends the search.
+        for (int i = 0; i < 4; i++) {
+            assertTrue(values.get(CAST_FROM).isPresent(), "cast " + i);
+            cast();
+            now += 3100;
+            game.ticks(4);
+        }
+        assertTrue(values.get(CAST_FROM).isEmpty() || !hud().contains("Cast here"));
+        assertEquals(2, outlines(), () -> shapes() + " " + answers);
+        chat("You dug out a Griffin Burrow! (1/4)");
+        game.ticks(4);
+        assertTrue(values.get(CAST_FROM).isEmpty(), "inside a chain the spade follows it");
+    }
+
+    private long outlines() {
+        return shapes().stream().filter(Shape.Outline.class::isInstance).count();
+    }
+
     private void burrowAt(double x) {
         target = new Vec3(x, 70, .5);
         treasure();

@@ -6402,9 +6402,9 @@ new points agree. After eight points without a match, a cubic fit can instead
 show a flat search area. **Guess ~6** means an estimated six-block radius.
 Noise can put the burrow outside that area, especially on long trails.
 
-When several blocks still fit, those on a known grass block of the Hub come first (`hub_spots.bin.gz`, SBO,
-Apache-2.0). That names one block sooner, also in chunks you have not loaded. If none of them is on the
-map, all of them stay possible.
+When several blocks still fit, those players have dug burrows on come first (`burrow_frequency.bin.gz`, SBO,
+Apache-2.0: about 18,000 blocks of the Hub and how often a burrow is on each). That names one block sooner, also in
+chunks you have not loaded. If none of them is on the list, all of them stay possible.
 
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. For a search area a find within the area does,
@@ -6426,8 +6426,13 @@ With `cast_advice` (on), the card says where the next cast can still find someth
 **New burrow: cast here** or **cast from Castle**; the key for the suggested warp goes there. It appears outside a chain, after a cast
 that pointed at a burrow you already had, or once nothing is left to dig. Outside a chain the
 spade points at the burrow nearest to you (measured by SBO), so each cast also rules out the
-ground closer to you. Only your own casts, the burrows already marked and the known warp
-landings count. Nothing is revealed or sent.
+ground closer to you. Places are weighed by how often burrows are on the ground that is still open around them.
+Only your own casts, the burrows already marked, that list and the known warp landings count. Nothing is revealed or sent.
+
+With `all_chains` (off, for players who want all seven chains before they dig) the card says so from the start and goes on until
+seven burrows or guesses are known, or four casts in a row bring nothing new. Until then each guess stays on the route
+instead of making room for the next. It begins again when a chain is finished and rests inside one. SBO's **Look For Max
+Chains** also picks places between the warps to fly to; ours names only where you stand and the warps.
 `diana.cast_from` holds `here` or the warp.
 
 Under `world.diana_burrows.`, `guess` starts on and an empty `guess_color`

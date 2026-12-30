@@ -106,7 +106,7 @@ final class SpadeTrail {
 
     SpadeGuess place(List<SpadeCurve.Fit> fits) {
         if (fits.size() > 1) {
-            // The first points often match several blocks. Those on open grass come first.
+            // The first points often match several blocks. Those burrows are known on come first.
             var grass = HubTerrain.hub().spots(fits);
             if (!grass.isEmpty()) fits = grass;
         }

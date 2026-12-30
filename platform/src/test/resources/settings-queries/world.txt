@@ -15,6 +15,7 @@ share coords with party > world.coord_share
 griffin burrow > world.diana_burrows
 diana waypoints > world.diana_burrows
 where do i dig next > world.diana_burrows
+find max chains diana > world.diana_burrows
 burow solver > world.diana_burrows
 how many inquisitors since last chimera > world.diana_mobs
 mythological mob counter > world.diana_mobs
