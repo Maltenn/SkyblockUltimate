@@ -189,8 +189,8 @@ class CollectionTiersTest {
 
     @Test void aFinishedCoopCollectionIsNoLongerOpen() {
         var book = new TierBook();
-        book.put(new TierEntry("SAND", "Sand", 8, 49_950, 0, List.of(50_000L), "", 5, true));
-        book.put(new TierEntry("SAND", "Sand", 9, 50_000, 200, List.of(), "", 9, false));
+        book.put(new CollectionProgress("SAND", "Sand", 8, 49_950, 0, List.of(50_000L), "", 5, true));
+        book.put(new CollectionProgress("SAND", "Sand", 9, 50_000, 200, List.of(), "", 9, false));
         assertEquals(List.of(), book.closest());
     }
 
@@ -240,16 +240,16 @@ class CollectionTiersTest {
 
     @Test void savedBookSurvivesDamage() {
         var book = new TierBook();
-        book.put(new TierEntry("SAND", "Sand", 7, 14_375, 0, List.of(25_000L, 50_000L), "+25,000 Mining Experience", 5, false));
+        book.put(new CollectionProgress("SAND", "Sand", 7, 14_375, 0, List.of(25_000L, 50_000L), "+25,000 Mining Experience", 5, false));
         String saved = book.encode();
         var again = TierBook.decode(saved + "x\ty\nSAND\t\t-1\tNaN\t\t\t\t\t\n");
         assertEquals(book.get("SAND"), again.get("SAND"));
         assertEquals(1, again.all().size());
         // A category page names one tier: the later ones stay known.
-        again.put(new TierEntry("SAND", "Sand", 7, 15_000, 0, List.of(25_000L), "", 9, false));
+        again.put(new CollectionProgress("SAND", "Sand", 7, 15_000, 0, List.of(25_000L), "", 9, false));
         assertEquals(List.of(25_000L, 50_000L), again.get("SAND").goals());
         // A rounded co-op sum does not replace a number that fits it.
-        again.put(new TierEntry("SAND", "Sand", 7, 15_100, 200, List.of(), "", 9, false));
+        again.put(new CollectionProgress("SAND", "Sand", 7, 15_100, 200, List.of(), "", 9, false));
         assertEquals(15_000, again.get("SAND").have());
     }
 

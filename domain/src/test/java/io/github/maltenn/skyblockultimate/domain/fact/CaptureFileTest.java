@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,6 +32,7 @@ class CaptureFileTest {
                 new Facts.Guide("mining.commission_route", 12, 1, 2, 3), new Facts.Chat(GameText.of("Hi"), false),
                 new Facts.Held(0, "DUNGEONBREAKER", "Dungeonbreaker", List.of("Charges: 20/20")),
                 new Facts.ItemTry("drop", -1, "STICK", "Stick", false), new Facts.Broke("minecraft:stone", 1, 2, -3),
+                new Facts.ParticlesNear(Map.of("minecraft:dust#ff0000", 12)),
                 new Facts.People(List.of(new Facts.People.Person("Somebody", 1.5, 64, 2, 90, ""))),
                 new Facts.DungeonMap(3, null, List.of(new Facts.DungeonMap.Mark("player", 4.5, 6, 8, ""))));
         file.start();
@@ -38,11 +40,11 @@ class CaptureFileTest {
             now += 50;
             file.add(7, fact);
         }
-        file.shutdown();
+        assertTrue(file.shutdown(60), "all is written"); // a build PC can be very busy
         var read = read(files().getFirst());
         assertEquals(facts, read.stream().map(TimedFact::fact).toList());
         assertEquals(now, read.getLast().at());
-        assertEquals(now - 500, read.getFirst().at());
+        assertEquals(now - 550, read.getFirst().at());
     }
 
     @Test
@@ -52,7 +54,7 @@ class CaptureFileTest {
         file.add(1, new Facts.Connection(true));
         file.start(); // in the same second: another name
         file.add(2, new Facts.Connection(false));
-        file.shutdown();
+        assertTrue(file.shutdown(60), "all is written"); // a build PC can be very busy
         assertEquals(2, files().size());
         assertEquals(2, files().stream().mapToInt(f -> read(f).size()).sum());
         assertFalse(file.isOpen());
@@ -66,7 +68,7 @@ class CaptureFileTest {
         Files.write(folder.resolve("holiday.jsonl.gz"), new byte[5000]);
         var file = new CaptureFile(folder, 1000, clock);
         file.start();
-        file.shutdown();
+        assertTrue(file.shutdown(60), "all is written"); // a build PC can be very busy
         assertFalse(Files.exists(folder.resolve("2026-12-01_10-00-00.jsonl.gz")));
         assertTrue(Files.exists(folder.resolve("2026-12-02_10-00-00.jsonl.gz")));
         assertTrue(Files.exists(folder.resolve("on")));
@@ -79,9 +81,23 @@ class CaptureFileTest {
         var file = new CaptureFile(blocked, 1000, clock);
         file.start();
         file.add(1, new Facts.Connection(true));
-        file.shutdown();
+        assertTrue(file.shutdown(60), "all is written"); // a build PC can be very busy
         assertNotNull(file.takeProblem());
         assertEquals(null, file.takeProblem());
+    }
+
+    @Test
+    void aFolderThatIsBusyForAMomentLosesNothing() throws Exception {
+        Path busy = Files.write(folder.resolve("busy"), new byte[1]);
+        var file = new CaptureFile(busy, 1000, clock);
+        file.start();
+        file.add(1, new Facts.Connection(true));
+        Files.delete(busy);
+        assertTrue(file.shutdown(60), "all is written");
+        assertEquals(null, file.takeProblem());
+        try (var all = Files.list(busy)) {
+            assertEquals(1, read(all.findFirst().orElseThrow()).size());
+        }
     }
 
     private List<Path> files() throws IOException {

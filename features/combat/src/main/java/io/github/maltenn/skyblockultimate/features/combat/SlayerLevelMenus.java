@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SlayerLevelPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -51,9 +52,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
     static final TextPattern REWARD = TextPattern.anchored("menu.combat.slayer_tier_reward", "Reward: ",
             "Reward: (?<xp>" + SlayerLevel.NUMBER + ") " + SlayerLevel.WORD + " Slayer XP.*",
             "Reward: 5 Wolf Slayer XP", "Reward: 500 Zombie Slayer XP + Boss drops");
-    /** Source: recording 2026-12-17 (not committed); VERIFIED */
-    static final TextPattern LEVEL = TextPattern.anchored("menu.combat.slayer_line_level", " Slayer: LVL ",
-            SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 9");
+    static final TextPattern LEVEL = SlayerLevelPatterns.MENU;
     /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
             "(?i)(?:Requires .*|Locked!?|Slay .+!)", "Requires Combat Level XXV!", "LOCKED");

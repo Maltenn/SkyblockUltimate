@@ -29,6 +29,12 @@ final class SlayerAreas {
         };
     }
 
+    /** The line of the quest in the sidebar, or null without one that belongs to this island. */
+    static SlayerLevels quest(String boss, String island) {
+        var tier = SlayerLevels.Tier.parse(boss);
+        return tier != null && !ignored(island) && island(island).contains(tier.line()) ? tier.line() : null;
+    }
+
     static Optional<SlayerLevels> area(String name) {
         return WrongPatterns.line(WrongPatterns.AREA, name);
     }

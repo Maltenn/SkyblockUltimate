@@ -207,6 +207,9 @@ Read the last one before picking up anything the other side started.
   ([tables](docs/audits/2026-12-28-advice/), one row per advice; add yours there). Rules: what decides (best, skip, worth it, payback) counts after tax and fees through the experimental `api.price.SaleFees`,
   bought parts at what buying costs; a running tracker counts loot at its price. A raw crop or log is worth 1/160 of its enchanted item. Without prices `RecipePlan` never unpacks blocks for a material.
 
+- **Lowest BIN of copies like yours (Marc, 2026-12-30):** `Prices.lowestBin(plain key)` is the cheapest bare copy. To price a player's own item ask `ListingPrice` in `features/items` (or the experimental
+  `Prices.upgradedKey`), never the plain key: a recombobulated item mostly costs far more ([how](docs/prices.md#auction-listing-price-302)).
+
 - **Small gaps from the paper sessions (PR #1564, #1566, 2026-12-27):** average kills to the next Special Zealot, raise or buy the next Kuudra armor tier, and the taskbar flash for your own timers, invites
   and messages. `Alerts.attention()` is for what the player set or what a person says, never for the game world. Blacksmith coin fees are not in Hypixel's item list: they are in `PrestigeCost`.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
@@ -328,6 +331,10 @@ Read the last one before picking up anything the other side started.
   Organ Donor ding, which is muted by default ([how](docs/mining.md#mineshaft-markers-miningmineshaft_marks)). Vanilla `hasLineOfSight` stops at ice and glass: a feature that asks whether something can
   be seen uses `WornItem.inSight` or the experimental `VisibleBlocks.figureInSight`. An entity's exact position is never rounded to a block mark. Never use a stand the player has not seen.
 
+- **Equipment in the inventory (Marc, 2026-12-30, #1668):** four slots between player and crafting grid (`items.equipment.slots`, experimental `InventoryColumn`) replace the
+  card beside it. What is worn is read from the Loadouts menu too: it opens again with the new pieces after a swap. A feature that remembers something a loadout changes
+  (pet, power, HotM and HotF tree, tuning) has to read that menu as well, or it shows the old one ([how](docs/prices.md#equipment-beside-the-inventory-445-itemsequipment)).
+
 - **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
   `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
   (`appearance.game_ui.symbols_only`, off by default) drops the word. Rules: [design-system.md](docs/design-system.md#icons-and-symbols-1607).
@@ -356,6 +363,10 @@ Read the last one before picking up anything the other side started.
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
+- **Accessory Power page (#1659, 2026-12-30):** `/sbu ap` ranks every accessory by coins per AP, craft or buy, with what the player still has to unlock ([how](docs/prices.md#the-accessory-power-page-sbu-ap-1659)).
+  A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.
+  A need nobody has seen is "Check …", never locked or done.
+
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
@@ -365,6 +376,9 @@ Read the last one before picking up anything the other side started.
 
 - **Beside other mods (#1690, Marc 2026-12-30):** `/sbu doubles` lists what SkyHanni, Skyblocker or SBO does too ([how](docs/other-mods.md)). A new, renamed or removed feature that one of them also has
   changes its row in `core/src/main/resources/skyblockultimate/overlaps.tsv`; check it with `tools/overlap/check.py`. The old item look is left to Detexturify and PackDisabler: do not build it.
+
+- **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
+  Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
@@ -413,7 +427,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 494 steps in 13 areas, 54 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 500 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

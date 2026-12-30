@@ -162,9 +162,14 @@ public final class RenderLimitRegistry implements RenderLimits {
             return distanceSquared <= maxSquared;
         }
 
+        /** In first person, where every rule counts. */
         public boolean hides(String particle, double distanceSquared) {
+            return hides(particle, distanceSquared, true);
+        }
+
+        public boolean hides(String particle, double distanceSquared, boolean firstPerson) {
             for (var rule : rules) {
-                if (rule.hides(particle, distanceSquared)) return true;
+                if ((firstPerson || rule.everyCamera()) && rule.hides(particle, distanceSquared)) return true;
             }
             return false;
         }

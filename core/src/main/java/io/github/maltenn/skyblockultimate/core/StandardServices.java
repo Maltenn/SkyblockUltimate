@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
+import io.github.maltenn.skyblockultimate.api.item.InventoryColumn;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.api.item.MenuKeys;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
@@ -78,6 +79,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.command.WarpScreen;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -124,6 +126,7 @@ import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
 import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
+import io.github.maltenn.skyblockultimate.core.item.InventoryColumnRegistry;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuKeyRegistry;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
@@ -254,6 +257,7 @@ public final class StandardServices {
     private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
+    private RankedPages rankedPages;
     private WarpScreen warpScreen;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
@@ -284,6 +288,7 @@ public final class StandardServices {
     private final ChatMotionRegistry chatMotion;
     private final SteadyBlockRegistry steadyBlocks;
     private final InventoryPartRegistry inventoryParts;
+    private final InventoryColumnRegistry inventoryColumn;
     private final MenuKeyRegistry menuKeys;
     private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
@@ -710,6 +715,10 @@ public final class StandardServices {
             kernel.clientThread().check("ListEditor.open");
             return listEditor != null && listEditor.open(list);
         });
+        services.register(RankedPages.class, page -> {
+            kernel.clientThread().check("RankedPages.open");
+            return rankedPages != null && rankedPages.open(page);
+        });
         services.register(WarpScreen.class, model -> {
             kernel.clientThread().check("WarpScreen.open");
             return warpScreen != null && warpScreen.open(model);
@@ -790,6 +799,8 @@ public final class StandardServices {
         services.register(ChatMotion.class, chatMotion);
         services.register(SteadyBlocks.class, steadyBlocks);
         services.register(InventoryParts.class, inventoryParts);
+        inventoryColumn = new InventoryColumnRegistry(kernel.clientThread(), errors);
+        services.register(InventoryColumn.class, inventoryColumn);
         menuKeys = new MenuKeyRegistry(kernel.clientThread(), errors);
         services.register(MenuKeys.class, menuKeys);
         services.register(ScreenEffects.class, screenEffects);
@@ -994,6 +1005,9 @@ public final class StandardServices {
 
     public ModCommandRegistry modCommands() { return modCommands; }
 
+    /** The platform's screen for ranked lists. Without one the service answers false. */
+    public void installRankedPages(RankedPages pages) { rankedPages = pages; }
+
     /** The screen for saved marks, which only the game window has. */
     public void installListEditor(ListEditor editor) { listEditor = editor; }
 
@@ -1085,6 +1099,10 @@ public final class StandardServices {
 
     public InventoryPartRegistry inventoryParts() {
         return inventoryParts;
+    }
+
+    public InventoryColumnRegistry inventoryColumn() {
+        return inventoryColumn;
     }
 
     public MenuKeyRegistry menuKeys() {
