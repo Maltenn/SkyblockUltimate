@@ -27,7 +27,7 @@ One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a r
 | `pose` | where the player stands and looks, up to 5 times a second, only when it changed |
 | `shown` | a card of ours that came, changed its words or went, and every alert, with the feature it is from |
 | `held` | what the player holds: slot, item, name and lore, when one of them changed (so also charges) |
-| `item_try` | a drop, by key or in a menu, and every click our item protection stopped. `sent` is false for a stopped one |
+| `item_try` | a drop, by key or in a menu, and every click, right click (`use`, `frame`) and menu close our item protection stopped. `sent` is false for a stopped one |
 | `broke` | a block the player broke or mined |
 | `people` | the 30 nearest other players the game has loaded: name, place, direction, item in hand. Twice a second, only when changed |
 | `dungeon_map` | the map in the hotbar during a run: colors (128 x 128 bytes, deflated, Base64; null when only the heads moved) and heads |
