@@ -87,6 +87,7 @@ public final class DamageUpgrades implements Feature {
     private Tracker tracker;
     private Tracker stones;
     private Gear gear;
+    private final Map<String, Boolean> weapons = new HashMap<>();
     private Map<Integer, SkyblockItem> worn = Map.of();
     private Map<Integer, SkyblockItem> inventory = Map.of();
     private long version;
@@ -172,7 +173,13 @@ public final class DamageUpgrades implements Feature {
     }
 
     private void held(SkyblockItem item) {
-        if (item.equals(gear.weapon) || !DamageInput.weapon(item)) return;
+        // Counters on a tool change it with every hit: what it is for is read once.
+        Boolean fights = weapons.get(item.id());
+        if (fights == null) {
+            if (weapons.size() >= 200) weapons.clear();
+            weapons.put(item.id(), fights = DamageInput.weapon(item));
+        }
+        if (!fights || item.equals(gear.weapon)) return;
         gear.weapon = item;
         version++;
     }

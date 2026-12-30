@@ -374,4 +374,4 @@ what did i buy from the npc > items.npc_history
 shop history > items.npc_history
 how do i do more damage > items.damage
 best damage upgrade for my coins > items.damage
-which attributes should i level > items.damage
+raise my damage as a whole > items.damage
