@@ -144,6 +144,10 @@ chest value > items.menu_value
 how much is my backpack worth > items.menu_value
 total value of ender chest > items.menu_value
 cheapest minion to craft > items.minion_helper
+best minion > items.minion_planner
+which minion makes most money > items.minion_planner
+minion profit ranking > items.minion_planner
+is diamond spreading worth it > items.minion_planner
 next minion slot > items.minion_helper
 minion upgrade cost > items.minion_helper
 when is my minion full > items.minion_storage

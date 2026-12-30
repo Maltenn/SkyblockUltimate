@@ -298,6 +298,7 @@ final class CritiquePages {
     private void accessories() {
         page("ap", "accessory-power");
         page("dyes", "dyes");
+        page("minions", "minions");
         close();
     }
 
