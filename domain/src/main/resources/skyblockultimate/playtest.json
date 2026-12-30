@@ -5400,15 +5400,14 @@
           "where": "Farming Islands, Trapper's Den",
           "todo": [
             "Turn on the Trapper widget in /tab, watch the sidebar",
-            "Bind Answer Yes and Answer No in Controls",
-            "Take a hunt from Trevor, press Yes when he offers it",
+            "Take a hunt from Trevor, press the number beside YES",
             "Walk to the zone he names",
             "Use Talbot's Theodolite twice if you have it",
             "Find and kill the animal",
             "Wait by Trevor until he is ready again"
           ],
           "judge": [
-            "Confirm card shows both keys, one Yes takes the hunt",
+            "NPC box shows YES and NO, one press takes the hunt",
             "Card shows rarity and zone",
             "Zone beam stands inside the named zone",
             "Outline only on your animal, not through walls",

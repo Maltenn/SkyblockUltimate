@@ -133,6 +133,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
+| 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | codex, 2026-12-30 16:06 |
 
 ## Milestones
 
@@ -197,6 +198,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 16:06: nothing to land. Started loadout-worn (#1669, Codex): in the live game no loadout icon loses `Left-click to equip!`, so ours (and SkyHanni's rule) never sees the worn one; three swaps in Marc's silent recordings show the chat line that says it.
 - 2026-12-30 12:30: PR #1645 merged: pet-real-price (#1644, Codex): Kat with items or buy the finished pet, the cheapest set of steps to the next Pet Score reward, and the level 100 offer beside Fann. Local gate (16,062 tests), GitHub CI and its full client game test green; not checked on Hypixel. Nothing started: no row is ready, and what is left of the pets guide's ideas waits for a recording or George's menu. 620 parity features merged.
 - 2026-12-30 11:47: nothing to land. Started pet-real-price (#1644, Codex): the pets guide of PR #1643 shows that Kat's materials often cost more than the finished pet, and that the next Pet Score reward is far cheaper as a set of crafts and short Kat steps than one step at a time.
 - 2026-12-30 11:12: PR #1642 merged: the playtest section of the game test no longer fails when the profile viewer saves its own sheets in the middle of it, and it names any setting that did change. Full game test on GitHub green, not run on this PC. Nothing started: no row is ready.

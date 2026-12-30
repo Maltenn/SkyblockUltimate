@@ -37,6 +37,8 @@ public final class NpcDialogue {
     public static final double READ_PER_SECOND = 25;
     /** How long the box stays after everything is read: the next line of a talk often comes in this time. */
     public static final double LINGER_MS = 1_800;
+    /** The same after the player gave an answer: only long enough for what the NPC says to it. */
+    static final double ANSWERED_MS = 700;
 
     /** What a press of the key did. */
     public enum Step {
@@ -46,6 +48,15 @@ public final class NpcDialogue {
         MORE,
         /** The box closed. */
         CLOSED
+    }
+
+    /**
+     * One of the answers the player can give.
+     *
+     * @param key the key that gives it, or empty when only a click does
+     * @param again its first of two presses was made
+     */
+    public record Answer(String key, String label, boolean again) {
     }
 
     /** The last visit to an NPC who opens a menu: when they spoke last, and whether the menu came. */
@@ -76,6 +87,9 @@ public final class NpcDialogue {
     private double waitingSince;
     private final Map<String, Visit> menuNpcs = new HashMap<>();
     private final List<String> heard = new ArrayList<>();
+    private List<Answer> answers = List.of();
+    /** The player gave an answer: what comes next is a new text. */
+    private boolean replied;
 
     /** Opens the box as soon as a line arrives. */
     public NpcDialogue() {
@@ -113,16 +127,19 @@ public final class NpcDialogue {
             }
             menuNpcs.remove(who); // last time they only talked
         }
-        boolean goesOn = who.equals(speaker) && now - lastLineAt <= CONTINUE_MS && (open || waiting);
+        boolean goesOn = !replied && who.equals(speaker) && (now - lastLineAt <= CONTINUE_MS || asking()) && (open || waiting);
         if (goesOn) {
             String more = line.startsWith(PHONE) ? line.substring(PHONE.length()).strip() : line; // one call, one sign
             text += (sentence(text) ? " " : "\n") + more;
             lines.add(line);
             readAt = Double.NaN;
         } else {
+            settle();
             lines.clear();
             ends.clear();
             lines.add(line);
+            answers = List.of();
+            replied = false;
             speaker = who;
             text = line;
             typed = read = 0;
@@ -137,6 +154,55 @@ public final class NpcDialogue {
         ends.add(text.length());
         lastLineAt = now;
         return true;
+    }
+
+    /**
+     * The game asks the player to pick an answer. The box opens for it, or goes on with it below what the NPC said, and
+     * stays while the answers do.
+     *
+     * @param question what was asked, for a box that does not show the words of {@code who} yet
+     */
+    public void ask(String who, String question, List<Answer> choices, double now) {
+        if (!(open || waiting) || replied || !who.equals(speaker)) {
+            settle();
+            lines.clear();
+            ends.clear();
+            speaker = who;
+            text = question.strip();
+            typed = read = text.length(); // only what was read before, or a few words
+            readAt = now;
+            replied = false;
+        } else if (!question.isBlank() && !text.contains(question.strip())) {
+            text += (sentence(text) ? " " : "\n") + question.strip();
+            readAt = Double.NaN;
+        }
+        answers = List.copyOf(choices);
+        show(now);
+    }
+
+    /** The same answers with other keys, or one of them pressed once. */
+    public void answers(List<Answer> choices) {
+        if (asking() && !answers.equals(choices)) {
+            answers = List.copyOf(choices);
+        }
+    }
+
+    /** An answer was given, or its time is over. The box goes soon, unless the NPC says something to it. */
+    public void answered(double now) {
+        if (asking()) {
+            answers = List.of();
+            replied = true;
+            read = typed = text.length();
+            readAt = now - LINGER_MS + ANSWERED_MS;
+        }
+    }
+
+    public boolean asking() {
+        return open && !answers.isEmpty();
+    }
+
+    public List<Answer> answers() {
+        return answers;
     }
 
     /** Whether another sentence can follow in the same row. */
@@ -179,7 +245,7 @@ public final class NpcDialogue {
         }
         if (Double.isNaN(readAt)) {
             readAt = now;
-        } else if (now - readAt >= LINGER_MS) {
+        } else if (now - readAt >= LINGER_MS && !asking()) {
             finish(now);
         }
     }
@@ -224,7 +290,8 @@ public final class NpcDialogue {
 
     /** Hides the box at once (leaving SkyBlock, the setting switched off). */
     public void reset() {
-        open = waiting = false;
+        open = waiting = replied = false;
+        answers = List.of();
         lines.clear();
         ends.clear();
         text = "";
@@ -233,11 +300,18 @@ public final class NpcDialogue {
     }
 
     private void finish(double now) {
-        open = false;
+        open = replied = false;
         closedAt = now;
+        settle();
+    }
+
+    /** What was read in this text is no news from now on. */
+    private void settle() {
         for (int i = 0; i < lines.size() && ends.get(i) <= read; i++) {
             heard.add(lines.get(i));
         }
+        lines.clear();
+        ends.clear();
     }
 
     /** The lines the player has read since the last call. */
