@@ -158,7 +158,7 @@ final class NetWorthBook {
             int index = first + page.number();
             now.add(new Page(STORAGE, index));
             changed |= put(STORAGE, index, page.readMillis(), page.entries().stream().map(entry -> new Stack(
-                    entry.priceKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
+                    entry.copyKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
                     entry.soulbound())).toList(), null);
         }
         changed |= pages.keySet().removeIf(page -> opened(page) && !now.contains(page));

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class AccessoryPageTest {
     private static final String COD = "ENCHANTED_RAW_FISH", TALISMAN = "BAIT_TALISMAN", RING = "BAIT_RING", NETHER = "NETHER_ARTIFACT";
     private static final Map<String, Rarity> TIERS = Map.of(TALISMAN, Rarity.UNCOMMON, RING, Rarity.RARE, "BAIT_ARTIFACT", Rarity.EPIC,
-            NETHER, Rarity.EPIC, "RIFT_PRISM", Rarity.RARE);
+            NETHER, Rarity.EPIC, "RIFT_PRISM", Rarity.RARE, "SHADY_RING", Rarity.UNCOMMON, "CROOKED_ARTIFACT", Rarity.RARE);
     private static final ItemUpgrades ITEMS = new ItemUpgrades() {
         public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
         public Optional<Prestige> prestige(String id) { return Optional.empty(); }
@@ -173,6 +173,21 @@ class AccessoryPageTest {
         assertEquals("Gather the materials", row(page, AccessoryPage.BEST, RING).group());
         assertTrue(details(page, RING).stream().anyMatch(line -> line.endsWith("have 100 · missing")), details(page, RING).toString());
         assertEquals("viewrecipe BAIT_RING", main(page, RING));
+    }
+
+    /** A shop takes the ring and 2M coins. */
+    @Test void coinsForTheShopAreAMaterialToo() {
+        prices.valuation(Valuation.NPC);
+        var ring = new Owned(10, "SHADY_RING", Optional.of(Rarity.UNCOMMON), false, 5, false, "Next: Crooked Artifact");
+        var page = page(List.of(ring));
+        var row = row(page, AccessoryPage.BEST, "CROOKED_ARTIFACT");
+        assertEquals("Save up for", row.group());
+        assertEquals("Trade · 2M coins", row.note());
+        assertTrue(details(page, "CROOKED_ARTIFACT").contains("Coins : 1M of 2M"), details(page, "CROOKED_ARTIFACT").toString());
+        purse = 2_000_000;
+        row = row(page(List.of(ring)), AccessoryPage.BEST, "CROOKED_ARTIFACT");
+        assertEquals("You have everything for it", row.group());
+        assertEquals("Trade · you have it all", row.note());
     }
 
     @Test void whatNoCoinsBuyStandsUnderToEarn() {

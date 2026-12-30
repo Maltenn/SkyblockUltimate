@@ -1563,7 +1563,7 @@ The God Potion stands for its bundled effects. `/effects` lists them one by one 
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
 The Cookie Buff stays with [Bits](#bits). Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
-unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
+unpaged menu replaces the list. The footer count prompts you to open it if entries are missing. Without a God Potion the footer has another line ("You have 7 active effects. …"); the effects under it are read too.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
 cannot cut a menu timer by more than a minute below an hour or an hour above it.
@@ -4174,7 +4174,7 @@ never presses the key or changes movement, and never switches sprint back on by 
 
 | Setting | What |
 | --- | --- |
-| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option on Hold |
+| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option back to what it was before the feature first set it, or to what you last chose in Controls |
 | `icon` | `always` (default) or `on`, only while sprint is on |
 | `color` | Color of the running figure, else the accent color |
 
