@@ -13,16 +13,19 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -49,15 +52,18 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongFunction;
 
 @RegisterFeature(id = "combat.slayer_best")
 public final class SlayerBest implements Feature {
+    static final Id TRACKER = Id.of("slayer_best");
     private static final String PREFIX = "combat.slayer_best.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", false);
-    public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
+    public static final Setting<Boolean> POPUP = Setting.toggle(PREFIX + "popup", true);
+    public static final Setting<Boolean> MENU = Setting.toggle(PREFIX + "menu", true);
+    public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", false);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ANNOUNCE);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(POPUP);
     public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true).onlyIf(HUD);
 
     public static final ValueKey<Double> FIGHT_SECONDS = ValueKey.of("slayer.fight_seconds", Double.class);
@@ -78,6 +84,8 @@ public final class SlayerBest implements Feature {
     private AtomicLong quest;
     private final FightClock clock = new FightClock();
     private FightRecords book;
+    private Tracker kills;
+    private final TitleMatch bossMenu = new TitleMatch(SlayerLevelMenus.TITLE);
     private InstantSource source;
     private Settings settings;
     private Alerts alerts;
@@ -99,13 +107,15 @@ public final class SlayerBest implements Feature {
     @Override
     public void activate(FeatureContext context) {
         context.own(context.service(Mobs.class).need());
+        SlayerKills.READING.join(context);
         source = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         hud = context.service(Hud.class);
         scheduler = context.scheduler();
-        book = new FightRecords(context.service(Trackers.class).tracker(Id.of("slayer_best")));
+        book = new FightRecords(context.service(Trackers.class).tracker(TRACKER));
+        kills = context.service(Trackers.class).tracker(SlayerKills.TRACKER);
         values = context.service(Values.class);
         quest = STARTED.open(context, fresh -> quest = fresh);
         seconds = context.own(values.publish(FIGHT_SECONDS));
@@ -137,6 +147,8 @@ public final class SlayerBest implements Feature {
         context.on(MobDied.class, e -> {
             if (running) clock.bossDied(e.id(), source.millis());
         });
+        context.own(context.service(MenuPanels.class).add(context.featureId(),
+                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> slain(source.millis())));
         context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, m -> clock.cocooned(source.millis())));
@@ -292,9 +304,16 @@ public final class SlayerBest implements Feature {
 
     private void slain(long now) {
         long began = quest.getAndSet(0);
+        Tier slain = clock.tier(now);
         Optional<Fight> result = clock.slain(now);
         update(now);
-        if (result.isEmpty()) return;
+        Optional<Long> whole = began > 0 && slain != null ? Optional.of(now - began) : Optional.empty();
+        Outcome quests = whole.map(ms -> book.recordQuest(slain, ms, now)).orElse(NOTHING);
+        if (result.isEmpty()) {
+            // Dead before the sidebar or its body told of it: the quest still has a time.
+            if (whole.isPresent()) popup(slain, result, NOTHING, whole, quests);
+            return;
+        }
         Fight fight = result.get();
         Tier tier = fight.tier();
         Outcome outcome = book.record(fight, now);
@@ -315,43 +334,98 @@ public final class SlayerBest implements Feature {
         if (hideResult != null) hideResult.close();
         recent.set(true);
         hideResult = scheduler.after(HudWidget.IDLE_SECONDS * 20, recent::clear);
-        announce(fight, outcome, began > 0 ? " · quest " + whole(now - began) : "");
+        popup(tier, result, outcome, whole, quests);
+        announce(fight, outcome);
         triggers.fire(Id.of("slayer.fight_ended"), Map.of("boss", tier.line().boss, "tier", tier.number(),
                 "seconds", elapsed, "clean", complete, "best", previous, "record", improved));
         if (improved) triggers.fire(Id.of("slayer.fight_record"), Map.of("boss", tier.line().boss,
                 "tier", tier.number(), "seconds", elapsed, "previous", previous));
     }
 
+    private static final Outcome NOTHING = new Outcome(Kind.PARTIAL, Optional.empty(), 0);
+
     private static String whole(long millis) {
         return SkyblockCalendar.countdown(millis / 1000);
     }
 
-    /** @param total the time of the whole quest, ready to add to a line, or empty */
-    private void announce(Fight fight, Outcome outcome, String total) {
-        String duration = time(fight.millis());
-        String name = fight.tier().line().boss + " " + fight.tier().roman() + " " + duration;
-        switch (outcome.kind()) {
-            case FIRST -> {
-                if (settings.get(ANNOUNCE_FIRST)) alerts.chat(name + ", first fight");
-                else if (settings.get(EVERY_KILL)) alerts.line("Fight " + duration + total, 3);
-            }
-            case RECORD -> {
-                if (!settings.get(ANNOUNCE)) return;
-                var old = outcome.previous().orElseThrow();
-                var date = Instant.ofEpochMilli(old.epochMillis()).atZone(ZoneId.systemDefault()).toLocalDate();
-                alerts.chat(name + ", new best (−" + time(-outcome.gap()) + ")",
-                        "Previous best " + time(old.millis()) + " · " + date);
-                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
-            }
-            case SLOWER -> {
-                if (settings.get(EVERY_KILL)) alerts.line("Fight " + duration + " · best "
-                        + time(outcome.previous().orElseThrow().millis()) + " (+" + time(outcome.gap()) + ")" + total, 3);
-            }
-            case PARTIAL -> {
-                if (settings.get(EVERY_KILL) && fight.millis() >= 1000) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
-                        + "s · start not seen" + total, 3);
-            }
+    /** One small card for the kill: the whole quest, the boss alone, and the best of both. */
+    private void popup(Tier tier, Optional<Fight> fight, Outcome boss, Optional<Long> questMillis, Outcome quest) {
+        String name = tier.line().shortName() + " " + tier.roman();
+        boolean fastest = boss.kind() == Kind.RECORD;
+        boolean best = fastest || quest.kind() == Kind.RECORD;
+        var lines = new ArrayList<String>(2);
+        questMillis.ifPresent(ms -> lines.add("Quest " + whole(ms) + compared(quest, SlayerBest::whole)));
+        fight.ifPresent(f -> lines.add(f.clean() ? "Boss " + time(f.millis()) + compared(boss, FightRecords::time)
+                : "Boss ~" + whole(f.millis()) + ", start not seen"));
+        if (settings.get(POPUP)) {
+            alerts.toast(tier.line().icon(), fastest ? "New best! " + name : best ? "Fastest quest! " + name : name + " slain",
+                    String.join("\n", lines), best, best ? 6 : 5);
         }
+        if (best && settings.get(SOUND) && (settings.get(POPUP) || fastest && settings.get(ANNOUNCE))) {
+            alerts.sound(Alerts.Sound.LEVEL_UP);
+        }
+    }
+
+    private static String compared(Outcome outcome, LongFunction<String> words) {
+        return outcome.kind() == Kind.FIRST ? " · first time" : outcome.previous()
+                .map(old -> (outcome.kind() == Kind.RECORD ? " · was " : " · best ") + words.apply(old.millis())).orElse("");
+    }
+
+    private void announce(Fight fight, Outcome outcome) {
+        String name = fight.tier().line().boss + " " + fight.tier().roman() + " " + time(fight.millis());
+        if (outcome.kind() == Kind.FIRST && settings.get(ANNOUNCE_FIRST)) alerts.chat(name + ", first fight");
+        if (outcome.kind() == Kind.RECORD && settings.get(ANNOUNCE)) {
+            var old = outcome.previous().orElseThrow();
+            var date = Instant.ofEpochMilli(old.epochMillis()).atZone(ZoneId.systemDefault()).toLocalDate();
+            alerts.chat(name + ", new best (−" + time(-outcome.gap()) + ")",
+                    "Previous best " + time(old.millis()) + " · " + date);
+        }
+    }
+
+    /** Beside Maddox's menu all bosses with their tiers, beside one boss its tiers with the best times. */
+    private Element panel(Menu menu) {
+        if (!settings.get(MENU)) return Element.EMPTY;
+        if (menu.type().equals("slayer")) return allKills();
+        var line = bossMenu.test(menu.title()) ? SlayerLevels.fromBoss(menu.title()) : null;
+        return line == null ? Element.EMPTY : tierKills(line);
+    }
+
+    /** Pictures instead of names: five tiers need all the room beside a menu. */
+    private Element allKills() {
+        var rows = new ArrayList<Element>();
+        long total = 0;
+        for (var line : SlayerLevels.values()) {
+            var cells = new Element[Element.Columns.MOST];
+            long sum = 0;
+            for (int n = 1; n <= cells.length; n++) {
+                long count = n > line.maxTier() ? 0 : SlayerKills.count(kills, new Tier(line, n));
+                sum += count;
+                cells[n - 1] = Ui.value(n > line.maxTier() ? "" : count == 0 ? "–" : SlayerTracker.shortNumber(count));
+            }
+            total += sum;
+            if (sum > 0) rows.add(Ui.columns(new Element.ItemIcon(line.menuIcon(), 10), List.of(cells)));
+        }
+        if (rows.isEmpty()) rows.add(Ui.hint("Counts from your next kill"));
+        else rows.addFirst(Ui.columnNames("I", "II", "III", "IV", "V"));
+        return Ui.card(total == 0 ? Ui.header("Bosses killed")
+                : Ui.header("Bosses killed", Ui.value(SlayerTracker.grouped(total))), rows);
+    }
+
+    private Element tierKills(SlayerLevels line) {
+        var rows = new ArrayList<Element>();
+        for (int n = 1; n <= line.maxTier(); n++) {
+            Tier tier = new Tier(line, n);
+            long count = SlayerKills.count(kills, tier);
+            var boss = book.best(tier);
+            var whole = book.bestQuest(tier);
+            if (count == 0 && boss.isEmpty() && whole.isEmpty()) continue;
+            rows.add(Ui.columns("Tier " + tier.roman(), Ui.value(SlayerTracker.grouped(count)),
+                    Ui.value(boss.map(b -> time(b.millis())).orElse("–")),
+                    Ui.value(whole.map(b -> whole(b.millis())).orElse("–"))));
+        }
+        if (rows.isEmpty()) return Element.EMPTY;
+        rows.addFirst(Ui.columnNames("Kills", "Boss", "Quest"));
+        return Ui.card(Ui.header("Kills and best times"), rows);
     }
 
     private void widget() {

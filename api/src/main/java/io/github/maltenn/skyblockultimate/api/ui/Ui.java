@@ -210,7 +210,7 @@ public final class Ui {
      * Facts about one of several things, each in its column: {@code columns("Boss entry", Ui.value("7.2s"),
      * Ui.value("−3.10s", Tone.SUCCESS))}. The columns line up over all such rows of the card.
      *
-     * @param facts one to four of {@link #value} or {@link #key}; a row with fewer fills the last columns
+     * @param facts one to five of {@link #value} or {@link #key}; a row with fewer fills the last columns
      */
     public static Element columns(String label, Element... facts) {
         return columns(flat(Span.of(label, ThemeTokens.HUD_LABEL)), Arrays.asList(facts));

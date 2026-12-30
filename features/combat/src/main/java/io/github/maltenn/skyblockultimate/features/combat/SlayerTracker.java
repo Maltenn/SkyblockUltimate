@@ -168,6 +168,7 @@ public final class SlayerTracker implements Feature {
         Triggers triggers = context.service(Triggers.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
         SlayerSidebar.READING.join(context);
+        SlayerKills.READING.join(context);
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));

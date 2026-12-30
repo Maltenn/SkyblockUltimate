@@ -357,6 +357,10 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
+- **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
+  ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
+  experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

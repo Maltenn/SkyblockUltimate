@@ -63,11 +63,27 @@ record FightRecords(Tracker tracker) {
         return new Outcome(previous.isEmpty() ? Kind.FIRST : Kind.RECORD, previous, gap);
     }
 
-    /** Forgets the best time, and the fights the average is made from. */
+    /** The fastest whole quest, from its start to the kill, in whole seconds: both ends are chat lines. */
+    Optional<Best> bestQuest(Tier tier) {
+        return tracker.label("best_quest_" + suffix(tier)).flatMap(Best::parse);
+    }
+
+    Outcome recordQuest(Tier tier, long millis, long epochMillis) {
+        var previous = bestQuest(tier);
+        long ms = millis / 1000 * 1000;
+        if (ms <= 0 || ms > LIMIT) return new Outcome(Kind.PARTIAL, previous, 0);
+        long gap = previous.map(old -> ms - old.millis()).orElse(0L);
+        if (previous.isPresent() && gap >= 0) return new Outcome(Kind.SLOWER, previous, gap);
+        tracker.setLabel("best_quest_" + suffix(tier), ms + ";" + epochMillis);
+        return new Outcome(previous.isEmpty() ? Kind.FIRST : Kind.RECORD, previous, gap);
+    }
+
+    /** Forgets the best times, and the fights the average is made from. */
     boolean forget(Tier tier) {
-        if (best(tier).isEmpty() && fights(tier) == 0) return false;
+        if (best(tier).isEmpty() && bestQuest(tier).isEmpty() && fights(tier) == 0) return false;
         String key = suffix(tier);
         tracker.removeLabel("best_" + key);
+        tracker.removeLabel("best_quest_" + key);
         tracker.replace("fights_" + key, 0);
         tracker.replace("fight_ms_" + key, 0);
         return true;
@@ -85,7 +101,7 @@ record FightRecords(Tracker tracker) {
     }
 
     static String name(SlayerLevels line) {
-        return line.boss.substring(0, line.boss.indexOf(' ')).toLowerCase(Locale.ROOT);
+        return line.shortName().toLowerCase(Locale.ROOT);
     }
 
     String summary() {
@@ -93,7 +109,7 @@ record FightRecords(Tracker tracker) {
         for (var line : SlayerLevels.values()) {
             for (int n = line.maxTier(); n > 0; n--) {
                 Tier tier = new Tier(line, n);
-                best(tier).ifPresent(b -> result.add(line.boss.substring(0, line.boss.indexOf(' '))
+                best(tier).ifPresent(b -> result.add(line.shortName()
                         + " " + tier.roman() + " " + time(b.millis())));
             }
         }

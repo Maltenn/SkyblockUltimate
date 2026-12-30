@@ -3,6 +3,14 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -47,8 +55,7 @@ class SlayerBestTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
         game.kernel().settings().set(SlayerTracker.SPAWN_ALERT, false);
-        game.kernel().settings().set(SlayerBest.EVERY_KILL, true);
-        game.kernel().settings().set(SlayerBest.SOUND, true);
+        game.kernel().settings().set(SlayerBest.ANNOUNCE, true);
         game.showEveryCard();
     }
 
@@ -120,19 +127,20 @@ class SlayerBestTest {
         assertEquals(false, ends.getFirst().get("record"));
         assertTrue(records.isEmpty());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
-        assertEquals("Fight 41.2s · quest 1m 1s", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Revenant IV slain: Quest 1m 1s · first time, Boss 41.2s · first time", popup());
 
         fight(34500);
         assertEquals(true, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(-6.7, values.get(SlayerBest.FIGHT_DELTA).orElseThrow());
         assertEquals(41.2, records.getFirst().get("previous"));
+        assertEquals("New best! Revenant IV: Quest 54s · was 1m 1s, Boss 34.5s · was 41.2s", popup());
         assertTrue(game.alerts().contains("sound LEVEL_UP"));
         assertTrue(game.alerts().stream().anyMatch(a -> a.endsWith("Revenant Horror IV 34.5s, new best (−6.7s)")));
         assertTrue(game.hovers().getFirst().contains("41.2s · 2026-12-14"));
         int alerts = game.alerts().size();
         fight(44100);
+        assertEquals("Revenant IV slain: Quest 1m 4s · best 54s, Boss 44.1s · best 34.5s", popup());
         assertEquals(alerts, game.alerts().size());
-        assertEquals("Fight 44.1s · best 34.5s (+9.6s) · quest 1m 4s", game.lastLine());
         assertEquals(false, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(1, records.size());
         assertEquals(3, starts.size());
@@ -156,7 +164,7 @@ class SlayerBestTest {
         now = now.plusSeconds(2);
         chat(KILL);
         assertTrue(values.get(SlayerBest.FIGHT_DELTA).isEmpty());
-        assertEquals("Fight ~2s · start not seen", game.lastLine());
+        assertEquals("Revenant IV slain: Boss ~2s, start not seen", popup());
         sidebar(PROGRESS);
         assertEquals(41.0, values.get(SlayerBest.FIGHT_BEST).orElseThrow());
         assertEquals(41.0, values.get(SlayerBest.FIGHT_AVERAGE).orElseThrow());
@@ -204,11 +212,12 @@ class SlayerBestTest {
         assertEquals(1, game.alerts().size());
         assertTrue(game.alerts().getFirst().endsWith("Revenant Horror IV 5.0s, first fight"));
         settings.set(SlayerBest.ANNOUNCE, false);
+        String shown = popup();
+        settings.set(SlayerBest.POPUP, false);
         fight(4000);
-        settings.set(SlayerBest.EVERY_KILL, false);
         fight(6000);
         assertEquals(1, game.alerts().size());
-        assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
+        assertEquals(shown, popup());
         settings.set(SlayerBest.ANNOUNCE, true);
         settings.set(SlayerBest.SOUND, false);
         fight(3000);
@@ -267,7 +276,7 @@ class SlayerBestTest {
         sidebar(SlayerTracker.SLAY);
         now = now.plusSeconds(20);
         chat(KILL);
-        assertEquals("Fight 20.0s · quest 1m 30s", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Revenant IV slain: Quest 1m 30s · first time, Boss 20.0s · first time", popup());
     }
 
     private String command(String line) {
@@ -326,5 +335,103 @@ class SlayerBestTest {
 
     private io.github.maltenn.skyblockultimate.api.track.Tracker tracker() {
         return game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(SlayerTracker.TRACKER);
+    }
+
+    /** The words of the newest pop-up, as the log has them. */
+    private String popup() {
+        return game.services().alerts().log().since(0).stream().filter(e -> e.kind().equals("card"))
+                .findFirst().orElseThrow().text();
+    }
+
+    @Test
+    void aBossDeadBeforeTheSidebarToldStillHasItsQuestTime() {
+        start("hub");
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        now = now.plusSeconds(30);
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals("Revenant IV slain: Quest 30s · first time", popup());
+    }
+
+    @Test
+    void everyKillCountsOnceAtItsTier() {
+        start("hub");
+        String id = "11111111-1111-1111-1111-111111111111";
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + id);
+        fight(20_000);
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals(1, kills(4));
+        // Slain, then claimed only after a warp and a long break.
+        fight(20_000);
+        game.warp("mini2A", "hub", "Apple", id);
+        sidebar("Boss slain!");
+        now = now.plusSeconds(600);
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals(2, kills(4));
+        // Completed at once, and with the trackers paused.
+        game.services().trackers().setPaused(true);
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        sidebar(SlayerTracker.SLAY);
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals(3, kills(4));
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        chat("SLAYER QUEST FAILED!");
+        assertEquals(3, kills(4));
+        assertEquals(0, kills(5));
+    }
+
+    @Test
+    void killsFromBeforeTheCountAreTakenOver() {
+        start("hub");
+        String id = "11111111-1111-1111-1111-111111111111";
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + id);
+        var trackers = game.services().trackers();
+        trackers.tracker(SlayerKills.TRACKER).removeLabel("seeded");
+        trackers.tracker(SlayerTracker.TRACKER).add("bosses_revenant_4", 12);
+        trackers.tracker(SlayerTracker.TRACKER).add("bosses_sven_3", 2);
+        game.warp("mini2A", "hub", "Apple", id);
+        assertEquals(12, kills(4));
+        fight(20_000);
+        assertEquals(13, kills(4));
+        var all = panel("Slayer");
+        assertTrue(all.containsAll(List.of("Bosses killed", "15", "13", "2", "V", "item minecraft:rotten_flesh", "item minecraft:mutton")), all.toString());
+        assertFalse(all.contains("item minecraft:cobweb"), all.toString());
+        var one = panel("Revenant Horror");
+        assertTrue(one.containsAll(List.of("Kills and best times", "Tier IV", "13", "20.0s", "40s")), one.toString());
+        game.kernel().settings().set(SlayerBest.MENU, false);
+        assertFalse(panel("Slayer").contains("Bosses killed"));
+    }
+
+    private long kills(int tier) {
+        return SlayerKills.count(game.services().trackers().tracker(SlayerKills.TRACKER),
+                new SlayerLevels.Tier(SlayerLevels.ZOMBIE, tier));
+    }
+
+    private List<String> panel(String title) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of()));
+        var panels = game.services().menuPanels();
+        panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        List<String> drawn = new ArrayList<>();
+        panels.drawList().replay(new Painter() {
+            public void text(String s, float x, float y, TextStyle style, int color, TextShadow shadow) {
+                drawn.add(s);
+            }
+            public void fillRect(float x, float y, float w, float h, float radius, int color) {}
+            public void strokeRect(float x, float y, float w, float h, float line, float radius, int color) {}
+            public void item(String id, float x, float y, float size) {
+                drawn.add("item " + id);
+            }
+            public void pushClip(float x, float y, float w, float h) {}
+            public void popClip() {}
+            public void pushTransform(float x, float y, float scale) {}
+            public void popTransform() {}
+        });
+        return drawn;
     }
 }

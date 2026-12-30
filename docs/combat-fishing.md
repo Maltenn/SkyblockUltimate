@@ -2949,6 +2949,16 @@ records, highest tier first within each line.
 `/sbu bosses` prints all records of the profile, and `/sbu bosses forget revenant 5` forgets one of them with its
 average, for example after a change of gear.
 
+**After every kill** (Marc, 2026-12-30) a small card comes at the top right for five seconds: the whole quest, from its start line to
+the kill, and the boss alone, from its spawn to its death, each with your best. A new best turns the card green, says the time before and
+plays a sound. The quest has a best of its own, in whole seconds, because both ends are chat lines. A boss that dies before the sidebar
+told of it has only the quest time. It uses `Alerts.toast(itemId, title, text, best, seconds)`, so it shows also while small notices are off.
+
+**Kills per boss and tier** are always counted (`SlayerKills`, tracker `slayer_kills`): while any slayer feature is on, and also while
+the trackers are paused. A slain boss and its later claim line are one kill, also with a warp or a restart between. The count begins with what
+slayer profit and the fight records had seen before it. Hypixel shows no such number, so kills from before the mod are not in it.
+Maddox's menu shows all bosses by tier, and a boss's own menu its tiers with the best boss and quest time.
+
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
 `Start of the fight not seen`. A body seen up to two seconds before that first active sidebar can improve
@@ -2967,16 +2977,17 @@ falling body and a sidebar that still says `Slay the boss!` start no new fight.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
+Under `combat.slayer_best`, `hud`, `pace`, `popup`, `menu` and `sound` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
 | `hud` | Show the Slayer fight time card. |
 | `pace` | Change the clock and meter tone when slower than the best. |
-| `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
-| `sound` | Play a level-up sound with that announcement. |
+| `popup` | A small card at the top right after every kill, see below. |
+| `menu` | Kills and best times beside Maddox's menus. |
+| `announce` | Off since 2026-12-30, as the pop-up says it. Also tell a record in local chat. Hover for the old time and date. |
+| `sound` | A level-up sound with a new best, on by default. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
-| `every_kill` | Off by default since 2026-12-26, as it spoke after every kill. A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
 
 ##### Values and triggers
 

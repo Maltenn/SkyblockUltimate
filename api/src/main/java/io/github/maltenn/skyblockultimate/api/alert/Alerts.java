@@ -85,6 +85,18 @@ public interface Alerts {
         chat(title.isEmpty() ? text : title + ": " + text);
     }
 
+    /**
+     * {@link #toast(String, String, double)} with a picture, for the result of something the player just finished.
+     *
+     * @param itemId the picture, or empty for the feature's own
+     * @param text what happened, one or two short lines with a line break between them
+     * @param best a new best: the card says so in the colour of a gain
+     */
+    @Experimental
+    default void toast(String itemId, String title, String text, boolean best, double seconds) {
+        toast(title, text.replace("\n", ", "), seconds);
+    }
+
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 
