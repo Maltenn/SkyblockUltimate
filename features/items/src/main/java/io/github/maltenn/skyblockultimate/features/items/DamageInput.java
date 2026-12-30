@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 
 /**
  * Everything the damage page knows about one player. What was never seen is empty and named in {@link #unread}.
@@ -22,11 +23,12 @@ import java.util.OptionalDouble;
  * @param essence levels of the essence shop perks by name, only those read
  * @param tuning Tuning Points by stat
  * @param catacombs the Catacombs level, 0 when unknown
+ * @param home ids of what else the player has, in the inventory, the wardrobe and the storage, as far as it was seen
  */
 record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<SkyblockItem>> equipment,
                    Optional<DamageStats.Body> body, Optional<AttributeLevels> attributes, Map<String, Long> skills,
                    Map<String, Integer> essence, Accessories accessories, Map<String, Integer> tuning, long points,
-                   Style style, DamageTarget target, int catacombs, Pets pets) {
+                   Style style, DamageTarget target, int catacombs, Pets pets, Set<String> home) {
     /**
      * @param out the pet that is out, empty when unknown
      * @param menu the best copy of each kind the table knows, from the Pets menu, empty when it was never read
@@ -203,7 +205,7 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         if (attributes.isEmpty() || !attributes.get().complete()) out.add("Open every page of the Attribute Menu");
         if (accessories.power() <= 0 || accessories.chosen().isEmpty()) out.add("Open your Accessory Bag and Accessory Bag Thaumaturgy");
         if (pets.menu().isEmpty()) out.add("Open every page of your Pets menu");
-        else if (pets.out().isEmpty()) out.add("Take out your pet for fighting");
+        else if (pets.out().isEmpty()) out.add("Take out your pet, open every page of your Pets menu");
         if (!skills.containsKey("combat")) out.add("Open your skills");
         return out;
     }

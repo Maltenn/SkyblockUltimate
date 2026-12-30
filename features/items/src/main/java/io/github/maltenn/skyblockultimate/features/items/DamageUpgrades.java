@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
@@ -39,10 +40,12 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -64,7 +67,11 @@ public final class DamageUpgrades implements Feature {
     private static final ValueKey<Long> POINTS = ValueKey.of("accessory.tuning_points", Long.class);
     private static final ValueKey<String> TUNING = ValueKey.of("accessory.tuning", String.class);
     private static final ValueKey<Long> CATACOMBS = ValueKey.of("dungeons.catacombs_level", Long.class);
-    private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining");
+    private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining", "fishing");
+    private static final Setting<Boolean> READS_ATTRIBUTES = Setting.toggle("foraging.attributes.enabled", true);
+    private static final Setting<Boolean> READS_POWERS = Setting.toggle("items.power_stones.enabled", true);
+    private static final String ATTRIBUTE_MENU = "Open every page of the Attribute Menu";
+    static final String TURN_ON = "Turn on Attribute levels in /sbu settings";
 
     /** What the player last fought with. Farming in between changes nothing. */
     private static final class Gear {
@@ -106,6 +113,7 @@ public final class DamageUpgrades implements Feature {
         EquipmentReading.READING.join(context);
         ProgressReading.READING.join(context);
         AccessoryStore.READING.join(context);
+        StorageReading.READING.join(context);
         gear = GEAR.open(context);
         context.on(WornSnapshot.class, event -> {
             worn = event.slots();
@@ -126,7 +134,7 @@ public final class DamageUpgrades implements Feature {
             return Element.EMPTY;
         }));
         context.on(PricesUpdated.class, event -> version++);
-        for (var key : List.of(ATTRIBUTES, WornFacts.Gear.KEY)) context.own(values.observe(key, seen -> version++));
+        for (var key : List.of(ATTRIBUTES, WornFacts.Gear.KEY, StorageStock.STOCK, KeptItems.WARDROBE)) context.own(values.observe(key, seen -> version++));
         for (var setting : List.of(STYLE, TARGET)) context.own(settings.onChange(setting, changed -> version++));
         var page = new DamagePage(this, settings, prices);
         var pages = context.service(RankedPages.class);
@@ -216,9 +224,10 @@ public final class DamageUpgrades implements Feature {
         var plain = Pet.named(seen.name(), Rarity.COMMON, seen.level());
         var mine = owned();
         if (mine.isEmpty()) return Optional.empty();
-        // Not among the pets that matter: then it gives nothing, whatever its rarity.
-        return Optional.of(mine.get().stream().filter(pet -> pet.type().equals(plain.type())).findFirst()
-                .map(pet -> new Pet(pet.type(), pet.tier(), seen.level())).orElse(plain));
+        var known = mine.get().stream().filter(pet -> pet.type().equals(plain.type())).findFirst()
+                .map(pet -> new Pet(pet.type(), pet.tier(), seen.level()));
+        // Not among the pets that matter: then it gives nothing, whatever its rarity. One that matters is on a page not read yet.
+        return known.isPresent() || DamagePets.matters(plain.type()) ? known : Optional.of(plain);
     }
 
     /** The best copy of every pet that matters for damage. A page adds to the others until all were open. */
@@ -257,7 +266,19 @@ public final class DamageUpgrades implements Feature {
         return times * Double.parseDouble(plain.replaceAll("[kmb]", ""));
     }
 
+    /** Power Stones keeps this book. While it is off somebody else has to. */
+    private void powers(Menu menu) {
+        if (settings.get(READS_POWERS)) return;
+        PowerStoneReading.read(menu).ifPresent(page -> {
+            var book = PowerStoneBook.decode(stones.label("book").orElse(""));
+            book.apply(page, values.get(PowerStones.MP).orElse(-1L));
+            stones.setLabel("book", book.encode());
+            version++;
+        });
+    }
+
     private void read(Menu menu) {
+        powers(menu);
         if (menu.type().equals("equipment_and_stats") || DamageStats.BREAKDOWN.compiled().matcher(menu.title()).matches()) {
             totals(menu);
         } else {
@@ -344,7 +365,28 @@ public final class DamageUpgrades implements Feature {
                 tracker.label("body").flatMap(DamageStats.Body::decode), values.get(ATTRIBUTES), skills,
                 levels(tracker.label("essence").orElse("")), accessories(), tuning(values.get(TUNING).orElse("")),
                 values.get(POINTS).orElse(0L), fights, DamageTarget.of(settings.get(TARGET)), Math.max(0, catacombs),
-                new DamageInput.Pets(out(), owned(), coins(values.get(SkyblockValues.BANK).orElse(""))));
+                new DamageInput.Pets(out(), owned(), coins(values.get(SkyblockValues.BANK).orElse(""))), home());
+    }
+
+    /** What the player has besides what they fight with. */
+    private Set<String> home() {
+        var ids = new HashSet<String>();
+        inventory.values().forEach(item -> ids.add(DamageGear.plain(item.id())));
+        values.get(StorageStock.STOCK).ifPresent(stock -> stock.pages().forEach(page ->
+                page.entries().forEach(entry -> ids.add(DamageGear.plain(entry.priceKey())))));
+        values.get(KeptItems.WARDROBE).ifPresent(kept -> kept.items().forEach(item -> ids.add(DamageGear.plain(item.id()))));
+        return ids;
+    }
+
+    boolean attributes() {
+        return settings.get(READS_ATTRIBUTES);
+    }
+
+    /** What to open next. A menu that nobody reads while its feature is off is not asked for. */
+    List<String> unread(DamageInput player) {
+        var out = new ArrayList<>(player.unread());
+        if (!attributes() && out.remove(ATTRIBUTE_MENU)) out.add(TURN_ON);
+        return out;
     }
 
     private DamageInput.Accessories accessories() {

@@ -441,7 +441,8 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 
 `/sbu damage` (also `dps`, `dmg`) opens one page with every upgrade that raises your damage as a whole: gear, enchantments, another weapon or set,
 attributes, Accessory Power, powers and tuning, pets, essence shop perks and skills. Each line says how many percent more
-damage it brings and what it costs, the most for the coins first; what is free stands on top, what needs a level or a floor first at the end.
+damage it brings and what it costs, the most for the coins first; what is free stands on top, what needs a level first at the end.
+A need nobody has seen yet, such as a floor, says "Check …". What lies in your wardrobe or storage is free.
 How it is worked out, with sources and limits: [damage-page.md](research/damage-page.md).
 
 - **For what:** the two buttons at the top choose melee, arrows or abilities, and the fight (anything, Catacombs, a slayer, Kuudra, dragons, Diana,

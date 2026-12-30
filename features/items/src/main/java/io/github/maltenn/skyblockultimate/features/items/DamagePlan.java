@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
@@ -60,13 +61,25 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
      * @param coins empty without a price
      * @param parts what to buy and how many
      * @param more what else to know, one line each
+     * @param once places that take one step only, such as the ultimate enchantment of a piece
      */
     record Step(String id, Source source, Kind kind, String icon, String name, String place, double percent,
-                Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more) {
+                Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more, Set<String> once) {
+        Step(String id, Source source, Kind kind, String icon, String name, String place, double percent,
+             Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more) {
+            this(id, source, kind, icon, name, place, percent, stats, coins, parts, more, Set.of());
+        }
+
         Step {
             stats = Map.copyOf(stats);
             parts = Map.copyOf(parts);
             more = List.copyOf(more);
+            once = Set.copyOf(once);
+        }
+
+        /** Whether it asks for something nobody has seen yet. */
+        boolean unsure() {
+            return kind != Kind.LATER && more.stream().anyMatch(line -> line.startsWith(CHECK));
         }
 
         /** Whether it takes the place of what the player has. */
@@ -94,6 +107,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             new Perk("UNDEAD", "Intelligence Essence", "intelligence", 15, DamageTarget.CATACOMBS),
             new Perk("SPIDER", "Bane", "any", 3, DamageTarget.SPIDERS));
 
+    private static final String CHECK = "Check ";
     private static final String INSTEAD = "Instead of your weapon";
     /** Below this nobody notices it, even for nothing. */
     private static final double LEAST = .05;
@@ -123,10 +137,12 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
     List<Step> affordable(double coins) {
         var out = new ArrayList<Step>();
         double left = coins;
+        var taken = new HashSet<String>();
         for (Step step : steps) {
-            if (step.kind() != Kind.PRICED || step.swap()) continue;
+            if (step.kind() != Kind.PRICED || step.swap() || step.unsure() || !java.util.Collections.disjoint(taken, step.once())) continue;
             left -= step.coins().orElse(0);
             if (left < 0) break;
+            taken.addAll(step.once());
             out.add(step);
         }
         return out;
@@ -168,16 +184,21 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             return new DamagePlan(model, List.copyOf(steps), poor);
         }
 
-        /** Free, for coins, or without a price, and nothing that does too little. */
         private void add(Source source, String id, String icon, String name, String place, Map<String, Double> stats,
                          OptionalDouble coins, Map<String, Long> parts, List<String> more, boolean later) {
+            add(source, id, icon, name, place, stats, coins, parts, more, later, Set.of());
+        }
+
+        /** Free, for coins, or without a price, and nothing that does too little. */
+        private void add(Source source, String id, String icon, String name, String place, Map<String, Double> stats,
+                         OptionalDouble coins, Map<String, Long> parts, List<String> more, boolean later, Set<String> once) {
             double percent = model.gain(stats);
             if (percent < LEAST) return;
             OptionalDouble price = market ? coins : OptionalDouble.empty();
             Kind kind = later ? Kind.LATER : coins.isPresent() && coins.getAsDouble() == 0 ? Kind.FREE
                     : price.isPresent() ? Kind.PRICED : Kind.UNPRICED;
             var step = new Step(id, source, kind, icon, name, place, percent, stats, kind == Kind.FREE ? OptionalDouble.empty() : price,
-                    parts, more);
+                    parts, more, once);
             if (kind != Kind.FREE && price.isPresent() && step.value() < MissingUpgrades.POOR) {
                 poor++;
                 return;
@@ -187,7 +208,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
         /** One step on one piece. */
         private record Upgrade(SkyblockItem piece, String name, Map<String, Double> stats, OptionalDouble coins,
-                               Map<String, Long> parts, List<String> more) {
+                               Map<String, Long> parts, List<String> more, boolean ultimate) {
             /** The same for pieces that take the same step at the same price for the same gain. */
             String key(double percent) {
                 return name + "/" + (coins.isPresent() ? Math.round(coins.getAsDouble()) : "") + "/" + Math.round(percent * 5);
@@ -221,7 +242,8 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         private void bought(SkyblockItem piece, String type, UpgradeWorth worth, Optional<Upgrade> roll, List<Upgrade> out) {
             var missing = new ArrayList<>(MissingUpgrades.unsorted(piece, type, prices, upgrades, mining, worth));
             missing.addAll(EnchantSteps.of(piece, type, prices, worth).steps());
-            missing.addAll(EnchantSteps.ultimates(piece, type, prices, worth));
+            var ultimates = EnchantSteps.ultimates(piece, type, prices, worth);
+            missing.addAll(ultimates);
             for (Missing step : missing) {
                 if (step.kind() == MissingUpgrades.Kind.FEE || step.gain().isEmpty()) continue;
                 var stats = new HashMap<>(step.gain().get().stats());
@@ -229,9 +251,18 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 if (step.label().endsWith(" reforge") && roll.isPresent()) {
                     roll.get().stats().forEach((stat, amount) -> stats.merge(stat, -amount, Double::sum));
                 }
-                out.add(new Upgrade(piece, step.label(), stats, step.coins(), step.parts(),
-                        step.how().isEmpty() ? List.of() : List.of("With " + step.how())));
+                var more = new ArrayList<String>();
+                if (!step.how().isEmpty()) more.add("With " + step.how());
+                boolean ultimate = ultimates.contains(step);
+                if (ultimate && ultimates.size() > 1) more.add("Only one ultimate enchantment fits on it");
+                out.add(new Upgrade(piece, step.label(), stats, step.coins(), step.parts(), more, ultimate));
             }
+        }
+
+        private static Set<String> once(List<Upgrade> same) {
+            var out = new HashSet<String>();
+            for (var one : same) if (one.ultimate()) out.add("ultimate/" + one.piece().id());
+            return out;
         }
 
         /** One line for the same step on several pieces. */
@@ -239,7 +270,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             var first = same.getFirst();
             if (same.size() == 1) {
                 add(Source.GEAR, "gear/" + first.piece().id() + "/" + first.name(), first.piece().iconId(), first.name(),
-                        first.piece().name(), first.stats(), first.coins(), first.parts(), first.more(), false);
+                        first.piece().name(), first.stats(), first.coins(), first.parts(), first.more(), false, once(same));
                 return;
             }
             var stats = new HashMap<String, Double>();
@@ -252,7 +283,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             }
             if (market && first.coins().isPresent()) more.add(Format.coins(first.coins().getAsDouble()) + " each");
             add(Source.GEAR, "gear/all/" + first.name(), first.piece().iconId(), first.name(), "On " + same.size() + " pieces", stats,
-                    first.coins().isPresent() ? OptionalDouble.of(first.coins().getAsDouble() * same.size()) : first.coins(), parts, more, false);
+                    first.coins().isPresent() ? OptionalDouble.of(first.coins().getAsDouble() * same.size()) : first.coins(), parts, more, false, once(same));
         }
 
         /** What the Enchantment Table still gives, together: it costs experience only. */
@@ -276,7 +307,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                     .max(Comparator.comparingDouble(pick -> pick.getValue().percent()))
                     .filter(best -> best.getValue().useful()).map(best -> new Upgrade(piece, best.getKey().name() + " reforge",
                             best.getValue().stats(), OptionalDouble.of(ReforgeTable.ROLL_COST), Map.of(),
-                            List.of("Roll it at the Blacksmith. The price is one roll"))));
+                            List.of("Roll it at the Blacksmith. The price is one roll"), false)));
         }
 
         // Other gear
@@ -320,16 +351,24 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             var parts = new HashMap<String, Long>();
             var needs = new ArrayList<String>();
             boolean later = false;
+            int have = 0;
             for (GearFacts piece : pieces) {
                 piece.stats().forEach((stat, amount) -> more.merge(stat, amount, Double::sum));
                 SkyblockItem old = weapon ? player.weapon() : worn.get(kind(piece.category()));
                 // The books, gems and stars of the old piece go on the new one: only what the two have of their own differs.
                 if (old != null) plain(old).forEach((stat, amount) -> more.merge(stat, -amount, Double::sum));
-                var price = PartPrice.of(piece.id(), prices).coins();
-                priced &= price.isPresent();
-                coins += price.orElse(0);
-                parts.put(piece.id(), 1L);
-                for (var need : piece.needs()) {
+                if (player.home().contains(piece.id())) {
+                    have++;
+                } else {
+                    var price = PartPrice.of(piece.id(), prices).coins();
+                    priced &= price.isPresent();
+                    coins += price.orElse(0);
+                    parts.put(piece.id(), 1L);
+                }
+                var asks = new ArrayList<>(piece.needs());
+                if (player.target() == DamageTarget.CATACOMBS) upgrades.catacombsLevel(piece.id())
+                        .ifPresent(level -> asks.add(new ItemNeed("DUNGEON_SKILL", "catacombs", level)));
+                for (var need : asks) {
                     var said = need(need);
                     if (said == null) continue;
                     if (!needs.contains(said.text())) needs.add(said.text());
@@ -340,14 +379,16 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             // Nobody can buy it: a boss drop that is bound to its player, or nothing on the market today.
             if (percent < SWAP || market && !priced) return Optional.empty();
             var says = new ArrayList<>(needs);
+            boolean all = have == pieces.size();
+            if (have > 0) says.add(all ? "You have it already" : "You have " + have + " of them already");
             says.add(weapon ? "Counted with the same upgrades as yours, which cost extra" : "Counted with the same upgrades as yours. Set bonuses are left out");
             String name = pieces.getFirst().name();
             if (candidate.set()) name = pieces.size() == 4 ? set(name) + " set" : pieces.size() + " pieces of " + set(name);
             return Optional.of(new Step("swap/" + candidate.item(), Source.GEAR,
-                    later ? Kind.LATER : market ? Kind.PRICED : Kind.UNPRICED, pieces.getFirst().id(), name,
-                    needs.isEmpty() ? weapon ? INSTEAD : !candidate.set() && !worn.containsKey(kind(pieces.getFirst().category()))
+                    later ? Kind.LATER : all ? Kind.FREE : market ? Kind.PRICED : Kind.UNPRICED, pieces.getFirst().id(), name,
+                    needs.isEmpty() ? all && !weapon ? "You have it already" : weapon ? INSTEAD : !candidate.set() && !worn.containsKey(kind(pieces.getFirst().category()))
                             ? "You wear none" : "Instead of yours" : String.join(", ", needs), percent, more,
-                    market ? OptionalDouble.of(coins) : OptionalDouble.empty(), parts, says));
+                    market && !all ? OptionalDouble.of(coins) : OptionalDouble.empty(), parts, says));
         }
 
         private double weapon(GearFacts next, Map<String, Double> more) {
@@ -371,14 +412,23 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
         /** Of all that could replace a piece the best for the coins, and each better one that also costs more. At most three. */
         private void ladder(List<Step> choices) {
-            for (Kind kind : List.of(Kind.PRICED, Kind.UNPRICED, Kind.LATER)) {
-                var rest = new ArrayList<>(choices.stream().filter(step -> step.kind() == kind)
+            ladder(choices, false);
+            // Those would hide what the player can use for sure.
+            ladder(choices, true);
+        }
+
+        private void ladder(List<Step> choices, boolean unsure) {
+            // Nobody buys less than what lies in the wardrobe.
+            double home = choices.stream().filter(step -> step.kind() == Kind.FREE && !step.unsure()).mapToDouble(Step::percent).max().orElse(0);
+            for (Kind kind : List.of(Kind.FREE, Kind.PRICED, Kind.UNPRICED, Kind.LATER)) {
+                if (unsure && kind == Kind.LATER) continue;
+                var rest = new ArrayList<>(choices.stream().filter(step -> step.kind() == kind && step.unsure() == unsure)
                         .sorted(Comparator.comparingDouble(step -> -step.value())).toList());
-                double best = 0;
+                double best = kind == Kind.FREE ? 0 : home;
                 int shown = 0;
                 for (Step step : rest) {
-                    if (step.percent() <= best || shown == (kind == Kind.LATER ? 2 : 3)) continue;
-                    if (kind != Kind.UNPRICED && step.value() < MissingUpgrades.POOR) {
+                    if (step.percent() <= best || shown == (kind == Kind.LATER || unsure ? 2 : 3)) continue;
+                    if (step.coins().isPresent() && step.value() < MissingUpgrades.POOR) {
                         poor++;
                         continue;
                     }
@@ -395,6 +445,10 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         }
 
         private record Need(String text, boolean missing) {
+            /** What nobody has seen is never called missing. */
+            static Need of(String what, long have, int level) {
+                return have >= level ? null : have < 0 ? new Need(CHECK + what + " " + level, false) : new Need("Needs " + what + " " + level, true);
+            }
         }
 
         /** Floors from 101 to 107 and in Master Mode from 111 to 117, Kuudra tiers from 200 on, to compare what somebody cleared. */
@@ -404,8 +458,8 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         }
 
         private static String done(ItemNeed need) {
-            return need.type().equals("DUNGEON_TIER") ? (what(need).startsWith("master") ? "M" : "F") + need.level() + " done"
-                    : (what(need).equals("none") ? "Basic" : word(what(need))) + " Kuudra done";
+            return need.type().equals("DUNGEON_TIER") ? (what(need).startsWith("master") ? "M" : "F") + need.level() + " is done"
+                    : (what(need).equals("none") ? "Basic" : word(what(need))) + " Kuudra is done";
         }
 
         /** The gear a player wears proves what they cleared. */
@@ -421,18 +475,13 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
         private Need need(ItemNeed need) {
             return switch (need.type()) {
-                case "SKILL" -> {
-                    long have = player.skills().getOrDefault(what(need), -1L);
-                    yield have >= need.level() ? null : new Need("Needs " + word(what(need)) + " " + need.level(), true);
-                }
-                case "SLAYER" -> {
-                    long have = slayer.applyAsLong(what(need));
-                    yield have >= need.level() ? null : new Need("Needs " + word(what(need)) + " Slayer " + need.level(), true);
-                }
+                case "SKILL" -> Need.of(word(what(need)), player.skills().getOrDefault(what(need), -1L), need.level());
+                case "SLAYER" -> Need.of(word(what(need)) + " Slayer", slayer.applyAsLong(what(need)), need.level());
+                case "DUNGEON_SKILL" -> Need.of("Catacombs", player.catacombs() > 0 ? player.catacombs() : -1, need.level());
                 case "DUNGEON_TIER", "KUUDRA_COMPLETION" -> {
                     int place = place(need);
                     yield place / 100 == done / 100 && place <= done || place / 100 == kuudra / 100 && place <= kuudra ? null
-                            : new Need("Needs " + done(need), true);
+                            : new Need(CHECK + "that " + done(need), false);
                 }
                 default -> null;
             };
@@ -463,7 +512,8 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 var each = PartPrice.of(one.shard(), prices).coins();
                 long hunting = player.skills().getOrDefault("hunting", -1L);
                 var more = new ArrayList<String>();
-                if (one.hunting() > hunting) more.add("Needs Hunting " + one.hunting());
+                var hunter = Need.of("Hunting", hunting, one.hunting());
+                if (hunter != null) more.add(hunter.text());
                 if (one.group().equals("echo")) more.add("Makes your other attributes stronger");
                 // As many levels at once as anybody notices: ten lines of next to nothing help nobody.
                 int to = have + 1;
@@ -481,7 +531,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 add(Source.ATTRIBUTES, "attribute/" + one.shard(), icon, one.name() + " " + Format.roman(to), "Attribute, "
                         + (have == 0 ? "you have none" : "you have " + Format.roman(have)), attribute(now, one.shard(), to),
                         each.isPresent() ? OptionalDouble.of(each.getAsDouble() * shards) : each, Map.of(one.shard(), shards), more,
-                        hunting >= 0 && hunting < one.hunting());
+                        hunter != null && hunter.missing());
             }
         }
 
@@ -557,6 +607,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         private void powers(DamageInput.Accessories bag, Map<String, Double> now) {
             Step free = null;
             Step bought = null;
+            Step later = null;
             for (var entry : bag.book().powers.entrySet()) {
                 if (entry.getKey().equals(PowerStoneReading.key(bag.selected()))) continue;
                 var power = bag.scaled(entry.getValue().power().name());
@@ -577,16 +628,23 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                     if (market && each.isEmpty()) continue;
                     double coins = each.orElse(0) * STONES;
                     var says = new ArrayList<String>(List.of("Learn it with " + STONES + " " + guide.stone().get() + " at Maxwell"));
-                    guide.combat().ifPresent(level -> says.add("Needs Combat " + level));
-                    var step = step(power.get().name(), percent, more, market ? Kind.PRICED : Kind.UNPRICED,
+                    // The menu writes the level in Roman numerals.
+                    var fighter = guide.combat().map(level -> Need.of("Combat", player.skills().getOrDefault("combat", -1L),
+                            level.matches("\\d+") ? Integer.parseInt(level) : CollectionProgress.number(level))).orElse(null);
+                    if (fighter != null) says.add(fighter.text());
+                    boolean locked = fighter != null && fighter.missing();
+                    var step = step(power.get().name(), percent, more, locked ? Kind.LATER : market ? Kind.PRICED : Kind.UNPRICED,
                             market ? OptionalDouble.of(coins) : OptionalDouble.empty(),
                             id.map(stone -> Map.of(stone, (long) STONES)).orElse(Map.of()), says);
-                    if (bought == null || step.value() > bought.value()) bought = step;
+                    if (locked) later = later == null || step.value() > later.value() ? step : later;
+                    else if (bought == null || step.value() > bought.value()) bought = step;
                 }
             }
             if (free != null) steps.add(free);
             // Not when a power they know does as much.
-            if (bought != null && (free == null || bought.percent() > free.percent())) steps.add(bought);
+            double known = free == null ? 0 : free.percent();
+            if (bought != null && bought.percent() > known) steps.add(bought);
+            if (later != null && later.percent() > Math.max(known, bought == null ? 0 : bought.percent())) steps.add(later);
         }
 
         private static final int STONES = 9;

@@ -100,6 +100,11 @@ final class DamagePets {
         return row(pet).map(Row::open).orElse("");
     }
 
+    /** Whether any rarity of it does something for damage. */
+    static boolean matters(String type) {
+        return Data.ROWS.keySet().stream().anyMatch(pet -> pet.type().equals(type));
+    }
+
     static boolean known(Pet pet) {
         return row(pet).isPresent();
     }
@@ -125,7 +130,7 @@ final class DamagePets {
         row(pet).ifPresent(row -> row.perks().forEach((perk, top) -> {
             int held = perk.indexOf('#');
             if (held >= 0) {
-                if (player.weapon().id().equals(perk.substring(held + 1))) put(out, perk.substring(0, held), top * grown);
+                if (player.weapon() != null && DamageGear.plain(player.weapon().id()).equals(perk.substring(held + 1))) put(out, perk.substring(0, held), top * grown);
                 return;
             }
             int at = perk.indexOf('@');

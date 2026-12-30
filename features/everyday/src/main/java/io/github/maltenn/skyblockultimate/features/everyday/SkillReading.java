@@ -30,7 +30,7 @@ public final class SkillReading implements Feature {
     private static final Map<String, ValueKey<Long>> SHARED = Map.of("Mining", ValueKey.of("skill.mining.level", Long.class),
             "Hunting", ValueKey.of("skill.hunting.level", Long.class), "Combat", ValueKey.of("skill.combat.level", Long.class),
             "Foraging", ValueKey.of("skill.foraging.level", Long.class), "Enchanting", ValueKey.of("skill.enchanting.level", Long.class),
-            "Alchemy", ValueKey.of("skill.alchemy.level", Long.class));
+            "Alchemy", ValueKey.of("skill.alchemy.level", Long.class), "Fishing", ValueKey.of("skill.fishing.level", Long.class));
     private final Map<String, ValuePublisher<Long>> levels = new HashMap<>();
 
     @Override

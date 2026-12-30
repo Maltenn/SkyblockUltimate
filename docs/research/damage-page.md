@@ -38,7 +38,11 @@ Terminator in the hand (it divides Crit Chance by four).
 - **Attack Speed is never advised in tuning.** Hits are counted in ticks, so a few points often do nothing.
 - **Another weapon or set** is compared without the upgrades on either and needs 2% to be named. It stands next to the upgrades for the old piece, and
   those say "Look at … first". A purse is never spent on it, because it would change all the rest.
-- **What needs a level, a floor or a slayer first** comes last with that need. Gear that is worn proves what was cleared.
+- **What needs a level, a floor or a slayer first** comes last with that need, once the level is known and too low. What nobody has seen says "Check …"
+  and is never called missing: that holds for every floor and Kuudra tier that no worn gear proves. In the Catacombs the item list asks for a level of its own.
+- **What the player has is not sold to them.** Another weapon or set in the inventory, the wardrobe or the storage is free, and pieces of a set they have
+  cost nothing. What costs coins then has to beat it.
+- **A piece holds one ultimate enchantment.** Two may be shown, the best for the coins and the strongest, but the purse counts one.
 - **Pets count what they and their text say at the top level.** The old pet is taken off first, so every pet with such a stat is in the table, not only
   the good ones. A young pet comes under "Needs something first" with the XP it takes. Rarities of one pet often have the same stats and differ in their
   perks: a Common Griffin has the Strength, Crit Damage and Attack Speed of a Mythic one, but not Sacred Strength (+15% Strength from Epic on).
@@ -64,6 +68,11 @@ is fixed now:
 - "No price" above every line on Ironman.
 - Pets out that the table did not know (Tyrannosaurus, Rat, Phoenix, Megalodon and more) counted as no pet, so any swap looked too good.
 - The Ender Dragon's +50 Damage and +30 Strength for the Aspect of the Dragons, and the like for the Pigman and Yeti Swords, left out.
+- No weapon known and an Ender Dragon out: the page crashed.
+- Two ultimate enchantments on one sword added up.
+- "Needs Fishing 47" at Fishing 50, because nobody read that level.
+- A pet that is out but lies on a page of the Pets menu never opened counted as nothing. Now nothing is said about pets until it is read.
+- A power stone above the player's Combat level stood under "For coins".
 
 ## Not counted
 

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class DamagePlanTest {
@@ -36,8 +37,10 @@ class DamagePlanTest {
         @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
         @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
         @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+        @Override public java.util.OptionalInt catacombsLevel(String id) { return catacombs == 0 ? java.util.OptionalInt.empty() : java.util.OptionalInt.of(catacombs); }
         @Override public Optional<GearFacts> gear(String id) { return Optional.ofNullable(list.get(id)); }
     };
+    private int catacombs;
     private final FixedPrices prices = new FixedPrices();
 
     private static SkyblockItem item(String id, String fields, String... lore) {
@@ -51,7 +54,7 @@ class DamagePlanTest {
     private static DamageInput player(SkyblockItem weapon, AttributeLevels attributes, DamageInput.Accessories bag,
                                       Map<String, Integer> tuning, long points, DamageTarget target) {
         return new DamageInput(weapon, List.of(CHEST), Optional.of(List.of()), Optional.empty(), Optional.ofNullable(attributes),
-                SKILLS, Map.of(), bag, tuning, points, DamageInput.style(weapon), target, 0, DamageInput.Pets.UNKNOWN);
+                SKILLS, Map.of(), bag, tuning, points, DamageInput.style(weapon), target, 0, DamageInput.Pets.UNKNOWN, Set.of());
     }
 
     private static DamageInput player() {
@@ -106,7 +109,7 @@ class DamagePlanTest {
         var pets = new DamageInput.Pets(DamagePets.Pet.decode(out),
                 Optional.of(java.util.Arrays.stream(owned).map(pet -> DamagePets.Pet.decode(pet).orElseThrow()).toList()), bank);
         return new DamageInput(one.weapon(), one.armor(), one.equipment(), one.body(), one.attributes(), one.skills(), one.essence(),
-                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), pets);
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), pets, one.home());
     }
 
     @Test
@@ -189,9 +192,9 @@ class DamagePlanTest {
         var body = Optional.of(new DamageStats.Body(Map.of("strength", 300.0, "crit_damage", 200.0, "crit_chance", 50.0), 1, "LION;LEGENDARY;100"));
         var one = with("LION;LEGENDARY;100", 0);
         var same = new DamageInput(one.weapon(), one.armor(), one.equipment(), body, one.attributes(), one.skills(), one.essence(),
-                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets());
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets(), one.home());
         var other = new DamageInput(one.weapon(), one.armor(), one.equipment(), body, one.attributes(), one.skills(), one.essence(),
-                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), with("TIGER;LEGENDARY;100", 0).pets());
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), with("TIGER;LEGENDARY;100", 0).pets(), one.home());
         assertEquals(35, same.model().stat("strength") - other.model().stat("strength"), 1e-9);
         assertEquals(50, other.model().stat("crit_damage") - same.model().stat("crit_damage"), 1e-9);
     }
@@ -202,11 +205,65 @@ class DamagePlanTest {
                 new ItemNeed("DUNGEON_TIER", "catacombs", 5));
         prices.lowestBin("LIVID_DAGGER", 5e6);
         var plan = plan(player());
-        assertEquals(Kind.LATER, plan.steps().getLast().kind());
-        assertEquals("Needs F5 done", plan.steps().getLast().place());
+        var dagger = find(plan, "swap/LIVID_DAGGER").orElseThrow();
+        // Nobody has seen which floors are done: that is no reason to call it locked.
+        assertEquals("Check that F5 is done", dagger.place());
+        assertTrue(dagger.unsure() && dagger.kind() == Kind.PRICED, dagger.toString());
         // Gear that needs the same floor proves it.
         gear("TEST_CHESTPLATE", "CHESTPLATE", Map.of("strength", 40.0), new ItemNeed("DUNGEON_TIER", "catacombs", 6));
-        assertEquals(Kind.PRICED, find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().kind());
+        assertFalse(find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().unsure());
+        // A level that is known and too low is.
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0), new ItemNeed("SKILL", "COMBAT", 45));
+        plan = plan(player());
+        assertEquals("Needs Combat 45", plan.steps().getLast().place());
+        assertEquals(Kind.LATER, plan.steps().getLast().kind());
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0), new ItemNeed("SKILL", "FISHING", 45));
+        assertEquals("Check Fishing 45", find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().place());
+    }
+
+    @Test
+    void theCatacombsAskForALevelOfTheirOwn() {
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0));
+        catacombs = 25;
+        prices.lowestBin("LIVID_DAGGER", 5e6);
+        assertFalse(find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().unsure());
+        var there = player(SWORD, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.CATACOMBS);
+        assertEquals("Check Catacombs 25", find(plan(there), "swap/LIVID_DAGGER").orElseThrow().place());
+        var low = new DamageInput(there.weapon(), there.armor(), there.equipment(), there.body(), there.attributes(), there.skills(), there.essence(),
+                there.accessories(), there.tuning(), there.points(), there.style(), there.target(), 20, there.pets(), there.home());
+        assertEquals("Needs Catacombs 25", find(plan(low), "swap/LIVID_DAGGER").orElseThrow().place());
+    }
+
+    @Test
+    void anotherWeaponFromTheChestCostsNothing() {
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0));
+        gear("ASPECT_OF_THE_DRAGON", "SWORD", Map.of("damage", 200.0, "crit_chance", 100.0, "crit_damage", 45.0));
+        prices.lowestBin("LIVID_DAGGER", 5e6).lowestBin("ASPECT_OF_THE_DRAGON", 1e6);
+        var one = player();
+        var plan = plan(new DamageInput(one.weapon(), one.armor(), one.equipment(), one.body(), one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets(), Set.of("LIVID_DAGGER")));
+        var mine = find(plan, "swap/LIVID_DAGGER").orElseThrow();
+        assertEquals(Kind.FREE, mine.kind());
+        assertTrue(mine.coins().isEmpty() && mine.parts().isEmpty(), mine.toString());
+        assertTrue(find(plan, "swap/ASPECT_OF_THE_DRAGON").isEmpty(), "Worse than what they have");
+    }
+
+    @Test
+    void onePieceTakesOneUltimateEnchantment() {
+        // The cheap one first, the strong one for more: both are shown, one is counted.
+        prices.bazaar("ENCHANTMENT_ULTIMATE_INFERNO_1", 200_000, 100_000).bazaar("ENCHANTMENT_ULTIMATE_FATAL_TEMPO_1", 90e6, 80e6);
+        var plan = plan(player());
+        var both = plan.steps().stream().filter(step -> !step.once().isEmpty()).toList();
+        assertEquals(2, both.size(), plan.steps().toString());
+        assertEquals(1, plan.affordable(1e12).stream().filter(step -> !step.once().isEmpty()).count());
+    }
+
+    @Test
+    void aPetWithAWeaponPerkNeedsNoWeapon() {
+        var none = with("ENDER_DRAGON;LEGENDARY;100", 0);
+        var player = new DamageInput(null, none.armor(), none.equipment(), none.body(), none.attributes(), none.skills(), none.essence(),
+                none.accessories(), none.tuning(), none.points(), none.style(), none.target(), none.catacombs(), none.pets(), none.home());
+        assertEquals(List.of(), plan(player).steps());
     }
 
     @Test
@@ -269,6 +326,24 @@ class DamagePlanTest {
         double sum = bundles.stream().mapToDouble(step -> step.coins().orElseThrow()).sum();
         int taken = bundles.stream().mapToInt(step -> Integer.parseInt(step.place().split(" ")[0])).sum();
         assertEquals(climbs.subList(0, taken).stream().mapToDouble(climb -> climb.coins().orElseThrow()).sum(), sum, 1);
+    }
+
+    @Test
+    void aPowerThatNeedsMoreCombatComesLast() {
+        var book = new PowerStoneBook();
+        for (String name : List.of("Strong", "Bloody")) {
+            book.powers.put(name.toLowerCase(java.util.Locale.ROOT), new PowerStoneBook.Sample(new PowerStoneReading.Power(name, Optional.empty(),
+                    Map.of("strength", new PowerStoneReading.Stat("strength", "Strength", "", name.equals("Strong") ? 20 : 90)), Map.of(),
+                    name.equals("Strong"), name.equals("Bloody"), 0), 500));
+        }
+        prices.valuation(Valuation.NPC);
+        for (String level : List.of("XXV", "XXXV")) {
+            book.guide.put("bloody", new PowerStoneReading.GuideEntry("Bloody", Optional.of("Beating Heart"), false, Optional.of(level), 0));
+            var step = find(plan(player(SWORD, null, new DamageInput.Accessories(500, "Strong", book, List.of()), Map.of(), 0, DamageTarget.ANYTHING)),
+                    "power/Bloody").orElseThrow();
+            assertEquals(level.equals("XXV") ? Kind.UNPRICED : Kind.LATER, step.kind());
+            assertEquals(level.equals("XXXV"), step.more().contains("Needs Combat 35"), step.toString());
+        }
     }
 
     @Test

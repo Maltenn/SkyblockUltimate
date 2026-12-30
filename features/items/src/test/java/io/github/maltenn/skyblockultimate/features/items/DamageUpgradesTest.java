@@ -173,9 +173,22 @@ class DamageUpgradesTest {
         tracker.setLabel("pets", "TIGER;EPIC;85,WOLF;EPIC;40");
         type("damage");
         assertTrue(page.rows(4).stream().anyMatch(row -> row.name().equals("Tiger to level 100")), page.rows(4).toString());
+        // It gives something, but its page was never open: it is not taken for nothing.
+        tracker.setLabel("pets", "WOLF;EPIC;40");
+        type("damage");
+        assertEquals(List.of(), page.rows(4));
         assertEquals(1.2e9, DamageUpgrades.coins("1.2B"));
         assertEquals(1_250_000, DamageUpgrades.coins("1,250,000"));
         assertEquals(0, DamageUpgrades.coins("Hidden"));
+    }
+
+    @Test
+    void aMenuNobodyReadsIsNotAskedFor() {
+        carry(SWORD, CHEST);
+        type("damage");
+        assertTrue(page.nothing(2).contains("Attribute Menu"), page.nothing(2));
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("foraging.attributes.enabled", true), false);
+        assertEquals(DamageUpgrades.TURN_ON, page.nothing(2));
     }
 
     @Test

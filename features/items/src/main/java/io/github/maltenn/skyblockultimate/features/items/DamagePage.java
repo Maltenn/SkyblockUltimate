@@ -80,7 +80,7 @@ final class DamagePage implements RankedPage {
         work();
         var out = new ArrayList<Element>();
         // One thing to do at a time, the one that changes the numbers most.
-        var unread = player.unread();
+        var unread = damage.unread(player);
         if (!unread.isEmpty()) {
             out.add(Ui.row("For better numbers", unread.getFirst(), Tone.WARNING));
         } else {
@@ -92,7 +92,7 @@ final class DamagePage implements RankedPage {
         if (plan.steps().isEmpty()) return out;
         var can = plan.affordable(damage.purse());
         if (valuation == Valuation.MARKET && !can.isEmpty()) {
-            out.add(Ui.row("With your purse", (can.size() == 1 ? "the first one" : "the first " + can.size()) + " for coins, "
+            out.add(Ui.row("With your purse", (can.size() == 1 ? "the best step" : "the best " + can.size() + " steps") + " for coins, "
                     + percent(plan.together(can))));
         }
         return out;
@@ -144,7 +144,7 @@ final class DamagePage implements RankedPage {
 
     private Row row(Step step) {
         return new Row(step.id(), step.icon(), step.name(), ThemeTokens.TEXT, step.place(), percent(step.percent()), price(step),
-                step.kind() == Kind.LATER ? State.MISSING : State.READY,
+                step.kind() == Kind.LATER ? State.MISSING : step.unsure() ? State.UNKNOWN : State.READY,
                 // Without a market nothing has a price: then the order is by damage alone.
                 step.kind() == Kind.UNPRICED && valuation != Valuation.MARKET ? "Most damage first" : step.kind().label);
     }
@@ -164,7 +164,7 @@ final class DamagePage implements RankedPage {
         work();
         if (player.weapon() == null) return "Hold your weapon once";
         return switch (tab) {
-            case 2 -> player.attributes().isEmpty() ? "Open the Attribute Menu once" : "Nothing worth its price";
+            case 2 -> player.attributes().isEmpty() ? damage.attributes() ? "Open the Attribute Menu once" : DamageUpgrades.TURN_ON : "Nothing worth its price";
             case 3 -> player.accessories().power() <= 0 ? "Open your Accessory Bag once" : "Nothing worth its price";
             case 4 -> player.pets().out().isEmpty() ? "Open your Pets menu once" : "No pet that brings much more";
             case 5 -> "Open your skills and the essence shops once";
