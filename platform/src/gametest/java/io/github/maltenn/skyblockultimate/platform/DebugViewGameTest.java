@@ -22,6 +22,9 @@ record DebugViewGameTest(ClientGameTestContext context, TestSingleplayerContext 
         var settings = mod.kernel().settings();
         int f3 = InputConstants.KEY_F3, shift = InputConstants.KEY_LSHIFT, ctrl = InputConstants.KEY_LCONTROL;
         int scale = client(c -> c.options.guiScale().get());
+        var back = client(c -> c.player.position());
+        float yaw = client(c -> c.player.getYRot());
+        float pitch = client(c -> c.player.getXRot());
         var more = List.of(DebugScreenEntries.BIOME, DebugScreenEntries.LIGHT_LEVELS, DebugScreenEntries.LOOKING_AT_BLOCK_STATE,
                 DebugScreenEntries.CHUNK_RENDER_STATS, DebugScreenEntries.HEIGHTMAP, DebugScreenEntries.GPU_UTILIZATION);
         try {
@@ -107,6 +110,8 @@ record DebugViewGameTest(ClientGameTestContext context, TestSingleplayerContext 
             context.waitTicks(10);
             check.accept("f3: closed", client(c -> !c.debugEntries.isOverlayVisible()) && DebugView.places().isEmpty());
         } finally {
+            world.getServer().runCommand("tp @a " + back.x + " " + back.y + " " + back.z + " " + yaw + " " + pitch);
+            context.waitTicks(10);
             context.getInput().releaseKey(shift);
             context.runOnClient(c -> {
                 c.debugEntries.setOverlayVisible(false);
