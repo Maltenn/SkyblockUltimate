@@ -1302,7 +1302,7 @@ Turning it off also turns off received-share alerts here.
 #### Settings
 
 Under `combat.vanquisher`, the feature and `title`, `sound`, `nearby_alert`, `party_alert`,
-`outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. `chat` (off)
+`outline`, `share`, `share_others`, `kills_since` and `hud` default on. `chat` (off)
 adds a chat message for yours with the way to share it, which the Share card shows anyway. Empty `color`
 keeps the default pink for yours. Use RRGGBB or AARRGGBB to change it. The case-insensitive
 `token` takes 2–8 characters without spaces and falls back to `!vq`. Enable `share_server`
@@ -1478,8 +1478,8 @@ stands linked by gaps of at most one block share a label above their highest
 box. Each stand keeps its own outline, using normal stand size if dimensions
 are missing. Only the nearest 24 groups are marked. Blocks hide the marks.
 
-Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`, `labels`,
-`labels_gives` and `pair` start on. Turn off `tool_only` for continuous marking
+Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`,
+`labels_gives` and `pair` start on, `mark` ([marks](marks.md)) as an outline. Turn off `tool_only` for continuous marking
 on the Crimson Isle. Set `color_exe`, `color_wai` and `color_zee` to change the
 colours. Invalid entries use the defaults.
 
@@ -2062,7 +2062,7 @@ and runes. The card starts hidden.
 #### Settings
 
 Under `combat.special_mobs.`, `enabled` and `box` start on.
-`label`, `alert_runic` and `alert_corrupted` start off. `range` defaults to 32 blocks (4–64).
+`alert_runic` and `alert_corrupted` start off, `mark` ([marks](marks.md)) as an outline. `range` defaults to 32 blocks (4–64).
 `runic_color`, `corrupted_color` and `both_color` accept RRGGBB or AARRGGBB,
 defaulting to `FFFF55FF`, `FFAA00AA` and `FFFF5555` respectively.
 
@@ -3392,7 +3392,7 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
-- Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
+- Under `fishing.rare_highlight`, toggle `box`, `others` (drawing only), `others_title`,
   `others_sound` (off) and `despawn_alert` separately. A creature a party line told of a moment ago gets
   neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
@@ -4801,7 +4801,7 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
-Set `locator`, `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
+Set `locator`, `markers`, `marker_range` (48, range 16–128), `mark` (outline, [marks](marks.md)), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
 spawns, finds, replacement warnings and new locations.
@@ -5529,7 +5529,7 @@ Blobbercysts are NPCs drawn as players, so they carry no name tag. The entity re
 the name on an NPC's own profile (`Mobs.npcName`), never the name of a real player. The name comes from SkyHanni
 BlobbercystsHighlight.kt and Skyblocker RiftGlowAdder.java, the area from SkyHanni.
 
-`enabled` and `label` start on, `range` is 32 blocks (8–48). Values are `world.blobbercysts` and
+`enabled` starts on, `mark` ([marks](marks.md)) as an outline, `range` is 32 blocks (8–48). Values are `world.blobbercysts` and
 `world.blobbercyst_distance`. Triggers are `world.blobbercysts_appeared` (count) and
 `world.blobbercysts_cleared` (most seen at once). The group counts as gone after two reads without any.
 Leaving the area ends it without a trigger.
@@ -6262,7 +6262,7 @@ A burrow nobody saw for 30 minutes goes. Poof, another profile, the Alpha networ
 end of the ritual and turning the feature off clear everything. A game restart does too.
 
 Follow the line to number one. The marks say kind, step and distance, so the Burrows card rests. It comes up when a cast
-failed, when no spade particles can be read, and to say where to cast next. With the details key, or with `labels` off,
+failed, when no spade particles can be read, and to say where to cast next. With the details key, or without names on the marks,
 it shows the next kind and direct distance and counts every confirmed burrow by kind. Sphinx, rare mobs, the Griffin check
 and shared mobs take turns at its place, in that order. The marker limit only
 controls how much of the route you see.
@@ -6349,8 +6349,8 @@ inside the Hub changes server. There is no terrain penalty map.
 
 ### Settings
 
-Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers` and
-`hud` start on. `line`, `filled` and `through_walls` start off. Beams appear beyond
+Under `world.diana_burrows.`, `outline`, `beams`, `numbers` and
+`hud` start on, `mark` ([marks](marks.md)) with the name. `line` and `filled` start off. Beams appear beyond
 `beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
@@ -6625,8 +6625,8 @@ Only confirmed and possible own kills count toward the session total.
 
 Under `world.diana_rare.`, `alert_own`, `title` and `sound` default on. Turn off
 `title` for a line instead. `alert_other` gives one line per nearby id in range.
-`sound_other` and `alert_end` default off. `hud`, `outline`, `labels` and `others`
-default on. Turning off `others` hides nearby creatures from the card and markers
+`sound_other` and `alert_end` default off. `hud`, `outline` and `others`
+default on, `mark` ([marks](marks.md)) with the name. Turning off `others` hides nearby creatures from the card and markers
 while ownership matching continues. `range` defaults to 32 blocks (8–64).
 
 Blue means yours, purple means uncertain and gold means nearby. Override
@@ -9152,8 +9152,8 @@ Totals survive swaps within Crimson Isle and reset when you leave or disable the
 
 ### Settings
 
-Under `fishing.thunder_sparks`, `enabled`, `labels` and the two-second arrival line
-(`alert`) default on. The optional ping (`sound`) defaults off. Set `label_range`
+Under `fishing.thunder_sparks`, `enabled` and the two-second arrival line
+(`alert`) default on, `mark` ([marks](marks.md)) can add the names. The optional ping (`sound`) defaults off. Set `label_range`
 to 4–48 blocks (default 16) and `pickup_range` to 1–6 (default 3).
 `color` defaults to ARGB `FFFFE36E`. Boxes use alpha 55 hex and labels are opaque.
 `textures` accepts additional comma-separated skin hashes and starts empty.
@@ -9429,7 +9429,7 @@ Blue shows where to move or cast. Green confirms the relevant range.
   the disc marks the spot. Without packet or body capture only the ore helper works.
 
 All six switches start on. Under `fishing.trophy_spots.`, use `enabled`,
-`sulphur`, `sulphur_box` (large outline only), `geyser`, `hide_smoke` and `labels`.
+`sulphur`, `sulphur_box` (large outline only), `geyser`, `hide_smoke` and `mark` ([marks](marks.md)).
 Blocks hide all markers. No positions are saved. There is no card or alert.
 
 The ore comes from the shared far search (`VisibleBlocks.survey`), which looks
