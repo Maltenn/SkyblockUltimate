@@ -331,6 +331,10 @@ Read the last one before picking up anything the other side started.
   Organ Donor ding, which is muted by default ([how](docs/mining.md#mineshaft-markers-miningmineshaft_marks)). Vanilla `hasLineOfSight` stops at ice and glass: a feature that asks whether something can
   be seen uses `WornItem.inSight` or the experimental `VisibleBlocks.figureInSight`. An entity's exact position is never rounded to a block mark. Never use a stand the player has not seen.
 
+- **Equipment in the inventory (Marc, 2026-12-30, #1668):** four slots between player and crafting grid (`items.equipment.slots`, experimental `InventoryColumn`) replace the
+  card beside it. What is worn is read from the Loadouts menu too: it opens again with the new pieces after a swap. A feature that remembers something a loadout changes
+  (pet, power, HotM and HotF tree, tuning) has to read that menu as well, or it shows the old one ([how](docs/prices.md#equipment-beside-the-inventory-445-itemsequipment)).
+
 - **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
   `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
   (`appearance.game_ui.symbols_only`, off by default) drops the word. Rules: [design-system.md](docs/design-system.md#icons-and-symbols-1607).

@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +36,18 @@ record WornSlot(State state, Optional<String> skyblockId, String name, String ty
     boolean same(WornSlot other) {
         return state == other.state && skyblockId.equals(other.skyblockId) && name.equals(other.name)
                 && typeWord.equals(other.typeWord);
+    }
+
+    /** The rarity its lore names. */
+    Optional<Rarity> rarity() {
+        for (String line : tip.reversed()) {
+            String text = line.replaceAll("\u00a7.", "");
+            if (WornKind.typeLine(text).isEmpty()) continue;
+            // The longest name: "UNCOMMON" also has "COMMON" in it.
+            return Arrays.stream(Rarity.values()).filter(rarity -> text.contains(rarity.display()))
+                    .max(Comparator.comparingInt(rarity -> rarity.display().length()));
+        }
+        return Optional.empty();
     }
 
     WornSlot at(long millis) {
