@@ -84,7 +84,7 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             check.accept("it runs and records", client(() -> mod.playtest().running() && mod.recorder().isRecording()));
             check.accept("the features to test are on", client(() -> switches.stream().filter(s -> s != held).allMatch(settings::get)));
             check.accept("only as overrides, nothing to save", client(() -> settings.isOverridden(off) && !settings.own(off)
-                    && settings.toJson().equals(before)));
+                    && changed(before, settings.toJson()).isEmpty()));
             check.accept("a switch held off stays off", client(() -> !settings.get(held)));
             shows("the card shows the first step", steps.get(0).title(), "1/" + steps.size(), steps.get(0).where());
             check.accept("with the step's own cards only", focus().getFirst().equals(CARD)
@@ -115,7 +115,8 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             check.accept("the overrides are gone", client(() -> switches.stream().filter(s -> s != held).noneMatch(settings::isOverridden)
                     && !settings.get(off)));
             check.accept("somebody else's override stays", client(() -> settings.isOverridden(held) && !settings.get(held)));
-            check.accept("and the player's settings are as before", client(() -> settings.toJson().equals(before)));
+            String changed = changed(before, client(() -> settings.toJson()));
+            check.accept("and the player's settings are as before" + changed, changed.isEmpty());
             check.accept("the card is gone and the others are back", until(() -> mod.hud().runtime().focus() == null
                     && !mod.hud().runtime().onScreen(CARD)));
             log(log, recording, steps.getFirst().id(), steps.get(1).id());
@@ -128,6 +129,24 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
                 mod.kernel().features().refresh();
             });
         }
+    }
+
+    /**
+     * The saved settings that are not the same any more, shortened. The profile viewer's sheets are left out: it saves
+     * what it has seen 30 seconds after a change, which can fall into any section and is no choice of the player.
+     */
+    private static String changed(String before, String after) {
+        if (before.equals(after)) return "";
+        JsonObject was = JsonParser.parseString(before).getAsJsonObject();
+        JsonObject is = JsonParser.parseString(after).getAsJsonObject();
+        var ids = new java.util.TreeSet<>(was.keySet());
+        ids.addAll(is.keySet());
+        ids.remove("everyday.profile.sheets");
+        ids.removeIf(id -> java.util.Objects.equals(was.get(id), is.get(id)));
+        if (ids.isEmpty()) return "";
+        return " " + ids.stream()
+                .map(id -> id + ": " + was.get(id) + " -> " + is.get(id))
+                .map(l -> l.substring(0, Math.min(300, l.length()))).toList();
     }
 
     /** The marker file: every step entered and left, in order, and the end; the recording beside it is closed. */
