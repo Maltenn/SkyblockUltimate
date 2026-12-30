@@ -4383,8 +4383,8 @@ the card alone when the mobs stood too far away to count. The totals last over w
   default, maximum one trillion). The `combat.damage_best` trigger supplies `amount` and
   `previous` only when a live hit beats an existing profile record.
 
-`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss or
-Ashfang) or always. The card keeps counting.
+`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss,
+Ashfang or any Minos Inquisitor, King Minos, Manticore or Sphinx, whose health everybody around reads) or always. The card keeps counting.
 
 Outside #355 are per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
@@ -6462,8 +6462,9 @@ From the dug block centre, follow the shaft direction in 3D to the measured Hub
 boundary. Step by whole blocks along the shortest axis spanning at least a block.
 Keep in-band block centres within 0.00001 block of the line per block travelled.
 Blocks on a mapped grass block of the Hub are tried first, the others only when none of those is left.
-Only the nearest remaining candidate joins the route. **Guess 1/3** shows its
-position among alternatives. A unique candidate sets exact. All arrow stops have
+Only the nearest remaining candidate joins the route. **Guess 62%** says how
+likely it is, from how often burrows are on each block that is left; the most likely one leads, not the nearest. On
+ground nobody is known to have dug on, **Guess 1/3** shows its position among the alternatives. A unique candidate sets exact. All arrow stops have
 zero radius.
 
 Every four ticks we check the current candidate and up to 31 more. Unloaded
@@ -6838,7 +6839,8 @@ Everything stays local. Nothing is sent to the server.
 
 Only one of the two cats takes damage at a time. The server shows angry villager particles above that one and moves
 them after every hit. **Mark the lynx you can hit** (`lynx`, on) outlines it in green, never through walls, and drops the mark
-a second after the last particle. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
+a second after the last particle. While a cat has the outline its own particles are hidden, because they cover it and say the same
+(`lynx_particles`, on); without a mark they stay. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
 from SBO (`LynxHighlight.kt`, Apache-2.0). Cats are read only after such a particle. Not checked live.
 
 ### Phases and warnings

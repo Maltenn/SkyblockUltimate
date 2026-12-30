@@ -38,6 +38,8 @@ public final class DamageNumbers implements Feature {
     /** {@code fight}: near your own Slayer boss and in the Ashfang fight. Counting goes on either way. */
     public static final Setting<String> HIDE = Setting.choice(PREFIX + "hide", "never", "never", "fight", "always");
     private static final double FIGHT_RANGE = 12;
+    /** Mythological mobs whose health everybody around watches (names as in the world module's RarePatterns). */
+    private static final List<String> RARE = List.of("Minos Inquisitor", "King Minos", "Manticore", "Sphinx");
     public static final Setting<Boolean> COMPACT = Setting.toggle(PREFIX + "compact", true);
     public static final Setting<Long> DIGITS = Setting.wholeNumber(PREFIX + "digits", 3, 2, 5);
     public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "min", 1000, 0, 1_000_000);
@@ -140,11 +142,19 @@ public final class DamageNumbers implements Feature {
     private boolean hides(Vec3 player) {
         return switch (settings.get(HIDE)) {
             case "always" -> true;
-            case "fight" -> mobs.nearby().stream().anyMatch(mob -> mob.boss()
-                    && (mob.ownedByPlayer() || mob.name().equals("Ashfang"))
+            case "fight" -> mobs.nearby().stream().anyMatch(mob -> (mob.boss()
+                    && (mob.ownedByPlayer() || mob.name().equals("Ashfang")) || rare(mob.name()))
                     && mob.position().distanceTo(player) <= FIGHT_RANGE);
             default -> false;
         };
+    }
+
+    /** Also with a word in front, such as Exalted Minos Inquisitor. Loot sharers read its health too, so its owner does not matter. */
+    private static boolean rare(String name) {
+        for (String kind : RARE)
+            if (name.endsWith(kind) && (name.length() == kind.length() || name.charAt(name.length() - kind.length() - 1) == ' '))
+                return true;
+        return false;
     }
 
     private Optional<Edit> rewrite(Tag tag) {

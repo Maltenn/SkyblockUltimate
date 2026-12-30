@@ -136,9 +136,23 @@ class DamageNumbersTest {
                 new SeenEntity(24, SeenEntity.NAME_TAG, "1,234,567", 5, 65, 0, 0.5, 2))));
         assertTrue(edit(24, "1,234,567").orElseThrow().hidden());
         assertTrue(edit(25, "[Lv90] Zombie 2,000/2,000❤").isEmpty());
+        for (String mob : List.of("Minos Inquisitor", "Exalted Minos Inquisitor", "King Minos", "Manticore", "Sphinx")) {
+            rareAt(mob, 5);
+            assertTrue(edit(1, "1,234,567").orElseThrow().hidden(), mob);
+            rareAt(mob, 14);
+            assertFalse(edit(1, "1,234,567").orElseThrow().hidden(), mob);
+        }
+        rareAt("Minos Champion", 5);
+        assertFalse(edit(1, "1,234,567").orElseThrow().hidden());
         settings.set(HIDE, "always");
         read(1, "5000");
         assertTrue(edit(1, "5000").orElseThrow().hidden());
+    }
+
+    private void rareAt(String name, double x) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(30, SeenEntity.MOB, null, x, 64, 0, 0.6, 2.7),
+                new SeenEntity(31, SeenEntity.NAME_TAG, "[Lv750] " + name + " 40M/40M❤", x, 66.8, 0, 0.5, 2))));
     }
 
     private void chat(String text) {

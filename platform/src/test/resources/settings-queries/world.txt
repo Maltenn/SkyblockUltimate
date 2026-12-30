@@ -189,6 +189,7 @@ loot share range ring > world.diana_rare
 hide burrows while inquisitor is alive > world.diana_burrows
 no spade particles > world.diana_burrows
 siamese lynx > world.diana_info
+lynx particles > world.diana_info
 hide players around inquisitor > world.diana_rare
 fade players around inquisitor > world.diana_rare
 highlight all diana mobs > world.diana_rare

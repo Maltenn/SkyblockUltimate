@@ -44,6 +44,7 @@ public final class DianaInfo implements Feature {
     public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more().onlyIf(FREEZE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> LYNX = Setting.toggle(PREFIX + "lynx", true);
+    public static final Setting<Boolean> LYNX_PARTICLES = Setting.toggle(PREFIX + "lynx_particles", true).more().onlyIf(LYNX);
     public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF").onlyIf(LABELS);
     public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF").onlyIf(LABELS);
     public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64").onlyIf(LABELS);
@@ -116,7 +117,7 @@ public final class DianaInfo implements Feature {
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.meaning(0xFF9E64, Tone.WARNING);
-        lynx = new LynxMark(context, LYNX);
+        lynx = new LynxMark(context, LYNX, LYNX_PARTICLES);
         name = output(NAME);
         kind = output(KIND);
         phase = output(PHASE);
@@ -139,7 +140,7 @@ public final class DianaInfo implements Feature {
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(HUD, LABELS, RANGE, PHASES, ALERT_PHASE, SHURIKEN, SHURIKEN_KINDS,
                 SHURIKEN_RANGE, SHURIKEN_ALERT, LOW_PERCENT, LOW_HEALTH, LOW_ALERT, LOW_TITLE, FREEZE,
-                FREEZE_SKIP, FREEZE_ALERT, SOUND, LYNX, COLOR_HITS, COLOR_FROZEN, COLOR_WARNING, DianaRare.EXTRA_NAMES))
+                FREEZE_SKIP, FREEZE_ALERT, SOUND, LYNX, LYNX_PARTICLES, COLOR_HITS, COLOR_FROZEN, COLOR_WARNING, DianaRare.EXTRA_NAMES))
             context.own(settings.onChange(setting, ignored -> {
                 if (demand != null) {
                     configure();
