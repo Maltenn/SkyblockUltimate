@@ -255,7 +255,7 @@
   "hud.combat.zealots": "Zealot tracker",
   "skyblockultimate.feature.combat.zealots": "Zealot tracker",
   "skyblockultimate.feature.combat.zealots.desc": "Counts Zealots since your last Summoning Eye and warns for a special one.",
-  "skyblockultimate.setting.combat.zealots.spawn_alert": "Pop-up for a special Zealot",
+  "skyblockultimate.setting.combat.zealots.spawn_alert": "Small notice for a special Zealot",
   "skyblockultimate.setting.combat.zealots.count_bruisers": "Count Zealot Bruisers",
   "hud.garden.panel": "Garden",
   "hud.dungeons.score": "Dungeon run",

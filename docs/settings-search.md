@@ -94,7 +94,8 @@ What a feature may do before the player asked for anything:
    not reacting, or started the timer themselves. Rare drops belong to `everyday.chat_alerts` and the collection log.
 2. **Ready, finished, full, low:** a small notice or line, at most a soft sound, once. Small notices are off until the player
    turns them on (`appearance.notices.show`): `Alerts.notice` then writes one gray chat line, or nothing when chat has just said
-   it. Do not add a chat line of your own beside a notice. `Alerts.toast` is only for a card the player asked for by name.
+   it. Do not add a chat line of your own beside a notice. `Alerts.line` follows the same switch. `Alerts.toast` always
+   shows: only for the few moments a player waits for ([pop-ups](quiet-screen.md#pop-ups)).
 3. **Hypixel already says it in chat or on screen:** nothing more by default.
 4. **Cards on by default** show what is happening now and leave when it stops. Session statistics (profit, rates,
    records, weights, histories) start hidden and are added in the HUD editor.
@@ -138,7 +139,8 @@ of a line says [who wrote it](everyday.md#who-wrote-this-line).
 3. danger to the player;
 4. the answer to a key or command the player just used.
 
-News, drops, records, progress and "ready" are never urgent: they use `Alerts.line`.
+News, drops, records, progress and "ready" are never urgent: they use `Alerts.line`. What the player turned on
+by name uses `Alerts.asked`, which shows even while small notices are off.
 
 ### News that can wait
 

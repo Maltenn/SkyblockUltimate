@@ -731,7 +731,7 @@
   "skyblockultimate.setting.combat.slayer.rng_hide_chat": "Hide the RNG meter chat message",
   "skyblockultimate.setting.combat.slayer.rng_hide_chat.desc": "Only while the slayer card shows the same meter.",
   "skyblockultimate.setting.combat.slayer.rng_hide_chat.words": "rng meter stored xp message",
-  "skyblockultimate.setting.combat.slayer.spawn_alert": "Pop-up when your boss spawns",
+  "skyblockultimate.setting.combat.slayer.spawn_alert": "Small notice when your boss spawns",
   "skyblockultimate.setting.combat.slayer.spawn_soon": "Say when the boss is close",
   "skyblockultimate.setting.combat.slayer.spawn_soon_percent": "Boss is close from, % of the quest",
   "skyblockultimate.setting.combat.slayer.spawn_soon_seconds": "Boss is close within, seconds",
