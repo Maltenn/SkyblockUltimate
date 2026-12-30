@@ -223,7 +223,7 @@ impl Fetcher for HttpFetcher {
 #[cfg(all(test, feature = "http"))]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader, Write};
+    use std::io::{BufRead, BufReader, Read, Write};
     use std::net::TcpListener;
 
     /// A server that gives one answer per connection, in order: raw bytes, each after a wait.
@@ -236,9 +236,15 @@ mod tests {
                 let (mut stream, _) = listener.accept().unwrap();
                 let mut reader = BufReader::new(stream.try_clone().unwrap());
                 let mut line = String::new();
+                let mut body = 0;
                 while reader.read_line(&mut line).unwrap() > 2 {
+                    if let Some(length) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                        body = length.trim().parse().unwrap();
+                    }
                     line.clear();
                 }
+                // Closing with a sent form still unread makes Windows throw the answer away.
+                reader.read_exact(&mut vec![0; body]).unwrap();
                 served += 1;
                 for (wait, text) in answer {
                     std::thread::sleep(Duration::from_millis(wait));
