@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.util.List;
 import java.util.OptionalDouble;
@@ -440,8 +441,8 @@ public final class WorldShapeRenderer {
         /** Screen pixels of one block one block away, and the size of the picture. */
         final double focal;
         final int width, height;
-        /** The open tab list in screen pixels, or null. It is see-through, so nothing that is read stands under it. */
-        final Rect list = list();
+        /** The open tab list and F3 boards in screen pixels. They are see-through, so nothing that is read stands under them. */
+        final List<Rect> lists = lists();
 
         Facing(Quaternionfc orientation, Vec3 camera, float zoom, int width, int height) {
             this.camera = camera;
@@ -458,19 +459,25 @@ public final class WorldShapeRenderer {
             return new Vec3(v.x(), v.y(), v.z());
         }
 
-        private static Rect list() {
+        private static List<Rect> lists() {
             Rect panel = TabListStyle.panel();
+            List<Rect> open = panel != null ? List.of(panel) : DebugView.places();
+            if (open.isEmpty()) return open;
             float scale = Minecraft.getInstance().getWindow().getGuiScale();
-            return panel == null ? null : new Rect(panel.x() * scale, panel.y() * scale, panel.width() * scale, panel.height() * scale);
+            return open.stream().map(at -> new Rect(at.x() * scale, at.y() * scale, at.width() * scale, at.height() * scale)).toList();
         }
 
-        /** Whether something this many blocks wide and high around that place touches the open tab list. */
+        /** Whether something this many blocks wide and high around that place touches one of {@link #lists}. */
         boolean covered(Vec3 middle, double wide, double high) {
-            if (list == null) return false;
+            if (lists.isEmpty()) return false;
             double block = focal / depth(middle);
             Vec3 seen = middle.subtract(camera);
             double x = seen.dot(right) * block + width / 2.0, y = height / 2.0 - seen.dot(up) * block;
-            return list.intersects(new Rect((float) (x - wide * block / 2), (float) (y - high * block / 2), (float) (wide * block), (float) (high * block)));
+            Rect label = new Rect((float) (x - wide * block / 2), (float) (y - high * block / 2), (float) (wide * block), (float) (high * block));
+            for (Rect list : lists) {
+                if (list.intersects(label)) return true;
+            }
+            return false;
         }
 
         /** Blocks in front of the eyes, not along the line of sight, so text beside the middle is no larger. */

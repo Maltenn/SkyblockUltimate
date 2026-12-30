@@ -4080,6 +4080,28 @@
           ]
         },
         {
+          "id": "f3",
+          "title": "F3 screen",
+          "where": "Anywhere, with Sodium and Iris",
+          "todo": [
+            "Press F3, then hold Shift",
+            "Press Ctrl while Shift is held, twice",
+            "Walk and sprint with F3 open"
+          ],
+          "judge": [
+            "One small board, and everything with Shift",
+            "Nothing lies over the scoreboard or hotbar",
+            "Ctrl locks it open and closes it again"
+          ],
+          "optional": true,
+          "features": [
+            "ui-f3"
+          ],
+          "enable": [
+            "appearance.game_ui"
+          ]
+        },
+        {
           "id": "held_still",
           "title": "Still hand",
           "where": "Dwarven Mines or Garden",

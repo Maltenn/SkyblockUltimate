@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
@@ -276,7 +277,8 @@ public final class NpcDialogueHost {
                     // two texts would lie on each other up to a full HD screen at the largest GUI scale.
                     int height = graphics.guiHeight();
                     if (height < ROOM_FOR_BOX && coversHotbar() || TabListStyle.open() && (height < ROOM_FOR_LIST
-                            || TabListStyle.covers(ChatStyle.closedPlace(graphics.guiWidth(), height)))) {
+                            || TabListStyle.covers(ChatStyle.closedPlace(graphics.guiWidth(), height)))
+                            || DebugView.coversChat(graphics.guiWidth(), height)) {
                         return;
                     }
                     float lift = closedChatLift(graphics.guiWidth());

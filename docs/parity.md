@@ -1358,6 +1358,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-entity-fire | No fire on mobs | SO | missing | low | S | done | #1401, `performance.entity_fire`, off by default. |
 | qol-own-name | Your own name tag in third person | SO | missing | low | S | done | #1401, `performance.own_name`, off by default. |
 | perf-tab-out | Switching to another window does not slow the PC | own | missing | high | S | done | #1594, `performance.tab_out`, on by default. Adds the experimental `GameWindow`. Live check pending. |
+| ui-f3 | The F3 screen shows what a player needs, the rest on Shift | own | missing | medium | S | done | #1663, `appearance.game_ui.f3`, Clean by default. Live check pending. |
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
 | perf-full-bright | Full bright without an effect, on a key | Marc | missing | med | S | done | Asked for by Marc on 2026-12-29, `performance.full_bright`, off by default. Hypixel allows brightness and gamma changes. |

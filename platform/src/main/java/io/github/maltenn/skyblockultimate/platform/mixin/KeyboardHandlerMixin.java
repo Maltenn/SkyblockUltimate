@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.platform.ComboHook;
 import io.github.maltenn.skyblockultimate.platform.SwallowedKey;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Escape closes the dialogue instead of pausing, and, with "Space advances dialogue" on and its
  * guards met, Space advances it instead of jumping. Every other press, and every press while a
  * screen is open, goes to the game untouched. Nothing is sent to the server. The last key of a
- * command key combination ({@link ComboHook}) goes to that key alone. A key kept from the game
+ * command key combination ({@link ComboHook}) goes to that key alone, and so does Ctrl with Shift on the F3 screen ({@link DebugView}). A key kept from the game
  * stays kept until it is let go ({@link SwallowedKey}). If this mixin does not apply, Escape pauses and Space jumps as
  * always; the box still advances on its own.
  */
@@ -39,7 +40,8 @@ abstract class KeyboardHandlerMixin {
         if (client.gui.screen() != null) {
             return;
         }
-        if (NpcDialogueHost.onKey(event.key(), client.options.keyJump.matches(event)) || combo) {
+        if (NpcDialogueHost.onKey(event.key(), client.options.keyJump.matches(event)) || combo
+                || DebugView.key(event)) {
             SwallowedKey.GAME.swallow(event.key());
             ci.cancel();
         }
