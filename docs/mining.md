@@ -455,7 +455,7 @@ Only ore with a clear line from your eyes counts (api `VisibleBlocks.inSight`). 
 read, also not that it came back. Not checked live yet: the block ids of Umber and Tungsten against decoration, the
 distances above, and what the server puts in place of a mined block.
 
-DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
+DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop, without a list of what is done, points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
 Glacite collector, it uses Lissandra. A Royal Pigeon in your inventory is noticed by itself and replaces
 the stop. Set `pigeon` if you keep it elsewhere. Save only unlocked NPCs.

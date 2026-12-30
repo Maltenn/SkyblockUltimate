@@ -5,6 +5,9 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
   it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
   game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.
+- **2026-12-30**: **Whoever takes commissions says nothing in the dialogue box** (Marc: "The player will know they can turn in their commissions"): the
+  King, the Emissaries in the mines and Queen Mismyla on the phone, their first greeting too. The lines stay in chat. The **Hand in** mark no longer
+  lists the finished commissions over the NPC.
 - **2026-12-29**: **The NPC dialogue box is only for what is said to you** (Marc: Don Expresso "shouldn't open a text box when he sends his messages
   to everyone in the lobby"). The game marks both kinds of line the same way, so the player's own click, answer in chat or ringing Abiphone decides,
   not a list of names. An NPC who speaks up by themselves as you walk by stays in chat too (`core.dialogue.NpcTalk`).
