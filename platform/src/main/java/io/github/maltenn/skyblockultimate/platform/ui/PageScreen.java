@@ -111,6 +111,11 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
         return false;
     }
 
+    /** Where closing leads. */
+    final Screen next() {
+        return back.get();
+    }
+
     /** What the cross does: closes, unless the page still has something to say first. */
     void leave() {
         onClose();
@@ -119,7 +124,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
     @Override
     public void onClose() {
         if (minecraft == null) return;
-        Screen next = back.get();
+        Screen next = next();
         if (next == null) host.leaving().take(host, root, sheet());
         minecraft.gui.setScreen(next);
     }
