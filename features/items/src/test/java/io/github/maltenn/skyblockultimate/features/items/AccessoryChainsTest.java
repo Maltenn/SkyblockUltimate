@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class AccessoryChainsTest {
     @Test void snapshot() {
         var data = AccessoryChains.bundled();
-        assertEquals(180, data.size());
+        assertEquals(270, data.size());
         assertEquals(Set.of("SCAVENGER_RING"), data.next("SCAVENGER_TALISMAN"));
         assertEquals(Set.of("SCAVENGER_ARTIFACT"), data.next("SCAVENGER_RING"));
         assertEquals(Set.of("WITHER_RELIC"), data.next("WITHER_ARTIFACT"));

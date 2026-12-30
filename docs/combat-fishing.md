@@ -3206,7 +3206,8 @@ feed widgets and rules. They clear when idle. `slayer.cleanup_on` carries line a
 ##### Not done yet
 
 Chat and damage numbers are outside this feature. See `combat.damage` for damage limits.
-Names of unhurt mobs and spawn puffs are in [Less slayer quest clutter](#less-slayer-quest-clutter-combatquest_cleanup),
+Names of unhurt mobs are in [Less slayer quest clutter](#less-slayer-quest-clutter-combatquest_cleanup),
+spawn particles in [Calm boss spawns](#calm-boss-spawns-combatspawn_effects),
 bodies and fireballs in [Clear view of your boss](#clear-view-of-your-boss-combatslayer_focus).
 
 #### Clear view of your boss (combat.slayer_focus)
@@ -3237,17 +3238,40 @@ The rule is `RenderLimits.veil()`. Its see-through bodies are drawn by the same 
 **Not verified yet.** Live look with Sodium, Iris and a shader pack, FPS in a crowd, the name of the hatchlings
 and whether the two demons of a Demonlord carry your `Spawned by:` line. Playtest step `slayer_view`.
 
+#### Calm boss spawns (combat.spawn_effects)
+
+**On by default** (Marc, 2026-12-30). For 3 seconds these places draw next to no particles:
+
+- within 2.5 blocks of quest mobs you hit or killed, 8 places at most, since your slayer boss and its minibosses come up
+  where a mob died. While your boss is up these places are not touched.
+- within 5 blocks of a boss or miniboss that just came into sight: slayer bosses (anybody's) and minibosses, the ones that keep coming
+  back in slayer areas, Arachne and the Crimson Isle's. Whoever stood there with the first read is not spawning.
+
+Smoke, fire, blast, portal and spell kinds go. Dust, crits and hearts stay, because they are warnings and hits. After the
+3 seconds a boss keeps all its cues ([Quiet Slayer fights](#slayer-fight-cleanup-combatslayer_cleanup) thins those).
+Dungeons and Kuudra are left alone. SkyHanni hides three kinds, only near dead mobs, and only when asked to.
+
+**Not verified yet:** which kinds each boss uses beyond SkyHanni's three. Silent recordings note them now
+(`particles` in [capture.md](guides/capture.md)).
+
+#### Calm Crimson armor (combat.armor_effects)
+
+**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the slashes and sparks within 4.5 blocks of
+your head are not drawn, in first and third person. The Dominus swipes hit as before. In a dungeon, Kuudra or slayer boss
+fight colored dust stays, because bosses warn with it. Kinds that another feature reads to help you stay too.
+
+**Not verified yet:** no wiki or reference mod says which particle a swipe is drawn with, so every kind that fits a slash goes: dust,
+sweep, crit, flame, lava and smoke. That includes the crit sparks of your own close hits. If a `particles` line of a
+recording with Crimson on shows the real one, narrow `ArmorEffects.KINDS` to it.
+
 #### Less slayer quest clutter (combat.quest_cleanup)
 
-Off by default. It works while the sidebar shows a quest that belongs to this island. Both parts start on inside.
+Off by default. It works while the sidebar shows a quest that belongs to this island.
 
 - `full_names` hides the name of a mob of your quest at full health. It returns when the mob is hurt or you aim at
   it. Quest mobs come from our slayer mob list and from those learned from your own kills, not from a fixed list of tags.
-- `spawn_puffs` skips `enchant`, `witch` and `entity_effect` particles (the kinds SkyHanni names) within 2.5 blocks of
-  mobs you hit or killed in the last 3 seconds, 8 places at most. While your boss is up none are skipped, because
-  Voidgloom and Demonlord cues use the same kinds.
 
-**Not verified yet.** That the puffs appear within 2.5 blocks of the kill. Playtest step `slayer_view`.
+Playtest step `slayer_view`.
 
 **Left out: the Enderman teleport.** SkyHanni cancels `Enderman.teleport`, which on 26.4 only the server calls, so
 nothing changes on a client. The glide itself is the position the server sent, and hiding it would move the hitbox.

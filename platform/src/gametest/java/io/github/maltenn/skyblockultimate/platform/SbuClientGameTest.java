@@ -256,6 +256,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("practice", 18, () -> new PracticeGameTest(context, world, mod, this::check).run()),
                 new Section("profile", 1, () -> new ProfileGameTest(context, mod, this::check).run()),
                 new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
+                new Section("accessory_power", 7, () -> new AccessoryPowerGameTest(context, world, mod, this::check).run()),
                 new Section("bingo", 6, () -> new BingoGameTest(context, world, mod, this::check).run()),
                 new Section("skill_goal", 6, () -> new SkillGoalGameTest(context, world, mod, this::check).run()),
                 new Section("slayer_kills", 12, () -> new SlayerKillsGameTest(context, world, mod, this::check).run()),

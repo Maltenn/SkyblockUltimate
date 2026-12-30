@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
-import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Span;
@@ -18,7 +17,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,10 +79,6 @@ class SlayerQuestCleanupTest {
                 .filter(NameTagText.Edit::hidden).isPresent();
     }
 
-    private Set<Spot> spots() {
-        return game.services().renderLimits().current().local().particles();
-    }
-
     @Test
     void namesOfUnhurtQuestMobsOnly() {
         String hurt = "[Lv30] Crypt Ghoul 1,500/2,000❤", wolf = "[Lv15] Wolf 250/250❤";
@@ -118,43 +112,5 @@ class SlayerQuestCleanupTest {
         quest("Revenant Horror IV");
         enable(false);
         assertFalse(hidden(11, GHOUL));
-    }
-
-    @Test
-    void puffsAroundAHitForThreeSeconds() {
-        see(10, GHOUL, 5);
-        assertEquals(Set.of(), spots());
-        game.kernel().events().post(new EntityAttacked(99, new Vec3(1, 64, 1), 0));
-        assertEquals(Set.of(), spots(), "not a mob we know");
-        game.kernel().events().post(new EntityAttacked(10, new Vec3(0, 64, 5), 0));
-        assertEquals(Set.of(new Spot(new Vec3(0, 64, 5), 2.5, SlayerQuestCleanup.PUFFS)), spots());
-        now = now.plusSeconds(4);
-        game.ticks(10);
-        assertEquals(Set.of(), spots());
-    }
-
-    @Test
-    void puffsWhereABowKilled() {
-        see(10, GHOUL, 9);
-        now = now.plusMillis(200);
-        see();
-        now = now.plusMillis(800);
-        var death = new MobDied(10, "Crypt Ghoul", OptionalLong.of(2000), List.of(GHOUL), false, true);
-        game.kernel().events().post(new KillCredited(death, KillCredited.Proof.COMBAT_XP));
-        assertEquals(new Vec3(0, 64, 9), spots().iterator().next().center());
-        game.warp("mini2", "hub", "Apple", "abc");
-        assertEquals(Set.of(), spots());
-    }
-
-    @Test
-    void theBossKeepsItsParticles() {
-        see(10, GHOUL, 5);
-        game.kernel().events().post(new EntityAttacked(10, new Vec3(0, 64, 5), 0));
-        assertEquals(1, spots().size());
-        var rows = new ArrayList<SeenEntity>();
-        mob(rows, 40, "☠ Revenant Horror 1.5M❤", 0, 4);
-        rows.add(new SeenEntity(42, SeenEntity.NAME_TAG, "Spawned by: Me", 0, 65.9, 4, 0, 0));
-        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
-        assertEquals(Set.of(), spots());
     }
 }

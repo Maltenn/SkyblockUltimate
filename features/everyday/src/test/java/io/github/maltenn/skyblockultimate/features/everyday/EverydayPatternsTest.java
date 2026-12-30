@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionMenuPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -69,7 +70,7 @@ class EverydayPatternsTest {
                 DicePatterns.class, BankPatterns.class,
                 io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns.class,
                 io.github.maltenn.skyblockultimate.api.skyblock.StewPatterns.class,
-                WinterPatterns.class, SeasonLockedPatterns.class, TierPatterns.class, LevelTasksPatterns.class,
+                WinterPatterns.class, SeasonLockedPatterns.class, CollectionMenuPatterns.class, LevelTasksPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,
                 StreamerPatterns.class, XpPatterns.class)) {

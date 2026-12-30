@@ -32,20 +32,30 @@ public interface RenderLimits {
     }
 
     /**
-     * Particles not to draw right in front of the eyes, in first person only.
+     * Particles not to draw close to the player.
      *
      * @param particles full particle ids such as {@code minecraft:bubble}
      * @param radius blocks around the camera, above 0 and at most 16
      * @param exceptListed when true, this rule hides every kind except the listed ones
+     * @param everyCamera also in third person, there around the player's head. Otherwise in first person only
      */
     @Experimental
-    record ClearView(Set<String> particles, double radius, boolean exceptListed) {
+    record ClearView(Set<String> particles, double radius, boolean exceptListed, boolean everyCamera) {
+        public ClearView(Set<String> particles, double radius, boolean exceptListed) {
+            this(particles, radius, exceptListed, false);
+        }
+
         public ClearView(Set<String> particles, double radius) {
             this(particles, radius, false);
         }
 
         public static ClearView allExcept(Set<String> keep, double radius) {
             return new ClearView(keep, radius, true);
+        }
+
+        /** Around the player in every camera view. */
+        public static ClearView aroundPlayer(Set<String> particles, double radius) {
+            return new ClearView(particles, radius, false, true);
         }
 
         public ClearView {
