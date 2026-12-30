@@ -260,4 +260,21 @@ class DungeonBonusTest {
         game.accept(chat("Party > Alex: bat slain"));
         assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
     }
+
+    private int chest(Facts.SeenEntity... extra) {
+        var rows = new java.util.ArrayList<>(List.of(extra));
+        rows.add(new Facts.SeenEntity(0, Facts.SeenEntity.BLOCK, "minecraft:trapped_chest", 5, 64, 5, 0, 0, null, null, null, null));
+        game.accept(new Facts.Entities("Alex", 0, 64, 0, rows));
+        return game.services().worldShapes().shapes().size();
+    }
+
+    @Test
+    void theMimicsChestIsMarkedUntilItIsDead() {
+        sidebar("F5", 30, 40);
+        assertEquals(0, chest(), "no Mimic on this floor");
+        sidebar("F7", 5, 0);
+        assertEquals(2, chest());
+        game.accept(chat("Party > Alex: Mimic dead!"));
+        assertEquals(0, chest());
+    }
 }

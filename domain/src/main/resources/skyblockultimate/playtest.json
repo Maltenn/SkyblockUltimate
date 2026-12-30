@@ -1016,7 +1016,8 @@
             "Each tooltip shows lowest BIN",
             "Over- or underpriced is marked",
             "Slot labels in the Browser stay readable, no overlap",
-            "The bid shows in Your auctions with you as leader"
+            "The bid shows in Your auctions with you as leader",
+            "Overpriced BIN: the buy button says how much too much"
           ],
           "features": [
             "price-bin",
@@ -10228,6 +10229,7 @@
             "Hear accepted clicks, one finish and gate and Core notes",
             "Melody: purple column right, button green when to click",
             "Marks move on with each click and never jump back",
+            "A slot flashes red only when that click did nothing",
             "Section time restarts when the counter is full"
           ],
           "features": [
@@ -10244,6 +10246,7 @@
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
             "dungeons.arrow_align",
+            "dungeons.wasted_clicks",
             "dungeons.term_sounds",
             "dungeons.term_times",
             "dungeons.tick_timers"
@@ -12089,7 +12092,8 @@
             "No guess after the last burrow of a chain",
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
-            "Note the three arrow colors and their distances"
+            "Note the three arrow colors and their distances",
+            "Near, Medium or Far over the arrow fits the real distance"
           ],
           "features": [
             "diana-arrow"

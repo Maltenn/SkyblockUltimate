@@ -351,9 +351,16 @@ Read the last one before picking up anything the other side started.
   the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
   is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
 
+- **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
+  icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
+  from the start is read once as it is and never only from its changes, and a tag feature is proven in `RealRunTest`, not with a made-up tag.
+
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
+
+- **Sizes (Marc, 2026-12-30):** every part of the screen has a size in percent in the setup tour and under Sizes (`appearance.size`, class `Sizes` in platform/ui). A new part of
+  the screen asks `Sizes.of(...)` when it draws and gets its slider in `style-builder.json`; what the HUD editor can size is mirrored from the layout, never stored twice.
 
 - **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
   ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
@@ -366,6 +373,10 @@ Read the last one before picking up anything the other side started.
 
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
+
+- **Small player wishes (#1685, 2026-12-30):** Diana arrows say Near, Medium or Far (`diana.arrow_range`), pets past the maximum say which level they would be (`PetLeveling.uncapped`), a wasted terminal
+  click flashes (`dungeons.wasted_clicks`; clicks a terminal did not take come from `TermView.listen`), and the button that buys an overpriced BIN says how much too much. Big text (`Alerts.title`) lies behind an open
+  menu: a warning about a menu goes on the button itself, with `Tooltips.addMenu`.
 
 - **Accessory Power page (#1659, 2026-12-30):** `/sbu ap` ranks every accessory by coins per AP, craft or buy, with what the player still has to unlock ([how](docs/prices.md#the-accessory-power-page-sbu-ap-1659)).
   A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.

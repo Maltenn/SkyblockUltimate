@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **A size slider for almost everything in the setup tour, and smaller numbers on the bars** (Marc, #160). This replaces his round 10
+  wish that chat size is the only size there. A size set in the tour and one set in the HUD editor are the same value.
 - **2026-12-30**: **Build what players wish for, except the old item look** (Marc, #1685: "Start working on all of them besides the second one, we can
   just make our modpack compatible with that one"). So: the party finder for every activity, no doubled features beside SkyHanni or Skyblocker, the quest
   and chapters tracker, and the small ones. Evidence: [player-wishes.md](research/player-wishes.md).

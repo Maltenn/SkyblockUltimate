@@ -4,11 +4,15 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 public final class MobKinds {
-    /** Source: Skyblocker DungeonGlowAdder.java, Odin Highlight.kt (✯), SBO DianaMobDetect.kt (\uE01A); OBSERVED */
+    /**
+     * The icons of a mob's types stand before the star. Source: Marc's F5 run of 2026-12-29, Skyblocker
+     * DungeonGlowAdder.java, Odin Highlight.kt (✯), SBO DianaMobDetect.kt (\uE01A); OBSERVED
+     */
     public static final TextPattern STARRED = TextPattern.of("mob.dungeon.starred",
-            "(?:\\[Lv\\d+]\\s*)?[\\p{So} ]{0,16}[✯\uE01A][\\p{So} ]{0,16}(?:\\[Lv\\d+]\\s*)?"
+            "(?:\\[Lv\\d+]\\s*)?[\\p{So}\\p{Co} ]{0,16}[✯\uE01A][\\p{So}\\p{Co} ]{0,16}(?:\\[Lv\\d+]\\s*)?"
                     + "\\p{L}[\\p{L}\\p{N} '’.-]*"
                     + "(?: [\\d.,]+[kKmMbBtT]?(?:/[\\d.,]+[kKmMbBtT]?)?[❤\\uE000-\\uF8FF])?",
+            "\uE084 ✯ Zombie Soldier 302.5k❤", "\uE084\uE085\uE083 ✯ Crypt Dreadlord 1.2M❤",
             "[Lv90] ✯ Zombie Soldier 450k/500k❤", "✯ Skeleton Master", "\uE01A Skeleton Master", "✯ Lost Adventurer 1.2M❤");
     /**
      * Source: Skyblocker MobBoundingBoxes.java (Lost Adventurer, Shadow Assassin, Diamond Guy), Odin Highlight.kt

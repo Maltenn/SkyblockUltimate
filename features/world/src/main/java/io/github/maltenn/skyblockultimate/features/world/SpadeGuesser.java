@@ -49,6 +49,12 @@ final class SpadeGuesser {
     private final ValuePublisher<Long> candidates;
     private ArrowShape shape;
     private Subscription dust, need;
+    /** The last arrow drawn at a dug burrow, while its words belong beside it. */
+    private Arrow arrow;
+    record Arrow(Vec3 top, BurrowParticles.ArrowBand band, long until) {}
+    /** Hypixel redraws an arrow for about this long. */
+    static final long ARROW_SHOWN = 18_000;
+    private static final double ARROW_NEAR = 12;
     /** Columns watched for each guess: the active one and the waiting ones. */
     private static final int ACTIVE = 32, WAITING = 8;
     private final BurrowChains chains;
@@ -133,6 +139,7 @@ final class SpadeGuesser {
             if (ray == null) return false;
             silentCasts = 0;
             closeDust();
+            arrow = new Arrow(ray.origin().add(0, 3, 0), ray.band(), packet.atMillis() + ARROW_SHOWN);
             var blocks = ArrowLine.candidates(ray);
             if (blocks.isEmpty()) {
                 if (guess == null) hintUntil = packet.atMillis() + 10_000;
@@ -357,6 +364,12 @@ final class SpadeGuesser {
         return null;
     }
 
+    /** The arrow the player still stands at, or null. */
+    Arrow arrowAt(Vec3 player, long now) {
+        if (arrow != null && (now >= arrow.until || player != null && player.distanceTo(arrow.top) > ARROW_NEAR)) arrow = null;
+        return arrow;
+    }
+
     boolean hint(long now) { return guess == null && now < hintUntil; }
     boolean arrow() { return guess != null && guess.chain != null; }
 
@@ -380,6 +393,7 @@ final class SpadeGuesser {
 
     void disableArrow() {
         closeDust();
+        arrow = null;
         shape = null;
         hintUntil = 0;
         if (arrow()) clear("reset");
@@ -390,6 +404,7 @@ final class SpadeGuesser {
     /** {@code counted}: the dig named its step, so what was expected at this step of its chain is answered. */
     void dug(Vec3 player, Burrow block, long now, boolean listen, boolean counted) {
         closeDust();
+        arrow = null;
         hintUntil = 0;
         if (trail != null) trail.answer();
         digging = true;
@@ -448,6 +463,7 @@ final class SpadeGuesser {
     /** Another lobby has the same burrows, so solved guesses wait for the return. A search area does not. */
     void leave() {
         closeDust();
+        arrow = null;
         shape = null;
         hintUntil = 0;
         close();

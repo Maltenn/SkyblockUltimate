@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
@@ -258,6 +259,10 @@ final class CritiqueSheets {
                 });
             }
         });
+        with(Sizes.TAB_LIST, 80L, () -> {
+            context.waitTicks(10);
+            shot("tab-small");
+        });
         ownTabList();
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
         strip(List.of("under"), 6, 23, 45);
@@ -279,6 +284,7 @@ final class CritiqueSheets {
         context.setScreen(() -> null);
         movedParts(server);
         nextStep();
+        floating(server);
         marks(server);
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
@@ -306,6 +312,11 @@ final class CritiqueSheets {
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(2));
         context.waitTicks(20);
         shot("bars");
+        with(Sizes.HOTBAR, 130L, () -> with(Sizes.STAT_BARS, 140L, () -> with(Sizes.SCOREBOARD, 80L, () -> with(Sizes.BOSS_BARS, 130L, () -> {
+            context.waitTicks(10);
+            shot("sizes");
+        }))));
+        context.waitTicks(5);
         var clock = context.computeOnClient(client -> mod.hud().clock());
         try {
             context.runOnClient(client -> {
@@ -410,6 +421,24 @@ final class CritiqueSheets {
             hud.wake();
         });
         context.waitTicks(4);
+    }
+
+    /** Floating text of the game: holograms near and far, a player's kind of name, a mob's with its symbols. */
+    private void floating(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        server.runCommand("execute as @p at @s rotated as @s run tp @s ~ ~ ~ 0 0");
+        for (int[] at : new int[][] {{-1, 7}, {3, 16}, {0, 30}}) {
+            server.runCommand("execute at @p run summon text_display ~" + at[0] + " ~1.6 ~" + at[1] + " {billboard:\"center\",Tags:[\"critf\"],"
+                    + "text:[{text:\"Travel to:\\n\",color:\"aqua\"},{text:\"Crystal Nucleus\\n\",color:\"green\"},{text:\"TOO MANY VISITS\",color:\"red\",bold:true}]}");
+        }
+        String stand = " {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,Tags:[\"critf\"],CustomName:";
+        server.runCommand("execute at @p run summon armor_stand ~1 ~0.8 ~6" + stand + "[{text:\"[\",color:\"dark_gray\"},{text:\"333\",color:\"dark_purple\"},"
+                + "{text:\"] \",color:\"dark_gray\"},{text:\"Oakstep ⸕\",color:\"aqua\"}]}");
+        server.runCommand("execute at @p run summon armor_stand ~-3 ~0.6 ~10" + stand + "[{text:\"[Lv55] \",color:\"gray\"},{text:\"Crypt Ghoul \",color:\"red\"},"
+                + "{text:\"2,000\",color:\"green\"},{text:\"/\",color:\"white\"},{text:\"2,000❤\",color:\"green\"}]}");
+        context.waitTicks(15);
+        shot("floating");
+        server.runCommand("kill @e[tag=critf]");
+        context.waitTicks(3);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. Guide lines over walked and unwalked ground, and a beam. */

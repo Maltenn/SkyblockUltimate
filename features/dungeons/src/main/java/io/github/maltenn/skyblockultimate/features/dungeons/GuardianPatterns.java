@@ -19,10 +19,13 @@ final class GuardianPatterns {
     static final TextPattern TAG = TextPattern.of("mob.dungeon.f3_guardian",
             PREFIX + KIND + " Guardian " + TAG_HP + "\\s*$",
             "Healthy Guardian 1.2M❤", "Reinforced Guardian 900k❤", "Laser Guardian 1M❤", "Chaos Guardian 120M❤");
-    /** Source: Skyblocker GuardianHealth.java; OBSERVED. Minimal matching examples. */
+    /**
+     * Source: Skyblocker GuardianHealth.java; OBSERVED. Minimal matching examples. Livid had no brackets in Marc's
+     * F5 run of 2026-12-29, with "BOSS" on a line of its own, so they may be missing here too.
+     */
     static final TextPattern PROFESSOR = TextPattern.of("mob.dungeon.f3_professor",
-            PREFIX + "﴾" + ICONS + "The Professor " + TAG_HP + "\\s*﴿\\s*$",
-            "﴾ The Professor 3M❤ ﴿", "﴾ The Professor 600M❤ ﴿");
+            PREFIX + "﴾?" + ICONS + "The Professor " + TAG_HP + "\\s*﴿?\\s*$",
+            "﴾ The Professor 3M❤ ﴿", "﴾ The Professor 600M❤ ﴿", "\uE07B\uE073 The Professor 3M❤");
     /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt floor3guardians; OBSERVED */
     static final TextPattern SIDEBAR = TextPattern.of("sidebar.dungeon.f3_guardian",
             "^\\s*-\\s+" + KIND + "(?:\\s+" + HP + ")?\\s*❤?\\s*$",

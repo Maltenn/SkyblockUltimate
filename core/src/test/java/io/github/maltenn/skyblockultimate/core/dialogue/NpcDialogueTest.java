@@ -264,6 +264,21 @@ class NpcDialogueTest {
         }
     }
 
+    @Test
+    void aSizedBoxKeepsItsDistanceToHotbarAndChat() {
+        for (float size : new float[] {.5f, 1, 1.5f}) {
+            var screen = DialogueView.Screen.of(960, 540, size, 100, 0, 0);
+            assertTrue(screen.place().top() < 0, "over the hotbar at " + size);
+            var box = screen.real(DialogueView.Layout.of(screen.width(), screen.height(), screen.place(), 2).box());
+            assertEquals(540 - DialogueView.BOTTOM, box.bottom(), .01, "its lower edge at " + size);
+            assertTrue(box.x() >= 100 && box.right() <= 960, "beside the chat at " + size + ": " + box);
+        }
+        var hangs = DialogueView.Screen.of(480, 270, 2, 0, 20, 0);
+        assertTrue(hangs.place().top() >= 0);
+        var all = hangs.real(DialogueView.Layout.of(hangs.width(), hangs.height(), hangs.place(), 1).all());
+        assertTrue(all.y() >= 20 && all.x() >= 0 && all.right() <= 480, "under the boss bars: " + all);
+    }
+
     private static final List<NpcDialogue.Answer> LONG = List.of(
             new NpcDialogue.Answer("1", "How do I stay warm down here?", false),
             new NpcDialogue.Answer("2", "What can I find in the Glacite Tunnels?", false),
