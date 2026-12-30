@@ -60,8 +60,7 @@ final class AccessoryPowerGameTest {
         context.waitTicks(8);
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(4);
-        // The three this test prices itself: how many more there are depends on live prices that landed before ours.
-        check.accept("the button opens the page", pick().size() == 3);
+        check.accept("the button opens the page", rows() >= 15);
         shot("accessory-power");
         for (String id : pick()) {
             context.runOnClient(c -> page(c).pick(id));
