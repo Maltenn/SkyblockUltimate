@@ -112,6 +112,7 @@ silverfish puzzle > dungeons.silverfish
 ice path > dungeons.silverfish
 simon says > dungeons.simon_says
 ss device buttons > dungeons.simon_says
+mimic chest > dungeons.special
 mimic killed > dungeons.special
 prince bonus score > dungeons.special
 f4 spirit bear > dungeons.spirit_bear
