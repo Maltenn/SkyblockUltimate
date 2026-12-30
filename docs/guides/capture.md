@@ -74,6 +74,7 @@ On the PC that has them:
 | 2026-12-29 | same | Keys and doors in a run: chat says it 0.5 to 0.6 s before the sidebar and the tab list (4 of 4 each, 0.95 s at worst) | Read chat first there too |
 | 2026-12-29 | same | Our Next card was empty for 224 s after the Blood door, because Blood mobs count only near the player; the room reading dropped out 27 times inside a room | Goes to the dungeon rework |
 | 2026-12-29 | same | `/sbu record` holds no clicks, held items, other players' items or dungeon map | Added to the silent recording |
+| 2026-12-30 | that F5 run, scrubbed, now a test fixture (`2026-12-29-f5-solo-mage.jsonl.gz`) | The Team card showed "1/1 alive" to a player alone. After the dungeon rework the Next card is empty for 81 s after the Blood door instead of 224 s | Team card fixed; `RealRunTest` plays the run on every build |
 
 ## For developers
 
