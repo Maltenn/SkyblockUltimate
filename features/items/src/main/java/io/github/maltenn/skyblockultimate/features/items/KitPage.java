@@ -50,7 +50,7 @@ final class KitPage implements RankedPage {
         if (kit == null) return "";
         int items = kit.wanted().size();
         return (tabs.size() < 2 ? kit.name() + " · " : "") + items + (items == 1 ? " item" : " items") + " · saved "
-                + StoragePanel.ago(kits.now() - kit.savedMillis()) + (kit.name().equals(kits.fetching()) ? " · fetching" : "");
+                + StoragePanel.ago(kits.now() - kit.savedMillis()) + (kit.name().equals(kits.fetching()) ? " · marked in menus" : "");
     }
 
     @Override
@@ -91,7 +91,7 @@ final class KitPage implements RankedPage {
         String note = !found.missing() ? "" : where == null ? "In nothing you have opened" : found.another() ? "Another one is with you" : "";
         String amount = found.item().count() < 2 ? "" : found.missing() ? KitCard.amount(found) : "×" + Format.shortNumber(found.have());
         return new Row(id, found.item().icon(), found.item().name(), ThemeTokens.TEXT, note, amount,
-                where == null ? "" : KitCard.age(where, kits.now()),
+                where != null && KitCard.old(where, kits.now(), kits.old()) ? KitCard.age(where, kits.now()) : "",
                 found.missing() && where == null ? State.UNKNOWN : State.READY, group);
     }
 
@@ -118,7 +118,7 @@ final class KitPage implements RankedPage {
         body.add(Ui.header(item.icon(), item.name(), Element.EMPTY));
         var found = line.found;
         if (found == null) {
-            AccessoryDetails.note(body, "You carried it when you saved the kit, but it looked like something picked up, or you left it out.");
+            AccessoryDetails.note(body, "Left out by you, or it looked like something picked up.");
             return body;
         }
         if (item.count() > 1) {
@@ -155,7 +155,7 @@ final class KitPage implements RankedPage {
             actions.add(Action.local(item.any() ? "Need as many" : "One is enough", () -> change(line.index, item.anyAmount(!item.any()))));
         }
         boolean fetching = kit.name().equals(kits.fetching());
-        if (fetching) actions.add(Action.local("Stop", kits::stop));
+        if (fetching) actions.add(Action.local("Stop marking", kits::stop));
         else if (!kits.check(kit).missing().isEmpty()) actions.add(Action.local("Mark in menus", () -> kit(tab).ifPresent(kits::begin)));
         var found = line.found;
         if (found == null || !found.missing()) return actions;
