@@ -621,7 +621,7 @@ public final class TourStage {
             gameTab();
             return;
         }
-        for (float scale = Sizes.of(Sizes.TAB_LIST); scale > 0.35f; scale -= 0.1f) {
+        for (float scale = Sizes.of(Sizes.TAB_LIST); scale > 0.35f; scale -= 0.05f) {
             graphics.pose().pushMatrix();
             try {
                 graphics.pose().scale(scale);

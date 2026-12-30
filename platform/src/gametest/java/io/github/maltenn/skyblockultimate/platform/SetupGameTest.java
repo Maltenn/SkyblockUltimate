@@ -538,7 +538,7 @@ final class SetupGameTest {
         sliders.put("scoreboard", List.of("Size"));
         sliders.put("tab", List.of("Size"));
         sliders.put("cards", List.of("Size"));
-        sliders.put("bars", List.of("Number size", "Health and mana size", "XP bar size", "Hotbar size"));
+        sliders.put("bars", List.of("Number size", "Bar size", "XP bar size", "Hotbar size"));
         sliders.put("notices", List.of("Boss bar size", "Notice size", "Level size", "Drop size", "Hit size"));
         sliders.put("tooltips", List.of("Size"));
         sliders.put("menus", List.of("Size", "NPC box size"));
