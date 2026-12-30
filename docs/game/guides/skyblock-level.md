@@ -127,7 +127,7 @@ All maximums are from the live menu of 2026-12-14. Categories are in the menu's 
 | Fast Travels Unlocked | 15 per Rare scroll, 27 scrolls | 405 |
 | Bank Upgrades | Gold 20, Deluxe 25, Super Deluxe 30, Premier 35, Luxurious 40, Palatial 50 | 200 |
 | Accessory Bag | 1 per Accessory Power | none shown (2,184 in 0.27.2, MCW) |
-| Pet Score | 3 per point | none shown (1,554 in 0.27.2, MCW; [pets.md](pets.md#pet-score) counts 554 points, 1,662) |
+| Pet Score | 3 per point | none shown (1,575 by MCW; [pets.md](pets.md#pet-score) counts 536 points, 1,608) |
 
 ### Event: 1,439
 

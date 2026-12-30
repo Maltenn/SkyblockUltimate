@@ -172,7 +172,7 @@ Everything general is 113.5: permanent sources, cookie, potion, beacon, jar, cak
 | 3. Looting V from the table, then the VI book | 20 | VI: 6,000 |
 | 4. Ordinary mob: five to ten Bestiary tiers on it | 15 to 30 | 0 |
 | 5. Slayer boss: slayer level 5 | 5 | 0 |
-| 6. Combat 25, Pet Score 75 | 8.5 | little; about 1.5M for the pets |
+| 6. Combat 25, Pet Score 75 | 8.5 | little; about 1.4M for the pets |
 | 7. Cinderbat to level X | 5 | 190,000 |
 | 8. The shard for your target's mob type, a few levels at a time | up to 5 | 160,000 to 1.3M for most; Aquatic 1.8M, Animal 4.9M, Arthropod 6.3M |
 | 9. Looting VII | 5 more | 6.2M |
