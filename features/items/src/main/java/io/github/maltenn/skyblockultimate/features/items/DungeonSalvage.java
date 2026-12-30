@@ -75,7 +75,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         context.own(context.service(ItemGuard.class).add(context.featureId(), this));
     }
 
-    private static Rules rules(Settings settings) {
+    static Rules rules(Settings settings) {
         return new Rules(settings.get(KEEP_QUALITY).intValue(), settings.get(SAFE_VALUE),
                 settings.get(KEEP_STARRED), settings.get(KEEP_SHINY));
     }
