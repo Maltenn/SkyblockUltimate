@@ -1,7 +1,8 @@
 # What players wish a mod could do
 
 Written 2026-12-30 for Marc ("find some mod features players mention wishing they had"). Three agents read 72 threads on the
-Hypixel forums and searched the descriptions of 419 small SkyBlock mods on Modrinth. **Nothing here is decided.** To pick from: #1685.
+Hypixel forums and searched the descriptions of 419 small SkyBlock mods on Modrinth. **Marc picked on 2026-12-30:** build all of
+them except the old item look (2); there our modpack only has to work together with the mods that do it (#1685).
 
 **How far to trust it.** Forum demand is small: most wishes come from one to three people. Reactions belong to a whole post, not to
 one wish in it. Downloads show that a mod exists for a wish and is used, but modpacks and updates inflate them. Pages were read
@@ -12,7 +13,7 @@ through a summarising tool. "We do not have it" was checked with word searches i
 | # | Wish | Evidence | Where we stand | Suggestion |
 | --- | --- | --- | --- | --- |
 | 1 | Find a party for anything: Diana, fishing, mining, the Rift | [Feb 2025](https://hypixel.net/threads/5848283/): 26 upvotes, 7 of 8 repliers for it. [Apr 2026](https://hypixel.net/threads/6083917/): 2 for, 1 against. About 4 more people in [2023](https://hypixel.net/threads/5372541/) | Server side built, not deployed; screen is #100, plan #56 | Build #100 for every activity, not dungeons first |
-| 2 | The old item look back, without the texture pack Hypixel forces since July 2026 | Six mods only for this; the two largest have 134,000 ([Detexturify](https://modrinth.com/mod/detexturify)) and 129,000 downloads ([PackDisabler](https://modrinth.com/mod/packdisabler-for-hypixel-skyblock)). [Thread](https://hypixel.net/threads/6121130/), 4 agree | `/sbu look` changes one item at a time. Marc left out a different wish, keeping the pack between servers (`qol-resource-pack`) | One switch that draws the vanilla item while the pack stays loaded. Never tell the server a pack loaded when it did not. Untested |
+| 2 | The old item look back, without the texture pack Hypixel forces since July 2026 | Six mods only for this; the two largest have 134,000 ([Detexturify](https://modrinth.com/mod/detexturify)) and 129,000 downloads ([PackDisabler](https://modrinth.com/mod/packdisabler-for-hypixel-skyblock)). [Thread](https://hypixel.net/threads/6121130/), 4 agree | `/sbu look` changes one item at a time. Marc left out a different wish, keeping the pack between servers (`qol-resource-pack`) | Not ours to build (Marc): keep our modpack compatible with these mods |
 | 3 | Two mods should not show the same thing twice, and it should be clear which mod draws what | About 5 people in [Dec 2024](https://hypixel.net/threads/5812361/); [Oct 2026](https://hypixel.net/threads/6166799/): one player had two visitor lists and could not tell whose the second was | Not found | When SkyHanni or Skyblocker is installed, name the features that overlap and offer to turn ours off |
 | 4 | Follow a quest or an island's chapters: pick one, see the step, get led there | Three authors, little visible agreement: [Jul 2025](https://hypixel.net/threads/5945909/), [Aug 2025](https://hypixel.net/threads/5979603/), [Jun 2026](https://hypixel.net/threads/6104567/) | Only the Rift Guide, faction quests and `/sbu guides` | Fits guided progression, so it is Lucas's to design |
 | 5 | NPC text and items in your own language | Two mods, [5,300](https://modrinth.com/mod/hypixel-npc-and-items-translate) and [4,300](https://modrinth.com/mod/skyblock-translator) downloads | `chat-translate` is todo, low, chat only | A bundled dictionary keeps text on the PC |
