@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -62,7 +63,7 @@ public final class PetXp implements Feature {
         String next = "To next: " + xp(remaining) + " XP";
         long rate = values.get(RATE).orElse(0L);
         if (rate > 0 && values.get(LEVEL).orElse(0L) == level
-                && values.get(NAME).orElse("").equalsIgnoreCase(pet.type().replace('_', ' '))
+                && PetSkills.typeOf(values.get(NAME).orElse("")).equals(pet.type())
                 && values.get(RARITY).orElse(pet.tier().name()).equals(pet.tier().name())) {
             long seconds = (long) Math.ceil(remaining * 3600 / rate);
             next += " · " + Format.shortNumber(rate) + " XP/h · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));

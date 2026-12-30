@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday.profile;
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Page.*;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.*;
@@ -132,7 +133,7 @@ final class ProfileCapture {
             if (!text(id).isEmpty()) lore.add((id.equals("pet.level") ? "Level " : "") + text(id));
         }
         put("pet", name.isEmpty() ? null : new Row(GEAR, name,
-                ProfileIcons.of("PET:" + name.toUpperCase(Locale.ROOT).replace(' ', '_'), "pet"), 1, lore, 0, now, "Pets"));
+                ProfileIcons.of("PET:" + PetSkills.typeOf(name), "pet"), 1, lore, 0, now, "Pets"));
     }
 
     void equipment(Menu menu, long now) {

@@ -9697,10 +9697,9 @@ automatic pickup gives one small reminder, for example **Chum Bucket is back · 
 The original chat line stays. Turn off `bucket` to skip the reminder. Warping or
 switching profiles clears recent fishing, even when returning to the same island.
 
-Day runs from 6am until 7pm. With `light` set to `bait` (default), dusk with Light Bait
-gives **Night · switch to Dark Bait** and dawn with Dark Bait suggests Light Bait.
-Choose `always` for a simple phase announcement when no swap is needed or bait is
-unknown, or `off` for neither. Only changes between readings at most a minute apart
+Day runs from 6am until 7pm. With `light` set to `always` one line says that
+day or night started (default `off`). Since patch 0.28 no bait works by day or night only (Dark and
+Light Bait are Epic and Legendary Bait), so nothing suggests another one. Only changes between readings at most a minute apart
 count. Joining at dawn stays silent and skipping from 5:50am to 6:10am still works.
 Both reminders share an optional `sound` ping (off). No card or title.
 
