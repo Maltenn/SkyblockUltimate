@@ -31,3 +31,18 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 - **Beacon tuner:** after a warp its card is empty until the tab list changes; the cooldown there counts down, so only "available" stays unsaid.
 - From the first round, untouched because they need a recording or a larger change: Kuudra after a disconnect, the Kuudra overview turned on in the middle, a nick in
   dungeon rewards, `auction.outbid`, crafting costs from bare copies, prices without an average, the rows of [names](names.md).
+
+## Pull requests read before or after their merge
+
+- #1693 (collection log), fixed here: after the sea creature repair "since last" stood at 0 until the old, too high count was reached; a drop of
+  a slayer boss got the count before its boss, because the drop line comes 5 ticks before "SLAYER QUEST COMPLETE!".
+  Open: with the Slayer card off (`combat.slayer`) the log counts no slayer kills; `slayer.boss_slain` belongs in a `SharedReading`
+  (after #1673, which rewrites that class).
+- Findings in 1670, 1673, 1679, 1681, 1683, 1684, 1691, 1695, 1702 and 1704 went to those who build them.
+- To take after #1679 merged: "Through walls" does nothing for Rift buttons, and only near for Montezuma, relics, the lobby hunt, Enigma Souls
+  and Dark Monoliths.
+
+## Game test
+
+It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
+([testing.md](../../testing.md#the-game-test)).

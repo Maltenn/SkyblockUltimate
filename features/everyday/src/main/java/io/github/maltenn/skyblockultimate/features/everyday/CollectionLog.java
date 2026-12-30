@@ -289,7 +289,7 @@ public final class CollectionLog implements Feature {
             for (String species : source.count().orElseThrow().match().orElseThrow().pattern().split("\\|")) {
                 caught += creatures.total("species." + species);
             }
-            book.setKills(source.id(), Math.round(caught));
+            book.correctKills(source.id(), Math.round(caught));
         }
         return true;
     }
@@ -351,10 +351,24 @@ public final class CollectionLog implements Feature {
         for (var source : sources) {
             if (source.count().orElseThrow().counts(fields)) {
                 book.addKill(source.id());
+                if (slayer(source)) slayerCountedAt = clock.millis();
                 changed.add(source);
             }
         }
         if (!changed.isEmpty()) save(changed, false);
+    }
+
+    private static boolean slayer(CollectionCatalog.Source source) {
+        return source.count().map(CollectionCatalog.Count::trigger).orElse("").equals("slayer.boss_slain");
+    }
+
+    /**
+     * A slayer boss drops a moment before "SLAYER QUEST COMPLETE!" counts it (recording of 2026-12-30: 5 ticks), so its
+     * drop belongs to the kill that is still to come. The sidebar is a second late, hence the look at the last count.
+     */
+    private boolean beforeItsBoss(CollectionCatalog.Source source, long now) {
+        return slayer(source) && values.get(InFight.WHAT).filter(InFight.SLAYER::equals).isPresent()
+                && now - slayerCountedAt > SIDEBAR_LATE_MS;
     }
 
     private void gained(ItemGained event) {
@@ -368,6 +382,9 @@ public final class CollectionLog implements Feature {
         if (waitingBook && !chest) bookPendingCount = 0;
         drop(event.name(), key, Math.max(1, event.count()), chest ? Optional.ofNullable(currentRun(now)) : Optional.empty());
     }
+
+    private static final long SIDEBAR_LATE_MS = 2000;
+    private long slayerCountedAt = Long.MIN_VALUE / 2;
 
     private String currentRun(long now) {
         return run != null && now - runAt <= RUN_MS ? run : null;
@@ -411,7 +428,7 @@ public final class CollectionLog implements Feature {
         }
         var slot = choose(slots, context(forcedRun, now), book);
         var source = slot.source();
-        long kc = book.kills(source.id());
+        long kc = book.kills(source.id()) + (beforeItsBoss(source, now) ? 1 : 0);
         var result = book.record(slot.key(), count, now, kc);
         save(List.of(source), true);
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
