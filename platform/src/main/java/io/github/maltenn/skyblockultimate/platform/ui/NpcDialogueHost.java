@@ -10,10 +10,12 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
+import io.github.maltenn.skyblockultimate.core.dialogue.NpcHeard;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcTalk;
@@ -32,7 +34,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
@@ -42,6 +43,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -63,59 +65,61 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The NPC dialogue box (issue #179) in the game: {@code [NPC] Name: text} chat lines on SkyBlock
- * become a box at the bottom of the screen with the NPC's bust (round 6, Marc: "render the NPC's
- * skin: upper body and head"), the typed line and progress pips.
- * While it shows it covers the hotbar (round 5, Marc): the hotbar, hearts, armour, hunger, air,
- * XP bar, held-item name and action bar are hidden and come back when it closes. The
- * rebindable "Next line" key (default Enter) advances, Escape closes the whole dialogue, lines
- * also advance on their own, and with "Space advances dialogue" (off) a guarded Space does too.
- * Only what is said to this player opens it ({@link NpcTalk}); an NPC who calls to the whole lobby stays in chat.
+ * The NPC dialogue box (issue #179) in the game: {@code [NPC] Name: text} chat lines on SkyBlock become a small box over
+ * the hotbar with the NPC's bust (round 6, Marc: "render the NPC's skin: upper body and head") and everything they say
+ * in a row as one text.
  *
- * <p>Safety (the "Key safety" comment on #179): nothing is ever sent to the server; no key is
- * read or consumed while any screen is open (the box hides then); Escape and Space are taken only
- * while the box is on screen; every line stays in chat. If the key hook does not apply, Escape
- * opens the pause menu as usual and Space jumps; the box still advances on its own and with the
- * Next key. Client thread only.
+ * <p>Marc, 2026-12-30: "a cool feature without being ever in the way or slowing down progress". So:
+ * <ul>
+ * <li>Only what is said to this player opens it ({@link NpcTalk}), and only what they have not read before ({@link
+ * NpcHeard}, unless "Also what you heard before" is on). Never in a dungeon, Kuudra or slayer boss fight.
+ * <li>Nothing to click through: it writes on, and goes by itself after the time to read it.
+ * <li>Any screen ends it, a menu above all, and it does not come back after the screen. So does a hit taken, a mob or
+ * block hit, and walking off. The rest of what the NPC says then stays in chat, until the player speaks to them again.
+ * <li>Hotbar, bars, crosshair and chat stay in sight; where a wide chat leaves no room beside it, the box hangs from the
+ * top of the screen.
+ * </ul>
+ *
+ * <p>Keys: the rebindable "Close NPC dialogue" key (default Enter) and Escape close it, with "Space closes the box"
+ * (off) a guarded Space too. Safety (the "Key safety" comment on #179): nothing is ever sent to the server; no key is
+ * read or consumed while any screen is open; Escape and Space are taken only while the box is on screen; every line stays
+ * in chat. If the key hook does not apply, Escape opens the pause menu as usual and Space jumps. Client thread only.
  */
 public final class NpcDialogueHost {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     static final Id FEATURE = Id.of("appearance.npc_dialogue");
     /** Off by default: Space is jump (see #179). */
     public static final Setting<Boolean> SPACE = Setting.toggle("appearance.npc_dialogue.space", false);
-    private static final List<Setting<?>> SETTINGS = List.of(SPACE);
-    /** Islands where Space must stay a jump: fights happen there. */
-    private static final Set<String> FIGHT_ISLANDS = Set.of("dungeon", "kuudra", "instanced");
-    private static final double FADE_MS = 160;
-    /** From this height on, the lifted chat has a place of its own above the box and below the cards. */
-    private static final int ROOM_FOR_BOX = 260;
+    /** Off by default: the box is for news. */
+    public static final Setting<Boolean> AGAIN = Setting.toggle("appearance.npc_dialogue.again", false);
+    private static final List<Setting<?>> SETTINGS = List.of(AGAIN, SPACE);
+    private static final double FADE_MS = 120;
     /** From this height on, the tab list ends above the chat. */
     private static final int ROOM_FOR_LIST = 330;
-    /**
-     * How far the chat moves up while the box shows: from its bottom (40 gp above the screen's
-     * bottom) to 4 gp over the portrait frame's top.
-     */
-    private static final float CHAT_LIFT = DialogueView.TOP - 40 + 4;
     /** How far the box rises into place as it opens, in GUI pixels. */
-    private static final float RISE = 10;
-    /** The vanilla HUD parts the box covers: hidden while it shows (round 5). */
-    private static final List<Identifier> COVERED = List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR,
+    private static final float RISE = 6;
+    /** Somebody who walks this far from where the box opened is on their way. */
+    private static final double WALKED_OFF = 16;
+    /** The vanilla HUD parts at the bottom, which make room for our menus and the tab list. */
+    private static final List<Identifier> BOTTOM_PARTS = List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR,
             VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
             VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
             VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.HELD_ITEM_TOOLTIP,
             VanillaHudElements.OVERLAY_MESSAGE);
     private static final int DAMAGE_TICKS = 100;
     /** GUI pixels per block for the bust: head and upper body fill the portrait well. */
-    private static final float BUST_SCALE = 48;
+    private static final float BUST_SCALE = 48 * DialogueView.FACE / 56;
     /**
      * The height on the model (blocks from the feet) put at the well's centre; the game's GUI
      * entity rendering lifts it about 0.12 more, so the neck sits there and the hair clears the top.
@@ -137,8 +141,11 @@ public final class NpcDialogueHost {
     private KeyMapping nextKey;
     private final PressOnce nextOnce = new PressOnce();
     private boolean active;
-    /** Dialogue time: runs only while no screen is open, so the box waits behind menus. */
+    private final DialogueView.Page page = new DialogueView.Page();
+    private NpcHeard heard;
     private double clock;
+    /** Where the player stood when the box opened. */
+    private Vec3 openedFrom = Vec3.ZERO;
     private long lastNanos = System.nanoTime();
     private long ticks;
     private long hurtAt = Long.MIN_VALUE / 2;
@@ -192,6 +199,11 @@ public final class NpcDialogueHost {
         seenSkins = memory;
     }
 
+    /** Where what NPCs have said is kept (a local file). */
+    public void setHeard(NpcHeard memory) {
+        heard = memory;
+    }
+
     /** The feature in the Appearance module: its switch turns the whole box off (plain chat). */
     public FeatureDescriptor feature() {
         Feature feature = context -> {
@@ -213,20 +225,30 @@ public final class NpcDialogueHost {
                 onChat(message.getString());
             }
         });
-        // An NPC who opens their menu has said what they had to say: no box before it, none after it.
+        // Whatever screen opens, the player is busy with it: the box goes and does not come back after it.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (!active) {
+                return;
+            }
             // Id 0 is the player's own inventory (also the creative one): that is not the NPC's menu.
-            if (active && screen instanceof AbstractContainerScreen<?> menu && menu.getMenu().containerId != 0) {
+            if (screen instanceof AbstractContainerScreen<?> menu && menu.getMenu().containerId != 0) {
                 model.menuOpened(clock);
             }
+            stepAside();
+        });
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
+            if (active && player == Minecraft.getInstance().player && model.open()) {
+                stepAside();
+            }
+            return InteractionResult.PASS;
         });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> clicked(player, entity, true));
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> clicked(player, entity, false));
         // Last: the box is the one thing in front while an NPC talks (over chat and the sidebar).
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "npc_dialogue"), this::draw);
-        // The box covers the hotbar area: those parts step aside while it shows. A wrapper, so
+        // Our menus and the tab list cover the hotbar area: those parts step aside then. A wrapper, so
         // another mod's replacement of the same part keeps working; if it fails, they just draw.
-        for (Identifier part : COVERED) {
+        for (Identifier part : BOTTOM_PARTS) {
             try {
                 HudElementRegistry.replaceElement(part, vanilla -> new HudElement() {
                     @Override
@@ -236,13 +258,13 @@ public final class NpcDialogueHost {
 
                     @Override
                     public void extractRenderState(GuiGraphicsExtractor graphics) {
-                        if (!coversHotbar() && !VanillaMenus.coversHotbar() && !underTabList(part)) {
+                        if (!VanillaMenus.coversHotbar() && !underTabList(part)) {
                             vanilla.extractRenderState(graphics);
                         }
                     }
                 });
             } catch (RuntimeException e) {
-                LOG.warn("Skyblock Ultimate: the NPC dialogue cannot hide {}; it stays under the box", part, e);
+                LOG.warn("Skyblock Ultimate: {} cannot step aside for menus and the tab list", part, e);
             }
         }
         // Under a see-through tab list the crosshair lies between its words.
@@ -263,7 +285,7 @@ public final class NpcDialogueHost {
         } catch (RuntimeException e) {
             LOG.warn("Skyblock Ultimate: the crosshair stays under the tab list", e);
         }
-        // The chat lifts above the box while it shows, so its newest lines are never cut by it.
+        // The chat stands beside the hotbar or over the health bar, and leaves under a tab list that would cover it.
         try {
             HudElementRegistry.replaceElement(VanillaHudElements.CHAT, vanilla -> new HudElement() {
                 @Override
@@ -273,10 +295,10 @@ public final class NpcDialogueHost {
 
                 @Override
                 public void extractRenderState(GuiGraphicsExtractor graphics) {
-                    // On the smallest windows the lifted chat would lie on the cards; under an open tab list
-                    // two texts would lie on each other up to a full HD screen at the largest GUI scale.
+                    // Under an open tab list two texts would lie on each other up to a full HD screen at the largest
+                    // GUI scale.
                     int height = graphics.guiHeight();
-                    if (height < ROOM_FOR_BOX && coversHotbar() || TabListStyle.open() && (height < ROOM_FOR_LIST
+                    if (TabListStyle.open() && (height < ROOM_FOR_LIST
                             || TabListStyle.covers(ChatStyle.closedPlace(graphics.guiWidth(), height)))
                             || DebugView.coversChat(graphics.guiWidth(), height)) {
                         return;
@@ -298,7 +320,7 @@ public final class NpcDialogueHost {
                 }
             });
         } catch (RuntimeException e) {
-            LOG.warn("Skyblock Ultimate: the NPC dialogue cannot lift the chat; the box covers its last lines", e);
+            LOG.warn("Skyblock Ultimate: the chat stays at the game's own place", e);
         }
     }
 
@@ -308,29 +330,24 @@ public final class NpcDialogueHost {
                 || part.equals(VanillaHudElements.OVERLAY_MESSAGE) && TabListStyle.covers(VanillaElement.ACTION_BAR);
     }
 
-    /** How far up the chat is drawn now, for the box or for the health bar, in GUI pixels; below 0 beside the hotbar. */
+    /** How far up the chat is drawn now, for the health bar, in GUI pixels; below 0 beside the hotbar. */
     public static float closedChatLift(int guiWidth) {
-        float up = Math.max(chatLift(), StatBars.chatClearance(guiWidth));
         float down = ChatStyle.drop(guiWidth);
-        // Beside the hotbar it stands lower, and comes up with the box from there.
-        return down == 0 ? up : up - down * (1 - up / CHAT_LIFT);
+        return down == 0 ? StatBars.chatClearance(guiWidth) : -down;
     }
 
-    /** How far the chat moves up while the box shows (eased with the box's fade), in GUI pixels. */
-    static float chatLift() {
-        if (!coversHotbar()) {
-            return 0;
-        }
-        float f = instance.fade();
-        float eased = 1 - (1 - f) * (1 - f);
-        return CHAT_LIFT * eased;
+    /** Over the hotbar, or from the top of the screen where the chat leaves no room there. */
+    private DialogueView.Place place = DialogueView.Place.OVER_HOTBAR;
+
+    private void findPlace(int guiWidth, int guiHeight) {
+        HudHost host = hud.get();
+        Rect bars = host == null ? null : host.places(guiWidth, guiHeight).get(VanillaElement.BOSS_BAR);
+        boolean chat = Minecraft.getInstance().options.chatVisibility().get() != ChatVisiblity.HIDDEN;
+        place = DialogueView.Place.beside(chat ? ChatStyle.reach() : 0, bars == null ? 0 : bars.bottom(), guiWidth, guiHeight);
     }
 
-    /**
-     * Whether the dialogue box is on screen now, so the hotbar area under it is hidden. Our own
-     * bars and hotbar skins check this too, so they step aside the same way.
-     */
-    public static boolean coversHotbar() {
+    /** Whether the dialogue box is on screen now. */
+    public static boolean showing() {
         NpcDialogueHost host = instance;
         if (host == null || !host.active || Minecraft.getInstance().gui.screen() != null) {
             return false;
@@ -338,13 +355,12 @@ public final class NpcDialogueHost {
         return host.model.open() || host.fade() > 0;
     }
 
-    /** The box and its portrait while it is on screen, in GUI pixels; null otherwise. */
-    static Rect place(int guiWidth, int guiHeight) {
-        if (!coversHotbar()) {
+    /** The box, its portrait and name while it is on screen, in GUI pixels; null otherwise. */
+    public static Rect place(int guiWidth, int guiHeight) {
+        if (!showing()) {
             return null;
         }
-        DialogueView.Layout layout = DialogueView.Layout.of(guiWidth, guiHeight);
-        return layout.box().union(layout.frame());
+        return DialogueView.Layout.of(guiWidth, guiHeight, instance.place, instance.page.shown()).all();
     }
 
     /** 0..1: how far the box has faded in (or is left while it fades out). */
@@ -352,7 +368,7 @@ public final class NpcDialogueHost {
         if (model.open()) {
             return (float) Math.min(1, (clock - model.openedAt()) / FADE_MS);
         }
-        if (model.line().isEmpty()) {
+        if (model.text().isEmpty()) {
             return 0;
         }
         return (float) Math.max(0, 1 - (clock - model.closedAt()) / FADE_MS);
@@ -375,14 +391,34 @@ public final class NpcDialogueHost {
             if (npc.isEmpty()) {
                 return false;
             }
-            String who = npc.get().name();
-            return talk.hears(who, npc.get().text(), model.open() && who.equals(model.speaker()),
-                    Islands.id(island.get().orElse("")), clock)
-                    && model.offer(who, npc.get().text(), clock);
+            if (Minecraft.getInstance().gui.screen() != null) {
+                // Read in chat, or beside a menu that matters more. The rest of this talk stays there too.
+                stepAside();
+                return false;
+            }
+            String who = npc.get().name(), said = npc.get().text();
+            String where = Islands.id(island.get().orElse(""));
+            if (fighting(where) || !talk.hears(who, said, model.open() && who.equals(model.speaker()), where, clock)) {
+                return false;
+            }
+            if (heard != null && heard.knows(who, said) && settings != null && !settings.get(AGAIN)) {
+                return false;
+            }
+            return model.offer(who, said, clock);
         } catch (RuntimeException e) {
             fail(e);
             return false;
         }
+    }
+
+    private boolean fighting(String island) {
+        return island.equals("dungeon") || island.equals("kuudras_hollow") || InFight.now(values.get());
+    }
+
+    /** The player is busy with something else: the box goes, and the rest of this talk stays in chat. */
+    private void stepAside() {
+        model.stepAside(clock);
+        talk.over();
     }
 
     /** Somebody was clicked. Their name tag is only looked for when an NPC speaks. */
@@ -390,6 +426,9 @@ public final class NpcDialogueHost {
         if (active && player == Minecraft.getInstance().player
                 && !(entity instanceof AbstractClientPlayer && isRealPlayer(entity))) {
             var who = new WeakReference<>(entity);
+            if (!use && model.open() && !names(entity).stream().anyMatch(name -> name.contains(model.speaker()))) {
+                stepAside(); // a fight
+            }
             talk.clicked(() -> names(who.get()), use, clock);
         }
         return InteractionResult.PASS;
@@ -416,7 +455,7 @@ public final class NpcDialogueHost {
         }
     }
 
-    /** Once per client tick: the dialogue clock, the Next key, damage and the jump key. */
+    /** Once per client tick: the dialogue clock, the closing key, damage, walking off and the jump key. */
     public void tick(Minecraft client) {
         long nanos = System.nanoTime();
         double delta = (nanos - lastNanos) / 1e6;
@@ -432,25 +471,41 @@ public final class NpcDialogueHost {
         if (!active) {
             return;
         }
+        clock += Math.min(delta, 250);
         if (!onSkyblock.getAsBoolean() && model.open()) {
             model.reset();
             talk.reset();
         }
+        List<String> read = model.takeHeard();
+        if (heard != null && !read.isEmpty()) {
+            heard.remember(model.speaker(), read);
+        }
         LocalPlayer player = client.player;
-        if (player != null && player.hurtTime > 0) {
+        if (player == null || client.gui.screen() != null) {
+            return; // no key is read while a screen is open
+        }
+        model.setInstant(hud.get() != null && hud.get().clock().reducedMotion());
+        if (model.open()) {
+            findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
+            model.setRoom(DialogueView.room(client.getWindow().getGuiScaledWidth(), measurer));
+        }
+        boolean hurt = player.hurtTime > 0;
+        if (hurt) {
             hurtAt = ticks;
         }
-        boolean screen = client.gui.screen() != null;
-        if (screen) {
-            return; // the box hides and waits; no key is read while a screen is open
+        if (model.open() && (hurt || player.position().distanceToSqr(openedFrom) > WALKED_OFF * WALKED_OFF
+                || InFight.now(values.get()))) {
+            stepAside();
         }
-        clock += Math.min(delta, 250);
-        model.setInstant(hud.get() != null && hud.get().clock().reducedMotion());
-        if (next) model.advance(clock);
+        if (next) {
+            advance();
+        }
         model.tick(clock);
         boolean open = model.open();
         if (open && !wasOpen) {
+            findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
             jumpHeldAtOpen = client.options.keyJump.isDown();
+            openedFrom = player.position();
         }
         if (!client.options.keyJump.isDown()) {
             jumpHeldAtOpen = false;
@@ -458,9 +513,16 @@ public final class NpcDialogueHost {
         wasOpen = open;
     }
 
+    /** The key: closes the box, and with it the talk; a text too long for the box shows its next part first. */
+    private void advance() {
+        if (model.advance(clock) == NpcDialogue.Step.CLOSED) {
+            talk.over();
+        }
+    }
+
     /**
      * A key press with no screen open, from the key hook. Returns true when the box took it:
-     * Escape closes the dialogue; Space advances it when the player turned that on and it is safe.
+     * Escape closes the dialogue; Space does when the player turned that on and it is safe.
      */
     public static boolean onKey(int key, boolean jumpKey) {
         NpcDialogueHost host = instance;
@@ -472,16 +534,17 @@ public final class NpcDialogueHost {
             return false;
         }
         if (key == InputConstants.KEY_ESCAPE) {
+            host.talk.over();
             return host.model.close(host.clock);
         }
         if (jumpKey && host.spaceAllowed(client)) {
-            host.model.advance(host.clock);
+            host.advance();
             return true;
         }
         return false;
     }
 
-    /** Whether Space may advance the box (the guards from #179, rule 5); otherwise it jumps. */
+    /** Whether Space may close the box (the guards from #179, rule 5); otherwise it jumps. */
     boolean spaceAllowed(Minecraft client) {
         if (settings == null || !settings.get(SPACE) || jumpHeldAtOpen) {
             return false;
@@ -500,11 +563,7 @@ public final class NpcDialogueHost {
         if (ticks - hurtAt < DAMAGE_TICKS) {
             return false;
         }
-        String where = island.get().orElse("").toLowerCase(java.util.Locale.ROOT);
-        if (FIGHT_ISLANDS.stream().anyMatch(where::contains)) {
-            return false;
-        }
-        return values.get().get(Id.of("slayer.boss")).isEmpty();
+        return !fighting(Islands.id(island.get().orElse(""))) && values.get().get(Id.of("slayer.boss")).isEmpty();
     }
 
     public static void keyHookApplied() {
@@ -530,8 +589,9 @@ public final class NpcDialogueHost {
             String key = nextKey == null ? "Enter" : nextKey.getTranslatedKeyMessage().getString();
             var faded = alpha.wrap(painter, fade);
             faded.pushTransform(0, rise, 1);
-            layout = DialogueView.paint(faded, host.runtime().theme(), measurer, model,
-                    graphics.guiWidth(), graphics.guiHeight(), key, clock, motion);
+            double now = clock + Math.min((System.nanoTime() - lastNanos) / 1e6, 50);
+            layout = DialogueView.paint(faded, host.runtime().theme(), measurer, model, page,
+                    graphics.guiWidth(), graphics.guiHeight(), place, key, now, motion);
             faded.popTransform();
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -617,8 +677,8 @@ public final class NpcDialogueHost {
             idleFor = speaker;
             idleLine = 0;
         }
-        if (model.number() != idleLine) {
-            idleLine = model.number();
+        if (model.count() != idleLine) {
+            idleLine = model.count();
             if (motion) {
                 idle.react(now);
             }
@@ -833,7 +893,7 @@ public final class NpcDialogueHost {
 
     public String status() {
         return (active ? "on" : "off") + ", key hook " + (keyHookApplied ? "applied" : "missing") + ", "
-                + (model.open() ? model.speaker() + " " + model.number() + "/" + model.count() : "closed")
+                + (model.open() ? model.speaker() + " " + model.count() + " lines" : "closed")
                 + ", skins " + skins.size() + " known, " + (seenSkins == null ? 0 : seenSkins.size()) + " seen"
                 + (idle == null ? "" : ", idle " + idle.played() + " motions, " + idle.distinct() + " distinct");
     }

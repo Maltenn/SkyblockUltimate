@@ -4096,9 +4096,6 @@
           "optional": true,
           "features": [
             "ui-f3"
-          ],
-          "enable": [
-            "appearance.game_ui"
           ]
         },
         {
