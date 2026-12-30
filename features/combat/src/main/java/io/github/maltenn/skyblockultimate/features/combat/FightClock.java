@@ -5,7 +5,12 @@ import java.util.Optional;
 
 /** One quest. Only the kill message confirms an end, even if a body dies between phases. */
 final class FightClock {
-    record Fight(Tier tier, long millis, boolean clean) {}
+    /** In tenths of a second, as it is shown: a best is never "1.2s, was 1.2s". */
+    record Fight(Tier tier, long millis, boolean clean) {
+        Fight {
+            millis = Math.round(millis / 100.0) * 100;
+        }
+    }
 
     private Tier tier;
     private boolean armed, clean, checkedTimer;
@@ -42,7 +47,8 @@ final class FightClock {
 
     Optional<Fight> running(long now) {
         if (tier(now) == null || start < 0) return Optional.empty();
-        return Optional.of(new Fight(tier, Math.max(0, now - start), clean && now >= start));
+        long end = fallen && now >= death && now - death <= 3000 ? death : now;
+        return Optional.of(new Fight(tier, Math.max(0, end - start), clean && now >= start));
     }
 
     void sidebar(Optional<SlayerTracker.Quest> quest, long now) {
@@ -84,8 +90,8 @@ final class FightClock {
         early = false;
         if (body != id) {
             body = id;
-            death = -1;
-            fallen = false;
+            // At 0 health the tag can move to another id; health() takes the end back if this body has some.
+            if (!fallen) death = -1;
         }
         if (clean && !checkedTimer && timerTag.isPresent()) {
             checkedTimer = true;

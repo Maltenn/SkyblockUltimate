@@ -39,9 +39,9 @@ record SlayerKillsGameTest(ClientGameTestContext context, TestSingleplayerContex
                     for (int n = 0; n < seen[i].length; n++) kills.replace(lines[i] + "_" + (n + 1), seen[i][n]);
                 }
                 var best = mod.kernel().services().get(Trackers.class).tracker(Id.of("slayer_best"));
-                best.setLabel("best_zombie_5", "31800;1767000000000");
+                best.setLabel("boss_best_zombie_5", "31800;1767000000000");
                 best.setLabel("best_quest_zombie_5", "111000;1767000000000");
-                best.setLabel("best_zombie_4", "12400;1767000000000");
+                best.setLabel("boss_best_zombie_4", "12400;1767000000000");
                 best.setLabel("best_quest_zombie_4", "64000;1767000000000");
             });
             var maddox = new SimpleContainer(54);

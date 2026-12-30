@@ -60,7 +60,9 @@ final class AccessoryPowerGameTest {
         context.waitTicks(8);
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(4);
-        check.accept("the button opens the page", rows() > 20);
+        // Not a number of rows: how many there are depends on which other prices the game had.
+        check.accept("the button opens the page", context.computeOnClient(c -> page(c) != null
+                && page(c).shown().containsAll(java.util.List.of("SMELTING_TALISMAN", "AUTOSTEP_TALISMAN", "NETHER_ARTIFACT"))));
         shot("accessory-power");
         for (String id : pick()) {
             context.runOnClient(c -> page(c).pick(id));

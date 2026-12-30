@@ -63,7 +63,7 @@ public final class SlayerBest implements Feature {
     public static final Setting<Boolean> MENU = Setting.toggle(PREFIX + "menu", true);
     public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", false);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(POPUP);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true).onlyIf(HUD);
 
     public static final ValueKey<Double> FIGHT_SECONDS = ValueKey.of("slayer.fight_seconds", Double.class);
@@ -268,9 +268,9 @@ public final class SlayerBest implements Feature {
         boolean changed = !Objects.equals(current, tier);
         if (changed) {
             current = tier;
-            long count = tier == null ? 0 : book.fights(tier);
-            if (count == 0) average.clear();
-            else average.set(seconds(book.average(tier)));
+            double usual = tier == null ? 0 : book.average(tier);
+            if (usual == 0) average.clear();
+            else average.set(seconds(usual));
             if (tier == null) best.clear();
             else book.best(tier).ifPresentOrElse(b -> best.set(seconds(b.millis())), best::clear);
         }
@@ -300,7 +300,7 @@ public final class SlayerBest implements Feature {
     private String details(Tier tier) {
         long count = book.fights(tier);
         return count + (count == 1 ? " fight" : " fights")
-                + (count == 0 ? "" : " · avg " + time(Math.round(book.average(tier))));
+                + (book.average(tier) == 0 ? "" : " · avg " + time(Math.round(book.average(tier))));
     }
 
     private void slain(long now) {

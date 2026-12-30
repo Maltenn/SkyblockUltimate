@@ -22,7 +22,7 @@ class FightClockTest {
         arm(REV);
         quest(REV, SlayerTracker.SLAY, 1000);
         assertTrue(clock.running(1000).orElseThrow().clean());
-        assertEquals(312, clock.slain(1312).orElseThrow().millis());
+        assertEquals(300, clock.slain(1312).orElseThrow().millis());
         quest(REV, "2/10 Kills", 1313);
         clock.ownBoss(2, Optional.empty(), 1400);
         quest(REV, SlayerTracker.SLAY, 2400);
@@ -44,7 +44,7 @@ class FightClockTest {
             quest(REV, SlayerTracker.SLAY, 20 + delay);
             var result = clock.slain(3020).orElseThrow();
             assertFalse(result.clean());
-            assertEquals(delay == 2000 ? 3000 : 999, result.millis());
+            assertEquals(delay == 2000 ? 3000 : 1000, result.millis());
         }
     }
 
@@ -76,7 +76,7 @@ class FightClockTest {
             clock.ownBoss(2, Optional.empty(), 400);
             clock.bossDied(2, 500);
             clock.bossDied(3, 600);
-            assertEquals(delay == 3000 ? 400 : 3401, clock.slain(500 + delay).orElseThrow().millis());
+            assertEquals(delay == 3000 ? 400 : 3400, clock.slain(500 + delay).orElseThrow().millis());
         }
         arm(REV);
         clock.ownBoss(1, Optional.empty(), 100);
@@ -149,4 +149,24 @@ class FightClockTest {
         assertTrue(clock.slain(30_200).orElseThrow().clean());
     }
 
+    @Test
+    void theTagMovingToAnotherIdAtZeroHealthKeepsTheEnd() {
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 1000);
+        clock.health(1, 0, 2400);
+        clock.ownBoss(2, Optional.empty(), 3000);
+        clock.health(2, 0, 3000);
+        assertEquals(1400, clock.running(3400).orElseThrow().millis());
+        assertEquals(1400, clock.slain(3800).orElseThrow().millis());
+    }
+
+    @Test
+    void aNewBodyWithHealthGoesOnFighting() {
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 1000);
+        clock.health(1, 0, 2400);
+        clock.ownBoss(2, Optional.empty(), 3000);
+        clock.health(2, 500, 3000);
+        assertEquals(2800, clock.slain(3800).orElseThrow().millis());
+    }
 }
