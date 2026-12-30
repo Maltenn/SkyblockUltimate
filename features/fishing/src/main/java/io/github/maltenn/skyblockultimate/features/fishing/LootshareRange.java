@@ -348,15 +348,25 @@ public final class LootshareRange implements Feature {
         return new Circle(s.mobId(), centre, radius, s.inside(), argb, LootshareRing.ring(centre, radius, 48, argb));
     }
 
+    /** Well inside there is nothing to do: the circle shows where it ends only when you get close to that. */
+    private boolean near(Sample s) {
+        double spare = radius - s.distance();
+        return spare <= EDGE_NEAR && spare >= -EDGE_FAR;
+    }
+
+    /** How close to the edge it shows, from inside and from outside. */
+    private static final double EDGE_NEAR = 8;
+    private static final double EDGE_FAR = 16;
+
     private void draw(Sample main, List<Sample> live) {
         List<Circle> next = List.of();
         Shape.Label edge = null;
         if (main != null && settings.get(RING) && mobs.player().isPresent()) {
             List<Circle> chosen = new ArrayList<>(3);
-            if (main.distance() <= radius + 16) chosen.add(circle(main));
+            if (near(main)) chosen.add(circle(main));
             int extra = settings.get(RINGS).intValue() - 1;
             if (extra > 0) {
-                live.stream().filter(s -> s != main && s.distance() <= radius + 16)
+                live.stream().filter(s -> s != main && near(s))
                         .sorted(Comparator.comparingDouble(Sample::distance)).limit(extra)
                         .map(this::circle).forEach(chosen::add);
             }

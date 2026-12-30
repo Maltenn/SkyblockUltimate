@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -64,10 +65,14 @@ class DungeonCardTest {
     void clearingShowsWhatCanStillRaiseTheScore() {
         clearing();
         String card = card();
-        for (String part : new String[] {"Catacombs F7", "1m 48s", "118 C", "37 more", "Crypts ", "0/5", "Puzzles ", "0/2"}) {
+        for (String part : new String[] {"118 C", "37 more", "Crypts ", "0/5", "Puzzles ", "0/2"}) {
             assertTrue(card.contains(part), part);
         }
         assertFalse(card.contains("Deaths"));
+        assertFalse(card.contains("Catacombs") || card.contains("1m 48s"), "the scoreboard says the floor and the time");
+        values.put(HudWidget.EXPANDED, true);
+        assertTrue(card().contains("Catacombs F7") && card().contains("1m 48s"), card());
+        values.remove(HudWidget.EXPANDED);
         values.put(DungeonRun.CRYPTS, 5L);
         values.put(DungeonRun.PUZZLES, "2/2");
         values.put(DungeonRun.DEATHS, 1L);
@@ -119,6 +124,6 @@ class DungeonCardTest {
         values.put(DungeonCard.STAGE, "boss");
         String card = card();
         assertFalse(card.contains("Secrets") || card.contains("Crypts") || card.contains("Puzzles"));
-        assertTrue(card.contains("118 C") && card.contains("Blood done") && card.contains("Catacombs F7, boss"));
+        assertTrue(card.contains("118 C") && card.contains("Blood done"));
     }
 }

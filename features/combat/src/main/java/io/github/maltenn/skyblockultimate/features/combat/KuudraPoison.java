@@ -28,6 +28,8 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RegisterFeature(id = "combat.kuudra_poison")
 public final class KuudraPoison implements Feature {
@@ -203,8 +205,9 @@ public final class KuudraPoison implements Feature {
             summary.put("level", poison ? check.level() : check.arrowsLow() ? "warning" : "ok");
             triggers.fire(Id.of("combat.kuudra_check"), Map.copyOf(summary));
             if (poisonAlert || arrowAlert || settings.get(PRERUN_SUMMARY)) {
-                alerts.chat("Kuudra check: " + (poison ? check.toxic() + " Toxic and " + check.twilight() + " Twilight Arrow Poison, " : "")
-                        + check.arrows().map(n -> n + " arrows").orElse("arrows unknown"));
+                alerts.chat("Kuudra check: " + Stream.concat(
+                        poison ? Stream.of(check.toxic() + " Toxic and " + check.twilight() + " Twilight Arrow Poison") : Stream.empty(),
+                        check.arrows().map(n -> n + " arrows").stream()).collect(Collectors.joining(", ")));
             }
         }
         if (!poisonAlert && !arrowAlert) return;

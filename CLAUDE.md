@@ -320,6 +320,8 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **Say it once (#1703, 2026-12-30):** no card with sample numbers (return `Element.EMPTY`, samples go in `.preview`), nothing the scoreboard, the name tag or chat just said, short rows
+  ([rules](docs/quiet-screen.md#say-it-once-1703)). The game test section `in_play` plays 15 activities and fails when one gets too full: give a new activity a scene there.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
 - **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the

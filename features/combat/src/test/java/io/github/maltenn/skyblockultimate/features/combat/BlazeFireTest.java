@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -124,7 +125,7 @@ class BlazeFireTest {
 
     @Test
     void gatesAndCleanup() {
-        card(Tone.WARNING, "4.2s left", Ui.row("Hits to break", "5", Tone.WARNING).toString());
+        assertEquals(Element.EMPTY, BlazeFire.content(values, 5), "no pillar, no card");
         read(45, 10, "7s 8 hits");
         quest(true);
         read(45, 35, "7s 8 hits");

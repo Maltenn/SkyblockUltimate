@@ -74,6 +74,24 @@ useless". Small notices were off already, but only the cards at the top right li
 - **Small stats above the hotbar** are left out (`appearance.chat.action_bar_gains`): XP, essence, drill fuel, armor stacks, ability costs, and any number
   named only by an icon. What an activity needs stays: secrets, Rift time, treasure distance, race times.
 
+## Say it once (#1703)
+
+Every activity was played in a test game with all defaults on, and compared with Marc's recordings. What came out of it:
+
+- **No made-up card.** A card without its value returns `Element.EMPTY`, never a sample number (`orElse(4.2)`): a sample in a warning colour looks like an
+  alarm and holds the card up. The Fire pillar card stood through whole Blaze quests like that. Samples belong in `.preview(...)`. `IdleCardsTest` in
+  `bench` warps to every island, with and without a slayer quest, and expects no card.
+- **Not what the scoreboard above says.** The dungeon card lost the floor and the time, the Watcher takes one row, Kuudra's supplies say no "Recover supplies". The rest is on the details key.
+- **Not what the name tag says.** A rare sea creature is an outline; text over it only for a shield, for the seconds it takes no damage and for its last minute.
+- **Only near the edge.** The lootshare circle shows from 8 blocks inside its edge to 16 outside.
+- **Short rows.** A card in the scoreboard's column makes the whole column as wide as its longest row: a shared spot is what and which way, one row.
+- **Not what chat just said.** News that chat shows in our own shorter words counts as told, and a reminder a few seconds later is dropped when a line of the
+  server holds all its words. So start a reminder with the game's own words ("Talk to Maddox · no slayer quest").
+
+The game test section `in_play` plays the scenes and fails when one has too many cards, names in the world or lines of ours in chat, a card over the crosshair, off the screen or over
+another, or one wider than a third of the screen. One scene: `-Dsbu.scene=garden`, with `-Dsbu.scale=4` and `-Dsbu.look=lite` for another size and look. Pictures are named `play-<scene>`.
+A new activity gets a scene there.
+
 ## Before and after
 
 Counted with `./gradlew :bench:cardCount` on the preset Everything. Before is alpha 35. A busy scene is made up and fuller than real play. Its full

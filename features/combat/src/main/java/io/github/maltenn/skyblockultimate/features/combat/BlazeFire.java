@@ -328,7 +328,9 @@ public final class BlazeFire implements Feature {
             return Ui.card(Ui.header("Fire pits", Ui.value(v.get(PITS_SECONDS).orElse(0.0) + "s left", Tone.DANGER)),
                     List.of(Ui.hint(v.get(IN_PIT).orElse(false) ? "You are in the fire" : "Move")));
         }
-        double left = v.get(PILLAR_SECONDS).orElse(4.2);
+        // No pillar: no card. A made-up one would look like an alarm and hold the card on screen.
+        if (v.get(PILLAR_SECONDS).isEmpty()) return Element.EMPTY;
+        double left = v.get(PILLAR_SECONDS).orElseThrow();
         boolean behind = v.get(PILLAR_BEHIND).orElse(false);
         Tone tone = behind || left <= 2 ? Tone.DANGER : left <= warnAt ? Tone.WARNING : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();

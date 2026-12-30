@@ -132,7 +132,7 @@ class KuudraPoisonTest {
                 "state", "low", "level", "warning")), checks);
         assertEquals(12L, values.get(KuudraPoison.TOTAL).orElseThrow());
         assertEquals("low", values.get(KuudraPoison.STATE).orElseThrow());
-        assertEquals(List.of("chat [SBU] Kuudra check: 12 Toxic and 0 Twilight Arrow Poison, arrows unknown",
+        assertEquals(List.of("chat [SBU] Kuudra check: 12 Toxic and 0 Twilight Arrow Poison",
                 "title Arrow poison low (12)", "sound WARNING"), replay.alerts());
         tone(Tone.WARNING);
         snapshot(0);
@@ -197,7 +197,7 @@ class KuudraPoisonTest {
         replay.kernel().events().post(new InventorySnapshot(Map.of(9, stack("TWILIGHT_ARROW_POISON", 32, ""))));
         noTier();
         assertEquals("ok", checks.getFirst().get("level"));
-        assertEquals(List.of("chat [SBU] Kuudra check: 0 Toxic and 32 Twilight Arrow Poison, arrows unknown"), replay.alerts());
+        assertEquals(List.of("chat [SBU] Kuudra check: 0 Toxic and 32 Twilight Arrow Poison"), replay.alerts());
         var arrows = values.publish(ValueKey.of("quiver.arrows", Long.class));
         arrows.set(100L);
         arrows.set(99L);

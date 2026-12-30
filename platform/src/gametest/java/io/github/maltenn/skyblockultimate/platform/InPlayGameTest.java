@@ -1,0 +1,515 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.hud.CardFlow;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+/**
+ * Each activity as somebody far into the game plays it, with everything a new install has on (docs/quiet-screen.md): mobs
+ * with Hypixel's name tags, the sidebar, tab list, chat and line above the hotbar at once. Cards, pop-ups, marks and chat
+ * are tested one by one elsewhere; here is the sum. {@code -Dsbu.scene=garden,kuudra} plays only those.
+ */
+final class InPlayGameTest {
+    private static final String BAR = "§c4,210/4,210❤     §a1,180§a❈ Defense     §b1,890/1,890✎ Mana";
+
+    private final ClientGameTestContext context;
+    private final TestSingleplayerContext world;
+    private final SkyblockUltimateClient mod;
+    private final BiConsumer<String, Boolean> check;
+    private final List<String> said = new ArrayList<>();
+    private int x, y, z;
+    private int server;
+
+    InPlayGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+            BiConsumer<String, Boolean> check) {
+        this.context = context;
+        this.world = world;
+        this.mod = mod;
+        this.check = check;
+    }
+
+    void run() {
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        int gui = context.computeOnClient(c -> c.options.guiScale().get());
+        String preset = context.computeOnClient(c -> mod.kernel().presets().global());
+        Map<String, Runnable> scenes = new java.util.LinkedHashMap<>();
+        scenes.put("hub", this::hub);
+        scenes.put("revenant", this::revenant);
+        scenes.put("zealots", this::zealots);
+        scenes.put("voidgloom", this::voidgloom);
+        scenes.put("dungeon", this::dungeon);
+        scenes.put("tunnels", this::tunnels);
+        scenes.put("hollows", this::hollows);
+        scenes.put("galatea", this::galatea);
+        scenes.put("garden", this::garden);
+        scenes.put("bayou", this::bayou);
+        scenes.put("isle", this::isle);
+        scenes.put("kuudra", this::kuudra);
+        scenes.put("diana", this::diana);
+        scenes.put("rift", this::rift);
+        scenes.put("den", this::den);
+        String only = System.getProperty("sbu.scene");
+        try {
+            WorldShapeRenderer.drawAnywhere = true;
+            context.runOnClient(c -> {
+                SbuClientGameTest.resetLayout(mod);
+                Looks.choose(mod.kernel().settings(), System.getProperty("sbu.look", "overhaul"));
+                mod.kernel().presets().pick("everything");
+                mod.hud().runtime().preview(Set.of());
+                c.options.guiScale().set(Integer.getInteger("sbu.scale", 3));
+                c.resizeGui();
+                mod.services().alerts().log().listen(e -> said.add(e.kind() + " " + e.feature() + ": " + e.text()));
+            });
+            run("time set noon");
+            run("gamerule doMobSpawning false");
+            run("gamerule spawn_mobs false");
+            scenes.forEach((name, play) -> {
+                if (only == null || Arrays.asList(only.split(",")).contains(name)) {
+                    said.clear();
+                    play.run();
+                }
+            });
+        } finally {
+            WorldShapeRenderer.drawAnywhere = anywhere;
+            run("kill @e[tag=sbu_play]");
+            run("clear @a");
+            context.runOnClient(c -> {
+                SbuClientGameTest.resetLayout(mod);
+                mod.kernel().presets().pick(preset);
+                c.gui.hud.getChat().clearMessages(false);
+                c.options.guiScale().set(gui);
+                c.resizeGui();
+            });
+        }
+    }
+
+    // --- the scenes -------------------------------------------------------------------------------------------------
+
+    private void hub() {
+        go("hub", "Hub", -3, 70, -70, "grass_block", 0, 5);
+        board("§bVillage", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Hub", " Server: mini13DV", " Gems: 298", " Fairy Souls: 81/81", "", profile(), "", "Skills: Farming 50: 40%");
+        for (int i = 0; i < 5; i++) mob("villager", List.of("Banker", "Bazaar", "Auction Master", "Maddox", "Elizabeth").get(i), i * 3 - 6, 9, 2.1);
+        chat("§9§lPARTY FINDER §r§7is open", "§7[§a120§7] §b[MVP§c+§b] Papaya§f: wts hyperion cheap /ah",
+                "§aWelcome to §6Hypixel SkyBlock§a!", "§7[§a88§7] §7Melon: anyone doing f7");
+        settle(60);
+        look("hub", 0, 2);
+    }
+
+    private void revenant() {
+        go("hub", "Hub", -95, 72, -120, "podzol", 0, 8);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§cGraveyard", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§4Revenant Horror IV", " §7(§e1,240§7/§c1,440§7) Kills");
+        tab("Area: Hub", " Server: mini13DV", "", profile(), "", "Skills: Combat 60: MAX", "", "Slayer: ", " Rev 9: 1.2M/∞");
+        chat("§5§lSLAYER QUEST STARTED!", "   §5§l» §7Slay §c1,440 Combat XP §7worth of Zombies§7.");
+        for (int i = 0; i < 9; i++) mob("husk", "§8[§7Lv30§8] §2✿ §cCrypt Ghoul §a2,000§f/§a2,000§c❤", i % 3 * 4 - 4, 6 + i / 3 * 3, 2.2);
+        settle(60);
+        look("revenant-before", 2, 2);
+        board("§cGraveyard", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§4Revenant Horror IV", "§eSlay the boss!");
+        mob("husk", "§4☠ §cRevenant Horror §e1.5M§c❤", 1, 5, 2.4);
+        tag("§eSpawned by: §bPlayer0", 1, 5, 2.15);
+        tag("§c02:41", 1, 5, 2.65);
+        mob("husk", "§4☠ §cRevenant Horror §a1.5M§c❤", 7, 10, 2.4);
+        tag("§eSpawned by: §bStranger", 7, 10, 2.15);
+        mob("husk", "§c☠ §4Deformed Revenant §a360k§c❤", -4, 5, 2.2);
+        settle(60);
+        look("revenant-boss", 2, 2);
+        chat("  §a§lNICE! SLAYER BOSS SLAIN!", "   §5§l» §7Talk to Maddox to claim your Zombie Slayer XP!",
+                "§6§lRARE DROP! §9Revenant Catalyst §b(+212% ✯ Magic Find)");
+        board("§cGraveyard", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§4Revenant Horror IV", "§aBoss slain!");
+        settle(20);
+        look("revenant-slain", 1, 1);
+    }
+
+    private void zealots() {
+        go("combat_3", "The End", -640, 9, -280, "end_stone", 0, 8);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§5Dragon's Nest", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fDragon HP: §a8,201,220 §c❤", "§fYour Damage: §c1,204,221.5");
+        tab("Area: The End", " Server: mini20A", " Protector: Resting", "", profile(), "", "Dragon: (2)", " Type: Old");
+        for (int i = 0; i < 9; i++) mob("enderman", "§8[§7Lv55§8] §d⊙ §cZealot §a13,000§f/§a13,000§c❤", i % 3 * 5 - 5, 7 + i / 3 * 3, 3.1);
+        chat("§5☬ §r§dYou placed a Summoning Eye! §r§7(§r§e2§r§7/§r§a8§r§7)", "§5☬ §r§d§lThe §r§5§c§lOld Dragon§r§d§l has spawned!",
+                "§6§lRARE DROP! §9Summoning Eye §b(+212% ✯ Magic Find)");
+        settle(60);
+        look("zealots", 2, 2);
+    }
+
+    private void voidgloom() {
+        go("combat_3", "The End", -590, 5, -230, "end_stone", 0, 8);
+        hold("diamond_sword", "ATOMSPLIT_KATANA", "Atomsplit Katana", "LEGENDARY SWORD");
+        board("§5Void Sepulture", "§fPurse: §612,480,221", "    ", "§fSlayer Quest", "§5Voidgloom Seraph IV", "§eSlay the boss!");
+        tab("Area: The End", " Server: mini20A", "", profile());
+        chat("§5§lSLAYER QUEST STARTED!", "   §5§l» §7Slay §c22,000 Combat XP §7worth of Endermen§7.");
+        mob("enderman", "§4☠ §bVoidgloom Seraph §f§l97 Hits", 0, 5, 3.2);
+        tag("§eSpawned by: §bPlayer0", 0, 5, 2.95);
+        tag("§c02:41", 0, 5, 3.45);
+        for (int i = 0; i < 6; i++) mob("enderman", "§8[§7Lv85§8] §d⊙ §cVoidling Extremist §a8M§f/§a8M§c❤", i % 3 * 5 - 5, 10 + i / 3 * 3, 3.1);
+        settle(60);
+        look("voidgloom", 2, 2);
+    }
+
+    private void dungeon() {
+        go("dungeon", "The Catacombs (F7)", -185, 70, -185, "stone_bricks", 0, 5);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        run("item replace entity @a hotbar.8 with filled_map[custom_name=\"Magical Map\"]");
+        raw(List.of("§712/29/26 §8m1A 822,-168", "  ", " Early Winter 31st", " §77:50am", " §7⏣ §cThe Catacombs §7(F7)", "§fKeys: §c■ §c✗ §8■ §a1x",
+                "§fTime Elapsed: §a05m 33s", "§fCleared: §640% §8(70)", "          ", "§e[M] §bAsh §a24,180§c❤", "§e[T] §bBay §a31,000§c❤", "§e[H] §bOak §e9,100§c❤",
+                "§e[A] §bElm §a18,000§c❤", "§ewww.hypixel.net"));
+        context.runOnClient(c -> accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, texts("         Party (5)",
+                "[402] Player0 ☘ (Berserk XX)", "[312] Ash ♲ (Mage XLII)", "[280] Bay (Tank XL)", "[250] Oak (Healer XXX)", "[260] Elm (Archer XXXI)", "",
+                "       Player Stats", "Downed: NONE", " Time: N/A", " Revive: N/A", "", "Team Deaths: 0", " Your Milestone: ☠❻", "", "Discoveries: 3", " Secrets Found: 2",
+                " Crypts: 1", "", "       Dungeon Stats", "Dungeon: Catacombs", " Opened Rooms: 15", " Completed Rooms: 12", " Secrets Found: 41.1%",
+                " Time: 05m 33s", "", "Puzzles: (3)", " ???: [✦]", " Quiz: [✔]", " Tic Tac Toe: [✦]"))));
+        say("§e[NPC] §bMort§f: §rHere, I found this map when I first entered the dungeon.");
+        for (int i = 0; i < 8; i++) mob(i % 2 == 0 ? "husk" : "wither_skeleton", "§6✯ §c" + (i % 2 == 0 ? "Zombie Commander" : "Skeleton Master") + " §a4.2M§c❤", i % 4 * 3 - 4, 6 + i / 4 * 4, 2.2);
+        chat("§a§lBUFF! §fYou found a §r§dBlessing of Power II§r§f!", "§e[SKULL] Wither Skull§f: Ah well.", "§cThe §r§c§lBLOOD DOOR§r§c has been opened!",
+                "§6§lRARE DROP! §9Spirit Leap", "§9Party §8> §b[MVP] Ash§f: blood done", "§aMage Milestone §r§e❸§r§a: You have dealt §r§c1,204,000§r§a Total Damage so far! §r§a5m 30s");
+        settle(80);
+        look("dungeon", 2, 2);
+    }
+
+    private void tunnels() {
+        go("mining_3", "Dwarven Mines", 5, 128, 308, "packed_ice", 0, 8);
+        hold("prismarine_shard", "DIVAN_DRILL", "Auspicious Divan's Drill", "MYTHIC DRILL");
+        board("§bGlacite Tunnels", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fCold: §b-12❄", "    ", "§fEvent: §eGoblin Raid");
+        tab("Area: Dwarven Mines", " Server: mini20A", "", profile(), "", "Commissions:", " Peridot Gemstone Collector: 10%", " Glacite Collector: 34%",
+                " Mineshaft Explorer: 0%", " Umber Collector: DONE", "", "Powders:", " Mithril: 1,234,567", " Gemstone: 812,345", " Glacite: 40,000", "",
+                "Forges:", " 1) Refined Mithril: 2h 12m", " 2) Ready!", "", "Pickaxe Ability:", " Pickobulus: 32s");
+        run("fill 1 128 316 9 133 318 lime_stained_glass");
+        for (int i = 0; i < 4; i++) mob("husk", "§8[§7Lv100§8] §cGlacite Bowman §a2M§f/§a2M§c❤", i * 4 - 6, 7, 2.2);
+        chat("§a§lPEROXIDE! §7something", "§5§lPRISTINE! §fYou found §a❈ Flawed Peridot Gemstone §8x24§f!", "§aYou received §f+1,204 §2᠅ Mithril Powder§a.",
+                "§a§lUmber Collector §r§eCommission Complete! Visit the King §r§eto claim your rewards!", "§cYour Pickobulus is on cooldown for 32s.");
+        settle(100);
+        look("tunnels", 2, 2);
+    }
+
+    private void hollows() {
+        go("crystal_hollows", "Crystal Hollows", 400, 80, 420, "stone", 0, 8);
+        hold("prismarine_shard", "DIVAN_DRILL", "Auspicious Divan's Drill", "MYTHIC DRILL");
+        board("§5Jungle", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Crystal Hollows", " Server: mini20A", "", profile(), "", "Commissions:", " Jade Crystal Hunter: 0%", " Chest Looter: 33%", "",
+                "Crystals:", " Jade: ✖ Not Found", " Amber: ✔ Placed", "", "Powders:", " Mithril: 1,234,567", " Gemstone: 812,345", "", "Pickaxe Ability:", " Pickobulus: Available");
+        run("setblock 402 80 426 chest");
+        chat("§aYou uncovered a treasure chest!", "§5§lPRISTINE! §fYou found §a☘ Flawed Jade Gemstone §8x24§f!", "§aYou received §f+1,204 §d᠅ Gemstone Powder§a.",
+                "§7[§a88§7] §7Melon: 412 90 388 jungle temple");
+        for (int i = 0; i < 4; i++) mob("slime", "§8[§7Lv5§8] §2Ⓨ §cSludge §a5,000§f/§a5,000§c❤", i * 4 - 6, 9, 1.6);
+        settle(80);
+        look("hollows", 2, 2);
+    }
+
+    private void galatea() {
+        go("foraging_2", "Galatea", -650, 100, 20, "moss_block", 0, 5);
+        hold("golden_axe", "FIG_AXE", "Moonlit Figstone Splitter", "LEGENDARY AXE");
+        board("§2Murkwater Shallows", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Galatea", " Server: mini20A", "", profile(), "", "Skills: Foraging 50: 12%", "", "Agatha's Contest", " Starts in: 12m", "", "Moonglade Beacon:", " Cooldown: 12m");
+        for (int i = 0; i < 3; i++) run("fill " + (x - 5 + i * 5) + " " + y + " " + (z + 8) + " " + (x - 5 + i * 5) + " " + (y + 7) + " " + (z + 8) + " stripped_spruce_wood");
+        context.runOnClient(c -> {
+            for (int i = 0; i < 8; i++) event(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(x - 5, y + i, z + 8), now()));
+        });
+        chat("§2§lTREE GIFT", " §aYou helped cut §f100% §aof the Fig Tree.", " §7+12,000 §3Forest Whispers", "§9[Sacks] §r§a+512 §r§eitems§r§e.§r§8 (Last 30s.)",
+                "§6§lRARE DROP! §9Signal Enhancer");
+        for (int i = 0; i < 4; i++) mob("frog", "§8[§7Lv10§8] §aMossybit", i * 4 - 6, 7, 1.2);
+        settle(80);
+        look("galatea", 2, 2);
+    }
+
+    private void garden() {
+        go("garden", "Garden", 40, 71, 40, "farmland", 0, 5);
+        run("fill 30 71 43 50 71 56 wheat[age=7]");
+        hold("diamond_hoe", "THEORETICAL_HOE_WHEAT_3", "Blessed Euclid's Wheat Hoe", "MYTHIC HOE");
+        raw(List.of("12/29/26 §8m13DV", "  ", " Early Winter 31st", " §710:20am §e☀", " §7⏣ §aThe Garden", " §aPlot §7- §b4  §4ൠ§7 x3", "   ", "§fPurse: §612,480,221", "§fCopper: §c2,204",
+                "     ", "§eJacob's Contest", " §fWheat §a12m0s", " §fCollected §e204,220", "       ", "§ewww.hypixel.net"));
+        tab("Area: Garden", " Server: mini74K", " Copper: 2,204", "", profile(), "", "Visitors: (5)", " Jacob", " Lumber Jack", " Spaceman", " Queue Full!", "", "Pests:", " Alive: 3",
+                " Plots: 4", " Cooldown: 2m", "", "Jacob's Contest: 12m left", " ☘ Wheat ◆ Top 5%", "  Collected: 204,220", "", "Crop Milestones:", " Wheat 45: 61.2%", "",
+                "Composter:", " Organic Matter: 12k", " Fuel: 2k", " Time Left: 1h", "", "Skills: Farming 58: 40%");
+        chat("§6§lGROSS! §7A §6ൠ Beetle Pest §7has appeared in §bPlot §7- §b4§7!", "§aLumber Jack §7has arrived on your §bGarden§7!",
+                "§6§lRARE CROP! §fCropie §b(Armor Set Bonus)", "§eYou're farming too far away!");
+        for (int i = 0; i < 3; i++) mob("silverfish", "§8[§7Lv1§8] §2ൠ §cBeetle §a250§f/§a250§c❤", i * 5 - 5, 9, 1.2);
+        for (int i = 0; i < 40; i++) {
+            int n = i;
+            context.runOnClient(c -> event(new BlockMined("minecraft:wheat", new Vec3(35 + n % 10, 71, 43 + n / 10), now())));
+            if (i % 8 == 0) run("title @a actionbar \"" + BAR.replace("§b1,890", "§3+12.4 Farming (40.2%)     §b1,890") + "\"");
+            context.waitTicks(2);
+        }
+        settle(20);
+        look("garden", 3, 3);
+    }
+
+    private void bayou() {
+        go("fishing_1", "Backwater Bayou", -30, 74, -20, "mud", 0, 5);
+        run("fill -40 73 -14 -20 73 0 water");
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§2Backwater Bayou", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Backwater Bayou", " Server: mini20A", "", profile(), "", "Skills: Fishing 50: 40%", "", "Trophy Fish");
+        tag("§d§lHOTSPOT", -2, 11, 1.2);
+        tag("§b+5☂ Fishing Speed", -2, 11, .9);
+        for (int i = 0; i < 5; i++) mob("husk", "§8[§7Lv30§8] §9⚓ §cBayou Sludge §a90,000§f/§a90,000§c❤", i * 3 - 6, 5, 2.2);
+        chat("§6§lGREAT CATCH! §r§bYou caught a §r§aGiant Rod§r§b!", "§e§lIt's a §r§aDouble Hook§r§e! Woot woot!", "§aA swampy mass of slime emerges, the Bayou Sludge!",
+                "§aA long snout breaks the surface of the water. It's an Alligator!");
+        mob("husk", "§8[§7Lv200§8] §9⚓ §cAlligator §a4M§f/§a4M§c❤", 0, 8, 2.4);
+        settle(60);
+        look("bayou", 2, 2);
+    }
+
+    private void isle() {
+        go("crimson_isle", "Crimson Isle", -411, 79, -440, "netherrack", 0, 8);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§cStronghold", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§5Inferno Demonlord II", " §7(§e1,240§7/§c5,000§7) Combat XP");
+        tab("Area: Crimson Isle", " Server: mini74K", " Ashfall: in 28m", " Volcano: INACTIVE", "", profile(), "", "Faction Quests:", " ✖ Slugfish x1", " ✔ Force Rank A",
+                " ✖ Bladesoul", "", "Mage Reputation:", " 3,000", "", "Trophy Fish:");
+        for (int i = 0; i < 6; i++) mob("wither_skeleton", "§8[§7Lv70§8] §c♨ §cBlazing Golem §a4.5M§f/§a4.5M§c❤", i % 3 * 5 - 5, 8 + i / 3 * 3, 2.6);
+        mob("wither_skeleton", "§8[§7Lv100§8] §4✯ §cVanquisher §a16M§f/§a16M§c❤", 2, 6, 2.8);
+        chat("§a§lA §r§cVanquisher §r§a§lis spawning nearby!", "§6§lRARE DROP! §5Nether Star", "§7[§a88§7] §7Melon: vanq at stronghold");
+        settle(80);
+        look("isle", 2, 2);
+    }
+
+    private void kuudra() {
+        go("kuudra", "Kuudra", -100, 79, -110, "blackstone", 0, 5);
+        hold("bow", "TERMINATOR", "Precise Terminator", "MYTHIC DUNGEON BOW");
+        raw(List.of("12/29/26 §8m13DV", "  ", " Early Winter 31st", " §710:20am", " §7⏣ §cKuudra's Hollow §8(T5)", "   ", "§fInstance: §a02m 12s", "§fTokens: §5240", "    ",
+                "§fRescue supplies §7(2/6)", "§bAsh §a4,100§c❤", "§bBay §a5,200§c❤", "        ", "§ewww.hypixel.net"));
+        tab("Party (4)", "[402] Player0", "[312] Ash", "[280] Bay", "[250] Oak");
+        say("§e[NPC] §cElle§f: §rOkay adventurers, I will go and fish up Kuudra!");
+        chat("§e[NPC] §cElle§f: §rARGH! All of the supplies fell into the lava! You need to retrieve them quickly!", "§bAsh §a§lrecovered one of Elle's supplies! §r§8(§r§e1§r§8/§r§e6§r§8)",
+                "§bBay §a§lrecovered one of Elle's supplies! §r§8(§r§e2§r§8/§r§e6§r§8)");
+        for (int i = 0; i < 5; i++) mob("blaze", "§8[§7Lv400§8] §cKuudra Follower §a9M§f/§a9M§c❤", i * 4 - 8, 9, 2.2);
+        for (int i = 0; i < 3; i++) tag(i == 0 ? "§a§l✓ SUPPLIES RECEIVED ✓" : "§b§lBRING SUPPLY CHEST HERE", i * 6 - 6, 14, 2);
+        settle(80);
+        look("kuudra", 2, 2);
+    }
+
+    private void diana() {
+        context.runOnClient(c -> {
+            Instant now = Instant.now();
+            var term = Election.Term.at(now);
+            event(new ElectionUpdated(Optional.of(new Election.Snapshot("Diana", "diana", List.of(new Election.Perk("Mythological Ritual", "")),
+                    Optional.empty(), term.year(), now, List.of(), term.open(now)))));
+        });
+        go("hub", "Hub", 60, 72, 40, "grass_block", 0, 5);
+        hold("golden_shovel", "ANCESTRAL_SPADE", "Deific Spade", "MYTHIC SPADE");
+        board("§bWilderness", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Hub", " Server: mini13DV", "", profile(), "", "Mythological Ritual");
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            for (int puff = 0; puff < 2; puff++) {
+                context.runOnClient(c -> {
+                    for (int k = -2; k <= 2; k++) {
+                        Vec3 at = new Vec3(x - 9 + n * 6 + k * .18 + .5, y + .1, z + 9 + n % 2 * 6 + .5);
+                        event(new ParticleSeen("minecraft:enchant", at, now()));
+                        event(new ParticleSeen(List.of("minecraft:enchanted_hit", "minecraft:crit", "minecraft:dripping_lava", "minecraft:crit").get(n), at, now()));
+                    }
+                });
+                context.waitTicks(11);
+            }
+        }
+        chat("§eYou dug out a Griffin Burrow! §7(2/4)", "§c§lUh oh! §r§eYou dug out a §r§2Minos Champion§r§e!", "§6§lRARE DROP! §9Griffin Feather",
+                "§6§lWow! §r§eYou dug out §r§625,000 coins§r§e!", "§9Party §8> §b[MVP] Ash§f: x: 70, y: 71, z: 30 | Minos Inquisitor spawned!");
+        mob("iron_golem", "§8[§7Lv225§8] §2✿ §c§2Minos Champion §a12M§f/§a12M§c❤", 1, 6, 3);
+        settle(80);
+        look("diana", 2, 2);
+    }
+
+    private void rift() {
+        go("rift", "The Rift", -44, 122, 69, "mycelium", 0, 5);
+        hold("golden_shovel", "FARMING_WAND", "Leeching Wand", "UNCOMMON WAND");
+        raw(List.of("12/29/26 §8m13DV", "  ", "§5§lRift Dimension", " §710:20am", " §5ф §aWyld Woods", "   ", "§fMotes: §d137,242", "    ", "§ewww.hypixel.net"));
+        tab("Area: The Rift", " Server: mini20A", "", "Profile: Papaya", "", "Good to know:", " Enigma Souls: 12/52", "", "Shen:");
+        for (int i = 0; i < 4; i++) mob("silverfish", "§8[§7Lv20§8] §cLeech Swarm §a12❤", i * 4 - 6, 7, 1);
+        run("title @a actionbar \"§e12m41s§aф Left     §b22/100✎ Mana\"");
+        chat("§5§lORB! §dPicked up §5+10 Motes§d!", "§6§lRARE DROP! §9Caducous Stem");
+        settle(60);
+        look("rift", 2, 2);
+    }
+
+    private void den() {
+        go("combat_1", "Spider's Den", -237, 90, -239, "gravel", 0, 5);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§4Spider Mound", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§5Tarantula Broodfather IV", "§eSlay the boss!");
+        tab("Area: Spider's Den", " Server: mini5C", " Broodmother: Slain", " Rain: 12m", "", profile());
+        for (int i = 0; i < 8; i++) mob("spider", "§8[§7Lv42§8] §4✿ §cSplitter Spider §a4,500§f/§a4,500§c❤", i % 4 * 4 - 6, 7 + i / 4 * 4, 1.2);
+        mob("spider", "§5☠ §cTarantula Broodfather §e1.2M§c❤", 1, 5, 1.6);
+        tag("§eSpawned by: §bPlayer0", 1, 5, 1.35);
+        chat("§5§lSLAYER QUEST STARTED!", "§6§lRARE DROP! §9Toxic Arrow Poison §b(+212% ✯ Magic Find)");
+        settle(60);
+        look("den", 2, 2);
+    }
+
+    // --- how a scene is set up --------------------------------------------------------------------------------------
+
+    /** A warp: a stage of one block to stand on, and the server tells where the player is. */
+    private void go(String mode, String map, int x, int y, int z, String ground, float yaw, float pitch) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        run("kill @e[tag=sbu_play]");
+        run("clear @a");
+        run("gamemode survival @a");
+        run("effect give @a resistance infinite 5 true");
+        run("tp @a " + x + ".5 " + (y + 1) + " " + z + ".5 " + yaw + " " + pitch);
+        run("forceload remove all");
+        run("forceload add " + (x - 24) + " " + (z - 6) + " " + (x + 24) + " " + (z + 34));
+        context.waitTicks(20);
+        run("fill " + (x - 24) + " " + y + " " + (z - 6) + " " + (x + 24) + " " + (y + 12) + " " + (z + 34) + " air");
+        run("fill " + (x - 24) + " " + (y - 1) + " " + (z - 6) + " " + (x + 24) + " " + (y - 1) + " " + (z + 34) + " " + ground);
+        run("tp @a " + x + ".5 " + y + " " + z + ".5 " + yaw + " " + pitch);
+        context.runOnClient(c -> {
+            c.gui.hud.getChat().clearMessages(false);
+            accept(new Facts.HypixelHello("PRODUCTION"));
+            accept(new Facts.Location("mini" + ++server + "T", "SKYBLOCK", null, mode, map));
+        });
+        run("title @a actionbar \"" + BAR + "\"");
+        context.waitTicks(10);
+    }
+
+    private void board(String area, String... more) {
+        List<String> lines = new ArrayList<>(List.of("§712/29/26 §8m13DV", "  ", " Early Winter 31st", " §710:20am §e☀", " §7⏣ " + area, "   "));
+        lines.addAll(List.of(more));
+        lines.addAll(List.of("     ", "§ewww.hypixel.net"));
+        raw(lines);
+    }
+
+    private void raw(List<String> lines) {
+        SbuClientGameTest.sidebar(world, lines);
+        context.waitTicks(3);
+    }
+
+    private static String profile() {
+        return "Profile: Papaya| SB Level: [312] 45/100 XP| Bank: 412M|| Pet:| [Lvl 100] Golden Dragon| MAX LEVEL";
+    }
+
+    private void tab(String... lines) {
+        List<String> all = new ArrayList<>(List.of("               Info"));
+        for (String line : lines) all.addAll(List.of(line.split("\\|")));
+        context.runOnClient(c -> accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, texts(all.toArray(String[]::new)))));
+    }
+
+    private static List<GameText> texts(String... lines) {
+        return Arrays.stream(lines).map(GameText::of).toList();
+    }
+
+    private void accept(io.github.maltenn.skyblockultimate.domain.fact.Fact fact) {
+        mod.session().accept(fact);
+    }
+
+    private void event(io.github.maltenn.skyblockultimate.api.event.Event event) {
+        mod.kernel().events().post(event);
+    }
+
+    private static long now() {
+        return System.currentTimeMillis();
+    }
+
+    private void hold(String item, String id, String name, String rarity) {
+        run("item replace entity @a hotbar.0 with " + item + "[custom_data={id:\"" + id + "\"},custom_name=\"§6" + name + "\",lore=[\"§6§l" + rarity + "\"]]");
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(0));
+    }
+
+    /** A mob the way Hypixel makes one: the body, and its name on an armor stand above it. */
+    private void mob(String type, String name, int left, int ahead, double up) {
+        run("summon " + type + " " + (x + left) + ".5 " + y + " " + (z + ahead) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}");
+        tag(name, left, ahead, up);
+    }
+
+    private void tag(String name, int left, int ahead, double up) {
+        run("summon armor_stand " + (x + left) + ".5 " + (y + up) + " " + (z + ahead) + ".5 {Tags:[\"sbu_play\"],Invisible:1b,Marker:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\""
+                + name + "\"}");
+    }
+
+    private void say(String line) {
+        run("tellraw @a \"" + line + "\"");
+    }
+
+    private void chat(String... lines) {
+        for (String line : lines) {
+            say(line);
+            context.waitTicks(4);
+        }
+    }
+
+    /** Time passes, and the line above the hotbar comes every second as in the game. */
+    private void settle(int ticks) {
+        for (int i = 0; i < ticks; i += 20) {
+            run("title @a actionbar \"" + BAR + "\"");
+            context.waitTicks(20);
+        }
+        SbuClientGameTest.clearToasts(context);
+    }
+
+    private void run(String command) {
+        world.getServer().runCommand(command);
+    }
+
+    // --- what there is to see --------------------------------------------------------------------------------------
+
+    /** @param most cards at once, @param names most names of ours in the world */
+    private void look(String name, int most, int names) {
+        Map<Id, Rect> cards = context.computeOnClient(c -> new HashMap<>(mod.hud().runtime().drawnRects()));
+        List<String> shapes = context.computeOnClient(c -> {
+            Map<String, Integer> kinds = new TreeMap<>();
+            List<String> labels = new ArrayList<>();
+            for (Shape shape : mod.services().worldShapes().shapes()) {
+                kinds.merge(shape.getClass().getSimpleName().toLowerCase(Locale.ROOT), 1, Integer::sum);
+                String text = shape instanceof Shape.Label l ? l.text() : shape instanceof Shape.Tag t ? t.text()
+                        : shape instanceof Shape.Icon i ? i.plain().text() : null;
+                if (text != null) labels.add(text);
+            }
+            return List.of(kinds.toString(), labels.toString());
+        });
+        long own = said.stream().filter(line -> line.startsWith("notice ") || line.startsWith("line ") || line.startsWith("chat ")).count();
+        System.out.println("PLAY " + name + " cards " + cards.keySet().stream().map(Id::value).sorted().toList() + " shapes " + shapes + " said " + said);
+        context.takeScreenshot("play-" + name);
+        // The small figure beside the hotbar is no card, and what aims at something belongs there.
+        cards.keySet().removeIf(id -> Set.of("everyday.sprint", "dungeons.copilot_aim").contains(id.value()));
+        String where = " " + cards;
+        check.accept(name + ": at most " + most + " cards at once" + where, cards.size() <= most);
+        check.accept(name + ": at most " + names + " names of ours in the world " + shapes, count(shapes.getLast()) <= names);
+        check.accept(name + ": at most two lines of ours in chat " + said, own <= 2);
+        List<String> wrong = context.computeOnClient(c -> {
+            Rect screen = new Rect(0, 0, c.getWindow().getGuiScaledWidth(), c.getWindow().getGuiScaledHeight());
+            Rect sight = CardFlow.sight(screen);
+            List<String> out = new ArrayList<>();
+            cards.forEach((id, at) -> {
+                if (at.intersects(sight)) out.add(id.value() + " over the crosshair");
+                if (at.x() < -.5f || at.y() < -.5f || at.x() + at.width() > screen.width() + .5f || at.y() + at.height() > screen.height() + .5f) out.add(id.value() + " off the screen");
+                // The banner of a first find is meant to be seen, for a moment.
+                if (screen.width() >= 600 && at.width() > screen.width() * WIDEST && !id.value().equals("everyday.collection_banner")) out.add(id.value() + " wide " + at.width() + " of " + screen.width());
+                cards.forEach((other, there) -> {
+                    if (id.value().compareTo(other.value()) < 0 && at.intersects(there)) out.add(id.value() + " over " + other.value());
+                });
+            });
+            return out;
+        });
+        check.accept(name + ": cards stand clear of the crosshair and of each other, none wide " + wrong, wrong.isEmpty());
+    }
+
+    /** How many texts a printed list holds. */
+    private static int count(String list) {
+        return list.equals("[]") ? 0 : list.split(", ").length;
+    }
+
+    /** No card takes more of the width than this, at GUI scale 3 and below. */
+    private static final float WIDEST = .34f;
+}

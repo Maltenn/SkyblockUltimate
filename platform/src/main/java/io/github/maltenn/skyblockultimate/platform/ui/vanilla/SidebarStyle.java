@@ -54,7 +54,8 @@ public final class SidebarStyle {
             .reversed()
             .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,24}):\\s+(.+?)\\s*$");
-    private static final Pattern DATE_LINE = Pattern.compile("^\\s*(\\d{1,2}/\\d{1,2}/\\d{2,4})\\s+\\S+\\s*$");
+    /** The room of a dungeon or a Mineshaft can stand behind the lobby id. */
+    private static final Pattern DATE_LINE = Pattern.compile("^\\s*(\\d{1,2}/\\d{1,2}/\\d{2,4})\\s+\\S+(?:\\s+[\\w,-]+)?\\s*$");
     private static final Pattern SKYBLOCK_DATE = Pattern.compile(
             "^(?:Early |Late )?(?:Spring|Summer|Autumn|Winter) \\d{1,2}(?:st|nd|rd|th)$");
     private static final Pattern SKYBLOCK_TIME = Pattern.compile("^(\\d{1,2}:\\d{2} ?(?:am|pm))(?: ?(\\S))?$");
