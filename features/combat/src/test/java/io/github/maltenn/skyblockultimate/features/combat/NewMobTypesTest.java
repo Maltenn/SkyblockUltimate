@@ -172,6 +172,21 @@ class NewMobTypesTest {
         assertEquals(0, waiting());
     }
 
+    /** A miniboss has "MINIBOSS" above its name, as in the F5 run of 2026-12-29. */
+    @Test
+    void aKillCountsWithALineAboveTheName() {
+        tasks(23);
+        list(Set.of(MobType.SUBTERRANEAN), Set.of(MobType.UNDEAD));
+        close();
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new SeenEntity(1, SeenEntity.MOB, null, 2, 64, 0, 0.6, 2),
+                new SeenEntity(501, SeenEntity.NAME_TAG, "\uE07B\uE083 Angry Archaeologist 0❤", 2, 66, 0, 0, 0),
+                new SeenEntity(502, SeenEntity.NAME_TAG, "MINIBOSS", 2, 66.3, 0, 0, 0))));
+        game.session().mobs().attacked(1);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new SeenEntity(1, SeenEntity.DEAD, null, 2, 64, 0, 0, 0))));
+        game.readLines();
+        assertEquals("New mob type: Subterranean · claim it with /mobtypes", game.lastLine());
+    }
+
     @Test
     void remindsOncePerGameStart() {
         tasks(22);

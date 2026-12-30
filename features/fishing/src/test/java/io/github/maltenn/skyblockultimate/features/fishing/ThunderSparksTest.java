@@ -133,8 +133,12 @@ class ThunderSparksTest {
     }
 
     private void thunderDies(int id) {
+        thunderDies(id, "[Lv290] Thunder 1M/1M❤");
+    }
+
+    private void thunderDies(int id, String tag) {
         read(0, new SeenEntity(id, SeenEntity.MOB, null, 12, 64, 0, .6, 2),
-                new SeenEntity(id + 1, SeenEntity.NAME_TAG, "[Lv290] Thunder 1M/1M❤", 12, 66.3, 0, .5, 2));
+                new SeenEntity(id + 1, SeenEntity.NAME_TAG, tag, 12, 66.3, 0, .5, 2));
         read(0, new SeenEntity(id, SeenEntity.DEAD, null, 12, 64, 0, .6, 2));
     }
 
@@ -148,6 +152,13 @@ class ThunderSparksTest {
         now += 5001;
         read(0, skull);
         assertTrue(values.get(ThunderSparks.CANDIDATE).isEmpty());
+    }
+
+    @Test
+    void aCorruptedThunderLeavesSparksToo() {
+        thunderDies(10, "[Lv290] aCorrupted Thundera 1M/1M❤");
+        read(0, held(2, "unknown", 15));
+        assertEquals("unknown", values.get(ThunderSparks.CANDIDATE).orElseThrow());
     }
 
     @Test

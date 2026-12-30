@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 379 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 380 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 89 texts, 47 of them among the 70 that most players meet.
+14 stops, about 67 minutes. It can settle 90 texts, 47 of them among the 70 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -439,7 +439,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (84, 6 off by default)
+### Rare or end-game (85, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -462,6 +462,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Stonks Auction | Your current position: None | Open the Stonks Auction before bidding (`hub.stonks`) | Having no bid is not told apart from an unreadable position |
 | Ironman and Bingo icons | A sun icon after a Stranded player's name | Look at the tab list with a Stranded player in it (`hub.profile_icons`) | No icon for Stranded |
 | Slayer minibosses | Follower Soul and Primal Soul from Tier IV on | Do a Tier IV or V Wolf quest and see whether every miniboss gets an outline (`combat.slayer_fight`) | No alert and no outline for these two |
+| Boss highlight | Conjoined Brood V 2.4M❤ on the name tag of the Tier V spider boss | Fight a Tarantula Broodfather Tier V (`combat.slayer_fight`) | The Tier V spider is not known as a slayer boss |
 | Boss highlight | Vulnerable (2s) 1 03:18 above Packmaster Soul | Fight a Tier V Wolf boss and see whether Time left stays on the card (`combat.slayer_fight`) | No time left on the slayer card in a Tier V Wolf fight |
 | Wrong Slayer quest | Restless Cave as an area name | Start a wolf quest and stand in the Restless Cave on Galatea (`combat.slayer_wrong`) | A wolf quest there is called the wrong area |
 | Arachne fight | Arachne is bored with your feeble attempt! | Let an Arachne fight run past ten minutes (`combat.arachne`) | The fight card stays until the time limit |

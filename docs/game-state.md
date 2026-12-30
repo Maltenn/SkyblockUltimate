@@ -3854,6 +3854,8 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
 | `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Level-prefixed variant and its name |
 | `mob.combat.name_modifier` | OBSERVED | Skysoft SkyBlockMobNames.kt | Modifier before a mob's name, for whole-name highlights |
+| `mob.combat.dungeon_attribute` | VERIFIED | live recording 2026-12-29 (F5) | Attribute before a dungeon mob's name, for whole-name highlights: `Healthy Crypt Dreadlord` |
+| `mob.fishing.corrupted` | OBSERVED | Feesh EntityUtils.kt (captured tag) | Name of a corrupted creature between its marks: `aCorrupted Squida` |
 | `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
 | `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
 | `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
