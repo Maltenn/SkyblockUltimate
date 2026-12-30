@@ -196,6 +196,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 11:12: PR #1642 merged: the playtest section of the game test no longer fails when the profile viewer saves its own sheets in the middle of it, and it names any setting that did change. Full game test on GitHub green, not run on this PC. Nothing started: no row is ready.
 - 2026-12-30 04:34: PR #1640 merged: hunt-cloak-next (#1639, Codex): the Attributes panel says what the next David's Cloak milestone costs and lists the cheapest shards for it. 16,054 tests and the full client game test on GitHub green. Milestone counts come from a wiki copy of the menu and are not checked live. Nothing started: no row is ready.
 - 2026-12-30 03:46: nothing to land. Started hunt-cloak-next (#1639, Codex), the first ready row since the guides changed: the foraging guide of PR #1638 shows that the cheapest Sweep is one shard each of the cheapest missing attributes, and no mod says so.
 - 2026-12-29 03:02: PR #1604 merged: the Bingo Card is ready for January (#1603, built by the manager itself). The guide update of PR #1602 showed it: the card that starts on 1 January, 05:00 UTC has two goals called "Taking Flight" and asks for an Uncommon Rock Pet, and five tips were out of date. Local gate (15,848 tests), GitHub CI and its game test green; not checked live. It reaches players only with a release built after this. No Codex worker started: no row is ready.
