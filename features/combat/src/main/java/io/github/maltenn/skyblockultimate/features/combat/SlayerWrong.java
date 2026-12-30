@@ -232,7 +232,7 @@ public final class SlayerWrong implements Feature {
                 ? SlayerAreas.where(quest) : null;
         publish();
         if (destination != null && kept.arrivals.add(boss + "|" + island)) {
-            if (settings.get(ARRIVAL)) alerts.line(boss + " · no " + shortName(quest) + " mobs here · " + destination, 4);
+            if (settings.get(ARRIVAL)) alerts.asked(boss + " · no " + shortName(quest) + " mobs here · " + destination, 4);
             triggers.fire(Id.of("slayer.wrong_area"), Map.of("quest", boss, "line", quest.type,
                     "island", island, "area", area));
         }

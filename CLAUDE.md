@@ -319,6 +319,9 @@ Read the last one before picking up anything the other side started.
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
+- **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
+  player turned on by name, `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
+  `ReplayHarness.showNotices()`. Small stats above the hotbar are left out: [quiet-screen.md](docs/quiet-screen.md#pop-ups).
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.

@@ -492,7 +492,7 @@ public final class DianaBurrows implements Feature {
         if (!settings.get(ALERT) || now - lastNotice < 2000) return;
         lastNotice = now;
         Alerts alerts = context.service(Alerts.class);
-        alerts.line(message, 2);
+        alerts.asked(message, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
@@ -783,7 +783,7 @@ public final class DianaBurrows implements Feature {
         if (settings.get(ALERT) && now - lastNotice >= 2000 && notified.add(b.id())) {
             lastNotice = now;
             Alerts alerts = context.service(Alerts.class);
-            alerts.line(b.kind() == BurrowKind.UNKNOWN ? "Burrow found" : b.kind().word + " burrow found", 2);
+            alerts.asked(b.kind() == BurrowKind.UNKNOWN ? "Burrow found" : b.kind().word + " burrow found", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

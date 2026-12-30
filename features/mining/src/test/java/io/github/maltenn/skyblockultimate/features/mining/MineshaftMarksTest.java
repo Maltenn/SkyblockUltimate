@@ -39,7 +39,7 @@ class MineshaftMarksTest {
     @BeforeEach
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }

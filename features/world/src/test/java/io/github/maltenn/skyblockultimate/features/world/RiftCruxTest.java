@@ -37,7 +37,7 @@ class RiftCruxTest {
     @BeforeEach
     void boot(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.showEveryCard();
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);

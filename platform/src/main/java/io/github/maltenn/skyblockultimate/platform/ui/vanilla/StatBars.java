@@ -197,7 +197,7 @@ public final class StatBars {
 
     /**
      * The action bar arrives for a frame: reads its stats and returns the message without the
-     * segments our bars now show and, unless the player wants them, Vitality, Skill XP and drill fuel, or the message unchanged. {@code null} when nothing is left.
+     * segments our bars now show and, unless the player wants them, Vitality and the small stats that come and go, or the message unchanged. {@code null} when nothing is left.
      */
     public static Component actionBar(Component message) {
         boolean bars = on();

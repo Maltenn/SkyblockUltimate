@@ -51,7 +51,7 @@ class CapsuleHelperTest {
     @BeforeEach void start(@TempDir Path folder) {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
                 m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.capsule"))).toList()));
-        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         held = values.publish(SkyblockValues.HELD_ITEM);

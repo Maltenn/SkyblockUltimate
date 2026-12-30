@@ -382,7 +382,7 @@ public final class FairySouls implements Feature {
         if (!fresh) return;
         boolean completed = !wasComplete && count >= max;
         if (completed) triggers.fire(COMPLETE, Map.of("island", island, "total", (long) max));
-        if (settings.get(FIND_LINE)) context.service(Alerts.class).line(completed
+        if (settings.get(FIND_LINE)) context.service(Alerts.class).asked(completed
                 ? "All Fairy Souls on " + GuideMenuRead.name(island) : "Fairy Soul " + count + "/" + max, 3);
     }
 

@@ -82,7 +82,7 @@ class ZealotTest {
         chat("A special Zealot has spawned nearby!");
         assertEquals(1, spawns.size());
         assertEquals(1, tracker.session("specials_spawned"));
-        assertEquals(List.of("title Special Zealot!", "sound RARE"), game.alerts());
+        assertEquals(List.of("card Special Zealot: Nearby", "sound RARE"), game.alerts());
         game.kernel().services().get(Settings.class).set(Zealots.SPAWN_ALERT, false);
         chat("A special Zealot has spawned nearby!");
         assertEquals(2, game.alerts().size());

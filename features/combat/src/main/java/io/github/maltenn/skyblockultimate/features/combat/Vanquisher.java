@@ -344,7 +344,7 @@ public final class Vanquisher implements Feature {
                     alerted.put(mob.id(), now + 30_000);
                 }
                 if (own) {
-                    if (settings.get(TITLE)) alerts.title("Vanquisher!", 3);
+                    if (settings.get(TITLE)) alerts.toast("Vanquisher", "You spawned it", 4);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
                     if (settings.get(CHAT)) {
                         offer(now);
@@ -355,7 +355,7 @@ public final class Vanquisher implements Feature {
                         else alerts.chat("Your Vanquisher spawned.");
                     }
                 } else if (settings.get(NEARBY_ALERT)) {
-                    alerts.line("Vanquisher nearby" + (d < 0 ? "" : ", " + range(d)), 3);
+                    alerts.urgent("Vanquisher nearby" + (d < 0 ? "" : ", " + range(d)), 3);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
             }

@@ -305,8 +305,8 @@ public final class SackPins implements Feature {
             if (delta != null) moved(row.pin(), e, delta, news);
         }
         // One message can move several pins, and there is one line above the action bar.
-        if (news.size() == 1) alerts.line(news.getFirst().what() + " · " + news.getFirst().stock(), 3);
-        else if (!news.isEmpty()) alerts.line(news.stream().limit(3).map(News::what).collect(Collectors.joining(" · "))
+        if (news.size() == 1) alerts.asked(news.getFirst().what() + " · " + news.getFirst().stock(), 3);
+        else if (!news.isEmpty()) alerts.asked(news.stream().limit(3).map(News::what).collect(Collectors.joining(" · "))
                 + (news.size() > 3 ? " · +" + (news.size() - 3) + " more" : ""), 3);
     }
 

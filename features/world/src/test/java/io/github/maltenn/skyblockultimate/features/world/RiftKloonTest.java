@@ -43,13 +43,14 @@ class RiftKloonTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_kloon"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules);
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules).showNotices();
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
         });
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(RiftKloon.DONE_ALERT, true);
         game.services().triggers().listen(ALIGNED, turns::add);
         game.services().triggers().listen(TERMINAL, terminals::add);
         game.services().triggers().listen(ALL_DONE, all::add);

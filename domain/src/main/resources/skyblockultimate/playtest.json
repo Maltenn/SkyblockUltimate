@@ -4544,6 +4544,7 @@
           "title": "Area minibosses",
           "where": "Crypts, or The End for Extremists",
           "todo": [
+            "Turn on Area minibosses: Time until the next one",
             "Kill a Golden Ghoul or Voidling Extremist and stay",
             "Do it three times at one place, then walk to the next",
             "Leave the island and come back"

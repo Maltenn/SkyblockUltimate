@@ -145,9 +145,9 @@ final class EggGuide {
     private void tick() {
         long now = time.millis();
         if (cast != null && cast.finished(now)) {
-            if (refused) context.service(Alerts.class).line("Egglocator points where you saw no egg", 4);
+            if (refused) context.service(Alerts.class).urgent("Egglocator points where you saw no egg", 4);
             else if (said == null && cast.flew())
-                context.service(Alerts.class).line("Egglocator trail unclear: use it again", 4);
+                context.service(Alerts.class).urgent("Egglocator trail unclear: use it again", 4);
             listenNoMore();
         }
         if (active()) {

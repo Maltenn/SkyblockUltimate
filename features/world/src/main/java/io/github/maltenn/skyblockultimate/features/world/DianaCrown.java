@@ -180,7 +180,7 @@ public final class DianaCrown implements Feature {
         var told = TOLD.of(values);
         if (told[0]) return;
         told[0] = true;
-        alerts.line("Crown of Avarice is not on", 4);
+        alerts.asked("Crown of Avarice is not on", 4);
     }
 
     private void sample() {

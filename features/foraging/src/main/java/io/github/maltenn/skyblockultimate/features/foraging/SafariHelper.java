@@ -516,7 +516,7 @@ public final class SafariHelper implements Feature {
 
     private void announce(Tag tag) {
         if (!announced.add(tag.id())) return;
-        alerts.line("Sparkling " + tag.name() + " nearby", 4);
+        alerts.urgent("Sparkling " + tag.name() + " nearby", 4);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("foraging.safari_sparkling"), Map.of("name", tag.name()));
     }

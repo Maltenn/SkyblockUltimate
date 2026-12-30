@@ -45,8 +45,9 @@ class GuideLineTest {
     @BeforeEach
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().settings();
+        settings.set(GuideLine.NOTIFY, true);
         values = game.kernel().services().get(Values.class);
         triggers = game.services().triggers();
         for (var id : List.of(SET, REACHED, CLEARED)) {

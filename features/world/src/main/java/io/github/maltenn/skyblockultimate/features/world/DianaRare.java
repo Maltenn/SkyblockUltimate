@@ -279,7 +279,7 @@ public final class DianaRare implements Feature {
         book.dug(type, position.feet().orElse(player), clock.millis());
         if (settings.get(ALERT_OWN)) {
             if (settings.get(TITLE)) alerts.notice("minecraft:golden_shovel", type.word + "!", 2.5);
-            else alerts.line(type.word + "!", 3);
+            else alerts.asked(type.word + "!", 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         triggers.fire(DUG, Map.of("kind", type.value));
@@ -324,7 +324,7 @@ public final class DianaRare implements Feature {
                     triggers.fire(ENDED, fields);
                     if (settings.get(ALERT_END) && e.owner() != Owner.OTHER && e.outcome() != Outcome.RESET) {
                         String word = e.kind() == RareKind.INQUISITOR ? "Inquisitor" : e.kind().word;
-                        alerts.line(word + (e.outcome() == Outcome.KILLED ? " killed" : " gone"), 2);
+                        alerts.asked(word + (e.outcome() == Outcome.KILLED ? " killed" : " gone"), 2);
                     }
                 }
             }
@@ -465,7 +465,7 @@ public final class DianaRare implements Feature {
             Encounter e = book.get(mob.id());
             if (e == null || mob.position().distanceTo(player) > settings.get(RANGE)) continue;
             if (e.owner() == Owner.OTHER && settings.get(ALERT_OTHER) && hunter.present() && alerted.add(mob.id())) {
-                alerts.line(e.kind().word + " nearby", 2);
+                alerts.urgent(e.kind().word + " nearby", 2);
                 if (settings.get(SOUND_OTHER)) alerts.sound(Alerts.Sound.PING);
             }
             if (shown(e)) mark(e, mob);
