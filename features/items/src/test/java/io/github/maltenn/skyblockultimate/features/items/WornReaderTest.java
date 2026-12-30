@@ -77,6 +77,33 @@ class WornReaderTest {
         assertTrue(reader.read(sets("Ready")).isEmpty());
     }
 
+    /** Worn pieces as a live recording of 2026-12-30 has them, 0.13 to 0.17 s after a click on a loadout. */
+    static Menu loadouts(int worn) {
+        var items = new ArrayList<>(worn == 1 ? List.of(
+                item(10, "HONEYCOMB_NECKLACE", "Marshy Honeycomb Necklace", "Right-click to equip!", "", "EPIC NECKLACE"),
+                item(19, "DAVIDS_CLOAK", "Marshy David's Cloak", "Right-click to equip!", "", "MYTHIC CLOAK"),
+                item(28, "SAFARI_BELT", "Majestic Safari Belt", "Right-click to equip!", "", "MYTHIC BELT"),
+                item(37, "VEILSHROOM_BRACELET", "Marshy Veilshroom Bracelet", "Right-click to equip!", "", "EPIC BRACELET"))
+                : stats().items().stream().filter(i -> List.of(10, 19, 28, 37).contains(i.slot())).toList());
+        // A loadout without armor has its necklace as icon. It is not what is worn.
+        items.add(item(15, "TITANIUM_NECKLACE", "Loadout 2", "Necklace: Blazing Titanium Necklace", "RARE NECKLACE"));
+        items.add(item(49, null, "Close"));
+        return new Menu("loadouts", "(1/3) Loadouts", Optional.empty(), 54, items);
+    }
+
+    @Test
+    void loadoutsShowWhatIsWorn() {
+        var reading = reader.read(loadouts(1)).orElseThrow();
+        assertEquals("loadouts", reading.source());
+        assertEquals(Map.of(NECKLACE, WornSlot.worn("HONEYCOMB_NECKLACE", "Marshy Honeycomb Necklace", "NECKLACE"),
+                CLOAK, WornSlot.worn("DAVIDS_CLOAK", "Marshy David's Cloak", "CLOAK"),
+                BELT, WornSlot.worn("SAFARI_BELT", "Majestic Safari Belt", "BELT"),
+                GLOVES, WornSlot.worn("VEILSHROOM_BRACELET", "Marshy Veilshroom Bracelet", "BRACELET")), reading.slots());
+        var bare = new Menu("loadouts", "(1/3) Loadouts", Optional.empty(), 54,
+                loadouts(1).items().stream().filter(i -> i.slot() != 28).toList());
+        assertEquals(WornSlot.EMPTY, reader.read(bare).orElseThrow().slots().get(BELT));
+    }
+
     @Test
     void ignoresEditorAtTick12434AndUnrelatedMenus() {
         var editor = new Menu("unknown", "Loadout 1", Optional.empty(), 54, List.of(

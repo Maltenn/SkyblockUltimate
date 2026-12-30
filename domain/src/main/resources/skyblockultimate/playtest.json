@@ -1450,7 +1450,9 @@
           ],
           "judge": [
             "Loadouts card lists your sets",
-            "Hovering worn equipment beside the inventory shows its lore",
+            "Worn equipment stands between player and crafting grid",
+            "Hovering a worn piece shows its lore",
+            "After a loadout swap the inventory shows the new pieces",
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
