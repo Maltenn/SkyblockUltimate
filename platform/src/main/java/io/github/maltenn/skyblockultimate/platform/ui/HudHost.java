@@ -229,6 +229,7 @@ public final class HudHost {
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
     public void tick(Minecraft client) {
         vanilla.tick(client);
+        Sizes.tick(this);
         if (seasonal && ++dayTicks >= DAY_TICKS) {
             dressForToday();
         }

@@ -104,7 +104,10 @@ public final class GameTexts {
         return component == null ? "" : CleanText.clean(component.getString()).strip();
     }
 
-    /** Stop at the first visible character even if only later text has a colour. */
+    /**
+     * Stop at the first visible character even if only later text has a colour. Hypixel's icons (private use) are
+     * passed over: they have colours of their own, such as a yellow one before every Livid.
+     */
     public static OptionalInt leadColor(Component component) {
         if (component == null) return OptionalInt.empty();
         return component.<OptionalInt>visitUnbounded((style, text) -> {
@@ -120,7 +123,8 @@ public final class GameTexts {
                             break;
                         }
                     }
-                } else if (!Character.isWhitespace(c) && !Character.isSpaceChar(c)) {
+                } else if (!Character.isWhitespace(c) && !Character.isSpaceChar(c)
+                        && Character.getType(c) != Character.PRIVATE_USE) {
                     return Optional.of(color == null ? OptionalInt.empty() : OptionalInt.of(color.getValue()));
                 }
             }

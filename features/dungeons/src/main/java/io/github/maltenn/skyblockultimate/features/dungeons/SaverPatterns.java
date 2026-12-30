@@ -7,7 +7,7 @@ final class SaverPatterns {
 
     // Accept decoration before the item name, but never a sender or a channel.
     private static final String START = "(?i)^\\s*(?!(?:party|guild|co-op)\\s*>|(?:from|to)\\b|\\[boss])";
-    private static final String MASK = "(?:your\\s+)?[\\p{So}*✪⚚]*\\s*";
+    private static final String MASK = "(?:your\\s+)?[\\p{So}\\p{Co}*✪⚚]*\\s*";
     private static final String SAVE = "\\s+mask\\b.*?\\bsaved your life\\b.*";
 
     /** Source: SkyHanni HighlightBonzoMasks.kt, Odin InvincibilityTimer.kt (starred "Your ⚚ Bonzo's"); OBSERVED */
