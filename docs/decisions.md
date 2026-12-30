@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **A size slider for almost everything in the setup tour, and smaller numbers on the bars** (Marc, #160). This replaces his round 10
+  wish that chat size is the only size there. A size set in the tour and one set in the HUD editor are the same value.
 - **2026-12-30**: **Using an item never asks, and being rare is no reason to ask** (Marc: "Still way too many rare item protections. It even asks me
   before I drink a god potion"). Consumable and Quick Craft protection are off, salvage and trades ask only about locked items, an NPC sale from 1M
   coins lost. What still asks: [prices.md](prices.md#item-protection-itemguard-service).

@@ -284,6 +284,7 @@ final class CritiqueSheets {
         context.setScreen(() -> null);
         movedParts(server);
         nextStep();
+        floating(server);
         marks(server);
         server.runCommand("bossbar remove sbu:c1");
         server.runCommand("bossbar remove sbu:c2");
@@ -420,6 +421,24 @@ final class CritiqueSheets {
             hud.wake();
         });
         context.waitTicks(4);
+    }
+
+    /** Floating text of the game: holograms near and far, a player's kind of name, a mob's with its symbols. */
+    private void floating(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
+        server.runCommand("execute as @p at @s rotated as @s run tp @s ~ ~ ~ 0 0");
+        for (int[] at : new int[][] {{-3, 5}, {-6, 14}, {0, 28}}) {
+            server.runCommand("execute at @p run summon text_display ~" + at[0] + " ~1.6 ~" + at[1] + " {billboard:\"center\",Tags:[\"critf\"],"
+                    + "text:[{text:\"Travel to:\\n\",color:\"aqua\"},{text:\"Crystal Nucleus\\n\",color:\"green\"},{text:\"TOO MANY VISITS\",color:\"red\",bold:true}]}");
+        }
+        String stand = " {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,Tags:[\"critf\"],CustomName:";
+        server.runCommand("execute at @p run summon armor_stand ~3 ~2 ~5" + stand + "[{text:\"[\",color:\"dark_gray\"},{text:\"333\",color:\"dark_purple\"},"
+                + "{text:\"] \",color:\"dark_gray\"},{text:\"Oakstep ⸕\",color:\"aqua\"}]}");
+        server.runCommand("execute at @p run summon armor_stand ~4 ~1.5 ~10" + stand + "[{text:\"[Lv55] \",color:\"gray\"},{text:\"Crypt Ghoul \",color:\"red\"},"
+                + "{text:\"2,000\",color:\"green\"},{text:\"/\",color:\"white\"},{text:\"2,000❤\",color:\"green\"}]}");
+        context.waitTicks(15);
+        shot("floating");
+        server.runCommand("kill @e[tag=critf]");
+        context.waitTicks(3);
     }
 
     /** Marks of features no other picture shows: a catch, coins, Splatter hearts, Timite that turns back. Guide lines over walked and unwalked ground, and a beam. */
