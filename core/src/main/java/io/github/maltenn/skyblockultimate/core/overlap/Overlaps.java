@@ -27,8 +27,13 @@ public final class Overlaps {
     private static final long LONGEST = 16L << 20;
     private static final String SBO_OFF = "sbo:disabledSubs";
 
-    /** @param theirs their switches, as the table explains; {@code name} what they call it */
-    public record Row(OtherMod mod, String feature, String theirs, String name) {}
+    /**
+     * @param theirs their switches, as the table explains
+     * @param name what they call it
+     * @param card what they do is our card with the feature's id, which can be off the screen while the feature is on
+     * @param part ours does clearly more than theirs
+     */
+    public record Row(OtherMod mod, String feature, String theirs, String name, boolean card, boolean part) {}
 
     /**
      * What was found.
@@ -59,7 +64,11 @@ public final class Overlaps {
                     if (line.isBlank() || line.startsWith("#")) continue;
                     String[] cells = line.split("\t", -1);
                     if (cells.length != 4) throw new IllegalStateException("overlaps.tsv: " + line);
-                    rows.add(new Row(OtherMod.of(cells[0]).orElseThrow(), cells[1], cells[2], cells[3]));
+                    String[] ours = cells[1].split("#");
+                    var marks = List.of(ours).subList(1, ours.length);
+                    if (!List.of("card", "part").containsAll(marks)) throw new IllegalStateException("overlaps.tsv: " + line);
+                    rows.add(new Row(OtherMod.of(cells[0]).orElseThrow(), ours[0], cells[2], cells[3],
+                            marks.contains("card"), marks.contains("part")));
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

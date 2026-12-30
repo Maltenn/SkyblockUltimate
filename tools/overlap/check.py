@@ -110,7 +110,7 @@ def main():
     given = options.parse_args()
     rows = [line.split("\t") for line in TABLE.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"]
     problems, ours = [], our_features()
-    problems += [f"{mod} {feature}: we have no such feature" for mod, feature, *_ in rows if feature not in ours]
+    problems += [f"{mod} {feature}: we have no such feature" for mod, feature, *_ in rows if feature.split("#")[0] not in ours]
     for mod, read in readers.items():
         clone = getattr(given, mod)
         if clone is None:

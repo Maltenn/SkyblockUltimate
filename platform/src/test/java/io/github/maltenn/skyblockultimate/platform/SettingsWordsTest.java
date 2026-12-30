@@ -99,7 +99,7 @@ class SettingsWordsTest {
         out.add(ChatCopy.module());
         out.add(CursorKeeper.module());
         out.add(OnlineFeatures.module(() -> null));
-        var doubled = new DoubledFeatures(() -> null, () -> null, Runnable::run, (text, button, command) -> { });
+        var doubled = new DoubledFeatures(() -> null, () -> null, Runnable::run, (text, button, command) -> { }, card -> true);
         out.add(UpdateNotifier.create(() -> null, new UpdateNotifier.Environment("1.0.0", "26.4", false))
                 .module(doubled.feature()));
         return out;

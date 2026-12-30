@@ -1,39 +1,41 @@
 # What another mod does that we do as well: mod, our feature, their switches, what they call it.
 # Their switches are where that mod keeps them in its own settings file: "|" any of them, "+" all of them (binds tighter).
 # SBO's groups that can be switched off as a whole stand in brackets behind the category.
+# "#card" behind our feature: what they do is our card of that name, so it counts only while that card is on the
+# screen. "#part": ours does clearly more than theirs, so "turn all off" leaves it to the player.
 # Only where a player would see, hear or be asked the same thing twice. Checked against the mods' public
 # sources of 2026-12-30 by tools/overlap/check.py; how to keep it: docs/other-mods.md.
-skyhanni	combat.arachne	combat.mobs.showArachneSpawnTimer|combat.mobs.arachneBossHighlighter	Arachne
-skyhanni	combat.area_bosses	combat.mobs.areaBossRespawnTimer	Area Boss Timer
+skyhanni	combat.arachne#part	combat.mobs.showArachneSpawnTimer|combat.mobs.arachneBossHighlighter	Arachne
+skyhanni	combat.area_bosses#card	combat.mobs.areaBossRespawnTimer	Area Boss Timer
 skyhanni	combat.ashfang	crimsonIsle.ashfang.freezeCooldown|crimsonIsle.ashfang.nextResetCooldown|crimsonIsle.ashfang.blazingSouls.enabled	Ashfang
 skyhanni	combat.atoms	crimsonIsle.atomHitBox.enabled	Atom Hitbox
-skyhanni	combat.bestiary	combat.bestiary.enabled	Bestiary Data
+skyhanni	combat.bestiary#part	combat.bestiary.enabled	Bestiary Data
 skyhanni	combat.blaze_daggers	slayer.blazes.hellion.daggers|slayer.blazes.hellion.markRightHellionShield	Blaze Daggers
 skyhanni	combat.blaze_fire	slayer.blazes.firePitsWarning|slayer.blazes.firePillarDisplay	Fire Pits and Pillars
 skyhanni	combat.broodmother	combat.broodmother.countdown	Broodmother
-skyhanni	combat.cocoon	combat.cocoonOverlay.showCocoonTimerTillHatch	Cocoon Overlay
-skyhanni	combat.crimson_minibosses	crimsonIsle.minibossRespawnTimer	Miniboss Respawn Timer
-skyhanni	combat.crimson_npcs	crimsonIsle.pabloHelper|crimsonIsle.sirihHelper|crimsonIsle.avoriusHelper	Pablo, Sirih and Avorius Helper
-skyhanni	combat.crimson_quests	crimsonIsle.reputationHelper.enabled	Reputation Helper
-skyhanni	combat.deployables	combat.deployable.enabled	Deployable Display
-skyhanni	combat.dragon_profit	combat.endIsland.dragon.dragonProfitTracker.enabled	Dragon Profit Tracker
+skyhanni	combat.cocoon#part	combat.cocoonOverlay.showCocoonTimerTillHatch	Cocoon Overlay
+skyhanni	combat.crimson_minibosses#card	crimsonIsle.minibossRespawnTimer	Miniboss Respawn Timer
+skyhanni	combat.crimson_npcs#card	crimsonIsle.pabloHelper|crimsonIsle.sirihHelper|crimsonIsle.avoriusHelper	Pablo, Sirih and Avorius Helper
+skyhanni	combat.crimson_quests#card#part	crimsonIsle.reputationHelper.enabled	Reputation Helper
+skyhanni	combat.deployables#card	combat.deployable.enabled	Deployable Display
+skyhanni	combat.dragon_profit#card	combat.endIsland.dragon.dragonProfitTracker.enabled	Dragon Profit Tracker
 skyhanni	combat.ender_nodes	combat.endIsland.enderNodeTracker.enabled	Ender Node Tracker
 skyhanni	combat.fire_freeze	inventory.itemAbilities.fireFreeze.mobTimer|inventory.itemAbilities.fireFreeze.freezeTimer|inventory.itemAbilities.fireFreeze.customCircle	Fire Freeze Staff
-skyhanni	combat.ghosts	combat.ghostCounter.enabled	Ghost Counter
+skyhanni	combat.ghosts#card	combat.ghostCounter.enabled	Ghost Counter
 skyhanni	combat.ground_loot	slayer.itemsOnGround.enabled	Slayer Items on Ground
-skyhanni	combat.health	combat.damageIndicator.enabled	Damage Indicator
+skyhanni	combat.health#part	combat.damageIndicator.enabled	Damage Indicator
 skyhanni	combat.matriarch	crimsonIsle.matriarchHelper.enabled	Matriarch Helper
 skyhanni	combat.quest_cleanup	slayer.hideMobNames|slayer.hideIrrelevantMobs	Hide Mob Names
 skyhanni	combat.rescue	crimsonIsle.reputationHelper.enabled+crimsonIsle.reputationHelper.rescueMission.agentPath	Rescue Mission Path
-skyhanni	combat.sacrifice	combat.endIsland.draconicSacrificeTracker.enabled	Draconic Sacrifice Tracker
+skyhanni	combat.sacrifice#card	combat.endIsland.draconicSacrificeTracker.enabled	Draconic Sacrifice Tracker
 skyhanni	combat.slayer_focus	slayer.activeBossTransparency.enabled	Active Boss Transparency
 skyhanni	combat.slayer_minibosses	slayer.slayerMinibossHighlight	Slayer Miniboss Highlight
-skyhanni	combat.slayer_profit	slayer.itemProfitTracker.enabled	Slayer Item Profit Tracker
+skyhanni	combat.slayer_profit#card	slayer.itemProfitTracker.enabled	Slayer Item Profit Tracker
 skyhanni	combat.slayer_wrong	slayer.questWarning	Slayer Quest Warning
 skyhanni	combat.special_mobs	combat.mobs.runicMobHighlight|combat.mobs.corruptedMobHighlight	Runic and Corrupted Mobs
-skyhanni	combat.stacks	combat.stackDisplayConfig.enabled	Armor Stack Display
-skyhanni	combat.summons	combat.summonings.summoningMobDisplay	Summoning Mob Display
-skyhanni	combat.superior_dragon	combat.endIsland.dragon.superiorNotify	Superior Notification
+skyhanni	combat.stacks#card	combat.stackDisplayConfig.enabled	Armor Stack Display
+skyhanni	combat.summons#card#part	combat.summonings.summoningMobDisplay	Summoning Mob Display
+skyhanni	combat.superior_dragon#part	combat.endIsland.dragon.superiorNotify	Superior Notification
 skyhanni	combat.trevor	misc.trevorTheTrapper.solver	Trapper Solver
 skyhanni	combat.vampire	slayer.vampire.boss.steakAlert|slayer.vampire.boss.twinClawsTitle	Vampire Slayer
 skyhanni	combat.vanquisher	crimsonIsle.vanquisherShare.enabled	Vanquisher Sharing
@@ -41,61 +43,61 @@ skyhanni	combat.void_glyph	slayer.endermen.beacon.highlightBeacon	Yang Glyph Bea
 skyhanni	combat.void_heads	slayer.endermen.highlightNukekebi	Nukekubi Skulls
 skyhanni	combat.void_laser	combat.damageIndicator.enabled+combat.damageIndicator.enderSlayer.laserPhaseTimer	Laser Phase Timer
 skyhanni	dungeons.chest_profit	combat.instanceChestProfit.enabled	Instance Chest Profit
-skyhanni	dungeons.class_milestone	dungeon.showMilestonesDisplay	Milestone Display
+skyhanni	dungeons.class_milestone#card#part	dungeon.showMilestonesDisplay	Milestone Display
 skyhanni	dungeons.copilot	dungeon.dungeonCopilot.enabled	Dungeon Copilot
 skyhanni	dungeons.leap	dungeon.spiritLeapOverlay.enabled	Spirit Leap Overlay
 skyhanni	dungeons.livid	dungeon.lividFinder.enabled	Livid Finder
-skyhanni	dungeons.party_finder	dungeon.partyFinder.markIneligibleGroups|dungeon.partyFinder.markMissingClass	Dungeon Party Finder
+skyhanni	dungeons.party_finder#part	dungeon.partyFinder.markIneligibleGroups|dungeon.partyFinder.markMissingClass	Dungeon Party Finder
 skyhanni	dungeons.secret_chime	dungeon.secretChime.enabled	Secret Chime
 skyhanni	dungeons.secret_tracker	dungeon.dungeonSecretCompass	Secret Tracker Locator
 skyhanni	dungeons.shadow_assassin	dungeon.shadowAssassinJumpNotifier	Shadow Assassin Jump
 skyhanni	dungeons.spring_boots	dungeon.springBootsNotification	Spring Boots Notification
 skyhanni	dungeons.starred	dungeon.objectHighlighter.starred.highlight	Highlight Starred
 skyhanni	everyday.beach_ball	event.yearOfTheSeal.bouncyBallLine	Beach Ball Line
-skyhanni	everyday.beacon	gui.beaconPower	Beacon Power
-skyhanni	everyday.bingo	event.bingo.bingoCard.enabled	Bingo Card
+skyhanni	everyday.beacon#card#part	gui.beaconPower	Beacon Power
+skyhanni	everyday.bingo#part	event.bingo.bingoCard.enabled	Bingo Card
 skyhanni	everyday.cakes	event.winter.newYearCakeReminder|inventory.cakeTracker.enabled	New Year Cakes
-skyhanni	everyday.carnival	event.carnival.fruitDigging.enabled|event.carnival.zombieShootout.enabled|event.carnival.showGoals	Carnival
+skyhanni	everyday.carnival#part	event.carnival.fruitDigging.enabled|event.carnival.zombieShootout.enabled|event.carnival.showGoals	Carnival
 skyhanni	everyday.carnival_perks	event.carnival.tokenShopHelper	Carnival Token Shop
-skyhanni	everyday.century_guests	misc.centuryPartyInvitation.playerHighlighter	Century Party Invitation
-skyhanni	everyday.chat_compact	chat.compactPotionMessages.enabled|chat.compactBestiaryMessage	Compact Chat Messages
-skyhanni	everyday.chat_format	chat.playerMessage.enable	Chat Formatting
+skyhanni	everyday.century_guests#part	misc.centuryPartyInvitation.playerHighlighter	Century Party Invitation
+skyhanni	everyday.chat_compact#part	chat.compactPotionMessages.enabled|chat.compactBestiaryMessage	Compact Chat Messages
+skyhanni	everyday.chat_format#part	chat.playerMessage.enable	Chat Formatting
 skyhanni	everyday.clock_check	misc.warnAboutPcTimeOffset	Computer Time Offset Warning
-skyhanni	everyday.connection	gui.tpsDisplay	TPS Display
-skyhanni	everyday.distance_enchants	gui.legionBobbinOverlay.enabled	Legion and Bobbin' Overlay
-skyhanni	everyday.effects	misc.nonGodPotEffect.displayEnabled	Non God Pot Effects
-skyhanni	everyday.enchanted_clock	misc.enchantedClock.reminder	Enchanted Clock Reminder
-skyhanni	everyday.frozen_treasure	event.winter.frozenTreasureTracker.enabled|event.winter.frozenTreasureHighlighter.enabled	Frozen Treasure
+skyhanni	everyday.connection#card#part	gui.tpsDisplay	TPS Display
+skyhanni	everyday.distance_enchants#card	gui.legionBobbinOverlay.enabled	Legion and Bobbin' Overlay
+skyhanni	everyday.effects#card#part	misc.nonGodPotEffect.displayEnabled	Non God Pot Effects
+skyhanni	everyday.enchanted_clock#part	misc.enchantedClock.reminder	Enchanted Clock Reminder
+skyhanni	everyday.frozen_treasure#card	event.winter.frozenTreasureTracker.enabled|event.winter.frozenTreasureHighlighter.enabled	Frozen Treasure
 skyhanni	everyday.fruit_bowl	misc.fruitBowl.playerHighlighter|misc.fruitBowl.display	Fruit Bowl
-skyhanni	everyday.great_spook	event.spook.primalFearTimer|event.spook.primalFearSolver.math	The Great Spook
+skyhanni	everyday.great_spook#part	event.spook.primalFearTimer|event.spook.primalFearSolver.math	The Great Spook
 skyhanni	everyday.griffin_check	event.diana.petWarning	Griffin Pet Warning
 skyhanni	everyday.hoppity_collection	inventory.chocolateFactory.hoppityCollectionStats.enabled	Hoppity Collection Stats
 skyhanni	everyday.hub_selector	inventory.hubSelector.enabled	Hub Selector
 skyhanni	everyday.jerry_marker	event.jerry.highlightJerries	Highlight Jerries
-skyhanni	everyday.local_time	gui.realTime	Real Time
+skyhanni	everyday.local_time#card	gui.realTime	Real Time
 skyhanni	everyday.magical_power	inventory.magicalPower.enabled	Magical Power Display
 skyhanni	everyday.party_commands	misc.commands.shortCommands	Party Commands
-skyhanni	everyday.pet	misc.pets.display.general.enabled	Pet Display
-skyhanni	everyday.pickup_log	inventory.itemPickupLog.enabled	Item Pickup Log
+skyhanni	everyday.pet#card	misc.pets.display.general.enabled	Pet Display
+skyhanni	everyday.pickup_log#card	inventory.itemPickupLog.enabled	Item Pickup Log
 skyhanni	everyday.portal_owner	misc.restorePieceOfWizardPortalLore	Piece of Wizard Portal
-skyhanni	everyday.quiver	combat.quiverConfig.quiverDisplay.enabled	Quiver Display
+skyhanni	everyday.quiver#card#part	combat.quiverConfig.quiverDisplay.enabled	Quiver Display
 skyhanni	everyday.raffle	event.anniversaryCelebration400.highlightDailyTasks	Raffle Task Highlighter
 skyhanni	everyday.season_locked	event.timing.seasonLockedMessages	Season Locked Messages
 skyhanni	everyday.server_history	misc.lastServers.enabled	Last Servers
-skyhanni	everyday.skill_tracker	skillProgress.enabled	Skill Progress
-skyhanni	everyday.skyblock_level_bar	misc.skyblockXPBar	SkyBlock XP Bar
-skyhanni	everyday.skyblock_xp	chat.skyBlockXPInChat	SkyBlock XP in Chat
-skyhanni	everyday.spooky	event.spooky.spookyChests.enabled	Spooky Chests
-skyhanni	everyday.winter	event.winter.islandCloseTime	Island Close Time
+skyhanni	everyday.skill_tracker#card#part	skillProgress.enabled	Skill Progress
+skyhanni	everyday.skyblock_level_bar#card	misc.skyblockXPBar	SkyBlock XP Bar
+skyhanni	everyday.skyblock_xp#part	chat.skyBlockXPInChat	SkyBlock XP in Chat
+skyhanni	everyday.spooky#part	event.spooky.spookyChests.enabled	Spooky Chests
+skyhanni	everyday.winter#part	event.winter.islandCloseTime	Island Close Time
 skyhanni	everyday.witch_stew	event.yearOfTheWitch.stewHelper	Stew Helper
-skyhanni	fishing.areas	fishing.seaCreatureTracker.enabled	Sea Creature Tracker
-skyhanni	fishing.barn_timer	fishing.barnTimer.enabled	Barn Fishing Timer
+skyhanni	fishing.areas#card	fishing.seaCreatureTracker.enabled	Sea Creature Tracker
+skyhanni	fishing.barn_timer#card	fishing.barnTimer.enabled	Barn Fishing Timer
 skyhanni	fishing.bite	fishing.fishingHookDisplay.enabled	Fishing Hook Display
 skyhanni	fishing.catch_name	fishing.fishedItemName.enabled	Fished Item Name
 skyhanni	fishing.charge_bottle	misc.chargeBottleNotification	Charge Bottle Notification
-skyhanni	fishing.clutter	fishing.chumBucketHider.enabled	Chum Bucket Hider
+skyhanni	fishing.clutter#part	fishing.chumBucketHider.enabled	Chum Bucket Hider
 skyhanni	fishing.compact_catch	fishing.shortenFishingMessage	Shorten Fishing Message
-skyhanni	fishing.fights	fishing.healthDisplay.enabled	Sea Creature Health
+skyhanni	fishing.fights#card	fishing.healthDisplay.enabled	Sea Creature Health
 skyhanni	fishing.golden_fish	fishing.trophyFishing.goldenFishTimer.enabled	Golden Fish Timer
 skyhanni	fishing.lava_view	fishing.lavaReplacement.enabled	Lava Replacement
 skyhanni	fishing.lootshare	fishing.lootshareRange	Lootshare Range
@@ -104,8 +106,8 @@ skyhanni	fishing.rare_highlight	fishing.rareCatches.highlight	Rare Catch Highlig
 skyhanni	fishing.sea_creatures	fishing.rareCatches.alertOwnCatches	Rare Catch Alert
 skyhanni	fishing.thunder_sparks	fishing.thunderSpark.highlight	Thunder Spark Highlight
 skyhanni	fishing.totem	fishing.totemOfCorruption.showOverlay	Totem of Corruption
-skyhanni	fishing.tracker	fishing.fishingProfitTracker.enabled	Fishing Profit Tracker
-skyhanni	fishing.trophy_collection	fishing.trophyFishing.display.enabled	Trophy Fishing Display
+skyhanni	fishing.tracker#card#part	fishing.fishingProfitTracker.enabled	Fishing Profit Tracker
+skyhanni	fishing.trophy_collection#part	fishing.trophyFishing.display.enabled	Trophy Fishing Display
 skyhanni	fishing.wormholes	fishing.wormholeFinder.enabled	Wormhole Finder
 skyhanni	foraging.beacon	foraging.foragingBeacon.enabled	Moonglade Beacon Solver
 skyhanni	foraging.capsule_filter	hunting.safari.critterCapsules.hideOnGround	Hide Critter Capsules
@@ -118,49 +120,49 @@ skyhanni	foraging.huntrap_guard	hunting.huntrapMisclick	Prevent Huntrap Misclick
 skyhanni	foraging.invisibug	hunting.mobHighlight.invisibug.enabled	Highlight Invisibugs
 skyhanni	foraging.lasso	hunting.lassoDisplay	Lasso Display
 skyhanni	foraging.phantoms	foraging.mutePhantoms	Mute Phantoms
-skyhanni	foraging.safari	hunting.safari.checklist.enabled	Safari Shard Checklist
-skyhanni	foraging.shards	hunting.shardTracker.enabled|hunting.huntingProfitTracker.enabled	Shard Tracker
-skyhanni	foraging.tree_gifts	foraging.tracker.enabled	Foraging Tracker
-skyhanni	foraging.tree_progress	foraging.trees.progress.enabled	Tree Progress Display
+skyhanni	foraging.safari#part	hunting.safari.checklist.enabled	Safari Shard Checklist
+skyhanni	foraging.shards#part	hunting.shardTracker.enabled|hunting.huntingProfitTracker.enabled	Shard Tracker
+skyhanni	foraging.tree_gifts#part	foraging.tracker.enabled	Foraging Tracker
+skyhanni	foraging.tree_progress#card	foraging.trees.progress.enabled	Tree Progress Display
 skyhanni	foraging.tree_quiet	foraging.trees.muteBreaking	Mute Tree Breaking
 skyhanni	garden.best_crop	garden.cropMilestones.next.bestDisplay	Best Crop Time
-skyhanni	garden.bps	garden.gardenBpsTracker.showDisplay	Blocks per Second
+skyhanni	garden.bps#card	garden.gardenBpsTracker.showDisplay	Blocks per Second
 skyhanni	garden.composter_upgrade	garden.composters.overlay	Composter Overlay
-skyhanni	garden.contest	garden.jacobContest.nextContest.display	Next Jacob's Contest
+skyhanni	garden.contest#part	garden.jacobContest.nextContest.display	Next Jacob's Contest
 skyhanni	garden.contest_cape	garden.jacobContest.zorroCapeProtection	Zorro's Cape Protection
 skyhanni	garden.contest_rewards	inventory.jacobFarmingContests.highlightRewards	Unclaimed Contest Rewards
-skyhanni	garden.crop_fever	garden.cropFeverTracker.enabled	Crop Fever Tracker
+skyhanni	garden.crop_fever#card	garden.cropFeverTracker.enabled	Crop Fever Tracker
 skyhanni	garden.dna_analyzer	garden.dnaAnalyzerSolver.enabled	DNA Analyzer Solver
-skyhanni	garden.farm_guide	garden.optimalSpeeds.showOnHUD	Optimal Speed
+skyhanni	garden.farm_guide#card#part	garden.optimalSpeeds.showOnHUD	Optimal Speed
 skyhanni	garden.farm_keys	garden.keyBind.enabled	Garden Key Binds
 skyhanni	garden.farm_start	garden.cropStartLocation.enabled	Crop Start Location
-skyhanni	garden.farming	garden.moneyPerHours.display	Money per Hour
-skyhanni	garden.fortune	garden.farmingFortunes.display	Farming Fortune Display
+skyhanni	garden.farming#part	garden.moneyPerHours.display	Money per Hour
+skyhanni	garden.fortune#card#part	garden.farmingFortunes.display	Farming Fortune Display
 skyhanni	garden.greenhouse	garden.greenhouse.showDisplay	Growth Cycle Timer
-skyhanni	garden.harvest_feast	event.feast.displayCurrentCrops	Harvest Feast Crops
-skyhanni	garden.lane_alerts	garden.farmingLane.laneSwitchNotification.enabled	Farming Lane
-skyhanni	garden.level	garden.gardenLevels.display	Garden Level Display
-skyhanni	garden.look	garden.yawPitchDisplay.enabled	Yaw and Pitch
+skyhanni	garden.harvest_feast#card	event.feast.displayCurrentCrops	Harvest Feast Crops
+skyhanni	garden.lane_alerts#part	garden.farmingLane.laneSwitchNotification.enabled	Farming Lane
+skyhanni	garden.level#part	garden.gardenLevels.display	Garden Level Display
+skyhanni	garden.look#card	garden.yawPitchDisplay.enabled	Yaw and Pitch
 skyhanni	garden.mantid	garden.pests.mantidDisplay.enabled	Mantid Display
 skyhanni	garden.pest_cooldown	garden.pests.pestTimer.enabled	Pest Timer
 skyhanni	garden.pest_finder	garden.pests.pestFinder.showDisplay|garden.pests.pestFinder.showPlotInWorld	Pest Finder
-skyhanni	garden.pest_profit	garden.pests.pestProfitTracker.enabled	Pest Profit Tracker
+skyhanni	garden.pest_profit#card	garden.pests.pestProfitTracker.enabled	Pest Profit Tracker
 skyhanni	garden.phantomleaf	garden.greenhouse.phantomleafSolver	Phantomleaf Solver
 skyhanni	garden.plot_cost	garden.plotPrice	Plot Price
-skyhanni	garden.rare_crops	garden.rareCropTracker.enabled	Rare Crop Tracker
+skyhanni	garden.rare_crops#card	garden.rareCropTracker.enabled	Rare Crop Tracker
 skyhanni	garden.shops	garden.skyMart.brassPrice|garden.anitaShop.medalProfitEnabled|garden.pests.pesthunterShop.profitEnabled	Garden Shop Prices
 skyhanni	garden.sprays	garden.pests.spray.displayEnabled	Spray Display
 skyhanni	garden.stereo	garden.pests.stereoHarmony.displayEnabled	Stereo Harmony
 skyhanni	garden.tool_level	garden.hoeLevelDisplay.enabled	Hoe Level Display
-skyhanni	garden.visitor_guard	garden.visitors.rewardWarning.preventRefusing|garden.visitors.rewardWarning.preventAcceptingHighLoss	Visitor Reward Warning
-skyhanni	garden.visitor_log	garden.visitors.dropsStatistics.enabled	Visitor Drop Statistics
+skyhanni	garden.visitor_guard#part	garden.visitors.rewardWarning.preventRefusing+garden.visitors.rewardWarning.preventAcceptingHighLoss	Visitor Reward Warning
+skyhanni	garden.visitor_log#part	garden.visitors.dropsStatistics.enabled	Visitor Drop Statistics
 skyhanni	garden.visitor_stock	garden.visitors.shoppingList.enabled	Visitor Shopping List
 skyhanni	garden.visitor_value	garden.visitors.inventory.showPrice	Visitor Price
 skyhanni	items.ah_compare	inventory.auctions.auctionsPriceComparison.enabled	Auction Price Comparison
 skyhanni	items.anvil	inventory.anvilCombineHelper	Anvil Combine Helper
 skyhanni	items.bazaar_limit	inventory.bazaar.dailyLimitTracker	Bazaar Daily Limit
 skyhanni	items.bazaar_reorder	inventory.bazaar.cancelledBuyOrderClipboard	Canceled Buy Order
-skyhanni	items.chocolate_factory	inventory.chocolateFactory.enabled+inventory.chocolateFactory.statsDisplay	Chocolate Factory Stats
+skyhanni	items.chocolate_factory#part	inventory.chocolateFactory.enabled+inventory.chocolateFactory.statsDisplay	Chocolate Factory Stats
 skyhanni	items.chocolate_shop	inventory.chocolateFactory.enabled+inventory.chocolateFactory.chocolateShopPrice.enabled	Chocolate Shop Price
 skyhanni	items.chronomatron	inventory.experimentationTable.addons.enabled	Experiment Add-ons
 skyhanni	items.city_project	event.cityProject.showMaterials	City Project
@@ -170,23 +172,23 @@ skyhanni	items.coral_fish	misc.coralFishHelper	Coral Fish Helper
 skyhanni	items.enchant_duplicates	inventory.enchantParsing.hideVanillaEnchants	Hide Vanilla Enchants
 skyhanni	items.enchant_lore	inventory.enchantParsing.colorParsing	Enchant Parsing
 skyhanni	items.evolving	inventory.evolvingItems.timeLeftInLore|inventory.evolvingItems.timeHeldInLore	Evolving Items
-skyhanni	items.experiment_profit	inventory.experimentationTable.experimentsProfitTracker.enabled	Experiments Profit Tracker
+skyhanni	items.experiment_profit#card#part	inventory.experimentationTable.experimentsProfitTracker.enabled	Experiments Profit Tracker
 skyhanni	items.guardian_check	inventory.experimentationTable.guardianReminder	Guardian Reminder
-skyhanni	items.hoppity_rabbits	inventory.chocolateFactory.enabled+inventory.chocolateFactory.strayRabbitTracker	Stray Tracker
+skyhanni	items.hoppity_rabbits#part	inventory.chocolateFactory.enabled+inventory.chocolateFactory.strayRabbitTracker	Stray Tracker
 skyhanni	items.inferno_minion	misc.minions.infernoProfitTracker.enabled	Inferno Minion Profit
 skyhanni	items.island_npcs	misc.stranded.highlightPlaceableNpcs	Placeable NPCs
 skyhanni	items.last_storage	misc.lastStorage.openLastStorage	Open Last Storage
 skyhanni	items.menu_focus	inventory.hideNotClickable.enabled	Hide Not Clickable Items
 skyhanni	items.menu_value	inventory.chestValueConfig.enabled	Chest Value
-skyhanni	items.minion_helper	misc.minions.minionConfigHelper	Minion Upgrade Helper
+skyhanni	items.minion_helper#part	misc.minions.minionConfigHelper	Minion Upgrade Helper
 skyhanni	items.npc_limit	misc.npcDayLimitTracker.enabled	NPC Daily Limit
 skyhanni	items.pet_active	misc.pets.highlightInMenu.enabled	Highlight Active Pet
 skyhanni	items.pet_xp	misc.pets.petExperienceToolTip.petDisplay	Pet Experience Tooltip
 skyhanni	items.quick_craft	inventory.quickCraftingConfirmation	Quick Craft Confirmation
 skyhanni	items.reforge	inventory.helper.reforge.enabled	Reforge Helper
-skyhanni	items.sack_contents	inventory.sackDisplay.enabled	Sack Display
+skyhanni	items.sack_contents#part	inventory.sackDisplay.enabled	Sack Display
 skyhanni	items.sell_method	inventory.bazaar.bestSellMethod	Best Sell Method
-skyhanni	items.stonks	event.stonksAuction.countdown|event.stonksAuction.newRoundAlert	Stonks Auction
+skyhanni	items.stonks#part	event.stonksAuction.countdown|event.stonksAuction.newRoundAlert	Stonks Auction
 skyhanni	items.superpairs	inventory.experimentationTable.superpairs.clickedItemsVisible.enabled	Superpairs Clicked Items
 skyhanni	items.trade_value	inventory.trade.enabled	Trade Value
 skyhanni	items.tuning	inventory.statsTuning.selectedStats|inventory.statsTuning.points	Stats Tuning
@@ -195,22 +197,22 @@ skyhanni	items.value	inventory.estimatedItemValues.enabled	Estimated Item Value
 skyhanni	items.wardrobe	inventory.customWardrobe.enabled	Custom Wardrobe
 skyhanni	mining.area_walls	mining.crystalHollowsAreaWalls.enabled	Area Walls
 skyhanni	mining.carpets	mining.commissionsBlocksColor.enabled	Commission Blocks Color
-skyhanni	mining.corpse_profit	mining.glaciteMineshaft.corpseTracker.enabled|mining.mineshaft.profitPerCorpseLoot	Corpse Tracker
-skyhanni	mining.dailies	mining.kingTalisman.enabled|mining.fallenStarCult.enabled|mining.donExpressoFeedingReminder	Dwarven Mines Reminders
-skyhanni	mining.events	mining.miningEvent.enabled	Mining Event Tracker
-skyhanni	mining.flowstate	mining.flowstateHelper.enabled	Flowstate Helper
-skyhanni	mining.fossil_profit	mining.fossilExcavator.profitTracker.enabled	Fossil Excavator Profit
+skyhanni	mining.corpse_profit#card	mining.glaciteMineshaft.corpseTracker.enabled|mining.mineshaft.profitPerCorpseLoot	Corpse Tracker
+skyhanni	mining.dailies#part	mining.kingTalisman.enabled|mining.fallenStarCult.enabled|mining.donExpressoFeedingReminder	Dwarven Mines Reminders
+skyhanni	mining.events#part	mining.miningEvent.enabled	Mining Event Tracker
+skyhanni	mining.flowstate#card	mining.flowstateHelper.enabled	Flowstate Helper
+skyhanni	mining.fossil_profit#card	mining.fossilExcavator.profitTracker.enabled	Fossil Excavator Profit
 skyhanni	mining.fossil_solver	mining.fossilExcavator.solver.enabled	Fossil Excavator Solver
-skyhanni	mining.gem_profit	mining.gemstoneMoneyPerHour.enabled	Gemstone Money per Hour
+skyhanni	mining.gem_profit#card	mining.gemstoneMoneyPerHour.enabled	Gemstone Money per Hour
 skyhanni	mining.metal	mining.metalDetector.metalDetectorSolver	Metal Detector Solver
-skyhanni	mining.mineshaft	mining.mineshaftPityDisplay.enabled	Mineshaft Pity Display
+skyhanni	mining.mineshaft#part	mining.mineshaftPityDisplay.enabled	Mineshaft Pity Display
 skyhanni	mining.monolith	mining.darkMonolith.highlight.enabled|mining.darkMonolith.beacon.enabled	Dark Monolith
-skyhanni	mining.nucleus_profit	mining.crystalNucleusTracker.enabled	Crystal Nucleus Tracker
-skyhanni	mining.powder	mining.powderTracker.enabled	Powder Tracker
+skyhanni	mining.nucleus_profit#card	mining.crystalNucleusTracker.enabled	Crystal Nucleus Tracker
+skyhanni	mining.powder#part	mining.powderTracker.enabled	Powder Tracker
 skyhanni	mining.precision_target	mining.highlightPrecisionMiningParticles	Precision Mining Helper
 skyhanni	mining.scrap_fetch	mining.fossilExcavator.scrapGFS.enabled	Suspicious Scrap from Sacks
 skyhanni	mining.treasure_chests	mining.powderChestTimer.enabled	Powder Chest Timer
-skyhanni	mining.tunnels_map	mining.tunnelMaps.enable	Tunnel Maps
+skyhanni	mining.tunnels_map#card#part	mining.tunnelMaps.enable	Tunnel Maps
 skyhanni	performance.close_particles	misc.particleHiders.hideCloseParticles	Close Particles
 skyhanni	performance.distance	misc.hideFarEntities.enabled	Hide Far Entities
 skyhanni	performance.drop_outline	misc.glowingDroppedItems	Glowing Dropped Items
@@ -219,17 +221,17 @@ skyhanni	performance.horsezooka	rift.horsezookaHider	Horsezooka Hider
 skyhanni	performance.stereo	misc.muteStereoPants	Mute Stereo Pants
 skyhanni	social.discord	gui.discordRPC.enabled	Discord Rich Presence
 skyhanni	world.chat_coords	misc.patcherCoordsWaypoint.enabled	Patcher Coords Waypoint
-skyhanni	world.diana_burrows	event.diana.guess|event.diana.burrowsNearbyDetection	Diana Burrows
-skyhanni	world.diana_crown	inventory.itemAbilities.crownOfAvarice.enable	Crown of Avarice Counter
-skyhanni	world.diana_loot	event.diana.dianaProfitTracker.enabled	Diana Profit Tracker
-skyhanni	world.diana_mobs	event.diana.mythologicalMobtracker.enabled	Mythological Mob Tracker
-skyhanni	world.diana_rare	event.diana.highlightRareMobs	Highlight Rare Diana Mobs
+skyhanni	world.diana_burrows#part	event.diana.guess|event.diana.burrowsNearbyDetection	Diana Burrows
+skyhanni	world.diana_crown#card#part	inventory.itemAbilities.crownOfAvarice.enable	Crown of Avarice Counter
+skyhanni	world.diana_loot#card	event.diana.dianaProfitTracker.enabled	Diana Profit Tracker
+skyhanni	world.diana_mobs#card	event.diana.mythologicalMobtracker.enabled	Mythological Mob Tracker
+skyhanni	world.diana_rare#part	event.diana.highlightRareMobs	Highlight Rare Diana Mobs
 skyhanni	world.diana_share	event.diana.rareMobsSharing.enabled	Rare Diana Mobs Sharing
 skyhanni	world.diana_spade_sound	event.diana.muteBuggedSpade	Mute Bugged Spade
 skyhanni	world.enigma_souls	rift.enigmaSoulWaypoints.enabled	Enigma Soul Waypoints
 skyhanni	world.glowing_mushrooms	misc.glowingMushroomHighlighter.enabled	Glowing Mushrooms
 skyhanni	world.hoppity_call	event.hoppityEggs.hoppityCallWarning.enabled	Hoppity Call Warning
-skyhanni	world.hoppity_eggs	event.hoppityEggs.waypoints.enabled|event.hoppityEggs.unclaimedEggs.enabled	Hoppity Eggs
+skyhanni	world.hoppity_eggs#part	event.hoppityEggs.waypoints.enabled|event.hoppityEggs.unclaimedEggs.enabled	Hoppity Eggs
 skyhanni	world.hoppity_fish	event.hoppityEggs.preventMissingRabbitTheFish	Rabbit the Fish
 skyhanni	world.mirror_routes	rift.area.mirrorverse.lavaMazeConfig.enabled|rift.area.mirrorverse.upsideDownParkour.enabled|rift.area.mirrorverse.tubulatorConfig.enabled	Mirrorverse Parkours
 skyhanni	world.relics	misc.spiderRelicPathfinder	Spider's Den Relics
@@ -237,30 +239,30 @@ skyhanni	world.rift_agaricus	rift.area.dreadfarm.agaricusCap	Agaricus Cap
 skyhanni	world.rift_berberis	rift.area.dreadfarm.wiltedBerberis.enabled	Wilted Berberis
 skyhanni	world.rift_blobbercysts	rift.area.colosseum.highlightBlobbercysts	Blobbercysts
 skyhanni	world.rift_creatures	rift.area.wyldWoods.larvas.highlight|rift.area.wyldWoods.odonata.highlight	Larvas and Odonata
-skyhanni	world.rift_crux	rift.cruxTalisman.enabled	Crux Talisman Display
+skyhanni	world.rift_crux#card	rift.cruxTalisman.enabled	Crux Talisman Display
 skyhanni	world.rift_dance	rift.area.mirrorverse.danceRoomHelper.enabled	Dance Room Helper
 skyhanni	world.rift_effigies	rift.area.stillgoreChateau.bloodEffigies.enabled	Blood Effigies
 skyhanni	world.rift_gecko	rift.area.mountaintop.sunGecko.enabled	Sun Gecko
 skyhanni	world.rift_hearts	rift.area.stillgoreChateau.highlightSplatterHearts	Splatter Hearts
 skyhanni	world.rift_kloon	rift.area.westVillage.hacking.solver	Kloon Hacking Solver
 skyhanni	world.rift_metal	rift.area.livingCave.livingMetal.enabled	Living Metal
-skyhanni	world.rift_motes	rift.motes.showPrice	Motes Price
+skyhanni	world.rift_motes#part	rift.motes.showPrice	Motes Price
 skyhanni	world.rift_orbs	rift.motesOrbs.enabled	Motes Orbs
 skyhanni	world.rift_pillar	rift.temporalPillarDodge	Temporal Pillar Dodge
 skyhanni	world.rift_shy	rift.area.wyldWoods.shyWarning	Shy Crux Warning
 skyhanni	world.rift_snake	rift.area.livingCave.snakeHelper.highlight	Living Metal Snake
-skyhanni	world.rift_suit	rift.area.livingCave.livingMetalSuitProgress.enabled	Living Metal Suit
-skyhanni	world.rift_time	rift.timer.enabled	Rift Timer
+skyhanni	world.rift_suit#card	rift.area.livingCave.livingMetalSuitProgress.enabled	Living Metal Suit
+skyhanni	world.rift_time#card#part	rift.timer.enabled	Rift Timer
 skyhanni	world.rift_timite	rift.area.mountaintop.timite.enabled	Timite
-skyhanni	world.rift_vermin	rift.area.westVillage.verminTracker.enabled	Vermin Tracker
+skyhanni	world.rift_vermin#card#part	rift.area.westVillage.verminTracker.enabled	Vermin Tracker
 skyhanni	world.rift_volt	rift.area.dreadfarm.voltCrux.voltWarning|rift.area.dreadfarm.voltCrux.voltRange	Volt Crux
-skyhanni	world.shiny_pigs	event.yearOfThePig.shinyOrbTracker.enabled	Shiny Orb Tracker
+skyhanni	world.shiny_pigs#part	event.yearOfThePig.shinyOrbTracker.enabled	Shiny Orb Tracker
 skyhanni	world.teleport_pads	misc.teleportPad.compactName	Teleport Pad Names
 skyhanni	world.tia_relays	inventory.helper.tiaRelay.soundHelper|inventory.helper.tiaRelay.nextWaypoint	Tia Relays
-skyblocker	combat.blaze_daggers	slayers.blazeSlayer.attunementHighlights	Attunement Highlights
+skyblocker	combat.blaze_daggers#part	slayers.blazeSlayer.attunementHighlights	Attunement Highlights
 skyblocker	combat.boss_rewards	slayers.highlightUnclaimedRewards	Unclaimed Boss Rewards
-skyblocker	combat.damage	uiAndVisuals.compactDamage.enabled	Compact Damage
-skyblocker	combat.dojo	crimsonIsle.dojo.enableForceHelper|crimsonIsle.dojo.enableDisciplineHelper|crimsonIsle.dojo.enableTenacityHelper	Dojo Helpers
+skyblocker	combat.damage#part	uiAndVisuals.compactDamage.enabled	Compact Damage
+skyblocker	combat.dojo#part	crimsonIsle.dojo.enableForceHelper|crimsonIsle.dojo.enableDisciplineHelper|crimsonIsle.dojo.enableTenacityHelper	Dojo Helpers
 skyblocker	combat.ender_nodes	otherLocations.end.enableEnderNodeHelper	Ender Node Helper
 skyblocker	combat.enderman_sounds	otherLocations.end.muteEndermanSounds	Mute Enderman Sounds
 skyblocker	combat.etherwarp	uiAndVisuals.teleportOverlay.enableTeleportOverlays+uiAndVisuals.teleportOverlay.enableEtherTransmission	Teleport Overlay
@@ -271,10 +273,10 @@ skyblocker	combat.kuudra_poison	crimsonIsle.kuudra.noArrowPoisonWarning	No Arrow
 skyblocker	combat.kuudra_spots	crimsonIsle.kuudra.pearlWaypoints|crimsonIsle.kuudra.safeSpotWaypoints	Kuudra Pearl Waypoints
 skyblocker	combat.kuudra_supplies	crimsonIsle.kuudra.supplyWaypoints	Kuudra Supply Waypoints
 skyblocker	combat.melon	slayers.vampireSlayer.enableHealingMelonIndicator	Healing Melon Indicator
-skyblocker	combat.slayer	slayers.enableHud	Slayer HUD
+skyblocker	combat.slayer#part	slayers.enableHud	Slayer HUD
 skyblocker	combat.slayer_minibosses	slayers.miniBossSpawnAlert	Miniboss Spawn Alert
 skyblocker	combat.trevor	otherLocations.barn.enablePeltAnimalHighlighter	Trapper Animal Highlighter
-skyblocker	combat.vampire	slayers.vampireSlayer.enableSteakStakeIndicator|slayers.vampireSlayer.enableManiaIndicator	Vampire Slayer Indicators
+skyblocker	combat.vampire#part	slayers.vampireSlayer.enableSteakStakeIndicator|slayers.vampireSlayer.enableManiaIndicator	Vampire Slayer Indicators
 skyblocker	combat.void_glyph	slayers.endermanSlayer.enableYangGlyphsNotification|slayers.endermanSlayer.highlightBeacons	Yang Glyphs
 skyblocker	combat.void_heads	slayers.endermanSlayer.highlightNukekubiHeads	Nukekubi Heads
 skyblocker	combat.void_laser	slayers.endermanSlayer.lazerTimer	Laser Timer
@@ -284,19 +286,19 @@ skyblocker	dungeons.blood	dungeons.bloodCampHelper	Blood Camp Helper
 skyblocker	dungeons.boulder	dungeons.puzzleSolvers.solveBoulder	Boulder Solver
 skyblocker	dungeons.chest_profit	dungeons.dungeonChestProfit.enableProfitCalculator	Dungeon Chest Profit
 skyblocker	dungeons.creeper	dungeons.puzzleSolvers.creeperSolver	Creeper Beams Solver
-skyblocker	dungeons.croesus	dungeons.croesusHelper	Croesus Helper
-skyblocker	dungeons.devices	dungeons.devices.solveLightsOn|dungeons.devices.solveTargetPractice	Lights On and Target Practice
-skyblocker	dungeons.door_keys	dungeons.doorHighlight.enableDoorHighlight|dungeons.highlightDoorKeys	Door Highlight
+skyblocker	dungeons.croesus#part	dungeons.croesusHelper	Croesus Helper
+skyblocker	dungeons.devices#part	dungeons.devices.solveLightsOn|dungeons.devices.solveTargetPractice	Lights On and Target Practice
+skyblocker	dungeons.door_keys#part	dungeons.doorHighlight.enableDoorHighlight|dungeons.highlightDoorKeys	Door Highlight
 skyblocker	dungeons.guardians	dungeons.theProfessor.floor3GuardianHealthDisplay	Guardian Health
 skyblocker	dungeons.ice_fill	dungeons.puzzleSolvers.solveIceFill	Ice Fill Solver
 skyblocker	dungeons.leap	dungeons.leapOverlay.enableLeapOverlay	Leap Overlay
 skyblocker	dungeons.livid	dungeons.livid.enableLividColorBoundingBox|dungeons.livid.enableLividColorGlow	Livid Color
-skyblocker	dungeons.map	dungeons.dungeonMap.enableMap	Dungeon Map
-skyblocker	dungeons.party_finder	dungeons.fancyPartyFinder	Fancy Party Finder
+skyblocker	dungeons.map#part	dungeons.dungeonMap.enableMap	Dungeon Map
+skyblocker	dungeons.party_finder#part	dungeons.fancyPartyFinder	Fancy Party Finder
 skyblocker	dungeons.quiz	dungeons.puzzleSolvers.solveTrivia	Trivia Solver
 skyblocker	dungeons.rare_room	dungeons.rareRoomAlert.enabled	Rare Room Alert
-skyblocker	dungeons.room_marks	dungeons.secretWaypoints.enableSecretWaypoints	Secret Waypoints
-skyblocker	dungeons.score	dungeons.dungeonScore.enableScoreHUD	Dungeon Score HUD
+skyblocker	dungeons.room_marks#part	dungeons.secretWaypoints.enableSecretWaypoints	Secret Waypoints
+skyblocker	dungeons.score#part	dungeons.dungeonScore.enableScoreHUD	Dungeon Score HUD
 skyblocker	dungeons.silverfish	dungeons.puzzleSolvers.solveSilverfish	Silverfish Solver
 skyblocker	dungeons.simon_says	dungeons.devices.solveSimonSays	Simon Says Solver
 skyblocker	dungeons.starred	dungeons.starredMobGlow	Starred Mob Glow
@@ -311,27 +313,27 @@ skyblocker	dungeons.water_board	dungeons.puzzleSolvers.waterboardOneFlow	Water B
 skyblocker	dungeons.weirdos	dungeons.puzzleSolvers.solveThreeWeirdos	Three Weirdos Solver
 skyblocker	everyday.cakes	helpers.enableNewYearCakesHelper	New Year Cakes Helper
 skyblocker	everyday.calculator	uiAndVisuals.inputCalculator.enabled	Input Calculator
-skyblocker	everyday.carnival	helpers.carnival.catchAFishHelper|helpers.carnival.zombieShootoutHelper	Carnival Helpers
+skyblocker	everyday.carnival#part	helpers.carnival.catchAFishHelper|helpers.carnival.zombieShootoutHelper	Carnival Helpers
 skyblocker	everyday.chat_confirm	chat.confirmationPromptHelper	Confirmation Prompt Helper
-skyblocker	everyday.great_spook	helpers.greatSpookEvent.enableMathTeacherHelper	Math Teacher Helper
-skyblocker	everyday.jerry	helpers.jerry.enableJerryTimer	Jerry Timer
+skyblocker	everyday.great_spook#part	helpers.greatSpookEvent.enableMathTeacherHelper	Math Teacher Helper
+skyblocker	everyday.jerry#card#part	helpers.jerry.enableJerryTimer	Jerry Timer
 skyblocker	everyday.quicknav	quickNav.enableQuickNav	Quick Navigation
-skyblocker	everyday.quiver	general.quiverWarning.enableQuiverWarning	Quiver Warning
+skyblocker	everyday.quiver#part	general.quiverWarning.enableQuiverWarning	Quiver Warning
 skyblocker	everyday.raffle	helpers.centuryRaffle.enableRaffleTaskHighlight	Raffle Task Highlight
-skyblocker	everyday.skyblock_xp	chat.skyblockXpMessages	SkyBlock XP Messages
-skyblocker	everyday.warp_alias	general.shortcuts.enableShortcuts+general.shortcuts.enableCommandShortcuts	Command Shortcuts
-skyblocker	fishing.barn_timer	helpers.fishing.seaCreatureTimerNotification	Sea Creature Timer
+skyblocker	everyday.skyblock_xp#part	chat.skyblockXpMessages	SkyBlock XP Messages
+skyblocker	everyday.warp_alias#part	general.shortcuts.enableShortcuts+general.shortcuts.enableCommandShortcuts	Command Shortcuts
+skyblocker	fishing.barn_timer#card	helpers.fishing.seaCreatureTimerNotification	Sea Creature Timer
 skyblocker	fishing.bite	helpers.fishing.enableFishingHelper	Fishing Helper
 skyblocker	foraging.beacon	foraging.moongladeMarsh.enableTunerSolver	Tuner Solver
-skyblocker	foraging.critters	hunting.moongladeMobs.highlightShellwise|hunting.moongladeMobs.highlightCoralot|hunting.torrhusMobs.highlightBlueJay	Hunting Mob Highlights
+skyblocker	foraging.critters#part	hunting.moongladeMobs.highlightShellwise|hunting.moongladeMobs.highlightCoralot|hunting.torrhusMobs.highlightBlueJay	Hunting Mob Highlights
 skyblocker	foraging.desert_temple	foraging.torrhusCanyon.solveDesertTemplePuzzles	Desert Temple Puzzles
-skyblocker	foraging.floor_drops	hunting.floorDrops.highlightFloorDrops	Floor Drops
+skyblocker	foraging.floor_drops#part	hunting.floorDrops.highlightFloorDrops	Floor Drops
 skyblocker	foraging.honeyhive	foraging.torrhusCanyon.enableHoneyhiveHighlighter	Honeyhive Highlighter
-skyblocker	foraging.hunting_box	hunting.huntingBox.enabled	Hunting Box Helper
+skyblocker	foraging.hunting_box#part	hunting.huntingBox.enabled	Hunting Box Helper
 skyblocker	foraging.invisibug	hunting.moongladeMobs.highlightInvisibug	Highlight Invisibug
 skyblocker	foraging.phantoms	hunting.moongladeMobs.silencePhantoms|hunting.safari.silencePhantoms	Silence Phantoms
 skyblocker	foraging.plants	foraging.moongladeMarsh.enableLushlilacHighlighter|foraging.moongladeMarsh.enableSeaLumiesHighlighter|foraging.torrhusCanyon.enableRubyVeilshroomHighlighter	Plant Highlighters
-skyblocker	foraging.sweep	foraging.sweepOverlay.enableSweepOverlay	Sweep Overlay
+skyblocker	foraging.sweep#card#part	foraging.sweepOverlay.enableSweepOverlay	Sweep Overlay
 skyblocker	foraging.terracotta	foraging.moongladeMarsh.solveForestTemplePuzzle	Forest Temple Puzzle
 skyblocker	foraging.throwing_axe	foraging.sweepOverlay.enableThrownAbilityOverlay	Thrown Axe Overlay
 skyblocker	garden.greenhouse	farming.greenhouse.enabled	Greenhouse Helper
@@ -339,8 +341,8 @@ skyblocker	garden.mouse_lock	farming.mouseLock.lockMouseTool	Mouse Lock
 skyblocker	garden.pest_finder	farming.pestHighlighter.enabled	Pest Highlighter
 skyblocker	garden.plot_map	farming.plotsWidget.enabled	Garden Plots Widget
 skyblocker	garden.stereo	farming.pestHighlighter.vinylHighlighter	Vinyl Highlighter
-skyblocker	garden.visitor_stock	farming.visitorHelper.enabled	Visitor Helper
-skyblocker	items.accessories	helpers.enableAccessoriesHelperWidget	Accessories Helper
+skyblocker	garden.visitor_stock#part	farming.visitorHelper.enabled	Visitor Helper
+skyblocker	items.accessories#part	helpers.enableAccessoriesHelperWidget	Accessories Helper
 skyblocker	items.ah_browser	uiAndVisuals.fancyAuctionHouse.enabled	Fancy Auction House
 skyblocker	items.ah_search	uiAndVisuals.searchOverlay.enableAuctionHouse|uiAndVisuals.searchOverlay.enableBazaar	Search Overlay
 skyblocker	items.anvil	helpers.enableAnvilHelper	Anvil Helper
@@ -349,77 +351,77 @@ skyblocker	items.bazaar_orders	helpers.bazaar.enableOrderTracker	Bazaar Order Tr
 skyblocker	items.bazaar_quantity	uiAndVisuals.bazaarQuickQuantities.enabled	Bazaar Quick Quantities
 skyblocker	items.bazaar_reorder	helpers.bazaar.enableReorderHelper	Bazaar Reorder Helper
 skyblocker	items.calendar_time	helpers.enableDateCalculator	Date Calculator
-skyblocker	items.chocolate_factory	helpers.chocolateFactory.enableChocolateFactoryHelper	Chocolate Factory Helper
+skyblocker	items.chocolate_factory#part	helpers.chocolateFactory.enableChocolateFactoryHelper	Chocolate Factory Helper
 skyblocker	items.chronomatron	helpers.experiments.enableChronomatronSolver	Chronomatron Solver
 skyblocker	items.compactor	uiAndVisuals.compactorDeletorPreview	Compactor and Deletor Preview
 skyblocker	items.cooldown_slots	uiAndVisuals.itemCooldown.enableItemCooldowns	Item Cooldowns
 skyblocker	items.dungeon_quality	general.itemTooltip.dungeonQuality	Dungeon Quality Tooltip
 skyblocker	items.dungeon_salvage	dungeons.salvageHelper	Salvage Helper
-skyblocker	items.equipment	uiAndVisuals.showEquipmentInInventory	Equipment in Inventory
+skyblocker	items.equipment#part	uiAndVisuals.showEquipmentInInventory	Equipment in Inventory
 skyblocker	items.evolving	general.itemTooltip.enableEvolvingItemProgress	Evolving Item Progress
 skyblocker	items.fuel_bar	mining.enableDrillFuel	Drill Fuel
 skyblocker	items.george	general.itemTooltip.enableGeorgePrice	George Price
 skyblocker	items.menu_value	uiAndVisuals.chestValue.enableChestValue	Chest Value
-skyblocker	items.museum	uiAndVisuals.museumOverlay	Museum Overlay
+skyblocker	items.museum#part	uiAndVisuals.museumOverlay	Museum Overlay
 skyblocker	items.price_tooltips	general.itemTooltip.enableLowestBIN|general.itemTooltip.enableBazaarPrice|general.itemTooltip.enableNPCPrice	Price Tooltips
 skyblocker	items.rarity_background	general.itemInfoDisplay.itemRarityBackgrounds	Item Rarity Backgrounds
-skyblocker	items.recipe_book	general.itemList.enableRecipeBook|general.itemList.enableItemList	Item List
-skyblocker	items.search	uiAndVisuals.inventorySearch.ctrlK	Inventory Search
-skyblocker	items.slot_text	uiAndVisuals.slotText.slotTextToggled	Slot Text
-skyblocker	items.storage	uiAndVisuals.storageOverlay.enabled	Storage Overlay
+skyblocker	items.recipe_book#part	general.itemList.enableRecipeBook|general.itemList.enableItemList	Item List
+skyblocker	items.search#part	uiAndVisuals.inventorySearch.ctrlK	Inventory Search
+skyblocker	items.slot_text#part	uiAndVisuals.slotText.slotTextToggled	Slot Text
+skyblocker	items.storage#part	uiAndVisuals.storageOverlay.enabled	Storage Overlay
 skyblocker	items.superpairs	helpers.experiments.enableSuperpairsSolver	Superpairs Solver
 skyblocker	items.ultrasequencer	helpers.experiments.enableUltrasequencerSolver	Ultrasequencer Solver
 skyblocker	items.value	general.itemTooltip.enableEstimatedItemValue	Estimated Item Value
 skyblocker	items.wand_preview	helpers.buildersWand.enableBuildersWandPreview	Builder's Wand Preview
-skyblocker	items.wardrobe	helpers.enableWardrobeHelper	Wardrobe Helper
+skyblocker	items.wardrobe#part	helpers.enableWardrobeHelper	Wardrobe Helper
 skyblocker	items.wiki	general.wikiLookup.enableWikiLookup	Wiki Lookup
 skyblocker	mining.carpets	mining.dwarvenMines.enableCarpetHighlighter	Carpet Highlighter
 skyblocker	mining.commission_menu	mining.commissionHighlight	Commission Highlight
-skyblocker	mining.compass	mining.crystalsWaypoints.enabled+mining.crystalsWaypoints.wishingCompassSolver	Wishing Compass Solver
-skyblocker	mining.corpse_profit	mining.glacite.enableCorpseProfitTracker	Corpse Profit Tracker
+skyblocker	mining.compass#part	mining.crystalsWaypoints.enabled+mining.crystalsWaypoints.wishingCompassSolver	Wishing Compass Solver
+skyblocker	mining.corpse_profit#card	mining.glacite.enableCorpseProfitTracker	Corpse Profit Tracker
 skyblocker	mining.fetchur	mining.dwarvenMines.solveFetchur	Fetchur Solver
 skyblocker	mining.fossil_muncher	mining.glacite.solveFossilMuncher	Fossil Muncher Solver
 skyblocker	mining.fossil_solver	mining.glacite.fossilSolver	Fossil Solver
-skyblocker	mining.hollows_locations	mining.crystalsWaypoints.enabled	Crystals Waypoints
-skyblocker	mining.hollows_map	mining.crystalsHud.enabled	Crystals HUD
+skyblocker	mining.hollows_locations#part	mining.crystalsWaypoints.enabled	Crystals Waypoints
+skyblocker	mining.hollows_map#card#part	mining.crystalsHud.enabled	Crystals HUD
 skyblocker	mining.metal	mining.crystalHollows.metalDetectorHelper	Metal Detector Helper
-skyblocker	mining.mineshaft_marks	mining.glacite.enableCorpseFinder	Corpse Finder
+skyblocker	mining.mineshaft_marks#part	mining.glacite.enableCorpseFinder	Corpse Finder
 skyblocker	mining.pickobulus	mining.pickobulusHelper.enablePickobulusHelper	Pickobulus Helper
 skyblocker	mining.puzzler	mining.dwarvenMines.solvePuzzler	Puzzler Solver
 skyblocker	mining.treasure_chests	mining.crystalHollows.chestHighlighter	Chest Highlighter
 skyblocker	performance.held_still	uiAndVisuals.cancelComponentUpdateAnimation	Cancel Item Update Animation
 skyblocker	performance.smooth_teleport	uiAndVisuals.smoothAOTE.enableInstantTransmission|uiAndVisuals.smoothAOTE.enableEtherTransmission|uiAndVisuals.smoothAOTE.enableWitherImpact	Smooth Teleports
 skyblocker	social.discord	misc.richPresence.enableRichPresence	Discord Rich Presence
-skyblocker	world.barn_clues	otherLocations.barn.solveHungryHiker|otherLocations.barn.solveTreasureHunter	Barn Solvers
+skyblocker	world.barn_clues#part	otherLocations.barn.solveHungryHiker|otherLocations.barn.solveTreasureHunter	Barn Solvers
 skyblocker	world.chat_coords	uiAndVisuals.waypoints.enableChatWaypoints	Chat Waypoints
-skyblocker	world.diana_burrows	helpers.mythologicalRitual.enableMythologicalRitualHelper	Mythological Ritual Helper
+skyblocker	world.diana_burrows#part	helpers.mythologicalRitual.enableMythologicalRitualHelper	Mythological Ritual Helper
 skyblocker	world.enigma_souls	otherLocations.rift.enigmaSoulWaypoints	Enigma Soul Waypoints
 skyblocker	world.fairy_souls	helpers.fairySouls.enableFairySoulsHelper	Fairy Souls Helper
 skyblocker	world.glowing_mushrooms	otherLocations.barn.enableGlowingMushroomHelper	Glowing Mushroom Helper
-skyblocker	world.hoppity_eggs	helpers.chocolateFactory.enableEggFinder	Egg Finder
-skyblocker	world.mcgrubber	otherLocations.rift.autoDetectMcGrubber	McGrubber Detection
+skyblocker	world.hoppity_eggs#part	helpers.chocolateFactory.enableEggFinder	Egg Finder
+skyblocker	world.mcgrubber#card	otherLocations.rift.autoDetectMcGrubber	McGrubber Detection
 skyblocker	world.mirror_routes	otherLocations.rift.mirrorverseWaypoints	Mirrorverse Waypoints
 skyblocker	world.relics	otherLocations.spidersDen.relics.enableRelicsHelper	Relics Helper
 skyblocker	world.rift_blobbercysts	otherLocations.rift.blobbercystGlow	Blobbercyst Glow
 skyblocker	world.rift_effigies	slayers.vampireSlayer.enableEffigyWaypoints	Effigy Waypoints
-sbo	combat.cocoon	Rare Mobs[Spawn Messages].cocoonAlert	Cocoon Alert
+sbo	combat.cocoon#part	Rare Mobs[Spawn Messages].cocoonAlert	Cocoon Alert
 sbo	combat.fire_freeze	Rare Mobs[Alerts].fireFreezeTimer	Fire Freeze Timer
 sbo	combat.shuriken	Rare Mobs[Alerts].noShurikenOverlay	No Shuriken Overlay
-sbo	everyday.distance_enchants	Tools[Overlays].bobberOverlay|Tools[Overlays].legionOverlay	Bobber and Legion Overlay
-sbo	everyday.helmet_ledger	Trackers[Trackers].archfiendTracker	Archfiend Tracker
-sbo	everyday.pickup_log	Tools[Overlays].pickuplogOverlay	Pickup Log Overlay
-sbo	performance.far_terrain	Performance[Chunk Cache].hubChunkCache	Hub Chunk Cache
+sbo	everyday.distance_enchants#card	Tools[Overlays].bobberOverlay|Tools[Overlays].legionOverlay	Bobber and Legion Overlay
+sbo	everyday.helmet_ledger#card	Trackers[Trackers].archfiendTracker	Archfiend Tracker
+sbo	everyday.pickup_log#card	Tools[Overlays].pickuplogOverlay	Pickup Log Overlay
+sbo	performance.far_terrain#part	Performance[Chunk Cache].hubChunkCache	Hub Chunk Cache
 sbo	world.chat_coords	Chat[Chat Waypoints].patcherWaypoints	Patcher Waypoints
-sbo	world.diana_burrows	Burrows[Guesses].arrowGuess|Burrows[Guesses].spadeGuess|Burrows[Guesses].closeBurrowDetection	Burrow Guesses
-sbo	world.diana_crown	Trackers[Trackers].coaTracker	Crown of Avarice Tracker
-sbo	world.diana_info	Rare Mobs[Alerts].mythosMobHp	Mythos Mob HP
-sbo	world.diana_loot	Trackers[Trackers].lootTracker	Loot Tracker
-sbo	world.diana_magic_find	Trackers[Trackers].magicFindTracker	Magic Find Tracker
-sbo	world.diana_mobs	Trackers[Trackers].mobTracker	Mob Tracker
-sbo	world.diana_rare	Rare Mobs[Highlight].HighlightRareMobs|Rare Mobs[Spawn Title].rareMobSpawnTitle	Rare Mob Highlight
-sbo	world.diana_rates	Trackers[Trackers].statsTracker	Stats Tracker
-sbo	world.diana_share	Rare Mobs[Sharing].shareRareMob|Rare Mobs[Sharing].receiveRareMob	Rare Mob Sharing
+sbo	world.diana_burrows#part	Burrows[Guesses].arrowGuess|Burrows[Guesses].spadeGuess|Burrows[Guesses].closeBurrowDetection	Burrow Guesses
+sbo	world.diana_crown#card#part	Trackers[Trackers].coaTracker	Crown of Avarice Tracker
+sbo	world.diana_info#card#part	Rare Mobs[Alerts].mythosMobHp	Mythos Mob HP
+sbo	world.diana_loot#card	Trackers[Trackers].lootTracker	Loot Tracker
+sbo	world.diana_magic_find#card	Trackers[Trackers].magicFindTracker	Magic Find Tracker
+sbo	world.diana_mobs#card	Trackers[Trackers].mobTracker	Mob Tracker
+sbo	world.diana_rare#part	Rare Mobs[Highlight].HighlightRareMobs|Rare Mobs[Spawn Title].rareMobSpawnTitle	Rare Mob Highlight
+sbo	world.diana_rates#card	Trackers[Trackers].statsTracker	Stats Tracker
+sbo	world.diana_share#part	Rare Mobs[Sharing].shareRareMob|Rare Mobs[Sharing].receiveRareMob	Rare Mob Sharing
 sbo	world.diana_spade_sound	Burrows[Spade].muteBuggedSpadeSounds	Mute Bugged Spade Sounds
 sbo	world.diana_sphinx	Rare Mobs[Sphinx].sphinxSolver	Sphinx Solver
-sbo	world.diana_times	Rare Mobs[Spawn Messages].showKillTimeMessage|Rare Mobs[Spawn Messages].killTimerOverlay	Kill Time
-sbo	world.warp_suggest	Warps[Warp Title].showTitleWhenWarpAvailable	Warp Title
+sbo	world.diana_times#part	Rare Mobs[Spawn Messages].showKillTimeMessage|Rare Mobs[Spawn Messages].killTimerOverlay	Kill Time
+sbo	world.warp_suggest#part	Warps[Warp Title].showTitleWhenWarpAvailable	Warp Title

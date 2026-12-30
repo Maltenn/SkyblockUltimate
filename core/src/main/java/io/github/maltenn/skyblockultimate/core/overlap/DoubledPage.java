@@ -37,8 +37,8 @@ public final class DoubledPage extends Component implements CloseButton.Host {
     private final UnaryOperator<String> names;
     private final List<Doubled> rows;
     private final ScrollList list = adopt(new ScrollList(0, ROW_H, Row::new).gutter(8));
-    private final Button off = adopt(new Button("Turn all of ours off", () -> all(false)));
-    private final Button on = adopt(new Button("Turn all of ours on", () -> all(true)));
+    private final Button off = adopt(new Button("Turn ours off", () -> all(false)));
+    private final Button on = adopt(new Button("Turn ours on", () -> all(true)));
     private final CloseButton close = adopt(new CloseButton());
     private final SheetFrame frame = new SheetFrame(close);
     private Rect sheet = Rect.EMPTY;
@@ -59,7 +59,8 @@ public final class DoubledPage extends Component implements CloseButton.Host {
     }
 
     private void all(boolean on) {
-        model.set(rows, on, found);
+        // Ours that does more than theirs goes off by its own switch only.
+        model.set(on ? rows : rows.stream().filter(row -> !row.part()).toList(), on, found);
         list.setCount(0);
         list.setCount(rows.size());
         relayout();
@@ -183,7 +184,7 @@ public final class DoubledPage extends Component implements CloseButton.Host {
             float room = toggle.bounds().x() - b.x() - 18;
             float ours = Math.round(room * 0.45f);
             text(out, ctx, names.apply(row.feature()), b.x() + 6, b.y() + 6, ours, TextStyle.BODY, ThemeTokens.TEXT);
-            text(out, ctx, String.join(" · ", row.theirs()), b.x() + 12 + ours, b.y() + 6, room - ours, TextStyle.BODY, ThemeTokens.TEXT_MUTED);
+            text(out, ctx, (row.part() ? "In part · " : "") + String.join(" · ", row.theirs()), b.x() + 12 + ours, b.y() + 6, room - ours, TextStyle.BODY, ThemeTokens.TEXT_MUTED);
             toggle.paint(out, ctx);
         }
     }

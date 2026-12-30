@@ -29,6 +29,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DoubledFeaturesTest {
     private static final Facts.Location HUB = new Facts.Location("mini1", "SKYBLOCK", null, "hub", "Hub");
     @TempDir Path folder;
+    private final Set<String> cards = new HashSet<>();
     private final List<String> said = new ArrayList<>();
     private final Map<OtherMod, Map<String, Boolean>> theirs = new HashMap<>();
     private ReplayHarness game;
@@ -52,11 +54,13 @@ class DoubledFeaturesTest {
     void start() {
         doubled = new DoubledFeatures(() -> game.kernel(),
                 () -> new Overlaps.Found(List.copyOf(theirs.keySet().stream().sorted().toList()), Map.copyOf(theirs)), Runnable::run,
-                (text, button, command) -> said.add(text + " [" + button + "] " + command));
+                (text, button, command) -> said.add(text + " [" + button + "] " + command), card -> cards.contains(card.value()));
         game = ReplayHarness.withServices(folder, InstantSource.system(),
                 new ModuleDescriptor(Id.of("sbu"), Set.of(), List.of(doubled.feature())),
                 new ModuleDescriptor(Id.of("items"), Set.of(), List.of(ours("items.anvil", true), ours("items.value", true),
-                        ours("items.quick_craft", false))));
+                        ours("items.quick_craft", false))),
+                new ModuleDescriptor(Id.of("fishing"), Set.of(), List.of(ours("fishing.tracker", true))),
+                new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(ours("garden.visitor_guard", true))));
     }
 
     private void join() {
@@ -116,6 +120,43 @@ class DoubledFeaturesTest {
         doubled.set(back, true, doubled.found());
         assertTrue(doubled.isOn("items.anvil") && doubled.isOn("items.value"));
         assertEquals(List.of(), doubled.now());
+    }
+
+    @Test
+    void aCardOffTheScreenIsNotDoubled() {
+        theirs.put(OtherMod.SKYHANNI, Map.of("fishing.tracker", true));
+        join();
+        assertEquals(List.of(), said);
+        assertEquals(List.of(), doubled.now());
+        cards.add("fishing.tracker");
+        assertEquals(List.of("fishing.tracker"), doubled.now().stream().map(DoubledFeatures.Doubled::feature).toList());
+    }
+
+    @Test
+    void allOffLeavesWhatDoesMoreThanTheirs() {
+        theirs.put(OtherMod.SKYHANNI, Map.of("items.anvil", true, "garden.visitor_guard", true));
+        var page = new DoubledPage(doubled, id -> id);
+        var root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), new AnimationClock(),
+                new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 480, 270));
+        assertTrue(drawn(root).contains("In part · SkyHanni: Visitor Reward Warning"));
+        click(root, page.children().get(1));
+        assertFalse(doubled.isOn("items.anvil"));
+        assertTrue(doubled.isOn("garden.visitor_guard"));
+    }
+
+    @Test
+    void whyItIsOffIsForgottenOnceItIsOnAgain() {
+        theirs.put(OtherMod.SKYHANNI, Map.of("items.anvil", true));
+        join();
+        doubled.set(doubled.now(), false, doubled.found());
+        var toggle = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.anvil.enabled", true);
+        game.kernel().settings().set(toggle, true);
+        join();
+        game.kernel().settings().set(toggle, false);
+        theirs.clear();
+        join();
+        assertEquals(List.of(), said, "the player turned it off for another reason");
     }
 
     @Test

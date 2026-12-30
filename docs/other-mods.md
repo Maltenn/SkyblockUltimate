@@ -21,7 +21,9 @@ The code is `core/overlap`: `Overlaps` reads the files, `DoubledFeatures` decide
 ### The list
 
 `core/src/main/resources/skyblockultimate/overlaps.tsv` holds about 420 pairs: the mod, our feature, their switches, what
-they call it. A pair belongs there only when a player would see, hear or be asked the same thing twice. Filters, looks
+they call it. A pair belongs there only when a player would see, hear or be asked the same thing twice.
+`#card` behind our feature: theirs is our card, so it counts only while that card is on the screen (most start hidden).
+`#part`: ours does clearly more, so the page says "in part" and "Turn ours off" leaves it to its own switch. Filters, looks
 and data that go together without harm stay out. The list was made by reading both sides, so it is not complete.
 
 **When one of the three releases something,** or when a feature of ours is new, renamed or gone:

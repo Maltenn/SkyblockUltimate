@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.overlap.Overlaps.Found;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -44,20 +46,28 @@ public final class DoubledFeatures {
         void line(String text, String button, String command);
     }
 
-    /** One of ours that another mod does too, or did. @param theirs such as "SkyHanni: Chest Value" */
-    public record Doubled(String feature, List<String> theirs, boolean gone) {}
+    /**
+     * One of ours that another mod does too, or did.
+     *
+     * @param theirs such as "SkyHanni: Chest Value"
+     * @param part ours does more than any of theirs, so it only goes off by its own switch
+     */
+    public record Doubled(String feature, List<String> theirs, boolean gone, boolean part) {}
 
     private final Supplier<Kernel> kernel;
     private final Supplier<Found> read;
     private final Executor io;
     private final Say say;
+    private final Predicate<Id> cardShown;
 
-    /** @param read looks at the other mods' settings; called on {@code io}, and on the client thread for the page */
-    public DoubledFeatures(Supplier<Kernel> kernel, Supplier<Found> read, Executor io, Say say) {
+    /** @param read looks at the other mods' settings; called on {@code io}, and on the client thread for the page
+     *  @param cardShown whether the player has a card on the screen */
+    public DoubledFeatures(Supplier<Kernel> kernel, Supplier<Found> read, Executor io, Say say, Predicate<Id> cardShown) {
         this.kernel = kernel;
         this.read = read;
         this.io = io;
         this.say = say;
+        this.cardShown = cardShown;
     }
 
     public FeatureDescriptor feature() {
@@ -77,20 +87,22 @@ public final class DoubledFeatures {
     List<Doubled> list(Found found) {
         var remembered = remembered();
         var theirs = new LinkedHashMap<String, List<String>>();
+        var whole = new HashSet<String>();
         for (Overlaps.Row row : Overlaps.table()) {
             if (toggle(row.feature()) == null || !found.does(row.mod(), row.feature()).orElse(false)) continue;
-            if (isOn(row.feature()) || remembered.containsKey(row.feature())) {
+            if (isOn(row.feature()) && (!row.card() || cardShown.test(Id.of(row.feature()))) || remembered.containsKey(row.feature())) {
+                if (!row.part()) whole.add(row.feature());
                 theirs.computeIfAbsent(row.feature(), id -> new ArrayList<>()).add(row.mod().title + ": " + row.name());
             }
         }
         var out = new ArrayList<Doubled>();
-        theirs.forEach((feature, names) -> out.add(new Doubled(feature, List.copyOf(names), false)));
+        theirs.forEach((feature, names) -> out.add(new Doubled(feature, List.copyOf(names), false, !whole.contains(feature))));
         remembered.forEach((feature, mods) -> {
             if (theirs.containsKey(feature) || toggle(feature) == null || isOn(feature)) return;
             // Only what is known: a switch they renamed is no reason to say they stopped.
             if (mods.stream().allMatch(mod -> found.does(mod, feature).equals(Optional.of(false)))) {
                 out.add(new Doubled(feature, mods.stream().map(m -> m.title
-                        + (found.mods().contains(m) ? ": off" : " is gone")).toList(), true));
+                        + (found.mods().contains(m) ? ": off" : " is gone")).toList(), true, false));
             }
         });
         return List.copyOf(out);
@@ -138,7 +150,9 @@ public final class DoubledFeatures {
             if (eq < 1) continue;
             var mods = new ArrayList<OtherMod>();
             for (String id : entry.substring(0, eq).split("\\+")) OtherMod.of(id).ifPresent(mods::add);
-            if (!mods.isEmpty()) out.put(entry.substring(eq + 1), List.copyOf(mods));
+            String feature = entry.substring(eq + 1);
+            // Turned on again since, here or in the settings: when it goes off next, that is for another reason.
+            if (!mods.isEmpty() && !isOn(feature)) out.put(feature, List.copyOf(mods));
         }
         return out;
     }
@@ -157,6 +171,7 @@ public final class DoubledFeatures {
 
     /** One line for mods not named before, or for what nobody does any more. A mod that went is named again when it returns. */
     void tell(Found found) {
+        keep(remembered());
         var told = told();
         told.removeIf(id -> OtherMod.of(id).filter(m -> !found.mods().contains(m)).isPresent());
         var all = list(found);
@@ -197,6 +212,7 @@ public final class DoubledFeatures {
         }
 
         private void location(boolean present) {
+            if (present) keep(remembered());
             if (done) return;
             if (!present && step != null) {
                 step.close();

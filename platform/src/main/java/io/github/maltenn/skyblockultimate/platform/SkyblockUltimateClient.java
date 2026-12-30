@@ -904,7 +904,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 loader.isDevelopmentEnvironment());
         notifier = UpdateNotifier.create(() -> data == null ? GameData.EMPTY : data.data(), environment);
         doubled = new DoubledFeatures(() -> kernel, () -> Overlaps.read(loader.getConfigDir(), loader::isModLoaded), io,
-                (text, button, command) -> services.alerts().button(DoubledFeatures.FEATURE, text, button, command));
+                (text, button, command) -> services.alerts().button(DoubledFeatures.FEATURE, text, button, command),
+                card -> hud.runtime().cardShown(card));
         modules.add(notifier.module(doubled.feature()));
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
