@@ -67,7 +67,8 @@ public final class NameTagTextHook {
     public static Component replace(Entity entity, Component original) {
         seen = true;
         Component tag = UnseenWork.tag(entity, original);
-        return UnseenWork.rewritten(tag, draw(entity, tag));
+        return UnseenWork.rewritten(tag,
+                io.github.maltenn.skyblockultimate.platform.world.FloatingFont.name(entity, draw(entity, tag)));
     }
 
     /** Before anyone prepares the next mob. */

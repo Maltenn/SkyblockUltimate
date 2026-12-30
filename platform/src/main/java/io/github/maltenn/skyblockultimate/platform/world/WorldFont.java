@@ -11,8 +11,8 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Our own font on the names we draw in the world, in the Overhaul look. The game's marker text takes a plain string and
  * knows only its own font, so such a string begins with a sign no text has, and the hook where the game places the
- * letters puts the same words in our font instead. Without the hook every name stays in the game's font. Names of
- * players and mobs are the game's own and never come through here.
+ * letters puts the same words in our font instead. Without the hook every name stays in the game's font. The
+ * game's own floating text goes through {@link FloatingFont}.
  */
 public final class WorldFont {
     /** The hook is in place. */

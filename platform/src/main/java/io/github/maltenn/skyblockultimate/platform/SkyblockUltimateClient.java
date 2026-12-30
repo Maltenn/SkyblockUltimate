@@ -123,6 +123,7 @@ import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryColumnHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
@@ -835,6 +836,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // After the slot overlays, so the search fades out decorated slots too.
         menuButtons = new MenuButtonsHost(services.menuButtons(),
                 commandKeys.sender, () -> session.context().onSkyblock());
+        InventoryColumnHook.install(services.inventoryColumn(), hud);
         menuExtras = new MenuExtras(services.menuSearch(), menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
@@ -988,6 +990,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             UnseenWork.tick(client);
             ZoomHook.tick(client);
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
+            InventoryColumnHook.tick(client, session.context().onSkyblock());
             CameraViewHook.tick();
             TeleportHook.tick();
             FarTerrainHook.tick(client);

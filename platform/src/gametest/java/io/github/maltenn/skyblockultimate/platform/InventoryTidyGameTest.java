@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -146,7 +147,7 @@ record InventoryTidyGameTest(ClientGameTestContext context, TestSingleplayerCont
         context.waitTicks(3);
         check.accept("The empty crafting grid is hidden", grid(false));
         check.accept("Every other slot stays", context.computeOnClient(c -> player.inventoryMenu.slots.stream()
-                .filter(slot -> slot.index > 4).allMatch(Slot::isActive)));
+                .filter(slot -> slot.index > 4 && slot.index != InventoryMenu.SHIELD_SLOT).allMatch(Slot::isActive)));
         context.takeScreenshot("sbu-inventory-tidy-no-grid");
         var screen = context.computeOnClient(c -> (InventoryScreen) c.gui.screen());
         for (int index = 0; index <= 4; index++) {

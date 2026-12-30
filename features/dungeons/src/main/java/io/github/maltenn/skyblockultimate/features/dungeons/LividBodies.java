@@ -15,14 +15,14 @@ final class LividBodies {
 
     private final Map<Integer, Known> known = new HashMap<>();
     private final Map<Integer, LividColors> now = new LinkedHashMap<>();
-    /** Bodies whose name tag has a readable colour. */
-    private final Set<Integer> tagged = new HashSet<>();
     private int sure = -1;
 
-    /** Adds the named bodies to those found by their tags. */
+    /**
+     * The named bodies take the place of those found by their tags. A tag says little: a yellow icon stands before
+     * every name and a red "BOSS" above it, the same for all nine.
+     */
     void read(Mobs mobs, List<Candidate> candidates) {
         now.clear();
-        tagged.clear();
         for (var body : mobs.bodies()) {
             String name = "npc".equals(body.variant()) ? mobs.npcName(body.id()).orElse(null) : null;
             if (name == null) continue;
@@ -33,27 +33,29 @@ final class LividBodies {
             }
             if (entry.color == null) continue;
             now.put(body.id(), entry.color);
+        }
+        for (var body : mobs.bodies()) {
+            var color = now.get(body.id());
+            if (color == null) continue;
             int at = -1;
             for (int i = 0; i < candidates.size(); i++) if (candidates.get(i).id() == body.id()) at = i;
-            if (at >= 0 && candidates.get(at).tagColour().isPresent()) {
-                tagged.add(body.id());
-                continue;
-            }
-            var named = new Candidate(body.id(), OptionalInt.of(entry.color.rgb), body.position(),
+            var named = new Candidate(body.id(), OptionalInt.of(color.rgb), body.position(),
                     Optional.of(body.box()), false);
             if (at >= 0) candidates.set(at, named);
             else candidates.add(named);
         }
         // A tag read without its body would count the same Livid twice.
-        if (!now.isEmpty()) candidates.removeIf(c -> c.box().isEmpty() && !c.enderman()
-                && c.tagColour().isPresent() && now.containsValue(c.color()));
+        if (!now.isEmpty()) candidates.removeIf(c -> !now.containsKey(c.id()) && !c.enderman());
     }
 
     boolean any() { return !now.isEmpty(); }
 
+    /** The shadows have their names: before that he stands there alone and is just "Livid". */
+    boolean several() { return now.size() > 1; }
+
     /**
      * Every other Livid body, once the picked one is certain: its own name has the ceiling's colour, and
-     * after a Master mode change it is either still the same body or its tag agrees too. The certain body
+     * after a Master mode change it is still the same body. The certain body
      * stays the same one while it is there, because names and ceiling need not change at the same moment.
      *
      * @param changes colours read from the ceiling itself, zero when the colour came from another block
@@ -66,7 +68,7 @@ final class LividBodies {
         var color = now.get(id);
         boolean certain = pick.state() == State.HELD ? id == sure
                 : pick.state() == State.FOUND && color != null && signal.accepted().contains(color)
-                        && (changes <= 1 || id == sure || tagged.contains(id));
+                        && (changes <= 1 || id == sure);
         if (!certain) return Set.of();
         sure = id;
         var others = new HashSet<>(now.keySet());
@@ -78,7 +80,6 @@ final class LividBodies {
     void reset() {
         known.clear();
         now.clear();
-        tagged.clear();
         sure = -1;
     }
 }
