@@ -19,10 +19,11 @@ import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
- * What an item can still take ({@link MissingUpgrades}, {@link EnchantSteps}), cheapest first, with what each
- * costs today and how far the purse goes. Only while Shift is held. {@link GearUpgrades} is the same for all
+ * What an item can still take ({@link MissingUpgrades}, {@link EnchantSteps}), the most gain per coin first, with
+ * what each does and costs today and how far the purse goes. Only while Shift is held. {@link GearUpgrades} is the same for all
  * gear at once.
  */
 @RegisterFeature(id = "items.upgrade_audit")
@@ -70,24 +71,37 @@ public final class UpgradeAudit implements Feature {
             purse = coins;
             version = prices.catalogVersion();
             valuation = prices.valuation();
-            lines = lines(item, prices, upgrades, enchants, purse);
+            lines = lines(item, prices, upgrades, enchants, purse, mining(values));
         }
         return lines;
     }
 
+    /** The player's Mining level, which reforge stones ask for. */
+    static OptionalLong mining(Values values) {
+        return values.get(ReforgeHelper.MINING).stream().mapToLong(Long::longValue).findFirst();
+    }
+
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse) {
+        return lines(item, prices, upgrades, enchants, purse, OptionalLong.empty());
+    }
+
+    static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse,
+                                   OptionalLong mining) {
         String type = MissingUpgrades.type(item);
         if (type.isEmpty()) return List.of();
         // Someone who cannot buy the parts has no use for what they cost on the market.
         boolean market = prices.valuation() != Valuation.NPC;
-        var missing = MissingUpgrades.unsorted(item, type, prices, upgrades);
+        var worth = UpgradeWorth.of(item, type);
+        var missing = MissingUpgrades.unsorted(item, type, prices, upgrades, mining, worth);
         List<String> table = List.of();
         if (enchants) {
-            var enchanting = EnchantSteps.of(item, type, prices);
+            var enchanting = EnchantSteps.of(item, type, prices, worth);
             table = enchanting.table();
             missing.addAll(enchanting.steps());
         }
+        int all = missing.size();
         missing = MissingUpgrades.sorted(missing, prices);
+        int poor = all - missing.size();
         if (missing.isEmpty() && table.isEmpty()) return List.of();
         List<Missing> steps = missing.stream().filter(step -> !step.last()).toList();
         List<TooltipLine> out = new ArrayList<>();
@@ -100,7 +114,9 @@ public final class UpgradeAudit implements Feature {
         int shown = steps.size() > ROWS + 1 ? ROWS : steps.size();
         for (Missing step : steps.subList(0, shown)) {
             String price = step.price(market);
-            out.add(line("  " + step.text(market) + (price.isEmpty() ? "" : " · " + price), TooltipLine.GRAY));
+            String does = step.does();
+            out.add(line("  " + step.text(market) + (does.isEmpty() ? "" : " · " + does) + (price.isEmpty() ? "" : " · " + price),
+                    TooltipLine.GRAY));
         }
         if (shown < steps.size()) {
             double rest = sum(steps.subList(shown, steps.size()));
@@ -110,6 +126,7 @@ public final class UpgradeAudit implements Feature {
         List<String> last = missing.stream().filter(Missing::last).map(step -> step.label()
                 + (market && step.coins().isPresent() ? " " + Format.coins(step.coins().getAsDouble()) : "")).toList();
         if (!last.isEmpty()) wrap("Last: ", last, LAST_ROWS, out);
+        if (poor > 0) out.add(line("  " + poor + " of little use left out", TooltipLine.GRAY));
         return List.copyOf(out);
     }
 
