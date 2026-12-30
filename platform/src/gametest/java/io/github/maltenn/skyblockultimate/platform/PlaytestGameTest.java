@@ -131,14 +131,16 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         }
     }
 
-    /** The lines of the saved settings that are not the same any more, shortened. */
+    /** The saved settings that are not the same any more, shortened. */
     private static String changed(String before, String after) {
         if (before.equals(after)) return "";
-        var was = before.lines().toList();
-        var is = after.lines().toList();
-        return " (" + java.util.stream.Stream.concat(was.stream().filter(l -> !is.contains(l)).map(l -> "- " + l.strip()),
-                is.stream().filter(l -> !was.contains(l)).map(l -> "+ " + l.strip()))
-                .map(l -> l.substring(0, Math.min(200, l.length()))).toList() + ")";
+        JsonObject was = JsonParser.parseString(before).getAsJsonObject();
+        JsonObject is = JsonParser.parseString(after).getAsJsonObject();
+        var ids = new java.util.TreeSet<>(was.keySet());
+        ids.addAll(is.keySet());
+        return " " + ids.stream().filter(id -> !java.util.Objects.equals(was.get(id), is.get(id)))
+                .map(id -> id + ": " + was.get(id) + " -> " + is.get(id))
+                .map(l -> l.substring(0, Math.min(300, l.length()))).toList();
     }
 
     /** The marker file: every step entered and left, in order, and the end; the recording beside it is closed. */
