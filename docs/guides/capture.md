@@ -18,7 +18,7 @@ mod sends the server nothing extra for it. All captures together take at most 2 
 ## What is in a file
 
 One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a recording like `/sbu record` writes, so
-`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and ten more kinds of lines:
+`Recording.read` and `ReplayHarness` play it, with the PC's clock in `at` (milliseconds) and eleven more kinds of lines:
 
 | Line | What |
 | --- | --- |
@@ -30,6 +30,7 @@ One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a r
 | `item_try` | a drop, by key or in a menu, and every click, right click (`use`, `frame`) and menu close our item protection stopped. `sent` is false for a stopped one |
 | `broke` | a block the player broke or mined |
 | `people` | the 30 nearest other players the game has loaded: name, place, direction, item in hand. Twice a second, only when changed |
+| `particles` | which particles the server sent within 6 blocks of the player in half a second, and how many packets of each. Dust has its color behind it (`minecraft:dust#ff0000`) |
 | `dungeon_map` | the map in the hotbar during a run: colors (128 x 128 bytes, deflated, Base64; null when only the heads moved) and heads |
 | `guide` | the line along the ground: which feature has it, where it ends, 0 steps while no way is drawn |
 
