@@ -605,6 +605,8 @@ public final class CommandTable {
                     .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link").form("notes", "What the last updates changed"),
+            cmd("doubles", Group.TROUBLE, "What another SkyBlock mod does too").also("overlap", "conflict", "conflicts", "duplicate", "skyhanni", "skyblocker", "mods")
+                    .form("", "Open the list, with switches to turn ours off"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")
                     .form("", "Show them").form("clear", "Hide them"),
             cmd("privacy", Group.TROUBLE, "What our online service keeps about you").also("online", "account", "data")

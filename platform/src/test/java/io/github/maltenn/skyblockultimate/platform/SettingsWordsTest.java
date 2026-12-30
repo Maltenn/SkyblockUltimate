@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.setting.SettingNeeds;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.core.overlap.DoubledFeatures;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
@@ -98,7 +99,9 @@ class SettingsWordsTest {
         out.add(ChatCopy.module());
         out.add(CursorKeeper.module());
         out.add(OnlineFeatures.module(() -> null));
-        out.add(UpdateNotifier.module(() -> null, new UpdateNotifier.Environment("1.0.0", "26.4", false)));
+        var doubled = new DoubledFeatures(() -> null, () -> null, Runnable::run, (text, button, command) -> { });
+        out.add(UpdateNotifier.create(() -> null, new UpdateNotifier.Environment("1.0.0", "26.4", false))
+                .module(doubled.feature()));
         return out;
     }
 

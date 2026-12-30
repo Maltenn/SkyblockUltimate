@@ -291,6 +291,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("playtest", 15, () -> new PlaytestGameTest(context, mod, this::check).run()),
                 new Section("sounds_hook", 10, () -> new SoundsHookGameTest(context, world, mod, this::check).run()),
                 new Section("render_limits", 20, () -> new RenderLimitsGameTest(context, world, mod, this::check).run()),
+                new Section("other_mods", 5, () -> new OtherModsGameTest(context, world, mod, this::check).run()),
                 new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
                 new Section("warp_screen", 14, () -> new WarpScreenGameTest(context, mod, this::check).run()),
                 new Section("collection_log", 80, () -> new CollectionLogGameTest(context, mod, this::check).run()),

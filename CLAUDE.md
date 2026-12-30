@@ -363,6 +363,9 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
+- **Beside other mods (#1690, Marc 2026-12-30):** `/sbu doubles` lists what SkyHanni, Skyblocker or SBO does too ([how](docs/other-mods.md)). A new, renamed or removed feature that one of them also has
+  changes its row in `core/src/main/resources/skyblockultimate/overlaps.tsv`; check it with `tools/overlap/check.py`. The old item look is left to Detexturify and PackDisabler: do not build it.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
