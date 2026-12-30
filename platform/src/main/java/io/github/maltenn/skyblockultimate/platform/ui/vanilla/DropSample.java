@@ -31,7 +31,7 @@ final class DropSample {
             case "door" -> new Element.Reveal(Element.Reveal.Scene.DOOR, ITEM, NAME, "Revenant Horror 8/12", RGB, LENGTH_MS, SLOTS, 4);
             case "card" -> new Element.Box(new Element.Flow(false, List.of(
                     Element.row(10, Element.flex(Ui.flat(Span.of("New in your log", ThemeTokens.HUD_LABEL))),
-                            Ui.flat(Span.of("112/542", ThemeTokens.HUD_LABEL))),
+                            Ui.flat(Span.of("112/554", ThemeTokens.HUD_LABEL))),
                     Element.row(6, new Element.ItemIcon(ITEM, 16), Element.flex(Element.column(1,
                             Ui.flat(new Span(NAME, ThemeTokens.TEXT, true)),
                             Ui.flat(Span.of("Revenant Horror  8/12", ThemeTokens.TEXT_MUTED))))),

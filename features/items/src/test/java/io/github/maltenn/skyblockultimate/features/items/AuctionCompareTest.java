@@ -141,7 +141,7 @@ class AuctionCompareTest {
         assertEquals(mark(17), mark(31));
         assertEquals("view", warnings.getFirst().get("stage"));
         // A listing you only look at is marked, the message waits for the confirm screen.
-        assertEquals(0, Collections.frequency(game.alerts(), "title Overpriced +45%"));
+        assertTrue(buttonSays().isEmpty(), "450 coins are no reason");
         game.accept(new Facts.MenuClosed(container));
         assertTrue(value("view", String.class).isEmpty());
         assertTrue(mark(31).isEmpty());
@@ -153,8 +153,35 @@ class AuctionCompareTest {
         assertEquals(2, warnings.size());
         assertEquals(Map.of("stage", "confirm", "item", "Blade", "item_id", "A", "price", 1450L,
                 "percent", 45L, "ceiling", 1000d), warnings.getLast());
-        assertEquals(1, Collections.frequency(game.alerts(), "title Overpriced +45%"));
-        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+        assertTrue(game.alerts().isEmpty(), "small sums stay quiet");
+    }
+
+    private List<String> buttonSays() {
+        return game.services().tooltips().menuLines(menu, menu.item(31).orElseThrow()).stream().map(l -> l.line().text()).toList();
+    }
+
+    /** No big message and no question: the button itself says it, on both pages, until the menu closes. */
+    @Test
+    void theButtonThatBuysSaysHowMuchTooMuch() {
+        settings.set(AuctionCompare.SOUND, true);
+        game.prices().lowestBin("A", 10_000_000).averageBin("A", 9_000_000, 9_000_000);
+        String warning = "You pay 5M more than the lowest BIN of 10M";
+        open("BIN Auction View", button("Buy now", "Price: 15,000,000 coins"), item("Blade", "Buy it now: 15,000,000 coins"));
+        redraw();
+        assertEquals(List.of(warning), buttonSays());
+        assertTrue(game.alerts().isEmpty());
+        game.accept(new Facts.MenuClosed(container));
+        open("Confirm Purchase", button("Confirm", "Click to purchase!"), item("Blade"));
+        redraw();
+        assertEquals(List.of(warning), buttonSays());
+        assertEquals(List.of("sound PING"), game.alerts());
+        settings.set(AuctionCompare.ALERT, false);
+        draw();
+        assertTrue(buttonSays().isEmpty());
+        settings.set(AuctionCompare.ALERT, true);
+        game.accept(new Facts.MenuClosed(container));
+        open("BIN Auction View", button("Buy now", "Price: 11,000,000 coins"), item("Blade", "Buy it now: 11,000,000 coins"));
+        assertTrue(buttonSays().isEmpty(), "a fair price");
     }
 
     @Test

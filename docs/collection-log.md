@@ -62,6 +62,7 @@ their checked patterns, so every drop pattern stays in one place (rule 14):
 | `garden.pest_drop`, `garden.fever_drop`, `garden.visitor_rare_reward` | garden | Pest, Crop Fever and visitor drops |
 | `mining.corpse_valuable` | mining.corpse_profit | Valuable corpse loot |
 | `zealots.eye_dropped` | combat | Summoning Eyes |
+| `foraging.tree_gift` (field `bonus`), `gifts.reward`, `dragon.loot` | foraging, everyday, combat | Tree Gift bonuses, gift rewards, dragon loot. Only what has a slot: the common rest is no discovery |
 
 The same drop reported by two features inside 1.5 s is logged once.
 
@@ -86,6 +87,15 @@ Dyes you find or lootshare are logged from their own announcement.
 `mining.corpse_looted`, `garden.pest_kill`, `diana.creature_dug`, `dragon.down` and
 `area_boss.killed`. A drop's kill count is the count when it arrived.
 
+The quest is named with its tier (`Revenant Horror V`), so a slayer's `match` allows one. A sea creature
+counts only for the water it belongs to (`species` in the script's output, from our own `sea_creatures.csv`).
+
+**What older versions filed wrong** (found on 2026-12-30 in Marc's log: 9 Revenant Shards under Discovered, 0 kills
+after 121 bosses) is put right when the log loads. A discovered drop that has exactly one slot by now moves into it; one
+that several bosses share stays, because nobody knows whose it was. Slayer kills are raised once to what the slayer
+tracker counted, and catches are counted again from the species tracker. When a drop came among kills nobody counted is
+not known: its slot says no kill count, and the count since the last one starts at the repair.
+
 **Shared items** (a Summoning Eye drops from Zealots and from Voidgloom) go to the source the
 player is fighting: the current slayer quest (`slayer.boss`), the floor, then the island
 (compared through `Islands.id`); then an empty slot before a filled one.
@@ -98,7 +108,7 @@ name keys also serve duplicate detection, slot lookup and discovery. No profile 
 are stored in the shared catalogue.
 
 `features/everyday/src/main/resources/skyblockultimate/collection_log.json`: 8 tabs (Slayers,
-Dungeons, Kuudra, Fishing, Mining, Farming, Combat, Misc), 39 sources, 542 slots, each with the
+Dungeons, Kuudra, Fishing, Mining, Farming, Combat, Misc), 39 sources, 554 slots, each with the
 SkyBlock id, the name and the drop chance where known.
 
 It is built by `python3 -I tools/collection/build_catalog.py <NotEnoughUpdates-REPO checkout>`.
@@ -106,7 +116,7 @@ The drop tables (which mob drops what, and how often) come from
 [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), MIT License,
 Copyright (c) 2020 Moulberry; the notice is kept in the JSON. Which sources exist, their grouping,
 kill counts and places are ours (`GROUPS` in the script). Drops at 5 % or more and compacted
-materials are left out; the log is for rare drops, and Discovered still records the rest. Kuudra's
+materials are left out, and so are Attribute Shards without a rate, which are caught in a hunt and not dropped; the log is for rare drops, and Discovered still records the rest. Kuudra's
 chest loot is not in those tables, so its source is a short hand list of names checked against
 the repo's item names. Rerun the script when the repo gains a drop table, and update the size in
 `CollectionLogTest`.

@@ -73,6 +73,36 @@ public final class DialogueView {
         }
     }
 
+    /**
+     * The screen as the box sees it when it is drawn {@code size} times as large: everything is placed on a screen of this
+     * width and height, drawn at that size and moved down, so the box keeps its distance to hotbar, crosshair and chat.
+     */
+    public record Screen(float width, float height, float size, Place place) {
+        /** With the place that {@link Place#beside} finds for a box of that size. */
+        public static Screen of(float screenWidth, float screenHeight, float size, float chat, float underBossBars, float board) {
+            Screen over = overHotbar(screenWidth, screenHeight, size);
+            Place place = Place.beside(chat / size, underBossBars / size, board / size, over.width, over.height);
+            // From the top nothing moves down, so there the middle of the screen is the real one.
+            return new Screen(over.width, place.top() >= 0 ? screenHeight / size : over.height, size, place);
+        }
+
+        public static Screen overHotbar(float screenWidth, float screenHeight, float size) {
+            float width = screenWidth / size;
+            float height = 2 * ((screenHeight / 2 - BOTTOM) / size + BOTTOM);
+            return new Screen(width, height, size, Place.OVER_HOTBAR);
+        }
+
+        /** How far everything moves down after it was made larger. */
+        public float down() {
+            return place.top() >= 0 ? 0 : BOTTOM * (1 - size);
+        }
+
+        /** Where that is on the real screen. */
+        public Rect real(Rect at) {
+            return new Rect(at.x() * size, at.y() * size + down(), at.width() * size, at.height() * size);
+        }
+    }
+
     private static float height(float rows) {
         return height(rows, 0);
     }

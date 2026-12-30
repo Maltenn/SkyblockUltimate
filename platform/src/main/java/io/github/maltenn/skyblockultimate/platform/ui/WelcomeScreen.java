@@ -166,6 +166,11 @@ public final class WelcomeScreen extends SheetScreen {
         return panel.spot(control, option);
     }
 
+    /** Where the part's controls are, for the game test. */
+    public Rect controls() {
+        return panel.area();
+    }
+
     // ---- moving through it ----------------------------------------------------------------------
 
     /** Goes to a page; leaving the looks for a part starts customizing from the look shown. */

@@ -167,6 +167,7 @@ fann > items.pet_leveling
 line when a pet levels up > items.pet_leveling
 pet xp to 100 > items.pet_xp
 how much xp does my pet need > items.pet_xp
+pet level past max > items.pet_xp
 best power stone > items.power_stones
 compare powers maxwell > items.power_stones
 price history > items.price_history
