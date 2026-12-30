@@ -13,8 +13,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillXp;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -29,16 +27,17 @@ public final class SkillReading implements Feature {
     private SkillBook book;
     private SkillXpGained last;
     /** What fights and what other modules look up. */
-    private static final List<String> SHARED = List.of("Mining", "Hunting", "Combat", "Foraging", "Enchanting", "Alchemy");
+    private static final Map<String, ValueKey<Long>> SHARED = Map.of("Mining", ValueKey.of("skill.mining.level", Long.class),
+            "Hunting", ValueKey.of("skill.hunting.level", Long.class), "Combat", ValueKey.of("skill.combat.level", Long.class),
+            "Foraging", ValueKey.of("skill.foraging.level", Long.class), "Enchanting", ValueKey.of("skill.enchanting.level", Long.class),
+            "Alchemy", ValueKey.of("skill.alchemy.level", Long.class));
     private final Map<String, ValuePublisher<Long>> levels = new HashMap<>();
 
     @Override
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
         book = new SkillBook(context.service(Trackers.class).tracker(LEVELS));
-        for (String skill : SHARED) {
-            levels.put(skill, context.own(values.publish(ValueKey.of("skill." + skill.toLowerCase(Locale.ROOT) + ".level", Long.class))));
-        }
+        SHARED.forEach((skill, key) -> levels.put(skill, context.own(values.publish(key))));
         context.on(SkillXpGained.class, this::gained);
         context.on(MenuChanged.class, e -> e.menu().filter(menu -> menu.type().equals("your_skills")).ifPresent(menu -> {
             for (var item : menu.items()) SkillXp.menu(item).ifPresent(book::read);

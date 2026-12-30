@@ -591,6 +591,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
+| `menu.items.stat_total` | verified | live recording 2026-12-14 (Stats & Equipment, Your Stats Breakdown) · `Crit Damage 1,205.89%` |
+| `menu.items.stats_breakdown` | verified | live recording 2026-12-14 · `Your Stats Breakdown` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |
 | `autocomplete.warp` | observed | live recording 2026-12-14 · `/warp dungeon_hub` |

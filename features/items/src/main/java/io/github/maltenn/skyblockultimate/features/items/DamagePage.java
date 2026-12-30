@@ -144,7 +144,9 @@ final class DamagePage implements RankedPage {
 
     private Row row(Step step) {
         return new Row(step.id(), step.icon(), step.name(), ThemeTokens.TEXT, step.place(), percent(step.percent()), price(step),
-                step.kind() == Kind.LATER ? State.MISSING : State.READY, step.kind().label);
+                step.kind() == Kind.LATER ? State.MISSING : State.READY,
+                // Without a market nothing has a price: then the order is by damage alone.
+                step.kind() == Kind.UNPRICED && valuation != Valuation.MARKET ? "Most damage first" : step.kind().label);
     }
 
     private static String percent(double percent) {

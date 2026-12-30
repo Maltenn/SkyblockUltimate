@@ -7,9 +7,11 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.AuctionSearch;
+import io.github.maltenn.skyblockultimate.features.items.DamageUpgrades;
 import io.github.maltenn.skyblockultimate.features.items.MinionHelper;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -56,6 +58,7 @@ final class ItemsHelpGameTest {
             signs();
             book();
             minions();
+            damage();
         } finally {
             close();
             context.runOnClient(c -> {
@@ -160,6 +163,38 @@ final class ItemsHelpGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(4);
         check.accept("the cross closes the book", context.computeOnClient(c -> c.gui.screen() == null));
+    }
+
+    /** The page for more damage with a sword in the hand and armor on: it opens, ranks and changes the fight. */
+    private void damage() {
+        world.getServer().runOnServer(server -> {
+            var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
+            inventory.setItem(inventory.getSelectedSlot(), SbuClientGameTest.skyblockItem(Items.DIAMOND_SWORD, "ASPECT_OF_THE_DRAGON", "§6Aspect of the Dragons",
+                    "§7Damage: §c+225", "§7Strength: §c+100", "", "§8This item can be reforged!", "§6§lLEGENDARY SWORD"));
+            String[] kinds = {"BOOTS", "LEGGINGS", "CHESTPLATE", "HELMET"};
+            for (int i = 0; i < kinds.length; i++) {
+                inventory.setItem(36 + i, SbuClientGameTest.skyblockItem(Items.LEATHER, "UNSTABLE_DRAGON_" + kinds[i], "§6Unstable Dragon " + kinds[i],
+                        "§7Health: §a+100", "§7Defense: §a+130", "§7Crit Chance: §c+5%", "§7Crit Damage: §c+15%", "",
+                        "§8This item can be reforged!", "§6§lLEGENDARY " + kinds[i]));
+            }
+        });
+        context.waitTicks(15);
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu damage"));
+        context.waitTicks(8);
+        context.takeScreenshot("sbu-more-damage");
+        check.accept("the damage page lists upgrades for the sword and the armor", context.computeOnClient(c ->
+                c.gui.screen() instanceof RankedScreen page && page.page().shown().stream().anyMatch(id -> id.contains("ASPECT_OF_THE_DRAGON"))
+                        && page.page().shown().stream().anyMatch(id -> id.contains("UNSTABLE_DRAGON") || id.startsWith("gear/all/"))));
+        close();
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu damage voidgloom"));
+        context.waitTicks(8);
+        context.takeScreenshot("sbu-more-damage-voidgloom");
+        check.accept("a fight in the command is the one on the button", context.computeOnClient(c ->
+                c.gui.screen() instanceof RankedScreen page && page.page().optionButtons().stream().anyMatch(b -> b.label().equals("Voidgloom"))));
+        close();
+        context.runOnClient(c -> mod.kernel().settings().reset(DamageUpgrades.TARGET));
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+        context.waitTicks(5);
     }
 
     private void minions() {
