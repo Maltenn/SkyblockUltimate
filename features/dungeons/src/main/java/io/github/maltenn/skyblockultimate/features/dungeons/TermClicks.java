@@ -26,7 +26,12 @@ final class TermClicks {
     /** {@code answered}: the server opened the screen again and nothing else had changed. */
     private record Shiny(int number, MenuItem item, boolean answered) {}
 
+    /** Hears of every click the terminal did not take. {@code late}: no answer came in time, so a slow line looks the same. */
+    @FunctionalInterface
+    interface Wasted { void click(int slot, boolean late); }
+
     private final TermKind kind;
+    private final Wasted wasted;
     private final List<Click> waiting = new ArrayList<>();
     /** Items that always glint look the same after a click, so the click itself is all we know. */
     private final Map<Integer, Shiny> shiny = new HashMap<>();
@@ -40,7 +45,12 @@ final class TermClicks {
     private long passed = -1;
 
     TermClicks(TermKind kind) {
+        this(kind, (slot, late) -> {});
+    }
+
+    TermClicks(TermKind kind, Wasted wasted) {
         this.kind = kind;
+        this.wasted = wasted;
     }
 
     void clear() {
@@ -133,7 +143,10 @@ final class TermClicks {
     boolean click(int slot, int button, boolean predict, long now) {
         if (server == null || button < 0 || button > 1) return false;
         var view = view();
-        if (!accepts(view, slot)) return false;
+        if (!accepts(view, slot)) {
+            if (refuses(view, slot)) wasted.click(slot, false);
+            return false;
+        }
         MenuItem item = view.item(slot).orElse(null);
         if (item == null) return false;
         if (kind == TermKind.STARTS_WITH && TerminalMenu.NATIVE_GLINT.contains(item.itemId())) {
@@ -148,15 +161,19 @@ final class TermClicks {
     /** True when something ran out and the board looks different now. */
     boolean expire(long now) {
         if (!waiting.isEmpty() && now - last >= WAIT) {
+            var late = List.copyOf(waiting);
             waiting.clear();
+            for (var click : late) wasted.click(click.slot(), !lost(click));
             return true;
         }
         if (waiting.stream().anyMatch(this::lost)) {
             if (passed < 0) {
                 passed = now;
             } else if (now - passed >= PASSED) {
-                waiting.removeIf(this::lost);
+                var lost = waiting.stream().filter(this::lost).toList();
+                waiting.removeAll(lost);
                 passed = -1;
+                for (var click : lost) wasted.click(click.slot(), false);
                 return true;
             }
         }
@@ -175,6 +192,22 @@ final class TermClicks {
             case STARTS_WITH -> StartsWith.read(view).filter(b -> b.targets().contains(slot)).isPresent();
             case COLOR -> ColorBoard.read(view).filter(b -> b.targets().contains(slot)).isPresent();
             case SAME_COLOR -> SameColorBoard.read(view).filter(b -> b.steps().containsKey(slot)).isPresent();
+            case MELODY -> false;
+        };
+    }
+
+    /**
+     * True when the board can be read and this slot is certainly none of its targets: the frame, a wrong item or one that
+     * is done already.
+     */
+    private boolean refuses(Menu view, int slot) {
+        if (slot < 0 || slot >= view.slots() || !whole(view)) return false;
+        return switch (kind) {
+            case ORDER -> OrderBoard.read(view, 0).filter(b -> b.next().isPresent()).isPresent();
+            case PANES -> PaneBoard.read(view).isPresent();
+            case STARTS_WITH -> StartsWith.read(view).filter(b -> !b.targets().isEmpty()).isPresent();
+            case COLOR -> ColorBoard.read(view).filter(b -> b.unknown() == 0 && !b.targets().isEmpty()).isPresent();
+            case SAME_COLOR -> SameColorBoard.read(view).filter(b -> b.unknown() == 0).isPresent();
             case MELODY -> false;
         };
     }

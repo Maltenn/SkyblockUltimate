@@ -49,9 +49,13 @@ public final class PetXp implements Feature {
         PetLeveling.Progress progress = curve.levelAt(pet.exp());
         int level = progress.level();
         if (level == curve.cap()) {
-            String max = progress.overflow() > 0 && settings.get(SHOW_OVERFLOW)
-                    ? "Max +" + xp(progress.overflow()) + " XP" : "Max level " + level;
-            return List.of(new TooltipLine(max, TooltipLine.AQUA));
+            if (progress.overflow() <= 0 || !settings.get(SHOW_OVERFLOW)) {
+                return List.of(new TooltipLine("Max level " + level, TooltipLine.AQUA));
+            }
+            var max = new TooltipLine("Max +" + xp(progress.overflow()) + " XP", TooltipLine.AQUA);
+            int uncapped = curve.uncapped(pet.exp());
+            return uncapped == level ? List.of(max)
+                    : List.of(max, new TooltipLine("Level " + uncapped + " without the limit", TooltipLine.GRAY));
         }
 
         List<TooltipLine> lines = new ArrayList<>();
