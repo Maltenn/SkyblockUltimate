@@ -239,6 +239,19 @@ MCW's maximum is 181 without conditions. Megalith is the cheap one to buy (below
 Water and Forest hunts give Strength, Health and Foraging Fortune (50 each). Trap hunts and salt hunts pay Hunting XP, up to 50,000 per step. A
 finished cloak has 100 Sweep, 30 Hunting Fortune and 5 Hunting Wisdom. Claim milestones at David.
 
+What the 30 milestones ask, from the wiki's copy of [David's menu](https://hypixelskyblock.minecraft.wiki/w/David_Hunterborough/UI) (856520, read 2026-12-30):
+
+| Track | Milestone V | X | XV | XX | XXV | XXX |
+| --- | --- | --- | --- | --- | --- | --- |
+| Different attributes | 10 | 25 | 45 | 70 | 100 | 150 |
+| Sweep from them | 5 | 15 | 30 | 50 | 75 | 100 |
+| Attribute levels in all | 40 | 150 | 400 | 1,000 | 2,000 | 5,000 |
+| Combat, Water or Forest hunts, each | 25 | 50 | 100 | 150 | 275 | 500 |
+| Trap hunts | 5 | 15 | 30 | 50 | 75 | 100 |
+| Salt hunts | 25 | 75 | 150 | 250 | 375 | 500 |
+
+**The first track can be bought:** level I takes one shard. On 2026-12-30 the cheapest 45 without a Hunting level cost 0.6M coins, 100 at Hunting 5 cost 2.2M, 150 at Hunting 10 cost 4.1M *(ours)*.
+
 ## Fusion
 
 The machine stands in the Fusion House, Tangleburg. Kysha's Abiphone contact opens it from anywhere; she wants a Nessie Shard for it.
@@ -419,7 +432,7 @@ You need Hunting 15 and Heart of the Forest tier 4, and a ticket per visit from 
 None of these changes what to do next.
 
 1. Exact Hunting Fortune formula: no page we read states it.
-2. How many hunts each milestone of David's Cloak and the Safari Belt needs.
+2. How many hunts each milestone of the Safari Belt needs.
 3. Does Brine Tonic add to the other salts? Its bonus is 2.5 on MCW and 2.75 in the item data, which would fit a player with the full Tasty perk.
 4. At which stamina `REEL` appears: MCW says 20% and marks it unconfirmed.
 5. Do syphons still pay Hunting XP? Fandom has a few old player numbers (10 to 150), MCW lists none.
