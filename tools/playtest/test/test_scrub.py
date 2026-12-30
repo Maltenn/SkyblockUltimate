@@ -58,6 +58,45 @@ class ScrubTest(unittest.TestCase):
         for kept in ("Player15: 1.4M", "Total: 5", "Profile: Mango", "+ 1 ex-member"):
             self.assertIn(kept, out)
 
+    def scrub(self, facts):
+        with tempfile.TemporaryDirectory() as folder:
+            source, target = Path(folder) / "raw.jsonl", Path(folder) / "out.jsonl"
+            source.write_text("".join(json.dumps({"tick": 1, "type": t, "fact": f}) + "\n" for t, f in facts), encoding="utf-8")
+            subprocess.run([sys.executable, str(SCRUB), str(source), str(target)], check=True, capture_output=True)
+            return target.read_text(encoding="utf-8")
+
+    def test_co_op_partners_under_the_mouse(self):
+        out = self.scrub([("chat", {"text": text("You are playing on profile: Mango (Co-op)"), "actionBar": False,
+                                    "hover": ["Co-op partners:\n- [MVP+] Ranked_1\n- Plain_1"]})])
+        self.assertNotRegex(out, r"(Ranked|Plain)_1")
+        self.assertIn("profile: Mango (Co-op)", out)
+
+    def test_players_and_map_heads_of_a_silent_recording(self):
+        person = {"name": "Nearby_1", "x": 1, "y": 2, "z": 3, "yaw": 0, "held": "STICK"}
+        mark = {"type": "player", "x": 1, "y": 2, "rotation": 0, "name": "Mapped_1"}
+        out = self.scrub([("people", {"players": [person]}), ("dungeon_map", {"id": 1, "colors": "eJ/m12A/zz==", "marks": [mark]})])
+        self.assertNotRegex(out, r"(Nearby|Mapped)_1")
+        self.assertIn("eJ/m12A/zz==", out)
+
+    def test_server_ids_become_made_up_ones(self):
+        line = {"plain": "01/02/26 m987ZX 10,-20", "formatted": "§701/02/26 §8m98§87ZX §810,-20"}
+        facts = [("location", {"serverName": "mini987ZX", "serverType": "SKYBLOCK", "mode": "dungeon", "map": "Dungeon"}),
+                 ("scoreboard", {"title": text("SKYBLOCK"), "lines": [line, {"plain": "3 left", "formatted": "§m3AB§r left"}]}),
+                 ("chat", {"text": text("Sending to server mini654YW..."), "actionBar": False}),
+                 ("chat", {"text": text("Floor M7 took 11m 28s"), "actionBar": False})]
+        out = self.scrub(facts)
+        self.assertNotRegex(out.replace("§8", ""), "987ZX|654YW")
+        read = [json.loads(row)["fact"] for row in out.splitlines()]
+        self.assertEqual("mini", read[0]["serverName"][:4])
+        # The same server in every place, another one stays another one.
+        ids = read[0]["serverName"][4:]
+        self.assertIn(f" m{ids} 10,-20", read[1]["lines"][0]["plain"])
+        self.assertNotIn(f"mini{ids}.", read[2]["text"]["plain"])
+        self.assertEqual("§m3AB§r left", read[1]["lines"][1]["formatted"])
+        self.assertEqual("Floor M7 took 11m 28s", read[3]["text"]["plain"])
+        # A scrubbed recording can go through again.
+        self.assertEqual(read, [json.loads(row)["fact"] for row in self.scrub([(t, f) for (t, _), f in zip(facts, read)]).splitlines()])
+
 
 if __name__ == "__main__":
     unittest.main()
