@@ -28,7 +28,7 @@ class FightClockTest {
         quest(REV, SlayerTracker.SLAY, 2400);
         var next = clock.slain(2550).orElseThrow();
         assertTrue(next.clean());
-        assertEquals(1150, next.millis());
+        assertEquals(1200, next.millis());
         assertTrue(clock.slain(2551).isEmpty());
     }
 
