@@ -35,7 +35,7 @@ hands-on steps.** The page has each one with its commands.
 
 ## Before the closed beta
 
-- [ ] **Website: when does it go online?** Not answered yet. **Recommended:** after new screenshots ([#81](https://github.com/Maltenn/SkyblockUltimate/issues/81)).
+- [ ] **Website, not yet:** you decided on 2026-12-30 that it goes online after new screenshots. Once they are in, put it on Cloudflare Pages ([#81](https://github.com/Maltenn/SkyblockUltimate/issues/81), steps in [website/README.md](../website/README.md)).
 - [ ] **Update the running backend** (30 min, [#101](https://github.com/Maltenn/SkyblockUltimate/issues/101)). `git pull --rebase`; in `tools\backend`: `npm ci`, `npm run db:migrate`, **then**
   `npm run deploy`, then `<address>/v1/health` must say `"ok":true` and `"limits":true`. For party voice the server needs an AFK
   channel and the bot **Manage Channels**, **Create Invite** and **Move Members** ([README, step 7](../tools/backend/README.md)); that can wait for the
