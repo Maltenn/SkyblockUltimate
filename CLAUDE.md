@@ -364,6 +364,10 @@ Read the last one before picking up anything the other side started.
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
 
+- **Review rounds (Marc, 2026-12-30):** existing features checked again and again against real recordings; pages in [docs/audits/2026-12-30/](docs/audits/2026-12-30/). Rules from round 1: an `observe`
+  only hears changes, so read the value once at the start too; `Mob.lines()` starts with whatever floats on top (`BOSS`, a speech bubble), and a dungeon attribute ("Healthy ") or a corrupted mark stays in
+  `Mob.name()`; remember an item by the experimental `Prices.copyKey` and value it with `valueOf` or `usualBin`, never a raw `lowestBin` (one absurd listing); a pet's type comes from `PetSkills.typeOf`.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 

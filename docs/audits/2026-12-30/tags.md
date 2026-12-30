@@ -30,9 +30,8 @@ Each has a test that fails without its fix.
 
 ## Still open
 
-- **For PR #1689:** `MobKinds.FEL` does not match "Healthy Fels" or "Healing Fels", which are real tags. `MobKinds.MINIBOSS`
-  (also used by the Shadow Assassin helper) and the names in `MobClass` match exactly; no miniboss with an attribute was seen.
-- **For PR #1689:** the color of a mob (`MobReader.captureColor`) comes from the top line, which can be `BOSS`, `MINIBOSS` or a speech bubble.
+- Done after PR #1689: "Healthy Fels" counts as a Fel. `MobKinds.MINIBOSS` still matches exactly; no miniboss with an attribute was seen.
+- The color of a mob (`MobReader.captureColor`) comes from the top line, which can be `BOSS`, `MINIBOSS` or a speech bubble.
 - For moments a body carries only a speech bubble or `MINIBOSS` and is a mob of that name. No feature was found that shows it.
 - Not proven either way: a corrupted Zealot would not count as a Zealot, a cocoon may show "aCorrupted ...a", and the Fire Freeze
   circle compares its immune mobs exactly, without an attribute.
