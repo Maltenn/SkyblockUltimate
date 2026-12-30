@@ -326,14 +326,7 @@ public final class MinionStorage implements Feature {
     }
 
     private OptionalDouble price(String id, boolean net) {
-        String source = settings.get(PRICE);
-        if (source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
-            var npc = prices.npcSell(id);
-            return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
-        }
-        var price = MinionPrice.of(prices, id, source.equals("bazaar_buy"));
-        if (price == null) return OptionalDouble.empty();
-        return OptionalDouble.of(net ? price.after(SaleFees.of(values)) : price.coins());
+        return MinionCoins.of(prices, settings.get(PRICE), id, net ? SaleFees.of(values) : null);
     }
 
     private Optional<MinionPayback> payback(MinionTable.Minion minion, OptionalDouble coinsPerHour, double seconds,
@@ -413,7 +406,7 @@ public final class MinionStorage implements Feature {
         long now = clock.millis();
         boolean turbo = values.get(TURBO).orElse(false);
         var table = MinionTable.find(reading.name());
-        var product = table.filter(m -> m.harvest() > 0).map(MinionTable.Minion::product);
+        var product = table.map(m -> m.product(reading.stored().keySet()));
         // The menu's own numbers include every boost, so the table only stands in for missing ones.
         var stats = table.map(m -> m.stats(reading.tier())).orElse(MinionMenuReading.Stats.EMPTY);
         boolean plain = reading.actionSeconds().isEmpty() && stats.time().isPresent();
@@ -427,8 +420,13 @@ public final class MinionStorage implements Feature {
         var alone = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
                 ? ignored -> OptionalDouble.empty() : this::unitPrice, main, units);
         var family = product.or(() -> main).map(this::form);
-        var others = ProductionEstimate.INSTEAD.contains(reading.name()) || family.isEmpty() ? Map.<String, Double>of()
-                : ProductionEstimate.beside(reading.stored(), id -> form(id).per(family.get()));
+        boolean instead = ProductionEstimate.INSTEAD.contains(reading.name());
+        boolean measured = !instead && family.isPresent()
+                && ProductionEstimate.measured(reading.stored(), id -> form(id).per(family.get()));
+        // Too little in there to measure, or its kinds take each other's place: what it is known to drop.
+        var others = measured ? ProductionEstimate.beside(reading.stored(), id -> form(id).per(family.get()))
+                : table.isEmpty() || settings.get(ITEMS_PER_ACTION) > 0 ? Map.<String, Double>of()
+                : MinionYield.beside(table.get(), units > 1);
         double mainItems = alone.itemsPerHour();
         var output = alone.with(others, this::unitPrice);
         var beside = chests.own(now);

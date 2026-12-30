@@ -242,6 +242,12 @@ public final class CommandTable {
             cmd("dyes", Group.FIND, "Every dye, its odds and what is left").also("dye", "vincent")
                     .needs("everyday.dyes", SKYBLOCK)
                     .form("", "Every dye, the closest first"),
+            cmd("minions", Group.FIND, "Which minion earns you most, and what it costs").also("minion")
+                    .needs("items.minion_planner", SKYBLOCK)
+                    .form("", "Every minion, most coins a day first")
+                    .form("<days>", "How often you empty them: 12h, 1d, 3d, 7d or 14d", "3d")
+                    .form("<coins>", "The most one minion may cost", "20m")
+                    .form("auto", "Back to your purse and bank"),
             cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")

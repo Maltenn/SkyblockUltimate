@@ -2,35 +2,22 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
-import java.util.Map;
 import java.util.OptionalDouble;
 
 /**
- * What one item of a minion brings on a market. A raw crop or log counts as 1/160 of the enchanted item it is sold as:
- * buy orders for the raw one can pay next to nothing, and its offers hardly sell. An NPC that pays more counts instead.
+ * What one item of a minion brings on a market. A raw item counts as its share of the enchanted item it is sold as, 1/160
+ * for most: buy orders for the raw one can pay next to nothing, and its offers hardly sell. An NPC that pays more counts
+ * instead.
  */
 record MinionPrice(double coins, Market market) {
     enum Market { NPC, BAZAAR, AUCTION }
 
-    private static final int COMPACTED = 160;
-    private static final Map<String, String> ENCHANTED = Map.ofEntries(
-            Map.entry("WHEAT", "ENCHANTED_WHEAT"), Map.entry("SEEDS", "ENCHANTED_SEEDS"),
-            Map.entry("CARROT_ITEM", "ENCHANTED_CARROT"), Map.entry("POTATO_ITEM", "ENCHANTED_POTATO"),
-            Map.entry("PUMPKIN", "ENCHANTED_PUMPKIN"), Map.entry("MELON", "ENCHANTED_MELON"),
-            Map.entry("SUGAR_CANE", "ENCHANTED_SUGAR"), Map.entry("CACTUS", "ENCHANTED_CACTUS_GREEN"),
-            Map.entry("INK_SACK:3", "ENCHANTED_COCOA"), Map.entry("NETHER_STALK", "ENCHANTED_NETHER_STALK"),
-            Map.entry("RED_MUSHROOM", "ENCHANTED_RED_MUSHROOM"),
-            Map.entry("BROWN_MUSHROOM", "ENCHANTED_BROWN_MUSHROOM"),
-            Map.entry("DOUBLE_PLANT", "ENCHANTED_SUNFLOWER"), Map.entry("LOG", "ENCHANTED_OAK_LOG"),
-            Map.entry("LOG:1", "ENCHANTED_SPRUCE_LOG"), Map.entry("LOG:2", "ENCHANTED_BIRCH_LOG"),
-            Map.entry("LOG:3", "ENCHANTED_JUNGLE_LOG"), Map.entry("LOG_2", "ENCHANTED_ACACIA_LOG"),
-            Map.entry("LOG_2:1", "ENCHANTED_DARK_OAK_LOG"));
-
     /** The best sale of one item, before fees, or null when nobody is known to buy it. {@code offer}: as a sell offer. */
     static MinionPrice of(Prices prices, String id, boolean offer) {
-        String enchanted = ENCHANTED.get(id);
-        double compacted = enchanted == null ? 0 : bazaar(prices, enchanted, offer).orElse(0) / COMPACTED;
-        // The offer for a raw crop or log only counts while the enchanted one is unknown.
+        // Only the first step up, which everybody can craft by hand.
+        var enchanted = MinionFacts.up(id).filter(form -> MinionFacts.units(id) == 1);
+        double compacted = enchanted.map(form -> bazaar(prices, form.item(), offer).orElse(0) / form.count()).orElse(0.0);
+        // The offer for a raw item only counts while the enchanted one is unknown.
         double raw = bazaar(prices, id, offer && compacted <= 0).orElse(0);
         double bazaar = Math.max(raw, compacted);
         double npc = prices.npcSell(id).orElse(0);

@@ -2621,6 +2621,30 @@
           "optional": true
         },
         {
+          "id": "minion_planner",
+          "title": "Minion planner",
+          "where": "Private Island, with a minion emptied about a day ago",
+          "todo": [
+            "Type /sbu minions and pick a minion you have",
+            "Set How often and its fuel to what yours has",
+            "Compare its items with what the minion holds",
+            "Click its cost and compare with the Bazaar",
+            "Look at Next slot beside the Crafted Minions menu"
+          ],
+          "judge": [
+            "A day's items are within a tenth, second drops too",
+            "What you can't unlock yet stands under Unlock first",
+            "The next slot needs as many crafts as the menu says"
+          ],
+          "features": [
+            "qol-minion-planner"
+          ],
+          "enable": [
+            "items.minion_planner"
+          ],
+          "optional": true
+        },
+        {
           "id": "minion_hopper",
           "title": "Minion hopper coins",
           "where": "Private Island, with a hopper in a minion",

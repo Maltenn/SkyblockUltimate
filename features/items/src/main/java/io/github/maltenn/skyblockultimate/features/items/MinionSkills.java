@@ -18,11 +18,13 @@ final class MinionSkills {
         add(skills, "Combat", "Blaze", "Cave Spider", "Creeper", "Enderman", "Ghast", "Magma Cube",
                 "Skeleton", "Slime", "Spider", "Vampire", "Zombie");
         // Slayer minions provisionally award Combat XP.
-        add(skills, "Combat", "Inferno", "Revenant", "Tarantula", "Voidling");
+        add(skills, "Combat", "Inferno", "Revenant", "Sven", "Tarantula", "Voidling");
         add(skills, "Farming", "Cactus", "Carrot", "Chicken", "Cocoa Beans", "Cow", "Melon", "Mushroom",
-                "Nether Wart", "Pig", "Potato", "Pumpkin", "Rabbit", "Sheep", "Sugar Cane", "Wheat");
-        add(skills, "Fishing", "Clay", "Fishing");
-        add(skills, "Mining", "Coal", "Cobblestone", "Diamond", "Emerald", "End Stone", "Glowstone",
+                "Nether Wart", "Pig", "Potato", "Pumpkin", "Rabbit", "Sheep", "Sugar Cane",
+                "Sunflower", "Wheat");
+        add(skills, "Fishing", "Clay", "Cod", "Fishing", "Lily Pad", "Pufferfish", "Salmon", "Sponge", "Squid",
+                "Tropical Fish");
+        add(skills, "Mining", "Coal", "Cobblestone", "Copper", "Diamond", "Emerald", "End Stone", "Glowstone",
                 "Gold", "Gravel", "Hard Stone", "Ice", "Iron", "Lapis", "Mithril", "Mycelium",
                 "Obsidian", "Quartz", "Red Sand", "Redstone", "Sand", "Snow");
         add(skills, "Foraging", "Acacia", "Birch", "Dark Oak", "Flower", "Jungle", "Oak", "Spruce");
