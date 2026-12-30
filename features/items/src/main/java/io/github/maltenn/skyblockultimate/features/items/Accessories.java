@@ -13,7 +13,6 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
-import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
 
@@ -55,9 +54,7 @@ public final class Accessories implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private Triggers triggers;
-    private String profile;
-    private ValuePublisher<KeptItems> kept;
-    private AccessoryBook book = new AccessoryBook();
+    private long seen = -1;
     private AccessoryAdvice advice;
     private MenuContents last;
     private int currentPage;
@@ -69,13 +66,13 @@ public final class Accessories implements Feature {
     private SkyblockItem lastTooltip;
     private List<TooltipLine> lines = List.of();
     private final Map<String, Long> alerts = new HashMap<>();
-    private Optional<Instant> bazaar = Optional.empty(), bin = Optional.empty();
     private boolean baseline;
 
     @Override
     public void activate(FeatureContext ctx) {
         items = ItemValue.upgrades(ctx);
         if (items == null) return; // Replay environments may omit the platform catalogue.
+        AccessoryStore.READING.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         prices = ctx.service(Prices.class);
@@ -83,7 +80,6 @@ public final class Accessories implements Feature {
         clock = ctx.service(InstantSource.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         triggers = ctx.service(Triggers.class);
-        kept = ctx.own(values.publish(KeptItems.ACCESSORIES));
         missing = ctx.own(values.publish(ValueKey.of("accessory.missing", Long.class)));
         upgradable = ctx.own(values.publish(ValueKey.of("accessory.upgradable", Long.class)));
         duplicates = ctx.own(values.publish(ValueKey.of("accessory.duplicates", Long.class)));
@@ -100,20 +96,18 @@ public final class Accessories implements Feature {
         owner = ctx.featureId();
         panels = ctx.service(MenuPanels.class);
         ctx.own((Subscription) this::removeHover);
-        identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
-        ctx.on(ProfileChanged.class, e -> {
-            if (e.previous().isPresent() && profile == null) identify(null);
-        });
+        sync(false);
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            last = null;
+            sync(false);
+        }));
+        ctx.on(ProfileChanged.class, e -> sync(false));
         ctx.on(ServerChanged.class, e -> {
             last = null;
             removeHover();
             baseline = false;
         });
-        ctx.on(PricesUpdated.class, e -> {
-            if (e.source() == PricesUpdated.Source.NPC && advice != null) compute(false);
-            else refresh(true);
-        });
+        ctx.on(PricesUpdated.class, e -> sync(e.source() != PricesUpdated.Source.NPC));
         ctx.own(values.observe(SkyblockValues.PURSE, p -> {
             if (settings.get(BUDGET) == 0) display();
         }));
@@ -126,10 +120,11 @@ public final class Accessories implements Feature {
             display();
             panels.refresh();
         }));
-        ctx.own(settings.onChange(RECOMB, v -> compute(false)));
+        ctx.own(settings.onChange(RECOMB, v -> sync(false)));
+        ctx.own(values.observe(PlayerProgress.VALUE, v -> sync(false)));
         ctx.own(panels.add(ctx.featureId(), this::panel, this::part));
-        ctx.own(values.observe(BazaarTax.PERCENT, v -> compute(false)));
-        ctx.own(values.observe(AuctionFees.CLAIM_PERCENT, v -> compute(false)));
+        ctx.own(values.observe(BazaarTax.PERCENT, v -> sync(false)));
+        ctx.own(values.observe(AuctionFees.CLAIM_PERCENT, v -> sync(false)));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var state = ctx.service(SkyblockState.class);
@@ -169,18 +164,6 @@ public final class Accessories implements Feature {
     private static boolean bag(Menu menu) { return menu.type().equals("accessory_bag"); }
     private boolean current(Menu menu) {
         return bag(menu) && last != null && last.menu().orElseThrow().equals(menu);
-    }
-
-    private void identify(String id) {
-        var pending = book;
-        book = id == null ? new AccessoryBook() : AccessoryBook.restore(tracker);
-        if (profile == null && id != null && !pending.pages.isEmpty()) {
-            for (var page : pending.pages.values()) book.put(page, pending.readAt);
-            book.save(tracker);
-        }
-        profile = id;
-        last = null;
-        compute(false);
     }
 
     private Optional<PanelPart> part(Element element) {
@@ -225,42 +208,36 @@ public final class Accessories implements Feature {
     }
 
     private Element panel(MenuContents contents) {
-        if (contents.menu().filter(Accessories::bag).isEmpty()) {
+        int page = AccessoryStore.of(values).map(store -> store.read(contents)).orElse(0);
+        if (page == 0) {
             last = null;
             removeHover();
             return Element.EMPTY;
         }
-        if (!contents.equals(last)) {
-            var page = AccessoryBag.read(contents.menu().orElseThrow(), contents, prices);
-            if (page.owned().isEmpty() && page.missing().isEmpty() && page.slots().isEmpty()) {
-                last = null;
-                return Element.EMPTY;
-            }
-            last = contents;
-            currentPage = page.page();
-            book.put(page, clock.instant().getEpochSecond());
-            if (profile != null) book.save(tracker);
-            compute(false);
-        } else refresh(false);
+        boolean turned = !contents.equals(last);
+        last = contents;
+        currentPage = page;
+        if (!sync(false) && turned) display();
         return card;
     }
 
-    private void refresh(boolean event) {
-        if (advice == null) return;
-        boolean changed = !bazaar.equals(prices.bazaarUpdated()) || !bin.equals(prices.lowestBinUpdated());
-        boolean mode = advice.npc != (prices.valuation() == Valuation.NPC);
-        if (changed || mode || event && bazaar.isEmpty() && bin.isEmpty()) compute(!mode);
+    /** Works the card out again when the bag, the market or the player's progress has changed. */
+    private boolean sync(boolean market) {
+        long version = AccessoryStore.of(values).map(AccessoryStore::version).orElse(-1L);
+        if (version == seen) return false;
+        seen = version;
+        compute(market);
+        return true;
     }
 
     private void compute(boolean market) {
         lastTooltip = null;
         var old = advice;
-        bazaar = prices.bazaarUpdated();
-        bin = prices.lowestBinUpdated();
-        if (profile == null || book.pages.isEmpty()) kept.clear();
-        else kept.set(KeptItems.of(book));
-        advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
-                tax.points(), AuctionFees.claimRate(values));
+        var store = AccessoryStore.of(values).orElse(null);
+        var steps = store == null ? null : store.steps();
+        var book = store == null ? new AccessoryBook() : store.book();
+        String profile = store == null ? null : store.profile();
+        advice = steps == null ? null : new AccessoryAdvice(book, steps, prices, items, tax.points(), AuctionFees.claimRate(values));
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,
@@ -314,6 +291,7 @@ public final class Accessories implements Feature {
 
     private void display() {
         if (advice == null) return;
+        var book = AccessoryStore.of(values).map(AccessoryStore::book).orElseGet(AccessoryBook::new);
         long budget = settings.get(BUDGET);
         var plan = advice.plan(budget == 0 ? values.get(SkyblockValues.PURSE).orElse(0L) : budget,
                 book.slots.map(AccessoryBag.Slots::free).orElse(0));

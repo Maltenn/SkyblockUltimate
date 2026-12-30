@@ -4,7 +4,9 @@ import static io.github.maltenn.skyblockultimate.api.skyblock.CollectionMenuPatt
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** What a page of the Collections menu says, for all modules that read it. */
@@ -22,6 +24,19 @@ public final class CollectionMenus {
             case "collection" -> single(menu, now).map(List::of).orElse(List.of());
             default -> List.of();
         };
+    }
+
+    /** The tier each collection of a category page has by its name alone, also where nothing says how much it is. */
+    public static Map<String, Integer> tiers(Menu menu) {
+        var tiers = new LinkedHashMap<String, Integer>();
+        if (!menu.type().equals("collection_category")) return tiers;
+        for (MenuItem item : menu.items()) {
+            var label = NAME.compiled().matcher(item.name().strip());
+            if (item.skyblockId().isPresent() && label.matches()) {
+                tiers.put(label.group("name"), label.group("tier") == null ? 0 : CollectionProgress.number(label.group("tier")));
+            }
+        }
+        return tiers;
     }
 
     private static Optional<CollectionProgress> category(MenuItem item, long now) {

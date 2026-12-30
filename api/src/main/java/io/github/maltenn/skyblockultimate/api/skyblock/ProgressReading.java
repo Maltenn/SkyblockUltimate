@@ -88,6 +88,12 @@ public final class ProgressReading implements Feature {
                 var now = new Collection(entry.tier(), Math.round(entry.have()));
                 changed |= !now.equals(collections.put(entry.name(), now));
             }
+            for (var tier : CollectionMenus.tiers(menu).entrySet()) {
+                var known = collections.get(tier.getKey());
+                if (known != null && known.tier() >= tier.getValue()) continue;
+                collections.put(tier.getKey(), new Collection(tier.getValue(), known == null ? 0 : known.amount()));
+                changed = true;
+            }
             // Slot by slot, a page can still be without its last items. A menu is only believed whole with its last row.
             if (menu.type().equals("collection_category") && menu.item(menu.slots() - 5).isPresent()) {
                 changed |= categories.add(menu.titleDetail().orElse(""));
