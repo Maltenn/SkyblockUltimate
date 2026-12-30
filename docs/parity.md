@@ -706,7 +706,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-rng-empty | Reminder when no RNG drop is chosen | SH | missing | low | S | done | #1410. Needs a recording: the RNG button with nothing chosen. |
 | slayer-focus | Fades what stands between you and your boss | SH | missing | med | M | done | #1411, `combat.slayer_focus`, off by default. |
 | slayer-full-names | No name tags on unhurt quest mobs | SH | missing | low | S | done | #1411, `combat.quest_cleanup`, off by default. |
-| slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, `combat.quest_cleanup`. |
+| slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, since 2026-12-30 `combat.spawn_effects`, on by default. |
 
 ### Combat & mobs
 

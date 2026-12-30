@@ -131,7 +131,7 @@ final class CritiquePages {
             fillPlaces();
             for (String look : Looks.LEVELS) {
                 wear.accept(look);
-                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::areas, this::warps, this::waypoints, this::keys, this::lists,
+                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::accessories, this::areas, this::warps, this::waypoints, this::keys, this::lists,
                         this::studio, this::sounds, this::itemLook, this::auctions, this::more, this::rooms, () -> styles(look))
                         .forEach(this::each);
             }
@@ -292,6 +292,12 @@ final class CritiquePages {
         shot.accept("area-none");
         close();
         context.runOnClient(c -> mod.services().modCommands().run("area off"));
+    }
+
+    /** On the bag page that the panels before this have opened. */
+    private void accessories() {
+        page("ap", "accessory-power");
+        close();
     }
 
     private void recipes() {

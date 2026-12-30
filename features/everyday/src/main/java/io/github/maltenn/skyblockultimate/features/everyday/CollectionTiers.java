@@ -170,7 +170,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         var menu = event.menu().orElseThrow();
         boolean overview = menu.type().equals("collections");
         flush();
-        var read = TierRead.read(menu, clock.millis());
+        var read = CollectionMenus.read(menu, clock.millis());
         if (!read.isEmpty()) {
             read.forEach(book::put);
             if (menu.type().equals("collection")) live.opened = read.getFirst().id();
@@ -186,7 +186,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         panels.refresh();
     }
 
-    private static Element closest(List<TierEntry> open) {
+    private static Element closest(List<CollectionProgress> open) {
         if (open.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         for (var entry : open.subList(0, Math.min(PANEL_ROWS, open.size()))) {
@@ -299,12 +299,12 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
 
     // --- Showing
 
-    private TierEntry shown() {
+    private CollectionProgress shown() {
         long now = clock.millis();
         var entry = focus();
         if (entry != null && recent(entry.id(), now)) return entry;
         if (settings.get(WHICH).equals("chosen")) return null;
-        TierEntry newest = null;
+        CollectionProgress newest = null;
         for (var grown : live.grew.entrySet()) {
             var other = book.get(grown.getKey());
             if (other == null || !other.unfinished() || !recent(other.id(), now)) continue;
@@ -314,7 +314,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
     }
 
     /** The page opened last, else the one named by command. A finished collection has nothing to fill. */
-    private TierEntry focus() {
+    private CollectionProgress focus() {
         for (String id : List.of(live.opened, chosen)) {
             var entry = book.get(id);
             if (entry != null && target(entry) > 0) return entry;
@@ -326,7 +326,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         return live.grew.getOrDefault(id, Long.MIN_VALUE) >= now - RECENT_MS;
     }
 
-    private long target(TierEntry entry) {
+    private long target(CollectionProgress entry) {
         return goal > 0 && entry.id().equals(chosen) ? goal : entry.goal();
     }
 
@@ -362,7 +362,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
                 share, left(entry, target), rate, time, own ? "" : entry.reward()));
     }
 
-    private static String left(TierEntry entry, long target) {
+    private static String left(CollectionProgress entry, long target) {
         return (entry.exact() ? "" : "~") + Format.shortNumber(Math.ceil(Math.max(0, target - entry.have())));
     }
 
@@ -378,7 +378,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
     public List<String> suggest(String typed) {
         var out = new ArrayList<String>();
         if (!chosen.isEmpty()) out.add("off");
-        book.all().stream().filter(e -> !e.id().startsWith("@")).map(TierEntry::name).sorted().forEach(out::add);
+        book.all().stream().filter(e -> !e.id().startsWith("@")).map(CollectionProgress::name).sorted().forEach(out::add);
         return out;
     }
 
@@ -403,7 +403,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         long amount = 0;
         String wanted = input;
         if (space > 0 && AMOUNT.matcher(last).matches()) {
-            amount = (long) Math.min(1e15, TierRead.amount(last));
+            amount = (long) Math.min(1e15, CollectionMenus.amount(last));
             wanted = input.substring(0, space).strip();
         }
         String looked = wanted;
@@ -431,7 +431,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         publish();
     }
 
-    private String line(TierEntry entry) {
+    private String line(CollectionProgress entry) {
         long target = target(entry);
         return entry.name() + ": " + left(entry, target) + " left to "
                 + (target == entry.goal() ? entry.nextName() : Format.shortNumber(target));

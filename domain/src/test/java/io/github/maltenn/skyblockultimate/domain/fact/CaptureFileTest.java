@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,6 +32,7 @@ class CaptureFileTest {
                 new Facts.Guide("mining.commission_route", 12, 1, 2, 3), new Facts.Chat(GameText.of("Hi"), false),
                 new Facts.Held(0, "DUNGEONBREAKER", "Dungeonbreaker", List.of("Charges: 20/20")),
                 new Facts.ItemTry("drop", -1, "STICK", "Stick", false), new Facts.Broke("minecraft:stone", 1, 2, -3),
+                new Facts.ParticlesNear(Map.of("minecraft:dust#ff0000", 12)),
                 new Facts.People(List.of(new Facts.People.Person("Somebody", 1.5, 64, 2, 90, ""))),
                 new Facts.DungeonMap(3, null, List.of(new Facts.DungeonMap.Mark("player", 4.5, 6, 8, ""))));
         file.start();
@@ -42,7 +44,7 @@ class CaptureFileTest {
         var read = read(files().getFirst());
         assertEquals(facts, read.stream().map(TimedFact::fact).toList());
         assertEquals(now, read.getLast().at());
-        assertEquals(now - 500, read.getFirst().at());
+        assertEquals(now - 550, read.getFirst().at());
     }
 
     @Test
