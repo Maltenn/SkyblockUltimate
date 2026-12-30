@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryColumnHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
@@ -198,6 +199,7 @@ final class DiagnosticsGather {
         flag(result, "Screenshot clipboard", ScreenshotHook::available);
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Inventory parts", InventoryPartsHook::available);
+        flag(result, "Equipment slots", InventoryColumnHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);
         flag(result, "Block outline", () -> mod.services().blockOutlines().available());
         flag(result, "Dropped item size", DropSizeHook::available);

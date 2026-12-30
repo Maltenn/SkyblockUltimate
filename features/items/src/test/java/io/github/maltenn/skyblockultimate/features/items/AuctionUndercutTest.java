@@ -235,7 +235,8 @@ class AuctionUndercutTest {
             assertFalse(panel.contains("Fine Ruby"), panel);
             assertTrue(panel.contains("3.2M") && !panel.contains("3.2M+"), panel);
             assertEquals(3_245_000L, values.get(AuctionUndercut.GEMS).orElseThrow());
-            assertEquals(9_990_000L, values.get(AuctionUndercut.PRICE).orElseThrow());
+            // The gems count too: the cheapest boots have none.
+            assertEquals(15_900_000L, values.get(AuctionUndercut.PRICE).orElseThrow());
             harness.accept(new Facts.MenuClosed(1));
             assertTrue(values.get(AuctionUndercut.GEMS).isEmpty());
         }
@@ -402,6 +403,67 @@ class AuctionUndercutTest {
         assertTrue(list("GEM", "a lot of").isEmpty(), "a price line we cannot read");
         settings.set(AuctionUndercut.ASK_PERCENT, 0L);
         assertTrue(list("GEM", "630,000").isEmpty());
+    }
+
+    private SkyblockItem orb(String more) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"REAPER_ORB\"" + more + "}"), "Reaper Orb", List.of(), 1).orElseThrow();
+    }
+
+    /** The prices of 2026-12-30: Marc was told 54M for an orb whose cheapest rival was at 68M. */
+    @Test
+    void aRecombobulatedItemIsListedAgainstOthersLikeIt() {
+        harness.prices().lowestBin("REAPER_ORB", 50_800_000).cleanBin("REAPER_ORB", 50_800_000, 30)
+                .lowestBin("REAPER_ORB+RECOMB", 65_656_565).bazaar("RECOMBOBULATOR_3000", 10_250_000, 9_800_000);
+        var values = harness.session().values();
+        String plain = listing("Create BIN Auction", orb(""));
+        assertEquals(50_700_000L, values.get(AuctionUndercut.PRICE).orElseThrow());
+        assertFalse(plain.contains("recombobulated"), plain);
+        harness.accept(new Facts.MenuClosed(1));
+        String panel = listing("Create BIN Auction", orb(",\"rarity_upgrades\":1"));
+        assertEquals(65_600_000L, values.get(AuctionUndercut.PRICE).orElseThrow());
+        assertEquals(65_656_565L, values.get(AuctionUndercut.LOWEST_BIN).orElseThrow());
+        assertTrue(panel.contains("Cheapest one recombobulated"), panel);
+    }
+
+    @Test
+    void withoutARivalTheUpgradeStillCounts() {
+        harness.prices().lowestBin("REAPER_ORB", 50_800_000).cleanBin("REAPER_ORB", 50_800_000, 30)
+                .bazaar("RECOMBOBULATOR_3000", 10_250_000, 9_800_000);
+        String panel = listing("Create BIN Auction", orb(",\"rarity_upgrades\":1"));
+        assertEquals(58_900_000L, harness.session().values().get(AuctionUndercut.PRICE).orElseThrow());
+        assertTrue(panel.contains("Priced by what its upgrades are worth"), panel);
+        harness.accept(new Facts.MenuClosed(1));
+        // One seller's hope is no market: nobody pays far more than an orb and a Recombobulator cost.
+        harness.prices().lowestBin("REAPER_ORB+RECOMB", 500_000_000);
+        harness.services().menuPanels().refresh();
+        panel = listing("Create BIN Auction", orb(",\"rarity_upgrades\":1"));
+        assertEquals(67_100_000L, harness.session().values().get(AuctionUndercut.PRICE).orElseThrow(), 100_000);
+        assertTrue(panel.contains("building one is cheaper"), panel);
+    }
+
+    @Test
+    void oldPricesSaySo() {
+        now = now.plusSeconds(100 * 3600);
+        harness.prices().binUpdated(now.minusSeconds(6 * 3600));
+        assertTrue(listing("Create BIN Auction", gem).contains("Auction prices 6h old"));
+    }
+
+    @Test
+    void theKeyOfTheClosestRivals() {
+        var prices = harness.prices().lowestBin("REAPER_ORB", 10).lowestBin("REAPER_ORB+RECOMB", 20)
+                .lowestBin("REAPER_ORB+5STAR", 30);
+        assertEquals("REAPER_ORB", prices.upgradedKey(orb(",\"upgrade_level\":4")));
+        assertEquals("REAPER_ORB+RECOMB", prices.upgradedKey(orb(",\"rarity_upgrades\":1")));
+        assertEquals("REAPER_ORB+5STAR", prices.upgradedKey(orb(",\"rarity_upgrades\":1,\"upgrade_level\":7")));
+        prices.lowestBin("REAPER_ORB+5STAR+RECOMB", 30);
+        assertEquals("REAPER_ORB+5STAR+RECOMB", prices.upgradedKey(orb(",\"rarity_upgrades\":1,\"upgrade_level\":7")));
+        assertEquals("5+ stars, recombobulated", ListingPrice.words("REAPER_ORB+5STAR+RECOMB").orElseThrow());
+        assertTrue(ListingPrice.words("BLUE_WHALE;4+100").isEmpty());
+        // Your own orb at 65M is no overpriced one because a plain orb is cheaper.
+        prices.lowestBin("REAPER_ORB", 50_800_000).lowestBin("REAPER_ORB+RECOMB", 65_656_565);
+        var own = orb(",\"rarity_upgrades\":1");
+        assertEquals(65_656_565, FairPrice.Market.read(own, prices, java.util.OptionalDouble.of(59_000_000)).lowest());
+        assertEquals(50_800_000, FairPrice.Market.read(own, prices, java.util.OptionalDouble.of(50_800_000)).lowest());
     }
 
     private Size openPet(double exp) {

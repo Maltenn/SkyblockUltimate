@@ -83,6 +83,7 @@ On the PC that has them:
 | 2026-12-30 | same | The line jumped to the gem veins and back 15 times under 2 s, mostly on reaching a stop | The line stays with the route at a stop |
 | 2026-12-30 | same | No place was known for Glacite, so the route led nowhere for 15 and 30 s | One place added, from where Marc mined it |
 | 2026-12-30 | same | Quick Craft asked for every one of 11 equal gem crafts | Goes to the item protection rework |
+| 2026-12-30 | `CaptureFileTest` failed once on a busy PC (cause likely, not proven) | A new file had one try, and one failure ended the recording until the next start. At quit, the writer waited for the disk at the lowest priority | Four tries, never over an existing file, a failed clean-up ends nothing, normal priority while the game quits |
 
 ## For developers
 

@@ -192,7 +192,7 @@ public final class AuctionBrowser implements Feature {
         return ratings.computeIfAbsent(entry, ignored -> {
             var listing = entry.listing();
             var quote = AuctionCompare.judge(listing, false, settings, prices, upgrades, clock.instant());
-            var market = FairPrice.Market.read(listing.item(), prices);
+            var market = FairPrice.Market.read(listing.item(), prices, quote.estimate());
             return new Rated(entry, quote.verdict(), market.typical() > 0 ? market.typical() : market.npc());
         });
     }
@@ -320,9 +320,11 @@ public final class AuctionBrowser implements Feature {
     private Element detail(Entry entry, String time) {
         var listing = entry.listing();
         var item = listing.item();
-        String key = prices.exactKey(item);
         int n = item.count();
-        var market = FairPrice.Market.read(item, prices);
+        var worth = settings.get(AuctionCompare.UPGRADES)
+                ? ItemValue.estimate(item, prices, settings.get(ItemValue.STARS) ? upgrades : null) : OptionalDouble.empty();
+        String key = ListingPrice.market(item, prices, worth);
+        var market = FairPrice.Market.read(item, prices, worth);
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Price", Format.coins(listing.price())));
         double three = market.basis().equals("3d") ? market.typical() : 0;
@@ -334,14 +336,14 @@ public final class AuctionBrowser implements Feature {
                     + (three > 0 ? " · " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend) + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
-        prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->
+        ListingPrice.words(key).ifPresent(words -> rows.add(Ui.hint("Cheapest one " + words)));
+        prices.cleanBin(prices.exactKey(item)).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->
                 rows.add(Ui.row("Without upgrades", Format.coins(bin.coins() * n) + " · "
                         + bin.listings() + (bin.listings() == 1 ? " listing" : " listings"))));
         double npc = prices.valuation() == Valuation.NPC ? prices.worth(item).orElse(0) * n : market.npc();
         if (npc > 0) rows.add(Ui.row("NPC sell", Format.coins(npc)));
-        if (prices.valuation() != Valuation.NPC && settings.get(AuctionCompare.UPGRADES)) {
-            double estimate = ItemValue.estimate(item, prices, settings.get(ItemValue.STARS) ? upgrades : null)
-                    .orElse(0) * n;
+        if (prices.valuation() != Valuation.NPC) {
+            double estimate = worth.orElse(0) * n;
             if (estimate > 0) rows.add(Ui.row("Est. value", Format.coins(estimate)));
         }
         if (!entry.seller().isEmpty()) rows.add(Ui.row("Seller", entry.seller()));
