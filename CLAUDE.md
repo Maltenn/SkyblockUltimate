@@ -207,6 +207,9 @@ Read the last one before picking up anything the other side started.
   ([tables](docs/audits/2026-12-28-advice/), one row per advice; add yours there). Rules: what decides (best, skip, worth it, payback) counts after tax and fees through the experimental `api.price.SaleFees`,
   bought parts at what buying costs; a running tracker counts loot at its price. A raw crop or log is worth 1/160 of its enchanted item. Without prices `RecipePlan` never unpacks blocks for a material.
 
+- **Lowest BIN of copies like yours (Marc, 2026-12-30):** `Prices.lowestBin(plain key)` is the cheapest bare copy. To price a player's own item ask `ListingPrice` in `features/items` (or the experimental
+  `Prices.upgradedKey`), never the plain key: a recombobulated item mostly costs far more ([how](docs/prices.md#auction-listing-price-302)).
+
 - **Small gaps from the paper sessions (PR #1564, #1566, 2026-12-27):** average kills to the next Special Zealot, raise or buy the next Kuudra armor tier, and the taskbar flash for your own timers, invites
   and messages. `Alerts.attention()` is for what the player set or what a person says, never for the game world. Blacksmith coin fees are not in Hypixel's item list: they are in `PrestigeCost`.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
