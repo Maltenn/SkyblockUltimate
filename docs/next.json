@@ -16,7 +16,7 @@
     { "issue": 1016, "step": "With alpha.12 or newer: start your screen recording, join SkyBlock, run `/sbu playtest start quick` (about an hour, most useful steps first; the first 27 minutes settle the most) and stop whenever you like." },
     { "issue": 144, "step": "Make the launcher's update key (10 min): docs/guides/marc-steps.md §3, second part. The content key is done." },
     { "issue": 688, "step": "Try the newest launcher build on Windows (15 min, docs/launcher.md, 'Before a launcher release'): sign in, restart, Play and join Hypixel, offline start, Repair files. A new launcher is published only after this." },
-    { "issue": 81, "step": "The domain is bought: put the website on Cloudflare Pages and connect the domain (steps in website/README.md)." },
+    { "issue": 81, "step": "Wait for the new screenshots (Marc, 2026-12-30), then put the website on Cloudflare Pages and connect the domain (steps in website/README.md)." },
     { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; light becomes the default if it gains 10 % and keeps name tags." },
     { "issue": 94, "step": "After Lucas's first quest chain (#92) is done, add the quests data set to SkyblockUltimate-Data." },
     { "issue": 95, "step": "Wait for Lucas's answer on #155 (are the skins public?); then capture or source them (docs/progression/skins.md)." }

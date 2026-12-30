@@ -69,6 +69,7 @@ Newest first. One entry per decision: date, what was decided, why.
     we are told when prices stop for a day.
   - **Money.** Creator codes last 12 months on an account and start with 5 to 10 invited creators. The supporter badge comes after
     Ko-fi and GitHub Sponsors (#83), the contents of Ultimate+ later (#701). The figures are kept outside this repository.
+  - **Website** (answered 2026-12-30). It goes online after new screenshots, not before (#81).
   - **Tidy-ups.** Decisions for Marc 2 and the self-hosted runner plan are closed, so are the last five roadmap areas (#26, #32, #34,
     #39, #40). The feature manager keeps choosing the order. A new launcher may be published once the Windows check has passed.
 
