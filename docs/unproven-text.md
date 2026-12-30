@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 380 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 379 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -209,7 +209,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (225, 10 off by default)
+### Regulars of one activity (224, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -371,7 +371,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Clean dungeon view | What follows DAMAGE, ABILITY DAMAGE or DEFENSE on a healer orb | Play a run with a Healer who drops orbs (`dungeons.cleanup`) | Healer orbs stay visible |
 | Dungeon room name | Blue terracotta in a roof corner of 1x2, 1x3, 1x4 and 2x2 rooms (Odin takes one fixed way without looking) | Enter a long room and a 2x2 and check that the marks sit on real secrets (`dungeons.room-marks`) | Secret marks and lines in long and square rooms stand mirrored or are missing |
 | Class milestone | Healer Milestone ❶: You have healed ..., the ending "this run!", and a time such as 1m 7s after "so far!" | Play Healer until the first milestone (`dungeons.class_milestone`) | A Healer sees no step, or the time is missing |
-| Class milestone | Your Milestone: ☠❸ and Team Damage Dealt: 1.2M❤ | Open the tab list after a milestone (`dungeons.class_milestone`) | No team share, and no step after rejoining |
 | Class milestone | Damage and healing needed per step and floor | Compare the next target on the card with the next milestone line (`dungeons.class_milestone`) | The next target on the card is wrong |
 | Dungeon quiz | The real spiders and dragons in the two "which is not" questions | Meet a "does not spawn" or "not a dragon" question in Quiz (`dungeons.puzzles`) | The question stays unsure instead of answered |
 | Blaze puzzle | Player1 killed a Blaze in the wrong order! | Fail the Blaze puzzle once (`dungeons.puzzles`) | The Blaze puzzle is not marked as failed from chat |

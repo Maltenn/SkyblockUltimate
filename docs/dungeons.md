@@ -440,8 +440,9 @@ Every five ticks the guide checks nearby blocks in a cube extending 12 blocks fr
 It looks for connected coal (Wither) or red terracotta (Blood) walls 3–5 blocks wide and tall,
 1–3 thick and at least 60% full. It remembers up to 32 doors, keeping the closest. A complete
 nearby scan can remove an opened door even if chat missed it. A Wither opening line removes
-a door immediately only when exactly one Wither door is within eight blocks. Chat supplies
-the team counts, so missed lines can still leave the colours wrong. If block reads fail,
+a door immediately only when exactly one Wither door is within eight blocks. Chat counts the
+team's keys at once, and the sidebar line `Keys: ■ ✗ ■ 1x` (Blood Key, then Wither Keys) sets the count right
+up to two seconds later: after a rejoin, or for a key taken out of hearing. If block reads fail,
 scanned doors disappear and only doors from the map stay. With none, the door values including `dungeon.doors_known` disappear. Pickup tracking,
 floor key marks and the next step still work.
 
@@ -2844,7 +2845,8 @@ rates, time-to-kill, ability calls, Rogue counts, party messages or API addition
 On F1–F7 and M1–M7 the first milestone line or boss entry wakes the card. The Entrance
 has no milestones. We read the step from chat, so missing ❶ still lets us recognize ❷.
 A private-use symbol has no known number. Only then do we count a line and show the
-estimate with `~`. The everyday `everyday.chat_filter.dungeon_class` filter can hide
+estimate with `~`. The tab list (`Your Milestone: ☠❺`) raises the step for whoever comes back into a run without having
+seen the lines, so nobody hears “no chest yet” with ❺ done. It never announces a step. The everyday `everyday.chat_filter.dungeon_class` filter can hide
 these lines from chat, but the card still sees them.
 
 Only ❷ and ❸ affect rewards. Boss entry is the only alert, once per run. Below ❷
@@ -2889,8 +2891,7 @@ to `three`. Choose `nine` to stay until ❾ or `never` to skip the success momen
 
 Record each class word for word. Only Mage and Tank have reference chat examples.
 Check Archer, Berserk and Healer, today's ❷, ② or private-use step, the time after
-`so far!`, and whether rejoining replays milestones. Capture Tab's `Your Milestone:`
-after a step, any progress, both team number formats, the EXTRA STATS block including
+`so far!`, and whether rejoining replays milestones. Capture both team number formats, the EXTRA STATS block including
 class XP and any other end-screen milestone text. Check thresholds by floor and in Master Mode.
 
 ### Not in this run
