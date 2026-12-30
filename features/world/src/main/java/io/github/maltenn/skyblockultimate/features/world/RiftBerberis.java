@@ -34,6 +34,7 @@ import java.util.Set;
 public final class RiftBerberis implements Feature {
     private static final String PREFIX = "world.rift_berberis.";
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE).onlyIf(MARKER);
     public static final Setting<Boolean> ORDER = Setting.toggle(PREFIX + "order", true);
     public static final Setting<Boolean> ORDER_ALERT = Setting.toggle(PREFIX + "order_alert", false).onlyIf(ORDER);
     public static final Setting<Boolean> MUTE = Setting.toggle(PREFIX + "mute_sounds", true);

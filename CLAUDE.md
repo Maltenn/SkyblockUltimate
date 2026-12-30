@@ -374,6 +374,11 @@ Read the last one before picking up anything the other side started.
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
+- **Outline first, names rarely (Marc, 2026-12-30):** a mark in the world is an outline while in sight; a name only on what is really important. Each kind has one choice, `MarkStyle.seen` (mobs, players,
+  dungeon secrets: never through walls) or `MarkStyle.place`, handed over with `Handle.style(setting)`, and a row in `marks.tsv` for `/sbu marks`, the walkthrough by area. No more `labels` or `through_walls` switches: [marks.md](docs/marks.md).
+  Mob names keep Hypixel's own symbols: `combat.mob_types.tags` is off by default, never write a type as a word without being asked.
+  Boxes around slayer bosses, minibosses and demons are off by default too.
+
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.

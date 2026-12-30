@@ -44,6 +44,7 @@ class CombatTest {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now, modules.toArray(ModuleDescriptor[]::new));
         lines = Lines.of(harness);
+        harness.kernel().settings().set(BossHighlight.BOX, true);
         harness.prices().name("SCYTHE_BLADE", "Scythe Blade").lowestBin("SCYTHE_BLADE", 18_200_000)
                 .name("FOUL_FLESH", "Foul Flesh").bazaar("FOUL_FLESH", 30_000, 25_000);
         values = harness.kernel().services().get(Values.class);
@@ -59,6 +60,14 @@ class CombatTest {
 
     private static Facts.Chat chat(String text) {
         return new Facts.Chat(GameText.of(text), false);
+    }
+
+    /** Marc, 2026-12-30: hitboxes of slayer mobs only for who asks for them. */
+    @Test
+    void slayerMobsStartWithoutBoxes() {
+        for (var box : List.of(BossHighlight.BOX, SlayerMinibosses.BOX, BlazeDaggers.BOX, Bloodfiend.OUTLINE, Tarantula.OUTLINE)) {
+            assertFalse(box.defaultValue(), box.id().toString());
+        }
     }
 
     @Test
@@ -651,6 +660,7 @@ class CombatTest {
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
                 "combat.slayer_cleanup.enabled", false), true);
+        settings.set(MobTypes.TAGS, true);
         settings.set(SlayerCleanup.WHEN, "quest");
         harness.kernel().features().refresh();
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));

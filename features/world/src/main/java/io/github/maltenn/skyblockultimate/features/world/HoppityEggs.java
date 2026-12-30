@@ -30,7 +30,9 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more().onlyIf(WARN);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
+    /** Where the Egglocator points. */
+    public static final Setting<String> GUESS_MARK = MarkStyle.place(PREFIX + "guess_mark", MarkStyle.BOTH).more();
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128).onlyIf(MARKERS);
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
     public static final Setting<Boolean> ALL_OUT = Setting.toggle(PREFIX + "all_out", false).more();
@@ -187,7 +189,7 @@ public final class HoppityEggs implements Feature {
         context.own(settings.onChange(LEARNED, text -> {
             if (invalidImport || !text.equals(spots.export())) readSpots();
         }));
-        for (var key : List.of(CARD, WARN, WARN_MINUTES, SHARED, MARKERS, THROUGH_WALLS,
+        for (var key : List.of(CARD, WARN, WARN_MINUTES, SHARED, MARKERS,
                 MARKER_RANGE, ISLANDS, SPOTS_PER_ISLAND))
             context.own(settings.onChange(key, ignored -> updateIsland()));
         context.on(MobsUpdated.class, update -> {
@@ -499,7 +501,7 @@ public final class HoppityEggs implements Feature {
             reset();
             active.clear();
             for (var p : List.of(ready, next, meal, waste, found, visited, known, display, missed)) p.clear();
-            markers.draw(null, List.of(), spots, null, 0, false);
+            markers.draw(null, List.of(), spots, null, 0);
             return;
         }
         active.set(true);
@@ -564,6 +566,6 @@ public final class HoppityEggs implements Feature {
         }
         Waypoint shared = share == null || guide.marks(share.point.center()) ? null : share.point;
         markers.draw(show || shared != null ? position.feet().orElse(null) : null, show ? open : List.of(),
-                spots, shared, range, settings.get(THROUGH_WALLS));
+                spots, shared, range);
     }
 }

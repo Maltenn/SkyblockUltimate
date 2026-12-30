@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -53,6 +54,7 @@ public final class LobbyHunt implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
 
     static final ValueKey<Long> LEFT = ValueKey.of("world.lobby_presents_left", Long.class);
@@ -107,6 +109,7 @@ public final class LobbyHunt implements Feature {
         var shapes = context.service(WorldShapes.class);
         marks = context.own(shapes.add(List.of()));
         marks.category(MarkerLook.HELPERS);
+        marks.style(MARK);
         line = context.own(shapes.add(List.of()));
         line.category(MarkerLook.ROUTE);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::step));

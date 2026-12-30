@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -49,7 +50,7 @@ public final class QueenAnt implements Feature {
     public static final Setting<Boolean> DIRECTION = Setting.toggle(PREFIX + "direction", true).more();
     public static final Setting<Boolean> MISSED_LINE = Setting.toggle(PREFIX + "missed_line", false).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.NAME);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Long> SEARCH_SECONDS = Setting.wholeNumber(PREFIX + "search_seconds", 3, 1, 10);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 10, 4, 24);
@@ -107,6 +108,7 @@ public final class QueenAnt implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         active = context.own(values.publish(ACTIVE));
         distance = context.own(values.publish(DISTANCE));
         bearing = context.own(values.publish(BEARING));
@@ -132,7 +134,7 @@ public final class QueenAnt implements Feature {
             finish();
             triggers.fire(KILLED, Map.of("seconds", seconds));
         });
-        for (var setting : List.of(TITLE, SOUND, DIRECTION, MISSED_LINE, OUTLINE, LABEL, LINE))
+        for (var setting : List.of(TITLE, SOUND, DIRECTION, MISSED_LINE, OUTLINE, LINE))
             context.own(settings.onChange(setting, ignored -> render()));
         context.scheduler().every(5, () -> {
             if (search != null) expire(clock.millis());
@@ -276,16 +278,14 @@ public final class QueenAnt implements Feature {
         Vec3 target = queen.position();
         if (settings.get(OUTLINE)) queen.box().ifPresent(box ->
                 marks.add(new Shape.Outline(box.grow(.05), COLOR, false, false)));
-        if (settings.get(LABEL)) {
-            double top = queen.box().map(box -> box.max().y()).orElse(target.y());
-            String text = "Queen Ant";
-            if (queen.health().isPresent()) {
-                text += " · " + compact(queen.health().getAsLong());
-                if (queen.maxHealth().isPresent()) text += "/" + compact(queen.maxHealth().getAsLong());
-                text += " HP";
-            }
-            marks.add(new Shape.Label(new Vec3(target.x(), top + .6, target.z()), text, COLOR, false, true));
+        double top = queen.box().map(box -> box.max().y()).orElse(target.y());
+        String text = "Queen Ant";
+        if (queen.health().isPresent()) {
+            text += " · " + compact(queen.health().getAsLong());
+            if (queen.maxHealth().isPresent()) text += "/" + compact(queen.maxHealth().getAsLong());
+            text += " HP";
         }
+        marks.add(new Shape.Label(new Vec3(target.x(), top + .6, target.z()), text, COLOR, false, true));
         if (settings.get(LINE)) {
             marks.add(new Shape.Guide(queen.box().map(Box::center).orElse(target), false, COLOR, false));
         }

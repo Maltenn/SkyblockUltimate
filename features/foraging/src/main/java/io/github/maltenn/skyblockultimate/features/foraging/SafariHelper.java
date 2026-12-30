@@ -39,12 +39,14 @@ public final class SafariHelper implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
     public static final Setting<Boolean> HIDEYHO = Setting.toggle(PREFIX + "hideyho", true);
     public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 5, 0, 10).onlyIf(HIDEYHO);
-    public static final Setting<Boolean> SPOTS_THROUGH_WALLS = Setting.toggle(PREFIX + "spots_through_walls", true).more().onlyIf(HIDEYHO);
+    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(HIDEYHO).more();
+    /** Critters, nests and walls to break. */
+    public static final Setting<String> THING_MARK = MarkStyle.seen(PREFIX + "thing_mark", MarkStyle.OUTLINE);
     public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15).onlyIf(HIDEYHO);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> CHECKLIST = Setting.toggle(PREFIX + "checklist", true);
     /** Names of the four biomes over the ways out of the centre. */
-    public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true);
+    public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true).more();
     public static final Setting<Boolean> UNTAGGED = Setting.toggle(PREFIX + "untagged", true);
     public static final Setting<Boolean> NESTS = Setting.toggle(PREFIX + "nests", true);
     /** What is left to do in the biome, walls, and the word over the Doomspiral. */
@@ -96,7 +98,7 @@ public final class SafariHelper implements Feature {
     private Mobs mobs;
     private PlayerPosition player;
     private Values values;
-    private WorldShapes.Handle shapes, path;
+    private WorldShapes.Handle words, things, places, path;
     /** The walking round over the places left. Where no known way leads to any, their own order stays. */
     private RoundLead<Vec3> lead;
     private GuideLines.Line ground;
@@ -140,7 +142,11 @@ public final class SafariHelper implements Feature {
         context.on(BlockUsed.class, used -> {
             if (nests.search(used)) redraw();
         });
-        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        words = context.own(context.service(WorldShapes.class).add(List.of()));
+        things = context.own(context.service(WorldShapes.class).add(List.of()));
+        things.style(THING_MARK);
+        places = context.own(context.service(WorldShapes.class).add(List.of()));
+        places.style(SPOT_MARK);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         // Places are checked off by SafariSearch.
@@ -210,7 +216,7 @@ public final class SafariHelper implements Feature {
         context.own(chat.on(context.featureId(), SafariPatterns.FOUND, ignored -> found()));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::gain));
         for (var option : List.of(MARK, RANGE, MAX_MARKS, SPARKLING, SOUND, HIDEYHO, SPOT_MARKERS,
-                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST, UNTAGGED, NESTS, SIGNS,
+                SPOT_MARK, SEARCH_MINUTES, HUD, CHECKLIST, UNTAGGED, NESTS, SIGNS,
                 ENCOUNTERS, SCRAPPY_FOOD, TRADES, TICKET)) {
             context.own(settings.onChange(option, ignored -> {
                 if (!settings.get(HIDEYHO)) {
@@ -383,6 +389,8 @@ public final class SafariHelper implements Feature {
         var notes = new ArrayList<>(scene.notes());
         var visible = drawnBodies.isEmpty() || drawnAt == null ? tagged : withBodies(tagged);
         var marks = new ArrayList<Shape>();
+        var said = new ArrayList<Shape>();
+        var spotMarks = new ArrayList<Shape>();
         int ordinary = 0;
         Tag nearest = null, rare = null;
         liveDistance = null;
@@ -409,28 +417,31 @@ public final class SafariHelper implements Feature {
             var note = notes.stream().filter(n -> n.critter().equals(tag.name()) && beside(n.position(), tag.position()))
                     .findFirst().orElse(null);
             notes.remove(note);
-            marks.add(new Shape.Label(named ? tag.position().add(0, 1, 0) : tag.position(), note != null ? note.text()
-                    : named ? "" : tag.label(), note != null ? note.color() : color, false, true));
+            Vec3 top = named ? tag.position().add(0, 1, 0) : tag.position();
+            if (note != null) said.add(new Shape.Label(top, note.text(), note.color(), false, true));
+            else marks.add(new Shape.Label(top, named ? "" : tag.label(), color, false, true));
         }
-        for (var note : notes) marks.add(new Shape.Label(note.position(), note.text(), note.color(), false, false));
+        for (var note : notes) said.add(new Shape.Label(note.position(), note.text(), note.color(), false, false));
         if (!mode.equals("off")) scene.draw(drawnAt, settings.get(RANGE), marks);
         nests.draw(drawnAt, search != null, marks);
-        signs(marks);
+        signs(said);
         Vec3 before = next;
         next = null;
         if (search == null) lead.rest();
         else if (drawnAt != null) {
-            var places = search.visit(drawnAt, visible);
-            var remaining = liveDistance == null && settings.get(SPOT_MARKERS) > 0 ? inOrder(places, before) : List.<Vec3>of();
+            var open = search.visit(drawnAt, visible);
+            var remaining = liveDistance == null && settings.get(SPOT_MARKERS) > 0 ? inOrder(open, before) : List.<Vec3>of();
             if (!remaining.isEmpty()) next = remaining.getFirst();
             remaining.stream().limit(settings.get(SPOT_MARKERS)).forEach(p -> {
-                boolean walls = settings.get(SPOTS_THROUGH_WALLS), first = p == remaining.getFirst();
-                marks.add(new Shape.Outline(Box.around(p, 1, 1), HIDE, false, walls));
-                if (walls && first) marks.add(new Shape.Beam(p, HIDE));
-                marks.add(new Shape.Label(p.add(0, 1, 0), first ? "Next Hideyho spot" : "Hideyho spot", HIDE, walls, true));
+                boolean first = p == remaining.getFirst();
+                spotMarks.add(new Shape.Outline(Box.around(p, 1, 1), HIDE, false, true));
+                if (first && MarkStyle.throughWalls(settings.get(SPOT_MARK))) spotMarks.add(new Shape.Beam(p, HIDE));
+                spotMarks.add(new Shape.Label(p.add(0, 1, 0), first ? "Next Hideyho spot" : "Hideyho spot", HIDE, true, true));
             });
         }
-        shapes.set(marks);
+        words.set(said);
+        things.set(marks);
+        places.set(spotMarks);
         line(drawnAt);
         publish(nearestNew, nearest == null ? null : nearest.name());
         publish(nearestNewDistance, nearest == null ? null : nearest.position().distanceTo(drawnAt));

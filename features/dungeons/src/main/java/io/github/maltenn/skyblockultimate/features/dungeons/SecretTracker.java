@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -26,6 +28,7 @@ import java.util.Set;
 /** Marks where the game's own Secret Tracker item points: its particles give the direction, its chat line the distance. */
 @RegisterFeature(id = "dungeons.secret_tracker", islands = {"dungeon"})
 public final class SecretTracker implements Feature {
+    public static final Setting<String> MARK = MarkStyle.place("dungeons.secret_tracker.mark", MarkStyle.BOTH);
     public static final ValueKey<Long> DISTANCE = ValueKey.of("dungeon.tracked_secret", Long.class);
 
     /** Source: SkyHanni DungeonSecretTrackerLocator.kt; OBSERVED */
@@ -64,6 +67,7 @@ public final class SecretTracker implements Feature {
         time = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         distance = context.own(values.publish(DISTANCE));
         trail = null;
         watch = null;

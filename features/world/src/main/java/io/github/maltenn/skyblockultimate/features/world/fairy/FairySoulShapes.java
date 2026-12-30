@@ -39,6 +39,7 @@ final class FairySoulShapes implements AutoCloseable {
         var shapes = context.service(WorldShapes.class);
         marks = context.own(shapes.add(List.of()));
         marks.category(MarkerLook.HELPERS);
+        marks.style(FairySouls.MARK);
         line = context.own(shapes.add(List.of()));
         line.category(MarkerLook.ROUTE);
     }

@@ -820,7 +820,7 @@ class DianaBurrowsTest {
     @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
         start(true);
         sight();
-        settings.set(THROUGH_WALLS, true);
+        settings.set(MARK, "both");
         settings.set(FILLED, true);
         target = feet.add(3, 0, 0);
         treasure();
@@ -957,7 +957,7 @@ class DianaBurrowsTest {
         assertEquals("treasure", found.getFirst().get("kind"));
         assertTrue(game.alerts().isEmpty());
         assertTrue(hud().contains("Treasure"));
-        settings.set(THROUGH_WALLS, true);
+        settings.set(MARK, "both");
         assertTrue(((Shape.Guide) shapes().getLast()).throughWalls());
         assertTrue(((Shape.Outline) shapes().getFirst()).throughWalls());
         settings.set(BEAMS, false);
@@ -1312,7 +1312,7 @@ class DianaBurrowsTest {
         settings.set(ROUTE, "nearest");
         settings.set(OUTLINE, false);
         settings.set(LINE, false);
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         burrowAt(20.5);
         burrowAt(12.5);
         assertEquals(2, shapes().size());
@@ -1350,10 +1350,10 @@ class DianaBurrowsTest {
         treasure();
         assertTrue(hud().contains("Burrows") && hud().contains("Treasure"), "the details key still shows it");
         assertFalse(game.hud().happening(card));
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         hud();
         assertTrue(game.hud().happening(card), "without labels the card is all there is");
-        settings.set(LABELS, true);
+        settings.set(MARK, "name");
         hud();
         assertFalse(game.hud().happening(card));
     }

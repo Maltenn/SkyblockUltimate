@@ -30,6 +30,7 @@ public final class Trevor implements Feature {
     static final ValueKey<TrevorCard> CARD = ValueKey.of(ID + "_card", TrevorCard.class);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME).onlyIf(OUTLINE);
     public static final Setting<Boolean> ZONE = Setting.toggle(ID + ".zone", true);
     public static final Setting<Boolean> RINGS = Setting.toggle(ID + ".rings", true).more();
     public static final Setting<Boolean> SPOT = Setting.toggle(ID + ".spot", true).more();
@@ -94,6 +95,7 @@ public final class Trevor implements Feature {
         var shapes = context.service(WorldShapes.class);
         guide = context.own(shapes.add(List.of()));
         outline = context.own(shapes.add(List.of()));
+        outline.style(MARK);
         context.own(this::release);
         last = LAST.of(values);
         post = new TrevorPost(mobs, context.own(shapes.add(List.of())));

@@ -17,7 +17,7 @@ public final class HollowsVeins implements Feature {
     static final String ID = "mining.hollows_veins";
     public static final Setting<Boolean> SINGLES = Setting.toggle(ID + ".singles", false);
     public static final Setting<Boolean> PLACES = Setting.toggle(ID + ".places", true);
-    public static final Setting<Boolean> WALLS = Setting.toggle(ID + ".through_walls", false);
+    public static final Setting<String> MARK = MarkStyle.place(ID + ".mark", MarkStyle.OUTLINE);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 48, 8, 128);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 5, 1, 15);
     /** No Jasper: it lies only in Fairy Grottos, which stand elsewhere in every lobby and are never remembered. */
@@ -66,6 +66,7 @@ public final class HollowsVeins implements Feature {
         mobs = c.service(Mobs.class);
         clipboard = c.service(ClipboardText.class);
         shapes = c.own(c.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         places = HollowsBook.of(values, settings, clock.millis());
         c.own((Subscription) () -> { stopWatching(); flush(); });
@@ -174,7 +175,8 @@ public final class HollowsVeins implements Feature {
             int rgb = Crystal.byName(s.gem.label()).map(c -> c.argb).orElse(s.gem == Gem.Type.RUBY ? 0xffff5555 : 0xffff55ff);
             int alpha = (int) (255 - 155 * distance / range);
             String label = s.gem.label() + (s.known() ? "" : " ?");
-            marks.add(new Shape.Label(center.add(0, 1, 0), label, alpha << 24 | rgb & 0xffffff, settings.get(WALLS), true));
+            marks.add(new Shape.Outline(new Box(s.min, s.max.add(1, 1, 1)).grow(.05), alpha << 24 | rgb & 0xffffff, false, true));
+            marks.add(new Shape.Label(center.add(0, 1, 0), label, alpha << 24 | rgb & 0xffffff, true, true));
         }
         List<Spot> checks = new ArrayList<>(nearby.subList(0, close));
         if (look && nearby.size() < most) {

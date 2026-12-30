@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -45,7 +46,7 @@ public final class CommissionTarget implements Feature {
     public static final ValueKey<Long> NEAR = ValueKey.of(ID + "_near", Long.class);
     public static final ValueKey<Long> UNKNOWN = ValueKey.of(ID + "_unknown", Long.class);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.OUTLINE);
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFFFD54F");
     public static final Setting<Boolean> NEAR_SOUND = Setting.toggle(ID + ".near_sound", false);
     public static final Setting<Long> REPEAT_SECONDS = Setting.wholeNumber(ID + ".repeat_seconds", 30, 5, 600);
@@ -88,6 +89,7 @@ public final class CommissionTarget implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         shapes.living();
         values = context.service(Values.class);
@@ -104,7 +106,6 @@ public final class CommissionTarget implements Feature {
         unknown = context.own(values.publish(UNKNOWN));
         context.own((Subscription) this::release);
         context.own(settings.onChange(HIGHLIGHT, ignored -> refresh()));
-        context.own(settings.onChange(LABELS, ignored -> draw()));
         context.own(settings.onChange(COLOR, ignored -> draw()));
         context.on(MobsUpdated.class, event -> {
             if (need != null) {
@@ -217,7 +218,6 @@ public final class CommissionTarget implements Feature {
 
     private void draw() {
         int color = ColorCode.of(settings.get(COLOR), COLOR);
-        boolean labels = settings.get(LABELS);
         List<Shape> next = new ArrayList<>();
         int previous = count;
         count = 0;
@@ -241,7 +241,7 @@ public final class CommissionTarget implements Feature {
             }
             var box = mob.box().get();
             next.add(new Shape.Outline(box, color, false, false));
-            if (labels && count < MAX_LABELS) {
+            if (count < MAX_LABELS) {
                 var above = mob.position().add(0, box.max().y() - mob.position().y() + 0.3, 0);
                 if (hit != written) {
                     written = hit;
