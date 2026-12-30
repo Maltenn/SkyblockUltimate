@@ -38,13 +38,13 @@ import java.util.regex.Matcher;
 
 /**
  * The pets the player equips most, beside the Pets menu (Marc, 2026-12-30). One click on a row is one click on that pet in
- * the menu; for a pet on another page it is one click on the page button towards it. Off by default like everything that
- * clicks for the player (docs/research/hypixel-rules.md, section 5).
+ * the menu; for a pet on another page it is one click on the page button towards it. On by default, the one exception
+ * among the features that click for the player (Marc, 2026-12-30; docs/research/hypixel-rules.md, section 5).
  */
-@RegisterFeature(id = "items.frequent_pets", rating = RulesRating.GREY, enabledByDefault = false)
+@RegisterFeature(id = "items.frequent_pets", rating = RulesRating.GREY)
 public final class FrequentPets implements Feature {
     private static final String ID = "items.frequent_pets";
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 7, 1, 14);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 14);
 
     /** Longer than any lag between a click and its chat line. */
     private static final long CLICK = 5_000;

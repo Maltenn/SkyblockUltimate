@@ -4907,8 +4907,8 @@ pet. The pet that is out says **Equipped** and is no button.
 
 | Setting | Default | What |
 | --- | --- | --- |
-| `items.frequent_pets.enabled` | off | The list. Off because it clicks for you ([rule 1](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)) |
-| `items.frequent_pets.rows` | 7 (1 to 14) | Pets in the list |
+| `items.frequent_pets.enabled` | on | The list. The one feature that clicks for you and starts on ([rule 1](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)) |
+| `items.frequent_pets.rows` | 5 (1 to 14) | Pets in the list |
 
 **What counts:** a click on a pet in the menu that the game answers with "You summoned your ...!" within 5 seconds. Autopet does not
 count. A use is worth half after 14 days, so the list follows what you do now. While it is short, your favorites (⭐) fill it. Each
@@ -4918,7 +4918,7 @@ profile keeps its own list, by the pet itself: two Bees are two rows.
 second is dropped, or it would put the pet away. A pet on another page says **Page 2**: that click turns one page towards it, the next
 one summons it. It is never two clicks for one of yours. With an item on the cursor nothing happens.
 
-On the pets themselves (`items.slot_text`): the level is half the size and a maxed pet has none (100, or 200 for dragons). The two
+On the pets themselves (`items.slot_text`): the level is half the size and a maxed pet has none (level 100, or 200 for the Golden, Jade and Rose Dragon). The two
 letters top left were the held item (GB Green Bandana, MR Minos Relic); they are off by default now: `items.slot_text.pet_item`.
 
 Not tried on the live server yet. The menu text comes from our live recording of all pages of the menu.

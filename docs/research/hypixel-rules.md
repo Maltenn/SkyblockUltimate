@@ -88,13 +88,15 @@ Hypixel's approval of a backend or a future official route. Features must not as
 ## 5. Design rules derived (see architecture.md §10)
 
 1. Information and display only; no input, movement, packet or menu-interaction capability in the
-   API. Three things a player's own press may do besides a command (Marc, 2026-12-28 and 2026-12-30, [decisions.md](../decisions.md)), all off by default:
+   API. Three things a player's own press may do besides a command (Marc, 2026-12-28 and 2026-12-30, [decisions.md](../decisions.md)), off by default, with one exception named below:
    - **Own movement and break keys while holding a farming tool** (`garden.farm_keys`, api `ToolKeys`). One key stands for one of the
      game's own actions, for as long as the player holds it. A feature only says when the keys count; it cannot press, hold or release one.
    - **One key press clicks one slot of the open menu** (`items.page_keys`, api `MenuKeys`). A feature only names the slot; the
      platform clicks it once, from inside the key press, through the game's own click, so item guards see it.
    - **One click on a row of our panel clicks one slot of the open menu** (`items.frequent_pets`, api `PanelPart.press`). The same single
      click by the platform, only while the slot still holds the item the row shows. Two steps (turn the page, then summon) are two clicks.
+     **On by default for this one feature** (Marc, 2026-12-30: "on by default for everyone"). His yes covers no other: every other feature that
+     clicks stays off, and the build refuses one that is not named in `RulesRating.mayStartOn`.
 
    The line: one press is at most one action the player asked for. Never a series, never held or repeated for the player,
    never toggled, never sent by itself, by a rule, a timer or a game event. Hypixel has not confirmed any of them; the kill switch covers all.

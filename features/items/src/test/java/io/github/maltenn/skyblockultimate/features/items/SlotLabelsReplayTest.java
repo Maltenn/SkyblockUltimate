@@ -211,7 +211,7 @@ class SlotLabelsReplayTest {
     void choosePetReadsTheRuleFirst() {
         for (String title : List.of("Choose Pet", "(1/3) Choose Pet")) {
             check(AUTOPET_LEVEL, "unknown", title, icon("[Lvl 87] Black Cat"), SlotDecoration.small("87", WHITE));
-            check(AUTOPET_LEVEL, "unknown", title, icon("\u2B50 [Lvl 139] Golden Dragon"), SlotDecoration.small("139", GOLD));
+            check(AUTOPET_LEVEL, "unknown", title, icon("\u2B50 [Lvl 139] Golden Dragon"), SlotDecoration.small("139", WHITE));
             absent("unknown", title, icon("\u2B50 [Lvl 100] Bee"));
             absent("unknown", title, icon("[Lvl 200] [122✦] Golden Dragon"));
         }

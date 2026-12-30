@@ -357,7 +357,7 @@ Read the last one before picking up anything the other side started.
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
-- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` (off by default, GREY) lists the most used pets, one click summons one
+- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` lists the 5 most used pets, one click summons one. It is GREY and on by default, by Marc's word for this one feature only
   ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
 
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in

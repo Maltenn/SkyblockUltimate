@@ -9,7 +9,6 @@ import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
@@ -49,7 +48,6 @@ class FrequentPetsTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> f.id().equals(Id.of("items.frequent_pets"))).toList()));
-        game.kernel().settings().set(Setting.toggle("items.frequent_pets.enabled", false), true);
         game.kernel().features().refresh();
         game.warp("mini1", "hub", "Apple", APPLE);
     }

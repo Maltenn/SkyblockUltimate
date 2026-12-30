@@ -222,7 +222,7 @@ public final class SlotText implements Feature {
     static Optional<SlotDecoration> petLevel(String type, int level) {
         int cap = new PetLeveling(type, Rarity.LEGENDARY).cap();
         return level < 1 || level >= cap ? Optional.empty()
-                : Optional.of(SlotDecoration.small(Integer.toString(level), level >= 100 ? GOLD : WHITE));
+                : Optional.of(SlotDecoration.small(Integer.toString(level), WHITE));
     }
 
     /** Skill levels in Your Skills, collection tiers in a collection category, sack fill. */

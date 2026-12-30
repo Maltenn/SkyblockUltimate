@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -22,25 +21,23 @@ import net.minecraft.world.item.Items;
  */
 record FrequentPetsGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                             BiConsumer<String, Boolean> check) {
-    private static final Setting<Boolean> ENABLED = Setting.toggle("items.frequent_pets.enabled", false);
     private static final List<String> TYPES = List.of("BEE", "SCATHA", "GRIFFIN", "GOLDEN_DRAGON", "ENDER_DRAGON", "RABBIT",
             "BLACK_CAT", "TIGER", "MOLE", "ELEPHANT", "AMMONITE", "LION", "WOLF", "BABY_YETI");
     private static final int NEXT = 53;
 
     void run() {
         var location = context.computeOnClient(c -> mod.session().location().orElseThrow());
-        var settings = mod.kernel().settings();
         try {
             context.runOnClient(c -> {
                 mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
-                settings.override(ENABLED, true);
-                mod.kernel().features().refresh();
             });
             open(1);
             context.takeScreenshot("sbu-pets-levels");
             equip(10, "Bee");
             for (int i = 0; i < 2; i++) equip(12, "Griffin");
             equip(13, "Golden Dragon");
+            equip(14, "Ender Dragon");
+            equip(15, "Rabbit");
 
             open(1);
             Rect card = panel();
@@ -58,8 +55,6 @@ record FrequentPetsGameTest(ClientGameTestContext context, TestSingleplayerConte
         } finally {
             context.runOnClient(c -> {
                 c.player.closeContainer();
-                settings.clearOverride(ENABLED);
-                mod.kernel().features().refresh();
                 mod.session().accept(location);
             });
             context.getInput().setCursorPos(1, 1);
