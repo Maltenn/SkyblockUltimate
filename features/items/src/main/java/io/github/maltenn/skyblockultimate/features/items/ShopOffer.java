@@ -15,7 +15,7 @@ import java.util.*;
  */
 record ShopOffer(String currency, String name, long price, long amount, String where) {
     /** Currencies that are no items. Others with the same prefix are counters nobody pays with by that name. */
-    private static final Map<String, String> NAMES = Map.ofEntries(
+    static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("SKYBLOCK_BIT", "Bits"), Map.entry("SKYBLOCK_COPPER", "Brass"), Map.entry("SKYBLOCK_MOTE", "Motes"),
             Map.entry("SKYBLOCK_PELT", "Pelts"), Map.entry("SKYBLOCK_PEST", "Pests"), Map.entry("SKYBLOCK_GEM", "Gems"),
             Map.entry("SKYBLOCK_NORTH_STAR", "North Stars"), Map.entry("SKYBLOCK_BINGO_POINT", "Bingo Points"),

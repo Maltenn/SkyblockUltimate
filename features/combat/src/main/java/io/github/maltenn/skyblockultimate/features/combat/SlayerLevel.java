@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.SlayerLevelPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -63,16 +64,10 @@ public final class SlayerLevel implements Feature {
     static final ValueKey<Boolean> AURA = ValueKey.of("mayor.perk.work_smarter.active", Boolean.class);
     static final ValueKey<Boolean> SLASHED = ValueKey.of("mayor.perk.slashed_pricing.active", Boolean.class);
 
-    static final String WORD = "(?<word>Zombie|Spider|Wolf|Enderman|Blaze|Vampire)";
-    static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
-    /** Source: Skyblocker SlayerManager.java, live recording 2026-12-17; VERIFIED */
-    static final TextPattern LEVEL = TextPattern.anchored("chat.combat.slayer_level", "Slayer LVL",
-            "\\s*" + WORD + " Slayer LVL (?<level>\\d) - (?:Next LVL in (?<left>" + NUMBER
-                    + ") XP!|LVL MAXED OUT!)\\s*", "   Zombie Slayer LVL 7 - Next LVL in 123,456 XP!",
-            "   Wolf Slayer LVL 9 - LVL MAXED OUT!");
-    /** Source: Skyblocker SlayerManager.java; OBSERVED */
-    static final TextPattern UP = TextPattern.anchored("chat.combat.slayer_level_up", "LVL UP!",
-            "\\s*LVL UP! ➜ " + WORD + " Slayer LVL (?<level>[1-9])\\s*", "  LVL UP! ➜ Zombie Slayer LVL 8");
+    static final String WORD = SlayerLevelPatterns.WORD;
+    static final String NUMBER = SlayerLevelPatterns.NUMBER;
+    static final TextPattern LEVEL = SlayerLevelPatterns.LEVEL;
+    static final TextPattern UP = SlayerLevelPatterns.UP;
 
     private final Map<SlayerLevels, SlayerLevelState> states = new EnumMap<>(SlayerLevels.class);
     private final Map<SlayerLevels, ValuePublisher<Long>> levels = new EnumMap<>(SlayerLevels.class);
