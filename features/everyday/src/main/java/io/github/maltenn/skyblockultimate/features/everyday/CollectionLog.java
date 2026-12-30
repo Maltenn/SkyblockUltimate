@@ -58,7 +58,7 @@ public final class CollectionLog implements Feature {
     /**
      * Each of them ends with the item flying into its slot of the log. {@code look}: door or card, as the theme has it.
      * {@code door}: two stone doors slide apart; Overhaul and Lite start with it, and Classic with {@code card}
-     * (presets/appearance.json). {@code party}: a large name and confetti in the item's own colours. {@code slot}: only the
+     * (presets/appearance.json). {@code party}: a large name without a panel. {@code slot}: only the
      * log's row. {@code card}: a card with the item, its row and how lucky it was.
      */
     public static final Setting<String> BANNER_LOOK = Setting.choice("everyday.collection_log.banner_look", "door", "look", "slot", "card", "party", "door")
@@ -399,7 +399,7 @@ public final class CollectionLog implements Feature {
         }
     }
 
-    /** Doors and confetti need a little more time than the shortest a player can pick: the item still has to reach its slot. */
+    /** Doors and party need a little more time than the shortest a player can pick: the item still has to reach its slot. */
     private static final long SHOW_MS = 4500;
 
     private long stay() {

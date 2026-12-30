@@ -42,14 +42,6 @@ public interface Painter {
         }
     }
 
-    /**
-     * The few colours that stand out in an item's picture ({@link Palette}), the most common first; empty while they are
-     * not known, and for painters that have no pictures.
-     */
-    default int[] colors(String itemId) {
-        return Palette.NONE;
-    }
-
     /** Draws four pieces of armor on the player's model; painters that cannot draw their icons, top to bottom. */
     default void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         float size = Math.min(16, Math.min(width, height / pieces.size()));

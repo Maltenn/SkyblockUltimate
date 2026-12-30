@@ -14,7 +14,6 @@ import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
-import io.github.maltenn.skyblockultimate.core.ui.Palette;
 import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
@@ -86,7 +85,6 @@ public final class MinecraftPainter implements Painter {
     private final WornFigure figure = new WornFigure();
     private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
-    private final Map<String, int[]> colors = new HashMap<>();
     private final Map<String, Mine> slots = new HashMap<>();
     private final Map<String, PlayerInfo> faces = new HashMap<>();
     private ClientPacketListener facesFrom;
@@ -139,7 +137,6 @@ public final class MinecraftPainter implements Painter {
 
     private void forget() {
         items.clear();
-        colors.clear();
     }
 
     /** The clock the ambient colour loops read ({@link #ambientDrift()}); without one they stay still. */
@@ -520,19 +517,6 @@ public final class MinecraftPainter implements Painter {
         pose.scale(pixel);
         PixelArt.symbol(this, itemId, 0, 0);
         pose.popMatrix();
-    }
-
-    @Override
-    public int[] colors(String itemId) {
-        int[] found = colors.get(itemId);
-        if (found == null && Minecraft.getInstance().level != null) {
-            ItemStack stack = known(itemId);
-            found = stack.isEmpty() ? Palette.NONE : ItemColors.of(stack);
-            if (found != null) {
-                colors.put(itemId, found);
-            }
-        }
-        return found == null ? Palette.NONE : found;
     }
 
     @Override

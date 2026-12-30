@@ -22,8 +22,8 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size`, and **always ends with the item in its own slot of the log's row** (up to nine slots). **Look of the drop
   card** (`banner_look`, also **New drop** in the setup tour) has four: **Door** (the default: two stone doors slide apart,
-  the item stands in the light, flies into its slot, and they shut before the banner goes), **Party** (a large name, and
-  confetti in the colours of the item's own picture; the rarity's colour while a head's skin is not loaded), **Into the
+  the item stands in the light, flies into its slot, and they shut before the banner goes), **Party** (a large name over
+  a dark band without a panel; in both the item builds itself from its own blocks), **Into the
   slot** (only the row, with the rate) and **Plain card** with the whole log's count over the same row (Classic starts with it). Door and Party
   stay at least 4.5 seconds, so that the item gets there. With Reduce motion each of them stands still with everything in its
   place, the door open. Both are an `Element.Reveal`: 232 x 80, drawn by `core.ui.Reveal` from the time since it began,

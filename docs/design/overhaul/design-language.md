@@ -892,11 +892,13 @@ The table is in [design-system.md](../../design-system.md#motion).
   turns the blocks round where they are; a second change of server goes on from there. After five seconds the
   game's own screen shows again. Colours per island: `WarpPlace`; an unknown target uses the accent.
 - **Into the slot** (`Landing`): the item of a new drop falls 36 gp into its slot of the log's row in half a second,
-  a light in the colour of its rarity runs over the slot, and ten bits fly off. Any card can ask for it with
+  a light in the colour of its rarity runs over the slot, which gives as it lands. Any card can ask for it with
   `ItemIcon.landing`, for one icon.
-- **Door and Party** (`Element.Reveal`, round 18; Door is the default): 232 x 80 without a card behind them. Stone and
-  confetti are square blocks with a 1 px light edge and a dark outline; the light behind the door is the one warm light we
-  have. Confetti takes its colours from the item (`Palette`). Both end like the others: the row of the collection takes the
+- **Door and Party** (`Element.Reveal`, round 18; Door is the default): 232 x 80 without a card behind them. Stone is
+  square blocks with a 1 px light edge and a dark outline; the light behind the door is the one warm light we
+  have. In both the item **builds itself from its own 8 x 8 blocks**, the lowest row
+  first, each falling into place (Marc's pick, 2026-12-30), and nothing else flies. **No loose little squares** (Marc: "cheap
+  and AI"): no confetti, motes, bits or dust around a drop. Both end like the others: the row of the collection takes the
   place of the words, and the item flies into its own slot in 0.4 s.
 - **No sunbursts** (Marc, round 18: "pretty unprofessional"): no rays, no fans and no turning light behind anything, in no
   moment and no menu. Weight comes from size, a band, lines that run out, and parts that light up one after the other.
