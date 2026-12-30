@@ -42,6 +42,8 @@ class BlazeDaggersTest {
                 .toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
+        settings.set(BlazeDaggers.BOX, true);
+        settings.set(BossHighlight.BOX, true);
         held = values.publish(SkyblockValues.HELD_ITEM);
         harness.services().triggers().listen(Id.of("slayer.blaze_attunement"), changes::add);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));

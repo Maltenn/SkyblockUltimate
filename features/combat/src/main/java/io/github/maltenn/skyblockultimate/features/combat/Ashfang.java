@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -43,6 +44,7 @@ public final class Ashfang implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> SOULS = Setting.toggle(ID + ".souls", true);
     public static final Setting<Boolean> ORBS = Setting.toggle(ID + ".orbs", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> BLAZES = Setting.toggle(ID + ".blazes", true);
     public static final Setting<Boolean> RECALL = Setting.toggle(ID + ".recall", true).more();
     public static final Setting<Boolean> FREEZE = Setting.toggle(ID + ".freeze", true).more();
@@ -99,6 +101,7 @@ public final class Ashfang implements Feature {
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
         cleared = null;
         context.own(this::release);

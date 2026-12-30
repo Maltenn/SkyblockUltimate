@@ -246,7 +246,7 @@ public final class Packmaster implements Feature {
         // Only where the wolf itself can be seen.
         var marks = new ArrayList<Shape>(3);
         if (mark) {
-            marks.add(new Shape.Outline(box, color, false, false));
+            if (settings.get(BossHighlight.BOX)) marks.add(new Shape.Outline(box, color, false, false));
             marks.add(new Shape.Label(target.get().position().add(0, box.max().y() - box.min().y() + .4, 0),
                     "Possessed", color, false, false));
         }

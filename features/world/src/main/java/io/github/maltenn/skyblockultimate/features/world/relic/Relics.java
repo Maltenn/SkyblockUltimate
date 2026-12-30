@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -52,6 +53,7 @@ public final class Relics implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 28);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);

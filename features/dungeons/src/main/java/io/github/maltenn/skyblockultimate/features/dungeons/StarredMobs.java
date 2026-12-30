@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -47,7 +48,7 @@ import java.util.Set;
 @RegisterFeature(id = "dungeons.starred", islands = {"dungeon"})
 public final class StarredMobs implements Feature {
     public static final Setting<Boolean> OUTLINE = Setting.toggle("dungeons.starred.outline", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.starred.labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen("dungeons.starred.mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> MINIBOSSES = Setting.toggle("dungeons.starred.minibosses", true);
     public static final Setting<Boolean> FELS = Setting.toggle("dungeons.starred.fels", true);
     public static final Setting<Boolean> BATS = Setting.toggle("dungeons.starred.bats", true);
@@ -107,6 +108,7 @@ public final class StarredMobs implements Feature {
             if (bats != null) bats.close();
         });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         RUN.open(context);
@@ -126,7 +128,7 @@ public final class StarredMobs implements Feature {
 
         rules = readRules();
         watchBats();
-        for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, BATS, RANGE, DANGER_NAMES, DANGER_HEALTH,
+        for (Setting<?> setting : List.of(OUTLINE, MARK, MINIBOSSES, FELS, BATS, RANGE, DANGER_NAMES, DANGER_HEALTH,
                 LAST_HINT, HUD, COLOR_STARRED, COLOR_MINIBOSS, COLOR_FEL, COLOR_DANGER)) {
             context.own(settings.onChange(setting, ignored -> {
                 rules = readRules();
@@ -174,7 +176,7 @@ public final class StarredMobs implements Feature {
     }
 
     private void watchBats() {
-        boolean wanted = settings.get(BATS) && (settings.get(OUTLINE) || settings.get(LABELS));
+        boolean wanted = settings.get(BATS) && (settings.get(OUTLINE) || MarkStyle.named(settings.get(MARK)));
         if (wanted == (bats != null)) return;
         if (wanted) bats = mobs.watchBodies(Set.of(BAT));
         else {
@@ -235,7 +237,7 @@ public final class StarredMobs implements Feature {
         }
         boolean hint = settings.get(LAST_HINT) && room.lastStarredNear();
         boolean outline = settings.get(OUTLINE);
-        boolean labels = settings.get(LABELS);
+        boolean labels = MarkStyle.named(settings.get(MARK));
         boolean fels = settings.get(FELS);
         boolean minibosses = settings.get(MINIBOSSES);
         var markers = new HashMap<Integer, Marker>();

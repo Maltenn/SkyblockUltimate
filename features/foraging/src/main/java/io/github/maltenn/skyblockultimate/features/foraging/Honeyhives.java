@@ -48,6 +48,8 @@ public final class Honeyhives implements Feature {
     private static final Kept<Set<Vec3>> PASSED = new Kept<>(HashSet::new);
     private static final String PREFIX = "foraging.honeyhive.";
 
+    /** Hives nobody has looked at yet. The ones with a timer have {@link #LABELS}. */
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
@@ -88,7 +90,7 @@ public final class Honeyhives implements Feature {
     private Values values;
     private Mobs mobs;
     private PlayerPosition player;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, unlooked;
     /** The line to the next hive while the player collects, under the same switch as the beam. */
     private WorldShapes.Handle path;
     private GuideLines.Line ground;
@@ -135,6 +137,8 @@ public final class Honeyhives implements Feature {
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        unlooked = context.own(context.service(WorldShapes.class).add(List.of()));
+        unlooked.style(MARK);
         shapes.meaning(0x55FF55, Tone.SUCCESS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.meaning(0x55FF55, Tone.SUCCESS);
@@ -622,17 +626,19 @@ public final class Honeyhives implements Feature {
             }
             if (beam && timer == first) marks.add(new Shape.Beam(box.center(), argb));
         }
+        var open = new ArrayList<Shape>();
         for (var place : listed) {
-            marks.add(new Shape.Outline(at(place), grey, false, false));
-            if (settings.get(LABELS)) marks.add(new Shape.Label(at(place).center().add(0, 1, 0), "Not checked", grey, false, true));
+            open.add(new Shape.Outline(at(place), grey, false, true));
+            open.add(new Shape.Label(at(place).center().add(0, 1, 0), "Not checked", grey, true, true));
         }
         if (look != null) {
             Box box = at(look);
-            marks.add(new Shape.Outline(box, grey, false, false));
-            if (settings.get(LABELS)) marks.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
-            if (beam) marks.add(new Shape.Beam(box.center(), grey));
+            open.add(new Shape.Outline(box, grey, false, true));
+            open.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
+            if (beam) open.add(new Shape.Beam(box.center(), grey));
         }
         shapes.set(marks, words);
+        unlooked.set(open);
     }
 
     /** Where to stand: the listed place within reach of the hive, else a little below it, since a hive hangs on a tree. */

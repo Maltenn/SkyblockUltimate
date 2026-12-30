@@ -1,7 +1,11 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -32,7 +36,8 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
     private boolean dirty;
     private List<Tagged> tagged = List.of();
     private boolean safeColors;
-    private Predicate<Id> shown = feature -> true;
+    private final Settings settings;
+    private Predicate<Id> shown = _ -> true;
 
     /** @param owner the handle the shapes belong to, the same one for as long as it lives */
     public record Tagged(String category, List<Shape> shapes, Tone target, Object owner, boolean living) {}
@@ -42,8 +47,29 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
         return tagged;
     }
 
+    /** Without settings every mark is drawn as its feature gave it. */
     public WorldShapeRegistry(ClientThread thread) {
+        this(thread, null);
+    }
+
+    public WorldShapeRegistry(ClientThread thread, Settings settings) {
         this.thread = Objects.requireNonNull(thread);
+        this.settings = settings;
+    }
+
+    @Override
+    public WorldShapes forFeature(Id id) {
+        return shapes -> add(id, shapes);
+    }
+
+    /**
+     * Which features' marks are drawn now, asked again after every change of any mark. What is left out comes back as it
+     * was. Call it again when the answer changes. Marks that no feature owns always show.
+     */
+    public void setShown(Predicate<Id> shown) {
+        thread.check("WorldShapes.setShown");
+        this.shown = Objects.requireNonNull(shown);
+        dirty = true;
     }
 
     /** Colour-blind safe colours ({@link SafeColors}) for the marks that show good, soon or bad. */
@@ -57,18 +83,6 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
     @Override
     public Handle add(List<? extends Shape> shapes) {
         return add(null, shapes);
-    }
-
-    @Override
-    public WorldShapes forFeature(Id id) {
-        return shapes -> add(id, shapes);
-    }
-
-    /** Which features' groups are drawn. Call again whenever the answer may have changed. */
-    public void setShown(Predicate<Id> next) {
-        thread.check("WorldShapes.setShown");
-        shown = Objects.requireNonNull(next);
-        dirty = true;
     }
 
     private Handle add(Id feature, List<? extends Shape> shapes) {
@@ -88,7 +102,7 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
                 int remaining = MAX_SHAPES - all.size();
                 if (remaining == 0) break;
                 if (group.feature != null && !shown.test(group.feature)) continue;
-                List<Shape> own = safeColors ? group.safe() : group.shapes;
+                List<Shape> own = safeColors ? group.safe() : group.styled();
                 if (own.isEmpty()) continue;
                 List<Shape> batch = own.size() <= remaining ? own : List.copyOf(own.subList(0, remaining));
                 all.addAll(batch);
@@ -104,6 +118,10 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
     private final class Group implements Handle {
         private final Id feature;
         private List<Shape> shapes;
+        /** {@link #shapes} the way the player wants them, or null until asked. */
+        private List<Shape> styled;
+        private String style;
+        private Subscription following;
         private List<Shape.Label> words = List.of();
         private Map<Integer, Tone> meanings = Map.of();
         private boolean closed;
@@ -145,6 +163,28 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
         }
 
         @Override
+        public void style(Setting<String> mark) {
+            thread.check("WorldShapes.style");
+            if (!MarkStyle.is(mark)) throw new IllegalArgumentException(mark.id() + " is no MarkStyle");
+            if (closed || settings == null) return;
+            if (following != null) following.close();
+            following = settings.onChange(mark, this::restyle);
+            restyle(settings.get(mark));
+        }
+
+        private void restyle(String next) {
+            style = next;
+            styled = null;
+            dirty = true;
+        }
+
+        private List<Shape> styled() {
+            if (style == null) return shapes;
+            if (styled == null) styled = MarkStyles.apply(shapes, style);
+            return styled;
+        }
+
+        @Override
         public void meaning(int rgb, Tone tone) {
             thread.check("WorldShapes.meaning");
             var next = new HashMap<>(meanings);
@@ -155,7 +195,7 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
 
         /** With the words, all in the safe colours. */
         private List<Shape> safe() {
-            return Stream.concat(shapes.stream(), words.stream()).map(shape -> SafeColors.map(shape, meanings)).toList();
+            return Stream.concat(styled().stream(), words.stream()).map(shape -> SafeColors.map(shape, meanings)).toList();
         }
 
         @Override
@@ -169,6 +209,7 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
             // Nine of ten calls hand over what is there already, and one new list has every mark of all features copied.
             if (!closed && !(shapes.equals(next) && words.equals(nextWords))) {
                 shapes = List.copyOf(next);
+                styled = null;
                 words = List.copyOf(nextWords);
                 dirty = true;
             }
@@ -178,6 +219,7 @@ public final class WorldShapeRegistry implements WorldShapes, PerFeature<WorldSh
         public void close() {
             if (!closed) {
                 closed = true;
+                if (following != null) following.close();
                 groups.remove(this);
                 dirty = true;
             }

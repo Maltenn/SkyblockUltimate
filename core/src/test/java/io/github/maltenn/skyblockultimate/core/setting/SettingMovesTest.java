@@ -291,6 +291,9 @@ class SettingMovesTest {
         moves("\"fishing.tracker.gold_alerts\":true,\"fishing.trophy_collection.gold_alert\":false",
                 "\"fishing.trophy_collection.gold_alert\":false");
         moves("\"fishing.tracker.enabled\":false,\"fishing.tracker.gold_alerts\":true", "\"fishing.tracker.enabled\":false");
+        moves("\"combat.quest_cleanup.enabled\":true,\"combat.quest_cleanup.spawn_puffs\":false",
+                "\"combat.quest_cleanup.enabled\":true,\"combat.spawn_effects.enabled\":false");
+        moves("\"combat.quest_cleanup.spawn_puffs\":false", "");
         moves("\"items.sack_watch.alert\":\"title\"", "\"items.sack_watch.alert\":\"toast\"");
         moves("\"items.sack_watch.alert\":\"chat\"", "\"items.sack_watch.alert\":\"chat\"");
     }
@@ -485,6 +488,40 @@ class SettingMovesTest {
         now = Map.of(Id.of("fishing.clutter.enabled"), new JsonPrimitive(true));
         back = SettingMoves.backup(Map.of("performance.fishing.enabled", JsonNull.INSTANCE), now);
         assertEquals(List.of("performance.fishing.enabled"), back.lost());
+    }
+
+    /** Names and outlines through walls became one choice. Most things show an outline only since. */
+    @Test
+    void whoHadTurnedNamesOrWallsTheOtherWayKeepsThat() {
+        // What was the default anyway asks for nothing.
+        moves("\"foraging.floor_drops.label\":true,\"mining.tunnel_gems.through_walls\":false,\"garden.farm_start.through_walls\":true", "");
+        // Off already, as it is for everybody now.
+        moves("\"foraging.floor_drops.label\":false", "");
+        moves("\"combat.vanquisher.labels\":false", "\"combat.vanquisher.mark\":\"outline\"");
+        moves("\"combat.special_mobs.label\":true", "\"combat.special_mobs.mark\":\"name\"");
+        moves("\"dungeons.door_keys.labels\":false", "\"dungeons.door_keys.mark\":\"walls\"");
+        moves("\"garden.farm_start.through_walls\":false", "\"garden.farm_start.mark\":\"outline\"");
+        moves("\"mining.mineshaft_marks.through_walls\":false", "\"mining.mineshaft_marks.mark\":\"name\"");
+        moves("\"world.hoppity_eggs.through_walls\":true", "\"world.hoppity_eggs.mark\":\"walls\"");
+        moves("\"world.diana_burrows.through_walls\":true", "\"world.diana_burrows.mark\":\"both\"");
+        moves("\"mining.treasure_chests.label\":false,\"mining.treasure_chests.through_walls\":true",
+                "\"mining.treasure_chests.mark\":\"walls\"");
+        moves("\"foraging.plants.labels\":3", "\"foraging.plants.labels\":3");
+        moves("\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6,\"foraging.plants.mark\":\"name\"");
+    }
+
+    @Test
+    void aBackupTakesBackOnlyThePartOfAMarkThatThePackChanged() {
+        JsonElement no = new JsonPrimitive(false), walls = new JsonPrimitive("walls"), both = new JsonPrimitive("both");
+        assertEquals(Map.of("world.diana_burrows.mark", new JsonPrimitive("outline")),
+                SettingMoves.pack(Map.of("world.diana_burrows.labels", no)));
+        // The player shows burrows through walls, the pack took their names away.
+        var now = Map.of(Id.of("world.diana_burrows.mark"), walls);
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("world.diana_burrows.labels", JsonNull.INSTANCE);
+        assertEquals(both, SettingMoves.backup(before, now).values().get("world.diana_burrows.mark"));
+        before.put("world.diana_burrows.through_walls", JsonNull.INSTANCE);
+        assertEquals(JsonNull.INSTANCE, SettingMoves.backup(before, now).values().get("world.diana_burrows.mark"));
     }
 
     @Test

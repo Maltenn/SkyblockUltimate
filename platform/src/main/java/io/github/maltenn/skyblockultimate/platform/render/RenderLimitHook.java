@@ -661,7 +661,7 @@ public final class RenderLimitHook {
     public static String localStatus() {
         return "Room cleanup: players " + (propsAvailable() ? "applied" : "unavailable") + ", titles "
                 + (titleHookApplied() ? "applied" : "unavailable") + ", " + titlesHidden + " titles and "
-                + localParticles + " particles hidden. First-person particles hidden (including dye): " + eyeParticles;
+                + localParticles + " particles hidden. Particles hidden close to you (including dye): " + eyeParticles;
     }
 
     public static boolean staleAvailable() {
@@ -1356,15 +1356,17 @@ public final class RenderLimitHook {
 
     public static long eyeParticles() { return eyeParticles; }
 
-    /** Whether a particle would be in the eyes of a player looking out of their own head. */
+    /** Whether a particle would be in the eyes of the player, or too close around them. */
     private static boolean inTheEyes(ParticleOptions options, double x, double y, double z) {
         var rule = clearView;
         if (rule == null || failed || Double.isNaN(x)) return false;
         try {
             var client = Minecraft.getInstance();
-            if (!client.options.getCameraType().isFirstPerson()) return false;
-            double distance = client.gameRenderer.mainCamera().position().distanceToSqr(x, y, z);
-            if (!rule.inRange(distance) || !rule.hides(particleIds.getOrDefault(options.getType(), ""), distance)) {
+            boolean first = client.options.getCameraType().isFirstPerson();
+            if (!first && client.player == null) return false;
+            var eyes = first ? client.gameRenderer.mainCamera().position() : client.player.getEyePosition();
+            double distance = eyes.distanceToSqr(x, y, z);
+            if (!rule.inRange(distance) || !rule.hides(particleIds.getOrDefault(options.getType(), ""), distance, first)) {
                 return false;
             }
             eyeParticles++;

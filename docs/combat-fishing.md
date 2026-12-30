@@ -1302,7 +1302,7 @@ Turning it off also turns off received-share alerts here.
 #### Settings
 
 Under `combat.vanquisher`, the feature and `title`, `sound`, `nearby_alert`, `party_alert`,
-`outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. `chat` (off)
+`outline`, `share`, `share_others`, `kills_since` and `hud` default on. `chat` (off)
 adds a chat message for yours with the way to share it, which the Share card shows anyway. Empty `color`
 keeps the default pink for yours. Use RRGGBB or AARRGGBB to change it. The case-insensitive
 `token` takes 2–8 characters without spaces and falls back to `!vq`. Enable `share_server`
@@ -1478,8 +1478,8 @@ stands linked by gaps of at most one block share a label above their highest
 box. Each stand keeps its own outline, using normal stand size if dimensions
 are missing. Only the nearest 24 groups are marked. Blocks hide the marks.
 
-Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`, `labels`,
-`labels_gives` and `pair` start on. Turn off `tool_only` for continuous marking
+Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`,
+`labels_gives` and `pair` start on, `mark` ([marks](marks.md)) as an outline. Turn off `tool_only` for continuous marking
 on the Crimson Isle. Set `color_exe`, `color_wai` and `color_zee` to change the
 colours. Invalid entries use the defaults.
 
@@ -2062,7 +2062,7 @@ and runes. The card starts hidden.
 #### Settings
 
 Under `combat.special_mobs.`, `enabled` and `box` start on.
-`label`, `alert_runic` and `alert_corrupted` start off. `range` defaults to 32 blocks (4–64).
+`alert_runic` and `alert_corrupted` start off, `mark` ([marks](marks.md)) as an outline. `range` defaults to 32 blocks (4–64).
 `runic_color`, `corrupted_color` and `both_color` accept RRGGBB or AARRGGBB,
 defaulting to `FFFF55FF`, `FFAA00AA` and `FFFF5555` respectively.
 
@@ -2666,13 +2666,13 @@ The helper is on by default and never clicks or uses an item.
 - **Mania** starts on the tag or after 40 ticks of riding. The ride supplies the countdown.
   The same row shows whether your feet are over green terracotta. Stepping off gives
   **Back on the green**. An unreadable floor leaves the status blank and gives no warning.
-- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Use the steak!** and
-  the green outline. Only the ready glyph on the health tag confirms the timing.
+- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Use the steak!**, and
+  the green outline if you turned `outline` on. Only the ready glyph on the health tag confirms the timing.
 - **Killer Spring and Blood Ichor** show counts and the distance to the nearest effect.
   A ping marks the first effect in a group. Labels and outlines respect walls.
 
 **Settings** under `combat.vampire` include `twinclaws_title`, `mania_title`, `steak_title`,
-`ring_check`, `ring_alert`, `effect_alert`, `effect_guess` and the boss `outline`, all on.
+`ring_check`, `ring_alert`, `effect_alert`, `effect_guess`, all on, and the boss `outline`, off.
 `mania_ride_seconds` sets the total ride duration (26 seconds, range 10–40).
 `steak_soon_hp` defaults to 300 (0–3,000, with 0 always showing the estimate).
 The ARGB defaults for `outline_color`, `steak_color` and `effect_color` are
@@ -2775,7 +2775,7 @@ Patch 0.28 gave the wolf line a tier V, the Packmaster Soul: 60M health and four
 Howling and Explosive Wolf). It sits in one of them, without a body of its own. Killing that wolf leaves the boss open to
 damage, killing another one hurts you and shields the boss. On your own quest the Slayer card says what to do now:
 
-- **Kill** names the possessed wolf, which also gets an outline and a "Possessed" label. Never through walls, and no name
+- **Kill** names the possessed wolf, which also gets a "Possessed" label (and an outline with `combat.boss_highlight.box` on). Never through walls, and no name
   until the mod is fairly sure.
 - **Hit the boss** counts the seconds in which it takes damage, with the protection it has left.
 - **Phase** 1 to 3: it possesses wolves, turns invisible in between from 66%, attacks itself from 33%.
@@ -2807,7 +2807,7 @@ wolf in phase 2, and whether tiers I to IV show the stacks. Use a Wolf Repellent
 #### Tarantula Broodfather (`combat.tarantula`)
 
 In Spider’s Den or the Crimson Isle, the Slayer card adds rows only during your own
-Spider fight. The first blocked hit gives a “Kill hatchlings” title, a yellow outline
+Spider fight. The first blocked hit gives a “Kill hatchlings” title, a yellow outline if `outline` is on,
 and an Invulnerable row with elapsed seconds. Repeated messages keep the original start.
 Horizontal movement over 0.75 blocks, health loss, death, Conjoined Brood or a 60-second
 limit ends the warning. Tier V shows both phases in order. A missing boss gets three
@@ -2820,8 +2820,8 @@ Nearby head stands get orange outlines, otherwise we estimate the position below
 Both colours respect walls. Overlapping fights can share the same range. Sacs visible
 on the first read stay quiet. Later arrivals give one small “Egg sac” line per read.
 
-**Settings** under `combat.tarantula` default to on for `enabled`, `title`, `outline`,
-`egg_sacs` (sac outlines) and `sac_alert`. The `sound` ping defaults off.
+**Settings** under `combat.tarantula` default to on for `enabled`, `title`,
+`egg_sacs` (sac outlines) and `sac_alert`. `outline` (the boss) is off. The `sound` ping defaults off.
 `sac_range` defaults to 16 blocks (6–32).
 
 **Values and triggers** are scoped to the fight. Read `slayer.tarantula_tier`,
@@ -3195,7 +3195,8 @@ feed widgets and rules. They clear when idle. `slayer.cleanup_on` carries line a
 ##### Not done yet
 
 Chat and damage numbers are outside this feature. See `combat.damage` for damage limits.
-Names of unhurt mobs and spawn puffs are in [Less slayer quest clutter](#less-slayer-quest-clutter-combatquest_cleanup),
+Names of unhurt mobs are in [Less slayer quest clutter](#less-slayer-quest-clutter-combatquest_cleanup),
+spawn particles in [Calm boss spawns](#calm-boss-spawns-combatspawn_effects),
 bodies and fireballs in [Clear view of your boss](#clear-view-of-your-boss-combatslayer_focus).
 
 #### Clear view of your boss (combat.slayer_focus)
@@ -3226,17 +3227,40 @@ The rule is `RenderLimits.veil()`. Its see-through bodies are drawn by the same 
 **Not verified yet.** Live look with Sodium, Iris and a shader pack, FPS in a crowd, the name of the hatchlings
 and whether the two demons of a Demonlord carry your `Spawned by:` line. Playtest step `slayer_view`.
 
+#### Calm boss spawns (combat.spawn_effects)
+
+**On by default** (Marc, 2026-12-30). For 3 seconds these places draw next to no particles:
+
+- within 2.5 blocks of quest mobs you hit or killed, 8 places at most, since your slayer boss and its minibosses come up
+  where a mob died. While your boss is up these places are not touched.
+- within 5 blocks of a boss or miniboss that just came into sight: slayer bosses (anybody's) and minibosses, the ones that keep coming
+  back in slayer areas, Arachne and the Crimson Isle's. Whoever stood there with the first read is not spawning.
+
+Smoke, fire, blast, portal and spell kinds go. Dust, crits and hearts stay, because they are warnings and hits. After the
+3 seconds a boss keeps all its cues ([Quiet Slayer fights](#slayer-fight-cleanup-combatslayer_cleanup) thins those).
+Dungeons and Kuudra are left alone. SkyHanni hides three kinds, only near dead mobs, and only when asked to.
+
+**Not verified yet:** which kinds each boss uses beyond SkyHanni's three. Silent recordings note them now
+(`particles` in [capture.md](guides/capture.md)).
+
+#### Calm Crimson armor (combat.armor_effects)
+
+**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the slashes and sparks within 4.5 blocks of
+your head are not drawn, in first and third person. The Dominus swipes hit as before. In a dungeon, Kuudra or slayer boss
+fight colored dust stays, because bosses warn with it. Kinds that another feature reads to help you stay too.
+
+**Not verified yet:** no wiki or reference mod says which particle a swipe is drawn with, so every kind that fits a slash goes: dust,
+sweep, crit, flame, lava and smoke. That includes the crit sparks of your own close hits. If a `particles` line of a
+recording with Crimson on shows the real one, narrow `ArmorEffects.KINDS` to it.
+
 #### Less slayer quest clutter (combat.quest_cleanup)
 
-Off by default. It works while the sidebar shows a quest that belongs to this island. Both parts start on inside.
+Off by default. It works while the sidebar shows a quest that belongs to this island.
 
 - `full_names` hides the name of a mob of your quest at full health. It returns when the mob is hurt or you aim at
   it. Quest mobs come from our slayer mob list and from those learned from your own kills, not from a fixed list of tags.
-- `spawn_puffs` skips `enchant`, `witch` and `entity_effect` particles (the kinds SkyHanni names) within 2.5 blocks of
-  mobs you hit or killed in the last 3 seconds, 8 places at most. While your boss is up none are skipped, because
-  Voidgloom and Demonlord cues use the same kinds.
 
-**Not verified yet.** That the puffs appear within 2.5 blocks of the kill. Playtest step `slayer_view`.
+Playtest step `slayer_view`.
 
 **Left out: the Enderman teleport.** SkyHanni cancels `Enderman.teleport`, which on 26.4 only the server calls, so
 nothing changes on a client. The glide itself is the position the server sent, and hiding it would move the hitbox.
@@ -3392,7 +3416,7 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
-- Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
+- Under `fishing.rare_highlight`, toggle `box`, `others` (drawing only), `others_title`,
   `others_sound` (off) and `despawn_alert` separately. A creature a party line told of a moment ago gets
   neither a second title nor a sound. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
@@ -4101,7 +4125,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three
-  seconds either side of that message gets your blue outline (`own_color`). Turn on `others`
+  seconds either side of that message is yours, with `box` on in a blue outline (`own_color`).
+  Boxes are off by default since 2026-12-30. Turn on `others`
   to include other players' minibosses in aqua (`color`) and hear their alerts too. A loose
   name tag without a body can still give the original one-time alert, but gets no outline.
   - Outlines never show through walls. Up to eight appear, yours first and then nearest.
@@ -4128,7 +4153,7 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   `action`) and `slayer.blaze_wrong_hit` (`attunement`, `dagger`). A change that needs
   attention pings once (`sound` on, `title` off). Optional `hide_chat` hides both warnings
   without losing events. All readings await a live capture.
-  - `box` (on) colours the box around your Demonlord by the attunement it needs (Ashen light grey, Auric
+  - `box` (off by default since 2026-12-30) colours the box around your Demonlord by the attunement it needs (Ashen light grey, Auric
     yellow, Spirit white, Crystal aqua) and boxes your own demons the same way. A light fill means the
     dagger in your hand already matches. Immunity goes back to the normal boss box, and an immune demon
     has none. It is the same single box as `combat.boss_highlight`, whose switch still turns the boss's
@@ -4143,9 +4168,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
-- **Your slayer boss** (`combat.boss_highlight`): a red box around your own boss, only where you
-  can see it (never through walls), and its health and timer in the slayer HUD. Settings
-  `combat.boss_highlight.box` and `combat.boss_highlight.color` (hex, `AARRGGBB` or `RRGGBB`). Values
+- **Your slayer boss** (`combat.boss_highlight`): its health and timer in the slayer HUD. No box around it: like every box on a
+  slayer mob it is off by default (Marc, 2026-12-30). `combat.boss_highlight.box` draws it, only in sight, in `combat.boss_highlight.color` (hex, `AARRGGBB` or `RRGGBB`). Values
   `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
 - **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
   Assassin` boxes every visible mob whose name contains one of the names (at most 30);
@@ -4376,7 +4400,10 @@ rarer. The counting is one shared reading (`HitReading`), so this works with `co
 
 ### Mob type names (#588, `combat.mob_types`)
 
-A Graveyard Zombie's tag reads `[Lv1] Undead Graveyard Zombie 100/100❤` even without the
+**Off by default since 2026-12-30** (Marc: "Just leave it to the default hypixel symbols not the words"): names keep Hypixel's symbols
+until **Write the type above mobs** (`tags`) is on. The Types card and the values work either way.
+
+With it on, a Graveyard Zombie's tag reads `[Lv1] Undead Graveyard Zombie 100/100❤` even without the
 SkyBlock resource pack. Only the drawn text changes. The entity and every reader keep the
 original name and icons. Each word inherits its icon's colour and bold weight. You can keep
 the glyph directly before the word, choose short names or override individual colours.
@@ -4429,7 +4456,7 @@ has all 25 in the same order.
 
 #### Settings
 
-Under `combat.mob_types.`, `enabled`, `tags` and `values` start on. Turn off `values` to release
+Under `combat.mob_types.`, `enabled` and `values` start on, `tags` off. Turn off `values` to release
 this feature's mob reads. `range` defaults to 8 blocks (2–32). Set `names` to `long` (default)
 or `short`. Both `keep_icon` and `dungeons` start off. Leave `colors` empty for game colours
 or enter e.g. `undead=55FF55, ender=AA00AA` (RRGGBB or AARRGGBB, alpha ignored).
@@ -4463,7 +4490,7 @@ Ike in the Spider's Den pays once for each of 25 mob types ([first-day.md](game/
 - **Beside the menu:** *Easiest next*, up to six open types with the easiest mob and where it is. First what the player can surely reach (the Hub, and islands
   that ask only for the Combat level they have), then places that ask for something we do not read (the Barn, Fishing V, the Dwarven Mines, the Garden,
   Galatea, rare goblins), then what needs a higher Combat level (level from the tab list or Your Skills), and event mobs last. Places are in `TypeSpot.java`.
-- **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs that feature. It goes with the first kill.
+- **On mobs:** `Undead (new)` in the name tag, written by [Mob type names](#mob-type-names-588-combatmob_types), so it needs **Write the type above mobs** there, which starts off. It goes with the first kill.
 - **After your kill** of an open type one line: `New mob type: Undead · claim it with /mobtypes`. After a run or boss fight it comes on the card with the others.
 - **To claim:** a row in [Waiting for you](everyday.md#waiting-for-you-everydaywaiting), or one line per game start on your island, in the Hub or the Spider's Den.
 - **Ike himself** is named once, in chat, when SkyBlock Leveling shows 0 XP for Collect Mob Types and he has not taken you on: only from
@@ -4801,7 +4828,7 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
-Set `locator`, `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
+Set `locator`, `markers`, `marker_range` (48, range 16–128), `mark` (outline, [marks](marks.md)), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
 spawns, finds, replacement warnings and new locations.
@@ -5529,7 +5556,7 @@ Blobbercysts are NPCs drawn as players, so they carry no name tag. The entity re
 the name on an NPC's own profile (`Mobs.npcName`), never the name of a real player. The name comes from SkyHanni
 BlobbercystsHighlight.kt and Skyblocker RiftGlowAdder.java, the area from SkyHanni.
 
-`enabled` and `label` start on, `range` is 32 blocks (8–48). Values are `world.blobbercysts` and
+`enabled` starts on, `mark` ([marks](marks.md)) as an outline, `range` is 32 blocks (8–48). Values are `world.blobbercysts` and
 `world.blobbercyst_distance`. Triggers are `world.blobbercysts_appeared` (count) and
 `world.blobbercysts_cleared` (most seen at once). The group counts as gone after two reads without any.
 Leaving the area ends it without a trigger.
@@ -6262,7 +6289,7 @@ A burrow nobody saw for 30 minutes goes. Poof, another profile, the Alpha networ
 end of the ritual and turning the feature off clear everything. A game restart does too.
 
 Follow the line to number one. The marks say kind, step and distance, so the Burrows card rests. It comes up when a cast
-failed, when no spade particles can be read, and to say where to cast next. With the details key, or with `labels` off,
+failed, when no spade particles can be read, and to say where to cast next. With the details key, or without names on the marks,
 it shows the next kind and direct distance and counts every confirmed burrow by kind. Sphinx, rare mobs, the Griffin check
 and shared mobs take turns at its place, in that order. The marker limit only
 controls how much of the route you see.
@@ -6349,8 +6376,8 @@ inside the Hub changes server. There is no terrain penalty map.
 
 ### Settings
 
-Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers` and
-`hud` start on. `line`, `filled` and `through_walls` start off. Beams appear beyond
+Under `world.diana_burrows.`, `outline`, `beams`, `numbers` and
+`hud` start on, `mark` ([marks](marks.md)) with the name. `line` and `filled` start off. Beams appear beyond
 `beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
@@ -6625,8 +6652,8 @@ Only confirmed and possible own kills count toward the session total.
 
 Under `world.diana_rare.`, `alert_own`, `title` and `sound` default on. Turn off
 `title` for a line instead. `alert_other` gives one line per nearby id in range.
-`sound_other` and `alert_end` default off. `hud`, `outline`, `labels` and `others`
-default on. Turning off `others` hides nearby creatures from the card and markers
+`sound_other` and `alert_end` default off. `hud`, `outline` and `others`
+default on, `mark` ([marks](marks.md)) with the name. Turning off `others` hides nearby creatures from the card and markers
 while ownership matching continues. `range` defaults to 32 blocks (8–64).
 
 Blue means yours, purple means uncertain and gold means nearby. Override
@@ -9155,8 +9182,8 @@ Totals survive swaps within Crimson Isle and reset when you leave or disable the
 
 ### Settings
 
-Under `fishing.thunder_sparks`, `enabled`, `labels` and the two-second arrival line
-(`alert`) default on. The optional ping (`sound`) defaults off. Set `label_range`
+Under `fishing.thunder_sparks`, `enabled` and the two-second arrival line
+(`alert`) default on, `mark` ([marks](marks.md)) can add the names. The optional ping (`sound`) defaults off. Set `label_range`
 to 4–48 blocks (default 16) and `pickup_range` to 1–6 (default 3).
 `color` defaults to ARGB `FFFFE36E`. Boxes use alpha 55 hex and labels are opaque.
 `textures` accepts additional comma-separated skin hashes and starts empty.
@@ -9432,7 +9459,7 @@ Blue shows where to move or cast. Green confirms the relevant range.
   the disc marks the spot. Without packet or body capture only the ore helper works.
 
 All six switches start on. Under `fishing.trophy_spots.`, use `enabled`,
-`sulphur`, `sulphur_box` (large outline only), `geyser`, `hide_smoke` and `labels`.
+`sulphur`, `sulphur_box` (large outline only), `geyser`, `hide_smoke` and `mark` ([marks](marks.md)).
 Blocks hide all markers. No positions are saved. There is no card or alert.
 
 The ore comes from the shared far search (`VisibleBlocks.survey`), which looks

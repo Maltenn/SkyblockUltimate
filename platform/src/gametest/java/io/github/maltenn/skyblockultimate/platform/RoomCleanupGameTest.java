@@ -221,6 +221,15 @@ final class RoomCleanupGameTest {
                         && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 4, at.y, at.z)
                         && RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z);
             }));
+            var around = context.computeOnClient(c -> limits.clearView(ClearView.aroundPlayer(Set.of("minecraft:sweep_attack"), 3)));
+            context.waitTicks(10);
+            check.accept("armor particles go around the body in third person", context.computeOnClient(c -> {
+                var at = c.player.getEyePosition();
+                around.close();
+                return !RenderLimitHook.mayCreate(ParticleTypes.SWEEP_ATTACK, at.x + 2, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.SWEEP_ATTACK, at.x + 4, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 2, at.y, at.z);
+            }));
         } finally {
             context.runOnClient(c -> {
                 close.close();

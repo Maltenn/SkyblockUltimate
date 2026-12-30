@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.setting;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import java.util.ArrayList;
 import java.util.List;
@@ -112,11 +113,14 @@ public final class SettingsCatalog {
     private Item option(String module, FeatureDescriptor feature, Setting<?> setting, String fallback, String words) {
         String id = setting.id().value();
         String label = labels.label("setting." + id, fallback);
-        String line = labels.label("setting." + id + ".desc", SettingText.typed(setting) ? SettingText.range(setting) : "");
+        boolean mark = MarkStyle.is(setting);
+        String line = labels.label("setting." + id + ".desc", mark
+                ? labels.label(MarkStyle.mayShowThroughWalls(setting) ? "mark.place" : "mark.seen", "")
+                : SettingText.typed(setting) ? SettingText.range(setting) : "");
         StringBuilder choices = new StringBuilder();
         setting.choices().forEach(value -> choices.append(choiceName(setting, value)).append(' '));
         return new Item(new Row(Kind.OPTION, module, feature, setting, label, line), SettingsSearch.Text.of(label,
-                labels.label("setting." + id + ".words", words), spaced(id), choices.toString(), line));
+                labels.label("setting." + id + ".words", mark ? labels.label("mark.words", words) : words), spaced(id), choices.toString(), line));
     }
 
     /** With at most this many features found, their settings are listed too. */
@@ -361,7 +365,9 @@ public final class SettingsCatalog {
 
     /** The shown name of one value of a choice setting ({@code choice.<setting id>.<value>}). */
     public String choiceName(Setting<?> setting, String value) {
-        return labels.label("choice." + setting.id().value() + "." + value, humanize(value));
+        // How a thing is marked in the world is the same choice everywhere.
+        return labels.label("choice." + setting.id().value() + "." + value, MarkStyle.is(setting)
+                ? labels.label("mark." + value, humanize(value)) : humanize(value));
     }
 
     /** The areas in sidebar order. */

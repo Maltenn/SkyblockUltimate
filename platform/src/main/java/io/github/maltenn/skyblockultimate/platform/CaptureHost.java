@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.chat.OwnChat;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.ItemTries;
+import io.github.maltenn.skyblockultimate.platform.world.GameIds;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -39,6 +40,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -64,6 +66,10 @@ final class CaptureHost implements ModCommands.Command {
     private static final int PEOPLE_TICKS = 10;
     /** The nearest ones: a full Hub has more than anybody will look at. */
     private static final int MOST_PEOPLE = 30;
+    private static final int PARTICLE_TICKS = 10;
+    private static final double PARTICLE_BLOCKS = 6;
+    /** Colors that fade would make a kind of each step. */
+    private static final int MOST_KINDS = 24;
     private static final Set<String> WITH_PLACE = Set.of("warp");
     private static final Pattern DIGITS = Pattern.compile("[0-9][0-9.,:]*");
 
@@ -83,6 +89,7 @@ final class CaptureHost implements ModCommands.Command {
     private Facts.Held held;
     private Facts.People people;
     private MapPicture map;
+    private final Map<String, Integer> particles = new HashMap<>();
 
     CaptureHost(SkyblockUltimateClient mod, Path folder) {
         this.mod = mod;
@@ -186,6 +193,10 @@ final class CaptureHost implements ModCommands.Command {
             people(client, tick);
             map(tick);
         }
+        if (tick % PARTICLE_TICKS == 0 && !particles.isEmpty()) {
+            file.add(tick, new Facts.ParticlesNear(particles));
+            particles.clear();
+        }
         if (tick % SHOWN_TICKS == 0) {
             alerts(tick);
             cards(tick);
@@ -203,6 +214,8 @@ final class CaptureHost implements ModCommands.Command {
         held = null;
         people = null;
         map = null;
+        particles.clear();
+        WorldSignals.listenPackets(this::particle);
         var clicks = mod.kernel().events().subscribe(OWNER, MenuClick.class, EventPriority.NORMAL,
                 click -> file.add(mod.ticks(), new Facts.MenuClick(click.slot(), click.button())));
         var broken = mod.kernel().events().subscribe(OWNER, BlockMined.class, EventPriority.NORMAL,
@@ -216,6 +229,7 @@ final class CaptureHost implements ModCommands.Command {
             clicks.close();
             broken.close();
             ItemTries.listen(null);
+            WorldSignals.listenPackets(null);
             maps.close();
             mobs.close();
         };
@@ -273,6 +287,16 @@ final class CaptureHost implements ModCommands.Command {
         if (now.equals(people) || people == null && seen.isEmpty()) return;
         people = now;
         file.add(tick, now);
+    }
+
+    private void particle(ClientboundLevelParticlesPacket packet) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || player.getEyePosition().distanceToSqr(packet.x(), packet.y(), packet.z())
+                > PARTICLE_BLOCKS * PARTICLE_BLOCKS) return;
+        String kind = GameIds.of(packet.particle().getType());
+        int color = WorldSignals.dustColor(packet.particle());
+        if (color >= 0) kind += String.format(Locale.ROOT, "#%06x", color);
+        if (particles.size() < MOST_KINDS || particles.containsKey(kind)) particles.merge(kind, 1, Integer::sum);
     }
 
     private static double tenth(double at) {

@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -43,9 +44,9 @@ public final class TreasureChests implements Feature {
     private static final String ID = "mining.treasure_chests";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
+    /** The name is the time left. */
+    public static final Setting<String> MARK = MarkStyle.place(ID + ".mark", MarkStyle.NAME);
     public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false).more();
     public static final Setting<Long> MAX_MARKED = Setting.wholeNumber(ID + ".max_marked", 6, 1, 20);
     public static final Setting<Long> LIFETIME_SECONDS = Setting.wholeNumber(ID + ".lifetime", 60, 20, 180);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
@@ -127,6 +128,7 @@ public final class TreasureChests implements Feature {
         sounds = new ChestSounds(context, book);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         context.own(this::disarm);
         tracker = context.service(Trackers.class).tracker(context.featureId());
@@ -138,7 +140,7 @@ public final class TreasureChests implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
-        for (var setting : List.of(HUD, OUTLINE, LABEL, LEAD, THROUGH_WALLS, MAX_MARKED, LIFETIME_SECONDS,
+        for (var setting : List.of(HUD, OUTLINE, MARK, LEAD, MAX_MARKED, LIFETIME_SECONDS,
                 LEARN, ENDING_SECONDS, ALERT_RANGE, SOUND, FOUND_ALERT, COUNT_LOOT)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
@@ -309,20 +311,19 @@ public final class TreasureChests implements Feature {
 
     private void draw(long now) {
         boolean outline = settings.get(OUTLINE);
-        boolean label = settings.get(LABEL);
+        boolean label = MarkStyle.named(settings.get(MARK));
         boolean lead = settings.get(LEAD);
         if (!outline && !label && !lead) {
             shapes.set(List.of());
             return;
         }
-        boolean throughWalls = settings.get(THROUGH_WALLS);
         List<Shape> output = new ArrayList<>();
         List<Shape.Label> words = new ArrayList<>();
         for (var chest : book.locked().stream().filter(book::visible)
                 .sorted(Comparator.comparingDouble(c -> c.distance(player))).limit(settings.get(MAX_MARKED)).toList()) {
             var p = chest.block().orElseThrow();
             var box = Box.block((int) p.x(), (int) p.y(), (int) p.z());
-            boolean walls = !chest.guessed() && throughWalls;
+            boolean walls = !chest.guessed();
             long left = ChestBook.left(chest, now, seconds);
             int color = left <= threshold ? 0x90FF514E : left * 2 <= seconds ? 0x90FFBC45 : 0x90449AFF;
             if (outline) output.add(new Shape.Outline(box.grow(0.02), color, false, walls));

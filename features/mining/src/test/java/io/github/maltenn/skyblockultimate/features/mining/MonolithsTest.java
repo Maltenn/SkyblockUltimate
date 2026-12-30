@@ -30,6 +30,8 @@ class MonolithsTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(1000),
                 new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                         .filter(f -> f.id().equals(Id.of(ID))).toList()));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(Monoliths.MARK, "both");
         values = game.session().values();
         settings = game.kernel().settings();
         game.services().setOutput(new io.github.maltenn.skyblockultimate.core.alert.ClientOutput() {
