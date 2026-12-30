@@ -1,4 +1,5 @@
 # words a player types > feature id
+cheap sweep > foraging.attributes
 attribute levels > foraging.attributes
 cheapest shards to level > foraging.attributes
 syphon shards > foraging.attributes

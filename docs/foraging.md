@@ -931,7 +931,7 @@ The API value `foraging.attr_table` shares observed levels by shard product ID, 
 Open your Hunting Box, then turn every page of `/attributemenu` (`/am`) with Advanced
 Mode on and no filter. The feature is SAFE and on by default. Nothing is clicked, bought
 or syphoned for you. Each profile learns its attributes and source shards from the menu.
-There is no shipped attribute list.
+The cloak planner also uses the bundled shard catalogue for attributes the menu omits.
 
 The overview shows progress, remaining purchases, levels covered by your box and the
 cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Point at a row for its
@@ -946,6 +946,24 @@ above your level is no next step: it leaves the list, the cheapest upgrade, **Re
 which level it needs. It still counts in the way to the maximum. 34 shards need no level, as their attributes are older than the
 skill (`open` in `shards.tsv`, from the item texts of NotEnoughUpdates-REPO, MIT). Your level comes from
 [Skill XP](everyday.md#skill-goals); until that knows it, nothing is held back.
+
+### David's Cloak (#1639)
+
+Each different attribute takes one shard to unlock. The **David's Cloak** row shows how many
+you can syphon now, how many are on order, what remains to buy and the next milestone's Sweep
+reward. Choose **Cheapest for David's Cloak** to list just those purchases, cheapest first,
+across all categories. Click a shard to search the Bazaar. Profiles without Bazaar access get
+counts and no search buttons. An unknown price sorts last and a plus marks a subtotal.
+
+Until every page is read without a filter and the copy is current, only the menu's Found total
+can give a distance and reward. With Advanced Mode off, a complete read lets us fill in missing
+unlocks from the shard catalogue. Reptiloid never counts as a purchase. If too few unlocks are
+within reach, the row gives the Hunting level needed in place of a price. At 150 the row leaves.
+
+The track comes from the Minecraft Wiki, David Hunterborough/UI, revision 856520, checked
+2026-12-30. Milestones V, X, XV, XX, XXV and XXX total 5, 15, 30, 50, 75 and 100 Sweep.
+The live track and whether rewards need claiming still need confirmation. We do not read
+David's menu or infer equipped Sweep.
 
 ### Values and rules
 
@@ -966,6 +984,9 @@ A plus marks a subtotal with missing prices. Ironman, Stranded and Bingo show co
 
 All keys below start with `foraging.`. Unknown values are absent.
 
+- `cloak_target` is the next total of different attributes and `cloak_sweep` its reward.
+  `cloak_buy` counts purchases after stock and orders. `cloak_coins` is the full quoted cost,
+  absent for partial sums and when pricing is off. All four disappear at 150.
 - `attr_found`, `attr_maxed`, `attr_total`, `attr_levels`, `attr_levels_max` and `attr_ready`
   give progress and the number of next levels already covered.
 - `attr_shards_to_max`, `attr_cost_to_max`, `attr_unpriced`, `attr_cheapest` and
@@ -985,7 +1006,8 @@ to collect, as bought: the panel says how many levels they cover and the hover h
 order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
 could not be told apart they are left out until you open your orders again. In a co-op only orders
 whose setup line you saw count, since the menu lists everybody's. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
-including the header and hint. sort defaults to next, with max, level and name available.
+including the header and hint. sort defaults to next, with max, level, name and cloak available.
+The `cloak` switch starts on and hides only the reward row when turned off.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
 coins. stale_hours defaults to 24 (1–720) for the box age hint.
 

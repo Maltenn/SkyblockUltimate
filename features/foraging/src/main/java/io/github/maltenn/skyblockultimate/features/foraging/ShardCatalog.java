@@ -52,6 +52,14 @@ final class ShardCatalog {
             return open ? 0 : ShardLevels.Rarity.fromLetter(code.substring(0, 1)).map(rarity -> rarity.ordinal() * 5).orElse(0);
         }
 
+        /** A complete menu can omit locked attributes. Chameleon cannot be syphoned. */
+        Optional<AttributeEntry> unlock() {
+            if (id.equals("SHARD_CHAMELEON")) return Optional.empty();
+            return Optional.of(new AttributeEntry(attribute, name, id, ShardLevels.Rarity.fromLetter(code.substring(0, 1)),
+                    Integer.parseInt(code.substring(1)), Optional.empty(), 0, 1, fromNothing().orElse(-1),
+                    Optional.empty(), true, -1));
+        }
+
         /** What an attribute nobody has begun needs in all. */
         OptionalInt fromNothing() {
             return ShardLevels.Rarity.fromLetter(code.substring(0, 1)).map(rarity ->

@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
-import java.util.function.Function;
 
 /** A snapshot shared by the publishers and the three menu providers. */
 record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpriced, long found, long maxed,
@@ -30,16 +29,26 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
     static AttributePlan build(AttributeBook book, long hunting, Map<String, Long> amounts, Map<String, Long> orders,
                                long boxMinutes, Prices prices,
                                String source, boolean useBox, String sort, String focus, boolean hideMaxed) {
-        boolean market = prices.valuation() != Valuation.NPC;
-        boolean pricing = market && !source.equals("none");
-        Function<String, OptionalDouble> quote = source.equals("buy_order") ? prices::bazaarSell : prices::bazaarBuy;
-        return calculate(book, hunting, amounts, orders, boxMinutes, quote, market, pricing, useBox, sort, focus, hideMaxed);
+        return build(book, new Stock(hunting, amounts, orders, boxMinutes, prices, source, useBox), sort, focus, hideMaxed);
     }
 
-    private static AttributePlan calculate(AttributeBook book, long hunting, Map<String, Long> amounts, Map<String, Long> orders,
-                                           long boxMinutes,
-                                           Function<String, OptionalDouble> quote, boolean market, boolean pricing,
-                                           boolean useBox, String sort, String focus, boolean hideMaxed) {
+    record Stock(long hunting, Map<String, Long> amounts, Map<String, Long> orders, long boxMinutes,
+                 Prices prices, String source, boolean useBox) {
+        boolean market() { return prices.valuation() != Valuation.NPC; }
+        boolean pricing() { return market() && !source.equals("none"); }
+
+        Row row(AttributeEntry e, long spent) {
+            long owned = useBox && boxMinutes >= 0 ? Math.max(0, amounts.getOrDefault(e.id(), 0L) - spent) : -1;
+            double price = !pricing() || !e.syphonable() ? -1 : (source.equals("buy_order")
+                    ? prices.bazaarSell(e.id()) : prices.bazaarBuy(e.id())).orElse(-1);
+            int level = hunting < 0 ? 0 : ShardCatalog.byId(e.id()).map(ShardCatalog.Shard::hunting).orElse(0);
+            return new Row(e, owned, orders.getOrDefault(e.id(), 0L), Double.isFinite(price) && price > 0 ? price : -1,
+                    level > hunting ? level : 0);
+        }
+    }
+
+    static AttributePlan build(AttributeBook book, Stock stock, String sort, String focus, boolean hideMaxed) {
+        boolean pricing = stock.pricing();
         Map<String, Row> rows = new HashMap<>();
         List<Row> ranked = new ArrayList<>();
         List<String> missing = new ArrayList<>();
@@ -47,11 +56,7 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
         boolean hasQuote = false, unknownNeed = false;
         for (var saved : book.entries()) {
             var e = saved.entry();
-            long owned = useBox && boxMinutes >= 0 ? Math.max(0, amounts.getOrDefault(e.id(), 0L) - saved.spent()) : -1;
-            double price = pricing && e.syphonable() ? quote.apply(e.id()).orElse(-1) : -1;
-            int level = hunting < 0 ? 0 : ShardCatalog.byId(e.id()).map(ShardCatalog.Shard::hunting).orElse(0);
-            var row = new Row(e, owned, orders.getOrDefault(e.id(), 0L), Double.isFinite(price) && price > 0 ? price : -1,
-                    level > hunting ? level : 0);
+            var row = stock.row(e, saved.spent());
             rows.put(e.id(), row);
             if (!e.syphonable()) continue;
             known++;
@@ -82,7 +87,7 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
             case "max" -> Comparator.comparingLong(r -> sortable(r.costMax()));
             default -> Comparator.comparingLong(r -> sortable(r.costNext()));
         };
-        ranked.sort(Comparator.comparing(Row::maxed).thenComparing(order)
+        if (!sort.equals("cloak")) ranked.sort(Comparator.comparing(Row::maxed).thenComparing(order)
                 .thenComparing(r -> r.entry.name(), String.CASE_INSENSITIVE_ORDER));
         long all = known, levelsMax = known * 10;
         if (book.preferLead(known)) {
@@ -101,7 +106,7 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
         return new AttributePlan(Collections.unmodifiableMap(rows), List.copyOf(ranked), List.copyOf(missing), found, maxed,
                 levels, all, levelsMax, ready, coming, unknown && shards == 0 ? -1 : shards,
                 pricing && (hasQuote || missing.isEmpty() && !unknown) ? cost : -1,
-                market, pricing, useBox, boxMinutes >= 0, boxMinutes);
+                stock.market(), pricing, stock.useBox(), stock.boxMinutes() >= 0, stock.boxMinutes());
     }
 
     private static long sortable(long coins) { return coins < 0 ? Long.MAX_VALUE : coins; }
