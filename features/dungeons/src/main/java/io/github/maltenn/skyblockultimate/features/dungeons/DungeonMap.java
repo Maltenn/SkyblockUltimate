@@ -27,7 +27,8 @@ public final class DungeonMap implements Feature {
     private static final String ID = "dungeons.map";
     public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 10, 6, 16).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> LEGEND = Setting.toggle(ID + ".legend", true);
+    public static final Setting<Boolean> LEGEND = Setting.toggle(ID + ".legend", false).more();
+    public static final Setting<Boolean> TEAM = Setting.toggle(ID + ".team", true);
     public static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
     public static final Setting<Boolean> HEADS = Setting.toggle(ID + ".heads", true);
     public static final Setting<Boolean> LEAP_NAMES = Setting.toggle(ID + ".leap_names", true);
@@ -97,6 +98,13 @@ public final class DungeonMap implements Feature {
     private RolePlanner.View seen;
     private ValuePublisher<RolePlanner.View> view;
     private ValuePublisher<MapCard> model;
+    private ValuePublisher<Boolean> told;
+    private ValuePublisher<TeamJobs.Cleared> rounds;
+    private TeamJobs jobs = new TeamJobs();
+    private List<TeamJobs.Job> doing = List.of();
+    private int rested;
+    /** The player, as the party list has them. */
+    private String name = "";
     private final RunClock run = new RunClock();
     private final MapGlide glide = new MapGlide();
     private MapSecrets secrets = new MapSecrets();
@@ -138,12 +146,14 @@ public final class DungeonMap implements Feature {
                     return v.get(PuzzleStatus.NAMES).filter(n -> !n.isBlank())
                             .<Element>map(n -> Element.column(2, base, Ui.card(Ui.line(n)))).orElse(base);
                 }).preview(CARD, MapCard.preview()).build()));
-        for (var key : List.of(HUD, LEGEND, PLAYERS, HEADS, LEAP_NAMES, SECRETS, OWN_ARROW, CHECKMARKS, UNOPENED,
+        for (var key : List.of(HUD, LEGEND, TEAM, PLAYERS, HEADS, LEAP_NAMES, SECRETS, OWN_ARROW, CHECKMARKS, UNOPENED,
                 PUZZLE_NAMES, HIDE_IN_BOSS, CELL))
             context.own(settings.onChange(key, ignored -> restyle()));
         for (var key : COLORS) context.own(settings.onChange(key, ignored -> paint()));
         paint();
         RUN.open(context);
+        told = context.own(values.publish(TeamJobs.SHOWN));
+        rounds = context.own(values.publish(TeamJobs.Cleared.KEY));
         model = context.own(values.publish(MapCard.KEY));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> hold()));
         hold();
@@ -204,6 +214,7 @@ public final class DungeonMap implements Feature {
         links = new MapPuzzleLinks();
         done = new RoomDone();
         secrets = new MapSecrets();
+        jobs = new TeamJobs();
         tick();
     }
 
@@ -224,6 +235,9 @@ public final class DungeonMap implements Feature {
             output.clear();
         view.clear();
         model.clear();
+        told.clear();
+        doing = List.of();
+        marks = null;
         glide.clear();
         steps = shown = List.of();
         self = null;
@@ -252,9 +266,14 @@ public final class DungeonMap implements Feature {
             dirty = true;
         }
         var team = values.get(MapMarks.ROSTER).orElse(EMPTY);
-        if (changed || roster != team) {
+        boolean moved = changed || roster != team;
+        if (moved) {
+            if (roster != team) {
+                name = "";
+                for (var mate : team.mates()) if (mate.self()) name = mate.name();
+            }
             roster = team;
-            var placed = MapMarks.place(picture, layout, grid, team);
+            var placed = MapMarks.place(picture, layout, grid, team, marks == null ? List.of() : marks.spots());
             dirty |= marks == null || !placed.players().equals(marks.players());
             marks = placed;
             if (marks.unsure()) unsure.set(true);
@@ -273,6 +292,17 @@ public final class DungeonMap implements Feature {
         }
         var look = player.look().orElse(null);
         String heading = frame == null ? "" : MapMarks.arrow(look == null ? frame.rotation() * 22.5 : look.yaw());
+        var names = values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of());
+        // Times on it move in steps of five seconds.
+        if (moved || ++rested >= 10) {
+            rested = 0;
+            var busy = jobs.read(marks, labelled, team.mates(), names, now);
+            if (!busy.equals(doing)) {
+                doing = busy;
+                dirty = true;
+            }
+            rounds.set(jobs.cleared());
+        }
         var walked = glide.step(marks.spots());
         var mates = walked == steps ? shown : rounded(walked);
         steps = walked;
@@ -292,18 +322,20 @@ public final class DungeonMap implements Feature {
             room.set(key(here.kind()));
             state.set(key(here.state()));
         }
-        var names = values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of());
-        var picked = new RolePlanner.View(labelled, marks.players(), own, names);
+        var picked = new RolePlanner.View(labelled, marks.players(), own, names, secrets.rooms(), name);
         if (!picked.equals(seen)) view.set(seen = picked);
         if (options == null) options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                 settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                 settings.get(UNOPENED), settings.get(PUZZLE_NAMES), settings.get(SECRETS), settings.get(HEADS),
                 leaping && settings.get(LEAP_NAMES), colors, Comfort.safeColors(values));
         var drawing = new MapCard(labelled, layout, new MapMarks(marks.players(), marks.unsure(), shown), self, own, arrow,
-                options, names, secrets.rooms(), values.get(SpeedrunRoles.MARK).orElse(-1));
+                options, names, secrets.rooms(), values.get(SpeedrunRoles.MARK).orElse(-1),
+                settings.get(TEAM) ? doing : List.of());
         model.set(drawing);
         if (settings.get(HUD)) card.set(MapCard.render(drawing, sheet));
         else card.clear();
+        if (settings.get(HUD) && !drawing.jobs().isEmpty()) told.set(true);
+        else told.clear();
     }
 
     /** Half a pixel is less than anyone sees, and the card rests while nobody walks. */

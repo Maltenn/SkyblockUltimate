@@ -27,10 +27,11 @@ import java.util.OptionalLong;
  * @param taming the Taming level the step asks for, only while the player's is known to be lower
  * @param boosted whether the pet holds a Tier Boost, which Kat does not take
  * @param profit coins more than selling the pet as it is, for a level 1 pet with prices on both sides
+ * @param alternative price of a cheaper replacement while the pet is below level 20
  * @param rough whether the upgraded pet has no one-day median to check its lowest BIN against
  */
 record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration time, OptionalDouble cost, int level,
-               int levelAfter, OptionalLong taming, boolean boosted, OptionalDouble profit, boolean rough) {
+               int levelAfter, OptionalLong taming, boolean boosted, OptionalDouble profit, OptionalDouble alternative, boolean rough) {
     /** @param stored how many lie in the sacks, empty when unknown */
     record Need(String name, long count, OptionalLong stored) {
         boolean covered() {
@@ -48,8 +49,7 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
         double exp = Double.isFinite(pet.exp()) ? Math.max(0, pet.exp()) : 0;
         int level = new PetLeveling(pet.type(), pet.tier()).levelAt(exp).level();
         int after = new PetLeveling(pet.type(), step.tier()).levelAt(exp).level();
-        // 0.3% off the coins per level (Skysoft RecipePetLevelKey.kt). The materials stay the same.
-        long coins = step.coins() * (1000 - 3L * Math.min(100, level)) / 1000;
+        long coins = step.discounted(level);
         boolean market = prices.valuation() != Valuation.NPC;
         OptionalDouble cost = market ? OptionalDouble.of(coins) : OptionalDouble.empty();
         var needs = new ArrayList<Need>();
@@ -57,15 +57,18 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
             String name = prices.nameForId(part.key()).orElseGet(() -> Part.name(part.key()));
             var stored = sacks.flatMap(stock -> stock.forItem(part.key())).map(SackStock.Entry::amount);
             needs.add(new Need(name, part.count(), stored.map(OptionalLong::of).orElseGet(OptionalLong::empty)));
-            var price = valid(prices.bazaarBuy(part.key()));
-            if (price.isEmpty()) price = valid(prices.lowestBin(part.key()));
+            var price = material(prices, part.key());
             cost = cost.isPresent() && price.isPresent()
                     ? OptionalDouble.of(cost.getAsDouble() + price.getAsDouble() * part.count()) : OptionalDouble.empty();
         }
         String from = pet.type() + ";" + pet.tier().ordinal();
         var median = valid(prices.averageBin(step.to(), 1));
         // Careful on both sides: the lower price for the upgraded pet, the higher one for what is given up.
-        double sale = Math.min(valid(prices.lowestBin(step.to())).orElse(Double.POSITIVE_INFINITY),
+        var live = valid(prices.lowestBin(step.to()));
+        double ask = Math.max(live.orElse(0), median.orElse(0));
+        var alternative = level < 20 && ask > 0 && ask < cost.orElse(0)
+                ? OptionalDouble.of(ask) : OptionalDouble.empty();
+        double sale = Math.min(live.orElse(Double.POSITIVE_INFINITY),
                 median.orElse(Double.POSITIVE_INFINITY));
         double now = Math.max(valid(prices.lowestBin(from)).orElse(0), valid(prices.averageBin(from, 1)).orElse(0));
         // Prices are for a pet of any level, so they say nothing about a trained one.
@@ -75,14 +78,20 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
         long needed = taming(step.tier());
         return new KatPlan(pet.type(), step.tier(), coins, List.copyOf(needs), step.time(), cost, level, after,
                 taming.isPresent() && taming.getAsLong() < needed ? OptionalLong.of(needed) : OptionalLong.empty(),
-                pet.heldItem().filter("PET_ITEM_TIER_BOOST"::equals).isPresent(), profit, median.isEmpty());
+                pet.heldItem().filter("PET_ITEM_TIER_BOOST"::equals).isPresent(), profit, alternative, median.isEmpty());
     }
 
-    private static OptionalDouble valid(OptionalDouble price) {
+    static OptionalDouble material(Prices prices, String key) {
+        if (prices.valuation() == Valuation.NPC) return valid(prices.npcSell(key));
+        var buy = valid(prices.bazaarBuy(key));
+        return buy.isPresent() ? buy : valid(prices.lowestBin(key));
+    }
+
+    static OptionalDouble valid(OptionalDouble price) {
         return price.orElse(0) > 0 && Double.isFinite(price.getAsDouble()) ? price : OptionalDouble.empty();
     }
 
-    private static long taming(Rarity to) {
+    static long taming(Rarity to) {
         return switch (to) {
             case UNCOMMON -> 1;
             case RARE -> 5;
@@ -112,6 +121,10 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
     }
 
     String duration() {
+        return duration(time);
+    }
+
+    static String duration(Duration time) {
         String text = SkyblockCalendar.countdown(time);
         for (String nothing : List.of(" 0h", " 00m", " 00s")) {
             if (text.endsWith(nothing)) return text.substring(0, text.length() - nothing.length());

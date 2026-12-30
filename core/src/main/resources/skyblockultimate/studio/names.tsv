@@ -1916,6 +1916,9 @@ items.chrono_round	Round
 items.chrono_step	Step you are at
 items.chrono_tier	Kind of experiment
 items.kat_free	Kat has no pet
+items.kat_plan_coins	Coins for the next Pet Score reward
+items.kat_plan_pets	Pets for the next Pet Score reward
+items.kat_score_missing	Pet Score points still needed
 items.kat_waiting	Pet that is done at Kat
 items.minions_full	Minions that are full by now
 items.minions_known	Minions you have opened that can fill up

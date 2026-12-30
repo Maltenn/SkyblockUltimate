@@ -351,7 +351,7 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
 | --- | --- | --- |
 | Q1 2027 (announced, not live) | | [Year recap of 2026-12-25](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_25): a Skeleton Slayer, the first fought in an instance of its own and built around ranged damage. No unlock, cost or date yet. |
 | 2026-12-15 | patch | Maddox showed the wrong base chances for boss drops (display only). The Wolfhound set bonus works with dyed or upgraded pieces. |
-| 2026-12-08 | 0.28 | Sven rebuilt: melee only, more health, about three times the XP to spawn, Tier V Packmaster Soul. Wolf level rewards moved, and level VIII now raises the miniboss chance. Batphone recipe moved to Zombie Slayer III. Slayer Fragments. Three Auto-Slayer modes. The slayer RNG meter was switched off for a while after release. |
+| 2026-12-08 | 0.28 | Sven rebuilt: melee only, more health, about three times the XP to spawn, Tier V Packmaster Soul. Wolf level rewards moved, and level VIII now raises the miniboss chance. Batphone recipe moved to Zombie Slayer III. Slayer Fragments. Three Auto-Slayer modes. The Wolf Slayer RNG meter was switched off for a while after release. |
 | 2026-11-17 | 0.27.3 | Every slayer drop rolls on its own at a flat chance (on alpha since 2026-10-22). The notes say more slayers are planned for next year. |
 | 2026-10-06 | 0.27.2 | New spawn XP for Revenant (150 / 1,450 / 2,400 / 4,800 / 6,000 before) and Inferno, new Tarantula health. Bosses give 5 Combat XP. Slayer pets give Combat Wisdom. Golden Ghouls have 20,000 HP. |
 | 2026-08-06 | patch | Voidgloom damage lowered again, to today's 800 / 2,720 / 7,650 / 11,000. |
@@ -381,6 +381,6 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
    is safe under all of them, and you need Sven IV for the Enderman line anyway.
 2. **How hard do Sven III and IV hit?** The 0.28 notes say 800 and 1,200. The MCW boss page, edited on
    2026-12-24, says 600 and 800. Prepare for the higher numbers.
-3. **Is the slayer RNG meter back on after its pause in December?** No later note mentions it. Look at the
+3. **Is the Wolf Slayer RNG meter back on after its pause in December?** Very likely: the Minecraft Wiki copied its menu with the Tier V drops on 2026-12-16. No patch note says so. Look at the
    meter in Maddox's menu before you grind for it.
 4. **Is Spider Slayer I at 5 or 10 XP?** MCW gives both. It is one or two Tier I kills.

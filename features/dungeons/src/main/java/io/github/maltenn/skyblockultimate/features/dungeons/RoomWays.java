@@ -4,8 +4,11 @@ import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Picks the next secret of the room the player is in, and the way to it: one the player walked before, or one worked out
@@ -22,12 +25,15 @@ final class RoomWays {
     /** The ground at one moment, with the ways found on it. */
     private static final class Sheet {
         final RoomWalk walk;
-        final int version;
+        final int version, rules;
         final Map<RoomGoal, Reach> goals = new HashMap<>();
         /** Everywhere the player can get to, for goals no way leads to. */
         RoomWalk.Flood around;
+        /** The player's own ways that a wall stands on now. */
+        final Map<Walked, Boolean> walled = new IdentityHashMap<>();
 
-        Sheet(RoomWalk walk, int version) {
+        Sheet(RoomWalk walk, int version, int rules) {
+            this.rules = rules;
             this.walk = walk;
             this.version = version;
         }
@@ -71,6 +77,10 @@ final class RoomWays {
     private int calls, begun, lost;
     private boolean stale, settled;
     private Vec3 feet, chosen;
+    /** A Dungeonbreaker is at hand, and what it did not take. Another number after either changed. */
+    private boolean breaker;
+    private final Set<Vec3> barred = new HashSet<>();
+    private int rules;
 
     RoomWays(GroundBlocks blocks) { this.blocks = blocks; }
 
@@ -85,7 +95,26 @@ final class RoomWays {
         way = null;
         settled = false;
         feet = null;
+        barred.clear();
     }
+
+    /** Whether walls may be broken. The game allows it in every room but a puzzle. */
+    void breaker(boolean now) {
+        if (breaker == now) return;
+        breaker = now;
+        rules++;
+    }
+
+    /** The game said that this block cannot be broken, so no way of this visit leads through it. */
+    void barred(Vec3 block) {
+        if (barred.add(block)) rules++;
+    }
+
+    /** Whether something fills this block now. */
+    boolean stands(Vec3 block) { return ground.at((int) block.x(), (int) block.y(), (int) block.z()) > 0; }
+
+    /** Whether the ground read last is still the ground, with the same walls that may be broken. */
+    private boolean current(Sheet of) { return of != null && of.version == ground.version() && of.rules == rules; }
 
     /** @param known the ways kept for this room */
     void enter(RoomInfo now, Vec3 feet, List<RoomGoal> goals, List<RoomRoute> known) {
@@ -121,7 +150,7 @@ final class RoomWays {
 
     /** Once per tick. Costs nothing once every way is known, until a block changes. */
     void think() {
-        if (room == null || goals.isEmpty() || feet == null || settled && sheet.version == ground.version()) return;
+        if (room == null || goals.isEmpty() || feet == null || settled && current(sheet)) return;
         settled = work(feet);
     }
 
@@ -154,9 +183,10 @@ final class RoomWays {
 
     /** @return whether nothing is left to do */
     private boolean work(Vec3 feet) {
-        if (next == null && ground.ready() && (sheet == null || sheet.version != ground.version()) && calls - begun >= REST) {
+        if (next == null && ground.ready() && !current(sheet) && calls - begun >= REST) {
             begun = calls;
-            next = new Sheet(new RoomWalk(ground, min, max, columns), ground.version());
+            next = new Sheet(new RoomWalk(ground, min, max, columns, breaker && !room.type().equals("puzzle")
+                    ? (x, y, z) -> !barred.contains(new Vec3(x, y, z)) : null), ground.version(), rules);
         }
         int budget = BUDGET;
         if (next != null) {
@@ -277,18 +307,19 @@ final class RoomWays {
         double cost = here < 0 ? Double.NaN : walk(goal, here);
         boolean found = !Double.isNaN(cost) && !Double.isInfinite(cost);
         if (usual != null && (!found || length(usual, feet) <= cost * 1.15 + HABIT)) return usual;
-        if (found) return onFoot(goal, reach.ways.way(here), true);
+        if (found) return onFoot(goal, reach.ways.path(here), true);
         usual = learned(goal, feet, false);
         if (usual != null) return usual;
         if (reach != null && reach.near != null && reach.near.done() && reach.near.reached(here)) {
-            var points = reach.near.way(here);
-            if (points.getLast().distanceTo(goal.block()) < feet.distanceTo(goal.block()) - 3) return onFoot(goal, points, false);
+            var points = reach.near.path(here);
+            if (points.points().getLast().distanceTo(goal.block()) < feet.distanceTo(goal.block()) - 3) return onFoot(goal, points, false);
         }
         return RoomWay.straight(goal);
     }
 
-    private static RoomWay onFoot(RoomGoal goal, List<Vec3> points, boolean arrives) {
-        return new RoomWay(goal, List.copyOf(points), points.stream().map(_ -> RoomRoute.WALK).toList(), false, arrives);
+    private static RoomWay onFoot(RoomGoal goal, RoomWalk.Path path, boolean arrives) {
+        return new RoomWay(goal, List.copyOf(path.points()), path.digs().stream().map(d -> d.isEmpty() ? RoomRoute.WALK : RoomRoute.DIG).toList(),
+                false, arrives, List.copyOf(path.digs()));
     }
 
     private static double length(RoomWay way, Vec3 feet) {
@@ -296,12 +327,35 @@ final class RoomWays {
         return spot.off() + way.left(spot);
     }
 
+    /**
+     * Whether a wall stands on a way of old: it was broken then, or a lever had opened it. Only where the way is level and
+     * the wall as high as a body, because a saved way cuts corners a little.
+     */
+    private boolean walled(Walked leg) {
+        if (sheet == null) return false;
+        return sheet.walled.computeIfAbsent(leg, _ -> {
+            for (int i = 1; i < leg.points.size(); i++) {
+                Vec3 a = leg.points.get(i - 1), b = leg.points.get(i);
+                if (!leg.kinds.get(i).equals(RoomRoute.WALK) || Math.abs(a.y() - b.y()) > .5) continue;
+                double length = a.distanceTo(b);
+                int inside = 0;
+                for (double at = 0; at <= length; at += .25) {
+                    double t = length == 0 ? 0 : at / length;
+                    int x = (int) Math.floor(a.x() + (b.x() - a.x()) * t), y = (int) Math.floor(a.y() + .01), z = (int) Math.floor(a.z() + (b.z() - a.z()) * t);
+                    inside = ground.at(x, y, z) == 16 && ground.at(x, y + 1, z) == 16 ? inside + 1 : 0;
+                    if (inside >= 4) return true;
+                }
+            }
+            return false;
+        });
+    }
+
     /** The shortest of the player's own ways there. @param near only those that pass by the player */
     private RoomWay learned(RoomGoal goal, Vec3 feet, boolean near) {
         RoomWay best = null;
         double least = Double.MAX_VALUE;
         for (var leg : walked) {
-            if (!RoomRoute.same(leg.to, goal.step())) continue;
+            if (!RoomRoute.same(leg.to, goal.step()) || walled(leg)) continue;
             var one = new RoomWay(goal, leg.points, leg.kinds, true, true);
             var spot = one.nearest(feet, 0, leg.points.size());
             if (near && (spot.off() > RoomWay.ON || spot.off() > 1.5 && sheet != null && !sheet.walk.joined(feet, spot.point()))) continue;

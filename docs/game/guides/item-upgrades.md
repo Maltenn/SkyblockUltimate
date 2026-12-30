@@ -121,7 +121,7 @@ The coin cost to apply depends only on the **stone's** rarity: Common 5,000 · U
 - **Withered against Fabled:** the wiki's tutorial switches to Withered above Catacombs 32. That advice is older than the 0.27.2 stats.
 - **Dungeon floor 4:** Precise beats Spiritual there, says the wiki guide.
 - **Farming tools:** the Maxing Items page still names Blessed, but Blessed gives +16 Farming Fortune and Earthy +25 for far less. Take Blessed only for its
-  Farming Wisdom. Overpriced (+25 and +7 Overbloom) is the step up *(ours, from the item data)*.
+  Farming Wisdom (Mining XV; the stone costs 16 Trade Tokens since 0.28). Overpriced (+25 and +7 Overbloom) is the step up *(ours, from the item data)*.
 - **Drills:** the wiki names Auspicious for fortune, and Heated when the extra speed reaches the next mining tick. Lustrous (+50 Speed, +50 Fortune) is stronger on paper, but the stone costs 45M.
 - **Bloodshot** (belt, 78M) is a money stone: 2.5% of kills cocoon the mob so you can kill it again. Not in Dungeons, Kuudra or on bosses.
 - **No Magic Find from Renowned any more.** Patch 0.27.3 limited the Dragon Horn to Combat Stats and gave the Lucky Dice other stats too. Ignore old guides that say otherwise.
@@ -285,7 +285,7 @@ separated. Therefore **buying a used, upgraded item is often as cheap as upgradi
 | 2026-07-22 | 0.26.1 | Wither Shield costs 50 Vitality and scales with Catacombs level |
 | 2026-10-06 | 0.27.2 | **Reforge costs:** 500 coins basic, stones by their own rarity; many stones change rarity; Divine stats; `/reforges`; stones cannot be recombobulated; Polarvoid Book needs Living Metal Heart V |
 | 2026-11-17 | 0.27.3 | Renowned and Lucky lose Magic Find; `/reclaim` returns recombobulators from Special accessories. NPC **sell** prices: Transmission Tuner 45,000 to 10,000, Etherwarp Merger 100,000 to 50,000. Mana Disintegrator up from 1,000 to 2,500 |
-| 2026-12-08 | 0.28 | **All reforging needs Mining V**, stones at least Mining V; the first reforge no longer costs 10 Coal; new stones (Living Alloy, Slimerald, Crossguard Polish, Blade Oil, Gordian Knot, Watermen's Encyclopedia and others); the Dirt Bottle becomes the Bottle of Sand with a recipe at Sand IX |
+| 2026-12-08 | 0.28 | **All reforging needs Mining V**, stones at least Mining V; the first reforge no longer costs 10 Coal; new stones (Living Alloy, Slimerald, Crossguard Polish, Blade Oil, Gordian Knot, Watermen's Encyclopedia and others); the Dirt Bottle becomes the Bottle of Sand with a recipe at Sand IX. Andesite Whetstone and Blessed Fruit need Mining XV instead of XXV and cost Trade Tokens (1 and 16) instead of coins; Black Diamond moves to Thomas Pickson Jr. |
 
 ## For the mod
 

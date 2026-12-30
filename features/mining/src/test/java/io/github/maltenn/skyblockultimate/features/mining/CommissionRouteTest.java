@@ -189,6 +189,8 @@ class CommissionRouteTest {
         waypoints.put(MINES, new Waypoint("Glacite Onyx", 50, 100, 0, -1));
         tab("Royal Mines Titanium: DONE");
         assertEquals(15, waypoints.on(MINES).getLast().x());
+        assertEquals(List.of("1 Hand in"), markers());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty(), "no list of what is done over the NPC");
         tab("Tungsten Collector: DONE", "Onyx Collector: 15%");
         assertEquals(List.of("1 Glacite Onyx", "2 Hand in"), markers());
         assertEquals(95, waypoints.on(MINES).getLast().x());

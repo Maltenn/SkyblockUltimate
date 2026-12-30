@@ -93,6 +93,8 @@ public final class BloodCamp implements Feature {
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private Subscription demand, pending;
+    /** Blocks from the middle of the room, a little more than to its corner. */
+    private static final double CLOSE = 28;
 
     /** What a disconnect must not forget. */
     private static final class Camp {
@@ -343,7 +345,7 @@ public final class BloodCamp implements Feature {
         var estimate = book.prediction(floor, room.delay() * 1000);
         if (estimate.isPresent()) camp.target = tick + estimate.getAsDouble() / 50;
         double predicted = camp.target < 0 ? 0 : Math.max(0, camp.target - tick) / 20;
-        if (predicted > 0 && settings.get(ANNOUNCE)) {
+        if (predicted > 0 && settings.get(ANNOUNCE) && near()) {
             alerts.urgent("Blood moves in " + (learned() ? "" : "about ") + shortTime(predicted), 2);
         }
         refresh();
@@ -396,6 +398,15 @@ public final class BloodCamp implements Feature {
         return centre != null && place.distanceTo(centre) <= settings.get(RADIUS);
     }
 
+    /** Whether the player is at the room: from elsewhere its mobs are not in sight and nothing is to be done there. */
+    private boolean near() {
+        var me = mobs.player().orElse(null);
+        if (me == null) return true;
+        if (camp.cell >= 0) return me.distanceTo(RoomGrid.centre(camp.cell, (int) me.y())) <= CLOSE;
+        Vec3 centre = watcherAt != null ? watcherAt : anchor;
+        return centre == null || me.distanceTo(centre) <= CLOSE + 8;
+    }
+
     private void countMobs() {
         count = 0;
         watcherAt = null;
@@ -437,7 +448,10 @@ public final class BloodCamp implements Feature {
         phase.set(status);
         seconds.set(elapsed);
         summons.set(summoned());
-        left.set(room.active() ? count : 0L);
+        boolean near = near();
+        if (!room.active()) left.set(0L);
+        else if (near) left.set(count);
+        else left.clear();
         if (room.delay() >= 0) {
             moveDelay.set(room.delay());
             lag.set(room.lag());
@@ -450,7 +464,7 @@ public final class BloodCamp implements Feature {
         // His line can come later than the time says, and before it the first mobs must live.
         boolean silent = camp.spoken < 0 && tick < BloodTimes.LATEST;
         boolean over = camp.called && tick > camp.calledAt + 60;
-        if (visible(now) && settings.get(HUD)) {
+        if (visible(now) && near && settings.get(HUD)) {
             card.set(new Card(status, (long) elapsed, summoned(), BloodTimes.mobs(floor), room.delay(), room.server(),
                     room.lag(), over ? -2 : remaining, silent && remaining == 0, !learned() || camp.spoken < 0,
                     flying.stream().limit(3).map(t -> Math.round(t.left(tick) / 2) / 10.0).toList(), count, typical));
@@ -460,7 +474,7 @@ public final class BloodCamp implements Feature {
                 && Math.round(remaining * 1000) <= settings.get(LEAD_MS)) {
             camp.called = true;
             camp.calledAt = tick;
-            if (settings.get(ALERT_KILL)) {
+            if (settings.get(ALERT_KILL) && near()) {
                 alerts.title("Kill blood", 1);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
@@ -532,7 +546,7 @@ public final class BloodCamp implements Feature {
                 rows.add(Ui.row("Next", next.stream().map(s -> s <= 0 ? "now" : shortTime(s))
                         .collect(Collectors.joining(" · "))));
             }
-            rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
+            if (status.equals("open") || status.equals("spawning")) rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
             if (delay >= 0 && remaining != -2 && !status.equals("done")) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);

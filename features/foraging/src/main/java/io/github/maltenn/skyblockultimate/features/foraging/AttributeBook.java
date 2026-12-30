@@ -90,7 +90,7 @@ final class AttributeBook {
             levels = Map.copyOf(next);
         }
         if (oldest < 0) {
-            oldest = Long.MAX_VALUE;
+            oldest = entries.isEmpty() ? totalsAt : Long.MAX_VALUE;
             for (var saved : entries.values()) oldest = Math.min(oldest, Math.max(saved.time, seenSince));
         }
         return new AttributeLevels(levels, complete, oldest);
@@ -165,6 +165,12 @@ final class AttributeBook {
     OptionalInt syphon(String name, int count, int level, int need, long now) {
         lastSyphon = now;
         var known = named(name);
+        // Without Advanced Mode an unlock may be the first time we see the attribute.
+        if (known.isEmpty() && entries.size() < LIMIT && coverage(now).complete()) {
+            known = ShardCatalog.byAttribute(name).filter(s -> !entries.containsKey(s.id()))
+                    .flatMap(ShardCatalog.Shard::unlock);
+            known.ifPresent(e -> entries.put(e.id(), new Saved(e, now, true, 0)));
+        }
         if (known.isEmpty()) {
             unmapped++;
             missed();

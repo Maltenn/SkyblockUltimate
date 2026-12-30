@@ -130,10 +130,32 @@ Tank `small`. Without a Mage the Archer holds Blood, then the Berserk. Below F7 
 A second player of a class gets `near`. Alone you rush. Everybody with the mod sees the same team, so the roles fit together.
 
 **How the route is found** (`RolePlanner`): only from the held map, which the game shows to everyone. The way to Blood is
-the main path. What hangs off it is a branch. Locked doors are not walked through. A branch with a teammate in it comes
-last. A chosen room stays chosen until it is done, a Quiz comes first, and a cleared room is taken as skipped when you
-leave it for 8 seconds although its secrets were asked for. Rooms you left because the way led on, in the rush or to the end of a branch, still get their turn. Secrets are asked for only while they still raise the score. At the target score everybody but the
-Blood player is sent to Blood, and so is whoever has nothing left to do while Blood is open. With `dungeons.copilot.score_check` off, the way is the boss once Blood is done. A room nobody opened is called "next room", never named.
+the main path. What hangs off it is a branch. Locked doors are not walked through, and a room nobody opened is called "next room", never named.
+
+Every room is weighed as **points per second**: what clearing it or its secrets still bring, against the time it takes and the
+way there. So a room next door comes before a larger one far away, and what lies on the way is taken along.
+
+- **Your team counts.** A room with a teammate in it is theirs. Whoever only runs through does not take yours away. Teammates who
+  are done are expected at the open room nearest to them, so you are sent to another one; the names break a tie, so two
+  players with the mod are never sent to the same room. After 90 seconds in an open room (45 in a cleared one) a teammate no longer holds it.
+- **Everything taken** and Blood done: "Help in ..." the nearest open room that two can clear.
+- **Secrets** only while they still raise the score, with their number where the map or the room list knows it ("3 secrets in Altar").
+  A cleared room is given up when you leave it for 8 seconds although its secrets were asked for, or after a minute in it without a find.
+- **Blood:** once the Watcher is done and mobs are left, the player who rushes goes back ("Kill the mobs in Blood"). At the target score everybody goes there.
+  With `dungeons.copilot.score_check` off, the way is the boss once Blood is done.
+- **Alone** you take the secrets a room is known to hold before the next door. A Quiz comes first.
+
+The weights were tried out on 100 made-up dungeons (`TeamSim`, `TeamSimTest`): seconds until every room is clear and every secret found, before and after.
+
+| Who follows the advice | Before | Now |
+| --- | ---: | ---: |
+| All five | 612 | 239 |
+| Two of five | 317 | 254 |
+| One of five | 325 | 280 |
+| Nobody | 366 | 366 |
+| One alone | 1112 | 926 |
+
+These are made-up rooms and walking times: they compare rules with each other and say nothing about a real run.
 
 The line shows only while the map and the ground agree on your room, and the line of
 [door keys](#doors-and-keys-dungeonsdoor_keys-372) rests meanwhile. A line you asked for by name (`/sbu line`, `/sbu area`) goes before it. Without the dungeon map the Next card works as before.
@@ -153,7 +175,8 @@ older than patch 0.27.2 for all we know.
 
 Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
 
-**Not verified yet.** No live run. Open questions for Lucas: #1365. Playtest step "Speedrun role".
+**Not verified yet.** One recorded run, alone on F5 (2026-12-29): it showed the Next card empty for minutes, advice to find 28 more
+secrets and a call to kill Blood from 128 blocks away, all changed since. No run in a party has been recorded. Open questions for Lucas: #1365. Playtest step "Speedrun role".
 
 ## Boss phases (`dungeons.boss_guide`)
 
@@ -1389,6 +1412,9 @@ may still be the last room's. Which chest a teammate opened is not known until y
   half to three in a 2x2, an L or a 1x4 (`RoomSprintTest`, made-up rooms), up to five in a crowded 2x2. Dots keep their place in the world while you walk along them. Until then a faint line gives the direction as far as you can see it, which turns to another secret
   when you walk towards that one; it stays so for the whole visit if the blocks cannot be read. A wall that opens is noticed and the ways are worked out again. Should the hook for changed blocks be missing
   (`/sbu status`), the room is read again every five seconds instead.
+- **Through a wall** (`break_walls`, on): with a Dungeonbreaker in your inventory, a way may go through a few plain blocks
+  when that is much shorter. The next blocks to break stand in one frame with their number ("Break 3"), red when too few charges are left. Walls hide the frame like any other mark. Chests, levers and other blocks that
+  the tool cannot break are never part of it. Nothing is broken for you.
 - **No way there** (a hidden wall, a closed gate, a ledge): the hollow dots end at the closest place you can reach, and a faint
   one points on from there. It does not know which wall breaks or which lever opens it.
 - **Walls hide all of it**, the faint lines and the name of the secret too: the game does not show what is behind a wall
@@ -1550,7 +1576,8 @@ live run. A teammate who warps to you with an Aspect of the Void looks the same 
 
 ## Teammates (`dungeons.teammates`, #392)
 
-The Team card sits just left of the sidebar in a dungeon. It counts living players and
+The Team card sits just left of the sidebar in a dungeon. While the [dungeon map](#dungeon-map-dungeonsmap-954) says what everybody
+does, it only comes before the start, for a missing or doubled class (never when you are alone), and while you hold the details key. It counts living players and
 shows each member's class, level and health. It stays while somebody is dead or low, while a class is
 missing or doubled before the start (for a Healer too); otherwise it shows for ten seconds
 when the party, a death or a revive changes. Health moving does not wake it. Before the first health rows or elapsed
@@ -1769,6 +1796,9 @@ The Blood card starts on the door. The Watcher's greeting is the zero for everyt
 door was open before. All times below are server ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503),
 or the world counter and heartbeat windows when that is not available. When neither is, our own clock goes on
 from the last known tick, and the times say so with a wider margin.
+
+**Only near the room.** More than 28 blocks away the card, its count of mobs and its calls rest: nobody can count or kill them from
+there. The Next card says when to go back.
 
 **What the Watcher does, and what the card says.**
 
@@ -3528,6 +3558,10 @@ When the Collection log shows its banner for the same item, this notice stays ou
 Your first claim starts `dungeon.rare_rewards_session` (count),
 `dungeon.rare_reward_last` (item) and `dungeon.rare_reward_value_session`
 (known coins). Repeats show the item's session count as “2nd today” and so on.
+**Chest lines of other players** (`others`, default `rare`): their `RARE REWARD!` lines in chat are hidden unless the item is truly
+rare: one of a short list (`RareRewardList.GREAT`: Necron's Handle, the Wither scrolls and the like) or worth `others_value`
+(50,000,000 coins). `all` shows every line, `none` hides them all. Yours always stay.
+
 Values clear when the feature stops. Both personal and party rewards fire
 `dungeon.rare_reward` even with display off. Its fields are `item`, `item_id`,
 `tier`, `floor` (last finished run, empty in the hub), `player` (empty for you),
@@ -3714,7 +3748,15 @@ locked door in the world (black would vanish on the card), and blue-grey once bo
 
 A centre 119 also means unopened (?). A five-point cross votes on the check pixels.
 White 34 means cleared, green 30 means all secrets, red 18 means failed. The Entrance ignores
-checks, and Blood, red itself, only white and green. Other visible rooms start discovered. The legend names only the visible special kinds and wraps to the width of the map.
+checks, and Blood, red itself, only white and green. Other visible rooms start discovered. The legend (`legend`, off by default) names only the visible special kinds and wraps to the width of the map.
+
+**What everybody is doing** (`team`, on). Under the map stands one small line for each teammate: who, what, and for how long
+from ten seconds on. "Clears Altar", "Quiz", "Trap", "Blood", "Secrets" (more than six seconds in a white room), "On the way",
+"22% health", "Dead 20s". It comes from the marks on the held map and the party list alone (`TeamJobs`). While these lines are up the
+[Team card](#teammates-dungeonsteammates-392) stays away. After a death the number of marks can differ from the party for a
+moment: each mark then keeps the name it had, unless two stand too close together to tell. Rooms that turned white or green
+while a teammate was in them are counted, and the Team card shows the number.
+
 A single purple room changing within three seconds either side of a matching tab result gets
 the first word of the puzzle name after the window closes. Hold details for open puzzle names.
 With `dungeons.rooms.map_names` on, discovered rooms can also show the first word

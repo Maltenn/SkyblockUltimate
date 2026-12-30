@@ -31,6 +31,16 @@ class PetLevelQuoteTest {
     }
 
     @Test
+    void buyerNeedsTwoLiveAsksAndPaysNoFees() {
+        prices.averageBin("BLUE_WHALE;4+100", 10e6, 0);
+        assertTrue(PetLevelQuote.offerRate("BLUE_WHALE", LEGENDARY, prices).isEmpty());
+        prices.lowestBin("BLUE_WHALE;4+100", 46e6);
+        assertEquals(45e6 / 25353230, PetLevelQuote.offerRate("BLUE_WHALE", LEGENDARY, prices).orElseThrow());
+        prices.valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertTrue(PetLevelQuote.offerRate("BLUE_WHALE", LEGENDARY, prices).isEmpty());
+    }
+
+    @Test
     void curveOfTheRarity() {
         prices.lowestBin("REINDEER;3", 1e6).lowestBin("REINDEER;3+100", 20e6);
         var raw = PetLevelQuote.step("REINDEER", EPIC, 1, 100, prices, .01);

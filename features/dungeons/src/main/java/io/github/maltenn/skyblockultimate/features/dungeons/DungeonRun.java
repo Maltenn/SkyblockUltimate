@@ -259,6 +259,7 @@ public final class DungeonRun implements Feature {
             rows.add(new Element.Flow(false, now, Ui.ROW_GAP, Align.STRETCH));
         }
         // The rest waits for the details key.
+        if (!values.get(HudWidget.EXPANDED).orElse(false)) return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
         ownSecrets(values).ifPresent(rows::add);
         if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {
             rows.add(bonusRow(values));

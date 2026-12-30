@@ -14,11 +14,16 @@ import java.util.*;
  * @param secrets found and all, by a room's first square
  */
 record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int own, String arrow, Options options,
-               Map<Integer, String> names, Map<Integer, MapSecrets.Count> secrets, int target) {
+               Map<Integer, String> names, Map<Integer, MapSecrets.Count> secrets, int target, List<TeamJobs.Job> jobs) {
+    MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int own, String arrow, Options options,
+            Map<Integer, String> names, Map<Integer, MapSecrets.Count> secrets, int target) {
+        this(grid, layout, marks, me, own, arrow, options, names, secrets, target, List.of());
+    }
+
     /** For the Spirit Leap menu, also while the map itself is off. */
     static final ValueKey<MapCard> KEY = ValueKey.of("dungeons.map_model", MapCard.class);
     private static final int GAP = 4;
-    private static final float NAME = 0.5f, KEY_TEXT = 0.55f;
+    private static final float NAME = 0.5f, KEY_TEXT = 0.55f, TEAM_TEXT = 0.6f;
 
     /** @param teamNames beside the marks, while a leap is chosen */
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
@@ -53,8 +58,9 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
                 Map.entry(31, Edge.NORMAL), Map.entry(33, Edge.NORMAL));
         return render(new MapCard(new MapDecoder(rooms, tiles, edges), new MapLayout(5, 5, 16),
                 new MapMarks(List.of(), false, List.of(new Spot(33, 73, "Juniper", DungeonClass.HEALER))),
-                new Spot(93, 53, "", null), 16, "↗", new Options(10, true, true, true, true, true, true, true, true, false,
-                MapPalette.DEFAULTS), Map.of(7, "Altar"), Map.of(7, new MapSecrets.Count(3, 7)), -1));
+                new Spot(93, 53, "", null), 16, "↗", new Options(10, false, true, true, true, true, true, true, true, false,
+                MapPalette.DEFAULTS), Map.of(7, "Altar"), Map.of(7, new MapSecrets.Count(3, 7)), -1,
+                List.of(new TeamJobs.Job("Juniper", DungeonClass.HEALER, "Clearing", Tone.NEUTRAL, 15))));
     }
 
     /** Beside the Spirit Leap menu: who is where, so the names are on it and nothing else is. */
@@ -91,7 +97,9 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     static final class Sheet {
         private MapCard of;
         private Element rooms, legend;
-        private int width, height;
+        private int width, height, teamWidth;
+        private List<TeamJobs.Job> jobs;
+        private Element team;
         /** Only where they stand changes from one drawing to the next. */
         private final Map<String, Element> faces = new HashMap<>();
 
@@ -124,7 +132,38 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     static Element render(MapCard model, Sheet sheet) {
         var picture = picture(model, sheet);
         if (picture == Element.EMPTY) return picture;
-        return sheet.legend == null ? Ui.card(picture) : Ui.card(picture, sheet.legend);
+        // What they do changes far less often than where they stand.
+        if (sheet.jobs != model.jobs || sheet.teamWidth != sheet.width) {
+            sheet.jobs = model.jobs;
+            sheet.teamWidth = sheet.width;
+            sheet.team = model.team(sheet.width);
+        }
+        var team = sheet.team;
+        if (sheet.legend == null) return team == null ? Ui.card(picture) : Ui.card(picture, team);
+        return team == null ? Ui.card(picture, sheet.legend) : Ui.card(picture, sheet.legend, team);
+    }
+
+    /** One small line for each teammate: who, and what they do. Never wider than the map. */
+    private Element team(int width) {
+        if (jobs.isEmpty()) return null;
+        var lines = new ArrayList<Element>();
+        for (var job : jobs) {
+            String time = TeamJobs.time(job.seconds());
+            // Ink of the game's font is at most six wide.
+            int room = (int) (width / (6 * TEAM_TEXT)) - time.length() - (time.isEmpty() ? 1 : 2);
+            String text = cut(job.text(), room - 4), name = cut(job.name(), room - text.length());
+            var row = new ArrayList<Element>();
+            row.add(Ui.flat(Span.of(name, tint(job.cls()))).withScale(TEAM_TEXT));
+            row.add(new Element.Flex(Ui.flat(Span.of(text, job.tone().text())).withScale(TEAM_TEXT), 1));
+            if (!time.isEmpty()) row.add(Ui.flat(Span.of(time, ThemeTokens.TEXT_MUTED)).withScale(TEAM_TEXT));
+            lines.add(new Element.Flow(true, row, 3, Align.CENTER));
+        }
+        // One HUD row, as above.
+        return Element.row(0, new Element.Flow(false, lines, 1, Align.STRETCH));
+    }
+
+    private static String cut(String text, int letters) {
+        return text.length() <= letters ? text : text.substring(0, Math.max(1, letters - 1)) + "…";
     }
 
     /** Under the map in as many lines as it takes, never wider than the map. */

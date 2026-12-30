@@ -334,12 +334,19 @@ Read the last one before picking up anything the other side started.
   None is `reduce_motion`): move new things with the shared motion, never with an animation of their own. A new level grows with its number (`LevelGrowth`, maxima in `LevelMoment`); new drops
   open a Door (`Reveal`) and always end in their collection slot. **No sunbursts or turning rays anywhere** (Marc: "unprofessional"). A new setting of the tour goes at the end of the `code` table; `SetupGameTest.grown` and `style-codes.json` then change too.
 
+- **Dungeons count the team (Marc, 2026-12-29):** the next room is weighed by points per second and shared out by where teammates are (`RolePlanner`; try a change of its weights in `TeamSimTest`),
+  the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
+  is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
+
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never by rarity, and a yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
+
+- **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
+  A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

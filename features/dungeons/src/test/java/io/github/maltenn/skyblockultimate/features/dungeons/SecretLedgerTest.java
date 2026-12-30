@@ -27,6 +27,15 @@ class SecretLedgerTest {
         assertEquals(1, ledger.others());
     }
 
+    /** Marc's solo run of 2026-12-29: 7 secrets, all counted for somebody else. */
+    @Test
+    void aloneEverySecretIsYours() {
+        ledger.alone(true);
+        assertTrue(ledger.team(14, 5000).stream().allMatch(SecretLedger.Addition::mine));
+        assertEquals(2, ledger.mine());
+        assertEquals(0, ledger.others());
+    }
+
     @Test
     void oldestFirstAndExpire() {
         ledger.evidence("a", 100);

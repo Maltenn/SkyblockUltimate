@@ -14,24 +14,56 @@ record MapMarks(List<Player> players, boolean unsure, List<Spot> spots) {
 
     MapMarks(List<Player> players, boolean unsure) { this(players, unsure, List.of()); }
 
+    /** As far as somebody gets between two readings, and how much farther the next one must be to tell them apart. */
+    private static final double STEP = 6, APART = 6;
+
     static MapMarks place(MapPicture p, MapLayout layout, MapDecoder grid, Roster roster) {
+        return place(p, layout, grid, roster, List.of());
+    }
+
+    /**
+     * The marks stand in the order of the party. While their number does not fit, as after a death, each one is still
+     * whoever stood there a moment ago.
+     *
+     * @param before the spots of the reading before
+     */
+    static MapMarks place(MapPicture p, MapLayout layout, MapDecoder grid, Roster roster, List<Spot> before) {
         var mates = roster.mates().stream().filter(m -> !m.self() && m.living()).toList();
         var marks = p.markers().stream().filter(m -> !m.type().equals("frame")).toList();
-        boolean unsure = marks.size() != mates.size();
+        boolean counted = marks.size() == mates.size(), unsure = false;
         var players = new ArrayList<Player>();
         var spots = new ArrayList<Spot>();
         for (int i = 0; i < marks.size(); i++) {
             var mark = marks.get(i);
             int tile = layout.tile(mark.x(), mark.y());
             if (tile < 0) continue;
-            var mate = unsure ? null : mates.get(i);
-            String name = unsure ? "" : mate.name();
-            var cls = unsure ? null : mate.cls().orElse(null);
+            String name = counted ? mates.get(i).name() : last(mark, marks, before);
+            if (name.isEmpty()) unsure = true;
+            var cls = mates.stream().filter(m -> m.name().equals(name)).findFirst().flatMap(TeamBook.Mate::cls).orElse(null);
             spots.add(new Spot(mark.x(), mark.y(), name, cls));
             var room = grid.tiles().get(tile);
             if (room != null && room.discovered()) players.add(new Player(tile, name, cls));
         }
         return new MapMarks(List.copyOf(players), unsure, List.copyOf(spots));
+    }
+
+    /** Who stood here, empty when two could be meant. */
+    private static String last(MapMarker mark, List<MapMarker> marks, List<Spot> before) {
+        Spot near = null;
+        double least = STEP, second = Double.MAX_VALUE;
+        for (var spot : before) {
+            double far = Math.hypot(spot.x() - mark.x(), spot.y() - mark.y());
+            if (far < least) {
+                if (near != null) second = least;
+                least = far;
+                near = spot;
+            } else second = Math.min(second, far);
+        }
+        if (near == null || second < least + APART) return "";
+        for (var other : marks) {
+            if (other != mark && Math.hypot(near.x() - other.x(), near.y() - other.y()) < least + APART) return "";
+        }
+        return near.name();
     }
 
     /** UNVERIFIED Skyblocker Mort snap vs Odin WorldScan, one block apart. Never creates tiles. */

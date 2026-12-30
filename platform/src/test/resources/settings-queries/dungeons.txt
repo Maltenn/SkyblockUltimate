@@ -182,3 +182,6 @@ turn arrows device > dungeons.arrow_align
 who is dead before leaping > dungeons.leap
 catacombs best times > dungeons.stats
 mark a locked chest > dungeons.room_marks
+hide rare reward messages of others > dungeons.rare_rewards
+what are my teammates doing > dungeons.map
+dungeonbreaker shortcut > dungeons.room_marks

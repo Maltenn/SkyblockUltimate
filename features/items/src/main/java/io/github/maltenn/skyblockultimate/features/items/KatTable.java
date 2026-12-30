@@ -20,7 +20,12 @@ record KatTable(Map<String, Step> steps) {
      * @param coins the price before the discount for the pet's level
      * @param materials without the pet itself
      */
-    record Step(String to, Rarity tier, long coins, Duration time, List<RecipeStack> materials) {}
+    record Step(String to, Rarity tier, long coins, Duration time, List<RecipeStack> materials) {
+        // Skysoft RecipePetLevelKey.kt: 0.3% per level applies only to Kat's coins.
+        long discounted(int level) {
+            return coins * (1000 - 3L * Math.min(100, level)) / 1000;
+        }
+    }
 
     static KatTable of(List<Recipe> recipes) {
         var steps = new HashMap<String, Step>();

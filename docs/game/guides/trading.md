@@ -259,7 +259,7 @@ Kat takes one pet at a time, for days. Read the median price yourself, because a
 | Glacite Golem, level 100 | 41.2M | 40.0M | **2.4M lost** | 5 | loss |
 
 **Do not trust SkyCofl's days and Squid recipe.** It lists 14 days for Parrot, 10 for Hound and 5 for Squid, and 64 Enchanted Ink Sacs where Kat now wants one Enchanted Ink Puddle (1.9M).
-The middle price mixes levels, so check your exact pet. A higher pet level lowers Kat's coins by up to 30%. Costs of all pets are in [pets.md](pets.md).
+The middle price mixes levels, so check your exact pet. A higher pet level lowers Kat's coins by up to 30%. Costs of all pets, with materials, are in [pets.md](pets.md#where-the-materials-are-the-price). The last Megalodon step loses about 28M.
 
 ### Auction House resale
 

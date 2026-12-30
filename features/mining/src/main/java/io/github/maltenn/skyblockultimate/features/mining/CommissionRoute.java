@@ -452,7 +452,8 @@ public final class CommissionRoute implements Feature {
             String name = s.order() + " " + s.place();
             wanted.add(new Waypoint(name.substring(0, Math.min(32, name.length())),
                     (int) Math.floor(p.x()), (int) Math.floor(p.y()), (int) Math.floor(p.z()), color));
-            if (settings.get(LABELS)) {
+            // Which ones are done says nothing at whoever takes them (Marc, 2026-12-30): all of them go at once.
+            if (settings.get(LABELS) && !s.place().equals(RETURN)) {
                 String prefix = s.place() + " ";
                 String summary = s.commissions().stream().map(c -> c.startsWith(prefix) ? c.substring(prefix.length()) : c)
                         .collect(Collectors.joining(", "));
