@@ -8,8 +8,11 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -18,16 +21,20 @@ import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.DamageInput.Accessories.Climb;
 import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
+import io.github.maltenn.skyblockultimate.features.items.DamagePets.Pet;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -35,7 +42,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * {@code /sbu damage}: everything that would raise the player's damage, whatever part of the game it comes from, the
@@ -45,6 +54,8 @@ import java.util.TreeMap;
 @RegisterFeature(id = "items.damage")
 public final class DamageUpgrades implements Feature {
     private static final String AUTO = "auto";
+    /** Nobody buys more accessories in one go. */
+    private static final int MOST_CLIMBS = 150;
     public static final Setting<String> STYLE = Setting.choice("items.damage.style", AUTO,
             AUTO, "melee", "arrows", "ability");
     public static final Setting<String> TARGET = Setting.choice("items.damage.target", DamageTarget.ANYTHING.id(), 
@@ -52,9 +63,6 @@ public final class DamageUpgrades implements Feature {
     private static final ValueKey<AttributeLevels> ATTRIBUTES = ValueKey.of("foraging.attr_table", AttributeLevels.class);
     private static final ValueKey<Long> POINTS = ValueKey.of("accessory.tuning_points", Long.class);
     private static final ValueKey<String> TUNING = ValueKey.of("accessory.tuning", String.class);
-    private static final ValueKey<String> BEST = ValueKey.of("accessory.best", String.class);
-    private static final ValueKey<Long> BEST_POWER = ValueKey.of("accessory.best_mp", Long.class);
-    private static final ValueKey<Double> BEST_COST = ValueKey.of("accessory.best_cost", Double.class);
     private static final ValueKey<Long> CATACOMBS = ValueKey.of("dungeons.catacombs_level", Long.class);
     private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining");
 
@@ -62,6 +70,10 @@ public final class DamageUpgrades implements Feature {
     private static final class Gear {
         private SkyblockItem weapon;
         private List<SkyblockItem> armor = List.of();
+        private PetReading pet;
+        private Rarity tier;
+        private final PetScore pets = new PetScore();
+        private Menu read;
     }
 
     private static final Kept<Gear> GEAR = new Kept<>(Gear::new);
@@ -84,7 +96,7 @@ public final class DamageUpgrades implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
-        upgrades = context.service(ItemUpgrades.class);
+        upgrades = ItemValue.upgrades(context);
         game = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
         var trackers = context.service(Trackers.class);
@@ -92,6 +104,7 @@ public final class DamageUpgrades implements Feature {
         stones = trackers.tracker(Id.of("items.power_stones"));
         EquipmentReading.READING.join(context);
         ProgressReading.READING.join(context);
+        AccessoryStore.READING.join(context);
         gear = GEAR.open(context);
         context.on(WornSnapshot.class, event -> {
             worn = event.slots();
@@ -106,6 +119,11 @@ public final class DamageUpgrades implements Feature {
         context.on(MenuChanged.class, event -> {
             if (event.contentsArrived()) event.menu().ifPresent(this::read);
         });
+        context.on(PetReading.class, this::pet);
+        context.own(context.service(MenuPanels.class).add(context.featureId(), contents -> {
+            pets(contents);
+            return Element.EMPTY;
+        }));
         context.on(PricesUpdated.class, event -> version++);
         for (var key : List.of(ATTRIBUTES, WornFacts.Gear.KEY)) context.own(values.observe(key, seen -> version++));
         for (var setting : List.of(STYLE, TARGET)) context.own(settings.onChange(setting, changed -> version++));
@@ -150,7 +168,7 @@ public final class DamageUpgrades implements Feature {
     }
 
     long version() {
-        return version;
+        return version + AccessoryStore.of(values).map(AccessoryStore::version).orElse(0L);
     }
 
     private void held(SkyblockItem item) {
@@ -169,6 +187,67 @@ public final class DamageUpgrades implements Feature {
         if (pieces.equals(gear.armor) || pieces.isEmpty() && worn.values().stream().anyMatch(piece -> !piece.id().isEmpty())) return;
         gear.armor = List.copyOf(pieces);
         version++;
+    }
+
+    private void pet(PetReading seen) {
+        if (!seen.dismissed() && seen.level() <= 0) return;
+        var tier = seen.rarity();
+        // Chat and the Pets menu name a pet without its rarity, the tab list with it.
+        if (tier == null && gear.pet != null && seen.name().equals(gear.pet.name())) tier = gear.tier;
+        if (gear.pet != null && seen.name().equals(gear.pet.name()) && seen.level() == gear.pet.level() && tier == gear.tier) return;
+        gear.pet = seen;
+        gear.tier = tier;
+        version++;
+    }
+
+    /** The pet that is out, empty when nobody said which or how rare it is. */
+    private Optional<Pet> out() {
+        var seen = gear.pet;
+        if (seen == null) return Optional.empty();
+        if (seen.dismissed()) return Optional.of(Pet.NONE);
+        if (gear.tier != null) return Optional.of(Pet.named(seen.name(), gear.tier, seen.level()));
+        var plain = Pet.named(seen.name(), Rarity.COMMON, seen.level());
+        var mine = owned();
+        if (mine.isEmpty()) return Optional.empty();
+        // Not among the pets that matter: then it gives nothing, whatever its rarity.
+        return Optional.of(mine.get().stream().filter(pet -> pet.type().equals(plain.type())).findFirst()
+                .map(pet -> new Pet(pet.type(), pet.tier(), seen.level())).orElse(plain));
+    }
+
+    /** The best copy of every pet that matters for damage. A page adds to the others until all were open. */
+    private void pets(MenuContents contents) {
+        var menu = contents.menu().orElse(null);
+        // A search shows any pets on any page.
+        if (menu == null || menu == gear.read || !menu.type().equals("pets") || menu.title().contains("\"")) return;
+        gear.read = menu;
+        gear.pets.read(menu, contents.items());
+        var best = new TreeMap<String, Pet>();
+        if (gear.pets.pagesLeft()) owned().orElse(List.of()).forEach(pet -> best.put(pet.type(), pet));
+        gear.pets.copies().forEach((type, copy) -> {
+            var pet = new Pet(type, copy.tier(), copy.level());
+            if (DamagePets.known(pet)) best.put(type, pet);
+        });
+        String label = best.values().stream().map(Pet::encode).collect(Collectors.joining(","));
+        if (label.equals(tracker.label("pets").orElse(null))) return;
+        tracker.setLabel("pets", label);
+        version++;
+    }
+
+    private Optional<List<Pet>> owned() {
+        return tracker.label("pets").map(text -> java.util.Arrays.stream(text.split(",")).flatMap(pet -> Pet.decode(pet).stream()).toList());
+    }
+
+    /** The tab list writes {@code 1.2B}. */
+    static double coins(String text) {
+        String plain = text.strip().replace(",", "").toLowerCase(Locale.ROOT);
+        if (!plain.matches("\\d{1,15}(\\.\\d+)?[kmb]?")) return 0;
+        double times = switch (plain.charAt(plain.length() - 1)) {
+            case 'k' -> 1e3;
+            case 'm' -> 1e6;
+            case 'b' -> 1e9;
+            default -> 1;
+        };
+        return times * Double.parseDouble(plain.replaceAll("[kmb]", ""));
     }
 
     private void read(Menu menu) {
@@ -190,7 +269,8 @@ public final class DamageUpgrades implements Feature {
         var pieces = new ArrayList<SkyblockItem>();
         for (int slot = 36; slot <= 39; slot++) if (worn.get(slot) != null) pieces.add(worn.get(slot));
         held.ifPresent(pieces::add);
-        tracker.setLabel("body", DamageStats.body(totals.get(), pieces, clock.millis(), "").encode());
+        tracker.setLabel("body", DamageStats.body(totals.get(), pieces, clock.millis(),
+                out().map(Pet::encode).orElse("")).encode());
         version++;
     }
 
@@ -256,13 +336,23 @@ public final class DamageUpgrades implements Feature {
         return new DamageInput(weapon, gear.armor, equipment,
                 tracker.label("body").flatMap(DamageStats.Body::decode), values.get(ATTRIBUTES), skills,
                 levels(tracker.label("essence").orElse("")), accessories(), tuning(values.get(TUNING).orElse("")),
-                values.get(POINTS).orElse(0L), fights, DamageTarget.of(settings.get(TARGET)), Math.max(0, catacombs));
+                values.get(POINTS).orElse(0L), fights, DamageTarget.of(settings.get(TARGET)), Math.max(0, catacombs),
+                new DamageInput.Pets(out(), owned(), coins(values.get(SkyblockValues.BANK).orElse(""))));
     }
 
     private DamageInput.Accessories accessories() {
         return new DamageInput.Accessories(values.get(PowerStones.MP).orElse(0L), values.get(PowerStones.SELECTED).orElse(""),
-                PowerStoneBook.decode(stones.label("book").orElse("")), values.get(BEST).orElse(""), values.get(BEST_POWER).orElse(0L),
-                values.get(BEST_COST).orElse(0.0));
+                PowerStoneBook.decode(stones.label("book").orElse("")), climbs());
+    }
+
+    private List<Climb> climbs() {
+        var steps = AccessoryStore.of(values).map(AccessoryStore::steps).orElse(null);
+        if (steps == null) return List.of();
+        return steps.ranked.stream().filter(step -> step.state() != AccessoryNeed.State.MISSING).limit(MOST_CLIMBS).map(step -> {
+            boolean recomb = step.way() == AccessorySteps.Way.RECOMB;
+            String name = ShoppingListBook.name(prices, step.target().id());
+            return new Climb(step.target().id(), recomb ? name + " recombobulated" : name, step.gain(), step.coins(), step.needsSlot());
+        }).toList();
     }
 
     /** What was last fought with, else the strongest weapon in the hotbar. */

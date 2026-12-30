@@ -3,12 +3,14 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
 import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
+import io.github.maltenn.skyblockultimate.features.items.DamagePets.Pet;
 import io.github.maltenn.skyblockultimate.features.items.PowerStoneReading.Power;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Everything the damage page knows about one player. What was never seen is empty and named in {@link #unread}.
@@ -24,13 +26,30 @@ import java.util.Optional;
 record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<SkyblockItem>> equipment,
                    Optional<DamageStats.Body> body, Optional<AttributeLevels> attributes, Map<String, Long> skills,
                    Map<String, Integer> essence, Accessories accessories, Map<String, Integer> tuning, long points,
-                   Style style, DamageTarget target, int catacombs) {
+                   Style style, DamageTarget target, int catacombs, Pets pets) {
+    /**
+     * @param out the pet that is out, empty when unknown
+     * @param menu the best copy of each kind the table knows, from the Pets menu, empty when it was never read
+     * @param bank coins in the bank, for the one pet that counts them
+     */
+    record Pets(Optional<Pet> out, Optional<List<Pet>> menu, double bank) {
+        static final Pets UNKNOWN = new Pets(Optional.empty(), Optional.empty(), 0);
+
+        List<Pet> owned() {
+            return menu.orElse(List.of());
+        }
+    }
+
     /**
      * @param power Accessory Power, 0 when unknown
-     * @param best the accessory with the most of it for the coins, empty when unknown
+     * @param climbs the ways to more of it, the best for the coins first, each after the ones before it
      */
-    record Accessories(long power, String selected, PowerStoneBook book, String best, long bestPower, double bestCost) {
-        static final Accessories UNKNOWN = new Accessories(0, "", new PowerStoneBook(), "", 0, 0);
+    record Accessories(long power, String selected, PowerStoneBook book, List<Climb> climbs) {
+        static final Accessories UNKNOWN = new Accessories(0, "", new PowerStoneBook(), List.of());
+
+        /** @param slot whether it takes a new slot of the bag */
+        record Climb(String icon, String name, int gain, OptionalDouble coins, boolean slot) {
+        }
 
         Optional<Power> chosen() {
             return scaled(selected);
@@ -111,10 +130,20 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         return stats;
     }
 
+    double bank() {
+        return pets.bank();
+    }
+
     DamageModel model() {
         var stats = new HashMap<String, Double>();
         if (body.isPresent()) {
             merge(stats, body.get().stats());
+            // The menu counted the pet that was out then.
+            var then = Pet.decode(body.get().pet());
+            if (then.isPresent() && pets.out().isPresent() && !then.equals(pets.out())) {
+                DamagePets.stats(then.get()).forEach((stat, amount) -> stats.merge(stat, -amount, Double::sum));
+                merge(stats, DamagePets.stats(pets.out().get()));
+            }
         } else {
             merge(stats, DamageStats.base());
             equipment.ifPresent(pieces -> merge(stats, DamageStats.sum(pieces)));
@@ -125,12 +154,16 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
             stats.merge("ability_damage", .5 * skills.getOrDefault("enchanting", 0L), Double::sum);
             accessories.chosen().ifPresent(power -> merge(stats, stats(power)));
             merge(stats, tuned(tuning));
+            pets.out().ifPresent(pet -> merge(stats, DamagePets.stats(pet)));
         }
         merge(stats, DamageStats.sum(armor));
         if (weapon != null) merge(stats, DamageStats.full(weapon));
         var given = DamageAttributes.gives(levels(), style, target, stats);
         double bonus = combat(skills.getOrDefault("combat", 0L)) + given.getOrDefault("any", 0.0);
         if (style != Style.ABILITY) bonus += given.getOrDefault("hit", 0.0);
+        // Percent of a stat is in the menu's numbers already.
+        var perks = pets.out().map(pet -> DamagePets.perks(pet, this)).orElse(Map.of());
+        bonus += perks.getOrDefault("any", 0.0) + (style == Style.ABILITY ? 0 : perks.getOrDefault("hit", 0.0));
         // The menu counted what attributes add to stats already.
         if (body.isEmpty()) {
             for (String stat : List.of("strength", "intelligence", "crit_damage", "attack_speed")) {
@@ -169,6 +202,8 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         if (body.isEmpty() || equipment.isEmpty()) out.add("Open /equipment with nothing in your hand");
         if (attributes.isEmpty() || !attributes.get().complete()) out.add("Open every page of the Attribute Menu");
         if (accessories.power() <= 0 || accessories.chosen().isEmpty()) out.add("Open your Accessory Bag and Accessory Bag Thaumaturgy");
+        if (pets.menu().isEmpty()) out.add("Open every page of your Pets menu");
+        else if (pets.out().isEmpty()) out.add("Take out your pet for fighting");
         if (!skills.containsKey("combat")) out.add("Open your skills");
         return out;
     }

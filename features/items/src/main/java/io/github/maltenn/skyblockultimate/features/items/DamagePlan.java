@@ -31,7 +31,7 @@ import java.util.function.ToLongFunction;
  */
 record DamagePlan(DamageModel model, List<Step> steps, int poor) {
     enum Source {
-        GEAR("Gear"), ATTRIBUTES("Attributes"), POWER("Accessory Power"), ESSENCE("Essence"), SKILLS("Skills");
+        GEAR("Gear"), ATTRIBUTES("Attributes"), POWER("Accessory Power"), PETS("Pets"), ESSENCE("Essence"), SKILLS("Skills");
 
         final String label;
 
@@ -161,6 +161,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             swaps();
             attributes();
             accessories();
+            pets();
             essence();
             skills();
             steps.sort(Comparator.comparing(Step::kind).thenComparingDouble(step -> -step.value()).thenComparing(Step::id));
@@ -497,16 +498,49 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         private void accessories() {
             var bag = player.accessories();
             var chosen = bag.chosen();
-            if (bag.power() > 0 && bag.bestPower() > 0) {
-                add(Source.POWER, "power/best", "minecraft:gold_ingot", bag.best(), "+" + bag.bestPower() + " Accessory Power",
-                        power(bag.power() + bag.bestPower()),
-                        bag.bestCost() > 0 ? OptionalDouble.of(bag.bestCost()) : OptionalDouble.empty(), Map.of(),
-                        List.of("You have " + bag.power() + " Accessory Power",
-                                "100 more would be +" + UpgradeWorth.percent(model.gain(power(bag.power() + 100))) + "%"), false);
-            }
+            if (bag.power() > 0 && chosen.isPresent()) climbs(bag);
             if (chosen.isPresent()) powers(bag, DamageInput.stats(chosen.get()));
             tuning();
         }
+
+        /** One accessory is next to nothing, so they come in bundles, each after the one before it. */
+        private void climbs(DamageInput.Accessories bag) {
+            long reached = bag.power();
+            int at = 0;
+            for (int bundle = 0; bundle < CLIMBS.length && at < bag.climbs().size(); bundle++) {
+                long next = reached;
+                double coins = 0;
+                int slots = 0;
+                int from = at;
+                var before = power(reached);
+                var names = new ArrayList<String>();
+                var more = new HashMap<String, Double>();
+                double percent = 0;
+                while (at < bag.climbs().size() && percent < CLIMBS[bundle]) {
+                    var climb = bag.climbs().get(at++);
+                    if (market && climb.coins().isEmpty()) continue;
+                    next += climb.gain();
+                    coins += climb.coins().orElse(0);
+                    if (climb.slot()) slots++;
+                    names.add(climb.name());
+                    more = new HashMap<>(power(next));
+                    for (var stat : before.entrySet()) more.merge(stat.getKey(), -stat.getValue(), Double::sum);
+                    percent = model.gain(more);
+                }
+                if (names.isEmpty()) return;
+                var says = new ArrayList<String>();
+                if (bundle > 0) says.add("Counted from " + reached + " Accessory Power on, after the one before");
+                says.add(String.join(", ", names.subList(0, Math.min(6, names.size()))) + (names.size() > 6 ? " and " + (names.size() - 6) + " more" : ""));
+                if (slots > 0) says.add("Takes " + slots + (slots == 1 ? " free bag slot" : " free bag slots"));
+                says.add("/sbu ap has every one of them");
+                add(Source.POWER, "power/climb" + bundle, bag.climbs().get(from).icon(), "+" + (next - reached) + " Accessory Power",
+                        names.size() == 1 ? names.getFirst() : names.size() + " accessories", more, OptionalDouble.of(Math.max(1, coins)), Map.of(), says, false);
+                reached = next;
+            }
+        }
+
+        /** How much more damage each bundle brings, in percent. */
+        private static final double[] CLIMBS = {1, 3, 8};
 
         /** What more Accessory Power changes: the stats of the power, and a Tuning Point for every ten. */
         private Map<String, Double> power(long next) {
@@ -609,6 +643,72 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 spent.merge(best, 1, Integer::sum);
             }
             return spent;
+        }
+
+        // Pets
+
+        /** What another pet changes, the one that is out gone. */
+        private Map<String, Double> pet(DamagePets.Pet next) {
+            var more = new HashMap<>(DamagePets.gives(next, player));
+            player.pets().out().ifPresent(out -> DamagePets.gives(out, player).forEach((stat, amount) -> more.merge(stat, -amount, Double::sum)));
+            return more;
+        }
+
+        private void pets() {
+            // Without the pet that is out nobody knows what goes away.
+            if (player.pets().out().isEmpty()) return;
+            var out = player.pets().out().get();
+            var mine = player.pets().owned().stream().filter(pet -> !pet.equals(out))
+                    .max(Comparator.comparingDouble(pet -> model.gain(pet(pet))));
+            double best = 0;
+            if (mine.isPresent() && model.gain(pet(mine.get())) >= SWAP) {
+                var pet = mine.get();
+                best = model.gain(pet(pet));
+                steps.add(new Step("swap/pet/" + pet.key(), Source.PETS, Kind.FREE, pet.key(), "Take out your " + pet.name(),
+                        "Level " + pet.level() + (out.type().isEmpty() ? "" : ", instead of your " + out.name()), best, pet(pet),
+                        OptionalDouble.empty(), Map.of(), List.of(LEFT_OUT)));
+            }
+            var raise = new ArrayList<>(player.pets().owned());
+            if (DamagePets.known(out) && raise.stream().noneMatch(pet -> pet.key().equals(out.key()))) raise.add(out);
+            // Only the one that ends up the best is worth the XP.
+            raise.stream().filter(pet -> pet.level() < pet.cap()).max(Comparator.comparingDouble(pet -> model.gain(pet(pet.top()))))
+                    .ifPresent(pet -> level(pet, model.gain(pet(pet.top()))));
+            var found = new ArrayList<Step>();
+            for (var pet : DamagePets.all()) {
+                boolean owned = pet.key().equals(out.key())
+                        || player.pets().owned().stream().anyMatch(have -> have.type().equals(pet.type()) && have.tier().compareTo(pet.tier()) >= 0);
+                double percent = model.gain(pet(pet));
+                if (owned || percent < best + SWAP) continue;
+                var more = new ArrayList<String>();
+                if (pet.type().equals("GOLDEN_DRAGON")) more.add(player.bank() > 0 ? "Counted with the " + Format.coins(player.bank()) + " in your bank"
+                        : "The coins in your bank would add more");
+                more.add(LEFT_OUT);
+                String name = word(pet.tier().name().toLowerCase(Locale.ROOT)) + " " + pet.name();
+                var grown = positive(prices.lowestBin(pet.key() + "+" + pet.cap()));
+                if (!market || grown.isPresent()) {
+                    found.add(new Step("swap/pet/" + pet.key(), Source.PETS, market ? Kind.PRICED : Kind.UNPRICED, pet.key(), name,
+                            "Pet, level " + pet.cap(), percent, pet(pet), market ? grown : OptionalDouble.empty(), Map.of(), more));
+                }
+                // Often a tenth of the price, for whoever has the time.
+                var young = positive(prices.lowestBin(pet.key()));
+                if (!market || young.isEmpty() || grown.isPresent() && grown.getAsDouble() <= young.getAsDouble()) continue;
+                more.add(0, "At level " + pet.cap() + ", after " + Format.coins(pet.xp()) + " pet XP");
+                found.add(new Step("swap/pet/" + pet.key() + "/young", Source.PETS, Kind.LATER, pet.key(), name,
+                        "Pet, level it yourself", percent, pet(pet), young, Map.of(), more));
+            }
+            ladder(found);
+        }
+
+        private void level(DamagePets.Pet pet, double percent) {
+            if (percent < LEAST) return;
+            steps.add(new Step("pet/" + pet.key(), Source.PETS, Kind.PLAY, pet.key(), pet.name() + " to level " + pet.cap(),
+                    "Pet, yours is " + pet.level(), percent, pet(pet.top()), OptionalDouble.empty(), Map.of(), List.of(LEFT_OUT)));
+        }
+
+        private static final String LEFT_OUT = "Pet items are left out";
+
+        private static OptionalDouble positive(OptionalDouble price) {
+            return price.orElse(0) > 0 && Double.isFinite(price.getAsDouble()) ? price : OptionalDouble.empty();
         }
 
         // Essence and skills

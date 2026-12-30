@@ -51,7 +51,7 @@ class DamagePlanTest {
     private static DamageInput player(SkyblockItem weapon, AttributeLevels attributes, DamageInput.Accessories bag,
                                       Map<String, Integer> tuning, long points, DamageTarget target) {
         return new DamageInput(weapon, List.of(CHEST), Optional.of(List.of()), Optional.empty(), Optional.ofNullable(attributes),
-                SKILLS, Map.of(), bag, tuning, points, DamageInput.style(weapon), target, 0);
+                SKILLS, Map.of(), bag, tuning, points, DamageInput.style(weapon), target, 0, DamageInput.Pets.UNKNOWN);
     }
 
     private static DamageInput player() {
@@ -101,6 +101,60 @@ class DamagePlanTest {
         assertFalse(plan(player()).affordable(1e9).contains(swap));
     }
 
+    private static DamageInput with(String out, double bank, String... owned) {
+        var one = player();
+        var pets = new DamageInput.Pets(DamagePets.Pet.decode(out),
+                Optional.of(java.util.Arrays.stream(owned).map(pet -> DamagePets.Pet.decode(pet).orElseThrow()).toList()), bank);
+        return new DamageInput(one.weapon(), one.armor(), one.equipment(), one.body(), one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), pets);
+    }
+
+    @Test
+    void anotherPetCountsWithoutTheOneThatIsOut() {
+        prices.lowestBin("TIGER;4+100", 40e6).lowestBin("TIGER;4", 18e6);
+        var none = find(plan(with(";COMMON;0", 0)), "swap/pet/TIGER;4").orElseThrow();
+        var wolf = find(plan(with("LION;LEGENDARY;100", 0)), "swap/pet/TIGER;4").orElseThrow();
+        assertTrue(none.percent() > wolf.percent() && wolf.percent() > 0, none + " " + wolf);
+        assertTrue(none.swap() && !none.weapon());
+        assertEquals(Kind.LATER, find(plan(with(";COMMON;0", 0)), "swap/pet/TIGER;4/young").orElseThrow().kind());
+        // Without knowing what is out nothing is said about pets.
+        assertTrue(plan(player()).steps().stream().noneMatch(step -> step.source() == DamagePlan.Source.PETS));
+    }
+
+    @Test
+    void whatThePlayerOwnsIsNotSoldToThem() {
+        prices.lowestBin("TIGER;3+100", 18e6).lowestBin("LION;2+100", 9e6);
+        var plan = plan(with("WOLF;EPIC;40", 0, "TIGER;LEGENDARY;90", "WOLF;EPIC;40"));
+        var mine = find(plan, "swap/pet/TIGER;4").orElseThrow();
+        assertEquals(Kind.FREE, mine.kind());
+        assertEquals("Take out your Tiger", mine.name());
+        assertTrue(find(plan, "swap/pet/TIGER;3").isEmpty());
+        assertTrue(find(plan, "swap/pet/LION;2").isEmpty(), "Worse than the pet they have");
+        assertEquals("Tiger to level 100", find(plan, "pet/TIGER;4").orElseThrow().name());
+    }
+
+    @Test
+    void theGoldenDragonCountsTheCoinsInTheBank() {
+        prices.lowestBin("GOLDEN_DRAGON;4+200", 855e6);
+        double poor = DamagePets.perks(DamagePets.Pet.decode("GOLDEN_DRAGON;LEGENDARY;200").orElseThrow(), with(";COMMON;0", 1e7)).get("any");
+        double rich = DamagePets.perks(DamagePets.Pet.decode("GOLDEN_DRAGON;LEGENDARY;200").orElseThrow(), with(";COMMON;0", 5e9)).get("any");
+        assertEquals(2.5, poor, 1e-9);
+        assertEquals(250, rich, 1e-9);
+        assertTrue(DamagePets.stats(DamagePets.Pet.decode("GOLDEN_DRAGON;LEGENDARY;100").orElseThrow()).values().stream().allMatch(v -> v == 0));
+    }
+
+    @Test
+    void theStatsMenuCountedThePetOfThatDay() {
+        var body = Optional.of(new DamageStats.Body(Map.of("strength", 300.0, "crit_damage", 200.0, "crit_chance", 50.0), 1, "LION;LEGENDARY;100"));
+        var one = with("LION;LEGENDARY;100", 0);
+        var same = new DamageInput(one.weapon(), one.armor(), one.equipment(), body, one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets());
+        var other = new DamageInput(one.weapon(), one.armor(), one.equipment(), body, one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), with("TIGER;LEGENDARY;100", 0).pets());
+        assertEquals(35, same.model().stat("strength") - other.model().stat("strength"), 1e-9);
+        assertEquals(50, other.model().stat("crit_damage") - same.model().stat("crit_damage"), 1e-9);
+    }
+
     @Test
     void whatThePlayerCannotUseYetComesLast() {
         gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0, "attack_speed", 50.0),
@@ -116,6 +170,7 @@ class DamagePlanTest {
 
     @Test
     void nobodyCanBuyWhatHasNoPriceOnTheMarket() {
+        gear("TEST_SWORD", "SWORD", Map.of("damage", 100.0, "crit_damage", 40.0));
         gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_damage", 50.0));
         assertTrue(find(plan(player()), "swap/LIVID_DAGGER").isEmpty());
         prices.valuation(Valuation.NPC);
@@ -157,6 +212,22 @@ class DamagePlanTest {
         var ender = find(plan(player(sword, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ENDER)), id).orElseThrow();
         assertTrue(ender.percent() > 3 * any.map(Step::percent).orElse(0.0), any + " " + ender);
         assertTrue(find(plan(player(sword, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.WOLVES)), id).isEmpty());
+    }
+
+    @Test
+    void accessoriesComeInBundlesThatDoNotCountTwice() {
+        var book = new PowerStoneBook();
+        book.powers.put("strong", new PowerStoneBook.Sample(new PowerStoneReading.Power("Strong", Optional.empty(),
+                Map.of("strength", new PowerStoneReading.Stat("strength", "Strength", "", 40)), Map.of(), true, false, 0), 500));
+        var climbs = java.util.stream.IntStream.range(0, 60).mapToObj(i -> new DamageInput.Accessories.Climb("TEST_" + i, "Ring " + i, 8,
+                java.util.OptionalDouble.of(50_000 + 10_000 * i), true)).toList();
+        var bag = new DamageInput.Accessories(500, "Strong", book, climbs);
+        var plan = plan(player(SWORD, null, bag, Map.of(), 0, DamageTarget.ANYTHING));
+        var bundles = plan.steps().stream().filter(step -> step.id().startsWith("power/climb")).toList();
+        assertEquals(3, bundles.size(), plan.steps().toString());
+        double sum = bundles.stream().mapToDouble(step -> step.coins().orElseThrow()).sum();
+        int taken = bundles.stream().mapToInt(step -> Integer.parseInt(step.place().split(" ")[0])).sum();
+        assertEquals(climbs.subList(0, taken).stream().mapToDouble(climb -> climb.coins().orElseThrow()).sum(), sum, 1);
     }
 
     @Test

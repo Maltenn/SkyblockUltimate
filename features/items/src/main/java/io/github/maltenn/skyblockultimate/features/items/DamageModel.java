@@ -10,7 +10,7 @@ import java.util.Map;
  *
  * <p>Besides stats a change can hold {@code hit} (more damage of swings and arrows) and {@code any} (that and of
  * abilities), which both add up with the player's other bonuses, {@code extra} and {@code must} (more by themselves)
- * and {@code combat} (percent of the player's Strength, Crit Damage and Intelligence).
+ * and {@code combat} (percent of the player's Strength, Crit Damage and Intelligence) or {@code strength_percent}.
  *
  * @param stats what the player has of each stat, the weapon included. {@code damage} is the weapon's own
  * @param bonus every "deals more damage" that adds up with the others, in percent
@@ -66,6 +66,7 @@ record DamageModel(Style style, Map<String, Double> stats, double bonus, double 
     private double sum(Map<String, Double> more, String name) {
         double have = stat(name);
         double part = UpgradeWorth.COMBAT_STATS.contains(name) ? have * more.getOrDefault("combat", 0.0) / 100 : 0;
+        if (name.equals("strength")) part += have * more.getOrDefault("strength_percent", 0.0) / 100;
         return Math.max(0, have + part + more.getOrDefault(name, 0.0));
     }
 

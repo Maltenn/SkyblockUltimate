@@ -22,7 +22,7 @@ import java.util.Optional;
 /** What {@code /sbu damage} shows. Worked out when it opens and when something it counts changes under it. */
 final class DamagePage implements RankedPage {
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
-    private static final List<String> TABS = List.of("All", "Gear", "Attributes", "Accessory Power", "Other");
+    private static final List<String> TABS = List.of("All", "Gear", "Attributes", "Accessory Power", "Pets", "Other");
     private static final long OLD = 14 * 24 * 3_600_000L;
 
     private final DamageUpgrades damage;
@@ -88,6 +88,7 @@ final class DamagePage implements RankedPage {
                     .ifPresent(body -> out.add(Ui.row("Your stats are " + (damage.now() - body.at()) / (OLD / 14) + " days old",
                             "Open /equipment with nothing in your hand")));
         }
+        if (player.weapon() != null) out.add(Ui.row(unread.isEmpty() ? "Counted with" : "Guessed with", counted()));
         if (plan.steps().isEmpty()) return out;
         var can = plan.affordable(damage.purse());
         if (valuation == Valuation.MARKET && !can.isEmpty()) {
@@ -95,6 +96,20 @@ final class DamagePage implements RankedPage {
                     + percent(plan.together(can))));
         }
         return out;
+    }
+
+    /** The numbers a player can compare with their own menu. */
+    private String counted() {
+        var stats = plan.model().stats();
+        if (player.style() == DamageModel.Style.ABILITY) {
+            return whole(stats, "intelligence") + " Intelligence, " + whole(stats, "ability_damage") + "% Ability Damage";
+        }
+        return whole(stats, "strength") + " Strength, " + whole(stats, "crit_damage") + "% Crit Damage, "
+                + whole(stats, "crit_chance") + "% Crit Chance";
+    }
+
+    private static String whole(Map<String, Double> stats, String stat) {
+        return Essence.number(Math.round(stats.getOrDefault(stat, 0.0)));
     }
 
     @Override
@@ -121,7 +136,8 @@ final class DamagePage implements RankedPage {
             case 1 -> source == Source.GEAR;
             case 2 -> source == Source.ATTRIBUTES;
             case 3 -> source == Source.POWER;
-            case 4 -> source == Source.ESSENCE || source == Source.SKILLS;
+            case 4 -> source == Source.PETS;
+            case 5 -> source == Source.ESSENCE || source == Source.SKILLS;
             default -> true;
         };
     }
@@ -148,7 +164,8 @@ final class DamagePage implements RankedPage {
         return switch (tab) {
             case 2 -> player.attributes().isEmpty() ? "Open the Attribute Menu once" : "Nothing worth its price";
             case 3 -> player.accessories().power() <= 0 ? "Open your Accessory Bag once" : "Nothing worth its price";
-            case 4 -> "Open your skills and the essence shops once";
+            case 4 -> player.pets().out().isEmpty() ? "Open your Pets menu once" : "No pet that brings much more";
+            case 5 -> "Open your skills and the essence shops once";
             default -> "Nothing worth its price";
         };
     }
@@ -176,7 +193,6 @@ final class DamagePage implements RankedPage {
             step.parts().entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(8).forEach(part ->
                     out.add(Ui.itemRow(part.getKey(), name(part.getKey()), "×" + ShoppingListCard.count(part.getValue()))));
         }
-        if (step.id().equals("power/best")) out.add(Ui.line("/sbu ap ranks every accessory"));
         return out;
     }
 
@@ -193,6 +209,11 @@ final class DamagePage implements RankedPage {
 
     @Override
     public List<Action> actions(String id) {
+        var pet = step(id).filter(step -> step.source() == Source.PETS && step.coins().isPresent() && valuation == Valuation.MARKET);
+        if (pet.isPresent()) {
+            String type = pet.get().icon();
+            return List.of(auctions(CompactorReading.words(type.substring(0, type.indexOf(';'))), "ahs ", "Search auctions").asMain());
+        }
         var found = step(id).filter(step -> !step.parts().isEmpty() && valuation == Valuation.MARKET);
         if (found.isEmpty()) return List.of();
         var parts = found.get().parts();
@@ -223,7 +244,10 @@ final class DamagePage implements RankedPage {
         String name = name(id);
         if (!name.matches("[\\w' -]{2,60}")) return Optional.empty();
         boolean bazaar = prices.bazaarBuy(id).isPresent();
-        return Optional.of(Action.command(new MenuButton("damage_search", bazaar ? "Bazaar" : "Search auctions", "minecraft:paper",
-                (bazaar ? "bz " : "ahs ") + name, MenuButtons.State.NORMAL, false)));
+        return Optional.of(auctions(name, bazaar ? "bz " : "ahs ", bazaar ? "Bazaar" : "Search auctions"));
+    }
+
+    private static Action auctions(String name, String command, String label) {
+        return Action.command(new MenuButton("damage_search", label, "minecraft:paper", command + name, MenuButtons.State.NORMAL, false));
     }
 }

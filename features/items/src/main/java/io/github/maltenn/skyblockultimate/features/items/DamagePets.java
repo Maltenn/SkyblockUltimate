@@ -1,0 +1,143 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/** What the pets that matter for damage give. The table and its limits: docs/research/damage-page.md. */
+final class DamagePets {
+    /** One pet of the player's. An empty type stands for no pet at all. */
+    record Pet(String type, Rarity tier, int level) {
+        static final Pet NONE = new Pet("", Rarity.COMMON, 0);
+
+        static Pet named(String name, Rarity tier, int level) {
+            return new Pet(name.toUpperCase(Locale.ROOT).replace(' ', '_').replace("'", ""), tier, level);
+        }
+
+        int cap() {
+            return new PetLeveling(type, tier).cap();
+        }
+
+        Pet top() {
+            return new Pet(type, tier, cap());
+        }
+
+        /** From level 1 to this one. */
+        double xp() {
+            return new PetLeveling(type, tier).totalFor(level);
+        }
+
+        String key() {
+            return type + ";" + tier.ordinal();
+        }
+
+        String name() {
+            return CompactorReading.words(type);
+        }
+
+        String encode() {
+            return type + ";" + tier + ";" + level;
+        }
+
+        static Optional<Pet> decode(String text) {
+            String[] c = text.split(";");
+            if (c.length != 3 || !c[2].matches("\\d{1,3}")) return Optional.empty();
+            return Rarity.parse(c[1]).map(tier -> new Pet(c[0], tier, Integer.parseInt(c[2])));
+        }
+    }
+
+    /**
+     * @param stats what the stats menu counts
+     * @param perks what it says in words
+     */
+    private record Row(Map<String, Double> stats, Map<String, Double> perks) {
+    }
+
+    private static final class Data {
+        static final Map<Pet, Row> ROWS = new LinkedHashMap<>();
+
+        static {
+            for (String line : UpgradeTable.resource("damage_pets.tsv")) {
+                String[] c = line.split("\t", -1);
+                ROWS.put(new Pet(c[0], Rarity.valueOf(c[1]), 0), new Row(numbers(c[2]), numbers(c[3])));
+            }
+        }
+
+        private static Map<String, Double> numbers(String text) {
+            var out = new HashMap<String, Double>();
+            if (text.equals("-")) return out;
+            for (String part : text.split(",")) {
+                int cut = part.indexOf('=');
+                out.put(part.substring(0, cut), Double.parseDouble(part.substring(cut + 1)));
+            }
+            return out;
+        }
+    }
+
+    private DamagePets() {
+    }
+
+    /** Every pet of the table at its top level. */
+    static List<Pet> all() {
+        return Data.ROWS.keySet().stream().map(Pet::top).toList();
+    }
+
+    private static Optional<Row> row(Pet pet) {
+        return Optional.ofNullable(Data.ROWS.get(new Pet(pet.type(), pet.tier(), 0)));
+    }
+
+    static boolean known(Pet pet) {
+        return row(pet).isPresent();
+    }
+
+    /** Pets grow evenly from level 1 to their top, dragons only once they hatched at 100. */
+    private static double grown(Pet pet) {
+        int cap = pet.cap();
+        return cap > 100 ? Math.clamp((pet.level() - 100) / (cap - 100.0), 0, 1) : Math.clamp(pet.level() / 100.0, 0, 1);
+    }
+
+    /** The part the stats menu shows as Strength and the like. */
+    static Map<String, Double> stats(Pet pet) {
+        var out = new HashMap<String, Double>();
+        double grown = grown(pet);
+        row(pet).ifPresent(row -> row.stats().forEach((stat, amount) -> out.put(stat, amount * grown)));
+        return out;
+    }
+
+    /** What its perks do, in the words of {@link DamageModel}. */
+    static Map<String, Double> perks(Pet pet, DamageInput player) {
+        var out = new HashMap<String, Double>();
+        double grown = grown(pet);
+        row(pet).ifPresent(row -> row.perks().forEach((perk, top) -> {
+            int at = perk.indexOf('@');
+            String kind = at < 0 ? "" : perk.substring(at + 1);
+            double share = at < 0 ? 1 : kind.equals("dungeon") ? player.target() == DamageTarget.CATACOMBS ? 1 : 0
+                    : player.target().share(kind);
+            double amount = top * grown * share;
+            switch (at < 0 ? perk : perk.substring(0, at)) {
+                case "arrows" -> put(out, "hit", player.style() == Style.ARROWS ? amount : 0);
+                case "arrow_strength" -> put(out, "strength", player.style() == Style.ARROWS ? amount : 0);
+                case "bank" -> put(out, "any", Math.min(250, amount * player.bank() / 1e6));
+                case String stat -> put(out, stat, amount);
+            }
+        }));
+        return out;
+    }
+
+    private static void put(Map<String, Double> out, String stat, double amount) {
+        if (amount != 0) out.merge(stat, amount, Double::sum);
+    }
+
+    /** All a pet gives. */
+    static Map<String, Double> gives(Pet pet, DamageInput player) {
+        var out = stats(pet);
+        perks(pet, player).forEach((stat, amount) -> out.merge(stat, amount, Double::sum));
+        return out;
+    }
+}
