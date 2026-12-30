@@ -531,7 +531,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         sidebar(world, SIDEBAR);
         context.waitTicks(10);
         world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     "
-                + "§b-150 Mana (§6Wither Impact§b)     §b1290/1290✎ Mana\"");
+                + "§b-150 Mana (§6Wither Impact§b)     §73/7 Secrets     §b1290/1290✎ Mana\"");
         // The Rift's dance room (SkyHanni DanceRoomHelper.kt).
         world.getServer().runCommand("title @a subtitle \"§aKeep it up!\"");
         world.getServer().runCommand("title @a title \"§aMove!\"");
