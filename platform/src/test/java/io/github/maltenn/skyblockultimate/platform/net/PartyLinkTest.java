@@ -182,6 +182,32 @@ class PartyLinkTest {
     }
 
     @Test
+    void aYesDuringABreakIsNotLost() throws IOException {
+        live();
+        fake.answer("POST /v1/party/diana/listings/0a/join", 202, "{}");
+        told(then -> link.ask(board().listings().getFirst(), then));
+        String voice = "GET /v1/party/diana/listings/0a/voice";
+        fake.answer(voice, 403, "{\"error\":\"not_accepted\"}");
+        sockets.clients.getFirst().close(4001);
+        until(() -> fake.count(voice) == 1);
+        assertEquals(java.util.Set.of("0a"), board().asked());
+        fake.answer(voice, 200, "{\"voice\":{\"channelId\":\"1\",\"invite\":\"https://discord.gg/late\"}}");
+        until(() -> sockets.clients.size() == 2);
+        sockets.clients.get(1).close(4001);
+        until(() -> link.link() != Link.LIVE);
+        clock.pass(Duration.ofMinutes(1));
+        until(() -> board().accepted().contains("0a"));
+        assertEquals(Optional.of("https://discord.gg/late"), board().listings().getFirst().voiceInvite());
+    }
+
+    @Test
+    void anActivityOfANewerServiceKeepsItsName() {
+        sockets.greeting = snapshot(THEIRS.replace("diana", "racing"));
+        live();
+        assertEquals("racing", board().listings().getFirst().activity());
+    }
+
+    @Test
     void aRequestNobodyAnswersRunsOut() {
         live();
         fake.answer("POST /v1/party/diana/listings/0a/join", 202, "{}");

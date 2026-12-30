@@ -241,9 +241,7 @@ public final class PartyLink implements PartyFinder {
             }
             case "join.accepted" -> {
                 if (listings.containsKey(event.id())) {
-                    asked.remove(event.id());
-                    accepted.put(event.id(), event.invite());
-                    put(listings.get(event.id()));
+                    accepted(event.id(), event.invite());
                 }
             }
             default -> { }
@@ -272,6 +270,22 @@ public final class PartyLink implements PartyFinder {
         if (!mine.isEmpty()) {
             fetchRequests(listings.get(mine));
         }
+        asked.keySet().forEach(id -> fetchAnswer(listings.get(id)));
+    }
+
+    /** A leader may have said yes while there was no connection. Only then does the server show the voice channel. */
+    private void fetchAnswer(Listing listing) {
+        client.party("GET", path(listing) + "/voice", null, result -> {
+            if (result.ok() && result.value().refused().isEmpty() && asked.containsKey(listing.id())) {
+                accepted(listing.id(), BackendJson.invite(result.value().body()).orElse(""));
+            }
+        });
+    }
+
+    private void accepted(String id, String invite) {
+        asked.remove(id);
+        accepted.put(id, invite);
+        put(listings.get(id));
     }
 
     private void put(Listing listing) {

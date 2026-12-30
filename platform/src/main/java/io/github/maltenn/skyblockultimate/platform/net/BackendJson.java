@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import io.github.maltenn.skyblockultimate.api.online.PartyFinder;
 import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Listing;
 import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Request;
 import io.github.maltenn.skyblockultimate.platform.net.BackendClient.Kept;
@@ -182,9 +181,9 @@ final class BackendJson {
         }
         // The leader sees the channel, everybody else only that there is one.
         boolean voice = from.get("voice") instanceof JsonObject channel && (channel.has("enabled") || channel.has("channelId"));
-        // An activity of a newer server is shown all the same.
-        String activity = text(from, "activity", "[a-z_]{1,24}");
-        activity = PartyFinder.ACTIVITIES.contains(activity) ? activity : "other";
+        // One of a newer server is kept as it is: every request about the listing has to name it.
+        String activity = text(from, "activity", "[a-z]{1,24}");
+        activity = activity.isEmpty() ? "other" : activity;
         return Optional.of(new Listing(id, activity, leader.get(), name, text(from, "tier", "[A-Za-z0-9_ .-]{1,24}"),
                 (int) max, (int) filled, tags, needs,
                 text(from, "note", "[^\\p{Cc}\u00a7]{0,80}"), voice, invite(from),

@@ -79,6 +79,7 @@ export class PartyLobby extends DurableObject {
   /** Open listings of an activity, or of all, as `viewer` may see them, oldest first. */
   async list(viewer, activity = ALL) {
     this.#expire();
+    this.#stillHere(viewer);
     return { status: 200, body: { listings: this.#visible(viewer, activity) } };
   }
 
@@ -124,6 +125,7 @@ export class PartyLobby extends DurableObject {
   /** The leader edits their listing; any edit also renews it for another 30 minutes. */
   async update(leaderUuid, activity, changes) {
     this.#expire();
+    this.#stillHere(leaderUuid);
     const row = this.#one('SELECT id, slots_max, note, earlier FROM listings WHERE leader_uuid = ? AND activity = ?', leaderUuid, activity);
     if (!row) return refuse(404, 'no_listing');
     if (changes.slotsFilled !== undefined && changes.slotsFilled >= row.slots_max) {
@@ -330,6 +332,14 @@ export class PartyLobby extends DurableObject {
     if (this.ctx.getWebSockets(uuid).some((ws) => ws !== gone && ws.readyState === WebSocket.OPEN)) return;
     const until = Date.now() + AWAY_MS;
     if (this.sql.exec('UPDATE listings SET away = ? WHERE leader_uuid = ? AND away = 0', until, uuid).rowsWritten > 0) await this.#wakeBy(until);
+  }
+
+  /**
+   * A leader without a socket who still asks. Where sockets are blocked the mod fetches the list every 30 seconds. The time
+   * moves on and is not cleared: a game that ends later must still take its listing along.
+   */
+  #stillHere(uuid) {
+    this.sql.exec('UPDATE listings SET away = ? WHERE leader_uuid = ? AND away > 0', Date.now() + AWAY_MS, uuid);
   }
 
   async alarm() {

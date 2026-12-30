@@ -312,6 +312,18 @@ describe('a leader who goes away', () => {
     await drop('rift', plain.token);
     again.ws.close();
   });
+
+  it('keeps the listing while the leader still fetches the list, and not longer', async () => {
+    const [leader, viewer] = [await someone(), await someone()];
+    const { id } = (await post('rift', leader.token)).body.listing;
+    const over = Date.now() + 5000;
+    await sql('rift', 'UPDATE listings SET away = ? WHERE id = ?', over, id);
+    await list('all', viewer.token);
+    expect(await away(id)).toBe(over);
+    await list('all', leader.token);
+    expect(await away(id)).toBeGreaterThan(over + 60_000);
+    await drop('rift', leader.token);
+  });
 });
 
 describe('one lobby for every activity', () => {
@@ -626,5 +638,21 @@ describe('what stays in the database', () => {
     });
     expect((await list('other', p.token)).map((l) => l.id)).toEqual(['aaaaaaaaaaaaaaaa']);
     await sql('other', 'DELETE FROM listings');
+  });
+});
+
+describe('ordinary goals', () => {
+  it('pass the filter', async () => {
+    const { cleanNote } = await import('../src/filter.js');
+    const goals = ['Revenant V', 'Tarantula V', 'Sven V', 'Voidgloom IV', 'Inferno IV', 'Bloodfiend V', 'Burrows', 'Inquisitors', 'Rare mobs',
+      'Sea creatures', 'Lava fishing', 'Thunder and Jawbus', 'Trophy fish', 'Hotspots', 'Fishing Festival', 'Commissions', 'Mineshafts', 'Powder',
+      'Crystal Nucleus', 'Gemstones', 'Pests', 'Jacob contest', 'Visitors', 'Trees', 'Shard hunting', 'Starlyn contest', 'Ender Dragons',
+      'End Stone Protector', 'Zealots', 'Magma Boss', 'Crimson minibosses', 'Ghosts', 'Bestiary', 'Rift quests', 'Motes', 'Bacte', 'Spooky Festival',
+      'Jerry Workshop', 'Hoppity eggs', 'Great Spook', 'Carnival', 'Bingo', 'Slayer carry', 'Dungeon carry', 'Kuudra carry', 'Hanging out',
+      'Help for new players', 'Making coins'];
+    for (const goal of goals) {
+      expect(goal).toMatch(/^[A-Za-z0-9_ .-]{1,24}$/);
+      expect([goal, cleanNote(goal).error]).toEqual([goal, undefined]);
+    }
   });
 });

@@ -124,7 +124,7 @@ public interface PartyFinder {
     record Request(UUID player, String name, Instant at, boolean invited) {}
 
     /**
-     * @param activity one of {@link #ACTIVITIES}
+     * @param activity one of {@link #ACTIVITIES}, or a word of a newer service, to show as "other"
      * @param tier what exactly, such as "Voidgloom IV"
      * @param requirements what the leader asks for, such as {@code skyblock.level} to 200: a hint, never proof
      * @param voice whether it has a voice channel
