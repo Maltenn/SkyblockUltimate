@@ -6,6 +6,10 @@ Newest first. One entry per decision: date, what was decided, why.
   size, none on a maxed pet. He also asked for a list of his most used pets where a click equips one: [Most used pets](prices.md#most-used-pets-itemsfrequent_pets).
   One press is one click. It is **on by default** with 5 pets (Marc: "Yes on by default for everyone. Can be turned off"), the only exception
   to his rule of 2026-12-28 that what clicks for the player starts off.
+- **2026-12-30**: **Answers to an NPC stand in the small dialogue box, never on a card** (Marc: "when there are options there should be the
+  ability to more easily click the option you want but we dont ever need these big pop ups on the screen"). The Confirm card and its big title are
+  gone. Each answer has a number key while you talk with that NPC. A question nobody started takes no number key and stays in chat, unless a Yes
+  or No key is bound.
 - **2026-12-30**: **The best upgrades are those with the most gain per coin** (Marc, #1649: "not just the cheapest upgrade as a lot of upgrades are
   useless"). Missing upgrades and Gear upgrades sort by what a step does for the job of the piece, divided by its price, and leave out what does nothing.
   On fighting gear only damage and defense count, equally (Marc: "just focus on whatever would raise damage or defense the most on that specific item").

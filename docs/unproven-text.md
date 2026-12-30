@@ -222,7 +222,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Great Spook helper | Fear: 50 below Stats in the tab list | During the Great Spook, turn on Stats in /tab and look at the tab list (`hub.great_spook`) | Your Fear is missing on the Great Spook card |
 | Carnival helper | Catch a Fish, centred, when the round ends | Finish one round of Catch a Fish (`hub.carnival`) | A fishing round ends late on the card |
 | Carnival helper | Zombie Shootout game complete / CARNIVAL GOALS COMPLETE | Finish a Carnival goal (`hub.carnival`) | Finished goals are only noticed in the goals menu |
-| Yes and No prompts | Select an option: then one choice a line, each behind an arrow | Talk to a Carnival game's NPC while it is open (`hub.carnival`) | No prompt card or yes key at the Carnival |
+| Answer NPCs with a key | Select an option: then one choice a line, each behind an arrow | Talk to a Carnival game's NPC while it is open (`hub.carnival`) | No prompt card or yes key at the Carnival |
 | Carnival perk planner | Costs per tier from the NotEnoughUpdates data; names and tier counts are proven | Compare the costs of a few tiers in two shops (`hub.carnival_perks`) | Tokens left are wrong until the shop's own price is read |
 | Carnival perk planner | UNLOCKED in the lore of a finished Carnival perk (read so in essence shops) | Hover a finished perk in a Carnival perk shop (`hub.carnival_perks`) | A finished perk still asks for its last tier |
 | Carnival perk planner | 150 Carnival Tokens, alone or after Cost:, in the lore of a perk with tiers left | Open one of the six Carnival perk shops and hover a perk with tiers left (`hub.carnival_perks`) | The next tier's price falls back to the bundled list, a perk that is not in it stays out |
@@ -266,7 +266,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Slayer reminders | There is no reception in here! / Seems like it's not picking up! | Call Maddox somewhere without reception (`combat.slayer_start`) | A failed call to Maddox is not noticed |
 | Slayer level | LVL MAXED OUT / Max level reached in Boss Leveling Rewards | Open Boss Leveling Rewards of a slayer at its highest level (`combat.slayer_start`) | Nothing much: 'Current LVL: 9' is the fallback |
 | Slayer tracker | Selected Drop, then None, on the RNG Meter button | Reset an RNG drop and look at the RNG Meter button at Maddox (`combat.slayer_start`) | The empty meter is only noticed once its own page is opened |
-| Yes and No prompts | ✆ Maddox ✆ (any caller other than Hoppity) | Let any contact call you on the Abiphone, such as Maddox after a boss (`combat.slayer_fight`) | The key prompt for a call does not name the caller (contacts other than Hoppity) |
+| Answer NPCs with a key | ✆ Maddox ✆ (any caller other than Hoppity) | Let any contact call you on the Abiphone, such as Maddox after a boss (`combat.slayer_fight`) | The key prompt for a call does not name the caller (contacts other than Hoppity) |
 | Zealot tracker | RARE DROP! Summoning Eye (+208 Magic Find) | Get a Summoning Eye from a special Zealot (`combat.zealots`) | Eyes are not counted |
 | Superior Dragon | ☬ Player1 placed a Summoning Eye! (6/8) | Stand at the altar while others place eyes (`combat.dragon`) | Other players' eyes are not named |
 | Dragon profit | Under Area: The End: Dragon: (Wise), Dragon spawned!, Egg respawning! | Stay for one dragon in The End with the Area widget on (`combat.dragon`) | Someone who joins late gets no dragon name or fight card |
@@ -453,8 +453,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Fire Freeze Staff | -500 Mana (Freeze) in the action bar | Use the Fire Freeze Staff (`hub.abilities`) | The cast is not confirmed, the item use still starts it |
 | Ability cooldowns, Etherwarp preview | Mana Cost: 50% of max | Click an ability that costs half your mana without enough mana (`hub.abilities`) | The cost counts as zero: a click starts the timer even when the ability did not fire |
 | Ragnarock Axe | +100 Strength in the ability lore | Hover a Ragnarock Axe (`hub.abilities`) | The gained Strength is not shown |
-| Yes and No prompts | [Accept], [Confirm], [Answer] / [Decline], [Cancel] | Answer a chat prompt with buttons other than YES and NO (`hub.chat`) | The yes and no keys do not know these buttons; clicking still works |
-| Yes and No prompts | Words such as coins, buy or sell near a prompt | Meet a chat prompt that costs coins (`hub.chat`) | A paid prompt is accepted with one key press instead of two |
+| Answer NPCs with a key | [Accept], [Confirm], [Answer] / [Decline], [Cancel] | Answer a chat prompt with buttons other than YES and NO (`hub.chat`) | The yes and no keys do not know these buttons; clicking still works |
+| Answer NPCs with a key | Words such as coins, buy or sell near a prompt | Meet a chat prompt that costs coins (`hub.chat`) | A paid prompt is accepted with one key press instead of two |
 | Command and warp shortcuts, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
 | Warp suggestions | Scroll crafted from ..., Scrolls drops from ..., Scroll found on ..., Island is closed until Winter | Open the island pages of Fast Travel without all scrolls (`hub.warp_lore`) | A locked warp counts as unlocked |
 | Inferno Minion | Inferno Minion Fuel / Speed multiplier: 10x / Specialty: Blaze Rod | Open a fuelled Inferno Minion (`hub.inferno_minion`) | The fuel is not recognised |
@@ -504,7 +504,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Kuudra overview | Crates 178 ticks after the start line, building 102 after the thanks, swallowed 35 ticks after the title 1 | Watch the short waits on the card in one Kuudra run, best as the stunner (`crimson.kuudra_stunner`) | A countdown on the Kuudra card ends too early or too late |
 | Kuudra overview | You purchased Human Cannonball! and the titles 3, 2, 1; the three pods | Buy Human Cannonball in a tier 3 or higher Kuudra run and break a pod (`crimson.kuudra_stunner`) | No swallow countdown for the stunner, or a mark beside the pod |
 | Kuudra overview | Looks like Kuudra has re-emerged! It's time to shoot him with the Ballista! | Play Kuudra Basic or Hot to the end (`crimson.kuudra-overview`) | Fire the Ballista then comes only from the 100% line |
-| Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
+| Answer NPCs with a key | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
 | Kuudra pearl throws | Standing places from Skyblocker | Stand on each spot in one Kuudra run (`crimson.kuudra`) | Marks off by a few blocks |
 | Kuudra danger | Name tag Dropship | Look at a dropship in a tier 3 or higher Kuudra run (`crimson.kuudra`) | No dropship warning |
 | Share mana used | Used Extreme Focus! (1200 Mana), maybe with a comma or an icon | Use an End Stone Sword beside a teammate in Kuudra (`crimson.kuudra_supply_times`) | No party line on the Share key |
