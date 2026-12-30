@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **Build what players wish for, except the old item look** (Marc, #1685: "Start working on all of them besides the second one, we can
+  just make our modpack compatible with that one"). So: the party finder for every activity, no doubled features beside SkyHanni or Skyblocker, the quest
+  and chapters tracker, and the small ones. Evidence: [player-wishes.md](research/player-wishes.md).
 - **2026-12-30**: **Answers to an NPC stand in the small dialogue box, never on a card** (Marc: "when there are options there should be the
   ability to more easily click the option you want but we dont ever need these big pop ups on the screen"). The Confirm card and its big title are
   gone. Each answer has a number key while you talk with that NPC. A question nobody started takes no number key and stays in chat, unless a Yes

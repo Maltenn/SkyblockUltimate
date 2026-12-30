@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.fact;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -255,6 +256,16 @@ public final class Facts {
     public record Broke(String block, int x, int y, int z) implements Fact {
         public Broke {
             Objects.requireNonNull(block, "block");
+        }
+    }
+
+    /**
+     * Particles the server sent within a few blocks of the player in the last half second: how many packets of each kind.
+     * Colored dust has its color behind the kind, such as {@code minecraft:dust#ff0000}.
+     */
+    public record ParticlesNear(Map<String, Integer> kinds) implements Fact {
+        public ParticlesNear {
+            kinds = Map.copyOf(kinds);
         }
     }
 

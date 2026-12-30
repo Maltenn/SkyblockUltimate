@@ -97,6 +97,13 @@ def hotm(item, key):
     return tier and f"Needs HotM {tier}"
 
 
+# Since 0.28 these take Enchanted Sponge: the wiki counts 14,080 Sponge for the whole line, with the 64 the Artifact takes
+# (docs/game/guides/accessories.md). item: (old plain part, what lies in each of the eight outer slots)
+AROUND = [0, 1, 2, 3, 5, 6, 7, 8]
+CRAFT_FIXES = {"SEA_CREATURE_TALISMAN": ("SPONGE", ["ENCHANTED_SPONGE", 1], None),
+               "SEA_CREATURE_RING": ("SPONGE", ["ENCHANTED_SPONGE", 2], "SEA_CREATURE_TALISMAN")}
+
+
 def gone(row):
     return any(row[0] == kind and row[1][0].startswith(start) for kind, start in GONE)
 
@@ -110,6 +117,10 @@ def fix(row):
             part[0] = SHOP_PARTS.get((output[0], part[0]), part[0])
     if kind == "katgrade":
         row[3] = KAT_FIXES.get((output[0], row[3]), row[3])
+    old = CRAFT_FIXES.get(output[0]) if kind == "crafting" else None
+    if old and old[0] in (part[0] for part in parts):
+        middle = [[old[2], 1, 4]] if old[2] else []
+        row[2] = parts = sorted([[*old[1], slot] for slot in AROUND] + middle, key=lambda part: part[2])
     missing = FORGE_FIXES.get(output[0]) if kind == "forge" else None
     if missing and missing[0] not in (part[0] for part in parts):
         parts.append([*missing, len(parts)])
