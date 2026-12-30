@@ -229,4 +229,29 @@ class PromptRegistryTest {
         prompts.left("chatprompt c YES");
         assertEquals(List.of(OWNER), errors);
     }
+
+    @Test
+    void anyChoiceCanBePickedByItsNumber() {
+        String line = "Select an option: [Forest] [Caves] [Nowhere]";
+        prompts.received(line, List.of(new Choice("Forest", "/chatprompt a 1"), new Choice("Caves", "/chatprompt a 2")));
+        handle.ask(new Question(line, "Guide", "Where to?", List.of("Forest", "Caves", "Nowhere"), "", "", true, true, 30_000));
+        tick(true);
+        var asked = prompts.asked().orElseThrow();
+        assertEquals(List.of(true, true, false), asked.can());
+        assertNull(ready(), "neither yes nor no");
+        assertEquals(Press.LOOK, prompts.pick(0, sent::add), "too soon to have been read");
+        now += 1_000;
+        assertEquals(Press.NOTHING, prompts.pick(2, sent::add), "the server gave it no command");
+        assertEquals(Press.NOTHING, prompts.pick(3, sent::add));
+        assertEquals(Press.AGAIN, prompts.pick(0, sent::add));
+        assertEquals(0, prompts.asked().orElseThrow().armed());
+        now += 1_000;
+        assertEquals(Press.AGAIN, prompts.pick(1, sent::add), "another answer starts anew");
+        assertEquals(List.of(), sent);
+        assertEquals(Press.SENT, prompts.click(0, sent::add), "a click is meant");
+        assertEquals(List.of("chatprompt a 1"), sent);
+        assertEquals(List.of(Answer.OTHER), told);
+        assertEquals(Optional.empty(), prompts.asked());
+        assertEquals(Press.NOTHING, prompts.click(0, sent::add));
+    }
 }
