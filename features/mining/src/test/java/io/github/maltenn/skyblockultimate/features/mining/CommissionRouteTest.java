@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -112,9 +113,8 @@ class CommissionRouteTest {
 
     @Test
     void unknownAndPlacelessThenPlayerCorrection() {
-        tab("Glacite Collector: 10%", "Star Sentry Puncher: 1%");
-        assertEquals("? Glacite Glacite: Glacite Collector", values.get(ROUTE).orElseThrow());
-        assertEquals(1L, values.get(UNKNOWN).orElseThrow());
+        tab("Star Sentry Puncher: 1%");
+        assertEquals(0L, values.get(UNKNOWN).orElseThrow());
         assertEquals(1L, values.get(PLACELESS).orElseThrow());
         assertTrue(markers().isEmpty());
         tab("Royal Mines Titanium: 10%");
@@ -215,6 +215,45 @@ class CommissionRouteTest {
         harness.ticks(10);
         assertEquals(List.of("arrived", "changed"), events);
         assertEquals("Lava Springs", values.get(NEXT).orElseThrow());
+    }
+
+    private boolean line() {
+        return harness.services().worldShapes().shapes().stream().anyMatch(Shape.Line.class::isInstance);
+    }
+
+    private void go(double x, double y, double z) {
+        feet = new Vec3(x, y, z);
+        now += 500;
+        harness.ticks(10);
+    }
+
+    /** As in the recordings of 2026-12-30: the player teleports up, comes to the stop, runs through it and out behind. */
+    @Test
+    void theLineDoesNotBlink() {
+        var paths = harness.kernel().services().get(WalkedPaths.class);
+        paths.learn(Id.of("test.paths"));
+        paths.mapped(Id.of("test.paths"));
+        feet = new Vec3(26.5, 119, 268.5);
+        tab("Glacite Collector: 10%");
+        assertEquals(List.of("1 Glacite Glacite"), markers());
+        for (int i = 0; i < 100 && !line(); i++) {
+            java.util.concurrent.locks.LockSupport.parkNanos(20_000_000);
+            go(26.5, 119, 268.5);
+        }
+        assertTrue(line());
+        go(26.5, 133, 268.5);
+        assertTrue(line(), "in the air for a moment");
+        for (int i = 0; i < 5; i++) go(26.5, 133, 268.5);
+        assertFalse(line(), "no way from up there");
+        go(26.5, 119, 268.5);
+        assertTrue(line());
+        go(49, 115, 277);
+        assertFalse(line(), "there");
+        go(34, 117, 271);
+        assertFalse(line(), "through it, not away from it");
+        assertEquals(1, events.stream().filter("arrived"::equals).count());
+        go(26.5, 119, 268.5);
+        assertTrue(line(), "left");
     }
 
     private void pigeon(boolean carried) {

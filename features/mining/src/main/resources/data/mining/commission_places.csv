@@ -184,7 +184,7 @@ mining_3,Glacite Citrine,55,150,400,OPEN_DATA,MiningLocationLabel.java line 133
 mining_3,Glacite Citrine,-45,127,415,OPEN_DATA,MiningLocationLabel.java line 133
 mining_3,Royal Palace,,,,SEED,no job leads here
 mining_3,Dwarven Base Camp,,,,SEED,no job leads here
-mining_3,Glacite Glacite,,,,SEED,not in the source
+mining_3,Glacite Glacite,51,115,277,DERIVED,where Marc mined it in his recordings of 2026-12-30
 crystal_hollows,Jungle,358,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
 crystal_hollows,Mithril Deposits,668,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
 crystal_hollows,Goblin Holdout,358,110,668,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
