@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
@@ -22,12 +23,12 @@ final class TierBook {
     private static final Map<String, String> SAME = Map.of("RED_MUSHROOM", "MUSHROOM_COLLECTION",
             "BROWN_MUSHROOM", "MUSHROOM_COLLECTION");
 
-    private final Map<String, TierEntry> entries = new LinkedHashMap<>();
+    private final Map<String, CollectionProgress> entries = new LinkedHashMap<>();
     private final Map<String, Optional<Share>> shares = new HashMap<>();
     private long recipeVersion = -1;
 
-    void put(TierEntry read) {
-        TierEntry old = entries.get(read.id());
+    void put(CollectionProgress read) {
+        CollectionProgress old = entries.get(read.id());
         // A co-op's rounded sum says nothing new while our number fits it.
         // Except when it reached the last tier meanwhile: then it is no longer open.
         boolean finished = old != null && old.unfinished() && !read.unfinished()
@@ -36,22 +37,22 @@ final class TierBook {
         if (old == null && entries.size() >= MAX) return;
         // The category page names only the next tier. Keep the later ones from the collection's own page.
         if (old != null && read.goals().size() == 1 && old.goals().contains(read.goal())) {
-            read = new TierEntry(read.id(), read.name(), read.tier(), read.have(), read.error(),
+            read = new CollectionProgress(read.id(), read.name(), read.tier(), read.have(), read.error(),
                     old.goals().subList(old.goals().indexOf(read.goal()), old.goals().size()), read.reward(), read.readAt(), false);
         }
         if (old == null) shares.clear();
         entries.put(read.id(), read);
     }
 
-    TierEntry get(String id) {
+    CollectionProgress get(String id) {
         return entries.get(id);
     }
 
-    Collection<TierEntry> all() {
+    Collection<CollectionProgress> all() {
         return entries.values();
     }
 
-    TierEntry add(String id, double delta) {
+    CollectionProgress add(String id, double delta) {
         var next = entries.get(id);
         next = next.with(Math.max(0, next.have() + delta));
         entries.put(id, next);
@@ -59,12 +60,12 @@ final class TierBook {
     }
 
     /** Unfinished collections, the closest to their next tier first. */
-    List<TierEntry> closest() {
-        return entries.values().stream().filter(TierEntry::unfinished)
-                .sorted(Comparator.comparingDouble(TierEntry::share).reversed().thenComparing(TierEntry::name)).toList();
+    List<CollectionProgress> closest() {
+        return entries.values().stream().filter(CollectionProgress::unfinished)
+                .sorted(Comparator.comparingDouble(CollectionProgress::share).reversed().thenComparing(CollectionProgress::name)).toList();
     }
 
-    Optional<TierEntry> named(String name) {
+    Optional<CollectionProgress> named(String name) {
         var found = entries.values().stream().filter(e -> e.name().equalsIgnoreCase(name)).findFirst();
         if (found.isPresent() || name.isBlank()) return found;
         var near = entries.values().stream()
@@ -104,7 +105,7 @@ final class TierBook {
 
     String encode() {
         var out = new StringBuilder();
-        for (TierEntry e : entries.values()) {
+        for (CollectionProgress e : entries.values()) {
             out.append(e.id()).append('\t').append(e.name()).append('\t').append(e.tier()).append('\t')
                     .append(Math.round(e.have())).append('\t').append(Math.round(e.error())).append('\t');
             for (int i = 0; i < e.goals().size(); i++) out.append(i == 0 ? "" : ",").append(e.goals().get(i));
@@ -122,7 +123,7 @@ final class TierBook {
                 var goals = new ArrayList<Long>();
                 if (!part[5].isEmpty()) for (String goal : part[5].split(",")) goals.add(Long.parseLong(goal));
                 goals.sort(null);
-                book.entries.put(part[0], new TierEntry(part[0], part[1], Integer.parseInt(part[2]), Double.parseDouble(part[3]),
+                book.entries.put(part[0], new CollectionProgress(part[0], part[1], Integer.parseInt(part[2]), Double.parseDouble(part[3]),
                         Double.parseDouble(part[4]), goals, part[6], Long.parseLong(part[7]), Boolean.parseBoolean(part[8])));
             } catch (IllegalArgumentException damaged) {
                 // The next look at the menu brings it back.

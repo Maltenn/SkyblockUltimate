@@ -20,6 +20,16 @@ class AccessoriesTest(unittest.TestCase):
             result = build(dict(notice="MIT", recipes=order), catalog)
             self.assertEqual(result["edges"], [[a, b, "forge", 10, [["X", 3]]] for a, b in ("AB", "BC")])
 
+    def test_earned_steps_and_unlocks(self):
+        catalog = dict(items=[dict(id=i, name="\u00a7a" + i, category="ACCESSORY") for i in "ABCXY"], lastUpdated=1)
+        rows = [["crafting", ["B", 1], [["A", 1]], 0]]
+        upgrades = dict(A=["B", "C"], B=["C"], X=["Y"], Y=["X"], GONE=["A"])
+        sections = dict(collections=dict(MINING=dict(name="Mining", items=dict(COAL=dict(name="Coal", tiers=[
+            dict(tier=3, amountRequired=250, unlocks=["B Recipe", "+4 SkyBlock XP"])])))))
+        result = build(dict(notice="MIT", recipes=rows), catalog, sections, upgrades)
+        self.assertEqual(result["edges"], [["A", "B", "crafting", 0, []], ["B", "C", "other", 0, []], ["Y", "X", "other", 0, []]])
+        self.assertEqual(result["unlocks"], dict(B=["Coal", "Mining", 3, 250]))
+
 
 if __name__ == "__main__":
     unittest.main()
