@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventoryColumn;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
@@ -26,9 +27,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The worn equipment beside the inventory. {@link EquipmentReading} knows it, also for others while this is off. */
+/** The worn equipment in the inventory, between player and crafting grid, or on a card beside it. {@link EquipmentReading} knows it, also for others while this is off. */
 @RegisterFeature(id = "items.equipment")
 public final class Equipment implements Feature {
+    /** Between player and crafting grid. The card stands in where that place is taken. */
+    public static final Setting<Boolean> SLOTS = Setting.toggle("items.equipment.slots", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("items.equipment.panel", true);
     public static final Setting<Boolean> FROM_CHAT = Setting.toggle("items.equipment.from_chat", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.equipment.tooltip", true);
@@ -46,7 +49,8 @@ public final class Equipment implements Feature {
     private Values values;
     private final Map<Element, WornSlot> parts = new IdentityHashMap<>();
     private InstantSource clock;
-    private boolean panel, tooltip, click, worth;
+    private InventoryColumn column;
+    private boolean slots, panel, tooltip, click, worth;
     private Settings settings;
     private Prices prices;
     private ItemUpgrades upgrades;
@@ -61,16 +65,20 @@ public final class Equipment implements Feature {
         prices = context.service(Prices.class);
         upgrades = ItemValue.upgrades(context);
         worth = settings.get(VALUES);
+        slots = settings.get(SLOTS);
         panel = settings.get(PANEL);
         tooltip = settings.get(TOOLTIP);
         click = settings.get(CLICK);
         staleHours = settings.get(STALE_HOURS);
+        context.own(settings.onChange(SLOTS, value -> slots = value));
         context.own(settings.onChange(PANEL, value -> panel = value));
         context.own(settings.onChange(TOOLTIP, value -> tooltip = value));
         context.own(settings.onChange(CLICK, value -> click = value));
         context.own(settings.onChange(VALUES, value -> worth = value));
         context.own(settings.onChange(STALE_HOURS, value -> staleHours = value));
         EquipmentReading.READING.join(context);
+        column = context.service(InventoryColumn.class);
+        context.own(column.show(context.featureId(), this::pieces));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel, this::part));
     }
 
@@ -84,8 +92,40 @@ public final class Equipment implements Feature {
             value(contents);
             return Element.EMPTY;
         }
-        return panel ? worn().map(worn -> EquipmentCard.build(worn.book(), worn.active(), clock.millis(), staleHours, parts,
+        return panel && !(slots && column.available()) ? worn().map(worn -> EquipmentCard.build(worn.book(), worn.active(), clock.millis(), staleHours, parts,
                 this::coins)).orElse(Element.EMPTY) : Element.EMPTY;
+    }
+
+    /** The four slots between player and crafting grid. A slot never read yet is empty and says how to fill it. */
+    List<InventoryColumn.Piece> pieces() {
+        var worn = slots ? worn().orElse(null) : null;
+        if (worn == null) return List.of();
+        double total = 0;
+        for (var kind : WornKind.values()) total += coins(worn.book().slot(worn.active(), kind));
+        var pieces = new ArrayList<InventoryColumn.Piece>();
+        for (var kind : WornKind.values()) pieces.add(piece(kind, worn.book().slot(worn.active(), kind), total));
+        return pieces;
+    }
+
+    private InventoryColumn.Piece piece(WornKind kind, WornSlot slot, double total) {
+        var lines = new ArrayList<String>();
+        if (slot.state() == WornSlot.State.WORN) {
+            if (slot.tip().isEmpty()) lines.add(slot.name());
+            else lines.addAll(slot.tip());
+            double coins = coins(slot);
+            if (coins > 0) lines.addAll(List.of("", "\u00a77Worth about \u00a76" + Format.coins(coins)));
+            if (total > coins) lines.add("\u00a77All four \u00a76" + Format.coins(total));
+        } else {
+            lines.add("\u00a7f" + kind.label(slot.typeWord()));
+            lines.add(slot.state() == WornSlot.State.EMPTY ? "\u00a77Empty" : "\u00a77Not seen");
+        }
+        long age = clock.millis() - slot.seenMillis();
+        if (slot.state() != WornSlot.State.UNKNOWN && age > staleHours * 3_600_000) {
+            lines.add("\u00a7eSeen " + EquipmentCard.age(age));
+        }
+        return new InventoryColumn.Piece(slot.skyblockId().orElse(""), slot.rarity(), new PanelPart(
+                tooltip ? Optional.of(new ItemTip(slot.skyblockId().orElse(""), lines.getFirst(), lines.subList(1, lines.size())))
+                        : Optional.empty(), click ? OPEN : Optional.empty()));
     }
 
     /** Only the menu's own stacks carry upgrades: notes what each worn piece is worth with them. */

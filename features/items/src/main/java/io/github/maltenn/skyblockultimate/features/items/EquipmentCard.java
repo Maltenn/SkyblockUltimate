@@ -40,9 +40,12 @@ final class EquipmentCard {
         if (total > 0) rows.add(Ui.row("Value", Format.coins(total) + (unpriced > 0 ? "+" : "")));
         long age = now - oldest;
         Tone tone = age > staleHours * 3_600_000 ? Tone.WARNING : Tone.NEUTRAL;
-        long minutes = age / 60_000;
-        String text = minutes < 1 ? "now" : minutes < 60 ? minutes + "m ago"
+        return Ui.card(Ui.header(null, title, Ui.chip(age(age), tone)), rows);
+    }
+
+    static String age(long millis) {
+        long minutes = millis / 60_000;
+        return minutes < 1 ? "now" : minutes < 60 ? minutes + "m ago"
                 : minutes < 1440 ? minutes / 60 + "h ago" : minutes / 1440 + "d ago";
-        return Ui.card(Ui.header(null, title, Ui.chip(text, tone)), rows);
     }
 }

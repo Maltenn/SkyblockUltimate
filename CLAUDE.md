@@ -207,6 +207,9 @@ Read the last one before picking up anything the other side started.
   ([tables](docs/audits/2026-12-28-advice/), one row per advice; add yours there). Rules: what decides (best, skip, worth it, payback) counts after tax and fees through the experimental `api.price.SaleFees`,
   bought parts at what buying costs; a running tracker counts loot at its price. A raw crop or log is worth 1/160 of its enchanted item. Without prices `RecipePlan` never unpacks blocks for a material.
 
+- **Lowest BIN of copies like yours (Marc, 2026-12-30):** `Prices.lowestBin(plain key)` is the cheapest bare copy. To price a player's own item ask `ListingPrice` in `features/items` (or the experimental
+  `Prices.upgradedKey`), never the plain key: a recombobulated item mostly costs far more ([how](docs/prices.md#auction-listing-price-302)).
+
 - **Small gaps from the paper sessions (PR #1564, #1566, 2026-12-27):** average kills to the next Special Zealot, raise or buy the next Kuudra armor tier, and the taskbar flash for your own timers, invites
   and messages. `Alerts.attention()` is for what the player set or what a person says, never for the game world. Blacksmith coin fees are not in Hypixel's item list: they are in `PrestigeCost`.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
@@ -327,6 +330,10 @@ Read the last one before picking up anything the other side started.
 - **Mineshaft corpses (Marc, 2026-12-29):** `mining.mineshaft_marks` marks every place a corpse can lie (`corpse_places.csv`) until the player looked there, and works the corpse out from the
   Organ Donor ding, which is muted by default ([how](docs/mining.md#mineshaft-markers-miningmineshaft_marks)). Vanilla `hasLineOfSight` stops at ice and glass: a feature that asks whether something can
   be seen uses `WornItem.inSight` or the experimental `VisibleBlocks.figureInSight`. An entity's exact position is never rounded to a block mark. Never use a stand the player has not seen.
+
+- **Equipment in the inventory (Marc, 2026-12-30, #1668):** four slots between player and crafting grid (`items.equipment.slots`, experimental `InventoryColumn`) replace the
+  card beside it. What is worn is read from the Loadouts menu too: it opens again with the new pieces after a swap. A feature that remembers something a loadout changes
+  (pet, power, HotM and HotF tree, tuning) has to read that menu as well, or it shows the old one ([how](docs/prices.md#equipment-beside-the-inventory-445-itemsequipment)).
 
 - **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
   `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
