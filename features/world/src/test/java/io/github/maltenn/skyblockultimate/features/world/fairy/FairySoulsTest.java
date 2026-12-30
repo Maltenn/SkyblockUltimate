@@ -46,7 +46,7 @@ class FairySoulsTest {
                 () -> new FairySouls(load), feature.settings());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(Id.of("world"), Set.of(), List.of(fixture)));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(FairySouls.MARK, "both");
         values = game.kernel().services().get(Values.class);
         var triggers = game.kernel().services().get(Triggers.class);

@@ -42,7 +42,7 @@ class CommissionTargetTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         harness = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         harness.kernel().settings().set(CommissionTarget.MARK, "name");
         values = harness.session().values();
         settings = harness.kernel().services().get(Settings.class);

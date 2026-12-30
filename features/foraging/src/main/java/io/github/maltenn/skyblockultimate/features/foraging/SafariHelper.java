@@ -39,14 +39,14 @@ public final class SafariHelper implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
     public static final Setting<Boolean> HIDEYHO = Setting.toggle(PREFIX + "hideyho", true);
     public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 5, 0, 10).onlyIf(HIDEYHO);
-    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(HIDEYHO);
+    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(HIDEYHO).more();
     /** Critters, nests and walls to break. */
     public static final Setting<String> THING_MARK = MarkStyle.seen(PREFIX + "thing_mark", MarkStyle.OUTLINE);
     public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15).onlyIf(HIDEYHO);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> CHECKLIST = Setting.toggle(PREFIX + "checklist", true);
     /** Names of the four biomes over the ways out of the centre. */
-    public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true);
+    public static final Setting<Boolean> SIGNS = Setting.toggle(PREFIX + "signs", true).more();
     public static final Setting<Boolean> UNTAGGED = Setting.toggle(PREFIX + "untagged", true);
     public static final Setting<Boolean> NESTS = Setting.toggle(PREFIX + "nests", true);
     /** What is left to do in the biome, walls, and the word over the Doomspiral. */

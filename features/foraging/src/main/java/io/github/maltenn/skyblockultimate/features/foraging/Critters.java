@@ -40,7 +40,7 @@ public final class Critters implements Feature {
     public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
             "clicked", "nearest", "off").more().onlyIf(LOTUM);
     /** Maximum distance to a live critter in blocks. */
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
     /** Show live names and distances. */
     public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     /** Announce new sightings locally. */
@@ -49,7 +49,7 @@ public final class Critters implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more().onlyIf(ALERT);
     /** Remember sightings and suggest places to check. */
     public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
-    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(SPOTS);
+    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(SPOTS).more();
     /** Maximum number of places to mark. */
     public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10).onlyIf(SPOTS);
     /** Search distance for learned places in blocks. */

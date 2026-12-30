@@ -41,7 +41,7 @@ class HoneyhivesTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.honeyhive"))).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(Honeyhives.MARK, "both");
         if (saved != null) game.kernel().settings().loadJson(saved);
         game.services().setPlayerPosition(new PlayerPosition() {

@@ -48,7 +48,7 @@ class TrophySpotsTest {
         assertEquals(1, only.size());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(fishing.id(), Set.of(), only));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(TrophySpots.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }

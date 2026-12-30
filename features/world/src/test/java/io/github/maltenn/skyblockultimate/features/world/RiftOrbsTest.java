@@ -29,7 +29,7 @@ class RiftOrbsTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(RiftOrbs.MARK, "name");
         game.services().setParticles(new Particles() {
             public boolean available() { return true; }

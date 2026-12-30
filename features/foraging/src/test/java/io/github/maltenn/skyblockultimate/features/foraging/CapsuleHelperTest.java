@@ -52,7 +52,7 @@ class CapsuleHelperTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
                 m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.capsule"))).toList()));
         game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(CapsuleHelper.MARK, "name");
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);

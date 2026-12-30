@@ -34,7 +34,7 @@ class JerryMarkerTest {
         game = ReplayHarness.withServices(folder, () -> now,
                 feature -> enabled && feature.enabledByDefault() && feature.id().value().equals("everyday.jerry_marker"),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(JerryMarker.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }

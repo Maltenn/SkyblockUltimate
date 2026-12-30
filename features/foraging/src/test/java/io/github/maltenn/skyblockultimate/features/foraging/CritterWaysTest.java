@@ -37,7 +37,7 @@ class CritterWaysTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
                 module.dependsOn(), module.features().stream().filter(f -> f.id().equals(Id.of("foraging.critters"))).toList()));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(Critters.MARK, "name");
         game.kernel().settings().set(Critters.SPOT_MARK, "both");
         game.services().setVisibleBlocks(new VisibleBlocks() {

@@ -31,7 +31,7 @@ class EggGuideTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 feature -> feature.id().value().equals("world.hoppity_eggs"),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(HoppityEggs.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }

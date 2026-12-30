@@ -52,7 +52,7 @@ class TunnelGemsTest {
                 .findFirst().orElseThrow();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(TunnelGems.MARK, "name");
         settings = game.kernel().settings();
         settings.set(TunnelGems.SHOW, "all");

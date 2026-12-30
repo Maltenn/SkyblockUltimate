@@ -59,7 +59,7 @@ class RoomMarksTest {
                 || f.id().equals(Id.of("dungeons.rare_room")) || f.id().equals(Id.of("dungeons.room_marks"))).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), Set.of(), features));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(RoomMarks.MARK, "name");
         values = game.kernel().services().get(Values.class);
         RoomReading.CATALOGS.put(values, catalog);

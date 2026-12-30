@@ -30,7 +30,7 @@ class RiftBlobbercystsTest {
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_blobbercysts"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules);
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(RiftBlobbercysts.MARK, "name");
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listen(RiftBlobbercysts.APPEARED, appeared::add);

@@ -35,7 +35,7 @@ class SafariHelperTest {
                 m.features().stream().filter(f -> Set.of(Id.of("foraging.safari"), Id.of("foraging.shards"))
                         .contains(f.id())).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
-        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(SafariHelper.THING_MARK, "name");
         game.kernel().settings().set(SafariHelper.SPOT_MARK, "both");
         values = game.kernel().services().get(Values.class);
