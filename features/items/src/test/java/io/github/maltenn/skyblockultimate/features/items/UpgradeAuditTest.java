@@ -65,15 +65,16 @@ class UpgradeAuditTest {
     }
 
     @Test
-    void cheapestFirstWithTotalsAndWhatHasNoPriceLast() {
+    void mostGainPerCoinFirstWithTotals() {
         var sword = item(",\"hot_potato_count\":8", CAN, "LEGENDARY SWORD");
         assertEquals(List.of("Reforge", "2 Hot Potato Books", "5 Fuming Potato Books", "Recombobulator", "The Art of War"),
                 missing(sword, null));
-        assertEquals(List.of("Missing upgrades · 13.2M · purse: first 2 of 4", "  Reforge · 500 a roll", "  2 Hot Potato Books · 180k",
-                "  5 Fuming Potato Books · 6M", "  Recombobulator · 7M", "  Last: The Art of War 5M"), text(sword, false, 3_000_000));
-        assertEquals("Missing upgrades · 13.2M · purse: all 4", text(sword, false, 20_000_000).getFirst());
-        assertEquals("Missing upgrades · 13.2M", text(sword, false, 100).getFirst());
-        assertEquals("Missing upgrades · 13.2M+", text(sword).getFirst(), "what has no price is not free");
+        assertEquals(List.of("Missing upgrades · 18.2M · purse: first 2 of 5", "  Reforge · 500 a roll",
+                "  2 Hot Potato Books · +1.5% damage · 180k", "  5 Fuming Potato Books · +3.7% damage · 6M",
+                "  Recombobulator · +3.2% damage · 7M", "  The Art of War · +0.5% damage · 5M"), text(sword, false, 3_000_000));
+        assertEquals("Missing upgrades · 18.2M · purse: all 5", text(sword, false, 20_000_000).getFirst());
+        assertEquals("Missing upgrades · 18.2M", text(sword, false, 100).getFirst());
+        assertEquals("Missing upgrades · 18.2M+", text(sword).getFirst(), "what has no price is not free");
     }
 
     /** Ten Hot ones come first in the game, whatever they cost. */
@@ -84,12 +85,11 @@ class UpgradeAuditTest {
                 missing(item(",\"modifier\":\"sharp\"", "LEGENDARY SWORD"), null).stream().filter(s -> s.contains("Potato")).toList());
     }
 
-    /** From 20M on a part is for a finished item, and never in the sum. */
+    /** From 20M on a part nobody can rate is for a finished item, and never in the sum. */
     @Test
     void theDearOnesWaitInOneLine() {
         prices.bazaar("RECOMBOBULATOR_3000", 25e6, 24e6);
-        var lines = text(item(",\"modifier\":\"sharp\",\"hot_potato_count\":15", "LEGENDARY SWORD"), false, 0);
-        assertEquals(List.of("Missing upgrades", "  Last: The Art of War 5M, +1 more"), lines);
+        assertEquals(List.of("Missing upgrades", "  Last: Recombobulator 25M"), text(item("", "RARE ACCESSORY"), false, 0));
     }
 
     @Test
@@ -98,7 +98,7 @@ class UpgradeAuditTest {
         var lines = text(item("", CAN, "LEGENDARY SWORD"));
         assertEquals("Missing upgrades", lines.getFirst());
         // The blacksmith's fee and the player's own choice are no market prices.
-        assertTrue(lines.stream().noneMatch(line -> line.contains("·") && !line.endsWith("a roll")
+        assertTrue(lines.stream().noneMatch(line -> line.contains("·") && !line.endsWith("a roll") && !line.matches(".* · \\+[0-9.]+% [a-zA-Z ]+")
                 && !line.endsWith("your choice")), lines.toString());
         assertTrue(lines.contains("  Reforge · 500 a roll"), lines.toString());
     }
@@ -118,7 +118,7 @@ class UpgradeAuditTest {
         assertEquals(List.of("Reforge", "Recombobulator"), missing(item("", CAN, "EPIC NECKLACE"), null));
         assertEquals(List.of("Recombobulator", "3 Farming for Dummies"),
                 missing(item(",\"modifier\":\"blessed\",\"farming_for_dummies_count\":2", "EPIC FARMING TOOL"), null));
-        assertEquals(List.of("Recombobulator", "5 Polarvoid Books", "2 Silex"),
+        assertEquals(List.of("Recombobulator", "Divan Powder Coating", "Auspicious reforge", "5 Polarvoid Books", "2 Silex"),
                 missing(item(",\"enchantments\":{\"efficiency\":8}", "EPIC DRILL"), null));
         assertFalse(missing(item(",\"artOfPeaceApplied\":1", "EPIC HELMET"), null).contains("The Art of Peace"));
         assertEquals("", MissingUpgrades.type(item("", "LEGENDARY REFORGE STONE")));
@@ -129,17 +129,17 @@ class UpgradeAuditTest {
         prices.bazaar("ESSENCE_WITHER", 1_000, 900).bazaar("FLAWLESS_JASPER_GEM", 1e6, 9e5);
         String done = ",\"rarity_upgrades\":1,\"hot_potato_count\":15,\"art_of_war_count\":1";
         var open = item(done + ",\"upgrade_level\":3", "LEGENDARY DUNGEON SWORD");
-        assertEquals(List.of("2 stars, 200 Wither", "1 locked gem slot", "1 empty gem slot"), missing(open, catalogue));
+        assertEquals(List.of("1 locked gem slot", "2 stars, 200 Wither", "1 empty gem slot"), missing(open, catalogue));
         var costs = MissingUpgrades.of(open, "SWORD", prices, catalogue);
-        assertEquals(200_000, costs.get(0).coins().orElseThrow());
-        assertEquals(4_250_000, costs.get(1).coins().orElseThrow());
+        assertEquals(200_000, costs.get(1).coins().orElseThrow());
+        assertEquals(4_250_000, costs.get(0).coins().orElseThrow());
         assertTrue(costs.get(2).coins().isEmpty(), "no price is not free");
         prices.bazaar("FINE_RUBY_GEM", 25_000, 20_000);
         var gem = MissingUpgrades.of(open, "SWORD", prices, catalogue).getFirst();
         assertEquals("1 empty gem slot", gem.label());
         assertEquals(25_000, gem.coins().orElseThrow());
         assertEquals(Map.of("FINE_RUBY_GEM", 1L), gem.parts());
-        assertEquals(List.of("3 master stars"), missing(item(done + ",\"upgrade_level\":7,\"gems\":{\"RUBY_0\":\"FINE\","
+        assertEquals(List.of("Flawless Jasper", "Flawless Ruby", "3 master stars"), missing(item(done + ",\"upgrade_level\":7,\"gems\":{\"RUBY_0\":\"FINE\","
                 + "\"JASPER_0\":\"FINE\",\"unlocked_slots\":[\"JASPER_0\"]}", "LEGENDARY DUNGEON SWORD"), catalogue));
     }
 
@@ -148,9 +148,54 @@ class UpgradeAuditTest {
     void masterStarsOnlyOnceBegun() {
         String done = ",\"rarity_upgrades\":1,\"hot_potato_count\":15,\"art_of_war_count\":1,\"gems\":{\"RUBY_0\":\"FINE\","
                 + "\"JASPER_0\":\"FINE\",\"unlocked_slots\":[\"JASPER_0\"]}";
-        assertEquals(List.of(), missing(item(done + ",\"upgrade_level\":5", "LEGENDARY DUNGEON SWORD"), catalogue));
-        assertEquals(List.of("4 master stars"),
+        assertEquals(List.of("Flawless Jasper", "Flawless Ruby"), missing(item(done + ",\"upgrade_level\":5", "LEGENDARY DUNGEON SWORD"), catalogue));
+        assertEquals(List.of("Flawless Jasper", "Flawless Ruby", "4 master stars"),
                 missing(item(done + ",\"upgrade_level\":6", "LEGENDARY DUNGEON SWORD"), catalogue));
+    }
+
+    private MissingUpgrades.Missing of(SkyblockItem item, String start) {
+        String type = MissingUpgrades.type(item);
+        var steps = MissingUpgrades.unsorted(item, type, prices, null);
+        steps.addAll(EnchantSteps.of(item, type, prices).steps());
+        return MissingUpgrades.sorted(steps, prices).stream().filter(s -> s.label().startsWith(start)).findFirst().orElse(null);
+    }
+
+    /** What Marc asked for on 2026-12-30: cheap and useless comes last or not at all. */
+    @Test
+    void aDearStepThatDoesMoreStandsBeforeACheapOne() {
+        prices.bazaar("ENCHANTMENT_SHARPNESS_6", 100_000, 90_000).bazaar("ENCHANTMENT_SCAVENGER_5", 1_000, 900)
+                .bazaar("ENCHANTMENT_CUBISM_6", 5e6, 4e6).bazaar("RECOMBOBULATOR_3000", 7e6, 6e6);
+        var sword = item(",\"modifier\":\"sharp\",\"enchantments\":{\"sharpness\":5,\"scavenger\":4,\"cubism\":5}", "LEGENDARY SWORD");
+        assertNull(of(sword, "Scavenger"), "coins from mobs are not worth a book");
+        double sharpness = of(sword, "Sharpness VI").value(true), recombobulator = of(sword, "Recombobulator").value(true);
+        assertTrue(sharpness > recombobulator && recombobulator > of(sword, "Cubism VI").value(true));
+        var lines = text(sword);
+        assertTrue(lines.getLast().endsWith("of little use left out"), lines.toString());
+    }
+
+    /** What hits harder does nothing for a sword that is there to teleport. */
+    @Test
+    void aTeleportSwordTakesOnlyWhatHelpsItTeleport() {
+        prices.bazaar("TRANSMISSION_TUNER", 20_000, 19_000).name("TRANSMISSION_TUNER", "Transmission Tuner");
+        var sword = ItemReader.read(ItemReader.parseJson("{\"id\":\"ASPECT_OF_THE_VOID\",\"enchantments\":{\"ultimate_wise\":4}}"),
+                "Aspect of the Void", List.of("Damage: +120", "Strength: +100", "EPIC SWORD"), 1).orElseThrow();
+        assertEquals(List.of("4 Transmission Tuners"), missing(sword, null));
+        var enchants = EnchantSteps.of(sword, "SWORD", prices);
+        assertEquals(List.of(), enchants.table());
+        assertEquals(List.of("Ultimate Wise V"), MissingUpgrades.sorted(enchants.steps(), prices).stream()
+                .map(MissingUpgrades.Missing::label).toList());
+    }
+
+    /** A gem is raised a quality at a time, and the best gem for the job goes into an empty slot, not the cheapest. */
+    @Test
+    void gemsForTheJobAndTheNextQuality() {
+        prices.bazaar("FLAWLESS_RUBY_GEM", 2e6, 1e6);
+        var plate = item(",\"rarity_upgrades\":1,\"hot_potato_count\":15,\"modifier\":\"ancient\",\"gems\":{\"RUBY_0\":\"FINE\","
+                + "\"RUBY_1\":\"FINE\"}", "Health: +300", "Defense: +200", "MYTHIC CHESTPLATE");
+        var rubies = of(plate, "2 Flawless Ruby");
+        assertEquals(4e6, rubies.coins().orElseThrow());
+        assertEquals(Map.of("FLAWLESS_RUBY_GEM", 2L), rubies.parts());
+        assertTrue(rubies.does().endsWith("survival"), rubies.does());
     }
 
     /** Hypixel's item list says which accessories never take a Recombobulator. */
@@ -173,7 +218,8 @@ class UpgradeAuditTest {
                 || s.contains("Drain") || s.contains("Mana Steal")), "ruled out: " + steps.table());
         var byLabel = new java.util.HashMap<String, MissingUpgrades.Missing>();
         steps.steps().forEach(step -> byLabel.put(step.label(), step));
-        assertEquals("from 300k", byLabel.get("Champion").price(true));
+        assertEquals("300k", byLabel.get("Champion").price(true));
+        assertEquals("+6.7% XP", byLabel.get("Champion").does());
         assertEquals("your choice", byLabel.get("An ultimate enchantment").price(true));
         // Nobody offers it: a buy order at one coin is no price.
         prices.bazaar("ENCHANTMENT_DIVINE_GIFT_1", 0, 1);

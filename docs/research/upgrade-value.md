@@ -1,0 +1,71 @@
+# What an upgrade is worth
+
+Written 2026-12-30 for #1649. Marc: the list of the best upgrades should follow "the biggest upgrade in stats to coin ratio, not just the
+cheapest upgrade as a lot of upgrades are useless". This page says how [Missing upgrades](../prices.md#missing-upgrades-itemsupgrade_audit)
+judges, what players with nearly everything say, and what order comes out.
+
+## How it is worked out
+
+1. **What the piece is for** decides what counts: damage, mage, tank, farming, mining, foraging, fishing or utility (what teleports). The reforge
+   advice already reads that from a piece (`reforge_jobs.tsv`), the rest follows its type and its own stats. Accessories have no job and are not judged.
+2. **What one more point does.** Stats of one kind add up before they multiply, so a point is worth `100 / total` percent of the outcome: 5 Strength on
+   top of 1,000 is +0.5% damage, and 5 damage on a weapon of 355 is +1.4%. The totals are those of a player who has nearly everything
+   (`upgrade_jobs.tsv`). Stats that help the job a little (survival on a damage piece) count for less.
+3. **What a book does** is its own text for every level (`enchant_worth.tsv`) times a share: how often the effect counts. Smite counts for half of
+   the hits, Cubism for a tenth. Books that only heal, save coins or add comfort have a `-` and are never recommended.
+4. **Gain divided by coins** is the order. What gives less than 0.01% for 1M coins, or nothing at all, is left out and only counted.
+5. What must come first comes first: ten Hot Potato Books before Fuming ones, the first stars before the last. A reforge at the Blacksmith
+   costs 500 coins and stands on top. What nobody can judge follows by price. What nobody sells comes last.
+
+The totals and shares are **our own estimate**, not measured. They are for the order, not for a damage calculator: halving a total
+doubles what its steps are worth, while the steps of one piece often lie a hundred times apart.
+
+## What players with nearly everything say
+
+| Source | What it says | Our order |
+| --- | --- | --- |
+| DPS-Bot (AscentSB on GitHub, read only as a search summary) | Sorts upgrades by damage increase for a million coins | The same measure |
+| Hypixel forum thread 6148288, two players of dungeon gear | Attributes, reforge, accessories and pets first, then tier VI books and gems, weapon stars before armor stars; Fuming books, recombobulators and tier VII late | The same for what is on a piece. Attributes, pets and accessories are no part of this list |
+| Minecraft Wiki, Maxing Items (revision 885512) | Tier VI books right after the regular ones, tier VII only on a weapon you keep; Giant Killer, Prosecute, First Strike and Thunderlord over their rivals; Sharpness does nothing for abilities | The same. On a mage weapon, melee stats count a tenth |
+| Minecraft Wiki, Berserk guide (revision 868538) | Ancient is far better value than Renowned | Ancient is what the list names |
+| foragingstats.com guide | The axe before the armor | Not compared: we only judged an axe |
+
+**One difference:** those players buy the last percent for its own sake. We name it, but after everything that gives more for its price.
+
+## The order today
+
+Bazaar and lowest BIN of 2026-12-30, about 2:15 PM ET, for pieces with a reforge and the usual books. What comes from the Enchantment Table is not listed.
+
+**Hyperion (mage)**: Smite VI +1.0% damage for 66.2k, Looting VI +1.3% drops for 36k, Ultimate Wise V (4 II books) +10% mana for 346.5k, Giant Killer VI +3.0% damage for 857.2k, Critical VI +1.8% melee damage for 63.5k, Ender Slayer VI +0.4% damage for 278.1k, Sharpness VI +3.0% melee damage for 1.6M, Champion +6.7% XP for 4.6M, Recombobulator +0.9% damage for 10.3M, 5 Fuming Potato Books +3.7% melee damage for 7.6M, Prosecute VI +3.0% damage for 79.1M, 2 locked gem slots +0.8% damage for 23.3M, Divine Gift +0.5% drops for no price. Left out: The Art of War, Cleave VI, Cubism VI, First Strike V, Lethality VI, Scavenger V, Thunderlord VI, Venomous VI, Tabasco, Vicious.
+
+**Terminator (damage)**: Looting VI +1.3% drops for 36k, Overload IV (4 I books) +3.1% damage for 3.6M, 5 Fuming Potato Books +3.7% damage for 7.6M, Soul Eater IV (4 I books) +2.0% damage for 4.1M, Toxophilite +1.0% damage for 4.8M, Vicious +1.7% damage for 13.6M, Power VII +3.0% damage for 89.4M, Tabasco +0.3% damage for 8.5M, The Art of War +0.5% damage for 24.3M, Divine Gift +0.5% drops for no price. Left out: Cubism VI, Snipe IV.
+
+**Necron Chestplate (damage)**: Ancient reforge (Precursor Gear) +4.4% damage for 764.1k, Vivacious Vitality +0.1% damage for 150k, Last Stand IV (2 II books) +0.5% survival for 511.5k, True Protection +0.7% survival for 1.1M, Recombobulator +1.1% damage for 10.3M, 2 Flawless Jasper +0.7% damage for 6.9M, 5 Fuming Potato Books +1.4% survival for 7.6M, Protection VI +0.5% survival for 3.4M, Growth VI +0.4% survival for 3.4M. Left out: The Art of Peace, Counter-Strike.
+
+**Storm Chestplate (mage)**: Hardened Vitality +0.1% survival for 141.2k, True Protection +0.7% survival for 1.1M, 5 Fuming Potato Books +1.4% survival for 7.6M, 2 locked gem slots +0.9% damage for 23.3M, Protection VI +0.5% survival for 3.4M, Growth VI +0.4% survival for 3.4M. Left out: The Art of Peace, Counter-Strike, Rejuvenate.
+
+**Titanium Drill (mining)**: Fortune IV +0.7% ore for 9k, Lapidary +0.3% ore for 16k, 1 empty gem slot (Fine Amber) +0.6% speed for 35.7k, 2 locked gem slots +1.9% ore for 9.3M, Prismatic II (1 I book) +0.4% gems for 1.7M, Divan Powder Coating +8.3% speed for 56.1M, 5 Silex +1.7% speed for 17.1M, 5 Polarvoid Books +0.8% speed for 14.9M, Recombobulator +0.4% speed for 10.3M. Left out: Paleontologist.
+
+**Wheat Hoe (farming)**: Turbo-Wheat +0.2% crops for 94.2k, Delicate a must-have for 3.1M, Dedication +0.7% crops for 431.7k, Harvesting VI +0.5% crops for 1.3M, 5 Farming for Dummies +0.2% crops for 910.7k, Feast +1.0% rare crops for 1.7M, 4 locked gem slots +0.7% crops for 12.9M, Recombobulator +0.1% crops for 10.3M. Left out: nothing.
+
+**Fermento Chestplate (farming)**: 2 locked gem slots +0.3% crops for 2.5M, Recombobulator +0.2% crops for 10.3M. Left out: 10 Hot Potato Books, 5 Fuming Potato Books, The Art of Peace, Growth VI, Protection VI, Counter-Strike, Vivacious Vitality, Rejuvenate, True Protection.
+
+**Figstone Axe (foraging)**: 1 star, 100 Forest +0.07% speed for 22.5k, Karma +0.2% logs for 112.2k, 4 more stars, 1,400 Forest +0.3% speed for 314.9k, Petalfall +0.2% logs for 504.6k, Absorb +1.8% logs for 4.9M, Wood Singularity +2.3% logs for 8M, 2 locked gem slots +0.5% logs for 2.5M. Left out: Recombobulator, Tabasco.
+
+**Rod of the Sea (fishing)**: Corruption +0.3% catches for 31.5k, 5 Wet Books +1.3% speed for 217.3k, 2 locked gem slots +1.3% speed for 342k, Lure VI +1.5% catches for 641.4k, Angler VI +0.5% sea creatures for 645.9k, Expertise +3.0% sea creatures for 4.9M, Luck of the Sea VI +0.5% treasure for 884.7k, Quick Bite +0.8% catches for 3.4M, Recombobulator +0.5% sea creatures for 10.3M. Left out: Charm, Tabasco.
+
+**AOTV (utility)**: 4 Transmission Tuners +7.0% range for 84.7k, Ultimate Wise V (4 II books) +10% mana for 346.5k. Left out: Recombobulator, 10 Hot Potato Books, 5 Fuming Potato Books, The Art of War, 1 empty gem slot, Sharpness VI, Champion, Divine Gift, Tabasco, Vicious.
+
+**Molten Necklace (damage)**: Prosperity +0.08% survival for 551.9k, 1 star, 2,500 Crimson +0.04% damage for 2.9M. Left out: Recombobulator, 9 more stars, Cayenne, Quantum.
+
+**Goldor Chestplate (tank)**: 10 Hot Potato Books +1.6% survival for 510k, True Protection +0.7% survival for 1.1M, Hardened Vitality +0.06% survival for 141.2k, 5 Fuming Potato Books +0.8% survival for 7.6M, Recombobulator +1.0% survival for 10.3M, 2 locked gem slots +1.1% survival for 22.5M, The Art of Peace +0.7% survival for 50.9M. Left out: Counter-Strike, Rejuvenate.
+
+Rebuild the gem amounts with `tools/recipes/build_gems.py`. After a patch adds a book, `UpgradeWorthTest` fails until `enchant_worth.tsv` judges it.
+
+## Not settled
+
+- The totals of a real endgame player per job. A look at a few profiles would replace our estimates.
+- Which **ultimate** enchantment to take stays the player's choice: it depends on the class and the boss.
+- The list judges for a finished player. Early on, plain damage and survival are worth more than here. That order is not worked out.
+- Attributes, pets, accessories and essence shop perks come before most of this list, the forum players say. One list over all of them would be the
+  next step, if Marc wants it.

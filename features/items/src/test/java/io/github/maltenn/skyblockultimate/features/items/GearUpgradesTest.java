@@ -36,8 +36,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 class GearUpgradesTest {
     private static final MenuContents INVENTORY = new MenuContents(Optional.empty(), List.of());
-    private static final SkyblockItem HELMET = item("TEST_HELMET", ",\"modifier\":\"pure\",\"rarity_upgrades\":1", "EPIC HELMET");
-    private static final SkyblockItem BOOTS = item("TEST_BOOTS", ",\"modifier\":\"pure\",\"hot_potato_count\":4", "LEGENDARY BOOTS");
+    private static final SkyblockItem HELMET = item("TEST_HELMET", ",\"modifier\":\"pure\",\"rarity_upgrades\":1", "Strength: +100", "EPIC HELMET");
+    private static final SkyblockItem BOOTS = item("TEST_BOOTS", ",\"modifier\":\"pure\",\"hot_potato_count\":4", "Strength: +100", "LEGENDARY BOOTS");
     private static final SkyblockItem SWORD = item("TEST_SWORD", ",\"modifier\":\"sharp\",\"hot_potato_count\":15", "LEGENDARY SWORD");
 
     @TempDir Path folder;
@@ -108,18 +108,19 @@ class GearUpgradesTest {
         String open = drawn();
         assertTrue(open.contains("Boots: 6 Hot Potato Books") && open.contains("300k"), open);
         assertTrue(open.contains("Sword: Recombobulator") && open.contains("With your purse"), open);
-        assertFalse(open.contains("Art of War"), "only for a finished item: " + open);
-        // Recombobulators for boots and sword are the last two rows.
-        click(5);
+        assertTrue(open.contains("+2.8%"), open);
+        // Recombobulators for sword and boots are the third and fourth row.
+        click(3);
         assertEquals("RECOMBOBULATOR_3000", game.kernel().settings().get(ShoppingList.ITEMS));
-        click(6);
+        click(4);
         assertEquals("RECOMBOBULATOR_3000:2", game.kernel().settings().get(ShoppingList.ITEMS));
-        click(5);
+        click(3);
         assertEquals("RECOMBOBULATOR_3000:1", game.kernel().settings().get(ShoppingList.ITEMS));
         assertTrue(parts().stream().allMatch(part -> part.click().isEmpty()), "never sends anything");
         game.kernel().settings().set(Setting.toggle("items.shopping_list.enabled", true), false);
         game.kernel().features().refresh();
-        assertEquals(1, parts().stream().filter(part -> part.local().isPresent()).count(), "no list to add to");
+        // What is left is the button and the page.
+        assertEquals(2, parts().stream().filter(part -> part.local().isPresent()).count(), "no list to add to");
         click(0);
         assertFalse(drawn().contains("Hot Potato"));
     }
@@ -130,24 +131,25 @@ class GearUpgradesTest {
         game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5; RECOMBOBULATOR_3000");
         wear();
         click(0);
-        click(5);
+        click(3);
         assertEquals("Coal:5", game.kernel().settings().get(ShoppingList.ITEMS), "one click takes it off");
-        click(5);
-        click(6);
+        click(3);
+        click(4);
         assertEquals("Coal:5; RECOMBOBULATOR_3000:2", game.kernel().settings().get(ShoppingList.ITEMS));
         // Taken off the buy list by hand in between: the rows follow the list, not what they remember.
         game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5");
-        click(6);
+        click(4);
         assertEquals("Coal:5; RECOMBOBULATOR_3000", game.kernel().settings().get(ShoppingList.ITEMS));
     }
 
     @Test
-    void everyPieceInOneListCheapestFirst() {
+    void everyPieceInOneListMostGainPerCoinFirst() {
         var prices = new FixedPrices();
         prices(prices);
         var plan = GearUpgrades.plan(List.of(HELMET, BOOTS, SWORD, item("OLD", "", "COMMON BOOTS")), prices, null, false);
-        assertEquals(List.of("Boots: 6 Hot Potato Books", "Helmet: 10 Hot Potato Books", "Helmet: 5 Fuming Potato Books",
-                "Boots: 5 Fuming Potato Books", "Boots: Recombobulator", "Sword: Recombobulator"),
+        assertEquals(List.of("Helmet: 10 Hot Potato Books", "Boots: 6 Hot Potato Books", "Sword: Recombobulator", "Boots: Recombobulator",
+                "Helmet: 5 Fuming Potato Books", "Boots: 5 Fuming Potato Books", "Sword: The Art of War",
+                "Helmet: The Art of Peace", "Boots: The Art of Peace"),
                 plan.rows().stream().map(GearUpgrades.Row::label).toList());
         assertTrue(plan.table().isEmpty());
         assertEquals(List.of("Helmet"), GearUpgrades.plan(List.of(HELMET), prices, null, true).table());
@@ -197,7 +199,7 @@ class GearUpgradesTest {
         assertTrue(drawn().contains("Open /equipment"), "no slot was read yet: " + drawn());
         visit(WornReaderTest.stats(), item("MOLTEN_NECKLACE", ",\"rarity_upgrades\":1", "EPIC NECKLACE"),
                 item("DAVIDS_CLOAK", ",\"rarity_upgrades\":1", "MYTHIC CLOAK"),
-                item("IMPLOSION_BELT", "", "EPIC BELT"), item("MANTICORE_CLAW", ",\"rarity_upgrades\":1", "LEGENDARY GLOVES"));
+                item("IMPLOSION_BELT", "", "Strength: +100", "EPIC BELT"), item("MANTICORE_CLAW", ",\"rarity_upgrades\":1", "LEGENDARY GLOVES"));
         String open = drawn();
         assertFalse(open.contains("Open /equipment"), "all four are read: " + open);
         assertTrue(open.contains("Belt: Recombobulator"), open);
@@ -220,7 +222,7 @@ class GearUpgradesTest {
     void equipmentKeepsItsUpgrades() {
         var cloak = item("TEST_CLOAK", ",\"rarity_upgrades\":1,\"upgrade_level\":4,\"enchantments\":{\"ultimate_wisdom\":3,"
                 + "\"growth\":5},\"gems\":{\"JADE_0\":\"FINE\",\"unlocked_slots\":[\"JADE_0\",\"AMBER_0\"]}",
-                "This item can be reforged!", "a LEGENDARY CLOAK a");
+                "Strength: +10", "This item can be reforged!", "a LEGENDARY CLOAK a");
         var slot = WornSlot.worn("TEST_CLOAK", "Cloak", "CLOAK").withFacts(WornFacts.of(cloak));
         var book = new WornBook();
         book.apply("main", new WornReading("menu", Map.of(WornKind.CLOAK, slot)), 5);
@@ -236,6 +238,7 @@ class GearUpgradesTest {
         assertEquals(cloak.stars(), read.stars());
         var prices = new FixedPrices();
         prices(prices);
+        assertEquals("damage", UpgradeWorth.job(read, "CLOAK"), "its stats say what it is for");
         assertEquals(MissingUpgrades.of(cloak, "CLOAK", prices, null), MissingUpgrades.of(read, "CLOAK", prices, null));
         // The same piece seen again without its stack keeps them, a save from before them still loads.
         stored.apply("main", new WornReading("menu", Map.of(WornKind.CLOAK, WornSlot.worn("TEST_CLOAK", "Cloak", "CLOAK"))), 9);
