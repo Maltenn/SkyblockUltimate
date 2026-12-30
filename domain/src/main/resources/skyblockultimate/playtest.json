@@ -225,6 +225,29 @@
           "optional": true
         },
         {
+          "id": "dyes",
+          "title": "Dyes",
+          "where": "Vincent in the Hub",
+          "todo": [
+            "Record with /sbu record and open Vincent's dye shop",
+            "Hover a dye that is more common this year",
+            "Open his Dye Guide and hover a dye you had",
+            "Type /sbu dyes and look at both dyes"
+          ],
+          "judge": [
+            "The year line names the same three dyes",
+            "The dye you had is in the last group, with its count",
+            "Counts fit what you did since the mod is installed"
+          ],
+          "features": [
+            "qol-dyes"
+          ],
+          "enable": [
+            "everyday.dyes"
+          ],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",
