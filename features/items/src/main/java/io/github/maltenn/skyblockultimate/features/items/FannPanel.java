@@ -140,6 +140,10 @@ final class FannPanel {
     }
 
     private void compare(List<Element> rows, FannPlan plan) {
+        var pet = current.pet().orElseThrow().info();
+        PetLevelQuote.offerRate(pet.type(), pet.tier(), prices).ifPresent(rate ->
+                rows.add(Ui.row("Level 100 offer", costText(rate),
+                        rate < plan.coinsPerXp() ? Tone.ACCENT : Tone.NEUTRAL)));
         if (!current.type().isEmpty() && (plan.coinsPerXp() > 0 || current.type().equals("Free"))) {
             rates.put(current.type(), new Rate(plan.coinsPerXp(), current.daily()));
         }
