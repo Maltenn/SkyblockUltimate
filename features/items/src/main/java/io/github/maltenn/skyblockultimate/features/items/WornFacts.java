@@ -49,18 +49,22 @@ final class WornFacts {
                 .anyMatch(line -> ReforgePatterns.CAN_REFORGE.compiled().matcher(line.strip()).matches());
         return String.join("|", item.rarity().map(Rarity::name).orElse(""), item.type(), item.recombobulated() ? "1" : "0",
                 item.reforge().orElse(""), Integer.toString(item.stars()), reforges ? "1" : "0",
-                pairs(item.enchantments()), pairs(item.gems()), String.join(",", item.unlockedGemSlots()));
+                pairs(item.enchantments()), pairs(item.gems()), String.join(",", item.unlockedGemSlots()), stats(item));
     }
 
     /** The piece as far as its upgrades go. Empty for one seen before they were kept. */
     static Optional<SkyblockItem> read(WornSlot slot) {
         String[] f = slot.facts().split("\\|", -1);
-        if (f.length != 9) return Optional.empty();
+        if (f.length != 9 && f.length != 10) return Optional.empty();
+        // What its own stats are says what it is for. Pieces seen before 2026-12-30 were kept without them.
+        var lore = new ArrayList<String>();
+        if (f.length == 10 && !f[9].isEmpty()) lore.addAll(List.of(f[9].split(";")));
+        if (f[5].equals("1")) lore.add("This item can be reforged!");
         try {
             var enchantments = new TreeMap<String, Integer>();
             map(f[6]).forEach((id, level) -> enchantments.put(id, Integer.parseInt(level)));
             return Optional.of(new SkyblockItem(slot.skyblockId().orElse(""), Optional.empty(), slot.name(),
-                    f[5].equals("1") ? List.of("This item can be reforged!") : List.of(), 1,
+                    lore, 1,
                     f[0].isEmpty() ? Optional.empty() : Optional.of(Rarity.valueOf(f[0])), f[1], f[2].equals("1"),
                     f[3].isEmpty() ? Optional.empty() : Optional.of(f[3]), Integer.parseInt(f[4]), 0, false,
                     enchantments, map(f[7]), f[8].isEmpty() ? List.of() : List.of(f[8].split(",")), Optional.empty(),
@@ -68,6 +72,12 @@ final class WornFacts {
         } catch (IllegalArgumentException damaged) {
             return Optional.empty();
         }
+    }
+
+    private static String stats(SkyblockItem item) {
+        return ReforgeJobs.own(item).entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(12)
+                .map(stat -> stat.getKey() + ": +" + String.format(java.util.Locale.ROOT, "%.1f", stat.getValue()))
+                .collect(Collectors.joining(";"));
     }
 
     private static String pairs(Map<String, ?> values) {

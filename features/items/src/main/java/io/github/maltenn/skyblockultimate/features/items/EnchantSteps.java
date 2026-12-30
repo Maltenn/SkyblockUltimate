@@ -85,6 +85,10 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
     }
 
     static EnchantSteps of(SkyblockItem item, String type, Prices prices) {
+        return of(item, type, prices, UpgradeWorth.of(item, type));
+    }
+
+    static EnchantSteps of(SkyblockItem item, String type, Prices prices, UpgradeWorth worth) {
         List<Missing> steps = new ArrayList<>();
         List<String> table = new ArrayList<>();
         var books = EnchantBooks.load();
@@ -96,24 +100,40 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
                 return;
             }
             int level = entry.getValue();
+            // What moves the player gains nothing from what hits harder, not even for free.
+            if (level < book.table() && worth.utility() && !useful(book, level, book.table(), worth)) return;
             if (level < book.table()) table.add(book.name() + " " + Format.roman(book.table()));
-            else if (level < top(book) && fits(book, item, type, false)) steps.add(next(book, level, prices));
+            else if (level < top(book) && fits(book, item, type, false)) steps.add(next(book, level, worth, prices));
         });
         for (Choice open : books.open(item, type)) {
-            var wanted = open.books().stream().filter(book -> book.table() > 0 || fits(book, item, type, true)).toList();
+            List<Book> wanted = new ArrayList<>(open.books().size());
+            boolean fromTable = false;
+            boolean turbo = true;
+            for (Book book : open.books()) {
+                if (book.table() <= 0 && !fits(book, item, type, true)) continue;
+                wanted.add(book);
+                fromTable |= book.table() > 0;
+                turbo &= book.id().startsWith("turbo_");
+            }
             if (wanted.isEmpty()) continue;
-            Choice choice = new Choice(wanted);
+            Choice choice = wanted.size() == open.books().size() ? open : new Choice(wanted);
             if (choice.books().getFirst().ultimate()) {
                 steps.add(new Missing("An ultimate enchantment", OptionalDouble.empty(), Kind.CHOICE, Map.of(), ""));
-            } else if (choice.books().stream().anyMatch(book -> book.table() > 0)) {
-                table.add(choice.label());
-            } else if (choice.books().stream().allMatch(book -> book.id().startsWith("turbo_"))) {
-                steps.add(turbo(open, item, prices));
+            } else if (fromTable) {
+                if (!worth.utility() || choice.books().stream().anyMatch(book -> useful(book, 0, book.table(), worth))) {
+                    table.add(choice.label());
+                }
+            } else if (turbo) {
+                steps.add(turbo(open, item, worth, prices));
             } else {
-                steps.add(first(choice, prices));
+                steps.add(first(choice, worth, prices));
             }
         }
         return new EnchantSteps(steps, table);
+    }
+
+    private static boolean useful(Book book, int from, int to, UpgradeWorth worth) {
+        return worth.book(book.id(), from, to).filter(UpgradeWorth.Gain::useful).isPresent();
     }
 
     /** The Bazaar's names of a book by level. The tooltip asks for them on every new hover. */
@@ -130,6 +150,19 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
     private static int top(Book book) {
         Cap cap = CAPS.get(book.id());
         return cap == null ? book.top() : Math.max(book.top(), cap.level());
+    }
+
+    private static Missing next(Book book, int level, UpgradeWorth worth, Prices prices) {
+        Missing step = next(book, level, prices);
+        return step.worth(worth.book(book.id(), level, stepLevel(step, book, level)));
+    }
+
+    /** Where nobody sells the next level, the step goes to the first one that is sold. */
+    private static int stepLevel(Missing step, Book book, int level) {
+        for (int to = level + 1; to <= top(book); to++) {
+            if (step.label().equals(book.name() + " " + Format.roman(to))) return to;
+        }
+        return level + 1;
     }
 
     private static Missing next(Book book, int level, Prices prices) {
@@ -209,17 +242,36 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
      * A tool takes one Turbo book, and only the one of the crop it cuts does anything. The cheapest of all of them
      * is a book for another crop, so without a known crop there is no price and nothing to put on the shopping list.
      */
-    private static Missing turbo(Choice choice, SkyblockItem item, Prices prices) {
+    private static Missing turbo(Choice choice, SkyblockItem item, UpgradeWorth worth, Prices prices) {
         for (var crop : CROPS.entrySet()) {
             if (!item.id().contains(crop.getKey())) continue;
             var own = choice.books().stream().filter(book -> book.id().equals(crop.getValue())).toList();
-            if (!own.isEmpty()) return first(new Choice(own), prices);
+            if (!own.isEmpty()) return first(new Choice(own), worth, prices);
         }
         return new Missing("The Turbo book of your crop", OptionalDouble.empty(), Kind.STEP, Map.of(), "");
     }
 
-    /** The first level of the cheapest of them. A book nobody offers is left unpriced. */
-    private static Missing first(Choice choice, Prices prices) {
+    /**
+     * The first level of the one that gives most for its price, by name. Where none can be rated, the cheapest of them.
+     * A book nobody offers is left unpriced.
+     */
+    private static Missing first(Choice choice, UpgradeWorth worth, Prices prices) {
+        List<Missing> each = new ArrayList<>(choice.books().size());
+        for (Book book : choice.books()) {
+            Missing step = cheapest(choice.books().size() == 1 ? choice : new Choice(List.of(book)), prices);
+            int level = Math.max(1, book.bazaar());
+            for (String part : step.parts().keySet()) level = Integer.parseInt(part.substring(part.lastIndexOf('_') + 1));
+            step = step.worth(worth.book(book.id(), 0, level));
+            if (step.gain().isEmpty()) return cheapest(choice, prices);
+            each.add(step);
+        }
+        boolean market = prices.valuation() == Valuation.MARKET;
+        Missing best = each.stream().max(java.util.Comparator.comparing((Missing step) -> step.gain().orElseThrow().useful())
+                .thenComparingDouble(step -> step.value(market))).orElseThrow();
+        return best.kind() == Kind.FROM ? best.as(Kind.STEP) : best;
+    }
+
+    private static Missing cheapest(Choice choice, Prices prices) {
         Offer best = null;
         for (Book book : choice.books()) {
             for (int level = Math.max(1, book.bazaar()); level <= book.top(); level++) {

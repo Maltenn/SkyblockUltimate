@@ -80,7 +80,7 @@ record EnchantBooks(Map<String, Book> books) {
         for (Book book : books.values()) {
             if (!book.types().contains(type) || applied.contains(book.id()) || book.table() + book.bazaar() == 0
                     || turbo && book.id().startsWith("turbo_") || ultimate && book.ultimate()
-                    || applied.stream().anyMatch(enchant -> conflict(book, enchant))) {
+                    || conflict(book, applied)) {
                 continue;
             }
             free.add(book);
@@ -88,7 +88,8 @@ record EnchantBooks(Map<String, Book> books) {
         List<Choice> choices = new ArrayList<>();
         while (!free.isEmpty()) {
             Book first = free.removeFirst();
-            List<Book> same = new ArrayList<>(List.of(first));
+            List<Book> same = new ArrayList<>(2);
+            same.add(first);
             for (var rest = free.iterator(); rest.hasNext();) {
                 Book book = rest.next();
                 if (either(first, book)) {
@@ -104,6 +105,14 @@ record EnchantBooks(Map<String, Book> books) {
     private static boolean either(Book first, Book book) {
         return first.conflicts().contains(book.id()) || first.ultimate() && book.ultimate()
                 || first.id().startsWith("turbo_") && book.id().startsWith("turbo_");
+    }
+
+    /** A loop, not a stream: this runs for every book on every new hover. */
+    private boolean conflict(Book book, Set<String> applied) {
+        for (String enchant : applied) {
+            if (conflict(book, enchant)) return true;
+        }
+        return false;
     }
 
     private boolean conflict(Book book, String applied) {
