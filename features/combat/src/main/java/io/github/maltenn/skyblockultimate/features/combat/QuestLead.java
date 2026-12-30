@@ -260,7 +260,8 @@ final class QuestLead {
 
     private void sample() {
         waited++;
-        if (!there && ++idle >= PATIENCE) stop();
+        // Nobody sees whether the player still looks for something that lies anywhere, so that has longer.
+        if ((!there || target == null) && ++idle >= (target == null && goal != null ? 5 * PATIENCE : PATIENCE)) stop();
         else update();
     }
 
@@ -306,7 +307,7 @@ final class QuestLead {
                 return;
             }
             there = true;
-            idle = 0;
+            if (target != null) idle = 0;
             hide();
             rest();
             return;

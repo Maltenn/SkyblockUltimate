@@ -100,9 +100,9 @@ final class QuestNeeds {
             }
             case "Mana Ray" -> need(steps, now.mana != null && now.mana >= MANA, "Enough mana",
                     "Have 1,200 mana" + (now.mana == null ? "" : " · you have " + number(now.mana)));
-            case "Obfuscated-1" -> bait(steps, now, "Corrupted Bait", "corrupted");
-            case "Obfuscated-2" -> bait(steps, now, "an Obfuscated-1 as bait", "obfuscated-1", "obfuscated_fish_1");
-            case "Obfuscated-3" -> bait(steps, now, "an Obfuscated-2 as bait", "obfuscated-2", "obfuscated_fish_2");
+            case "Obfuscated-1" -> bait(steps, now, "Corrupted Bait", "corrupted bait");
+            case "Obfuscated-2" -> bait(steps, now, "an Obfuscated-1 as bait", "obfuscated 1", "obfuscated fish 1");
+            case "Obfuscated-3" -> bait(steps, now, "an Obfuscated-2 as bait", "obfuscated 2", "obfuscated fish 2");
             case "Gusher" -> {
                 String left = now.seconds == null ? "" : " · about " + AshfangCard.duration(now.seconds);
                 switch (now.window) {
@@ -121,7 +121,12 @@ final class QuestNeeds {
     }
 
     private static void bait(List<Step> steps, Now now, String text, String... names) {
-        String used = now.bait.toLowerCase(Locale.ROOT);
+        if (now.bait.isEmpty()) {
+            tip(steps, "Use " + text);
+            return;
+        }
+        // "Obfuscated Fish 1 Bronze", its id or its name in the chat.
+        String used = now.bait.toLowerCase(Locale.ROOT).replace('_', ' ').replace('-', ' ');
         boolean on = false;
         for (String name : names) on |= used.contains(name);
         need(steps, on, "The right bait is on", "Use " + text);
@@ -163,6 +168,7 @@ final class QuestNeeds {
         if (now.armor) steps.add(new Step("Take off your armor", TODO));
         tip(steps, "Talk to Master Tao" + (at < 0 ? "" : ", pick " + name.substring(0, at)));
         if (rank > 0) tip(steps, "Reach " + number(rank * 200L) + " points");
+        if (!now.armor) tip(steps, "Fight without armor");
     }
 
     private static String number(long value) {

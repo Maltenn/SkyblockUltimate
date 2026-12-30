@@ -42,7 +42,9 @@ class QuestNeedsTest {
         assertEquals("DONE Enough mana\n", steps("Mana Ray", with(rod, 1200L, "", "", "", "")));
         assertEquals("TODO Use Corrupted Bait\n", steps("Obfuscated-1", with(rod, null, "Fish Bait", "", "", "")));
         assertEquals("DONE The right bait is on\n", steps("Obfuscated-1", with(rod, null, "Corrupted Bait", "", "", "")));
-        assertEquals("DONE The right bait is on\n", steps("Obfuscated-2", with(rod, null, "OBFUSCATED_FISH_1_BRONZE", "", "", "")));
+        assertEquals("DONE The right bait is on\n", steps("Obfuscated-2", with(rod, null, "Obfuscated Fish 1 Bronze", "", "", "")));
+        assertEquals("TODO Use an Obfuscated-2 as bait\n", steps("Obfuscated-3", with(rod, null, "Obfuscated Fish 1 Bronze", "", "", "")));
+        assertEquals("TIP Use Corrupted Bait\n", steps("Obfuscated-1", with(rod, null, "", "", "", "")), "nobody knows");
         assertEquals("TODO Use a Starter Lava Rod\n", steps("Vanille", with(rod, null, "", "", "", "")));
         assertEquals("TODO Starter Lava Rod without enchantments\n",
                 steps("Vanille", with(bag(item("STARTER_LAVA_ROD", Map.of("lure", 1))), null, "", "", "", "")));
@@ -64,7 +66,7 @@ class QuestNeedsTest {
         assertTrue(steps("Ashfang", with(null, null, "", "", "", "alive")).startsWith("DONE Alive now"));
         assertEquals("TODO Take off your armor\nTIP Talk to Master Tao, pick Force\nTIP Reach 800 points\n",
                 steps("Force Rank A", new Now(null, true, null, "", "", null, "", b -> "", b -> null, null)));
-        assertEquals("TIP Talk to Master Tao, pick Mastery\n", steps("Mastery Rank F", Now.UNKNOWN));
+        assertEquals("TIP Talk to Master Tao, pick Mastery\nTIP Fight without armor\n", steps("Mastery Rank F", Now.UNKNOWN));
         assertTrue(steps("Kill Kuudra Hot Tier", Now.UNKNOWN).contains("A higher tier counts too"));
         assertFalse(steps("Kill Kuudra Infernal Tier", Now.UNKNOWN).contains("higher"));
         assertFalse(steps("Rescue Mission", Now.UNKNOWN).isEmpty());

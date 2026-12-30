@@ -309,7 +309,7 @@ public final class CrimsonQuests implements Feature {
     /** From the Hollow with a finished quest, or on with the plan. */
     private void back() {
         var finished = FINISHED.of(values);
-        if (settings.get(LEAD) && lead.resume(book)) {
+        if (lead.resume(book)) {
             finished.at = null;
             return;
         }
@@ -436,8 +436,9 @@ public final class CrimsonQuests implements Feature {
     }
 
     private QuestNeeds.Now now(FactionQuest quest) {
-        boolean armor = values.get(SkyblockValues.ARMOR_HELMET).isPresent() || values.get(SkyblockValues.ARMOR_CHESTPLATE).isPresent()
-                || values.get(SkyblockValues.ARMOR_LEGGINGS).isPresent() || values.get(SkyblockValues.ARMOR_BOOTS).isPresent();
+        // Said when it matters: on the way they need it.
+        boolean armor = quest.category() == FactionQuest.Category.Dojo && lead.there() && lead.quest() == quest && (values.get(SkyblockValues.ARMOR_HELMET).isPresent() || values.get(SkyblockValues.ARMOR_CHESTPLATE).isPresent()
+                || values.get(SkyblockValues.ARMOR_LEGGINGS).isPresent() || values.get(SkyblockValues.ARMOR_BOOTS).isPresent());
         Double buy = null;
         if (quest.open(FactionQuest.Category.Fetch) && prices.valuation() != Valuation.NPC) {
             var each = prices.idForName(quest.name()).map(prices::bazaarBuy).orElse(OptionalDouble.empty());

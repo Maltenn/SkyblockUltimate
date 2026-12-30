@@ -535,6 +535,32 @@ class QuestLeadTest {
     }
 
     @Test
+    void whatLiesAnywhereDoesNotStayForever() {
+        feet = board(KeyFaction.MAGE);
+        tab("Mage", " ✖ Sulphur x10");
+        page("Community Center", "Fetch", false);
+        assertEquals("Sulphur", card().quest().name());
+        game.ticks(6000);
+        assertEquals("Sulphur", card().quest().name());
+        game.ticks(6100);
+        assertTrue(values.get(CrimsonQuests.NEXT).isEmpty());
+    }
+
+    /** Who asked for the way keeps it after a warp, also when it does not come by itself. */
+    @Test
+    void askedForItGoesOnWithoutTheSetting() {
+        settings.set(CrimsonQuests.LEAD, false);
+        tab("Mage", " ✖ Force Rank A");
+        game.services().modCommands().run("faction force");
+        warp("mini7A", "crimson_isle");
+        tab("Mage", " ✖ Force Rank A");
+        assertEquals("Force Rank A", card().quest().name());
+        settings.set(CrimsonQuests.LEAD, true);
+        settings.set(CrimsonQuests.LEAD, false);
+        assertTrue(values.get(CrimsonQuests.NEXT).isEmpty());
+    }
+
+    @Test
     void theListBesideTheBoard() {
         feet = board(KeyFaction.MAGE);
         tab("Mage", " ✖ Force Rank A", " ✖ Sulphur x10", " ✔ Moldfin x1", " ✖ Mana Ray x2");
