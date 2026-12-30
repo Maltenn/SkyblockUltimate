@@ -33,6 +33,9 @@ public final class AuctionCompare implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ALERT);
     public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 12, 1, 48);
 
+    /** A price only this far above the market is no reason for a warning. */
+    static final long SMALL = 100_000;
+
     private enum Screen { BROWSER, VIEW, CONFIRM, OWN, NONE }
     record Quote(AuctionListing listing, FairPrice.Verdict verdict, OptionalDouble estimate) {}
     private Values values;
@@ -62,6 +65,9 @@ public final class AuctionCompare implements Feature {
     private final Map<SkyblockItem, Quote> tooltips = new HashMap<>();
     private Map<Integer, SlotDecoration> marks = Map.of();
     private long stale;
+    /** What the button that buys says while the listing is overpriced. */
+    private List<Tooltips.MenuLine> warning = List.of();
+    private final Set<Integer> buttons = new HashSet<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -101,9 +107,12 @@ public final class AuctionCompare implements Feature {
             if (last != null) refresh(context);
         });
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), (menu, item) ->
+                !warning.isEmpty() && buttons.contains(item.slot()) && last != null
+                        && menu.equals(last.menu().orElse(null)) ? warning : List.of()));
         context.own(this::unsubscribe);
         for (Setting<?> setting : List.of(SLOTS, PERCENT_TEXT, CHEAP_PERCENT, OVER_PERCENT, CLASSIC,
-                UPGRADES, ItemValue.STARS, OWN, PETS, MAX_AGE_HOURS, PANEL)) {
+                UPGRADES, ItemValue.STARS, OWN, PETS, MAX_AGE_HOURS, PANEL, ALERT)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         refresh(context);
@@ -153,6 +162,8 @@ public final class AuctionCompare implements Feature {
         card = null;
         if (slots != null && !marks.isEmpty()) renewSlots();
         marks = Map.of();
+        warning = List.of();
+        buttons.clear();
         live.forEach(ValuePublisher::clear);
         deals.clear();
         cache.clear();
@@ -245,6 +256,8 @@ public final class AuctionCompare implements Feature {
             }
         }
         last = contents;
+        warning = List.of();
+        buttons.clear();
         tooltips.clear();
         var verdicts = new HashMap<Integer, FairPrice.Verdict>();
         Quote deal = null;
@@ -331,13 +344,18 @@ public final class AuctionCompare implements Feature {
         for (var button : menu.items()) {
             boolean buy = screen == Screen.CONFIRM ? ItemPatterns.CONFIRM.compiled().matcher(button.name()).matches()
                     : button.lore().stream().anyMatch(line -> VIEW_PRICE.compiled().matcher(line.strip()).matches());
-            if (buy) marks.put(button.slot(), marks.get(listing.slot()));
+            if (!buy) continue;
+            marks.put(button.slot(), marks.get(listing.slot()));
+            buttons.add(button.slot());
+        }
+        double lost = listing.price() - v.reference();
+        boolean warn = settings.get(ALERT) && !v.uncertain() && lost >= SMALL;
+        if (warn) {
+            warning = List.of(new Tooltips.MenuLine(-1, new TooltipLine("You pay " + Format.coins(lost) + " more than the "
+                    + basis(v) + " of " + Format.coins(v.reference()), TooltipLine.RED)));
         }
         if (v.uncertain() || !remembered.warned().add(screen)) return;
-        if (settings.get(ALERT) && screen == Screen.CONFIRM) {
-            alerts.title("Overpriced +" + v.percent() + "%", 1.5);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-        }
+        if (warn && screen == Screen.CONFIRM && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("items.ah_overpriced"), Map.of("item", item.name(), "item_id", item.id(),
                 "price", listing.price(), "ceiling", v.reference(), "percent", v.percent(),
                 "stage", screen == Screen.VIEW ? "view" : "confirm"));
@@ -372,12 +390,7 @@ public final class AuctionCompare implements Feature {
             } else quote = judge(listing.get(), screen == Screen.OWN);
         }
         var v = quote.verdict();
-        String basis = switch (v.basis()) {
-            case "lowest" -> "lowest BIN";
-            case "npc" -> "NPC price";
-            case "estimate" -> "estimated value";
-            default -> "usual price";
-        };
+        String basis = basis(v);
         String text;
         if (v.cheap()) text = apart(v) + basis + " " + Format.coins(v.reference());
         else if (v.over()) {
@@ -387,6 +400,15 @@ public final class AuctionCompare implements Feature {
         else text = "Price not checked";
         if (!v.reason().isEmpty()) text += " · " + v.reason();
         return List.of(new TooltipLine(text, v.cheap() ? TooltipLine.GREEN : v.over() ? TooltipLine.RED : TooltipLine.GRAY));
+    }
+
+    private static String basis(FairPrice.Verdict v) {
+        return switch (v.basis()) {
+            case "lowest" -> "lowest BIN";
+            case "npc" -> "NPC price";
+            case "estimate" -> "estimated value";
+            default -> "usual price";
+        };
     }
 
     /** "20% below ", "5% above " or "same as ", to read on into what the price is compared with. */

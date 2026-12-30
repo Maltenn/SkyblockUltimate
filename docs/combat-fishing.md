@@ -6429,6 +6429,11 @@ ray are ignored for 18 seconds. A final dig closes the watch.
 | (255, 255, 0) | 112–282 |
 | (255, 0, 0) | 281–600 |
 
+**The distance in words.** The arrow's color means distance, but players read it as the kind of burrow. So the words stand
+over the arrow: **Near · up to 117 blocks** (green), **Medium · 112 to 282 blocks** (yellow), **Far · over 280 blocks** (red).
+They go with the next dig, 12 blocks away, or after 18 seconds. `arrow_words` starts on and needs `arrow`. The
+value `diana.arrow_range` gives `near`, `medium` or `far` for the same time.
+
 From the dug block centre, follow the shaft direction in 3D to the measured Hub
 boundary. Step by whole blocks along the shortest axis spanning at least a block.
 Keep in-band block centres within 0.00001 block of the line per block travelled.
