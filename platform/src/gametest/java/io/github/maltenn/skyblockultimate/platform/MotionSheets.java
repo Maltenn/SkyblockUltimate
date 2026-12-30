@@ -565,20 +565,6 @@ final class MotionSheets {
             context.runOnClient(client -> say2(id, content));
             rest(clock);
         }
-        if (look.equals("overhaul")) {
-            List<BufferedImage> colors = new ArrayList<>();
-            for (String item : List.of("minecraft:totem_of_undying", "minecraft:diamond_sword", "minecraft:emerald", "minecraft:redstone_block",
-                    "minecraft:amethyst_shard", "minecraft:golden_apple", "WARDEN_HEART", "SCYTHE_BLADE", "minecraft:glow_berries",
-                    "minecraft:trident", "NECRON_HANDLE", "minecraft:music_disc_pigstep")) {
-                say(id, content, drop(Element.Reveal.Scene.PARTY, item, item.substring(item.indexOf(':') + 1), 0xFF55FF));
-                step(clock, 0);
-                step(clock, 280);
-                context.waitTicks(20);
-                step(clock, 420);
-                colors.add(shot(dropArea()));
-            }
-            compose("party-colors", colors);
-        }
         context.runOnClient(client -> shown.get().close());
         context.waitTicks(2);
         hold(false);

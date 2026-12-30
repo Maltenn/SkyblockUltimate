@@ -235,7 +235,7 @@ function lift(v) {
 function dropped(v) {
   const look = v["everyday.collection_log.banner_look"];
   const words = [S("gold", "Aspect of the End"), S("soft small", "Zealot 3/9")];
-  if (look === "party") return el("div", "drop party", el("i", "bits"), item("sword", 32), ...words);
+  if (look === "party") return el("div", "drop party", item("sword", 32), ...words);
   if (look === "door") return el("div", "drop door", el("i", "half"), el("div", "lit", item("sword", 32), ...words), el("i", "half"));
   if (look === "card") return el("div", "drop plain", item("sword", 16), el("div", "col", ...words));
   return el("div", "drop plain slots", ...words, el("div", "row", ...["chest", "sword", "compass"].map((name) => el("i", name === "sword" ? "well on" : "well", item(name, 14)))));

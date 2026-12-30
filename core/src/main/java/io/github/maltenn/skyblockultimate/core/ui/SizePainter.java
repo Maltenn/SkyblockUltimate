@@ -111,16 +111,6 @@ public final class SizePainter implements Painter {
     }
 
     @Override
-    public int[] colors(String itemId) {
-        return target.colors(itemId);
-    }
-
-    @Override
-    public int[][] fragments(String itemId) {
-        return target.fragments(itemId);
-    }
-
-    @Override
     public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         target.worn(pieces, x, y, width, height);
     }

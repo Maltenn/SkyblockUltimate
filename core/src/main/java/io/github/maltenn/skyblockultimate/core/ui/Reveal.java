@@ -5,8 +5,8 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 
 /**
- * A new drop shown off (round 18): a party with confetti in the item's own colours, or two stone doors that slide
- * apart. Both end with the item flying into its slot of the collection. Drawn from the time since it began, like
+ * A new drop shown off (round 18): a party with a large name, or two stone doors that slide apart. In
+ * both the item builds itself from its own blocks. Both end with the item flying into its slot of the collection. Drawn from the time since it began, like
  * {@link Landing}, and never outside their own box.
  */
 final class Reveal {
@@ -37,23 +37,8 @@ final class Reveal {
     private static final double SHUT_REST = 260;
     private static final Easing HEAVY = Easing.cubicBezier(0.62f, 0, 0.28f, 1);
     private static final Easing FALL_SHUT = Easing.cubicBezier(0.6f, 0, 0.9f, 0.5f);
-    private static final Easing POP = Easing.cubicBezier(0.2f, 1.5f, 0.4f, 1);
     private static final int WARM = 0xFFFFD58A;
     private static final int GLARE = 0xFFFFF3D6;
-
-    /** How the item comes. */
-    enum Style { CHIPS, BLOCKS, CLEAN }
-
-    /** Being chosen: the game test films each. */
-    private static Style style(RevealPlan plan) {
-        String wanted = System.getProperty("sbu.dropStyle", "");
-        for (Style style : Style.values()) {
-            if (style.name().equalsIgnoreCase(wanted)) {
-                return style;
-            }
-        }
-        return Style.CHIPS;
-    }
 
     private Reveal() {
     }
@@ -82,7 +67,6 @@ final class Reveal {
     private static void party(Painter out, RevealPlan plan, double elapsed, boolean still) {
         double leaves = plan.millis() > 0 ? plan.millis() - 260 : Double.MAX_VALUE;
         float there = still ? 1 : 1 - part(elapsed, leaves, 240);
-        float here = still ? 1 : POP.apply(part(elapsed, 60, 420));
         float grown = still ? 1 : Easing.EASE_OUT.apply(part(elapsed, 0, 380)) * there;
         float cx = W / 2;
         float cy = 3 + ICON / 2;
@@ -101,18 +85,13 @@ final class Reveal {
         }
         double slots = slotsAt(plan);
         double into = still ? -1 : elapsed - slots;
-        Style style = style(plan);
-        if (style == Style.CHIPS && there >= 1) {
-            chips(out, plan, still ? 60_000 : elapsed - 60 - DROP_MS, into, cx, cy, 92, H - 2);
-        }
-        float dip = style == Style.CHIPS && !still ? dropped(elapsed - 60) : 0;
-        float size = ICON * (style == Style.CHIPS ? 1 : here) * (0.4f + 0.6f * there);
+        float size = ICON * (0.4f + 0.6f * there);
         if (into >= 0) {
             slots(out, plan, into, cx, cy, there);
-        } else if (style == Style.BLOCKS && !still && elapsed < 200 + STACK_MS) {
+        } else if (!still && elapsed < 200 + STACK_MS) {
             stack(out, plan, elapsed - 200, cx - ICON / 2, cy - ICON / 2);
         } else if (size >= 2 && there > 0.05f) {
-            out.item(plan.item(), cx - size / 2, cy - size / 2 + dip, size);
+            out.item(plan.item(), cx - size / 2, cy - size / 2, size);
         }
         out.layer();
         if (into >= 0) {
@@ -120,37 +99,15 @@ final class Reveal {
             return;
         }
         // The name comes down on its place, from large to its size.
-        double words = 420;
-        float named = still ? 1 : part(elapsed, words, 260);
+        float named = still ? 1 : part(elapsed, 420, 260);
         if (named > 0) {
             float half = plan.titleStyle().size() * 0.4f;
             words(out, plan.title(), plan.titleWidth(), plan.titleBase() + half, -half, plan.titleStyle(), bright,
                     named * there, 1 + 0.55f * (1 - Easing.EASE_OUT.apply(named)));
         }
-        float told = still ? 1 : part(elapsed, words + 240, 220);
+        float told = still ? 1 : part(elapsed, 660, 220);
         words(out, plan.line(), plan.lineWidth(), plan.lineBase() + 3 * (1 - told), 0, plan.lineStyle(), 0xFFE8EAFF,
                 told * there, 1);
-    }
-
-    /** Pieces of the item's own picture, or plain ones in its colours. */
-    private static int[][] looks(Painter out, RevealPlan plan) {
-        int[][] looks = out.fragments(plan.item());
-        return looks.length > 0 ? looks : Fragments.stone(plan.rgb(), 0xFFFFFFFF, 0xFF000000);
-    }
-
-    private static final double DROP_MS = 250;
-
-    /** How far above its place the item still is, {@code elapsed} milliseconds after it was let go; it gives a little as it hits. */
-    private static float dropped(double elapsed) {
-        float fell = part(elapsed, 0, DROP_MS);
-        return -(ICON + LINTEL) * (1 - fell * fell) + 2.5f * (float) Math.sin(Math.PI * part(elapsed, DROP_MS, 150));
-    }
-
-    /** What the blow knocks off lies on the floor, until the item takes it along into its slot. */
-    private static void chips(Painter out, RevealPlan plan, double elapsed, double into, float cx, float cy, float reach, float floor) {
-        int count = plan.slots().size();
-        float slotX = cx - (count * PITCH - 2) / 2f + plan.at() * PITCH + SLOT / 2;
-        Chips.paint(out, looks(out, plan), 16, elapsed, cx, cy + 4, reach, 15, floor, 5, into - FLY_AT + 60, FLY_MS, slotX, ROW + SLOT / 2);
     }
 
     // ---- built from its own blocks ------------------------------------------------------------------------------
@@ -318,7 +275,6 @@ final class Reveal {
     }
 
     private static final double STACK_AT = SLIDE_AT + 260;
-    private static final double FALLS_AT = SLIDE_AT + 480;
 
     private static void behind(Painter out, RevealPlan plan, double elapsed, boolean still) {
         float cx = W / 2;
@@ -327,19 +283,11 @@ final class Reveal {
         // A lit room: brightest at its back wall, and a plain floor the item stands over.
         out.fillGradient(SIDE, LINTEL, 2 * HALF, TALL * 0.62f, 0, 0x30FFD58A, 0x58FFC878, 0.6f, 0x00FFC878);
         out.radialLight(cx, cy, 70, 34, 0x70FFD9A0);
-        float seen = still ? 1 : Easing.EASE_OUT.apply(part(elapsed, SLIDE_AT + 120, 620));
-        float size = ICON * (0.7f + 0.3f * seen);
         double into = still ? -1 : elapsed - slotsAt(plan);
-        Style style = style(plan);
-        if (style == Style.CHIPS) {
-            chips(out, plan, still ? 60_000 : elapsed - FALLS_AT - DROP_MS, into, cx, cy, 78, LINTEL + TALL);
-        }
-        if (style == Style.BLOCKS && !still && elapsed < STACK_AT + STACK_MS) {
+        if (!still && elapsed < STACK_AT + STACK_MS) {
             stack(out, plan, elapsed - STACK_AT, cx - ICON / 2, cy - ICON / 2);
         } else if (into < 0) {
-            boolean falls = style == Style.CHIPS && !still;
-            float at = falls ? dropped(elapsed - FALLS_AT) : 6 * (1 - seen);
-            out.item(plan.item(), cx - (falls ? ICON : size) / 2, cy - (falls ? ICON : size) / 2 + at, falls ? ICON : size);
+            out.item(plan.item(), cx - ICON / 2, cy - ICON / 2, ICON);
         }
         // Shade under the words: light text on light would be lost.
         out.fillGradient(SIDE, LINTEL + TALL - 32, 2 * HALF, 32, 0, 0x00160A06, 0xA0160A06, 0.35f, 0xD0160A06);

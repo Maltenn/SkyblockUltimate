@@ -219,7 +219,7 @@ public sealed interface Element {
 
         /** How it is shown. */
         public enum Scene {
-            /** A large name, and confetti in the colours of the item's own picture. */
+            /** A large name over a dark band. */
             PARTY,
             /** Two stone doors slide apart and the item stands in the light behind them. */
             DOOR

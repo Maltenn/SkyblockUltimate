@@ -85,7 +85,6 @@ public final class MinecraftPainter implements Painter {
     private final WornFigure figure = new WornFigure();
     private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
-    private final Map<String, ItemColors.Look> colors = new HashMap<>();
     private final Map<String, Mine> slots = new HashMap<>();
     private final Map<String, PlayerInfo> faces = new HashMap<>();
     private ClientPacketListener facesFrom;
@@ -138,7 +137,6 @@ public final class MinecraftPainter implements Painter {
 
     private void forget() {
         items.clear();
-        colors.clear();
     }
 
     /** The clock the ambient colour loops read ({@link #ambientDrift()}); without one they stay still. */
@@ -519,28 +517,6 @@ public final class MinecraftPainter implements Painter {
         pose.scale(pixel);
         PixelArt.symbol(this, itemId, 0, 0);
         pose.popMatrix();
-    }
-
-    @Override
-    public int[] colors(String itemId) {
-        return look(itemId).colors();
-    }
-
-    @Override
-    public int[][] fragments(String itemId) {
-        return look(itemId).pieces();
-    }
-
-    private ItemColors.Look look(String itemId) {
-        ItemColors.Look found = colors.get(itemId);
-        if (found == null && Minecraft.getInstance().level != null) {
-            ItemStack stack = known(itemId);
-            found = stack.isEmpty() ? ItemColors.Look.NONE : ItemColors.of(stack);
-            if (found != null) {
-                colors.put(itemId, found);
-            }
-        }
-        return found == null ? ItemColors.Look.NONE : found;
     }
 
     @Override
