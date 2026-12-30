@@ -41,3 +41,7 @@ raise the milestone. Neither says anything by itself.
 - **F4 Spirit Bear** after a rejoin says "3+ kills" from the next kill on. The lamps could be read at once; rare, and what it says is true.
 - **F6 Terracottas** need the greeting of the boss: nothing after a rejoin in that phase.
 - **Mimic, Prince and Trinity** are remembered through a disconnect, not when the game was closed. No line that names them was found in the recorded sidebar or tab list.
+
+Not read for this question, or only by the script: Great Spook, Cakes, active effects, chat channel, Dark Auction, Barn fishing timer, wormholes, creature
+routes, Slugfish timer, the Diana burrow guesses, contest calendar, Beacon tuner. Read only in part (how it starts, not every later step): most menu helpers, Safari,
+capsules, critters, puzzles. Nothing here was played live.
