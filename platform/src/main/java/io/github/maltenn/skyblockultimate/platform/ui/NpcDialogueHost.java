@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcHeard;
@@ -45,6 +46,8 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.ChatFormatting;
@@ -90,10 +93,16 @@ import org.slf4j.LoggerFactory;
  * top of the screen.
  * </ul>
  *
+ * <p>When the game asks for an answer (Marc, 2026-12-30: "there should be the ability to more easily click the option you
+ * want but we dont ever need these big pop ups"), the answers stand in the box ({@link #ask}), also with the NPC's words
+ * off: the number keys pick one while the player talks with that NPC, and with the chat open a click does. One press or
+ * click gives one answer through {@link Picker}; the box itself sends nothing. A number key that picks nothing stays the
+ * hotbar's.
+ *
  * <p>Keys: the rebindable "Close NPC dialogue" key (default Enter) and Escape close it, with "Space closes the box"
  * (off) a guarded Space too. Safety (the "Key safety" comment on #179): nothing is ever sent to the server; no key is
  * read or consumed while any screen is open; Escape and Space are taken only while the box is on screen; every line stays
- * in chat. If the key hook does not apply, Escape opens the pause menu as usual and Space jumps. Client thread only.
+ * in chat. If the key hook does not apply, the number keys only choose hotbar slots, Escape opens the pause menu as usual and Space jumps. Client thread only.
  */
 public final class NpcDialogueHost {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
@@ -139,7 +148,24 @@ public final class NpcDialogueHost {
     private Settings settings;
     private KeyMapping nextKey;
     private final PressOnce nextOnce = new PressOnce();
-    private boolean active;
+    /** Off after too many faults. */
+    private boolean active = true;
+    /** Whether the player wants NPCs' words in the box; answers show without it. */
+    private boolean words;
+    private Picker picker;
+    /** The question whose answers show, and the last one the player left without an answer. */
+    private long asked = -1, left = -1;
+    private String askedBy = "";
+    /** The number keys pick; false for a call or question the player did not start. */
+    private boolean numbers;
+
+    /** Gives one answer of the question on screen. */
+    public interface Picker {
+        /** One press of the number key beside a choice. False when it did nothing: the key is the hotbar's then. */
+        boolean key(int choice);
+
+        void click(int choice);
+    }
     private final DialogueView.Page page = new DialogueView.Page();
     private NpcHeard heard;
     private double clock;
@@ -207,11 +233,10 @@ public final class NpcDialogueHost {
     public FeatureDescriptor feature() {
         Feature feature = context -> {
             settings = context.service(Settings.class);
-            active = true;
+            words = true;
             context.own(() -> {
-                active = false;
+                words = false;
                 model.reset();
-                talk.reset();
             });
         };
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS);
@@ -233,10 +258,13 @@ public final class NpcDialogueHost {
             if (screen instanceof AbstractContainerScreen<?> menu && menu.getMenu().containerId != 0) {
                 model.menuOpened(clock);
             }
-            stepAside();
+            if (!(screen instanceof ChatScreen && model.asking())) {
+                model.stepAside(clock);
+                talk.over();
+            }
         });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
-            if (active && player == Minecraft.getInstance().player && model.open()) {
+            if (active && player == Minecraft.getInstance().player && model.open() && !unasked()) {
                 stepAside();
             }
             return InteractionResult.PASS;
@@ -339,15 +367,17 @@ public final class NpcDialogueHost {
 
     private void findPlace(int guiWidth, int guiHeight) {
         HudHost host = hud.get();
-        Rect bars = host == null ? null : host.places(guiWidth, guiHeight).get(VanillaElement.BOSS_BAR);
+        var places = host == null ? java.util.Map.<VanillaElement, Rect>of() : host.places(guiWidth, guiHeight);
+        Rect bars = places.get(VanillaElement.BOSS_BAR), board = places.get(VanillaElement.SIDEBAR);
         boolean chat = Minecraft.getInstance().options.chatVisibility().get() != ChatVisiblity.HIDDEN;
-        place = DialogueView.Place.beside(chat ? ChatStyle.reach() : 0, bars == null ? 0 : bars.bottom(), guiWidth, guiHeight);
+        place = DialogueView.Place.beside(chat ? ChatStyle.reach() : 0, bars == null ? 0 : bars.bottom(),
+                board == null || board.x() < guiWidth / 2f ? 0 : board.x(), guiWidth, guiHeight);
     }
 
     /** Whether the dialogue box is on screen now. */
     public static boolean showing() {
         NpcDialogueHost host = instance;
-        if (host == null || !host.active || Minecraft.getInstance().gui.screen() != null) {
+        if (host == null || !host.active || host.covered(Minecraft.getInstance())) {
             return false;
         }
         return host.model.open() || host.fade() > 0;
@@ -358,7 +388,116 @@ public final class NpcDialogueHost {
         if (!showing()) {
             return null;
         }
-        return DialogueView.Layout.of(guiWidth, guiHeight, instance.place, instance.page.shown()).all();
+        return DialogueView.Layout.of(guiWidth, guiHeight, instance.place, instance.page).all();
+    }
+
+    /** A screen has the player's attention. With the chat open they can click an answer. */
+    private boolean covered(Minecraft client) {
+        return client.gui.screen() != null && !(client.gui.screen() instanceof ChatScreen && model.asking());
+    }
+
+    /** Answers to a call, or to somebody the player did not speak to: no walk or fight ends those. */
+    private boolean unasked() {
+        return model.asking() && !numbers;
+    }
+
+    public void setPicker(Picker picker) {
+        this.picker = picker;
+    }
+
+    /**
+     * Once per tick after {@link #tick}: the question the game asks the player now, or null. Its answers show when a key
+     * gives one of them. A question that comes during a menu waits for its end.
+     *
+     * @return whether the player can see the answers now
+     */
+    public boolean ask(PromptRegistry.Asked question) {
+        Minecraft client = Minecraft.getInstance();
+        if (question == null || !active || client.player == null) {
+            if (asked >= 0) {
+                model.answered(clock);
+                asked = -1;
+            }
+            return false;
+        }
+        if (question.id() == left) {
+            return false;
+        }
+        boolean fresh = question.id() != asked;
+        if (!fresh && !model.asking()) {
+            left = asked; // they closed it or do something else
+            asked = -1;
+            return false;
+        }
+        String who = question.question().speaker();
+        if (fresh) {
+            if (client.gui.screen() != null || fighting(Islands.id(island.get().orElse("")))) {
+                return false;
+            }
+            numbers = question.question().numbers() && talk.with(who, clock);
+        }
+        List<NpcDialogue.Answer> rows = rows(client, question);
+        if (fresh || !who.equals(askedBy)) {
+            if (rows.stream().allMatch(row -> row.key().isEmpty())) {
+                return false; // no key gives an answer: the line in chat has them all
+            }
+            asked = question.id();
+            askedBy = who;
+            openedFrom = client.player.position();
+            model.ask(who.isEmpty() ? "Your answer" : who, question.question().text(), rows, clock);
+            findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
+        } else {
+            model.answers(rows);
+        }
+        return !covered(client) && !client.gui.hud.isHidden();
+    }
+
+    private List<NpcDialogue.Answer> rows(Minecraft client, PromptRegistry.Asked asked) {
+        var rows = new ArrayList<NpcDialogue.Answer>();
+        var question = asked.question();
+        for (int i = 0; i < question.choices().size(); i++) {
+            String label = question.choices().get(i), key = "";
+            if (asked.can().get(i)) {
+                KeyMapping slot = numbers && keyHookApplied && i < 9 ? client.options.keyHotbarSlots[i] : null;
+                key = slot != null && !slot.isUnbound() ? slot.getTranslatedKeyMessage().getString()
+                        : label.equals(question.yes()) ? asked.yesKey() : label.equals(question.no()) ? asked.noKey() : "";
+            }
+            rows.add(new NpcDialogue.Answer(key, label, asked.armed() == i));
+        }
+        return rows;
+    }
+
+    /** The answer at this place of the screen, or -1. */
+    private int answerAt(double x, double y) {
+        if (!showing() || !model.asking()) {
+            return -1;
+        }
+        var places = answerPlaces();
+        for (int i = 0; i < places.size(); i++) {
+            Rect at = places.get(i);
+            if (x >= at.x() - 2 && x < at.right() - 2 && y >= at.y() && y < at.bottom()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Where the answers stand, in GUI pixels. */
+    public List<Rect> answerPlaces() {
+        var window = Minecraft.getInstance().getWindow();
+        return DialogueView.answers(DialogueView.Layout.of(window.getGuiScaledWidth(), window.getGuiScaledHeight(), place, page),
+                model.answers(), measurer);
+    }
+
+    /** A left click with the chat open. Returns whether it was on an answer. */
+    public static boolean click(double x, double y) {
+        NpcDialogueHost host = instance;
+        int choice = host == null || host.picker == null ? -1 : host.answerAt(x, y);
+        if (choice < 0) {
+            return false;
+        }
+        host.picker.click(choice);
+        return true;
     }
 
     /** 0..1: how far the box has faded in (or is left while it fades out). */
@@ -377,9 +516,6 @@ public final class NpcDialogueHost {
         if (!active || classifier == null || !onSkyblock.getAsBoolean()) {
             return false;
         }
-        if (settings != null && !settings.get(Appearance.SURFACE_NPC_DIALOGUE)) {
-            return false; // Classic: the NPC's lines stay in chat
-        }
         try {
             if (classifier.rings(text)) {
                 talk.rang(clock);
@@ -391,13 +527,17 @@ public final class NpcDialogueHost {
             }
             if (Minecraft.getInstance().gui.screen() != null) {
                 // Read in chat, or beside a menu that matters more. The rest of this talk stays there too.
-                stepAside();
+                model.stepAside(clock);
+                talk.over();
                 return false;
             }
             String who = npc.get().name(), said = npc.get().text();
             String where = Islands.id(island.get().orElse(""));
             if (fighting(where) || !talk.hears(who, said, model.open() && who.equals(model.speaker()), where, clock)) {
                 return false;
+            }
+            if (!words || settings != null && !settings.get(Appearance.SURFACE_NPC_DIALOGUE)) {
+                return false; // Classic, or switched off: the NPC's lines stay in chat
             }
             if (heard != null && heard.knows(who, said) && settings != null && !settings.get(AGAIN)) {
                 return false;
@@ -416,7 +556,7 @@ public final class NpcDialogueHost {
     /** The player is busy with something else: the box goes, and the rest of this talk stays in chat. */
     private void stepAside() {
         model.stepAside(clock);
-        talk.over();
+        talk.reset();
     }
 
     /** Somebody was clicked. Their name tag is only looked for when an NPC speaks. */
@@ -424,7 +564,7 @@ public final class NpcDialogueHost {
         if (active && player == Minecraft.getInstance().player
                 && !(entity instanceof AbstractClientPlayer && isRealPlayer(entity))) {
             var who = new WeakReference<>(entity);
-            if (!use && model.open() && !names(entity).stream().anyMatch(name -> name.contains(model.speaker()))) {
+            if (!use && model.open() && !unasked() && !names(entity).stream().anyMatch(name -> name.contains(model.speaker()))) {
                 stepAside(); // a fight
             }
             talk.clicked(() -> names(who.get()), use, clock);
@@ -479,19 +619,19 @@ public final class NpcDialogueHost {
             heard.remember(model.speaker(), read);
         }
         LocalPlayer player = client.player;
-        if (player == null || client.gui.screen() != null) {
+        if (player == null || covered(client)) {
             return; // no key is read while a screen is open
         }
         model.setInstant(hud.get() != null && hud.get().clock().reducedMotion());
         if (model.open()) {
             findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
-            model.setRoom(DialogueView.room(client.getWindow().getGuiScaledWidth(), measurer));
+            model.setRoom(DialogueView.room(client.getWindow().getGuiScaledWidth(), measurer, page));
         }
         boolean hurt = player.hurtTime > 0;
         if (hurt) {
             hurtAt = ticks;
         }
-        if (model.open() && (hurt || player.position().distanceToSqr(openedFrom) > WALKED_OFF * WALKED_OFF
+        if (model.open() && !unasked() && (hurt || player.position().distanceToSqr(openedFrom) > WALKED_OFF * WALKED_OFF
                 || InFight.now(values.get()))) {
             stepAside();
         }
@@ -520,9 +660,10 @@ public final class NpcDialogueHost {
 
     /**
      * A key press with no screen open, from the key hook. Returns true when the box took it:
-     * Escape closes the dialogue; Space does when the player turned that on and it is safe.
+     * Escape closes the dialogue, a number gives the answer beside it; Space closes too when the player turned that on and it is safe.
      */
-    public static boolean onKey(int key, boolean jumpKey) {
+    public static boolean onKey(KeyEvent event, boolean jumpKey) {
+        int key = event.key();
         NpcDialogueHost host = instance;
         if (host == null || !host.active || !host.model.open()) {
             return false;
@@ -534,6 +675,15 @@ public final class NpcDialogueHost {
         if (key == InputConstants.KEY_ESCAPE) {
             host.talk.over();
             return host.model.close(host.clock);
+        }
+        if (host.model.asking() && host.numbers && host.picker != null
+                && !InputConstants.isKeyDown(InputConstants.KEY_F3)) {
+            var answers = host.model.answers();
+            for (int i = 0; i < Math.min(9, answers.size()); i++) {
+                if (!answers.get(i).key().isEmpty() && client.options.keyHotbarSlots[i].matches(event)) {
+                    return host.picker.key(i);
+                }
+            }
         }
         if (jumpKey && host.spaceAllowed(client)) {
             host.advance();
@@ -571,7 +721,7 @@ public final class NpcDialogueHost {
     private void draw(GuiGraphicsExtractor graphics) {
         HudHost host = hud.get();
         Minecraft client = Minecraft.getInstance();
-        if (!active || host == null || client.gui.screen() != null) {
+        if (!active || host == null || covered(client)) {
             return;
         }
         float fade = fade();
@@ -584,6 +734,8 @@ public final class NpcDialogueHost {
         DialogueView.Layout layout;
         try {
             var painter = host.painter().begin(graphics);
+            page.hover(client.gui.screen() == null ? -1 : answerAt(
+                    client.mouseHandler.getScaledXPos(client.getWindow()), client.mouseHandler.getScaledYPos(client.getWindow())));
             String key = nextKey == null ? "Enter" : nextKey.getTranslatedKeyMessage().getString();
             var faded = alpha.wrap(painter, fade);
             faded.pushTransform(0, rise, 1);
@@ -890,7 +1042,7 @@ public final class NpcDialogueHost {
     }
 
     public String status() {
-        return (active ? "on" : "off") + ", key hook " + (keyHookApplied ? "applied" : "missing") + ", "
+        return (active && words ? "on" : "off") + ", key hook " + (keyHookApplied ? "applied" : "missing") + ", "
                 + (model.open() ? model.speaker() + " " + model.count() + " lines" : "closed")
                 + ", skins " + skins.size() + " known, " + (seenSkins == null ? 0 : seenSkins.size()) + " seen"
                 + (idle == null ? "" : ", idle " + idle.played() + " motions, " + idle.distinct() + " distinct");

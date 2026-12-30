@@ -351,6 +351,8 @@ Read the last one before picking up anything the other side started.
 - **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
   ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
   after it, and has nothing to click through.
+  A question of the game with answers belongs in that box too, each answer with a number key ([how](docs/everyday.md#confirmation-prompts-422)): hand it to `PromptKeys`, never make a card
+  for it. No card may show a row of texts of unknown length: HUD cards are not limited to the width of the screen.
 
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.

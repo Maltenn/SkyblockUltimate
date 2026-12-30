@@ -9,10 +9,10 @@ import io.github.maltenn.skyblockultimate.api.command.PromptKeys.Answer;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.command.PromptClicks.Choice;
+import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.command.PromptRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ class ChatConfirmTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         settings = game.kernel().settings();
-        settings.set(ChatConfirm.TITLE, true);
+        settings.set(ChatConfirm.REMIND_SECONDS, 10L);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listenAll((id, payload) -> {
             if (id.value().startsWith("chat_prompt.")) {
@@ -73,7 +74,7 @@ class ChatConfirmTest {
         chat(OFFER);
         advance(2);
         chat(OFFER);
-        assertEquals(List.of("title Confirm in chat", "sound PING"), game.alerts());
+        assertEquals(List.of(), game.alerts(), "the player asked for it: no ping");
         assertEquals(List.of("chat_prompt.shown"), events);
         assertEquals(Map.of("kind", "yes_no", "subject", "Trevor: Hunt today?", "choices", "YES / NO",
                 "replaced", false), fields.getFirst());
@@ -84,7 +85,7 @@ class ChatConfirmTest {
         advance(18);
         assertEquals(10L, values.get(ChatConfirm.SECONDS_LEFT).orElseThrow());
         advance(1);
-        assertEquals(2, game.alerts().stream().filter("sound PING"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("sound PING"::equals).count());
         assertEquals("Trevor: Hunt today? · 10s left", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         advance(9);
         advance(1);
@@ -148,21 +149,24 @@ class ChatConfirmTest {
     }
 
     @Test
-    void silentCardAndDismiss() {
-        settings.set(ChatConfirm.TITLE, false);
+    void aCallPingsAndNothingStandsOnTheHud() {
+        assertFalse(game.hud().widgets().contains(CARD));
+        chat("✆ RING...  [PICK UP]");
+        assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test
+    void silentAndWithoutTheBox() {
         settings.set(ChatConfirm.SOUND, false);
         chat(OFFER);
         advance(20);
         assertTrue(game.alerts().isEmpty());
         assertTrue(values.get(ChatConfirm.OPEN).orElseThrow());
-        assertTrue(game.hud().previewSize(CARD).width() > 0);
         settings.set(ChatConfirm.HUD, false);
-        assertEquals(Element.EMPTY, ChatConfirm.content(values));
+        heard("Take the hunt? [YES] [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
+        assertTrue(asked().isEmpty());
         settings.set(ChatConfirm.HUD, true);
-        assertFalse(ChatConfirm.content(values).equals(Element.EMPTY));
-        assertTrue(game.hud().click(CARD));
-        assertEquals("dismissed", fields.getLast().get("reason"));
-        assertFalse(values.get(ChatConfirm.OPEN).orElseThrow());
+        assertEquals("Take the hunt?", asked().orElseThrow().question().text());
     }
 
     @Test
@@ -186,7 +190,6 @@ class ChatConfirmTest {
         advance(6);
         settings.set(ChatConfirm.WINDOW_SECONDS, 5L);
         assertEquals("expired", fields.getLast().get("reason"));
-        assertEquals(2, game.alerts().size());
     }
 
     private void heard(String line, String... choices) {
@@ -206,8 +209,36 @@ class ChatConfirmTest {
         return game.services().promptKeys().press(answer, sent::add);
     }
 
+    private Optional<PromptRegistry.Asked> asked() {
+        return game.services().promptKeys().asked();
+    }
+
+    /** Who asks what, and the answers with their keys as a call shows them. */
     private String card() {
-        return ChatConfirm.content(values).toString();
+        var asked = asked().orElseThrow();
+        var question = asked.question();
+        return question.speaker() + ": " + question.text() + question.choices().stream().map(label -> " "
+                + (label.equals(question.yes()) ? asked.yesKey() + " · " : label.equals(question.no()) ? asked.noKey() + " · " : "")
+                + label).collect(java.util.stream.Collectors.joining()) + (question.numbers() ? " numbers" : "")
+                + (question.careful() ? " careful" : "") + (asked.armed() < 0 ? "" : " again " + asked.armed());
+    }
+
+    @Test
+    void everyAnswerOfAnNpcHasItsNumber() {
+        var sent = new ArrayList<String>();
+        chat("[NPC] Cold Enjoyer: The Glacite Tunnels are cold, and I would not have it any other way. What brings you here?");
+        heard("Select an option: \n  ➜ [Tell me about the cold.] \n  ➜ [Nothing.] ",
+                "Tell me about the cold.", "/selectnpcoption c 1", "Nothing.", "/selectnpcoption c 2");
+        assertEquals("Cold Enjoyer: The Glacite Tunnels are cold, and I would not have it any other way. What brings you here?"
+                + " Tell me about the cold. Nothing. numbers", card());
+        now = now.plusMillis(500);
+        assertEquals(Press.SENT, game.services().promptKeys().pick(1, sent::add));
+        assertEquals(List.of("selectnpcoption c 2"), sent);
+        assertFalse(values.get(ChatConfirm.OPEN).orElseThrow());
+        settings.set(ChatConfirm.NUMBERS, false);
+        chat("[NPC] Trevor: Hunt?");
+        heard("Accept the trapper's task? [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
+        assertEquals("Trevor: Accept the trapper's task? Y · YES N · NO", card());
     }
 
     @Test
@@ -242,7 +273,7 @@ class ChatConfirmTest {
         var sent = new ArrayList<String>();
         chat("[NPC] Trevor: Hunt today?");
         heard("Click an option: [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
-        assertTrue(card().contains("Y · YES") && card().contains("N · NO") && card().contains("Confirm"), card());
+        assertTrue(card().contains("Y · YES") && card().contains("N · NO"), card());
         assertEquals(Press.SENT, press(Answer.YES, sent));
         assertEquals(List.of("chatprompt a YES"), sent);
         assertEquals("answered", fields.getLast().get("reason"));
@@ -253,8 +284,7 @@ class ChatConfirmTest {
         assertEquals(Press.NOTHING, press(Answer.YES, sent));
         heard("✆ RING...  [PICK UP]", "PICK UP", "/cb 1-2");
         assertTrue(card().contains("Y · PICK UP"), card());
-        // With a key to press, the title no longer sends the player to the chat.
-        assertEquals("title Confirm", game.alerts().get(game.alerts().size() - 2));
+        assertFalse(card().contains("numbers"), "a call comes at any time: the hotbar keeps its keys");
         assertEquals(Press.NOTHING, press(Answer.NO, sent));
         advance(21);
         see();
@@ -268,13 +298,13 @@ class ChatConfirmTest {
         var sent = new ArrayList<String>();
         chat("[NPC] Merchant: This costs 500,000 coins. Deal?");
         heard("Select an option: [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
-        assertTrue(card().contains("Check first · press Y twice"), card());
+        assertTrue(card().contains("careful"), card());
         assertEquals(Press.AGAIN, press(Answer.YES, sent));
-        assertTrue(card().contains("Press Y again"), card());
+        assertTrue(card().contains("again 0"), card());
         assertEquals(Press.SENT, press(Answer.YES, sent));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         heard(OFFER, "YES", "/chatprompt b YES", "NO", "/chatprompt b NO");
-        assertTrue(card().contains("Check first"), card());
+        assertTrue(card().contains("careful"), card());
         assertEquals(Press.SENT, press(Answer.NO, sent));
         assertEquals(List.of("chatprompt a YES", "chatprompt b NO"), sent);
     }
