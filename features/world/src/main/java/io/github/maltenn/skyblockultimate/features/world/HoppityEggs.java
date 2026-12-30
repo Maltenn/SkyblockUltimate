@@ -90,12 +90,22 @@ public final class HoppityEggs implements Feature {
     private Triggers triggers;
     private Mobs mobs;
     private PlayerPosition position;
+    private VisibleBlocks blocks;
     private EggBook book;
     private EggSpots spots;
     /** What {@link #spots} was read from, or null once a find changed it. */
     private String readLearned, readMarks;
     private EggMarkers markers;
     private EggGuide guide;
+    private final EggLooks looks = new EggLooks();
+    /** The places to look at, while one is near, and the reader that takes. */
+    private List<EggLooks.Site> watched = List.of();
+    private Watched targets;
+    /** The places here that may hold an egg, or null after a change. */
+    private List<EggSpots.Spot> open;
+    private Subscription watching;
+    /** The latest spawn of any meal. */
+    private long lastSpawn;
     private EggWarps warps;
     private String island;
     private List<EggSpots.Spot> here;
@@ -113,7 +123,15 @@ public final class HoppityEggs implements Feature {
     private Share share;
     private Search pending;
     private Subscription demand, timeout;
-    private record Share(EggMeal meal, Waypoint point, long until, Subscription handle) {}
+    private record Share(EggMeal meal, Waypoint point, long until, Subscription handle) {
+        EggSpots.Spot spot(String island) { return new EggSpots.Spot(island, point.x(), point.y(), point.z(), "", false); }
+    }
+    /** What {@link #watched} was made of. */
+    private record Watched(List<EggSpots.Spot> here, List<EggSpots.Spot> guided, Share share) {
+        boolean same(Watched other) {
+            return other != null && here == other.here && guided == other.guided && share == other.share;
+        }
+    }
     private record Search(EggMeal meal, String note, Vec3 feet, boolean notifyFind) {}
 
     @Override public void activate(FeatureContext context) {
@@ -126,6 +144,7 @@ public final class HoppityEggs implements Feature {
         triggers = context.service(Triggers.class);
         mobs = context.service(Mobs.class);
         position = context.service(PlayerPosition.class);
+        blocks = context.service(VisibleBlocks.class);
         new EggExtras(context, this::hunting);
         warps = new EggWarps(context, tracker, () -> settings.get(WARP_COUNT) && values.get(ACTIVE).isPresent(),
                 this::hasEggs, id -> (int) spots.here(id).stream().filter(spots::found).count());
@@ -149,7 +168,7 @@ public final class HoppityEggs implements Feature {
                         .orElse(Element.EMPTY))
                 .preview(DISPLAY, PREVIEW)
                 .build()));
-        guide = new EggGuide(context, this::hunting, () -> here, p -> spots.found(p), () -> {
+        guide = new EggGuide(context, this::hunting, () -> here, p -> spots.found(p), looks, () -> {
             markers.invalidate();
             refresh();
         });
@@ -174,6 +193,7 @@ public final class HoppityEggs implements Feature {
         context.on(MobsUpdated.class, update -> {
             if (!update.self().isBlank()) self = update.self();
             if (pending != null) scan();
+            if (watching != null && !update.self().isBlank()) look();
         });
         var chat = context.service(ChatPatterns.class);
         for (var p : List.of(HoppityEggPatterns.SPAWN, HoppityEggPatterns.FOUND, HoppityEggPatterns.ALREADY,
@@ -185,6 +205,11 @@ public final class HoppityEggs implements Feature {
 
     private void reset() {
         cancelSearch();
+        stopWatching();
+        watched = List.of();
+        targets = null;
+        open = null;
+        looks.clear();
         clearShare();
         guide.clear();
     }
@@ -237,6 +262,7 @@ public final class HoppityEggs implements Feature {
         if (!eggIsland || invalidImport) cancelSearch();
         counts = spots.counts();
         here = eggIsland ? spots.here(island) : List.of();
+        open = null;
         foundHere = here.stream().filter(spots::found).count();
         warps.changed();
         markers.invalidate();
@@ -272,7 +298,10 @@ public final class HoppityEggs implements Feature {
                 // The egg it was for may be gone. A meal collected before this spawn was not the one.
                 boolean replaced = book.state(m, new EggClock(clock.start(), clock.end(), clock.now() - 90))
                         != EggBook.State.FOUND;
-                if (book.spawn(m, clock)) {
+                boolean fresh = book.spawn(m, clock);
+                // The clock may have said so a moment ago, before the egg stood there.
+                spawned(clock);
+                if (fresh) {
                     if (replaced) guide.clear();
                     save();
                     fire("egg_spawned", Map.of("meal", m.label));
@@ -304,6 +333,8 @@ public final class HoppityEggs implements Feature {
         Waypoint point = new Waypoint(m.label + " egg", (int) match.number("x"), (int) match.number("y"),
                 (int) match.number("z"), 0xFF74B9FF);
         if (position.feet().filter(p -> p.distanceTo(point.center()) <= 400).isEmpty()) return;
+        // From another server, or for a player who had not taken it yet.
+        if (looks.emptyNear(new EggSpots.Spot(island, point.x(), point.y(), point.z(), "", false), 2.5)) return;
         clearShare();
         share = new Share(m, point, clock.now() + 120, context.service(Waypoints.class)
                 .temporary(values.get(SkyblockValues.ISLAND).orElse(island), point));
@@ -315,6 +346,73 @@ public final class HoppityEggs implements Feature {
         share.handle.close();
         share = null;
         markers.invalidate();
+    }
+
+    /** Any place can hold the new egg. */
+    private void spawned(EggClock clock) {
+        lastSpawn = latest(clock);
+        if (looks.spawned(meal -> book.state(meal, clock) == EggBook.State.FOUND)) forgetOpen();
+    }
+
+    private long latest(EggClock clock) {
+        long latest = 0;
+        for (var m : EggMeal.values()) latest = Math.max(latest, book.cycle(m, clock));
+        return latest;
+    }
+
+    private void forgetOpen() {
+        open = null;
+        markers.invalidate();
+    }
+
+    /** Reads what is around only while a place to look at is near. */
+    private void watch(boolean hunted) {
+        var share = this.share;
+        var target = new Watched(hunted ? here : List.of(), guide.places(), share);
+        if (!target.same(targets)) {
+            targets = target;
+            Set<EggLooks.Site> sites = new LinkedHashSet<>();
+            for (var place : target.here) sites.add(looks.site(place));
+            for (var place : target.guided) sites.add(looks.site(place));
+            if (share != null) sites.add(looks.site(share.spot(island)));
+            watched = List.copyOf(sites);
+        }
+        Vec3 feet = watched.isEmpty() ? null : position.feet().orElse(null);
+        boolean near = feet != null && EggLooks.anyNear(watched, feet);
+        if (near == (watching != null)) return;
+        if (near) watching = mobs.need();
+        else stopWatching();
+    }
+
+    private void stopWatching() {
+        if (watching != null) watching.close();
+        watching = null;
+    }
+
+    /** One look at the places near the player: those without an egg go, with every mark and line to them. */
+    private void look() {
+        Vec3 feet = position.feet().orElse(null);
+        if (feet == null || !mobs.headsAvailable()
+                || !looks.look(feet, watched, mobs.heads(), this::head, blocks::figureInSight)) return;
+        if (share != null && looks.empty(share.spot(island))) clearShare();
+        guide.looked();
+        forgetOpen();
+        refresh();
+    }
+
+    /** An egg of a meal the player had is none for them. */
+    private EggLooks.Head head(HeadStand stand) {
+        String[] skins = settings.get(TEXTURES).split(",");
+        EggClock clock = EggClock.at(time.instant());
+        for (var m : EggMeal.values()) {
+            int index = m.hour / 7 - 1;
+            if (index >= skins.length || !skins[index].strip().equalsIgnoreCase(stand.texture())) continue;
+            for (var other : EggMeal.values())
+                if (other.hour == m.hour && (clock == null || book.state(other, clock) != EggBook.State.FOUND))
+                    return EggLooks.Head.WANTED;
+            return EggLooks.Head.TAKEN;
+        }
+        return EggLooks.Head.OTHER;
     }
 
     private void search(Search request) {
@@ -367,6 +465,7 @@ public final class HoppityEggs implements Feature {
         String exported = spots.export();
         if (!exported.equals(settings.get(LEARNED))) settings.set(LEARNED, exported);
         var s = change.spot();
+        looks.took(s, request.meal);
         if (change.added()) fire("spot_learned", Map.of("island", island, "x", s.x(), "y", s.y(), "z", s.z()));
         notifyFind(request, change.firstVisit());
         updateIsland();
@@ -405,6 +504,7 @@ public final class HoppityEggs implements Feature {
         }
         active.set(true);
         settle(clock);
+        if (latest(clock) != lastSpawn) spawned(clock);
         if (share != null && (!eggIsland || !settings.get(SHARED) || clock.now() >= share.until)) clearShare();
         long slots = values.get(SLOTS).orElse(-1L);
         boolean fighting = InFight.now(values);
@@ -453,14 +553,17 @@ public final class HoppityEggs implements Feature {
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();
         // While it is known where to look, the other places are in the way.
-        boolean show = !guide.active() && total > 0 && settings.get(MARKERS) && !here.isEmpty();
+        boolean hunted = total > 0 && settings.get(MARKERS);
+        watch(hunted);
+        if (open == null) open = here.stream().filter(p -> !looks.empty(p)).toList();
+        boolean show = hunted && !guide.active() && !open.isEmpty();
         int range = settings.get(MARKER_RANGE).intValue();
         if (show) {
             int limit = context.service(MarkerLooks.class).look(MarkerLook.HELPERS).maxDistance();
             if (limit > 0) range = Math.min(limit, range);
         }
         Waypoint shared = share == null || guide.marks(share.point.center()) ? null : share.point;
-        markers.draw(show || shared != null ? position.feet().orElse(null) : null, show ? here : List.of(),
+        markers.draw(show || shared != null ? position.feet().orElse(null) : null, show ? open : List.of(),
                 spots, shared, range, settings.get(THROUGH_WALLS));
     }
 }
