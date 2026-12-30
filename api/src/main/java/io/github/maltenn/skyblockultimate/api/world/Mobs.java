@@ -174,6 +174,12 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Whether heads can be read this session. Where they cannot, an empty {@link #heads()} proves nothing. */
+    @Experimental
+    default boolean headsAvailable() {
+        return true;
+    }
+
     /** Also read the item names of the heads in {@link #heads()} while holding {@link #need()}. Close to release. */
     @Experimental
     default Subscription watchHeadNames() {

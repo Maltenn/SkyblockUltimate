@@ -264,6 +264,8 @@ class ItemsTest {
         harness.kernel().services().get(Triggers.class).listen(ItemProtection.SALE_BLOCKED, events::add);
         harness.prices().bazaar("GEM", 6_000, 5_000).npc("GEM", 1_000);
         var stack = item("{\"id\":\"GEM\"}", "Gem", 25);
+        assertTrue(guard.check(stack, Action.SELL).isEmpty(), "100k is no reason to ask by default");
+        settings.set(ItemProtection.SELL_MIN_LOSS, 100_000L);
         assertTrue(guard.check(item("{\"id\":\"GEM\"}", "Gem", 24), Action.SELL).isEmpty());
         settings.set(ItemProtection.SELL_RATIO, 0.2);
         assertTrue(guard.check(stack, Action.SELL).isEmpty());
@@ -292,7 +294,7 @@ class ItemsTest {
         var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT, Action.USE, Action.MOVE, Action.MENU, Action.CLOSE)); // Slot locks own MOVE; MENU is the Huntrap guard's, CLOSE Rabbit the Fish's.
         // USE belongs to the consumable guard: a locked item without consumable lore stays usable.
         assertTrue(guard.check(stack, Action.USE).isEmpty());
-        assertEquals(Optional.of("price unknown"), guard.check(stack, Action.CRAFT));
+        assertTrue(guard.check(stack, Action.CRAFT).isEmpty());
         for (Action action : protectionActions) {
             assertEquals("locked", guard.check(stack, action).orElseThrow());
         }
@@ -313,6 +315,10 @@ class ItemsTest {
         var rare = item("{\"id\":\"TOOL\"}", "Tool", 1, "LEGENDARY SWORD");
         var costly = item("{\"id\":\"HYPERION\"}", "Hyperion", 1);
         assertTrue(guard.check(rare, Action.SALVAGE).isEmpty(), "rarity alone is no reason");
+        assertTrue(guard.check(costly, Action.SALVAGE).isEmpty(), "SkyBlock has its own Confirm Salvage");
+        assertTrue(guard.check(costly, Action.TRADE).isEmpty(), "both players accept a trade");
+        harness.kernel().settings().set(ItemProtection.SALVAGE, true);
+        harness.kernel().settings().set(ItemProtection.TRADE, true);
         harness.kernel().settings().set(ItemProtection.MIN_RARITY, "legendary");
         for (Action action : List.of(Action.SALVAGE, Action.TRADE)) {
             assertEquals("legendary item", guard.check(rare, action).orElseThrow());
@@ -330,6 +336,7 @@ class ItemsTest {
     void sellAllWarnsAboutFirstRiskAndConfirmsOnlyTheSameBatch() {
         var guard = harness.services().itemGuard();
         var values = harness.session().values();
+        harness.kernel().settings().set(ItemProtection.SELL_MIN_LOSS, 100_000L);
         harness.prices().npc("HYPERION", 100_000).bazaar("GEM", 150_000, 110_000).npc("GEM", 10_000);
         var cheap = item("{\"id\":\"DIRT\"}", "Dirt", 1);
         var gem = item("{\"id\":\"GEM\"}", "Gem", 1);

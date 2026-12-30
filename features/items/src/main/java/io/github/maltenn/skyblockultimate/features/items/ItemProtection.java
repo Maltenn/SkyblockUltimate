@@ -27,7 +27,8 @@ import java.util.Set;
 
 /**
  * Asks once more before something is gone that the player would regret. SkyBlock asks twice before a drop itself ("Double
- * Tap to Drop"), so of the drops only locked items are asked about here, unless {@link #DROP} is on.
+ * Tap to Drop"), a salvage has its Confirm Salvage button and a trade both players' accept. So by default only a sale to an NPC far
+ * under the worth is asked about, and everything the player locked.
  */
 @RegisterFeature(id = "items.protection")
 public final class ItemProtection implements Feature, ItemGuard.Guard {
@@ -37,11 +38,11 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             "off", "rare", "epic", "legendary", "mythic");
     public static final Setting<Boolean> DROP = Setting.toggle("items.protection.drop", false);
     public static final Setting<Boolean> SELL = Setting.toggle("items.protection.sell", true);
-    public static final Setting<Boolean> SALVAGE = Setting.toggle("items.protection.salvage", true);
-    public static final Setting<Boolean> TRADE = Setting.toggle("items.protection.trade", true);
+    public static final Setting<Boolean> SALVAGE = Setting.toggle("items.protection.salvage", false);
+    public static final Setting<Boolean> TRADE = Setting.toggle("items.protection.trade", false);
     public static final Setting<Double> SELL_RATIO = Setting.number("items.protection.sell_ratio", 0.5, 0, 1).onlyIf(SELL);
     public static final Setting<Long> SELL_MIN_LOSS = Setting.wholeNumber("items.protection.sell_min_loss",
-            100_000, 0, Long.MAX_VALUE).onlyIf(SELL);
+            1_000_000, 0, Long.MAX_VALUE).onlyIf(SELL);
     public static final Setting<String> LOCKED = ItemLocks.LOCKED;
     public static final ValueKey<Long> BLOCKED = ValueKey.of("item_protection.blocked", Long.class);
     public static final ValueKey<Double> SAVED = ValueKey.of("item_protection.coins_saved", Double.class);

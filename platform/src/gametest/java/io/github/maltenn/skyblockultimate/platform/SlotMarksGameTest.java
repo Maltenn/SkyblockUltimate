@@ -56,6 +56,8 @@ import net.minecraft.world.item.component.ItemLore;
 final class SlotMarksGameTest {
     private static final Setting<Boolean> TIMERS = Setting.toggle("everyday.cooldowns.enabled", true);
     private static final ValueKey<String> TIMER_B = ValueKey.of("timers.b_state", String.class);
+    private static final Setting<Boolean> CRAFT_GUARD = Setting.toggle("items.quick_craft.enabled", false);
+    private static final Setting<String> BULK_KEEP = io.github.maltenn.skyblockultimate.features.items.BulkSell.KEEP;
     private static final Setting<Long> CRAFT_MINIMUM = io.github.maltenn.skyblockultimate.features.items.QuickCraftGuard.MIN_VALUE;
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -133,9 +135,11 @@ final class SlotMarksGameTest {
                 "You earn: 4,950,000 coins", "", "Click to sell!"));
         openMenu(chest, "Bazaar ➜ Farming");
         context.runOnClient(c -> {
+            mod.kernel().settings().override(BULK_KEEP, "Recombobulator 3000");
             check.accept("Sell Inventory Now asks first",
                     !ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
             check.accept("A second click sells", ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
+            mod.kernel().settings().clearOverride(BULK_KEEP);
         });
         close();
     }
@@ -656,7 +660,11 @@ final class SlotMarksGameTest {
         chest.setItem(25, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book",
                 "§5§lEPIC", "", "§eClick to craft!"));
         chest.setItem(34, plain(Items.BARRIER, "§cQuick Crafting Slot"));
-        context.runOnClient(c -> mod.kernel().settings().override(CRAFT_MINIMUM, 1_000_000L));
+        context.runOnClient(c -> {
+            mod.kernel().settings().override(CRAFT_MINIMUM, 1_000_000L);
+            mod.kernel().settings().override(CRAFT_GUARD, true);
+            mod.kernel().features().refresh();
+        });
         openMenu(chest, "Craft Item");
         hover(16, false);
         context.takeScreenshot("sbu-quick-craft-" + gui);
@@ -670,7 +678,11 @@ final class SlotMarksGameTest {
             return out.toString();
         });
         check.accept("only the dear quick craft result is dark at GUI scale " + gui + " " + marks, marks.equals("x--"));
-        context.runOnClient(c -> mod.kernel().settings().clearOverride(CRAFT_MINIMUM));
+        context.runOnClient(c -> {
+            mod.kernel().settings().clearOverride(CRAFT_MINIMUM);
+            mod.kernel().settings().clearOverride(CRAFT_GUARD);
+            mod.kernel().features().refresh();
+        });
         close();
     }
 

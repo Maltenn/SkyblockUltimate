@@ -38,7 +38,8 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 
-@RegisterFeature(id = "items.quick_craft")
+/** Asks before Quick Craft makes something valuable. Off by default: a dear result is no loss (Marc, 2026-12-30). */
+@RegisterFeature(id = "items.quick_craft", enabledByDefault = false)
 public final class QuickCraftGuard implements Feature, ItemGuard.Guard, Tooltips.ShiftProvider {
     public static final Setting<Long> MIN_VALUE = Setting.wholeNumber("items.quick_craft.min_value",
             100_000, 0, Long.MAX_VALUE);

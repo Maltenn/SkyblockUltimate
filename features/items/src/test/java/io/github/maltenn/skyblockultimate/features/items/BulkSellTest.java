@@ -103,6 +103,8 @@ class BulkSellTest {
     void listedAndLockedItemsAskAlsoAfterAWarp() {
         var lore = List.of(" 1x Recombobulator 3000 for 5,000,000 coins", "", "You earn: 4,950,000 coins");
         game.prices().name("RECOMBOBULATOR_3000", "Recombobulator 3000").bazaar("RECOMBOBULATOR_3000", 5_100_000, 5_000_000);
+        assertTrue(click("Sell Inventory Now", lore).isEmpty(), "a fair sale asks nothing, however rare the item");
+        game.kernel().settings().set(BulkSell.KEEP, "Recombobulator 3000");
         assertEquals(Optional.of("it sells your Recombobulator 3000"), click("Sell Inventory Now", lore));
         assertTrue(click("Sell Inventory Now", lore).isEmpty(), "the second click sells");
         game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "garden", null));

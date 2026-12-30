@@ -20,7 +20,8 @@ final class EggTrail {
     private static final long PAUSE = 1000;
     private static final int FIRST = 6, UNLISTED = 10, MOST = 150;
     /** How far a listed place may be from the end of the curve, and how far while the curve is still vague. */
-    private static final double CLOSE = 5, VAGUE = 15;
+    static final double CLOSE = 5;
+    private static final double VAGUE = 15;
 
     /**
      * Where the egg can be, the best place first: one, or two when both fit.

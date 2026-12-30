@@ -47,6 +47,10 @@ class UseGuardTest {
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         settings = harness.kernel().settings();
+        assertTrue(use(potion).isEmpty(), "using an item asks nothing by default");
+        assertFalse(harness.services().tooltips().lines(potion).contains(hint));
+        settings.set(Setting.toggle("items.protect_use.enabled", false), true);
+        harness.kernel().features().refresh();
         harness.kernel().services().get(Triggers.class).listen(UseGuard.STOPPED, events::add);
     }
 
@@ -110,7 +114,7 @@ class UseGuardTest {
 
     @Test
     void disabledRemovesGuardTooltipAndValues() {
-        settings.set(Setting.toggle("items.protect_use.enabled", true), false);
+        settings.set(Setting.toggle("items.protect_use.enabled", false), false);
         harness.kernel().features().refresh();
         assertTrue(use(potion).isEmpty());
         assertFalse(harness.services().tooltips().lines(potion).contains(hint));

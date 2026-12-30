@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":2" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":3" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -41,10 +41,18 @@ class SettingMovesTest {
                 + "\"items.dungeon_salvage.keep_quality\":45";
         moves(old, "");
         moves("\"_defaults\":1," + old, "");
-        moves("\"_defaults\":2," + old, old);
+        moves("\"_defaults\":3," + old, old);
         String own = "\"items.protection.min_rarity\":\"epic\",\"items.protection.min_value\":1000000,"
                 + "\"items.dungeon_salvage.keep_quality\":40";
         moves(own, own);
+        String second = "\"items.protect_use.enabled\":true,\"items.quick_craft.enabled\":true,"
+                + "\"items.protection.salvage\":true,\"items.protection.trade\":true,\"items.dungeon_salvage.guard\":true,"
+                + "\"items.protection.sell_min_loss\":100000,\"items.bulk_sell.keep\":\"Recombobulator 3000, Booster Cookie\"";
+        moves("\"_defaults\":2," + second, "");
+        moves("\"_defaults\":3," + second, second);
+        String chosen = "\"items.protect_use.enabled\":false,\"items.protection.sell_min_loss\":50000,"
+                + "\"items.bulk_sell.keep\":\"Recombobulator 3000\"";
+        moves("\"_defaults\":2," + chosen, chosen);
     }
 
     private static final String EIGHT = """
