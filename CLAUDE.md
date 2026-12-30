@@ -370,6 +370,10 @@ Read the last one before picking up anything the other side started.
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
+- **Small player wishes (#1685, 2026-12-30):** Diana arrows say Near, Medium or Far (`diana.arrow_range`), pets past the maximum say which level they would be (`PetLeveling.uncapped`), a wasted terminal
+  click flashes (`dungeons.wasted_clicks`; clicks a terminal did not take come from `TermView.listen`), and the button that buys an overpriced BIN says how much too much. Big text (`Alerts.title`) lies behind an open
+  menu: a warning about a menu goes on the button itself, with `Tooltips.addMenu`.
+
 - **Accessory Power page (#1659, 2026-12-30):** `/sbu ap` ranks every accessory by coins per AP, craft or buy, with what the player still has to unlock ([how](docs/prices.md#the-accessory-power-page-sbu-ap-1659)).
   A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.
   A need nobody has seen is "Check …", never locked or done.
