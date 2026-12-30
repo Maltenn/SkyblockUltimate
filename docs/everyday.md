@@ -2556,6 +2556,57 @@ clock. A day only counts while Earnings is on.
 Values: `earned.session`, `earned.today`, `earned.week`, `earned.month`, `earned.mayor`, `earned.total`, `earned.yesterday`,
 `earned.day_average` (days with earnings, without today) and `earned.best_day`.
 
+### What pays you best
+
+`/sbu earned` opens a page (#1709): coins an hour of each activity at your own pace, the best first, with the hours behind it, for this
+session, today, the week, the month, this mayor or the last 60 days. `/sbu earned week` still says the sums in chat, now with the best three.
+Nothing is on it that you did not do yourself: no figures from guides.
+
+**Goal.** `/sbu earned goal 500m`, or an item such as `/sbu earned goal Hyperion`. The page and the command say what is left after purse and
+bank, and how many hours of each activity that is, at your rates of the last 30 days. An item's price is asked again every time: what buying one
+costs at the Bazaar, else the lowest BIN. `/sbu earned goal off` removes it. In a co-op the shared bank counts and the line says how much of
+it that is, as the others can spend it too. The bank comes from the tab list. While that does not show it, only the purse counts, and the line says so. On Ironman, Stranded and Bingo an
+item has no price, so a goal is an amount there, and the rates are NPC prices.
+
+**The time.** `Tracker.activeTime` is no clock for this: it only adds up gaps under three minutes between two gains. The counters were
+checked one by one (2026-12-30):
+
+| Counter | Tracker time for a rate | Loot counted twice | Costs | On the page |
+| --- | --- | --- | --- | --- |
+| Slayer | far too short: a boss credits itself in a moment, a quest over 3 minutes is no time at all | only a few mob coins: with a quest open during Diana they are in both rows | quest fees off | Slayer, gaps up to 10 minutes |
+| Dragons | almost nothing: all in the moment the fight closes | no | eyes off | Dragons, up to 10 |
+| Kuudra | nothing: one entry for a chest. Also counts while trackers are paused | no | keys and Kismets off | Kuudra, the time in the Hollow and up to 5 minutes between runs |
+| Dungeon chests | nothing: chests are often opened hours later at Croesus | no | chest price, key, Kismet off | Dungeons, every run and up to 5 minutes between |
+| Ghosts, Ender Nodes | fine | no | not known, so "before costs" | alone, up to 3 |
+| Fishing | fine: every cast counts | shards claimed once | bait off | Fishing, up to 3 |
+| Crops | fine | pest loot is not in it | none | Farming |
+| Pests | runs while you farm, also away from the keyboard while pests are alive | no | sprays off | Farming |
+| Visitors | nothing: one moment each | no | their items off | Farming, up to 5 |
+| Wood, Tree Gifts | each fine alone, but it is the same hour | logs are wood only | not known, so "before costs" | Foraging, up to 3 |
+| Shards | too short between catches | claimed once (`CountedOnce`) | traps and salt unknown, so "before costs" | Hunting, up to 5 |
+| Gemstones, treasure chests, corpses, fossils, Nucleus | gems fine; the others are moments after long work | gems from chests in one row only | corpse keys, scrap, run items off | Crystal Hollows (all the time there, unless you fish) or Glacite Tunnels with Mineshafts (whenever you mine), by where it came |
+| Diana | about right | shards claimed once | not known, so "before costs" | Diana, up to 5 |
+| Dark Monoliths | no time of their own | no | none | coins only |
+| Bazaar flips | orders fill while you do something else | only what was bought | cost and tax off | coins only |
+| Experiments | a few a day, an hour of them does not exist | no | bottles and serum off | coins only |
+| Gifts | follows later prices too, and has a season | no | the gifts off | coins only |
+
+So Earnings has its own clock (`PayClock`), which begins with the version that brought it and never mixes older coins in:
+
+- The time before a gain belongs to what earned it, the way there included, up to the longest gap of that activity. After a longer break it
+  begins when you came to the island or last did something else.
+- It stands still after a minute without moving, looking around, mining or earning, and while `/sbu tracker pause` holds.
+- Two things done at once both get the time, so neither looks better than it is.
+- Under half an hour an activity stands under **Too short to compare**, without a rate.
+- **Luck:** the most that came in one go counts for a third of the rate at most. The row then says how much of the coins it was, the details
+  show the plain rate too. When one find made everything, there is no rate. With three days of at least 20 minutes, the details have the middle day.
+- Rates are before the Bazaar tax, like every counter here: 1.25% or less, the same for nearly everything.
+- Ores without a counter (Mithril, Titanium, Glacite, Tungsten, Umber) bring no coins here. The details of the two mining rows say so.
+
+Kept per profile and day for 60 days, in the label `paid` of the tracker `everyday.earnings`. Values: `earned.pays_best` and
+`earned.pays_best_rate` (last 30 days), `earned.goal_left`. A new money counter goes into `Earnings.SOURCES` and into `PayActivity`, with the longest
+gap that still is one stretch, or into `Earnings.ASIDE` with the reason. `PayTest` stops a counter that is in neither.
+
 ### Periods for every tracker
 
 `Tracker.amount(TrackPeriod, counter)` and `activeTime(TrackPeriod)` (experimental) answer for every counter in the mod. Days follow

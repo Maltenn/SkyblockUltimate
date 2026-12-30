@@ -956,14 +956,19 @@
             "Do one slayer, a few catches or a visitor",
             "Click the card with chat open, then try /sbu earned week",
             "Farm a minute, or open one dungeon chest",
+            "Do two activities for 30 minutes each, then /sbu earned",
+            "Type /sbu earned goal Hyperion, then /sbu earned",
             "The next day, try /sbu earned days"
           ],
           "judge": [
             "Each activity adds the same amount as its own card",
-            "A dungeon chest counts once, and only when you open it"
+            "A dungeon chest counts once, and only when you open it",
+            "The time of each activity is about what a watch says",
+            "The goal takes off your purse and bank"
           ],
           "features": [
-            "hud-tracker-periods"
+            "hud-tracker-periods",
+            "earnings-rate"
           ],
           "enable": [
             "everyday.earnings"

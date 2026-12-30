@@ -877,8 +877,11 @@ dungeons.cleanup_hidden	Things hidden
 dungeons.party_finder_matches	Parties that fit you
 dungeons.party_finder_open	The Party Finder is open
 dungeons.selected_class	Class you chose
+earned.goal_left	Coins left to your goal
 earned.mayor	Coins earned under this mayor
 earned.month	Coins earned this month
+earned.pays_best	Activity that pays you best
+earned.pays_best_rate	Coins an hour of what pays best
 earned.session	Coins earned this session
 earned.today	Coins earned today
 earned.total	Coins earned in all
