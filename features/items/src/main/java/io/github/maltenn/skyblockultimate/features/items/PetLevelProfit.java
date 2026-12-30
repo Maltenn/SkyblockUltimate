@@ -57,7 +57,7 @@ public final class PetLevelProfit implements Feature {
     public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> FANN = Setting.toggle(ID + ".fann", true);
     public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true).more().onlyIf(FANN);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12).onlyIf(PANEL);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 4, 1, 12).onlyIf(PANEL);
     public static final Setting<Boolean> MAXED_CHAT = Setting.toggle(ID + ".maxed_chat", true);
     public static final Setting<Boolean> MAXED_TITLE = Setting.toggle(ID + ".maxed_title", false);
     public static final Setting<Boolean> LEVELS = Setting.toggle(ID + ".levels", false);

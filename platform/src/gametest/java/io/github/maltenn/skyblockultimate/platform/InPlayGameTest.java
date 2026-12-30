@@ -81,6 +81,8 @@ final class InPlayGameTest {
         scenes.put("goldor", this::goldor);
         scenes.put("blaze", this::blaze);
         String only = System.getProperty("sbu.scene");
+        // Pictures of SkyBlock's menus with what a new install adds to them, asked for by name: -Dsbu.scene=menus.
+        if ("menus".equals(only)) scenes.put("menus", () -> new CritiquePanels(context, mod, world, "overhaul", context::takeScreenshot).run());
         try {
             WorldShapeRenderer.drawAnywhere = true;
             context.runOnClient(c -> {

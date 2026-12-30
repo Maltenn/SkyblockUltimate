@@ -40,7 +40,13 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         return unknownTax ? "Unknown · " + rate : tax > 0 ? Format.coins(tax) + " · " + rate : rate;
     }
 
+    /** Whether the player flips at all: without an order, a sale or stock the card would only repeat the tax. */
+    private boolean empty() {
+        return percent == null && locked + stock == 0 && total == 0 && tax == 0 && kept == 0 && noCost == 0 && items.isEmpty();
+    }
+
     Element draw() {
+        if (empty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         String session = (approximate ? "~" : "") + Format.coins(profit);
         // Nothing sold yet: the rows about results would all say 0.

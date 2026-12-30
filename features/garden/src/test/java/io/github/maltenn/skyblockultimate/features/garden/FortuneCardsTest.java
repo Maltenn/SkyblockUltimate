@@ -33,9 +33,10 @@ class FortuneCardsTest {
     @Test void panelOrderAndAccent() {
         var menu = FortuneRead.equipment(FortuneReadTest.SCREEN, 1);
         String panel = panel(menu, "Wheat").toString();
-        for (String crop : FortuneRead.CROPS) assertTrue(panel.contains(crop));
         assertTrue(panel.indexOf("Potato") < panel.indexOf("Wheat"));
-        assertTrue(panel.indexOf("Wheat") < panel.indexOf("Sunflower"));
+        assertFalse(panel.contains("Sunflower"), "the best five are enough");
+        assertTrue(panel.contains("+8 more"), panel);
+        assertTrue(panel(menu, "Sunflower").toString().contains("Sunflower"), "the crop on the field always shows");
         assertTrue(panel.contains(Ui.keyRow("Wheat", "564").toString()));
         assertTrue(panel.contains("Farming Fortune"));
     }

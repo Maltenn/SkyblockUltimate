@@ -290,11 +290,26 @@ public final class BestCrop implements Feature {
                     (pick.estimated() ? "~" : "") + GardenHud.compact(pick.xpPerHour()))));
             perHour.put(rows.get(i), PanelPart.card(shift -> card));
         }
+        shorten(rows, data);
         if (!data.average().isEmpty()) rows.add(Ui.row("Average tier", data.average()));
         if (data.xp() && !data.picks().isEmpty()) rows.add(Ui.hint("Most Garden XP/h first"));
         rows.add(Ui.hint("Click the title to re-sort"));
         return Ui.card(header, rows);
     }
+
+    /** Leaves the best few and the crop on the field: the rest is what the menu itself shows. */
+    private void shorten(List<Element> rows, Display data) {
+        int all = rows.size();
+        if (all <= PANEL_ROWS + 1) return;
+        String farming = values.get(FarmingRate.CROP).orElse("");
+        for (int i = all - 1; i >= PANEL_ROWS; i--) {
+            String crop = data.coins().isEmpty() ? data.picks().get(i).crop() : data.coins().get(i - data.picks().size()).crop();
+            if (!crop.equals(farming)) rows.remove(i);
+        }
+        rows.add(Ui.hint("+" + (all - rows.size()) + " more"));
+    }
+
+    private static final int PANEL_ROWS = 5;
 
     private static Element card(ValueReader reader) {
         var data = reader.get(DISPLAY).orElse(null);

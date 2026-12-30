@@ -231,6 +231,8 @@ class NpcShopProfitTest {
         assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
         // Live recording 2026-12-14, Anita: the name already carries the count.
         var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "1,000 Coins");
+        assertFalse(panel(menu(Menu.UNKNOWN, "Anita", pumps)).contains("Prismapump"), "Garden shops has its own card there");
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.panel", true), false);
         String shown = panel(menu(Menu.UNKNOWN, "Anita", pumps));
         assertTrue(shown.contains("Prismapump ×4") && !shown.contains("x4"), shown);
         assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));

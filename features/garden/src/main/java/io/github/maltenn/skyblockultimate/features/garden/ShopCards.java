@@ -62,19 +62,10 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         return new ItemTip(entry.key(), entry.name(), lines);
     }
 
-    private Element other(Unit u) {
+    /** What another currency buys best, where a shop was read. Without one there is nothing to compare. */
+    private Optional<Element> other(Unit u) {
         var best = rates.best().get(u);
-        if (best != null) return Ui.row(per(u), coins(best.rate().orElseThrow()) + DOT + best.entry().name() + age(best));
-        String prompt = switch (u.shop) {
-            case ANITA -> "Open Anita";
-            case SKYMART -> "Open SkyMart";
-            case PESTHUNTER -> "Open Phillip's shop";
-            case BAKERY -> "Open the Grand Bakery";
-        };
-        if (rates.rows().stream().anyMatch(r -> r.unit() == u)) {
-            prompt = rates.rows().stream().anyMatch(r -> r.unit() == u && r.rate().isPresent()) ? "No gain" : "No price";
-        }
-        return Ui.row(u.title, prompt, Tone.NEUTRAL);
+        return Optional.ofNullable(best).map(b -> Ui.row(per(u), coins(b.rate().orElseThrow()) + DOT + b.entry().name() + age(b)));
     }
 
     /** Kernels and the Garden's currencies are never on one card, so its wallet does not mix them either. */
@@ -95,7 +86,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var tail = new ArrayList<Element>();
         for (Unit u : Unit.values()) {
             if (u.shop == shop) wallet.get(u).ifPresent(n -> balance.add(String.format(Locale.ROOT, "%,d ", n) + u.title));
-            else if (others && u != Unit.KERNELS && shop != Kind.BAKERY) tail.add(other(u));
+            else if (others && u != Unit.KERNELS && shop != Kind.BAKERY) other(u).ifPresent(tail::add);
             if (counted(u, shop) && rates.worth(u, wallet).isEmpty()) omitted.add(u.title);
         }
         var hints = new StringJoiner(DOT);

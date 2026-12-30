@@ -51,7 +51,8 @@ final class NpcShopCard {
                 rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins())));
             }
         }
-        if (rows.size() <= heading && without == 0) return Element.EMPTY;
+        // Only items without a price: nothing to compare.
+        if (rows.size() <= heading) return Element.EMPTY;
         if (currency.isEmpty()) best(ranked).ifPresent(q -> {
             var per = q.perUnit().orElseThrow();
             rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.SUCCESS));

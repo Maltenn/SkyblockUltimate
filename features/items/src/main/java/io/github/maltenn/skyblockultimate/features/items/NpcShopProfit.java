@@ -24,6 +24,8 @@ public final class NpcShopProfit implements Feature {
     private static final Setting<Boolean> COUPON_PANEL = Setting.toggle("foraging.coupons.panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    private static final Setting<Boolean> GARDEN = Setting.toggle("garden.shops.enabled", true);
+    private static final Setting<Boolean> GARDEN_PANEL = Setting.toggle("garden.shops.panel", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 8, 1, 20).onlyIf(PANEL);
     public static final Setting<String> PRICE_MODE = Setting.choice(PREFIX + "price_mode", "instant", "instant", "offer");
@@ -102,7 +104,7 @@ public final class NpcShopProfit implements Feature {
         context.own(values.observe(BazaarTax.PERCENT, ignored -> refresh(context)));
         context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> refresh(context)));
         for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, STOCK,
-                COUPONS, COUPON_PANEL)) {
+                COUPONS, COUPON_PANEL, GARDEN, GARDEN_PANEL)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         context.own(() -> {
@@ -214,7 +216,10 @@ public final class NpcShopProfit implements Feature {
         // SkyHanni StarlynSisterType.kt, same titles as foraging's menu.foraging.coupon_shop.
         boolean couponCard = (menu.title().equals("Agatha's Shop") || menu.title().equals("Miria's Shop"))
                 && settings.get(COUPONS) && settings.get(COUPON_PANEL);
-        card = ranked.isEmpty() || !settings.get(PANEL) || couponCard ? Element.EMPTY
+        // Same titles as garden's menu.garden.shops: its card knows what the player's medals, Brass and pests are worth.
+        boolean gardenCard = (menu.title().equals("Anita") || menu.title().startsWith("SkyMart ") || menu.title().equals("Pesthunter's Wares"))
+                && settings.get(GARDEN) && settings.get(GARDEN_PANEL);
+        card = ranked.isEmpty() || !settings.get(PANEL) || couponCard || gardenCard ? Element.EMPTY
                 : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode(),
                         prices.valuation() == Valuation.NPC, trade -> own ? stock.times(trade) : OptionalLong.empty());
         return card;

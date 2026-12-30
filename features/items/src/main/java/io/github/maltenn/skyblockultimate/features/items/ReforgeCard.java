@@ -7,7 +7,7 @@ import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
 import java.util.*;
 
 final class ReforgeCard {
-    private static final int SHOWN = 5;
+    private static final int SHOWN = 3;
 
     private ReforgeCard() {}
 
