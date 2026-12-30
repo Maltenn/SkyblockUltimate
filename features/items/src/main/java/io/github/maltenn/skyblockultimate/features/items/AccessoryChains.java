@@ -58,6 +58,8 @@ final class AccessoryChains {
     Set<String> previous(String id) { return down.getOrDefault(id, Set.of()); }
     Step step(String from, String to) { return up.getOrDefault(from, Map.of()).get(to); }
 
+    Collection<Unlock> unlocks() { return unlocks.values(); }
+
     Optional<Unlock> unlock(String id) { return Optional.ofNullable(unlocks.get(id)); }
 
     /** The steps up to this tier as recipes, for the time before the recipe list has loaded. */
