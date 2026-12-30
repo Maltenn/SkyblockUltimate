@@ -7858,6 +7858,34 @@
           "optional": true
         },
         {
+          "id": "activity",
+          "title": "What you are doing",
+          "where": "Torrhus Canyon, then Galatea",
+          "todo": [
+            "Arrive and walk past two Honeyhives",
+            "Loot one, then cut trees for two minutes",
+            "Press B, pick Honeyhives, press B again and pick Auto",
+            "Do a commission in the mines, then go fishing"
+          ],
+          "judge": [
+            "No hive mark or line before the first loot",
+            "Tree timers show after a few logs, hive marks go",
+            "One small card with coins per hour after a minute",
+            "The pick shows its line at once",
+            "The commission line starts with the first progress"
+          ],
+          "features": [
+            "qol-activity"
+          ],
+          "enable": [
+            "everyday.activity",
+            "foraging.honeyhive",
+            "foraging.tree_regrow",
+            "mining.commission_route"
+          ],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",

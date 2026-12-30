@@ -1022,7 +1022,8 @@ lines still need examples.
 
 ## Honeyhives (#589)
 
-Honeyhives is SAFE and on by default. In Torrhus Canyon (`foraging_3` or `torrhus_canyon`),
+Honeyhives is SAFE and on by default. **No mark and no line until you click your first hive or pick Honeyhives** with B
+([What you are doing](everyday.md#what-you-are-doing-everydayactivity), Marc 2026-12-30). In Torrhus Canyon (`foraging_3` or `torrhus_canyon`),
 the client watches for visible bee nests within 32 blocks horizontally and 12 vertically.
 A birch fence directly above marks a protected-tree nest. Missing overhead data limits
 discovery to loot confirmations. Each profile remembers up to 64 positions across servers,
