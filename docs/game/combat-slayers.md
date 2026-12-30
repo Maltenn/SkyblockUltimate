@@ -533,5 +533,5 @@ Only strings that a wiki explicitly prints are given as exact; everything else i
 - Spider Slayer level 1 threshold: 5 (MCW Slayer page) or 10 (MCW Spider Slayer page).
 - What opens the Vampire line: Sven III (MCW boss page) or Sven II (MCW Slayer page). Plan for III.
 - Damage of Sven III and IV: 600 and 800 (MCW) or 800 and 1,200 (0.28 notes).
-- Is the Wolf RNG meter back on? It was switched off at the release of 0.28.
+- Is the Wolf RNG meter back on? It was switched off at the release of 0.28. Very likely yes: the Minecraft Wiki copied its menu with the Tier V drops on 2026-12-16.
 - Health regeneration every second (MCW) or every two (Fandom).

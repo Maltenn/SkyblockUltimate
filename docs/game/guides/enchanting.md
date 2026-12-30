@@ -180,7 +180,7 @@ and level V usually costs 250 levels to apply (Bobbin' Time less, Habanero Tacti
 | Bow | Duplex, Rend | second arrow; pull out arrows for damage | 28, 32 |
 | Armor, cheap | Last Stand, Wisdom, Bank | Defense when low (how much is disputed, see stage 2); Intelligence; Bank V on two pieces saves all coins on death | 30, 27, 16 |
 | Armor, party | Legion | see above | 34 |
-| Armor, slayer | Habanero Tactics | 25% damage to slayer bosses with slayer weapons | 28 |
+| Armor, slayer | Habanero Tactics | 20% (IV) or 25% (V) damage to slayer bosses with slayer weapons; 123M or 257M a book on 2026-12-30 | 28 |
 | Armor, fishing | Bobbin' Time | +1% Fishing stats, +1 Magic Find and Tracking per bobber | 24 |
 | Armor, garden | Sunset | +5 Overbloom by day, -5% visitor cooldown by night | 27 |
 | Farming tool | Crop Fever | a rare 60-second crop boost | 32 |
