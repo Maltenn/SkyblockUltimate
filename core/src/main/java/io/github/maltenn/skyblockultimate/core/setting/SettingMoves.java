@@ -28,6 +28,7 @@ final class SettingMoves {
     private static final String OLD_DISTANCE = "performance.name_tag_distance", OLD_SLOT = "dungeons.breaker.slot";
     private static final String OLD_TROPHY = "fishing.tracker.trophy_alerts", OLD_GOLD = "fishing.tracker.gold_alerts";
     private static final String OLD_PARTY_FLASH = "everyday.party_full.flash", OLD_CONTEST_FLASH = "garden.contest.flash";
+    private static final String QUEST = "combat.quest_cleanup.", OLD_PUFFS = QUEST + "spawn_puffs", SPAWN = "combat.spawn_effects.enabled";
     private static final String FLASH = "everyday.sounds.flash";
     private static final String OLD_COMPACT = "everyday.inventory_hud.compact";
     private static final String TROPHY = "fishing.trophy_collection.catch_alert", GOLD = "fishing.trophy_collection.gold_alert";
@@ -170,6 +171,7 @@ final class SettingMoves {
         moves.oneBitsCard();
         moves.chatFilter();
         moves.oneMarkChoice();
+        moves.spawnPuffs();
     }
 
     /** The last change of defaults in {@link #once}. */
@@ -379,6 +381,7 @@ final class SettingMoves {
         }
         if (old.containsKey(id(PLANTS + "labels")) && !old.containsKey(id(PLANTS + "mark"))) take(PLANTS + "mark");
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
+        if (old.containsKey(id(OLD_PUFFS)) && !old.containsKey(id(SPAWN)) && is(saved.get(id(SPAWN)), false)) take(SPAWN);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
         if (old.containsKey(id(OLD_COMPACT)) && (is(old.get(id(OLD_COMPACT)), true) || "count".equals(text(LOOK)))) take(LOOK);
     }
@@ -608,6 +611,11 @@ final class SettingMoves {
             put(BITS + "warn_at", new JsonPrimitive(0));
             for (String own : BITS_VOICE) put(BITS + own, new JsonPrimitive(false));
         }
+    }
+
+    /** Particles where a boss spawns are a feature of their own, on by default. Who had chosen to see them still does. */
+    private void spawnPuffs() {
+        if (is(take(OLD_PUFFS), false) && on(QUEST + "enabled", false)) saved.putIfAbsent(id(SPAWN), new JsonPrimitive(false));
     }
 
     private void chatFilter() {

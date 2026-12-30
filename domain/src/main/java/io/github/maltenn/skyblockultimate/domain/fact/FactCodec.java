@@ -46,6 +46,7 @@ public final class FactCodec {
         register("item_try", Facts.ItemTry.class);
         register("broke", Facts.Broke.class);
         register("people", Facts.People.class);
+        register("particles", Facts.ParticlesNear.class);
         register("dungeon_map", Facts.DungeonMap.class);
     }
 

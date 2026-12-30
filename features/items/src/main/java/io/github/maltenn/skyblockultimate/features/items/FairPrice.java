@@ -22,8 +22,9 @@ final class FairPrice {
     }
 
     record Market(double typical, String basis, double lowest, double npc) {
-        static Market read(SkyblockItem item, Prices prices) {
-            var key = prices.exactKey(item);
+        /** @param estimate what one is worth with its upgrades; without it any copy counts */
+        static Market read(SkyblockItem item, Prices prices, OptionalDouble estimate) {
+            var key = ListingPrice.market(item, prices, estimate);
             int n = item.count();
             double lowest = prices.lowestBin(key).orElse(0) * n;
             double npc = prices.npcSell(item.id()).orElse(0) * n;
@@ -57,7 +58,7 @@ final class FairPrice {
     static Verdict judge(AuctionListing listing, Prices prices, OptionalDouble estimate, Options options, Instant now) {
         long age = staleHours(prices, now, options.maxAgeHours());
         if (age > 0) return unknown("prices " + age + "h old");
-        var market = Market.read(listing.item(), prices);
+        var market = Market.read(listing.item(), prices, estimate);
         double typical = market.typical();
         long price = listing.price();
         var reasons = new StringJoiner(" · ");
