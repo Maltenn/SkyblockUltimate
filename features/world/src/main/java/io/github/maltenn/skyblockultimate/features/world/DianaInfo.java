@@ -197,6 +197,7 @@ public final class DianaInfo implements Feature {
     }
 
     private Optional<Tag> classify(String text) {
+        if (!catalog.possible(text)) return Optional.empty();
         return MythTag.parse(text).flatMap(parsed -> {
             if (parsed.name() == null) return Optional.of(new Tag(parsed, null));
             var species = catalog.resolve(parsed.name());

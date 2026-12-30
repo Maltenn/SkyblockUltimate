@@ -13,7 +13,8 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * The Hub as it always is: its highest blocks, and how often players dug a burrow on each block. It knows nothing about
- * where one is now. Both files come unchanged from SBO (Apache-2.0, notice beside them). The seconds were measured by the same project.
+ * where one is now. Both files come unchanged from SBO (Apache-2.0, notice beside them; burrow_frequency from
+ * its commit a43496e of 2026-12-27, counted from what its players dug). The seconds were measured by the same project.
  */
 final class HubTerrain {
     static final HubTerrain NONE = new HubTerrain(new long[0], 0, 0, 0, 0, new byte[0], new BitSet());
