@@ -1,4 +1,4 @@
-"""Replace player names and ids in a /sbu recording. Usage: scrub.py in.jsonl out.jsonl"""
+"""Replace player names, account ids and server ids in a /sbu recording. Usage: scrub.py in.jsonl out.jsonl"""
 import sys,json,re,collections,itertools
 sys.stdout.reconfigure(encoding="utf-8")
 src,dst=sys.argv[1],sys.argv[2]
@@ -36,7 +36,16 @@ for o in lines:
             m=LINE.fullmatch(p) or (block and block.fullmatch(p))
             if m: names[next(g for g in m.groups() if g)]+=1
             block=next((r for start,r in BLOCKS if p.startswith(start)),block)
-# a tab entry may cut a long name short ("sigilwe" for "sigilwet"): find full words that extend one
+# what a chat line shows under the mouse names players too: the co-op partners of a profile, with or without a rank
+PARTNER=re.compile(r'- '+NAME)
+for o in lines:
+    if o['type']!='chat': continue
+    for hover in o['fact'].get('hover') or ():
+        page=re.sub('§.','',hover)
+        names.update(re.findall(RANK+r' ([A-Za-z0-9_]{3,16})\b',page))
+        if 'Co-op partners:' in page:
+            names.update(m.group(1) for p in page.split('\n') if (m:=PARTNER.fullmatch(p.strip())))
+# a tab entry may cut a long name short ("Exampl" for "Example1"): find full words that extend one
 allwords=collections.Counter()
 for o in lines:
     for g in texts(o): allwords.update(re.findall(r'[A-Za-z0-9_]{3,16}',g['plain']))
@@ -68,12 +77,19 @@ def plain_re(n): return re.compile(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-
 def fmt_re(n): return re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))'+r'(?:§.)*'.join(re.escape(c) for c in n)+r'(?![A-Za-z0-9_])')
 pres=[(plain_re(n),alias[n]) for n in order]; fres=[(fmt_re(n),alias[n]) for n in order]
 UUID=re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+# server ids: "mini123AB" in the location and in chat is "m123AB" in the sidebar, where colors may stand between the
+# characters. One server stays one server. "§m" is a style, not a sidebar id
+SERVER=re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_§]))(mini|mega|[mM])((?:(?:§.)*\d)+(?:(?:§.)*[A-Z]){1,3})(?![A-Za-z0-9_])')
+servers={}
+def server(m):
+    colors=''.join(re.findall('§.',m[2]))
+    return m[1]+colors+servers.setdefault(re.sub('§.','',m[2]),f'{len(servers)+1}A')
 def fix(g):
     p,f=g['plain'],g['formatted']
     for r,a in pres: p=r.sub(a,p)
     for r,a in fres: f=r.sub(a,f)
-    g['plain']=UUID.sub('00000000-0000-0000-0000-000000000000',p)
-    g['formatted']=UUID.sub('00000000-0000-0000-0000-000000000000',f)
+    g['plain']=SERVER.sub(server,UUID.sub('00000000-0000-0000-0000-000000000000',p))
+    g['formatted']=SERVER.sub(server,UUID.sub('00000000-0000-0000-0000-000000000000',f))
 for o in lines:
     for g in texts(o): fix(g)
 # looks for the quest menus (since 2026-12-24) never name a player on purpose: drop one that does after all
@@ -88,7 +104,7 @@ for o in lines:
             pet['uuid']=pets.setdefault(pet['uuid'],f'00000000-0000-4000-9000-{len(pets)+1:012x}')
 # the rest: chat hovers, party members' account ids, names in entity tags. Made-up ids stay as they are, one id stays one id
 ids={}; seen={}
-KEEP=('plain','formatted','kind','role','itemId','skyblockId','serverType','mode')
+KEEP=('plain','formatted','kind','role','itemId','skyblockId','serverType','mode','colors')
 def rest(v,key=None):
     if isinstance(v,dict): return {k:rest(x,k) for k,x in v.items()}
     if isinstance(v,list): return [rest(x,key) for x in v]
@@ -96,6 +112,7 @@ def rest(v,key=None):
     if v in seen: return seen[v]
     was=v
     for (p,a),(f,_) in zip(pres,fres): v=f.sub(a,p.sub(a,v))
+    v=SERVER.sub(server,v)
     seen[was]=UUID.sub(lambda m: m[0] if m[0].startswith('00000000-') else ids.setdefault(m[0],f'00000000-0000-4000-a000-{len(ids)+1:012x}'),v)
     return seen[was]
 for o in lines: o['fact']=rest(o['fact'])

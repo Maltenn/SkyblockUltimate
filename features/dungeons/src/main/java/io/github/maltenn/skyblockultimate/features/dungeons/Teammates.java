@@ -84,7 +84,8 @@ public final class Teammates implements Feature {
                 : values.get(MapMarks.ROSTER).map(MapMarks.Roster::mates).orElse(List.of());
         var mates = TeamBook.sorted(team, TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
         sight.look(mates);
-        if (mates.isEmpty() || !settings.get(HUD)) card.clear();
+        // Alone there is no team to look after.
+        if (mates.stream().allMatch(TeamBook.Mate::self) || !settings.get(HUD)) card.clear();
         else card.set(TeamCard.snapshot(mates, news.book(), news.started(), settings, clock.millis()));
     }
 
