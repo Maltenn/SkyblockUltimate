@@ -5,7 +5,9 @@ import static io.github.maltenn.skyblockultimate.features.items.WornReaderTest.*
 import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.InventoryColumn;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -282,5 +284,47 @@ class EquipmentTest {
         assertEquals("MOLTEN_NECKLACE", worn.ids().get("necklace"));
         assertEquals("MANTICORE_CLAW", worn.ids().get("gloves"));
         assertEquals(Size.ZERO, panelSize());
+    }
+
+    /** Marc, 2026-12-30: two swaps in the Loadouts menu, and the inventory still showed the first equipment. */
+    @Test
+    void aLoadoutSwapChangesWhatIsShown() {
+        start();
+        profile("Apple", 1);
+        open(stats());
+        open(loadouts(1));
+        assertEquals("Marshy Honeycomb Necklace", value("necklace"));
+        assertEquals("VEILSHROOM_BRACELET", value("gloves_id"));
+        assertEquals(4, swaps.size());
+        assertEquals("loadouts", swaps.getFirst().get("source"));
+        open(loadouts(3));
+        assertEquals("Strengthened Molten Necklace", value("necklace"));
+        assertEquals(List.of("MOLTEN_NECKLACE", "DAVIDS_CLOAK", "IMPLOSION_BELT", "MANTICORE_CLAW"),
+                feature.pieces().stream().map(InventoryColumn.Piece::itemId).toList());
+    }
+
+    @Test
+    void slotsStandInForTheCard() {
+        start();
+        profile("Apple", 1);
+        var unseen = feature.pieces();
+        assertEquals(InventoryColumn.SIZE, unseen.size());
+        assertTrue(unseen.stream().allMatch(p -> p.itemId().isEmpty()));
+        assertEquals("§fNecklace", unseen.getFirst().part().tip().orElseThrow().name());
+        open(stats());
+        assertEquals(unseen.size(), game.services().inventoryColumn().pieces().size());
+        assertNotEquals(Element.EMPTY, feature.panel(INVENTORY), "the game cannot draw the slots");
+        game.services().inventoryColumn().report(true);
+        assertEquals(Element.EMPTY, feature.panel(INVENTORY));
+        var cloak = feature.pieces().get(1);
+        assertEquals(Optional.of(Rarity.MYTHIC), cloak.rarity());
+        assertEquals("equipment", cloak.part().click().orElseThrow().command());
+        assertEquals("Strengthened David's Cloak", cloak.part().tip().orElseThrow().name());
+        assertFalse(cloak.part().tip().orElseThrow().lore().toString().contains("ago"));
+        now = 3 * 86_400_000L;
+        assertTrue(feature.pieces().get(1).part().tip().orElseThrow().lore().contains("§eSeen 3d ago"));
+        game.kernel().settings().set(Equipment.SLOTS, false);
+        assertTrue(feature.pieces().isEmpty());
+        assertNotEquals(Element.EMPTY, feature.panel(INVENTORY));
     }
 }

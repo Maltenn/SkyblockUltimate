@@ -35,6 +35,18 @@ class RoomCountTest {
     }
 
     @Test
+    void aMinibossThatIsGoneFromBesideYouWasKilled() {
+        var boss = target(9, Kind.MINIBOSS);
+        room.update(List.of(boss, one), player, 24, 0);
+        room.update(List.of(one), player, 24, 200);
+        assertEquals(List.of(), room.vanished(200), "one missed reading is no death");
+        room.update(List.of(one), player, 24, 600);
+        assertEquals(List.of(9), room.vanished(600));
+        room.update(List.of(one), new Vec3(500, 70, 500), 24, 600);
+        assertEquals(List.of(), room.vanished(600), "the player went away, not the miniboss");
+    }
+
+    @Test
     void identityAndExpiry() {
         room.update(List.of(one, target(2, Kind.FEL), target(3, Kind.MINIBOSS)), player, 24, 0);
         room.update(List.of(), player, 24, 1);

@@ -187,11 +187,11 @@ public final class AuctionCompare implements Feature {
         var item = listing.item();
         OptionalDouble estimate = OptionalDouble.empty();
         boolean unknown = item.stars() > 0 && !settings.get(UPGRADES);
-        if (!own && settings.get(UPGRADES) && FairPrice.upgraded(item)) {
+        if (settings.get(UPGRADES) && FairPrice.upgraded(item)) {
             var costs = settings.get(ItemValue.STARS) ? upgrades : null;
             var stars = EssenceCosts.invested(item, costs, prices);
-            unknown = stars.unknown() || item.stars() > 0
-                    && (costs == null || EssenceCosts.levels(item, costs).size() < item.stars());
+            unknown = !own && (stars.unknown() || item.stars() > 0
+                    && (costs == null || EssenceCosts.levels(item, costs).size() < item.stars()));
             estimate = ItemValue.estimate(item, prices, ItemValue.counted(upgrades, costs != null));
         }
         var options = new FairPrice.Options(settings.get(CHEAP_PERCENT), settings.get(OVER_PERCENT),
@@ -414,7 +414,7 @@ public final class AuctionCompare implements Feature {
     private Element listingCard(Quote quote, Screen screen) {
         var l = quote.listing();
         var v = quote.verdict();
-        var market = FairPrice.Market.read(l.item(), prices);
+        var market = FairPrice.Market.read(l.item(), prices, quote.estimate());
         boolean warning = screen == Screen.CONFIRM && v.over();
         Tone tone = warning ? Tone.DANGER : v.uncertain() ? Tone.INFO : switch (v.level()) {
             case CHEAP, STEAL -> Tone.SUCCESS;

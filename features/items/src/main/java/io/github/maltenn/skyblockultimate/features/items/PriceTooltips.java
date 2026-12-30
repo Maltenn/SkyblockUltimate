@@ -64,7 +64,14 @@ public final class PriceTooltips implements Feature {
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, Settings settings) {
         if (MenuPicture.is(item, prices)) return List.of();
         int count = settings.get(STACK) ? Math.max(1, item.count()) : 1;
-        return lines(prices.exactKey(item), item.id(), count, prices, settings);
+        String key = prices.exactKey(item);
+        var lines = lines(key, item.id(), count, prices, settings);
+        String like = prices.upgradedKey(item);
+        if (settings.get(LOWEST_BIN) && !like.equals(key)) {
+            lines.add(new TooltipLine("Lowest BIN, " + ListingPrice.words(like).orElse("") + ": "
+                    + price(prices.lowestBin(like), count), TooltipLine.GOLD));
+        }
+        return lines;
     }
 
     /** The Experimentation Table's RNG meter shows drops without an id: only the name says what they are. */

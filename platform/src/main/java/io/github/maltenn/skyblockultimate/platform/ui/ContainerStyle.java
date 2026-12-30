@@ -254,6 +254,17 @@ public final class ContainerStyle {
         }
     }
 
+    /** A slot of ours on the inventory whose background we drew this frame. */
+    public static void slot(GuiGraphicsExtractor graphics, int x, int y, boolean empty, boolean hovered, Optional<Rarity> rarity) {
+        paint(graphics, (painter, theme) -> {
+            ContainerLook.well(painter, theme, (empty ? MenuLook.Treatment.EMPTY : MenuLook.Treatment.FILLED).well(), x, y);
+            if (hovered) ContainerLook.hoverWell(painter, theme, x, y);
+            if (rarity.isPresent() && instance.kernel.settings().get(Appearance.RARITY_TINT)) {
+                ContainerLook.rarityFloor(painter, theme, x, y, instance.rarityColor(rarity.get()));
+            }
+        });
+    }
+
     /**
      * A slot highlight sprite is about to draw: draws the hover well for the back sprite, nothing
      * for the front one, and returns {@code true}; {@code false} keeps vanilla's sprite.

@@ -26,6 +26,9 @@ import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
+import io.github.maltenn.skyblockultimate.features.items.Equipment;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryColumnHook;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import java.util.List;
@@ -38,6 +41,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -495,7 +499,11 @@ final class SlotMarksGameTest {
             mod.commandKeys().sender.sink = sent::add;
             return before;
         });
+        var settings = mod.kernel().settings();
         try {
+            wornSlots(sent);
+            sent.clear();
+            context.runOnClient(c -> settings.override(Equipment.SLOTS, false));
             for (int gui : List.of(2, 3, 4)) {
                 context.runOnClient(c -> {
                     c.options.guiScale().set(gui);
@@ -527,10 +535,95 @@ final class SlotMarksGameTest {
                 context.setScreen(() -> null);
             }
         } finally {
-            context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
+            context.runOnClient(c -> {
+                mod.commandKeys().sender.sink = sink;
+                settings.clearOverride(Equipment.SLOTS);
+            });
             world.getServer().runCommand("gamemode creative @a");
             context.waitTicks(5);
         }
+    }
+
+    /** The same pieces between player and crafting grid, and new ones after a swap in the Loadouts menu. */
+    private void wornSlots(List<String> sent) {
+        var settings = mod.kernel().settings();
+        world.getServer().runCommand("clear @a");
+        try {
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                inventory();
+                check.accept("worn equipment stands in the inventory at GUI scale " + gui, worn("MOLTEN_NECKLACE"));
+                check.accept("the off hand makes room at GUI scale " + gui, offHand(false));
+                check.accept("no equipment card beside it too at GUI scale " + gui, context.computeOnClient(c ->
+                        !mod.services().menuPanels().drawList().toString().contains("Molten Cloak")));
+                point(1, gui);
+                context.takeScreenshot("sbu-equipment-slots-" + gui);
+                check.accept("a worn piece shows its tooltip at GUI scale " + gui, context.computeOnClient(c ->
+                        TooltipStyle.lastShown(Pace.recent(200)) != null
+                                && mod.menuExtras().shownTip().filter(tip -> tip.itemId().equals("MOLTEN_CLOAK")).isPresent()));
+                context.setScreen(() -> null);
+            }
+            context.runOnClient(c -> {
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            var loadouts = new SimpleContainer(54);
+            loadouts.setItem(10, piece(Items.PAPER, "HONEYCOMB_NECKLACE", "§5Marshy Honeycomb Necklace", "NECKLACE"));
+            loadouts.setItem(19, piece(Items.PAPER, "DAVIDS_CLOAK", "§dMarshy David's Cloak", "CLOAK"));
+            loadouts.setItem(37, piece(Items.PAPER, "VEILSHROOM_BRACELET", "§5Marshy Veilshroom Bracelet", "BRACELET"));
+            loadouts.setItem(49, plain(Items.BARRIER, "§cClose"));
+            openMenu(loadouts, "(1/3) Loadouts");
+            close();
+            inventory();
+            check.accept("a loadout swap changes the equipment in the inventory", worn("HONEYCOMB_NECKLACE"));
+            point(3, 3);
+            context.takeScreenshot("sbu-equipment-slots-loadout");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(4);
+            check.accept("one click on a worn piece sends one command " + sent, sent.equals(List.of("equipment")));
+            context.setScreen(() -> null);
+            context.runOnClient(c -> settings.override(Appearance.MENU_LOOK, false));
+            inventory();
+            context.takeScreenshot("sbu-equipment-slots-vanilla");
+            check.accept("the equipment stands in the game's own inventory too", worn("HONEYCOMB_NECKLACE"));
+            context.setScreen(() -> null);
+            context.runOnClient(c -> settings.clearOverride(Appearance.MENU_LOOK));
+            world.getServer().runCommand("item replace entity @a weapon.offhand with minecraft:stick");
+            context.waitTicks(5);
+            inventory();
+            context.takeScreenshot("sbu-equipment-slots-offhand");
+            check.accept("something in the off hand keeps its slot", offHand(true) && context.computeOnClient(c ->
+                    InventoryColumnHook.place(c.gui.screen(), 0) == null && mod.menuExtras().panelBounds().isPresent()));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> settings.clearOverride(Appearance.MENU_LOOK));
+            world.getServer().runCommand("clear @a");
+            context.waitTicks(5);
+        }
+    }
+
+    private void inventory() {
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(8);
+    }
+
+    private boolean worn(String necklace) {
+        return context.computeOnClient(c -> InventoryColumnHook.place(c.gui.screen(), 3) != null
+                && mod.services().inventoryColumn().pieces().getFirst().itemId().equals(necklace));
+    }
+
+    private boolean offHand(boolean shown) {
+        return context.computeOnClient(c -> c.player.inventoryMenu.getSlot(InventoryMenu.SHIELD_SLOT).isActive() == shown);
+    }
+
+    private void point(int piece, int gui) {
+        Rect at = context.computeOnClient(c -> InventoryColumnHook.place(c.gui.screen(), piece));
+        if (at == null) return;
+        context.getInput().setCursorPos((at.x() + 9) * gui, (at.y() + 9) * gui);
+        context.waitTicks(6);
     }
 
     /** Essence and NPC shops, quick craft, menu focus and the Bazaar key, with fixed prices. */

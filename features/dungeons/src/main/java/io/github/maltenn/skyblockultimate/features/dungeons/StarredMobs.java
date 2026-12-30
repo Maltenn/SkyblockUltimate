@@ -145,6 +145,7 @@ public final class StarredMobs implements Feature {
             current = event.mobs();
             unread = true;
             refresh();
+            for (int id : room.vanished(time.millis())) died(id, room.name(id));
         });
         context.on(MobDied.class, this::died);
         sidebar(context.service(SkyblockState.class).sidebar());
@@ -199,11 +200,15 @@ public final class StarredMobs implements Feature {
     }
 
     private void died(MobDied death) {
+        died(death.id(), death.name());
+    }
+
+    private void died(int id, String name) {
         long now = time.millis();
-        boolean wasLast = room.lastBeforeDeath(death.id(), now);
-        Kind kind = room.onDied(death.id(), now);
+        boolean wasLast = room.lastBeforeDeath(id, now);
+        Kind kind = room.onDied(id, now);
         if (kind == Kind.NONE) return;
-        current = current.stream().filter(m -> m.id() != death.id()).toList();
+        current = current.stream().filter(m -> m.id() != id).toList();
         refresh();
         long kills = switch (kind) {
             case STARRED -> room.starredKills();
@@ -213,7 +218,7 @@ public final class StarredMobs implements Feature {
             case NONE -> throw new IllegalStateException();
         };
         triggers.fire(Id.of("dungeon.starred_killed"), Map.of("kind", kind.name().toLowerCase(Locale.ROOT),
-                "name", death.name(), "kills", kills, "last", wasLast));
+                "name", name, "kills", kills, "last", wasLast));
     }
 
     private void refresh() {
@@ -326,7 +331,9 @@ public final class StarredMobs implements Feature {
 
     private static String label(Mob mob, Kind kind, boolean last) {
         if (last) return "Last ✯";
-        String name = kind == Kind.STARRED ? "✯" : mob.name();
+        // The game writes the star, the name and the health over each of them: a room full needs nothing more.
+        if (kind == Kind.STARRED) return "";
+        String name = mob.name();
         if (mob.health().isEmpty()) return name;
         long hp = mob.health().getAsLong();
         long unit = hp >= 1_000_000 ? 1_000_000 : hp >= 1000 ? 1000 : 1;

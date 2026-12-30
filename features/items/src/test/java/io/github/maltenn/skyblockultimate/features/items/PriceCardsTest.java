@@ -128,7 +128,7 @@ class PriceCardsTest {
         assertFalse(card.notes().contains("Price for any year"));
         assertEquals(9_000_000, prices.value(old).orElseThrow());
         assertEquals(9_000_000, ItemValue.estimate(old, prices, null).orElseThrow());
-        assertEquals(9_000_000, FairPrice.Market.read(old, prices).lowest());
+        assertEquals(9_000_000, FairPrice.Market.read(old, prices, prices.value(old)).lowest());
 
         // Nobody sells that year: the price of any cake, and it says so.
         var unlisted = cards.card(item("{\"id\":\"NEW_YEAR_CAKE\",\"new_years_cake\":12}", 1)).orElseThrow();
