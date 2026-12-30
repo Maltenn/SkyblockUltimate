@@ -1,21 +1,21 @@
-package io.github.maltenn.skyblockultimate.features.everyday;
+package io.github.maltenn.skyblockultimate.api.skyblock;
 
-import static io.github.maltenn.skyblockultimate.features.everyday.TierPatterns.*;
+import static io.github.maltenn.skyblockultimate.api.skyblock.CollectionMenuPatterns.*;
 
-import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** What a page of the Collections menu says. */
-final class TierRead {
-    private TierRead() {}
+/** What a page of the Collections menu says, for all modules that read it. */
+@Experimental
+public final class CollectionMenus {
+    private CollectionMenus() {}
 
-    static List<TierEntry> read(Menu menu, long now) {
+    public static List<CollectionProgress> read(Menu menu, long now) {
         return switch (menu.type()) {
             case "collection_category" -> {
-                var out = new ArrayList<TierEntry>();
+                var out = new ArrayList<CollectionProgress>();
                 for (MenuItem item : menu.items()) category(item, now).ifPresent(out::add);
                 yield out;
             }
@@ -24,7 +24,7 @@ final class TierRead {
         };
     }
 
-    private static Optional<TierEntry> category(MenuItem item, long now) {
+    private static Optional<CollectionProgress> category(MenuItem item, long now) {
         var label = NAME.compiled().matcher(item.name().strip());
         if (!label.matches()) return Optional.empty();
         String name = label.group("name");
@@ -36,15 +36,15 @@ final class TierRead {
             double have = amount(count.group("have"));
             long need = (long) amount(count.group("need"));
             if (need <= have) return Optional.empty();
-            return Optional.of(new TierEntry(item.skyblockId().orElse("@" + next.group("name")), next.group("name"),
-                    TierEntry.number(next.group("tier")) - 1, have, 0, List.of(need), reward(item.lore()), now, false));
+            return Optional.of(new CollectionProgress(item.skyblockId().orElse("@" + next.group("name")), next.group("name"),
+                    CollectionProgress.number(next.group("tier")) - 1, have, 0, List.of(need), reward(item.lore()), now, false));
         }
         // Finished: only items have a tier and an id here, buttons and the page's own icon do not.
         if (item.skyblockId().isEmpty() || label.group("tier") == null) return Optional.empty();
-        int tier = TierEntry.number(label.group("tier"));
+        int tier = CollectionProgress.number(label.group("tier"));
         var total = total(item.lore());
         if (total.isPresent()) {
-            return Optional.of(new TierEntry(item.skyblockId().get(), name, tier, total.get(), 0, List.of(), "", now, false));
+            return Optional.of(new CollectionProgress(item.skyblockId().get(), name, tier, total.get(), 0, List.of(), "", now, false));
         }
         double sum = 0;
         double error = 0;
@@ -61,17 +61,17 @@ final class TierRead {
             error += rounding(member.group("have"));
         }
         return coop < 2 ? Optional.empty()
-                : Optional.of(new TierEntry(item.skyblockId().get(), name, tier, sum, error, List.of(), "", now, false));
+                : Optional.of(new CollectionProgress(item.skyblockId().get(), name, tier, sum, error, List.of(), "", now, false));
     }
 
-    private static Optional<TierEntry> single(Menu menu, long now) {
+    private static Optional<CollectionProgress> single(Menu menu, long now) {
         var icon = menu.item(4).orElse(null);
         if (icon == null || icon.skyblockId().isEmpty()) return Optional.empty();
         var label = NAME.compiled().matcher(icon.name().strip());
         var total = total(icon.lore());
         if (!label.matches() || total.isEmpty()) return Optional.empty();
         String name = label.group("name");
-        int tier = label.group("tier") == null ? 0 : TierEntry.number(label.group("tier"));
+        int tier = label.group("tier") == null ? 0 : CollectionProgress.number(label.group("tier"));
         var goals = new ArrayList<Long>();
         String reward = "";
         for (MenuItem item : menu.items()) {
@@ -89,7 +89,7 @@ final class TierRead {
             }
         }
         goals.sort(null);
-        return Optional.of(new TierEntry(icon.skyblockId().get(), name, tier, total.get(), 0, goals, reward, now, false));
+        return Optional.of(new CollectionProgress(icon.skyblockId().get(), name, tier, total.get(), 0, goals, reward, now, false));
     }
 
     private static Optional<Double> total(List<String> lore) {
@@ -111,7 +111,7 @@ final class TierRead {
         return "";
     }
 
-    static double amount(String text) {
+    public static double amount(String text) {
         String digits = text.replace(",", "");
         int power = "kmb".indexOf(Character.toLowerCase(digits.charAt(digits.length() - 1))) + 1;
         double value = Double.parseDouble(power == 0 ? digits : digits.substring(0, digits.length() - 1));
