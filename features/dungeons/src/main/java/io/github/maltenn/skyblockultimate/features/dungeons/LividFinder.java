@@ -25,6 +25,8 @@ public final class LividFinder implements Feature {
     private static final String ID = "dungeons.livid";
     private static final String ENDERMAN = "minecraft:enderman";
     private static final String PLAYER = "minecraft:player";
+    /** The ceiling may still take its colour while the shadows get their names. */
+    private static final long SETTLE_MILLIS = 1000;
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME);
@@ -87,6 +89,8 @@ public final class LividFinder implements Feature {
     private long wrong, doneAt, announced, waitShown;
     private int matchedRgb;
     private Integer announcedId;
+    private Long namedAt;
+    private final List<Subscription> ceiling = new ArrayList<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -181,6 +185,7 @@ public final class LividFinder implements Feature {
         demand = context.own(mobs.need());
         bodies = context.own(mobs.watchBodies(Set.of(ENDERMAN, PLAYER)));
         if (changes.available()) watch = context.own(changes.watch(LividColors.ids()));
+        for (var block : LividSignal.CEILING) ceiling.add(context.own(mobs.watchBlock(block)));
         tags = context.own(context.service(NameTagText.class).add(context.featureId(),
                 tag -> LividTags.edit(tag, decision, mark, hide || !hidden.isEmpty())));
         timer = context.scheduler().every(5, this::tick);
@@ -196,6 +201,9 @@ public final class LividFinder implements Feature {
         tags.close();
         if (watch != null) watch.close();
         watch = null;
+        ceiling.forEach(Subscription::close);
+        ceiling.clear();
+        namedAt = null;
         bodies.close();
         demand.close();
         demand = null;
@@ -281,6 +289,8 @@ public final class LividFinder implements Feature {
         rawTagsOnly = candidates.isEmpty() && hasTag();
         long now = time.millis();
         signal.observe(seen, now);
+        if (namedAt == null && named.several()) namedAt = now;
+        if (namedAt != null && now - namedAt >= SETTLE_MILLIS) signal.read(mobs.areas(), now);
         decide(now);
     }
 
@@ -306,7 +316,7 @@ public final class LividFinder implements Feature {
     }
 
     private void redraw(boolean refresh) {
-        boolean available = watch != null && changes.available();
+        boolean available = watch != null && changes.available() || mobs.areasAvailable();
         boolean tagsOnly = !mobs.bodiesAvailable() || rawTagsOnly || !named.any() && !mobs.tagColorsAvailable()
                 || seen.isEmpty() && candidates.stream().anyMatch(c -> !c.enderman());
         var dye = available ? signal.colour() : null;
@@ -359,7 +369,7 @@ public final class LividFinder implements Feature {
             if (status.equals("unsure") && tagsOnly) {
                 label = "By name only";
                 tone = Tone.NEUTRAL;
-            } else if (status.equals("unsure")) label = "Not sure, " + pick.matches() + " possible";
+            } else if (status.equals("unsure")) label = pick.matches() == 0 ? "Out of sight" : "Not sure, " + pick.matches() + " possible";
             card.set(new Card(title, label, tone, blocks, wrong, "M5".equals(run.floor()) ? signal.changes() : 0, waitShown));
         } else card.clear();
         if (selected != null && pick.state() == State.FOUND

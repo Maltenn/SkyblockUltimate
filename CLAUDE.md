@@ -331,6 +331,10 @@ Read the last one before picking up anything the other side started.
   Organ Donor ding, which is muted by default ([how](docs/mining.md#mineshaft-markers-miningmineshaft_marks)). Vanilla `hasLineOfSight` stops at ice and glass: a feature that asks whether something can
   be seen uses `WornItem.inSight` or the experimental `VisibleBlocks.figureInSight`. An entity's exact position is never rounded to a block mark. Never use a stand the player has not seen.
 
+- **Equipment in the inventory (Marc, 2026-12-30, #1668):** four slots between player and crafting grid (`items.equipment.slots`, experimental `InventoryColumn`) replace the
+  card beside it. What is worn is read from the Loadouts menu too: it opens again with the new pieces after a swap. A feature that remembers something a loadout changes
+  (pet, power, HotM and HotF tree, tuning) has to read that menu as well, or it shows the old one ([how](docs/prices.md#equipment-beside-the-inventory-445-itemsequipment)).
+
 - **Real symbols (#1607, Marc 2026-12-29):** every icon was compared with the wiki, and wrong ones replaced. Currencies come from the one table `api.ui.Symbols`: write them with
   `Ui.symbolRow` or `Ui.costRow`, never as a bare word. Items pass their SkyBlock id (`core/item/Pictures` adds what Hypixel's list leaves out). "Symbols without words"
   (`appearance.game_ui.symbols_only`, off by default) drops the word. Rules: [design-system.md](docs/design-system.md#icons-and-symbols-1607).
@@ -346,6 +350,10 @@ Read the last one before picking up anything the other side started.
 - **What the player is doing (Marc, 2026-12-30, #1660):** `everyday.activity` works it out from actions, never from the island alone; key **B** or `/sbu doing` picks it
   ([how](docs/everyday.md#what-you-are-doing-everydayactivity)). **A route shows nothing before the first real action or the player's pick** (Marc: "it shouldn't give me that until I click on my first
   hive"). Every new feature that leads from place to place, or marks places, gets a line in `core/doing/ActivityTable`; a sign only it hears goes through the experimental `api.skyblock.Doing`.
+
+- **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
+  icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
+  from the start is read once as it is and never only from its changes, and a tag feature is proven in `RealRunTest`, not with a made-up tag.
 
 - **Mining routes look at the ore (Marc, 2026-12-29):** in the Glacite Tunnels the commission route and the gem veins move on just before a pocket is empty and skip places
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.

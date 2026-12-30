@@ -401,6 +401,10 @@ player to tell the party. The guess from all secrets says nothing: the row shows
 Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
 `dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (Mimic 2, Prince 1, one per player with a Bat, at most 5).
 `dungeon.mimic_missing` tracks the warning and fires once per run with elapsed `seconds`.
+**The Mimic's chest** (`mimic_chest`, on) is the only trapped chest of a dungeon. On its four floors it gets a red box and the
+word Mimic until the Mimic is dead or the boss begins, never through a wall: a player who looks sees the red latch too. Odin
+tints the chest the same way.
+
 The `dungeons.special` settings `enabled`, `mimic_alert`, `prince_alert`, `bat_alert` and
 `mimic_hint` default on. Set `mimic_hint_cleared` to change the threshold (0–100).
 Disabling the feature removes the row and special points. Muting alerts keeps tracking active.
@@ -1661,6 +1665,12 @@ automatic callouts to the server.
 
 ## Starred mobs (`dungeons.starred`, #399)
 
+**Icons before the star (2026-12-30).** Tags now begin with the icons of a mob's types: `\uE084 ✯ Zombie Soldier 302.5k❤`. The
+pattern wanted the star first, so no starred mob was known on the live server until Marc's F5 run showed it; that run now counts
+more than 100. The game writes star, name and health over each of them, so our outline comes without a second text, except
+"Last ✯". A miniboss is a figure like a player, and the game says of none that it died: one that stood within 16 blocks and is
+gone while the player is still there counts as killed.
+
 On by default, rated SAFE. The Starred card shows the number of nearby starred mobs,
 the nearest miniboss in range with its current health, and starred and miniboss kills
 this run. A warning colour marks a nearby miniboss. Its first approach gives a local
@@ -2436,10 +2446,19 @@ The **unverified** dye table applies to both block families. Plain terracotta is
 | Light gray | Gray |
 | Gray | Gray or dark gray |
 
+**The ceiling is read as it hangs (Marc's F5 run, 2026-12-29).** On his run the real one was red ("Hockey Livid"), and red
+is what hangs there from the start: no block ever changes, so a finder that waits for changes says nothing all fight.
+SkyHanni and Odin start from red for the same reason. One second after several bodies carry names we read the three ceiling
+blocks themselves, and two of them have to agree. In Master mode each later change still counts at once.
+
+**A body's name beats the colour of its tag.** Every tag there reads `\uE07B\uE073 Livid 7M❤` with a yellow icon in front and
+a red `BOSS` line above, the same for all nine. The colour of the tag is therefore taken from the word itself, and only used
+while no body carries a name like "Hockey Livid" yet.
+
 One matching tag identifies the target. Endermen are excluded. Multiple matches keep
 the previous target only if it still matches the same signal. With no matches the last
 target can stay at half opacity briefly while its id is still present. A dye change
-cancels that hold. Unresolved matches show **Not sure** with a count and no body mark.
+cancels that hold. Unresolved matches show **Not sure** with a count and no body mark; a colour nobody in sight has says **Out of sight**.
 Only a reported body gets an outline, a Real Livid label and a distance. Both marks
 respect walls.
 
@@ -2456,7 +2475,7 @@ away what you must not hit, and only when certain. Hits still land on hidden clo
 It uses server heartbeats, so lag does not shorten it. The copilot says `Hit … Livid`
 only afterwards, and no more once he is dead.
 
-Experimental `Mobs.tagColor(id)` reads the first visible character of the top tag line
+Experimental `Mobs.tagColor(id)` reads the first letter of the top tag line, past Hypixel's icons,
 as RGB while mob reads are requested. Old recordings, uncoloured text and unavailable
 capture yield no colour. With no usable body colours, **By name only** compares rendered
 spans against the dye. A single pending position can supply a provisional dye for those
@@ -2486,11 +2505,9 @@ The generic mob reader drops a standalone line like `﴾ Livid 7M❤ ﴿` with a
 bracket after the heart. Replay covers this case through By name only. Body marks require
 the reader to report a mob, as it does for `Livid 7M❤`.
 
-Use `/sbu record` for F5 and M5. Check the exact tag, the first visible character's
-colour, boss entry and both kill replies. Check the ceiling material, dye mapping,
-distance, blindness timing and repeated Master changes in game. Confirm the ceiling
-arrives as a block update instead of a chunk load. Block updates themselves are outside
-the recording format. Check that the bodies carry names like "Hockey Livid", whether those
+Body names, tags, boss entry and the kill come from Marc's F5 run, and `RealRunTest` plays it (the ceiling itself is
+not in a recording, so the test hangs it in red). Still to check in game: the ceiling's material in the other colours,
+distance, blindness timing and repeated Master changes, whether the
 names change with the ceiling in M5, that all teammates stay visible, and both countdowns. Look for doubled outlines from `StarredMobs` or
 `combat.boss_highlight`.
 

@@ -510,6 +510,7 @@
   "skyblockultimate.setting.dungeons.special.mimic_alert": "Say when the Mimic dies",
   "skyblockultimate.setting.dungeons.special.prince_alert": "Say when the Prince dies",
   "skyblockultimate.setting.dungeons.special.bat_alert": "Say when the Bat dies",
+  "skyblockultimate.setting.dungeons.special.mimic_chest": "Mark the Mimic's chest",
   "skyblockultimate.setting.dungeons.special.mimic_hint": "Remind you of a living Mimic",
   "skyblockultimate.setting.dungeons.special.mimic_hint_cleared": "Remind from, % of the dungeon cleared",
   "skyblockultimate.feature.dungeons.spirit_bear": "Spirit Bear",

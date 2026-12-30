@@ -572,9 +572,14 @@ price and stat accuracy, custom heads on the model, hand swaps and tooltip clear
 
 ## Equipment beside the inventory (#445, `items.equipment`)
 
-Press E on any SkyBlock island to see the last known necklace, cloak, belt and gloves
-or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
-vanilla inventory slots, so the card shows remembered readings. The chip ages from
+Press E on any SkyBlock island: your necklace, cloak, belt and gloves or bracelet stand in four slots
+between your character and the crafting grid (Marc, 2026-12-30, #1668). Hover one for its tooltip, click it for the
+equipment menu. The slots are pictures (experimental `InventoryColumn`): nothing can be put in or taken out. The fourth
+lies on the off hand's slot, which is gone while it is empty; with something in the off hand the game keeps its slot and
+the **card** beside the inventory shows instead. The card also shows with `slots` off, once a menu was read.
+
+SkyBlock equipment has no vanilla inventory slots, so both show remembered readings. In the slots a piece older than
+`stale_hours` says when it was seen. On the card, the chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
 `Empty` means a known empty slot and `Not seen` means no reading yet. With the feature off the pieces are still read for
 the inventory card, the farming tool check, the ready check and the storage search, as long as `items.storage` is on.
@@ -582,7 +587,10 @@ the inventory card, the farming tool check, the ready check and the storage sear
 The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
 or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
 Duplicate kinds keep the previous reading. In Equipment Sets it reads only the four
-positions above the single Equipped selector. The loadout editor is ignored. A right-click
+positions above the single Equipped selector. In Loadouts it reads slots 10, 19, 28 and 37, which show what is worn now:
+after a click on a loadout the server opens the menu again with the new pieces, 0.13 to 0.17 s later (3 of 3 swaps in a
+silent recording of 2026-12-30). Before #1668 that menu was not read, so a swap left the old pieces standing. The loadout
+editor is ignored. A right-click
 equip message can refresh one piece by matching its exact name against recent inventory
 snapshots and losses within five seconds. Each reading saves to the profile, including
 its time. Readings before profile identification merge into the saved set.
@@ -595,14 +603,14 @@ On Ironman, Stranded and Bingo no value shows. A piece saved before lore was kep
 no tooltip until the next reading. Click a piece to open Stats & Equipment:
 one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
 
-Enabled by default, rated SAFE. The card leaves the inventory screen, textures, buttons
-and vanilla slots alone.
+Enabled by default, rated SAFE.
 
 ### Settings
 
 | Under `items.equipment.` | Default | Effect |
 | --- | --- | --- |
-| `panel` | true | Show the card beside your own inventory |
+| `slots` | true | Show the pieces between player and crafting grid |
+| `panel` | true | Show the card when the slots cannot, or are off |
 | `tooltip` | true | Show the piece's item tooltip on hover |
 | `click` | true | Open Stats & Equipment with a click on a piece |
 | `values` | true | What each piece and all four are worth |
@@ -616,11 +624,11 @@ and vanilla slots alone.
 `items.equipment_gloves` give the current context's names or `Empty`, absent while unknown.
 `items.equipment_known` counts known slots (0–4), including empty ones.
 `items.equipment_changed` supplies `slot` (necklace, cloak, belt or gloves), `from`, `to`,
-`item_id` (empty on removal), `source` (`menu`, `equipment_sets` or `chat`) and `context`.
+`item_id` (empty on removal), `source` (`menu`, `equipment_sets`, `loadouts` or `chat`) and `context`.
 Only changes between observed states in the same context fire. First readings, profile
 loads and context switches are silent.
 
-**Outside this run.** Real slots inside the frame, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+**Outside this run.** Built-in HUD widget, armour display (vanilla
 already shows it) or per-piece stats. Players can build a widget from the values.
 
 ### Not verified yet
