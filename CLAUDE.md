@@ -169,6 +169,7 @@ Read the last one before picking up anything the other side started.
 - **Silent recording (Marc, 2026-12-29):** `/sbu record silent` (or `/sbu capture on`) records every visit to SkyBlock on the player's PC with nothing on screen: what arrives when, clicks,
   drops, held items, steps, the players around, the dungeon map, and when our cards, alerts and guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
+  First read (2026-12-30, 47 minutes of mining): a guide needs slack at its goal and keeps the last way for a moment, or its line blinks; news can come before the first tab list of an island, so a chat line counts alone.
 
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
@@ -355,6 +356,10 @@ Read the last one before picking up anything the other side started.
 
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
+
+- **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
+  `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
+  A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

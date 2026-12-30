@@ -27,7 +27,7 @@ One file per 20 minutes or more, ending at a warp (`<time>.jsonl.gz`). It is a r
 | `pose` | where the player stands and looks, up to 5 times a second, only when it changed |
 | `shown` | a card of ours that came, changed its words or went, and every alert, with the feature it is from |
 | `held` | what the player holds: slot, item, name and lore, when one of them changed (so also charges) |
-| `item_try` | a drop, by key or in a menu, and every click our item protection stopped. `sent` is false for a stopped one |
+| `item_try` | a drop, by key or in a menu, and every click, right click (`use`, `frame`) and menu close our item protection stopped. `sent` is false for a stopped one |
 | `broke` | a block the player broke or mined |
 | `people` | the 30 nearest other players the game has loaded: name, place, direction, item in hand. Twice a second, only when changed |
 | `dungeon_map` | the map in the hotbar during a run: colors (128 x 128 bytes, deflated, Base64; null when only the heads moved) and heads |
@@ -75,6 +75,13 @@ On the PC that has them:
 | 2026-12-29 | same | Our Next card was empty for 224 s after the Blood door, because Blood mobs count only near the player; the room reading dropped out 27 times inside a room | Goes to the dungeon rework |
 | 2026-12-29 | same | `/sbu record` holds no clicks, held items, other players' items or dungeon map | Added to the silent recording |
 | 2026-12-30 | that F5 run, scrubbed, now a test fixture (`2026-12-29-f5-solo-mage.jsonl.gz`) | The Team card showed "1/1 alive" to a player alone. After the dungeon rework the Next card is empty for 81 s after the Blood door instead of 224 s | Team card fixed; `RealRunTest` plays the run on every build |
+| 2026-12-30 | 3 silent captures, 47 minutes, Dwarven Mines, Glacite Tunnels and Mineshafts, 39 commissions claimed | The Commissions menu names the next commission 0.10 s after the click, the tab list 1.30 s later (3.0 s at worst). Our line follows the menu within 0.05 s. Chat never names it | `CommissionBoard` is right to read the menu first |
+| 2026-12-30 | same | "Commission Complete" in chat comes 1.75 s before the tab list says DONE (2.9 s at worst); our notice 0.05 s after the chat | Nothing to gain |
+| 2026-12-30 | same | Two of 39 finished commissions got no notice: Mineshaft Explorer is done on joining, 0.15 to 0.8 s before the first tab list there | The chat line alone is enough now |
+| 2026-12-30 | same | The commission line blinked 14 times. 11 times the player ran or teleported through a stop and the line pointed back to it from 13 blocks away; twice in the air after a teleport; once with a new plan | A stop counts as left 10 blocks further out, and the last way stays for 2 s |
+| 2026-12-30 | same | The line jumped to the gem veins and back 15 times under 2 s, mostly on reaching a stop | The line stays with the route at a stop |
+| 2026-12-30 | same | No place was known for Glacite, so the route led nowhere for 15 and 30 s | One place added, from where Marc mined it |
+| 2026-12-30 | same | Quick Craft asked for every one of 11 equal gem crafts | Goes to the item protection rework |
 
 ## For developers
 

@@ -130,6 +130,15 @@ class AnalyzeTest(unittest.TestCase):
         waits = analyze.findings([tape.session()])["waits"]
         self.assertEqual(1.5, waits["guide line mining.commission_route: no way drawn"]["median_s"])
 
+    def test_a_line_that_ends_because_the_player_is_there_is_no_wait(self):
+        tape = Tape()
+        for n in range(4):
+            tape.add(n * 40, "guide", owner="mining.commission_route", steps=9, x=1, y=2, z=3)
+            tape.add(n * 40 + 4, "pose", x=8, y=2, z=9)
+            tape.add(n * 40 + 5, "guide", owner="mining.commission_route", steps=0, x=0, y=0, z=0)
+        waits = analyze.findings([tape.session()])["waits"]
+        self.assertNotIn("guide line mining.commission_route: no way drawn", waits)
+
     def test_reads_a_capture_that_a_crash_cut_off(self):
         with tempfile.TemporaryDirectory() as folder:
             whole = b"".join(json.dumps(f).encode() + b"\n" for f in commissions(count=40).lines)

@@ -111,12 +111,18 @@ public final class ItemGuardHook {
             if (stack.isEmpty()) {
                 return true;
             }
-            BooleanSupplier ask = () -> allowed(stack, Action.USE);
+            BooleanSupplier ask = () -> noted("use", stack, allowed(stack, Action.USE));
             return block ? PRESS.block(player.tickCount, hand.ordinal(), ask)
                     : PRESS.item(player.tickCount, hand.ordinal(), ask);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
+    }
+
+    /** One line in a silent recording for a press that was stopped; the clicks themselves write theirs in the mixin. */
+    private static boolean noted(String how, ItemStack stack, boolean may) {
+        if (!may) ItemTries.told(how, -1, stack, false);
+        return may;
     }
 
     /** An empty item frame takes the held item. One press can ask twice, so its answer holds until the key is up. */
@@ -127,7 +133,7 @@ public final class ItemGuardHook {
             ItemStack stack = player.getItemInHand(hand);
             if (stack.isEmpty()) return true;
             int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : ItemGuard.NO_SLOT;
-            framed = PRESS.block(player.tickCount, hand.ordinal(), () -> allowed(stack, Action.FRAME, slot));
+            framed = PRESS.block(player.tickCount, hand.ordinal(), () -> noted("frame", stack, allowed(stack, Action.FRAME, slot)));
             return framed;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
@@ -199,6 +205,7 @@ public final class ItemGuardHook {
             var player = Minecraft.getInstance().player;
             if (player == null || !active() || screen.getMenu() == player.inventoryMenu) return true;
             List<Slotted> items = new ArrayList<>();
+            List<Slot> cells = new ArrayList<>();
             for (Slot cell : screen.getMenu().slots) {
                 if (cell.container == player.getInventory() || !cell.hasItem()) continue;
                 ItemStack stack = cell.getItem();
@@ -206,8 +213,16 @@ public final class ItemGuardHook {
                     var plain = ItemBridge.plain(stack);
                     return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
                 }), ItemGuard.NO_SLOT));
+                cells.add(cell);
             }
-            return show(guard.checkAll(items, Action.CLOSE), Action.CLOSE);
+            var kept = guard.checkAll(items, Action.CLOSE);
+            for (int i = 0; kept.isPresent() && i < cells.size(); i++) {
+                if (items.get(i).item().equals(kept.get().item())) {
+                    ItemTries.told("close", cells.get(i).index, cells.get(i).getItem(), false);
+                    break;
+                }
+            }
+            return show(kept, Action.CLOSE);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }

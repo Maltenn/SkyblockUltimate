@@ -33,10 +33,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * One list of what the worn armor and equipment and the weapon can still take, cheapest first. A small button
+ * One list of what the worn armor and equipment and the weapon can still take, the most gain per coin first. A button
  * beside the player's own inventory opens it; a click on a row puts the part on the shopping list.
  */
 final class GearUpgrades {
@@ -46,16 +47,19 @@ final class GearUpgrades {
     private static final Set<String> WEAPONS = Set.of("SWORD", "LONGSWORD", "BOW");
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
 
-    /** @param order what it and everything the piece needs before it cost at least */
+    /** @param order the least gain per coin of it and everything the piece needs before it */
     record Row(SkyblockItem piece, String slot, Missing step, double order) {
         String label() {
             return slot + ": " + step.label();
         }
     }
 
-    /** @param table the slots whose piece the Enchantment Table can still improve */
-    record Plan(List<Row> rows, List<String> table) {
-        static final Plan NONE = new Plan(List.of(), List.of());
+    /**
+     * @param table the slots whose piece the Enchantment Table can still improve
+     * @param poor how many steps do too little for what they cost
+     */
+    record Plan(List<Row> rows, List<String> table, int poor) {
+        static final Plan NONE = new Plan(List.of(), List.of(), 0);
 
         boolean empty() {
             return rows.isEmpty() && table.isEmpty();
@@ -134,7 +138,7 @@ final class GearUpgrades {
         if (plan == null || valuation != prices.valuation() || !Objects.equals(hand, weapon)) {
             weapon = hand;
             valuation = prices.valuation();
-            plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS));
+            plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS), UpgradeAudit.mining(values));
             card = null;
         }
         String listed = settings.get(ShoppingList.ITEMS);
@@ -167,6 +171,12 @@ final class GearUpgrades {
     }
 
     static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants) {
+        return plan(pieces, prices, upgrades, enchants, OptionalLong.empty());
+    }
+
+    static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants, OptionalLong mining) {
+        boolean market = prices.valuation() == Valuation.MARKET;
+        int poor = 0;
         List<Row> rows = new ArrayList<>();
         List<String> table = new ArrayList<>();
         for (SkyblockItem piece : pieces) {
@@ -174,21 +184,32 @@ final class GearUpgrades {
             // Nobody invests in what is replaced within the hour.
             if (type.isEmpty() || piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.RARE) < 0) continue;
             String slot = type.charAt(0) + type.substring(1).toLowerCase(Locale.ROOT);
-            List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades);
+            var worth = UpgradeWorth.of(piece, type);
+            List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades, mining, worth);
             if (enchants) {
-                var enchanting = EnchantSteps.of(piece, type, prices);
+                var enchanting = EnchantSteps.of(piece, type, prices, worth);
                 if (!enchanting.table().isEmpty()) table.add(slot);
                 steps.addAll(enchanting.steps());
             }
-            double order = 0;
-            for (Missing step : MissingUpgrades.sorted(steps, prices)) {
+            double order = Double.MAX_VALUE;
+            var sorted = MissingUpgrades.sorted(steps, prices);
+            poor += steps.size() - sorted.size();
+            for (Missing step : sorted) {
                 if (step.last() || step.kind() == Kind.CHOICE) continue;
-                order = Math.max(order, step.coins().orElse(Double.MAX_VALUE));
+                if (step.kind() != Kind.FEE) order = Math.min(order, order(step, market));
                 rows.add(new Row(piece, slot, step, order));
             }
         }
-        rows.sort(Comparator.comparingDouble(Row::order));
-        return rows.isEmpty() && table.isEmpty() ? Plan.NONE : new Plan(rows, table);
+        rows.sort(Comparator.comparingDouble(row -> -row.order()));
+        return rows.isEmpty() && table.isEmpty() ? Plan.NONE : new Plan(rows, table, poor);
+    }
+
+    /** Rated and priced, then the priced rest from the cheapest up, then rated without a price, in one falling number. */
+    private static double order(Missing step, boolean market) {
+        boolean rated = step.gain().isPresent();
+        if (rated && (!market || step.coins().isPresent())) return step.value(market);
+        if (step.coins().isPresent()) return -step.coins().getAsDouble() / (1 + step.coins().getAsDouble());
+        return rated ? -1 - 1 / (1 + step.value(false)) : -3;
     }
 
     private Element draw() {
@@ -206,8 +227,10 @@ final class GearUpgrades {
         for (Row row : rows.subList(state.start, end)) {
             String value = row.step().price(market);
             if (value.isEmpty()) value = source(row.step()).orElse("");
+            String number = row.step().gain().map(UpgradeWorth.Gain::number).orElse("");
+            if (!number.isEmpty()) value = value.isEmpty() ? number : number + " · " + value;
             var line = Ui.itemRow(row.piece().iconId(), row.label() + (listed(row) ? " ✓" : ""),
-                    value.equals("no price") ? "No price" : value);
+                    value.replace("no price", "No price"));
             body.add(line);
             parts.put(line, row);
         }
@@ -221,6 +244,7 @@ final class GearUpgrades {
                     .ifPresent(text -> body.add(Ui.row("With your purse", text)));
         }
         if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
+        if (plan.poor() > 0) body.add(Ui.hint(plan.poor() + " of little use left out"));
         // Only while a slot is unread: with no equipment worn, a visit to the menu adds nothing.
         if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
         if (full) body.add(Ui.hint("The shopping list holds " + ShoppingListBook.MOST + " items"));
@@ -308,6 +332,7 @@ final class GearUpgrades {
         body.add(Ui.line(row.step().text(market)));
         row.step().parts().entrySet().stream().sorted(Map.Entry.comparingByKey()).limit(6).forEach(part ->
                 body.add(Ui.itemRow(part.getKey(), partName(part.getKey()), "×" + ShoppingListCard.count(part.getValue()))));
+        if (!row.step().does().isEmpty()) body.add(Ui.row("Gives about", row.step().does()));
         OptionalDouble coins = row.step().coins();
         if (market && coins.isPresent()) body.add(Ui.row("Price", row.step().price(true)));
         source(row.step()).ifPresent(from -> body.add(Ui.row("From", from)));

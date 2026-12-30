@@ -243,7 +243,7 @@ mod tests {
                     }
                     line.clear();
                 }
-                // Closing with a sent form still unread makes Windows throw the answer away.
+                // Closing with a posted form still unread resets the connection on Windows, before the answer is read.
                 reader.read_exact(&mut vec![0; body]).unwrap();
                 served += 1;
                 for (wait, text) in answer {

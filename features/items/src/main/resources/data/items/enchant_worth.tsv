@@ -1,0 +1,170 @@
+# What each level of an enchantment is worth, for the order of Missing upgrades. The amounts are the books' own text in
+# NotEnoughUpdates-REPO (MIT, enchants.LICENSE.txt, read 2026-12-30). The shares are our own estimate of how often the
+# effect counts, from docs/research/upgrade-value.md: 1 = always, .5 = half of the hits, mobs or time.
+#   stat: a stat of upgrade_jobs.tsv. hit = more damage of a swing or an arrow, any = that and of abilities, both added to
+#   the other bonuses of the kind; extra = more of the outcome by itself, in percent; must = every guide has it, in percent
+#   "-" = does nothing worth coins for any job: healing, coins, comfort. Never recommended.
+#   What grows by use counts with what it gives at X.
+# Every book of enchants.tsv stands here once at least (EnchantWorthTest).
+# book	stat	share	level I, II, III ...
+absorb	foraging_fortune	1	20
+aiming	-
+angler	sea_creature_chance	1	1,2,3,4,5,6
+aqua_affinity	-
+arcane	-
+bane_of_arthropods	any	.1	5,10,15,20,30,40,50
+big_brain	intelligence	1	5,10,15,20,25
+blast_protection	-
+blessing	-
+bug_blender	farming_fortune	.3	20,40,60,80,100
+butcher	any	.05	5,10,15,20,30,40,50
+caster	-
+cayenne	health	1	.8,1.6,2.4,3.2,4
+cayenne	true_defense	1	.4,.8,1.2,1.6,2
+champion	wisdom	1	10
+chance	-
+charm	-
+cleave	extra	.2	5,10,15,20,25,30
+compact	wisdom	1	10
+corruption	extra	.3	1,2,3,4,5
+counter_strike	defense	.3	2,4,6,8,10
+critical	crit_damage	1	10,20,30,40,50,70,100
+cubism	any	.1	5,10,15,20,30,40
+cultivating	farming_fortune	1	20
+dedication	farming_fortune	30	.5,.75,1,2
+delicate	must	1	5,5,5,5,5
+depth_strider	-
+divine_gift	magic_find	1	2,4,6
+dragon_hunter	any	.15	5,10,15,20,30,40
+efficiency	mining_speed	1	20,40,60,80,100
+ender_slayer	any	.2	5,10,15,20,30,40,50
+execute	any	.5	20,40,60,80,100,125
+experience	-
+expertise	sea_creature_chance	1	6
+feast	overbloom	1	2,4,6,8,10
+feather_falling	-
+ferocious_mana	attack_speed	.5	.5,1,1.5,2,2.5,3,3.5,4,4.5,5
+fire_aspect	extra	.15	3,6,9
+fire_protection	-
+first_strike	hit	.3	25,50,75,100,125
+flame	-
+forest_pledge	foraging_fortune	1	2,4,6,8,10,12
+fortune	mining_fortune	1	10,20,30,45
+frail	extra	.1	2.5,5,7.5,10,12.5,15,17.5
+giant_killer	any	1	5,10,15,20,30,45,65
+great_spook	-
+green_thumb	farming_fortune	80	.05,.1,.15,.2,.25
+growth	health	1	15,30,45,60,75,90,105
+hardened_mana	defense	.5	2.5,5,7.5,10,12.5,15,17.5,20,22.5,25
+harvesting	farming_fortune	1	12.5,25,37.5,50,62.5,75
+hecatomb	health	1	13
+ice_cold	cold_resistance	1	1,2,3,4,5
+impaling	any	.1	5,10,15,20,30
+infinite_quiver	-
+karma	extra	.2	1,2,3,4,5
+knockback	-
+lapidary	mining_fortune	.7	10,20,30,40,50
+lapidary	mining_speed	.7	20,40,60,80,100
+lethality	extra	.2	4.8,9.6,14.4,19.2,24,36
+life_steal	-
+looting_new	magic_find	1	2.5,5,7.5,10,15,20,25
+luck	-
+luck_of_the_sea	treasure_chance	1	.5,1,1.5,2,2.5,3,3.5
+lure	extra	.3	5,10,15,20,25,30
+magmarizer	any	.1	10,20,30,40,60,80
+magnet	-
+mana_steal	-
+mana_vampire	-
+overload	crit_damage	1	1,2,3,4,5
+overload	extra	.3	10,20,30,40,50
+paleontologist	-
+pesterminator	farming_fortune	1	2,4,6,8,10,12
+pesterminator	bonus_pest_chance	1	1,2,3,4,5,6
+petalfall	extra	1	.2,.4,.6,.8,1
+piercing	-
+piscary	fishing_speed	1	1,2,3,4,5,6,7
+power	hit	1	8,16,24,32,40,50,65
+pristine	pristine	1	.5,1,1.5,2,2.5
+projectile_protection	-
+prosecute	any	.5	10,20,30,40,70,100
+prosperity	health	1	3,6,9,12,15
+protection	defense	1	4,8,12,16,20,25,30
+punch	-
+quantum	-
+quick_bite	extra	.15	5,10,15,20,25
+rainbow	-
+reflection	intelligence	1	2,4,6,8,10
+reflection	true_defense	1	1,2,3,4,5
+rejuvenate	-
+replenish	must	1	5
+respiration	-
+respite	-
+scavenger	-
+scuba	-
+sharpness	hit	1	5,10,15,20,30,45,65
+silk_touch	-
+small_brain	true_defense	1	0,0,1,2,3
+small_brain	intelligence	1	0,0,-5,-10,-15
+smarty_pants	intelligence	1	5,10,15,20,25
+smite	any	.5	5,10,15,20,30,40,50
+smoldering	any	.15	5,10,15,20,30,40
+snipe	hit	1.5	1,2,3,4
+spiked_hook	-
+stealth	-
+strong_mana	strength	.5	3,6,9,12,15,18,21,24,27,30
+sugar_rush	-
+syphon	-
+tabasco	damage	.5	1,2,3
+thorns	-
+thunderbolt	extra	.3	4,8,12,16,20,25,30
+thunderlord	extra	.33	8,16,24,32,40,50,60
+tidal	-
+titan_killer	any	.5	6,12,18,24,40,60,80
+toxophilite	crit_chance	1	10
+transylvanian	-
+triple_strike	hit	.4	10,20,30,40,50
+true_protection	true_defense	1	5
+turbo_cactus	farming_fortune	1	5,10,15,20,25,30,35
+turbo_cane	farming_fortune	1	5,10,15,20,25,30,35
+turbo_carrot	farming_fortune	1	5,10,15,20,25,30,35
+turbo_coco	farming_fortune	1	5,10,15,20,25,30,35
+turbo_melon	farming_fortune	1	5,10,15,20,25,30,35
+turbo_moonflower	farming_fortune	1	5,10,15,20,25,30,35
+turbo_mushrooms	farming_fortune	1	5,10,15,20,25,30,35
+turbo_potato	farming_fortune	1	5,10,15,20,25,30,35
+turbo_pumpkin	farming_fortune	1	5,10,15,20,25,30,35
+turbo_rose	farming_fortune	1	5,10,15,20,25,30,35
+turbo_sunflower	farming_fortune	1	5,10,15,20,25,30,35
+turbo_warts	farming_fortune	1	5,10,15,20,25,30,35
+turbo_wheat	farming_fortune	1	5,10,15,20,25,30,35
+ultimate_bank	-
+ultimate_bobbin_time	extra	1	.6,1.2,1.8,2.4,3
+ultimate_chimera	strength	1	20,40,60,80,100
+ultimate_chimera	crit_damage	1	20,40,60,80,100
+ultimate_chimera	intelligence	1	20,40,60,80,100
+ultimate_combo	hit	.5	2,8,18,32,50
+ultimate_crop_fever	farming_fortune	1	3,6,9,12,15
+ultimate_fatal_tempo	ferocity	.5	100,130,150,160,170
+ultimate_first_impression	sweep	1	2,4,6,8,10
+ultimate_flash	extra	1	1,2,3,4,5
+ultimate_flowstate	mining_speed	.7	200,400,600
+ultimate_habanero_tactics	any	.3	5,10,15,20,25
+ultimate_inferno	extra	1	12.5,15,17.5,20,22.5
+ultimate_last_stand	defense	.2	25,50,75,100,125
+ultimate_legion	combat	5	.07,.14,.21,.28,.35
+ultimate_missile	-
+ultimate_no_pain_no_gain	-
+ultimate_one_for_all	hit	1	500
+ultimate_refrigerate	defense	.5	75,94,112,131,150
+ultimate_reiterate	extra	1	4,8,12,16,20
+ultimate_rend	extra	.5	5,10,15,20,25
+ultimate_soul_eater	extra	1	2,4,6,8,10
+ultimate_sunset	overbloom	.5	1,2,3,4,5
+ultimate_swarm	any	3	2,4,6,8,10
+ultimate_the_one	health	70	0,0,0,.5,1
+ultimate_the_one	strength	70	0,0,0,.1,.2
+ultimate_wisdom	intelligence	.5	20,40,60,80,100
+ultimate_wise	mana	1	10,20,30,40,50
+vampirism	-
+venomous	extra	3	.2,.4,.6,.8,1.2,1.6,2
+vicious	ferocity	1	1,2,3,4,5
