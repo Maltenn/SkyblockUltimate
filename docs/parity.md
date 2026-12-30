@@ -136,6 +136,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Milestones
 
+- 2026-12-30 12:30: 620 parity features merged (milestone 620); since 610 mostly gaps found in our own guides and paper sessions: close particles (PR #1541), pest kill coins (PR #1544), Voter's Badges (PR #1547), news held back at login (PR #1553), the next Special Zealot and raise-or-buy Kuudra armor (PR #1564), the taskbar flash for your own calls (PR #1566), the next David's Cloak milestone (PR #1640) and the real price of a pet (PR #1645). None of it is checked on the live server.
 - 2026-12-26 06:48: 611 parity features merged (milestone 610); since 600: bow and ability kills for more features (PR #1361), sale fees in shop rankings (PR #1364), setup packs that survive renamed settings (PR #1517), the Mineshaft exit mark (PR #1519), the listing time fee (PR #1530), the reopened trade warning (PR #1534), Hollows lobby age, gems before a listing and cheaper panels (PR #1535), the Nucleus run list and Museum goals (PR #1538). None of the new cards is checked live.
 - 2026-12-24 15:05: 600 parity features merged (milestone 600); since 590: places on the Safari and Lotus Atoll, own deployables, one guide line at a time, income that follows the profile, sleeping Fels, and kills credited to the player (PR #1359). The kill credit was checked against a live recording, nothing on the live server.
 - 2026-12-24 09:56: 590 parity features merged (milestone 590); since 580: critter rounds, Dungeon Hub race routes and the way to faction quests (PR #1319), known ways on the Safari and Lotus Atoll, head skins and minion XP (PR #1323), area names there, the edge of a deployable's reach and Hypixel's own item flags (PR #1332). Nothing of it is checked live.
@@ -196,6 +197,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 12:30: PR #1645 merged: pet-real-price (#1644, Codex): Kat with items or buy the finished pet, the cheapest set of steps to the next Pet Score reward, and the level 100 offer beside Fann. Local gate (16,062 tests), GitHub CI and its full client game test green; not checked on Hypixel. Nothing started: no row is ready, and what is left of the pets guide's ideas waits for a recording or George's menu. 620 parity features merged.
 - 2026-12-30 11:47: nothing to land. Started pet-real-price (#1644, Codex): the pets guide of PR #1643 shows that Kat's materials often cost more than the finished pet, and that the next Pet Score reward is far cheaper as a set of crafts and short Kat steps than one step at a time.
 - 2026-12-30 11:12: PR #1642 merged: the playtest section of the game test no longer fails when the profile viewer saves its own sheets in the middle of it, and it names any setting that did change. Full game test on GitHub green, not run on this PC. Nothing started: no row is ready.
 - 2026-12-30 04:34: PR #1640 merged: hunt-cloak-next (#1639, Codex): the Attributes panel says what the next David's Cloak milestone costs and lists the cheapest shards for it. 16,054 tests and the full client game test on GitHub green. Milestone counts come from a wiki copy of the menu and are not checked live. Nothing started: no row is ready.
@@ -605,7 +607,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
 | item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
 | item-pet-score | Pet Score: what is left to the next Magic Find | own | missing | med | M | done | #1490, in `items.kat_upgrade` (`score`). |
-| pet-real-price | Kat with materials or buy it, the cheapest set of steps to the next Pet Score reward, level 100 offers beside Fann | own | missing | med | M | codex | #1644, in `items.kat_upgrade` and the Fann card. Brief: pet-real-price.md. From the pets guide of PR #1643; no recording needed. |
+| pet-real-price | Kat with materials or buy it, the cheapest set of steps to the next Pet Score reward, level 100 offers beside Fann | own | missing | med | M | done | PR #1645 (#1644), in `items.kat_upgrade` and the Fann card. From the pets guide of PR #1643. Not checked live. |
 | item-pet-item-fit | Pet items that do nothing for this pet | own | missing | med | S | done | #1415, `items.pet_item_fit`. |
 | item-bulk-sell-check | What the sell-all buttons give away, asked before a bad sale | own | missing | high | S | done | #1416, `items.bulk_sell`. |
 | item-book-route | Cheapest way to an enchanted book | own | missing | med | S | done | #1416, `items.book_route`. |
