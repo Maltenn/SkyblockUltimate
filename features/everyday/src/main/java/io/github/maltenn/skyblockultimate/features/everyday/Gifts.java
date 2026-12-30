@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -13,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -97,6 +99,8 @@ public final class Gifts implements Feature {
     private Values values;
     private Settings settings;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private Triggers triggers;
     private GiftBook book;
     private GiftMarks marks;
@@ -116,6 +120,8 @@ public final class Gifts implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         triggers = context.service(Triggers.class);
         for (var key : List.of(USED, USED_WHITE, USED_GREEN, USED_RED, USED_PARTY, USED_TOTAL, REWARDS,
                 REWARDS_RARE, REWARDS_SWEET, REWARDS_SANTA, COINS, ITEM_VALUE, COST, NET, NET_TOTAL,
@@ -248,7 +254,9 @@ public final class Gifts implements Feature {
         triggers.fire(Id.of("gifts.reward"), Map.of("rarity", r.rarity(), "kind", r.kind(), "item", r.item(),
                 "amount", r.amount(), "coins", coins, "partner", r.partner(), "session", book.rewards));
         if (r.festive() && settings.get(RARE_LINE)) {
-            alerts.line((r.rarity().equals("party") ? "Party" : "Santa") + " gift · " + r.text(), 2);
+            // The collection log shows a new slot with a banner of its own.
+            voice.unlessPromised(scheduler, OneVoice.drop(r.text()), () ->
+                    alerts.line((r.rarity().equals("party") ? "Party" : "Santa") + " gift · " + r.text(), 2));
         }
     }
 

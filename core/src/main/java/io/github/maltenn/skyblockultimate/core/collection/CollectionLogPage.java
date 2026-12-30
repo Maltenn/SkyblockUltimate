@@ -635,7 +635,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             String date = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ROOT)
                     .format(Instant.ofEpochMilli(slot.firstMs()).atZone(ZoneId.systemDefault()));
             lines.add("First " + date + (slot.firstKc() > 0 ? " at " + number(slot.firstKc()) : ""));
-            if (slot.count() > 1 && slot.lastKc() > 0) lines.add("Last at " + number(slot.lastKc()));
+            if (slot.count() > 1 && slot.firstKc() > 0 && slot.lastKc() > 0) lines.add("Last at " + number(slot.lastKc()));
         } else {
             lines.add("Not obtained yet");
         }
