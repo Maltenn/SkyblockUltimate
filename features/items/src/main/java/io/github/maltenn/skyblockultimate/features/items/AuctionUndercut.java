@@ -238,6 +238,8 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         String key = known ? trained : like.key();
         // The lowest BIN of a pet is one of level 1, far below what a trained one brings.
         boolean anyLevel = level > 1 && !known;
+        // Filled in, the hope of one seller would look like advice.
+        boolean unsure = anyLevel || !known && like.basis() == ListingPrice.Basis.DOUBT;
         var unit = prices.lowestBin(key);
         var q = ListingQuote.quote(unit, known ? unit : like.ask(), prices.averageBin(key, 3), prices.npcSell(item.id()),
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
@@ -268,7 +270,7 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         flag.set(q.flag());
         GemRemoval removal = removal(item);
         String display = q.step() ? ListingFees.exact(q.price()) : Format.coins(q.price());
-        suggestion = anyLevel ? null : new Suggestion(Long.toString(q.price()), label + " " + display);
+        suggestion = unsure ? null : new Suggestion(Long.toString(q.price()), label + " " + display);
         expires = null;
         if (!settings.get(PANEL)) {
             return Element.EMPTY;
@@ -304,16 +306,17 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             switch (like.basis()) {
                 case UPGRADES -> rows.add(Ui.hint("Priced by what its upgrades are worth"));
                 case BUILD -> rows.add(Ui.hint("Any higher, building one is cheaper"));
+                case DOUBT -> rows.add(Ui.hint("Far more than its upgrades cost, set your own price"));
                 case LOWEST -> { }
             }
         }
         if (ItemValue.partial(item, prices, upgrades)) rows.add(Ui.hint("Some upgrades have no price"));
         if (anyLevel) rows.add(Ui.hint("Lowest BIN is for any level, yours is level " + level));
         gemRows(rows, removal);
-        if (settings.get(SIGN) && !anyLevel) {
+        if (settings.get(SIGN) && !unsure) {
             rows.add(Ui.hint("Tab in the price sign fills it in"));
         }
-        return Ui.card(Ui.header(item.id(), label, anyLevel ? Element.EMPTY : Ui.value(display)), rows);
+        return Ui.card(Ui.header(item.id(), label, unsure ? Element.EMPTY : Ui.value(display)), rows);
     }
 
     private static int level(PetInfo pet) {
