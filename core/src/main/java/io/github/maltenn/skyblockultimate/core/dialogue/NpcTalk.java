@@ -15,7 +15,7 @@ import java.util.function.Supplier;
  * <p>Whoever takes commissions never opens the box (Marc, 2026-12-30: "the player will know they can turn in their
  * commissions"): the King, the Emissaries in the mines, and Queen Mismyla on the phone.
  *
- * <p>Pure state over the clock of the dialogue box, which stands still while a screen is open.
+ * <p>Pure state over the clock of the dialogue box.
  */
 public final class NpcTalk {
     /** An NPC the player clicked begins to talk within this time. */
@@ -98,6 +98,14 @@ public final class NpcTalk {
     private static boolean same(String tag, String who) {
         String a = tag.strip().toLowerCase(Locale.ROOT), b = who.strip().toLowerCase(Locale.ROOT);
         return a.equals(b) || a.startsWith(b + " ") || b.startsWith(a + " ") && !a.isEmpty();
+    }
+
+    /**
+     * The talk is over for the player: a menu opened, they closed the box or do something else. What the NPC still says
+     * stays in chat, until the player speaks to somebody again.
+     */
+    public void over() {
+        reset();
     }
 
     /** Forgets everything, for another server. */

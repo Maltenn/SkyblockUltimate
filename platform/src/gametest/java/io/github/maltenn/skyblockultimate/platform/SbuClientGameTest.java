@@ -4552,7 +4552,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.gui.hud.getChat().clearMessages(false);
             return null;
         });
-        // Jacob's line above opened the NPC dialogue box, which covers the hotbar area (round 5);
+        // Jacob's line above opened the NPC dialogue box, which stands over the hotbar;
         // it waits while the chat screen is open. Close it so the bars below are on screen.
         context.computeOnClient(client -> {
             var dialogue = io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.instance();
@@ -4702,11 +4702,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * The NPC dialogue box (issue #179): four Hypixel-shaped NPC lines arrive through the real
-     * chat path; the real Enter key finishes the typing and moves to line 2 of 4; a screen open in
-     * front takes Escape for itself; Escape with no screen closes the whole dialogue without
-     * pausing; the rest of that NPC's lines stay in chat only; Space advances only with its setting
-     * on; the feature switch turns the box off.
+     * The NPC dialogue box (issue #179): Hypixel-shaped NPC lines arrive through the real chat path and become one
+     * text; hotbar, crosshair and chat stay free; one press of Enter or Escape closes it (Escape without pausing); any
+     * screen ends it for good, and so do a hit block and lines the player has read before; Space closes it only with its
+     * setting on; the feature switch turns the box off.
      */
     private void npcDialogue(ClientGameTestContext context, TestSingleplayerContext world) {
         var host = io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.instance();
@@ -4724,104 +4723,97 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         world.getServer().runCommand("title @a actionbar \"\"");
         // Marc (2026-12-29): what an NPC says to the whole lobby stays in chat.
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §bDon Expresso§f: WHAT ARE YOU GUYS WAITING FOR\"");
+        npcSays(world, "Don Expresso", "WHAT ARE YOU GUYS WAITING FOR");
         context.waitTicks(12);
         check("a line to the whole lobby opens no box", !context.computeOnClient(client -> host.model().open()));
         context.runOnClient(client -> host.talkTo("Farmer Jon"));
-        for (String line : List.of(
-                "§e[NPC] §bFarmer Jon§f: Welcome to the Hub! The farms are just past the village.",
-                "§e[NPC] §bFarmer Jon§f: Bring me 64 wheat and I'll show you something special.",
-                "§e[NPC] §bFarmer Jon§f: See that windmill? My fields are just beyond it.",
-                "§e[NPC] §bFarmer Jon§f: I'll meet you by the gate. Bring the wheat!")) {
-            world.getServer().runCommand("tellraw @a \"" + line + "\"");
-        }
+        List<String> lines = List.of("Welcome to the Hub! The farms are just past the village.",
+                "Bring me 64 wheat and I'll show you something special.",
+                "See that windmill? My fields are just beyond it.");
+        lines.forEach(line -> npcSays(world, "Farmer Jon", line));
         waitForBox(context, host); // it first waits to see whether a menu follows
-        check("NPC lines open the dialogue box", context.computeOnClient(client -> host.model().open()
-                && "Farmer Jon".equals(host.model().speaker()) && host.model().count() == 4));
+        check("NPC lines in a row are one text in one box", context.computeOnClient(client -> host.model().open()
+                && "Farmer Jon".equals(host.model().speaker()) && host.model().text().equals(String.join(" ", lines))));
         report.add("dialogue: " + context.computeOnClient(client -> host.status()));
         check("the NPC lines stay in chat", context.computeOnClient(client ->
                 client.gui.hud.getChat() instanceof ChatStyle.View view
-                        && view.sbu$messages().stream().filter(m -> m.content().getString().contains("Farmer Jon")).count() == 4));
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
-        context.waitTicks(1);
-        check("Enter first finishes the typing", context.computeOnClient(client -> host.model().number() == 1
-                && host.model().typedOut(host.clock())));
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
-        context.waitTicks(1);
-        check("Enter again moves to line 2 of 4", context.computeOnClient(client -> host.model().number() == 2
-                && host.model().count() == 4));
+                        && view.sbu$messages().stream().filter(m -> m.content().getString().contains("Farmer Jon")).count() == 3));
         long frames = host.frames();
-        context.waitTicks(12); // part of line 2 typed
+        context.waitTicks(12);
         check("the box draws", host.frames() > frames);
-        check("the box covers the hotbar while it shows",
-                context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
-        context.takeScreenshot("sbu-dialogue-line2");
-        context.getInput().pressKey(InputConstants.KEY_RETURN); // finish typing line 2
-        context.waitTicks(2);
-        context.takeScreenshot("sbu-dialogue-line2-typed");
+        check("the box leaves the hotbar, the crosshair and the chat free", context.computeOnClient(client -> {
+            int w = client.getWindow().getGuiScaledWidth(), h = client.getWindow().getGuiScaledHeight();
+            var box = io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.place(w, h);
+            report.add("dialogue box: " + box + " on " + w + " x " + h + ", chat " + ChatStyle.closedPlace(w, h));
+            return box != null && box.bottom() <= h - 40 && !box.intersects(new io.github.maltenn.skyblockultimate.api.ui.Rect(w / 2f - 8, h / 2f - 8, 16, 16)) && !box.intersects(ChatStyle.closedPlace(w, h));
+        }));
+        context.takeScreenshot("sbu-dialogue");
+        int scale = context.computeOnClient(client -> client.options.guiScale().get());
+        setGuiScale(context, 3);
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-dialogue-scale3");
+        setGuiScale(context, scale);
         // The same box in the Classic look.
-        context.computeOnClient(client -> {
-            mod().kernel().settings().set(Appearance.THEME, "vanilla");
-            return null;
-        });
+        context.runOnClient(client -> settings.set(Appearance.THEME, "vanilla"));
         context.waitTicks(3);
         context.takeScreenshot("sbu-dialogue-classic");
-        context.computeOnClient(client -> {
-            mod().kernel().settings().reset(Appearance.THEME);
-            return null;
-        });
-        context.waitTicks(3);
+        context.runOnClient(client -> settings.reset(Appearance.THEME));
 
-        // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it. On a fresh line,
-        // which cannot have run out of time by itself on a slow machine.
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
-        context.waitTicks(1);
-        int waiting = context.computeOnClient(client -> host.model().number());
+        // Any screen ends the talk: nothing waits behind it.
+        npcTalks(context, world, host, "Farmer Jon", "One thing before you go.");
+        check("the box opens again", context.computeOnClient(client -> host.model().open()));
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        npcSays(world, "Farmer Jon", "Said while you look at your inventory.");
         context.waitTicks(3);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-        context.waitTicks(3);
-        check("with a screen open Escape closes the screen, not the dialogue", context.computeOnClient(client ->
-                client.gui.screen() == null && host.model().open() && host.model().number() == waiting));
+        npcSays(world, "Farmer Jon", "And said right after it.");
+        context.waitTicks(12);
+        check("after a screen the box does not come back", context.computeOnClient(client ->
+                client.gui.screen() == null && !host.model().open()));
 
-        // Escape with no screen closes the whole dialogue, and does not pause the game.
+        // Escape closes the box, and does not pause the game.
+        npcTalks(context, world, host, "Farmer Jon", "Mind the pests out there.");
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(3);
-        boolean hooked = io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.keyHookWorks();
-        report.add("dialogue key hook: " + (hooked ? "applied" : "missing"));
-        check("Escape closes the whole dialogue without pausing", context.computeOnClient(client ->
+        report.add("dialogue key hook: " + (io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.keyHookWorks() ? "applied" : "missing"));
+        check("Escape closes the box without pausing", context.computeOnClient(client ->
                 !host.model().open() && client.gui.screen() == null));
         context.setScreen(() -> null); // a pause menu opened by mistake must not take the next keys and quit
         context.waitTicks(5);
-        check("the hotbar comes back when the box closes",
-                !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
-        context.takeScreenshot("sbu-dialogue-closed");
-        context.runOnClient(client -> host.talkTo("Farmer Jon"));
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Oh, and one more thing!\"");
+        npcSays(world, "Farmer Jon", "Oh, and close the gate!");
         context.waitTicks(12); // longer than the box waits for a menu
-        check("the rest of that NPC's lines stay in chat only", !context.computeOnClient(client -> host.model().open()));
+        check("the rest of that talk stays in chat only", !context.computeOnClient(client -> host.model().open()));
 
-        // Space: a jump unless the player turned "Space also advances" on (and it is safe).
-        context.runOnClient(client -> host.talkTo("Jacob"));
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: The next contest starts soon.\"");
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: Wheat, Carrot and Pumpkin this time.\"");
-        waitForBox(context, host);
-        context.getInput().pressKey(InputConstants.KEY_RETURN); // finish typing line 1
+        // One press of Enter, however much was said; and what was read once is no news.
+        npcTalks(context, world, host, "Jacob", "The next contest starts soon.", "Wheat, Carrot and Pumpkin this time.");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
         context.waitTicks(2);
+        check("one press of Enter closes the box", !context.computeOnClient(client -> host.model().open()));
+        npcTalks(context, world, host, "Jacob", "The next contest starts soon.");
+        check("what was read before stays in chat", !context.computeOnClient(client -> host.model().open()));
+        context.runOnClient(client -> settings.set(io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.AGAIN, true));
+        npcTalks(context, world, host, "Jacob", "The next contest starts soon.");
+        check("unless the player wants it again", context.computeOnClient(client -> host.model().open()));
+        context.runOnClient(client -> settings.reset(io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.AGAIN));
+
+        // Space: a jump unless the player turned "Space closes the box" on (and it is safe).
+        npcTalks(context, world, host, "Jacob", "Which crop will you bring to me this time, I wonder?");
         context.getInput().pressKey(InputConstants.KEY_SPACE);
         context.waitTicks(2);
-        check("Space with its setting off leaves the dialogue alone", context.computeOnClient(client ->
-                host.model().open() && host.model().number() == 1));
-        context.computeOnClient(client -> {
-            settings.set(io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.SPACE, true);
-            return null;
-        });
+        check("Space with its setting off leaves the box alone", context.computeOnClient(client -> host.model().open()));
+        context.runOnClient(client -> settings.set(io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.SPACE, true));
         context.waitTicks(20); // back on the ground after that jump
+        npcTalks(context, world, host, "Jacob", "Or will you bring none at all, like the last one?");
         context.getInput().pressKey(InputConstants.KEY_SPACE);
         context.waitTicks(2);
-        report.add("after Space with the setting on: " + context.computeOnClient(client -> host.status()));
-        check("Space with its setting on advances on the ground", context.computeOnClient(client ->
-                host.model().number() == 2 || !host.model().open()));
+        check("Space with its setting on closes the box", !context.computeOnClient(client -> host.model().open()));
+
+        // The player gets on with something else.
+        npcTalks(context, world, host, "Jacob", "You are not listening to me, are you?");
+        context.runOnClient(client -> net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker().interact(client.player,
+                client.level, net.minecraft.world.InteractionHand.MAIN_HAND, client.player.blockPosition().below(),
+                net.minecraft.core.Direction.UP));
+        check("breaking a block sends the box away", !context.computeOnClient(client -> host.model().open()));
 
         // The feature switch: plain chat.
         context.computeOnClient(client -> {
@@ -4831,9 +4823,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(2);
-        context.runOnClient(client -> host.talkTo("Banker"));
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §bBanker§f: Hello there!\"");
-        context.waitTicks(12);
+        npcTalks(context, world, host, "Banker", "Hello there!");
         check("NPC dialogue off: no box", !context.computeOnClient(client -> host.model().open()));
         context.computeOnClient(client -> {
             settings.reset(enabled);
@@ -4843,6 +4833,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(2);
         npcWithMenu(context, world, host);
         npcPortrait(context, world, host);
+    }
+
+    private static void npcSays(TestSingleplayerContext world, String name, String line) {
+        world.getServer().runCommand("tellraw @a \"§e[NPC] §b" + name + "§f: " + line + "\"");
+    }
+
+    /** The player clicks an NPC, who says this; then time for the box to open. */
+    private static void npcTalks(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name, String... lines) {
+        context.runOnClient(client -> {
+            host.model().reset();
+            host.talkTo(name);
+        });
+        for (String line : lines) {
+            npcSays(world, name, line);
+        }
+        context.waitTicks(12);
     }
 
     /** Waits until the box is on screen: a first line is held back a moment in case a menu follows. */
@@ -4882,8 +4889,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /**
      * The bust's idle life (round 7, Marc: "30-40 idle animations ... so it doesn't get
-     * repetitive"; round 8: very subtle): twenty-four frames over 24 seconds of four long lines, then Enter moves on and the
-     * NPC reacts to its new line. The frames become a contact sheet for review.
+     * repetitive"; round 8: very subtle): twenty-four frames over 24 seconds of long lines, with a new one now and then that the
+     * NPC reacts to. The frames become a contact sheet for review.
      */
     private void npcPortraitIdle(ClientGameTestContext context, TestSingleplayerContext world,
             io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name) {
@@ -4907,11 +4914,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the idle NPC's lines open the box", context.computeOnClient(client -> host.model().open()));
         for (int frame = 1; frame <= 24; frame++) {
             context.takeScreenshot(String.format(java.util.Locale.ROOT, "sbu-dialogue-idle-%02d", frame));
-            if (frame == 12) { // finish line 1, then line 2: the NPC reacts to it
-                context.getInput().pressKey(InputConstants.KEY_RETURN);
-                context.waitTicks(1);
-                context.getInput().pressKey(InputConstants.KEY_RETURN);
-                context.waitTicks(19);
+            if (frame % 6 == 0) { // the NPC reacts to a new line, and the box stays
+                npcSays(world, name, "And another thing, number " + frame + ": the birds remember the soil as well, and they have a"
+                        + " great deal to say about everybody who walks over it in heavy boots.");
+                context.waitTicks(20);
             } else {
                 context.waitTicks(20);
             }
@@ -4924,7 +4930,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /**
      * The portrait's bust (round 6): a Hypixel-shaped NPC, a nameless player model with a real
      * skin under a name hologram, talks; the box shows its 3D model cropped to head and upper body,
-     * at GUI scale 3 and 2, on lines 1 and 3, in Overhaul, Lite and the vanilla theme; the Classic
+     * at GUI scale 3 and 2, in Overhaul, Lite and the vanilla theme; the Classic
      * look keeps the lines in chat.
      */
     private void npcPortrait(ClientGameTestContext context, TestSingleplayerContext world,
@@ -4975,24 +4981,17 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 "§e[NPC] §a" + name + "§f: Good luck out there!")) {
             world.getServer().runCommand("tellraw @a \"" + line + "\"");
         }
-        context.waitTicks(16); // line 1 partly typed
+        context.waitTicks(16);
         check("the NPC's lines open the box", context.computeOnClient(client -> host.model().open()
                 && name.equals(host.model().speaker())));
         check("the portrait finds the NPC's player model under its name hologram",
                 context.computeOnClient(client -> host.portraitFound()));
-        context.takeScreenshot("sbu-dialogue-portrait-line1-scale3");
-        // Finish line 1, line 2, finish line 2, line 3; a slow machine has some lines typed out already.
-        for (int i = 0; i < 4 && context.computeOnClient(client -> host.model().number()) < 3; i++) {
-            context.getInput().pressKey(InputConstants.KEY_RETURN);
-            context.waitTicks(1);
-        }
-        // Checked at once: on a slow machine line 3 has moved on by itself after the wait below.
-        check("Enter moves on to line 3", context.computeOnClient(client -> host.model().number() == 3));
-        context.waitTicks(60); // line 3 typed out; the bust breathes on
-        context.takeScreenshot("sbu-dialogue-portrait-line3-scale3");
+        context.takeScreenshot("sbu-dialogue-portrait-scale3");
+        npcSays(world, name, "The barn is open if you need a hoe, and there is water behind it for the melons.");
         setGuiScale(context, 2);
-        context.takeScreenshot("sbu-dialogue-portrait-line3-scale2");
+        context.takeScreenshot("sbu-dialogue-portrait-scale2");
         setGuiScale(context, 3);
+        npcSays(world, name, "If you see my brother out there, tell him that supper will not wait for him again.");
         context.computeOnClient(client -> {
             settings.set(Appearance.LOOK, "lite");
             return null;
@@ -5004,6 +5003,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             settings.set(Appearance.THEME, "vanilla");
             return null;
         });
+        npcSays(world, name, "He never listens to me, but he may listen to you, with a hoe in your hand.");
         context.waitTicks(5);
         context.takeScreenshot("sbu-dialogue-portrait-vanilla-theme");
         context.computeOnClient(client -> {
@@ -5039,10 +5039,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name, String line) {
         context.computeOnClient(client -> {
             host.model().reset();
+            mod().kernel().settings().override(io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.AGAIN, true);
             return null;
         });
         context.runOnClient(client -> host.talkTo(name));
-        world.getServer().runCommand("tellraw @a \"§e[NPC] §a" + name + "§f: " + line + "\"");
+        npcSays(world, name, line);
         boolean shown = false;
         for (int i = 0; i < 100 && !shown; i++) {
             context.waitTicks(2);
@@ -5052,7 +5053,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 break; // it closed itself: the skin never came
             }
         }
-        context.waitTicks(40); // the line typed out
+        context.waitTicks(10); // the line typed out
         context.computeOnClient(client -> {
             client.gui.hud.getChat().clearMessages(false);
             return null;

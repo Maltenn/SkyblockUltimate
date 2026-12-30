@@ -229,11 +229,11 @@
 @keyframes mo-spring { 0% { opacity: 0; translate: 0 20px; animation-timing-function: ease-out; } 7% { opacity: 1; translate: 0 -4px; } 12% { translate: 0 1px; } 16%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 20px; } }
 @keyframes mo-drop { 0% { opacity: 0; translate: 0 -24px; animation-timing-function: ease-in; } 3% { opacity: 1; } 9% { translate: 0; } 12% { translate: 0 -3px; } 15%, 88% { opacity: 1; translate: 0; } 95%, 100% { opacity: 0; translate: 0 24px; } }
 @keyframes mo-page { 0% { clip-path: inset(-26px 100% -8px -26px); animation-timing-function: ease-in-out; } 15%, 88% { clip-path: inset(-26px -8px -8px -26px); } 95%, 100% { clip-path: inset(-26px 100% -8px -26px); } }
-.npc { position: relative; height: 58px; padding: 16px 12px 8px 84px; white-space: normal; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 1px var(--ac); }
+.npc { position: relative; height: 46px; padding: 13px 12px 6px 68px; white-space: normal; background: linear-gradient(var(--pt), var(--pb)); box-shadow: 0 0 0 1px #05061a, inset 0 1px var(--ac); }
 .face { width: 34px; height: 34px; box-shadow: 0 0 0 1px #05061a; }
 .face .it { width: 100% !important; height: 100% !important; }
-.npc .face { position: absolute; left: 14px; bottom: 9px; width: 54px; height: 54px; box-shadow: 0 0 0 2px #14162e, 0 0 0 3px var(--ac-hi); } .who-tag { position: absolute; left: 84px; top: -7px; padding: 2px 8px; font-weight: 700; color: #0c0e22; background: linear-gradient(90deg, #6e8bff, #a072ff); text-shadow: none; }
-.enter { position: absolute; right: 10px; bottom: 5px; padding: 1px 6px; background: #242850; box-shadow: 0 0 0 1px #05061a, inset 1px 1px #484f8c; } .npc-line { font: 400 9px/10px "SBU Pixel", monospace; background: #0008; padding: 2px 4px; text-shadow: 1px 1px 0 #0008; width: max-content; }
+.npc .face { position: absolute; left: 9px; bottom: 6px; width: 46px; height: 46px; box-shadow: 0 0 0 2px #14162e, 0 0 0 3px var(--ac-hi); } .who-tag { position: absolute; left: 66px; top: -7px; padding: 2px 8px; font-weight: 700; color: #0c0e22; background: linear-gradient(90deg, #6e8bff, #a072ff); text-shadow: none; }
+.enter { position: absolute; right: 8px; top: -6px; padding: 1px 6px; background: #242850; box-shadow: 0 0 0 1px #05061a, inset 1px 1px #484f8c; } .npc-line { font: 400 9px/10px "SBU Pixel", monospace; background: #0008; padding: 2px 4px; text-shadow: 1px 1px 0 #0008; width: max-content; }
 
 /* Pause. */
 .pause { display: flex; gap: 10px; align-items: center; } .acts { display: flex; flex-direction: column; gap: 4px; width: 112px; } .acts b { padding: 3px 7px; font-weight: 600; color: #edeeff; background: linear-gradient(#2d3260, #1c1f42); box-shadow: 0 0 0 1px #05061a, inset 1px 1px #484f8c, inset -1px -1px #12142e; }
