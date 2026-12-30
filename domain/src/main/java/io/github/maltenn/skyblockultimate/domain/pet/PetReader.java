@@ -90,7 +90,7 @@ public final class PetReader {
             }
         });
         events.subscribe(OWNER, MenuChanged.class, EventPriority.NORMAL, change ->
-                change.menu().filter(menu -> "pets".equals(menu.type())).ifPresent(menu ->
+                change.menu().filter(menu -> "pets".equals(menu.type()) || "loadouts".equals(menu.type())).ifPresent(menu ->
                         readMenu(menu, change.previous().orElse(null))));
     }
 
@@ -99,13 +99,16 @@ public final class PetReader {
     }
 
     private void readMenu(Menu menu, Menu previous) {
+        boolean loadouts = menu.type().equals("loadouts");
         for (var slot : menu.items()) {
+            // Silent recordings 2026-12-30: slot 21 alone shows the active pet, without a despawn hint.
+            if (loadouts && slot.slot() != 21) continue;
             // A refresh of another slot must not undo a more recent Autopet message.
             if (previous != null && previous.item(slot.slot()).filter(slot::equals).isPresent()) {
                 continue;
             }
             Matcher label = match(LABEL, slot.name());
-            if (label.matches() && slot.lore().stream().anyMatch(line -> match(ACTIVE, line.strip()).matches())) {
+            if (label.matches() && (loadouts || slot.lore().stream().anyMatch(line -> match(ACTIVE, line.strip()).matches()))) {
                 publish(label, slot.lore(), null, "");
                 return;
             }

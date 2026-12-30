@@ -1468,7 +1468,9 @@ target the keys after domain catalogue registration. Until then the reader uses 
 | `menu.wardrobe.selector` | verified | SkyHanni AbstractWardrobeApi.kt and `2026-12-17_15-08-49.jsonl` (25376, 25728), `2026-12-17_15-46-38.jsonl` (8214) · `Slot 10: Ready`, `Slot 3: Equipped`. Empty and Locked remain UNVERIFIED (no reference) |
 | `menu.loadout.icon` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, "Loadout 1" to "Loadout 12") (audit 2026-12-21) · `Loadout 7` |
 | `menu.loadout.locked` | observed | SBO LoadoutKeybinds.kt · `Loadout 12 Locked` |
-| `menu.loadout.equip_hint` | observed | SkyHanni LoadoutApi.kt · `Left-click to equip!` |
+| `menu.loadout.equip_hint` | verified | silent recordings 2026-12-30 · `Left-click to equip!` stays on every usable icon |
+| `chat.loadout.equipped` | verified | silent recordings 2026-12-30 · `You equipped Loadout 1!`, `You equipped Loadout 2!`, `You equipped Loadout 3!` |
+| `chat.loadout.renamed` | unverified | no reference · `You equipped Mining!` requires an exact icon name and a left click within two seconds |
 | `menu.loadout.edit_hint` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, every loadout icon) (audit 2026-12-21) · `Right-click to edit` |
 | `menu.loadout.unused` | observed | SkyHanni LoadoutApi.kt · `You must customize this loadout first!`, `This loadout has to be customized first.` |
 
@@ -1480,8 +1482,8 @@ The shared signed stat reader handles `Health: +320 (+40) (+7) (+1,141.56)`,
 `Mining Speed: +290 (+60) (+150)`, `Crit Chance: +15% (+15%) (+22.95%)` and
 `Sea Creature Chance: +2.5%`. Ignore unsigned `Gear Score: 850 (2882)`.
 `wd <page>` is UNVERIFIED (SkyOcean WardrobeItemSource.kt). Both loadout names supply `number`. Helmet and pet come from `loreValue`.
-An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
-demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+Chat gives the last equipped number. An edit hint alone remains a fallback from SkyHanni LoadoutApi.kt.
+Equipment confirmations with `a` or `an` are excluded. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
 
 ## Equipment beside the inventory (#445)
 

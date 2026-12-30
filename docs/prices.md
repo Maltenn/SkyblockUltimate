@@ -237,7 +237,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
-| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, worn mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, last equipped mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
@@ -448,11 +448,15 @@ equipment labels use the top piece in the column. Loadouts show the helmet and p
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
 the wardrobe while the Wardrobe's own list is off.
 
-The worn set is tinted and favorites have gold numbers. Locked and uncustomized slots
-get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the loadout
-number and pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
-These are last-seen readings per profile, retained across restarts. A change outside these
-menus can leave them out of date.
+The Wardrobe tints the worn set. Loadouts tints the last loadout equipped and ticks it in the list. Favorites have gold numbers. Locked and uncustomized slots
+get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the last loadout
+number and saved pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
+These readings persist per profile across restarts. Changing armor by hand leaves the last loadout marked.
+
+In patch 0.28 even the last equipped icon still offers equip. The chat confirmation supplies the number
+even with the menu closed. Its label and pet stay absent until known. A locked or unused icon clears
+its mark. An edit hint without an equip hint remains a fallback if that older layout returns.
+The reopened menu separately shows the active pet (slot 21), current Power Stone (27) and tuning (36).
 
 Type `/wd ` or `/wardrobe ` to see page suggestions, initially 1–3. Each tooltip lists up to
 three labels and a count of remaining sets. The equipped page ranks first, then pages with
@@ -472,7 +476,9 @@ exclude locked sets. Labels and the pet name are text.
 
 Each trigger carries `from`, `to` and `label`. Loadouts also carries `pet`. A rule could show
 a slayer card when `to` is 7. Only a change between two known numbers fires. Learning the
-first number, restoring a profile and the first reading of each menu after a switch are silent.
+first number, restoring a profile and the first menu snapshot after a switch are silent.
+A confirmed swap to a different known number fires once, even before a menu opens. Missing label
+and pet fields in the trigger are empty. Filling them in, repeating the same number or warping stays silent.
 
 ### Settings
 
@@ -497,11 +503,12 @@ ten command keys by replacing 1 with its number. Select the set yourself in the 
 
 - Capture every Armor Sets and Equipment Sets page to confirm selector names, states and
   the four pieces above each selector.
-- All nine icons in our first Loadouts capture offer equip and edit. An edit hint without
-  the equip hint is an **unverified inference** for equipped. Check lore, glint and name.
+- Rename a loadout, left-click its icon and record the exact confirmation. Check the tick after reopening.
+  We assume the message repeats the exact icon name within two seconds of the click. Equipment messages
+  starting with `You equipped a ` or `You equipped an ` never count as a renamed loadout.
 - Capture locked and uncustomized wording, and confirm numbering by name on Loadouts pages 2 and 3.
 - Check `/wd <page>` and `/wardrobe <page>` after the redesign, and whether `/loadouts` or an
-  equipment command takes a page. Watch for a chat line confirming each swap.
+  equipment command takes a page. Check the chat confirmation for equipment sets.
 
 Use `/sbu record`, open `/wd`, visit all three pages, equip a different set and reopen.
 Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages and try
@@ -1501,7 +1508,7 @@ has names alone the card lists them with “Points not shown here”. The hover 
 beside the tooltip. An optional HUD card below Accessory Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
-Loadouts shows the tuning of the worn loadout as `Your tuning:`, which refreshes the split without
+Loadouts shows the current tuning as `Your tuning:`, which refreshes the split without
 a visit to Maxwell. A loadout's own page names its template. Once Stats Tuning and that page have been
 seen, hovering the loadout lists the template's stats (`items.tuning.loadouts`).
 

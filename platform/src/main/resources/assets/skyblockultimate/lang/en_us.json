@@ -967,7 +967,7 @@
   "skyblockultimate.feature.items.fuel_bar": "Drill fuel",
   "skyblockultimate.feature.items.fuel_bar.desc": "Shows drill fuel and Pickonimbus uses as a bar on the item, and warns when low.",
   "skyblockultimate.feature.items.loadouts": "Loadouts",
-  "skyblockultimate.feature.items.loadouts.desc": "Numbers and lists what you saved in the Loadouts menu and marks the one you wear.",
+  "skyblockultimate.feature.items.loadouts.desc": "Lists your saved loadouts and marks the last one you equipped.",
   "skyblockultimate.feature.items.pet_xp": "Pet XP",
   "skyblockultimate.feature.items.pet_xp.desc": "Shows the XP a pet needs for its next and last level.",
   "skyblockultimate.feature.items.price_tooltips": "Item prices",

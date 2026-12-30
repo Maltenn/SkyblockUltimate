@@ -1444,14 +1444,14 @@
             "Offer George (Hub) a pet, hold Shift on it; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
-            "If you can, rename a loadout and reopen Loadouts",
+            "Rename a loadout, left-click it and record the chat line",
             "Check worn equipment in /stats",
             "In /stats click a stat and open every page behind it"
           ],
           "judge": [
-            "Loadouts card lists your sets",
+            "Loadouts ticks the last loadout equipped",
             "Hovering worn equipment beside the inventory shows its lore",
-            "A renamed loadout keeps its number",
+            "The name matches the icon and its tick stays on reopen",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
             "Magical Power matches the bag",
