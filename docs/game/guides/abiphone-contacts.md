@@ -35,7 +35,7 @@
 | 7. Long goals | Everything in "Skill, progress or rare drops" | the rest |
 
 **Three clocks to watch:**
-- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2026-12-29 10:55 and 2027-01-01 00:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
+- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2027-01-01 00:55 and 2027-01-03 14:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
 - **Dalir** needs cult meetings of 5 real minutes, see below.
 - **Einary's hoodie** is free from Generow until 31 December if you have gifted 350 different players.
 
@@ -77,7 +77,7 @@ The game sorts them into Easy, Medium and Hard; the letter behind the name says 
 | Mad Redstone Engineer (E) | **Deep Caverns**, Piglin's Den, -55 73 -447, since 0.28 | Enchanted Redstone Block | Redstone V | Redstone shop | engineer, redstone |
 | Maddox (E) | Hub, Tavern, -83 68 -129 | Maddox Batphone | Craft, Zombie Slayer 3 | Slayer quests | slayer |
 | Jotraeline (E) | Dwarven Mines, -6 145 -18 | **Abiphone Basic**, no other model. Not your only phone | Alda, 100,000 coins | Drill parts and fuel | jot, drill |
-| Professor Wynd (E) | Hub mountain top, 2 180 60 | Weather Wand | 3 Enchanted Copper Ingots, Copper III. Craft it with `/viewrecipe WEATHER_STICK`, the crafting grid makes another item | Up to 4 weather alerts by call | wynd |
+| Professor Wynd (E) | Hub mountain top, 2 180 60 | Weather Wand | 3 Enchanted Copper Ingots, Copper III. The crafting grid used to make another item; the Minecraft Wiki calls that fixed (2026-12-29). If it still does, use `/viewrecipe WEATHER_STICK` | Up to 4 weather alerts by call | wynd |
 | Kat (E) | Hub, Pet Care, 10 72 -53 | Kat Flower | 500 Bits | Pet upgrades | pet_sitter |
 | Queen Mismyla (E) | Royal Palace, 126 195 195 | Royal Pigeon | Commission milestones. You lose it, but her number does the same | Commissions | mismyla |
 | Phillip (E) | Garden | Squeaky Toy | Field Mouse, 5% | Pest shop | pesthunter |
@@ -260,7 +260,7 @@ Guides from before 2026-04 miss 29 contacts, and coordinates from before 0.28 ar
 ## For the mod
 
 - **Checklist** sorted by price of the item, with place and requirement. The Contacts Directory filter *Missing* and the task line in Ways to Level Up ("150/850 XP" in our recording) prove progress. Our recording has only the title of the phone menu, `(1/4) Abiphone Flip+: Clockwork`: record its pages once.
-- **Warnings:** Jacob before Anita; Basic only for Jotraeline; a second phone needed there; Sulphur for Sirih; do not craft the Weather Wand in the grid; Coral before Hootie.
+- **Warnings:** Jacob before Anita; Basic only for Jotraeline; a second phone needed there; Sulphur for Sirih; check what the grid makes before you craft the Weather Wand there; Coral before Hootie.
 - **Timers:** Traveling Zoo for Oringo, cult meetings for Dalir, Grand Feast for Ted and Scott, Workshop for its four NPCs, end of December for Generow.
 - **Quest chains:** fourteen that ask for nothing but a visit or a word; essence shops (Archie, Frozen Alex, Gemma, Malik, Marigold, Rosemary, Spider Tamer, Tyzzo, Vulcan); Crimson Isle.
 - **The game's stages** in its own guide menu, from our recording: Amateur (Very Early Game), Intermediate (Early), Skilled (Mid), Expert (Late), Professional (Very Late), Master (End Game). The video reads the same words `[v 10:44]`.
