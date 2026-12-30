@@ -29,6 +29,8 @@ ROUNDS = {
     "end_golem": "Golem Spawns", "crimson_miniboss": "Crimson Minibosses", "rift_effigy": "Blood Effigies",
     "rift_eye": "Rift Eyes", "mines_emissary": "Emissaries",
 }
+# Somebody who runs from place to place: the graphs number his places, and only that order works. AreaRound.IN_ORDER has the same names.
+ROUTES = {"Spot": "Spot's Places"}
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
 NOT_NPCS = {
     "Auction House (Mage)": "place", "Bank (Barbarian)": "place", "Bank (Mage)": "place", "Bazaar": "place",
@@ -36,6 +38,8 @@ NOT_NPCS = {
     "Murkwater Loch": None, "Salvage Old Attributes": None, "Rail System": None, "Discord": None,
     # A shop hunter of the Safari. The wiki saw him at three other places there, so one mark would often be a wrong one.
     "Hunter Dennis": None,
+    # His ten places are a round, and the first of them is this one.
+    "Spot": None,
 }
 # Points of interest that a player would type, with the name to use. The others are landmarks, notes, seasonal or have a feature of their own.
 PLACES = {
@@ -132,6 +136,13 @@ def convert(file, nodes):
             links[key][other] = cost
             links[other].setdefault(key, cost)
     found = {}
+    routes = {}
+    for node in nodes.values():
+        if "Route" in node:
+            routes.setdefault(re.sub("§.", "", node["Route"]).strip(), []).append((node["RouteIndex"], feet(node)))
+    for route, stops in routes.items():
+        if route in ROUTES:
+            yield "round", ROUTES[route], [point for _, point in sorted(stops)]
     wanted = dict(PLACES.get(file, {}))
     for key, node in nodes.items():
         tags, text = set(node.get("Tags", ())), name(node)

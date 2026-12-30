@@ -118,6 +118,36 @@ class BeachBallTest {
         assertTrue(game.said().isEmpty());
     }
 
+    private void bar(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), true));
+    }
+
+    /** SkyHanni #6838: the game says the count itself. */
+    @Test
+    void theActionBarCountsBetterThanTheFlight() {
+        bar("62,085/1,710     Bounces: 3     297/297 Mana");
+        assertTrue(values.get(BeachBall.BOUNCES).isEmpty(), "no ball of yours is up");
+        chat(START);
+        fly(3, BeachBallSkins.NORMAL);
+        bar("62,085/1,710     Bounces: 8     297/297 Mana");
+        fly(1, BeachBallSkins.NORMAL);
+        assertEquals(8L, values.get(BeachBall.BOUNCES).orElseThrow());
+        assertEquals("8", ((Shape.Label) shapes().get(1)).text());
+        // Out of sight in the crowd, but the game still counts.
+        for (int i = 9; i < 60; i++) {
+            bar("62,085/1,710     Bounces: " + i + "     297/297 Mana");
+            see();
+        }
+        assertEquals(59L, values.get(BeachBall.BOUNCES).orElseThrow());
+        assertEquals(1, game.said().size() + game.alerts().size());
+        for (int i = 0; i < 40; i++) see();
+        assertTrue(values.get(BeachBall.UP).isEmpty());
+        chat(START);
+        age = 0;
+        fly(2, BeachBallSkins.NORMAL);
+        assertEquals(0L, values.get(BeachBall.BOUNCES).orElseThrow(), "a new ball starts again");
+    }
+
     @Test
     void aJumpDoesNotLiftTheRing() {
         chat(START);

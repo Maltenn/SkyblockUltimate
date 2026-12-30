@@ -236,7 +236,7 @@ minute until `lastUpdated` passes the boundary.
 | `mayor.known`, `mayor.name`, `mayor.perks` | Confirmed officeholder and comma-separated perk names |
 | `minister.name`, `minister.perk` | Empty when no minister is known |
 | `mayor.jerry_mayor`, `mayor.jerry_seconds` | Borrowed mayor if seen and seconds to rotation or term end |
-| `mayor.perk.<perk_id>.active` | Includes minister and identified Jerry perks. For example, `mayor.perk.mining_fiesta.active`. Check `mayor.known` before treating false as confirmed |
+| `mayor.perk.<perk_id>.active` | Includes minister and identified Jerry perks. For example, `mayor.perk.mining_fiesta.active`. Check `mayor.known` before treating false as confirmed. Only `mythological_ritual` has no value while it is not known (no election data yet, or Jerry without a borrowed mayor), because the Diana helpers rest on a "no" |
 | `election.open`, `election.seconds` | Voting status and seconds until the booth closes or reopens |
 | `election.leader`, `election.leader_percent` | Leading candidate and percentage from 0 to 100 while known |
 | `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years and in those that were Scorpius' (gone since 2026-12-07; his successor is not known) |
@@ -607,6 +607,9 @@ then on the card counts the bounces towards 40, where a ball pays its full 20 Fi
 with the count shows where to stand. The ring turns green once you are on it. After the result the card shows
 bounces and treats, the session, treats per ball and per hour, and leaves after 30 seconds.
 
+**The count** is the game's own, from the action bar ("Bounces: 8"), as soon as it stands there; it stays right when the ball is lost in a
+crowd. Until then, and for a ball without it, the bounces are counted from the flight.
+
 **Whose ball.** The one that appeared within the last five seconds and is closest to you, at most 8 blocks away. Older
 balls and those farther away belong to others. The ball in hand is then followed by its entity until the result line, a
 warp, or three seconds without it.
@@ -629,8 +632,8 @@ and `session`.
 
 ### Not verified yet
 
-The chat lines come from SkyHanni, the ball's skin from its data repository, the 40 bounces from the wiki. Not seen live:
-the landing spot, how the ball flies after a slanted hit, who gets the start line of a giant ball, and which islands
+The chat lines come from SkyHanni, the ball's skin from its data repository, the 40 bounces from the wiki. The giant ball got a
+new skin by 2026-12-28; the old one still counts. Not seen live: the action bar while a giant ball is up, the landing spot, how the ball flies after a slanted hit, who gets the start line of a giant ball, and which islands
 allow a ball (the feature works on all of them).
 
 ## Gifts (#812, `everyday.gifts`)

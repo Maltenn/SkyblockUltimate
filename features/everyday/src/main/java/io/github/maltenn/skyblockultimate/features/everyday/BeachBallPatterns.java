@@ -16,6 +16,11 @@ final class BeachBallPatterns {
             "BOUNCE BONANZA EX! Keep the Giant Bouncy Beach Ball in the air for 60 seconds by bouncing it on your"
                     + " and other players heads!");
 
+    /** Source: SkyHanni BeachBallCatchHelper.kt event.year-of-the-seal.beachball.actionbar.bounces; OBSERVED */
+    static final TextPattern BAR = TextPattern.anchored("action.beach_ball.bounces", "Bounces: ",
+            "(?:.* )?Bounces: (?<bounces>" + NUMBER + ")(?: .*)?",
+            "62,085/1,710     Bounces: 8     297/297 Mana");
+
     /** Source: SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.result.normal; OBSERVED */
     static final TextPattern RESULT = TextPattern.anchored("chat.beach_ball.result", "You kept the Bouncy Beach Ball",
             VERDICT + "You kept the Bouncy Beach Ball in the air for (?<bounces>" + NUMBER

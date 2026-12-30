@@ -8492,13 +8492,15 @@ of the bundled list is read, shown or counted.
 ### Rounds
 
 Things you visit one after the other are a round: `/sbu area safari bells` leads to a bell, on arrival to the next, and ends after the
-last. There are 25 on thirteen islands: Safari Bells, Hideyho Spots, Floor Drops, Fishing Hotspots, Wormholes, Hideonleafs, Hideonsuns,
+last. There are 26 on fourteen islands: Safari Bells, Hideyho Spots, Floor Drops, Fishing Hotspots, Wormholes, Hideonleafs, Hideonsuns,
 Honeyhives, Protected Trees, Pangolin and Sanger Spots, Golem Spawns, Crimson Minibosses, Blood Effigies,
-Rift Eyes and Emissaries. Fairy Souls, relics, Enigma Souls, the [wooden buttons](#wooden-buttons-worldrift_buttons) and
+Rift Eyes, Emissaries and Spot's Places. Fairy Souls, relics, Enigma Souls, the [wooden buttons](#wooden-buttons-worldrift_buttons) and
 [Montezuma's soul](#montezumas-soul-worldmontezuma) have guides of their own that know what you still miss; the command says so. Hoppity's eggs have [theirs](#hoppity-eggs-worldhoppity_eggs).
 
 - The order is the [round by walking distance](#which-place-a-guide-leads-to) of the soul guides, worked out again when you go somewhere else or tick one off out of turn.
   SkyHanni's `/shnavigateall` keeps its list as it was.
+- **Spot's Places** (`/sbu area spot` in the Gold Mine, for the Feline Scrap) keep the order of the data: the NPC runs on to the next place once you clicked him
+  until he vanishes, so only the first open place counts and leads. Names of such rounds: `AreaRound.IN_ORDER`.
 - **"Visited" means you stood there**, within the guide line's `radius` (3 blocks). No mod we know reads a message about a rung bell, so we cannot tell whether you
   rang it. One you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
 - **Skip and back.** `/sbu area skip` goes on without this one. `/sbu area back` returns to the last one you visited or skipped and stays with it until
@@ -8512,7 +8514,7 @@ A round is a `round` row of the list below, from the source's tags (`ROUNDS` in 
 
 ### Places that come with the mod
 
-`area_places.csv` has 968 names on eighteen islands (139 areas, 139 houses, caves and biomes, 568 NPCs, 97 chosen places and 25 rounds), from the island graphs of
+`area_places.csv` has 968 names on eighteen islands (139 areas, 139 houses, caves and biomes, 567 NPCs, 97 chosen places and 26 rounds), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
 one entrance; mapper notes, landmarks, souls, eggs, most mobs and ores are left out.

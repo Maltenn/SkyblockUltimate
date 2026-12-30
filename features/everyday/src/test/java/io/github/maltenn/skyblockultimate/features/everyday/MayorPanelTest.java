@@ -233,6 +233,24 @@ class MayorPanelTest {
         assertEquals(false, value("mayor.perk.sharing_is_caring.active"));
     }
 
+    /** SBO 08c04dd: a "no" we cannot know would switch the Diana helpers off in the middle of the ritual. */
+    @Test
+    void theRitualIsUnknownRatherThanOff() {
+        start(term.start().plusSeconds(1000));
+        Id ritual = Id.of("mayor.perk.mythological_ritual.active");
+        assertTrue(game.session().values().get(ritual).isEmpty(), "no election data yet");
+        incumbent("Jerry");
+        assertTrue(game.session().values().get(ritual).isEmpty(), "the data never says what Jerry borrowed");
+        calendar("Perkpocalypse: Paul");
+        assertEquals(false, value(ritual.value()));
+        move(term.start().plusSeconds(21600));
+        assertTrue(game.session().values().get(ritual).isEmpty());
+        calendar("Perkpocalypse: Diana");
+        assertEquals(true, value(ritual.value()));
+        incumbent("Cole");
+        assertEquals(false, value(ritual.value()));
+    }
+
     @Test
     void jerryStepsForgetLoreAndFinalStepIsOnlyFourHours() {
         start(term.start().plusSeconds(21599));
