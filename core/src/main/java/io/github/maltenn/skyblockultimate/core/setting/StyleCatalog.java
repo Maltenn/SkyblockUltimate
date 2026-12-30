@@ -95,6 +95,17 @@ public final class StyleCatalog {
             return stops(own) && (by > 0 ? own > value && own < stop : own < value && own > stop) ? own : stop;
         }
 
+        /** What the slider says for a value: some sizes are kept as a factor and said in percent. */
+        public long shown(Object value) {
+            return value instanceof Long whole ? whole : value instanceof Double factor ? Math.round(factor * 100) : min;
+        }
+
+        /** The value of {@code setting} the slider stands for where it says {@code shown}. */
+        public JsonElement value(Setting<?> setting, long shown) {
+            return setting != null && setting.defaultValue() instanceof Double ? new com.google.gson.JsonPrimitive(shown / 100.0)
+                    : new com.google.gson.JsonPrimitive(shown);
+        }
+
         private boolean stops(long own) {
             return own >= min && own <= max;
         }
@@ -188,8 +199,8 @@ public final class StyleCatalog {
                     case Choice choice -> choice.options().forEach(option -> option.values().forEach((id, value) ->
                             value(problems, known, where, id, value)));
                     case Slider slider -> {
-                        value(problems, known, where, slider.setting(), new com.google.gson.JsonPrimitive(slider.min()));
-                        value(problems, known, where, slider.setting(), new com.google.gson.JsonPrimitive(slider.max()));
+                        value(problems, known, where, slider.setting(), slider.value(known.get(slider.setting()), slider.min()));
+                        value(problems, known, where, slider.setting(), slider.value(known.get(slider.setting()), slider.max()));
                     }
                     case Toggle toggle -> value(problems, known, where, toggle.setting(),
                             new com.google.gson.JsonPrimitive(true));

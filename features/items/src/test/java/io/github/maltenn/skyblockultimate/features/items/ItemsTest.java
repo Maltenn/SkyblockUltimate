@@ -101,7 +101,10 @@ class ItemsTest {
         assertEquals("To 200: 184.9M XP", hatched.getLast());
         assertEquals(List.of("Max level 200"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 210_255_385)));
         SkyblockItem maxed = pet("RABBIT", "COMMON", 9_024_785);
-        assertEquals(List.of("Craft cost 4k", "Max +3.4M XP"), tooltip(maxed));
+        assertEquals(List.of("Craft cost 4k", "Max +3.4M XP", "Level 108 without the limit"), tooltip(maxed));
+        // A Golden Dragon goes on at 1,886,700 XP a level, and one XP short is not the next level.
+        assertEquals(List.of("Max +1.9M XP"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 210_255_385 + 1_886_699)));
+        assertEquals("Level 201 without the limit", tooltip(pet("ROSE_DRAGON", "LEGENDARY", 210_255_385 + 1_886_700)).getLast());
         harness.kernel().services().get(Settings.class).set(PetXp.SHOW_OVERFLOW, false);
         assertEquals(List.of("Craft cost 4k", "Max level 100"), tooltip(maxed));
     }
