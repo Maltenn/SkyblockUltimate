@@ -2154,7 +2154,7 @@ menu and goes up with Ted's thanks in chat (`garden.kernels`). The Garden's shop
 
 ### Settings
 
-The feature starts on. Under `garden.shops`, `panel` and `others` start on,
+The feature starts on. Under `garden.shops`, `panel` and `others` (what other currencies buy best, once their shop was read) start on,
 `rows` defaults to 5 (1–12) and `stale_days` to 14 (1–90). `price` defaults to
 `auto` for Bazaar instant sell, the lower of lowest BIN and its one-day median, or
 NPC. `offer` prefers Bazaar buy prices and the median for rewards. Materials count
