@@ -5151,6 +5151,8 @@
             "Your boss, party, summons and minibosses stay solid",
             "All is solid again when the boss dies",
             "Fireballs near the Demonlord are gone, its cues stay",
+            "Hardly any particles where a boss or miniboss spawns",
+            "Nothing swirls around you in Crimson armor",
             "Distant ground is clear, unloaded ground stays hidden"
           ],
           "features": [
@@ -5162,6 +5164,8 @@
           "enable": [
             "combat.slayer_focus",
             "combat.quest_cleanup",
+            "combat.spawn_effects",
+            "combat.armor_effects",
             "combat.slayer",
             "performance.air_fog"
           ],
