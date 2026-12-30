@@ -218,7 +218,7 @@ class PayTest {
         game.prices().name("HYPERION", "Hyperion").lowestBin("HYPERION", 1_000_000_000);
         bosses(20, 118, 500_000);
         game.session().values().publish(SkyblockValues.PURSE).set(100_000_000L);
-        assertEquals("Hyperion: 900M left · Slayer ~60h. Your purse alone. The bank is not known yet", run("earned goal Hyperion"));
+        assertEquals("Hyperion: 900M left · Slayer ~60h. Your purse alone: the tab list does not show your bank", run("earned goal Hyperion"));
         game.session().values().publish(SkyblockValues.BANK).set("300M");
         game.session().values().publish(SkyblockValues.PERSONAL_BANK).set("100M");
         assertEquals("Hyperion: 500M left · Slayer ~33h. With 300M in the co-op bank", run("earned goal"));

@@ -368,7 +368,8 @@ public final class Earnings implements Feature {
 
     private PayPage.Facts facts(TrackPeriod period) {
         Panel panel = read(period);
-        var asides = panel.rows.stream().filter(row -> ASIDE.containsKey(row.name)).map(row -> {
+        // Their sums in all go back further than the 60 days of that tab.
+        var asides = panel.rows.stream().filter(row -> period != TrackPeriod.TOTAL && ASIDE.containsKey(row.name)).map(row -> {
             var aside = ASIDE.get(row.name);
             return new PayPage.Aside(aside.name(), aside.icon(), row.coins, aside.why());
         }).toList();

@@ -2565,7 +2565,7 @@ Nothing is on it that you did not do yourself: no figures from guides.
 **Goal.** `/sbu earned goal 500m`, or an item such as `/sbu earned goal Hyperion`. The page and the command say what is left after purse and
 bank, and how many hours of each activity that is, at your rates of the last 30 days. An item's price is asked again every time: what buying one
 costs at the Bazaar, else the lowest BIN. `/sbu earned goal off` removes it. In a co-op the shared bank counts and the line says how much of
-it that is, as the others can spend it too. While the bank is not known, only the purse counts, and it says so. On Ironman, Stranded and Bingo an
+it that is, as the others can spend it too. The bank comes from the tab list. While that does not show it, only the purse counts, and the line says so. On Ironman, Stranded and Bingo an
 item has no price, so a goal is an amount there, and the rates are NPC prices.
 
 **The time.** `Tracker.activeTime` is no clock for this: it only adds up gaps under three minutes between two gains. The counters were

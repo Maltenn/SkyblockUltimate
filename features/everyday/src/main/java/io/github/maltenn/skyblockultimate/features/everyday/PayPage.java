@@ -70,7 +70,14 @@ final class PayPage implements RankedPage {
 
     /** Rates are kept for {@link PayDays#KEPT} days only. */
     static String name(TrackPeriod period) {
-        return period == TrackPeriod.TOTAL ? "Last " + PayDays.KEPT + " days" : period.title();
+        return switch (period) {
+            case SESSION -> "Session";
+            case TODAY -> "Today";
+            case WEEK -> "Week";
+            case MONTH -> "Month";
+            case MAYOR -> "Mayor";
+            case TOTAL -> PayDays.KEPT + " days";
+        };
     }
 
     @Override public List<String> tabs() { return Stream.of(TrackPeriod.values()).map(PayPage::name).toList(); }

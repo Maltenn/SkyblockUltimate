@@ -33,7 +33,7 @@ record PayGoal(double amount, String item) {
         }
 
         String funds() {
-            if (!bank) return "Your purse alone. The bank is not known yet";
+            if (!bank) return "Your purse alone: the tab list does not show your bank";
             return shared > 0 ? "With " + Format.shortNumber(shared) + " in the co-op bank" : "Purse and bank counted";
         }
     }

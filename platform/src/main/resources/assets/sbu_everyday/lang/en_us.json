@@ -1272,7 +1272,7 @@
   "skyblockultimate.feature.everyday.level_tasks.words": "skyblock level xp tasks missing remaining ways to level up category guide",
   "skyblockultimate.setting.everyday.level_tasks.rows": "Tasks to list",
   "skyblockultimate.feature.everyday.earnings": "Earnings",
-  "skyblockultimate.feature.everyday.earnings.desc": "Adds up your coins from all activities by day, week, month or mayor. /sbu earned shows which one pays you best an hour, and how far a goal is.",
+  "skyblockultimate.feature.everyday.earnings.desc": "Adds up your coins from all activities. /sbu earned shows what pays you best an hour.",
   "skyblockultimate.feature.everyday.earnings.words": "money made today this week month mayor income overview daily weekly profit history per hour best money making method what pays most savings goal save up for item",
   "hud.everyday.earnings": "Earnings",
   "skyblockultimate.setting.everyday.earnings.period": "Time shown",
