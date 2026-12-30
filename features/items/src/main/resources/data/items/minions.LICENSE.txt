@@ -1,4 +1,5 @@
-The minion speeds, storage sizes and products in minions.tsv come from the NotEnoughUpdates item data repository
+The minion speeds, storage sizes and products in minions.tsv, and the recipes, slayer levels and boosts in
+minion_facts.tsv come from the NotEnoughUpdates item data repository
 (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under this licence:
 
 MIT License

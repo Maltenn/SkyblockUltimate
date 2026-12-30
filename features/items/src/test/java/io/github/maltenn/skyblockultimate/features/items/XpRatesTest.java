@@ -102,7 +102,7 @@ class XpRatesTest {
         expected.forEach((id, xp) -> assertEquals(xp, MinionXpTable.find(id).orElseThrow().xpPerItem(), id));
         assertTrue(MinionXpTable.find("CARROT").isEmpty());
         // What a minion makes and the table lacks stays for the first collection.
-        assertEquals(List.of("DERELICT_ASHE", "WOLF_TOOTH"), MinionTable.names().stream().map(MinionTable.Minion::product)
+        assertEquals(List.of("DERELICT_ASHE"), MinionTable.names().stream().map(MinionTable.Minion::product)
                 .filter(id -> MinionXpTable.find(id).isEmpty()).sorted().toList());
     }
 

@@ -61,6 +61,11 @@ record ProductionEstimate(double actionsPerHour, double itemsPerHour,
         return others.entrySet().stream().collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> e.getValue() / total));
     }
 
+    /** Whether enough of the main item is stored to measure what comes with it. */
+    static boolean measured(Map<String, Long> stored, Function<String, OptionalDouble> raw) {
+        return stored.entrySet().stream().mapToDouble(e -> raw.apply(e.getKey()).orElse(0) * e.getValue()).sum() >= ENOUGH;
+    }
+
     /** The same minion with its second drops: more items, more coins and a storage that fills sooner. */
     ProductionEstimate with(Map<String, Double> beside, Function<String, OptionalDouble> price) {
         if (beside.isEmpty() || itemsPerHour <= 0) return this;

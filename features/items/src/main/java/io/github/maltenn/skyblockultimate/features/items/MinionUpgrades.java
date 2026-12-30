@@ -23,6 +23,8 @@ import java.util.PriorityQueue;
  * compacts into what the recipe asks for. One instance per price, stock and setting change.
  */
 final class MinionUpgrades {
+    /** A price source beside those of the setting: what the materials would bring at an NPC. */
+    static final String NPC_VALUE = "npc_value";
     private static final int DEPTH = 4;
 
     /** What the recipe asks for and how much of exactly that the player holds. */
@@ -74,6 +76,24 @@ final class MinionUpgrades {
         return known.computeIfAbsent(minion + " " + tier, ignored -> plan(minion, tier, stock.fork()));
     }
 
+    /** @param found the first tier is no craft, so its price is not in here */
+    record Total(double coins, boolean found) {}
+
+    /** What a minion costs from nothing up to a tier, empty when a price is missing. */
+    Optional<Total> total(MinionTable.Minion minion, int tier) {
+        double total = 0;
+        boolean found = false;
+        for (int i = 1; i <= tier; i++) {
+            var step = upgrade(minion.name(), i);
+            var cost = step.map(Upgrade::coins).orElse(OptionalDouble.empty());
+            if (i == 1 && tier > 1 && step.isEmpty()) found = true;
+            // The first tier asks for a wooden tool and a few raw items. A missing price there changes nothing.
+            else if (cost.isEmpty() && (i > 1 || tier == 1)) return Optional.empty();
+            total += cost.orElse(0);
+        }
+        return Optional.of(new Total(total, found));
+    }
+
     /** The cheapest crafts that bring this many new minions, spending the held materials once. */
     Path path(Map<String, Integer> next, int crafts) {
         if (lastPath == null || crafts != lastCrafts || !next.equals(lastNext)) {
@@ -118,6 +138,21 @@ final class MinionUpgrades {
     OptionalDouble cost(String key, long count) {
         if (key.isEmpty()) return OptionalDouble.empty();
         return coins(material(key, count, stock.fork(), new HashMap<>()));
+    }
+
+    /** What an item costs to make, never what one brings as it is. Empty when something in it has no price. */
+    OptionalDouble crafted(String key) {
+        double best = -1;
+        for (Recipe recipe : recipes.producing(key)) {
+            if (recipe.kind() != RecipeKind.CRAFTING && recipe.kind() != RecipeKind.FORGE) continue;
+            double total = recipe.coins();
+            for (var input : recipe.inputs()) {
+                var cost = cost(input.key(), input.count());
+                total = total < 0 || cost.isEmpty() ? -1 : total + cost.getAsDouble();
+            }
+            if (total >= 0 && (best < 0 || total < best)) best = total;
+        }
+        return best < 0 ? OptionalDouble.empty() : OptionalDouble.of(best / Math.max(1, recipes.producing(key).getFirst().outputs().getFirst().count()));
     }
 
     long held(String key) { return key.isEmpty() ? 0 : stock.get(key); }
@@ -189,6 +224,8 @@ final class MinionUpgrades {
 
     private double unit(String key) {
         return units.computeIfAbsent(key, id -> {
+            // Without a market a material is worth what an NPC would pay for it.
+            if (source.equals(NPC_VALUE)) return prices.npcSell(id).orElse(-1);
             double best = prices.valuation() == Valuation.NPC ? -1
                     : MinionCosts.cost(id, 1, prices, source).orElse(-1);
             for (Recipe shop : recipes.producing(id)) {
@@ -196,6 +233,10 @@ final class MinionUpgrades {
                 double coins = (double) shop.coins() / shop.outputs().getFirst().count();
                 if (best < 0 || coins < best) best = coins;
             }
+            // Raw ones for less than their share of what the enchanted item sells for at once are few: an offer for a
+            // handful, or an NPC with 640 a day.
+            var up = prices.valuation() == Valuation.NPC ? null : MinionFacts.up(id).orElse(null);
+            if (best > 0 && up != null) best = Math.max(best, prices.bazaarSell(up.item()).orElse(0) / up.count());
             return best;
         });
     }

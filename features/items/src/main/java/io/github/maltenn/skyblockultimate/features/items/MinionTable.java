@@ -11,11 +11,21 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
-/** Speed, storage and product of every minion tier from NotEnoughUpdates-REPO (MIT), before any boosts. */
+/**
+ * Speed and storage of every minion tier from NotEnoughUpdates-REPO (MIT), before any boosts, with the main item from
+ * {@link MinionFacts}.
+ */
 final class MinionTable {
-    /** @param harvest main items in one harvest, 0 when nobody tells what it makes */
+    /** @param harvest main items in one harvest while the player is away */
     record Minion(String id, String name, String product, double[] seconds, long[] storage, double harvest) {
         int tiers() { return seconds.length; }
+
+        /** The main item as it lies in the storage: smelted when anything smelted is in there. */
+        String product(java.util.Collection<String> stored) {
+            var tool = MinionFacts.tool(id);
+            return tool.isPresent() && stored.stream().anyMatch(item -> MinionFacts.raw(item).equals(tool.get().into()))
+                    ? tool.get().into() : product;
+        }
 
         String key(int tier) { return id + "_" + tier; }
 
@@ -35,10 +45,11 @@ final class MinionTable {
             for (String line; (line = reader.readLine()) != null;) {
                 if (line.startsWith("#") || line.isBlank()) continue;
                 String[] f = line.split("\t");
-                BY_NAME.put(f[1], new Minion(f[0], f[1], f[2],
+                var drops = MinionFacts.drops(f[0]);
+                BY_NAME.put(f[1], new Minion(f[0], f[1], drops.isEmpty() ? f[2] : drops.getFirst().item(),
                         Arrays.stream(f[3].split(",")).mapToDouble(Double::parseDouble).toArray(),
                         Arrays.stream(f[4].split(",")).mapToLong(Long::parseLong).toArray(),
-                        Double.parseDouble(f[5])));
+                        drops.isEmpty() ? 1 : drops.getFirst().away()));
             }
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);

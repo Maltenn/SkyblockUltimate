@@ -63,7 +63,10 @@ class MinionUpgradesTest {
         // The recipe takes slayer drops, the minion makes something else.
         assertEquals("STRING", MinionTable.find("Tarantula Minion").orElseThrow().product());
         assertEquals("ROTTEN_FLESH", MinionTable.find("Revenant Minion").orElseThrow().product());
-        assertEquals(0, day("Sven Minion", 5), "nobody tells what it makes");
+        assertEquals("LEATHER", MinionTable.find("Sven Minion").orElseThrow().product());
+        // Both wikis: three cacti a harvest, and five slices a harvest with nobody home.
+        assertEquals(3 * 1600, day("Cactus Minion", 1), 1);
+        assertEquals("IRON_ORE", MinionTable.find("Iron Minion").orElseThrow().product());
     }
 
     private static double day(String name, int tier) {
@@ -130,11 +133,20 @@ class MinionUpgradesTest {
 
     @Test
     void plainMaterialsInSacksCompactIntoTheRecipe() {
-        prices.bazaar("ENCHANTED_COBBLESTONE", 1000, 900).bazaar("COBBLESTONE", 2, 1);
+        prices.bazaar("ENCHANTED_COBBLESTONE", 1000, 320).bazaar("COBBLESTONE", 2, 1);
         var held = upgrades("COBBLESTONE", 160 * 10).upgrade("Cobblestone Minion", 9).orElseThrow();
         var bare = upgrades().upgrade("Cobblestone Minion", 9).orElseThrow();
         assertEquals(1600 * 2, bare.coins().orElseThrow() - held.coins().orElseThrow());
         assertEquals("COBBLESTONE", held.buy().keySet().iterator().next());
+    }
+
+    /** Enchanted ones sell at once for 5.6 a piece, so nobody finds thousands of raw ones for 2. */
+    @Test
+    void aHandfulOfCheapRawOnesIsNoPriceForThousands() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 1000, 900).bazaar("COBBLESTONE", 2, 1);
+        assertEquals(5.625, upgrades().cost("COBBLESTONE", 1).orElseThrow(), 1e-9);
+        var bare = upgrades().upgrade("Cobblestone Minion", 9).orElseThrow();
+        assertTrue(bare.coins().orElseThrow() >= 900 * bare.parts().getFirst().need(), bare.toString());
     }
 
     @Test
