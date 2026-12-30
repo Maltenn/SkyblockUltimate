@@ -203,6 +203,7 @@ class TamingCapTest {
         assertFalse(GeorgePatterns.PETS_PAGE.compiled().matcher("(6/6) Pets: \"e\"").matches());
         assertEquals("TYRANNOSAURUS", new TamingCap.Wanted("T-Rex", Rarity.LEGENDARY).type());
         assertEquals("GOLEM", new TamingCap.Wanted("Iron Golem", Rarity.EPIC).type());
+        assertEquals("FRACTURED_MONTEZUMA_SOUL", new TamingCap.Wanted("Montezuma", Rarity.EPIC).type());
     }
 
     @Test
