@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.dungeons.MobClass.Classified;
 import io.github.maltenn.skyblockultimate.features.dungeons.MobClass.Kind;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,13 +12,17 @@ import java.util.Map;
 import java.util.Set;
 
 final class RoomCount {
-    private record Seen(Kind kind, Vec3 position, long time) {}
+    private record Seen(Kind kind, String name, Vec3 position, long time) {}
 
     private final Map<Integer, Seen> tracked = new HashMap<>();
     private final Set<Integer> nearby = new HashSet<>();
     private final ArrayDeque<Seen> deaths = new ArrayDeque<>();
     private Vec3 player;
     private double range;
+    /** How close a miniboss was when it went, and how long it has to be gone. */
+    private static final double BESIDE = 16;
+    private static final long GONE_MILLIS = 500, FORGOTTEN_MILLIS = 3_000;
+
     /** Of the run, also after a disconnect. */
     static final class Kills {
         private long stars, bosses, fels;
@@ -40,9 +45,31 @@ final class RoomCount {
                 ignore(mob.id());
                 continue;
             }
-            tracked.put(mob.id(), new Seen(entry.kind(), mob.position(), now));
+            tracked.put(mob.id(), new Seen(entry.kind(), mob.name(), mob.position(), now));
             if (entry.kind() == Kind.STARRED && mob.position().distanceTo(player) <= range) nearby.add(mob.id());
         }
+    }
+
+    /**
+     * Minibosses are figures like players: the game says of none of them that it died. One that stood
+     * beside the player and is gone while the player is still there was killed.
+     */
+    List<Integer> vanished(long now) {
+        List<Integer> gone = List.of();
+        for (var e : tracked.entrySet()) {
+            var seen = e.getValue();
+            long away = now - seen.time();
+            if (seen.kind() != Kind.MINIBOSS || away < GONE_MILLIS || away > FORGOTTEN_MILLIS
+                    || player == null || seen.position().distanceTo(player) > BESIDE) continue;
+            if (gone.isEmpty()) gone = new ArrayList<>();
+            gone.add(e.getKey());
+        }
+        return gone;
+    }
+
+    String name(int id) {
+        var seen = tracked.get(id);
+        return seen == null ? "" : seen.name();
     }
 
     private void expire(long now) {
@@ -73,7 +100,7 @@ final class RoomCount {
         switch (seen.kind()) {
             case STARRED -> {
                 kills.stars++;
-                deaths.addLast(new Seen(Kind.STARRED, seen.position(), now));
+                deaths.addLast(new Seen(Kind.STARRED, seen.name(), seen.position(), now));
             }
             case MINIBOSS -> kills.bosses++;
             case FEL -> kills.fels++;

@@ -634,6 +634,37 @@ class DianaBurrowsTest {
         assertTrue(game.errors().isEmpty());
     }
 
+    @Test void wordsSayHowFarTheArrowPoints() {
+        beginArrow();
+        assertFalse(shapes().toString().contains("Near"));
+        arrow(SLOPE, GREEN);
+        assertTrue(shapes().toString().contains("Near · up to 117 blocks"));
+        assertEquals("near", values.get(ARROW_RANGE).orElseThrow());
+        settings.set(ARROW_WORDS, false);
+        assertFalse(shapes().toString().contains("Near"));
+        settings.set(ARROW_WORDS, true);
+        assertTrue(shapes().toString().contains("Near"));
+        feet = feet.add(13, 0, 0);
+        game.ticks(4);
+        assertFalse(shapes().toString().contains("Near"), "the player is on the way");
+        assertTrue(values.get(ARROW_RANGE).isEmpty());
+        assertTrue(shapes().toString().contains("Guess"));
+    }
+
+    @Test void wordsGoWithTheArrowItself() {
+        beginArrow();
+        arrow(SLOPE, RED);
+        assertTrue(shapes().toString().contains("Far · over 280 blocks"), "also when no block fits");
+        now += SpadeGuesser.ARROW_SHOWN;
+        game.ticks(4);
+        assertFalse(shapes().toString().contains("Far"));
+        dig();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        assertTrue(shapes().toString().contains("Near"));
+        dig();
+        assertFalse(shapes().toString().contains("Near"), "the next dig draws its own");
+    }
+
     @Test void failedArrowOnlyHints() {
         beginArrow();
         arrow(SLOPE, RED);

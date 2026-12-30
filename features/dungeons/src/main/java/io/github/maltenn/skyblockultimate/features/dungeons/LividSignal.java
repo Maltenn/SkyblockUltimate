@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.dungeons.LividColors.Signal;
@@ -12,7 +13,7 @@ final class LividSignal {
      * Wool in the ceiling of Livid's room. Any other block may have changed for a reason of its own.
      * Source: Odin LividSolver.kt, SkyHanni DungeonLividFinder.kt, Skyblocker LividColor.java.
      */
-    private static final Set<Vec3> CEILING = Set.of(new Vec3(5, 108, 43), new Vec3(6, 109, 43), new Vec3(5, 110, 42));
+    static final Set<Vec3> CEILING = Set.of(new Vec3(5, 108, 43), new Vec3(6, 109, 43), new Vec3(5, 110, 42));
     private final Map<Vec3, Change> pending = new HashMap<>();
     private Vec3 position;
     private Signal colour;
@@ -41,6 +42,37 @@ final class LividSignal {
             if (repeated) lock(pos, prior);
         }
         lock(pos, new Change(next, now));
+    }
+
+    /**
+     * The ceiling as it hangs there now. It starts red, so for a red Livid nothing ever changes.
+     *
+     * @return whether this gave a colour that was not known yet
+     */
+    boolean read(List<BlockArea> areas, long now) {
+        // A read can be a moment older than the last change.
+        if (colour != null && now - changedAt < 500) return false;
+        var votes = new HashMap<Signal, Integer>();
+        Vec3 at = null;
+        for (var area : areas) {
+            if (!CEILING.contains(area.min()) || area.ids().size() != 1) continue;
+            var found = LividColors.forBlock(area.ids().getFirst()).orElse(null);
+            if (found == null) continue;
+            votes.merge(found, 1, Integer::sum);
+            at = area.min();
+        }
+        int most = votes.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        votes.values().removeIf(count -> count < most);
+        if (votes.size() != 1) return false;
+        var found = votes.keySet().iterator().next();
+        if (found.equals(colour)) {
+            if (proven > 0) return false;
+            proven = 1;
+            position = at;
+            return true;
+        }
+        lock(at, new Change(found, now));
+        return true;
     }
 
     void observe(Set<LividColors> seen, long now) {

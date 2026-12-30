@@ -40,6 +40,12 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
    - A design also switches on the area it needs (our tab list, boss bars, title screen, the notices); **Vanilla** switches
      that area off. So no option is ever greyed out for a reason the player cannot see.
    - A slider moves in its steps and also stops at the value the look came with (Overhaul's cards are 71 % solid, Lite's 73 %).
+   - **Sizes** (Marc, 2026-12-30: "almost everything should have a scale bar"): text parts aside, every part has a Size slider, 50 to 200 %:
+     scoreboard, tab list, cards, inventory, the numbers on the bars, health and mana, XP bar, hotbar, boss bars, notices, new level,
+     new drop, best hit, tooltips, menus, NPC box, guide line. While its size is dragged a notice or moment stays in sight. They belong to the
+     player and are in no look and no code. What the HUD editor can size too has one size, kept in the HUD layout: `Sizes` in platform/ui
+     mirrors it (`PartSizes` in `core/hud` reads and writes it). A part of the game with a size and no place of its own stays where the game
+     has it, and what stands over a larger one moves up (`VanillaMoves.settled`).
    - The options of the tab list, boss bars and notices are small drawings, as the real thing would be unreadable at that
      size. The stage shows the real painters, also while an option is only pointed at.
    - Boss bars and notices play in a loop: the new level, then the best hit. What was just picked plays at once.

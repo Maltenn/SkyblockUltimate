@@ -17,6 +17,7 @@ class MobKindsTest {
         assertTrue(star.test("✯ Zombie 1,200/2,000❤"));
         assertTrue(star.test("[Lv80] ☠ ✯ Zombie 1M❤"));
         assertFalse(star.test("[Lv80] Zombie 1M❤"));
+        assertFalse(star.test("\uE084\uE083 Crypt Lurker 1M❤"));
         assertFalse(star.test("☠ Voidgloom Seraph 15M❤"));
         assertFalse(star.test("✯ 100,000 ✯"));
         assertFalse(star.test("Party > Sky: ✯ Zombie"));

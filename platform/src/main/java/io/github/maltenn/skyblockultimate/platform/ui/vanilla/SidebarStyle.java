@@ -308,8 +308,13 @@ public final class SidebarStyle {
     /** How wide the docked cards under the board are: the right side has one width. 0 without them, or once the player moved it. */
     private static float dockWidth() {
         var host = VanillaStyle.host();
-        return host == null || host.vanilla().moves().containsKey(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR)
-                ? 0 : host.runtime().dockRight();
+        var part = io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR;
+        if (host == null || io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.moved(part)) {
+            return 0;
+        }
+        float size = io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.size(part);
+        // Whole pixels of its own: the cards are as wide as the board, so a rest would make both grow without end.
+        return size == 1 ? host.runtime().dockRight() : (float) Math.floor(host.runtime().dockRight() / size + 0.01f);
     }
 
     private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {

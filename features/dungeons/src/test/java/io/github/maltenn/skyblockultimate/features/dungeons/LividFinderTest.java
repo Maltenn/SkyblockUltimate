@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.NameTagText.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.*;
@@ -198,6 +199,7 @@ class LividFinderTest {
 
     @Test
     void tagsOnlyAndNoSignal() {
+        game.session().mobs().areasAvailable(false);
         game.accept(chat(ENTRY));
         clones();
         signal("red");
@@ -274,6 +276,63 @@ class LividFinderTest {
             if (npc) rows.add(new SeenEntity(id + 100, SeenEntity.NAME_TAG, "\ufd3e Livid 7M\u2764 \ufd3f", id * 4, 66, 0, 0, 0, null, 4L));
         });
         game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    /** As in Marc's F5 run of 2026-12-29: every tag begins with a yellow icon and the ceiling never changes. */
+    private void real(String wool, String... names) {
+        var rows = new ArrayList<SeenEntity>();
+        for (int id = 1; id <= names.length; id++) {
+            rows.add(new SeenEntity(id, SeenEntity.PLAYER, null, id * 4, 64, 0, .6, 2));
+            rows.add(new SeenEntity(id, SeenEntity.BODY, "minecraft:player", id * 4, 64, 0, .6, 2, "npc", null));
+            rows.add(new SeenEntity(id, SeenEntity.NPC_NAME, names[id - 1], id * 4, 64, 0, 0, 0));
+            rows.add(new SeenEntity(id + 100, SeenEntity.NAME_TAG, "\ue07b\ue073 Livid 7M\u2764", id * 4, 66, 0, 0, 0,
+                    "color:ffff55", 4L));
+        }
+        for (var block : LividSignal.CEILING) {
+            rows.add(AreaFact.encode(new BlockArea(block, 1, 1, 1, List.of("minecraft:" + wool + "_wool"))));
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    @Test
+    void aRedLividIsFoundThoughNoBlockChanges() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        assertEquals(3, game.session().mobs().areaRequests().size());
+        real("red", "Livid");
+        now = 5000;
+        real("red", "Livid");
+        assertTrue(shapes().isEmpty(), "still alone, talking");
+        String[] all = {"Hockey Livid", "Scream Livid", "Arcade Livid"};
+        real("red", all);
+        now += 999;
+        real("red", all);
+        assertTrue(shapes().isEmpty(), "the ceiling may still change");
+        now++;
+        real("red", all);
+        marked(4, 0xffff5555);
+        assertEquals("found", values.get(STATE).orElseThrow());
+        assertEquals(Set.of(2, 3), hidden());
+        game.accept(chat(LividPatterns.FOUND.examples().getFirst()));
+        game.accept(chat(" ☠ Defeated Livid in 5m 10s"));
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+    }
+
+    @Test
+    void yellowIconsDoNotHideTheOtherColours() {
+        source();
+        game.accept(chat(ENTRY));
+        String[] all = {"Hockey Livid", "Scream Livid", "Arcade Livid"};
+        real("red", all);
+        ceiling("blue");
+        marked(8, 0xff5555ff);
+        now = 400;
+        real("red", all);
+        marked(8, 0xff5555ff);
+        now = 2000;
+        real("yellow", all);
+        marked(12, 0xffffff55);
     }
 
     private Set<Integer> hidden() { return game.services().renderLimits().current().props().ids(); }

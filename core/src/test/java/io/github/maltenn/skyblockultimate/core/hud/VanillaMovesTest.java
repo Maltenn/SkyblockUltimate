@@ -372,6 +372,39 @@ class VanillaMovesTest {
         assertEquals(before.translate(5, 5), editor.rects().get(tool));
     }
 
+    /** A size alone keeps a part where the game has it: its foot stays, and what stands over it makes room. */
+    @Test
+    void aLargerHotbarPushesUpWhatStandsOnIt() {
+        Map<VanillaElement, Rect> before = parts(HudSpace.of(W, H, 2, layout)).boxes();
+        PartSizes.set(layout, HOTBAR, 1.5f);
+        VanillaMoves.Moved moved = now();
+        Rect hotbar = before.get(VanillaElement.HOTBAR);
+        VanillaMoves.Move move = moved.moves().get(VanillaElement.HOTBAR);
+        assertTrue(move.inPlace());
+        assertEquals(hotbar.bottom(), move.to().bottom());
+        assertEquals(hotbar.centerX(), move.to().centerX());
+        assertEquals(hotbar.width() * 1.5f, move.to().width());
+        for (VanillaElement over : List.of(VanillaElement.EXPERIENCE_BAR, VanillaElement.HEALTH_AND_FOOD)) {
+            assertEquals(before.get(over).translate(0, -11), moved.moves().get(over).to(), over.name());
+        }
+        assertFalse(moved.moves().containsKey(VanillaElement.SIDEBAR));
+        assertEquals(1, moved.bottom().size());
+        PartSizes.set(layout, HOTBAR, 1);
+        assertTrue(now().moves().isEmpty());
+    }
+
+    @Test
+    void aLargerScoreboardGrowsToTheLeft() {
+        state = BUSY;
+        HudSpace space = HudSpace.of(W, H, 2, layout);
+        PartSizes.set(layout, BOARD, 1.5f);
+        Rect board = parts(space).boxes().get(VanillaElement.SIDEBAR);
+        Rect to = moves.resolve(layout, null, space, parts(space).withSidebarMargin(8)).moves().get(VanillaElement.SIDEBAR).to();
+        assertEquals(board.right() - 8, to.right() - 8 * 1.5f, 0.01f);
+        assertEquals(board.height() * 1.5f, to.height(), 0.01f);
+        assertTrue(to.y() >= 0 && to.bottom() <= H);
+    }
+
     @Test
     void theScoreboardMovesLikeTheRest() {
         state = BUSY;
