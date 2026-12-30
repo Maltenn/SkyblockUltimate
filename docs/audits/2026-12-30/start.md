@@ -34,6 +34,8 @@ raise the milestone. Neither says anything by itself.
 
 ## Still open
 
+Some of these were fixed the same day: [r2-left](r2-left.md).
+
 - **Kuudra after a disconnect.** The phase starts at "arrival" again until Elle speaks or a supply is seen, so the build card stays away in the middle
   of a build. The tag `Building Progress 45%` could tell, but `KuudraBuildTest.wholeRun` wants tags ignored before Elle's line, and no recording
   shows which tags hang there before the build. Needs a recorded Kuudra run.

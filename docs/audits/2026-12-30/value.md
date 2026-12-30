@@ -23,6 +23,8 @@ menu pages of the live recordings (2026-12-14 and 2026-12-29) sent through all f
 
 ## Still open
 
+Some of these were fixed the same day: [r2-left](r2-left.md).
+
 - The net worth counts gear without its upgrades (documented). Star prices are mostly single hopeful listings (`BLADE_OF_THE_VOLCANO+5STAR` 140M, plain 120k), so the estimate of `features/items` would have to be shared first.
 - Pets kept as items in Backpacks and the Ender Chest are remembered by kind: `StorageStore` saves `priceKey`, which searches and pictures also use.
 - `auction.outbid` compares the top bid with the lowest BIN of a plain copy: the bid keeps only the id.

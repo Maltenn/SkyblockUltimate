@@ -31,6 +31,8 @@ Only in part, so a fault can still sit there:
 
 ## Still open
 
+Some of these were fixed the same day: [r2-left](r2-left.md).
+
 Small, seen in the code and not proven with a test:
 
 - `VeinStock` checks one empty place near the player per look, so of two emptied veins side by side the second goes a look later.

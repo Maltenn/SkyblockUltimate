@@ -1,0 +1,33 @@
+# What the first round left open
+
+Asked: fix what is certain and cheap in the "Still open" parts of recent, start, names and value, then read the features the "start" page had not read
+(missing starting state, warps, text that no longer matches, wrong or stale display). Nothing here was played live.
+
+## Fixed
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `mining` `VeinStock` | Between two emptied veins the second one stayed on the route: only the first empty place was looked at, again and again | `VeinStockTest.anEmptyVeinDoesNotHideTheOneBesideIt` |
+| `everyday` `Sprint` | Turning Sprint off set Minecraft's option to Hold, also for somebody who had Toggle before our mod | `SprintTest.whoHadToggleBeforeKeepsIt`, `whatIsChosenInControlsStays` |
+| `items` `ListingPrice`, `AuctionUndercut` | One dear rival became the suggested price while a part of the item had no price of its own. Now there is no suggestion, only a hint, when copies cost more than twice the part of the worth that is known | `AuctionUndercutTest.aDearRivalAndAPartWithoutAPriceIsNoAdvice` |
+| `items` `AccessoryPage`, `AccessoryDetails` | "You have everything for it" although the shop also wants coins the purse lacks. Now a Coins row and "Save up for" | `AccessoryPageTest.coinsForTheShopAreAMaterialToo` |
+| `api` `StorageStock`, `items` storage pages, `everyday` `NetWorthBook` | A level 100 pet kept as an item in a Backpack or Ender Chest counted like one of level 1, in `/sbu storage` and the net worth | `StoragePreviewTest.aTrainedPetIsWorthMoreThanOneOfLevelOne` |
+| `everyday` `EffectPatterns` | Without a God Potion no potion was read from the tab list's footer: it has one line there ("You have 7 active effects. Use "/effects" to see them!") that ended the reading | live recording 2026-12-29 (722 tab lists), `EffectPatternsTest.liveFooterWithoutAGodPotion` |
+| `core` `names.tsv` | In the rule and widget editor `great_spook.active` was called "The Great Spook is on". It says that you took part this session and stays true after the event | `GreatSpook.refresh`, [customization](../../customization.md) |
+
+## Checked and fine
+
+Cakes, chat channel (a remembered channel is shown as unconfirmed), Dark Auction, Barn fishing timer, Slugfish timer, creature routes, wormholes, contest calendar
+(menu and saved days), Great Spook's fear timer, Beacon tuner (starts from live changes on purpose). Diana burrow guesses: found burrows, guesses and chains wait through a
+warp and only go with another profile; half-seen burrows and the last arrow do not, on purpose. The recordings hold no ritual, Great Spook, Dark Auction,
+Barn, wormhole or beacon line, so whether their text still matches the game is not proven.
+
+## Still open
+
+- **Sprint, for players who already use our mod with Toggle:** what they had before was never saved, so they keep Toggle when they turn it off.
+- **F4 Spirit Bear after a rejoin:** reading all lamps needs 3,600 block columns, the budget of `Mobs.watchArea` is 1,024. What it says ("3+ kills") stays true.
+- **F6 Terracottas after a rejoin:** no known text says that the phase runs or since when.
+- **Skins of pets in storage:** the saved name shows only the level, so a skinned pet is counted without its skin.
+- **Beacon tuner:** after a warp its card is empty until the tab list changes; the cooldown there counts down, so only "available" stays unsaid.
+- From the first round, untouched because they need a recording or a larger change: Kuudra after a disconnect, the Kuudra overview turned on in the middle, a nick in
+  dungeon rewards, `auction.outbid`, crafting costs from bare copies, prices without an average, the rows of [names](names.md).
