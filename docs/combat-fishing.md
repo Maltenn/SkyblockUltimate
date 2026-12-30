@@ -3066,8 +3066,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Gummy bear.** With Active effects enabled, open /effects to establish whether Smoldering
   Polarization is missing. Attack with a Slayer weapon in the quest area to get one chat
   reminder on a Blaze quest or while wearing Habanero Tactics on another non-Vampire quest.
-  It mentions a bear in your bag. Warps preserve the reminder. A new quest or another
-  expiry makes it eligible again. Turn off Include Habanero Tactics for Blaze only.
+  It mentions a bear in your bag. It comes once per Slayer until the effect
+  ran again, not with every quest of a grind. Warps preserve that. Turn off Include Habanero Tactics for Blaze only.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,

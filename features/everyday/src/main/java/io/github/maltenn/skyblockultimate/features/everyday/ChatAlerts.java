@@ -125,6 +125,10 @@ public final class ChatAlerts implements Feature, RareDrops.Listener {
     static final ValueKey<String> LAST = ValueKey.of("drop.last_item", String.class);
     static final ValueKey<Double> LAST_VALUE = ValueKey.of("drop.last_value", Double.class);
 
+    /** Marc's recording 2026-12-30: 96 notices with a sound for Revenant Viscera and Foul Flesh in 85 minutes. */
+    private static final long ROUTINE_MILLIS = 15 * 60_000;
+    private static final double ROUTINE_COINS = 500_000;
+
     private Tracker tracker;
     private Prices prices;
     private Settings settings;
@@ -302,7 +306,7 @@ public final class ChatAlerts implements Feature, RareDrops.Listener {
                         + ", " + seen.dropsSince().orElseThrow() + " drops between");
         share.remember(fields, drop.at());
         // Its own feature already says the Treasure Dye.
-        if (!announced(line) || line.item().equals(TREASURE_DYE)) return;
+        if (!announced(line) || line.item().equals(TREASURE_DYE) || routine(drop, seen)) return;
         String words = text(settings, TITLE_TEXT), news = OneVoice.drop(line.item());
         Runnable notice = () -> {
             alerts.notice("minecraft:nether_star", DropTemplate.fill(words, fields), 3);
@@ -327,6 +331,15 @@ public final class ChatAlerts implements Feature, RareDrops.Listener {
                         + Format.shortNumber(price.getAsDouble() * line.count()) : ""), 3);
             }
         };
+    }
+
+    /** What a grind drops every few minutes and sells for little is no news, whatever the game calls it. */
+    private boolean routine(RareDrops.Drop drop, DropBook.Seen seen) {
+        DropLine line = drop.line();
+        return !settings.get(DROP_LEVEL).equals("rare") // asked for all of them
+                && ORDER.indexOf(line.kind()) < 2 && !line.pet() && !line.rarity().equals(DropLine.DYE) && !listed(ALWAYS, line)
+                && seen.sinceMs().orElse(Long.MAX_VALUE) < ROUTINE_MILLIS
+                && drop.price().orElse(Double.MAX_VALUE) * line.count() < ROUTINE_COINS;
     }
 
     private boolean announced(DropLine line) {
