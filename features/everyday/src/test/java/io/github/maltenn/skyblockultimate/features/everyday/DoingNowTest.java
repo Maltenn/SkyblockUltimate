@@ -96,6 +96,35 @@ class DoingNowTest {
         assertTrue(card().isEmpty());
     }
 
+    @Test void costsAheadOfTheCatchDoNotStartTheHourAnew() {
+        var source = Earnings.SOURCES.stream().filter(s -> s.name().equals("Fishing")).findFirst().orElseThrow();
+        var fishing = game.kernel().services().get(Trackers.class).tracker(Id.of(source.tracker()));
+        go("hub");
+        doing.pick(Optional.of(Activity.FISHING));
+        fishing.add(source.costs(), 5_000);
+        seconds(600);
+        assertTrue(card().isEmpty());
+        fishing.add(source.counter(), 25_000);
+        seconds(1);
+        assertEquals(new DoingNow.Card(Activity.FISHING, 20_000, 10), card().orElseThrow());
+        fishing.resetSession();
+        assertTrue(card().isEmpty());
+        fishing.add(source.counter(), 3_000);
+        seconds(120);
+        assertEquals(new DoingNow.Card(Activity.FISHING, 3_000, 2), card().orElseThrow());
+    }
+
+    @Test void oreBetweenTwoCommissionsKeepsTheSum() {
+        go("mining_3");
+        var gems = Earnings.SOURCES.stream().filter(s -> s.name().equals("Gemstones")).findFirst().orElseThrow();
+        doing.pick(Optional.of(Activity.COMMISSIONS));
+        game.kernel().services().get(Trackers.class).tracker(Id.of(gems.tracker())).add(gems.counter(), 60_000);
+        seconds(300);
+        doing.pick(Optional.of(Activity.MINING));
+        seconds(1);
+        assertEquals(new DoingNow.Card(Activity.MINING, 60_000, 5), card().orElseThrow());
+    }
+
     @Test void theOwnIslandIsBuilding() {
         go("dynamic");
         for (int i = 0; i < 20; i++) {

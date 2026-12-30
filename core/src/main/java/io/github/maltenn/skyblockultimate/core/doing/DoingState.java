@@ -27,8 +27,8 @@ public final class DoingState implements Doing {
     static final long FIGHT_MS = 2 * 60_000;
     /** From one soul to the next it is far, with mobs all along. */
     static final long SOUL_FIGHT_MS = 10 * 60_000;
-    /** Ore that no commission asks for, between two that do. */
-    static final long ORE_MS = 150_000;
+    /** Mining is how most commissions are done, and without their list in the tab list only a finished one is heard of. */
+    static final long ORE_MS = 6 * 60_000;
     /** The player picked one thing and does another for this long. */
     static final long OVER_MS = 2 * 60_000;
     /** A pick without any sign of it. */
@@ -45,6 +45,8 @@ public final class DoingState implements Doing {
     private final List<Consumer<? super Void>> listeners = new ArrayList<>();
     private long scored;
     private Activity seen, picked;
+    /** Whether a clear sign ever said so. One soul on the way is none. */
+    private boolean firm;
     /** Since when {@link #seen} is what it is. */
     private long since;
     private long pickedAt;
@@ -112,14 +114,16 @@ public final class DoingState implements Doing {
         if (takes) {
             seen = activity;
             since = time;
+            firm = false;
         }
+        if (activity == seen && proof >= SURE) firm = true;
         tell();
     }
 
     private boolean takesOver(Activity next, boolean sure, long time) {
         if (seen == null || time - last[seen.ordinal()] > seen.minutes() * 60_000L) return true;
         long quiet = time - last[seen.ordinal()];
-        if (next == Activity.COMBAT) return quiet > (seen == Activity.SOULS ? SOUL_FIGHT_MS : FIGHT_MS);
+        if (next == Activity.COMBAT) return quiet > (seen == Activity.SOULS && firm ? SOUL_FIGHT_MS : FIGHT_MS);
         if (next == Activity.MINING && seen == Activity.COMMISSIONS) return quiet > ORE_MS;
         // Mining is how most commissions are done, so progress on one says more than any amount of ore.
         if (next == Activity.COMMISSIONS && seen == Activity.MINING) return true;

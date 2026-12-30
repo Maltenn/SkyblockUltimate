@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -85,6 +87,7 @@ public final class TunnelGems implements Feature {
     private Waypoints waypoints;
     private WorldShapes.Handle shapes, path;
     private ShortestWalk walk;
+    private Doing doing;
     /** The vein it picked last, or null. */
     private Vec3 onFoot;
     private WalkedPaths.Trail trail, ownTrail, chosenTrail, chosenOwnTrail;
@@ -112,6 +115,8 @@ public final class TunnelGems implements Feature {
         player = context.service(PlayerPosition.class);
         triggers = context.service(Triggers.class);
         waypoints = context.service(Waypoints.class);
+        doing = context.service(Doing.class);
+        context.own(doing.onChange(this::refresh));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
@@ -406,10 +411,16 @@ public final class TunnelGems implements Feature {
                 .filter(v -> v.distance(feet) <= range || v.gem() == chosen && v.anchor().equals(goal))
                 .limit(settings.get(MAX)).toList();
         updateNext(picks.isEmpty() ? null : picks.getFirst(), feet);
-        // No mark on a vein that has nothing left, unless there is no other to go to.
-        draw(stock == null ? picks : picks.stream()
-                .filter(v -> v == picks.getFirst() || !stock.out(v.gem().label(), v.anchor())).toList());
-        lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
+        // A gem to farm is the player's own choice. Without one, veins wait for the first ore or commission.
+        if (chosen == null && !doing.begun(Activity.COMMISSIONS) && !doing.begun(Activity.MINING)) {
+            draw(List.of());
+            lead(null, List.of(), Map.of(), feet);
+        } else {
+            // No mark on a vein that has nothing left, unless there is no other to go to.
+            draw(stock == null ? picks : picks.stream()
+                    .filter(v -> v == picks.getFirst() || !stock.out(v.gem().label(), v.anchor())).toList());
+            lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
+        }
         publish(settings.get(HUD) && (!own.isEmpty() || !wanted.isEmpty())
                 ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look(), own.size()) : null);
     }

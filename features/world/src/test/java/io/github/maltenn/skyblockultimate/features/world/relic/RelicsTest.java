@@ -114,6 +114,22 @@ class RelicsTest {
     }
 
     @Test
+    void oneRelicOnTheWayIsNoHuntButTwoAreAndSoIsTheCommand() {
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        for (int i = 0; i < 5; i++) doing.did(Activity.COMBAT, .5);
+        walk(beside(9, 1));
+        chat("+10,000 Coins! (1/28 Relics)");
+        assertEquals(Optional.of(Activity.COMBAT), doing.now());
+        walk(beside(10, 1));
+        chat("+10,000 Coins! (2/28 Relics)");
+        assertEquals(Optional.of(Activity.SOULS), doing.now());
+        doing.pick(Optional.of(Activity.FISHING));
+        game.services().modCommands().run("relics");
+        assertEquals(Optional.of(Activity.SOULS), doing.now());
+    }
+
+    @Test
     void findStartsTheGuide() {
         walk(beside(9, 1));
         chat("+10,000 Coins! (1/28 Relics)");

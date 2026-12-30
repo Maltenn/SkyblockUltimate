@@ -78,9 +78,9 @@ class DoingStateTest {
         is(MINING);
         doing.did(COMMISSIONS, Doing.LIKELY);
         is(COMMISSIONS);
-        each(140, MINING, .25);
+        each(5 * 60, MINING, .25);
         is(COMMISSIONS);
-        each(15, MINING, .25);
+        each(70, MINING, .25);
         is(MINING);
     }
 
@@ -90,6 +90,18 @@ class DoingStateTest {
         is(SOULS);
         doing.did(HIVES, Doing.SURE);
         is(HIVES);
+    }
+
+    @Test void oneSoulOnTheWayIsNoHunt() {
+        doing.did(SOULS, Doing.LIKELY);
+        is(SOULS);
+        each(125, COMBAT, .35);
+        is(COMBAT);
+        doing.did(SOULS, Doing.LIKELY);
+        is(COMBAT);
+        doing.did(SOULS, Doing.SURE);
+        each(9 * 60, COMBAT, .35);
+        is(SOULS);
     }
 
     @Test void whatThePlayerPicksWinsUntilTheyGoOverForGood() {

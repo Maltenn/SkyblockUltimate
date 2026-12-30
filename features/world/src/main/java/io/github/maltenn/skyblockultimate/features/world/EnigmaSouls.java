@@ -208,15 +208,16 @@ public final class EnigmaSouls implements Feature {
         picked();
     }
 
-    /** The player deals with souls now. */
-    private void look() {
+    /** @param clear the player asked, or it is not the first: one soul may be picked up on the way to something else */
+    private void look(boolean clear) {
+        boolean again = clock.millis() < until.get();
         until.set(clock.millis() + LASTS);
-        doing.did(Activity.SOULS, Doing.SURE);
+        doing.did(Activity.SOULS, clear || again ? Doing.SURE : Doing.LIKELY);
     }
 
     private void picked() {
         if (doing.picked().filter(Activity.SOULS::equals).isEmpty() || clock.millis() < until.get()) return;
-        look();
+        look(true);
         refresh();
     }
 
@@ -252,7 +253,7 @@ public final class EnigmaSouls implements Feature {
         if (text.isEmpty()) return;
         var result = SoulCatalog.imports(text);
         book.merge(result.souls());
-        if (!result.souls().isEmpty()) look();
+        if (!result.souls().isEmpty()) look(true);
         save();
         settings.reset(IMPORT);
         alerts.chat(result.souls().isEmpty() ? "No soul in that text. Write them as name=x,y,z"
@@ -278,7 +279,7 @@ public final class EnigmaSouls implements Feature {
     private void find(boolean already) {
         boolean complete = book.missing() == 0;
         var hit = book.find(context.service(PlayerPosition.class).feet(), area(), already);
-        look();
+        look(false);
         save();
         if (!hit.fresh()) return;
         String name = hit.soul().map(Soul::name).orElse("");
@@ -358,7 +359,7 @@ public final class EnigmaSouls implements Feature {
         pageZone = zone;
         if (page.isEmpty()) return;
         book.page(zone, page);
-        look();
+        look(true);
         save();
         updateWidget();
     }

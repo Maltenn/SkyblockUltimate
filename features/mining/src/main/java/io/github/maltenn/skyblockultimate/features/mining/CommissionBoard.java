@@ -36,8 +36,8 @@ final class CommissionBoard implements Feature {
     private static final String DONE = "DONE";
     /** Two beats of the tab list. */
     static final long HOLD = 6_000;
-    /** One that lies finished for so long: whoever does not hand it in is not doing commissions. */
-    static final long LEFT_LYING = 8 * 60_000;
+    /** One that lies finished for so long: whoever does not hand it in is not doing commissions. The others take a while. */
+    static final long LEFT_LYING = 20 * 60_000;
 
     private InstantSource clock;
     private ValuePublisher<String> out;

@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
 import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileSwitch;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -118,6 +119,8 @@ public final class DoingNow implements Feature, ModCommands.Command {
     private ValuePublisher<Card> card;
     private final Map<Activity, List<Counter>> counters = new EnumMap<>(Activity.class);
     private boolean cast;
+    /** Another profile: its counters arrive after its name. */
+    private boolean anew;
 
     private record Counter(Tracker tracker, Earnings.Source source) {
         double coins() {
@@ -146,6 +149,12 @@ public final class DoingNow implements Feature, ModCommands.Command {
             }
             counters.put(activity, list);
         });
+        counters.values().stream().flatMap(List::stream).map(Counter::tracker).distinct().forEach(tracker ->
+                context.own(tracker.onReset(() -> {
+                    begin(STINT.of(values), doing.now().orElse(null));
+                    earn();
+                })));
+        ProfileSwitch.on(context, () -> anew = true);
         var handle = context.own(doing.follow());
         Runnable apply = () -> handle.set(settings.get(DETECT), settings.get(REST));
         apply.run();
@@ -209,13 +218,20 @@ public final class DoingNow implements Feature, ModCommands.Command {
             }
         }
         cast = out;
+        if (anew) {
+            anew = false;
+            begin(STINT.of(values), doing.now().orElse(null));
+        }
         earn();
     }
 
     private void changed() {
         var stint = STINT.of(values);
         var now = doing.now().orElse(null);
-        if (now != stint.activity) begin(stint, now);
+        // Commissions and the ore between them fill the same counters: that goes on.
+        if (now != null && stint.activity != null && EARN.containsKey(now) && EARN.get(now).equals(EARN.get(stint.activity))) {
+            stint.activity = now;
+        } else if (now != stint.activity) begin(stint, now);
         var picked = doing.picked().orElse(null);
         if (picked != stint.told) {
             stint.told = picked;
@@ -251,12 +267,8 @@ public final class DoingNow implements Feature, ModCommands.Command {
 
     private void earn() {
         var stint = STINT.of(values);
+        // Below zero while bait and other costs are ahead of the catch.
         double coins = coins(stint.activity) - stint.base;
-        // A counter was reset, or the profile is another one.
-        if (coins < 0) {
-            begin(stint, stint.activity);
-            coins = 0;
-        }
         long time = clock.millis() - stint.from;
         if (stint.activity == null || !settings.get(PROFIT) || coins < 1 || time < MINUTE) card.clear();
         else card.set(new Card(stint.activity, Math.round(coins), time / MINUTE));

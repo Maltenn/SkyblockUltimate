@@ -4694,8 +4694,8 @@ On by default. Nothing is sent, clicked or moved.
 
 | Activity | Signs |
 | --- | --- |
-| Commissions | One of yours moves on or is done, the Commissions menu. Not when a finished one lies unclaimed for 8 minutes |
-| Mining | Mining XP. It takes over from commissions after 2.5 minutes in which none moved on |
+| Commissions | One of yours moves on or is done, the Commissions menu. Not when a finished one lies unclaimed for 20 minutes |
+| Mining | Mining XP. It takes over from commissions after 6 minutes in which none moved on |
 | Trees | Logs cut, Foraging XP |
 | Honeyhives | A hive clicked or looted |
 | Critters | One caught, Hunting XP |
@@ -4703,7 +4703,7 @@ On by default. Nothing is sent, clicked or moved.
 | Fishing | A line in the water, a Hotspot Radar, Fishing XP, a little for a rod in hand |
 | Combat | Combat XP, but only once the other activity rested for 2 minutes: a mob on the way ends nothing |
 | Diana | A spade used in the Hub |
-| Souls | A soul or relic found, or its guide opened |
+| Souls | The guide opened, or a second soul or relic found within half an hour. The first counts only while nothing else goes on |
 | Quests | A Park quest that is refused or moves on |
 | Dungeons | Being in a run |
 
@@ -4718,8 +4718,9 @@ Is it done on another island, the Help key offers the warp. A pick wins over the
 
 **What rests.** The table is `core/doing/ActivityTable`, with two kinds:
 
-- **Needs its activity** (routes, which lead from place to place): commission route and target, Glacite gem veins, honeyhives, the next tree, Park
-  quests, fishing hotspots, trophy spots and wormholes. They show nothing until the first real action or your pick.
+- **Needs its activity** (routes, which lead from place to place): commission route and target, honeyhives, the next tree, Park
+  quests, fishing hotspots, trophy spots and wormholes. They show nothing until the first real action or your pick. Glacite gem veins wait
+  too, but a **Gem to farm** you chose shows at once.
 - **Rests while you do something else** (marks of places): critter spots, gem veins and locations on the Hollows, monoliths, Fairy and Enigma
   Souls, relics, Glowing Mushrooms, area minibosses and a few more.
 
@@ -4727,7 +4728,8 @@ Everything that is not in the table always shows: dangers, your own waypoints an
 mark what is in sight. Cards are not touched, they have their own rules.
 
 **The profit card.** After a minute one small line shows the activity and its coins per hour, from the same counters as [Earnings](#earnings), and with
-the details key held the sum and the time. It stays away where nothing is counted.
+the details key held the sum and the time. It stays away where nothing is counted
+or costs are ahead. Commissions and the mining between them count as one stretch.
 
 **Settings** under `everyday.activity.`, all on: `detect` (off: only your pick counts), `rest` (off: everything shows as before), `profit`.
 Values for widgets and rules: `player.doing` (`trees`, `hives`, ...) and `player.doing_picked`.

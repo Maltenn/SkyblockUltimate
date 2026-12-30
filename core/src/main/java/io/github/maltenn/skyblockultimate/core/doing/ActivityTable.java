@@ -21,7 +21,6 @@ public final class ActivityTable {
         // They lead somewhere without having been asked, so they wait for the first real action or the player's pick.
         only("mining.commission_route", COMMISSIONS);
         only("mining.commission_target", COMMISSIONS);
-        only("mining.tunnel_gems", COMMISSIONS, MINING);
         only("foraging.honeyhive", HIVES);
         only("foraging.tree_regrow", TREES);
         only("foraging.quests", QUESTS, TREES);

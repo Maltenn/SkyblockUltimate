@@ -148,10 +148,11 @@ public final class Relics implements Feature {
         refresh(true);
     }
 
-    /** The player deals with relics now. */
-    private void look() {
+    /** @param clear the player asked, or it is not the first: one relic may be picked up on the way to something else */
+    private void look(boolean clear) {
+        boolean again = clock.millis() < until.get();
         until.set(clock.millis() + GUIDES);
-        doing.did(Activity.SOULS, Doing.SURE);
+        doing.did(Activity.SOULS, clear || again ? Doing.SURE : Doing.LIKELY);
         save();
     }
 
@@ -160,7 +161,7 @@ public final class Relics implements Feature {
     }
 
     private void picked() {
-        if (asked() && clock.millis() >= until.get()) look();
+        if (asked() && clock.millis() >= until.get()) look(true);
     }
 
     private void save() {
@@ -178,7 +179,7 @@ public final class Relics implements Feature {
     private void find(long gameFound, long gameTotal) {
         boolean before = book.done();
         Optional<Relic> hit = book.find(position.feet(), gameFound, gameTotal);
-        look();
+        look(false);
         Map<String, Object> fields = new HashMap<>(Map.of("index", hit.map(r -> (long) r.index()).orElse(0L),
                 "found", (long) book.found(), "total", (long) book.total(), "left", (long) book.left()));
         hit.ifPresent(r -> {
@@ -196,7 +197,7 @@ public final class Relics implements Feature {
         boolean before = book.done();
         if (all) book.all();
         else book.tick(position.feet());
-        look();
+        look(false);
         complete(before);
     }
 
@@ -214,7 +215,9 @@ public final class Relics implements Feature {
             case "none" -> book.none();
             default -> throw new IllegalArgumentException("/sbu relics all ticks off every relic, /sbu relics none starts over");
         }
-        look();
+        // What is typed is newer than what was picked before.
+        if (doing.picked().isPresent() && !asked()) doing.pick(Optional.empty());
+        look(true);
         return book.found() + " of " + book.total() + " relics found";
     }
 
