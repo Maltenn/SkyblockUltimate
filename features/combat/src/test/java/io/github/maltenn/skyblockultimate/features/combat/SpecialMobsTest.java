@@ -113,7 +113,7 @@ class SpecialMobsTest {
         read(RUNIC, true, 1, 4);
         death(1, RUNIC, false);
         death(4, RUNIC, true);
-        assertEquals(List.of(Map.of("kind", "runic", "name", "Zombie")), kills);
+        assertEquals(List.of(Map.of("kind", "runic", "name", "Zombie", "level", 90)), kills);
         assertEquals(1L, values.get(SpecialMobs.RUNIC_KILLS).orElseThrow());
         chat(DROP);
         assertEquals(1L, values.get(SpecialMobs.RUNES_DROPPED).orElseThrow());

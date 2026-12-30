@@ -297,6 +297,7 @@ final class CritiquePages {
     /** On the bag page that the panels before this have opened. */
     private void accessories() {
         page("ap", "accessory-power");
+        page("dyes", "dyes");
         close();
     }
 

@@ -10,6 +10,7 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
 
 ## Using it
 
+- `/sbu dyes` ([Dyes](dyes.md)) takes the dyes you had from this log.
 - `/sbu log` opens the log; `/sbu log <words>` opens it searching every slot.
   Tabs along the top, the tab's sources on the left (with `filled/size` and a bar), the source's
   slots as item icons on the right. Empty slots are veiled. Hover a slot for the count, the date

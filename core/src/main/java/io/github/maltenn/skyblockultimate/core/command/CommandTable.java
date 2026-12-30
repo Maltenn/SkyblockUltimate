@@ -239,6 +239,9 @@ public final class CommandTable {
             cmd("ap", Group.FIND, "What gives you more Accessory Power").also("mp", "accessories", "talismans", "magical power")
                     .needs("items.accessories", SKYBLOCK)
                     .form("", "Every accessory and upgrade, best value first"),
+            cmd("dyes", Group.FIND, "Every dye, its odds and what is left").also("dye", "vincent")
+                    .needs("everyday.dyes", SKYBLOCK)
+                    .form("", "Every dye, the closest first"),
             cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")

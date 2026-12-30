@@ -1,0 +1,130 @@
+# Written by tools/dyes/build_dyes.py. Edit there. Sources: docs/dyes.md
+# dye	label	one_in	per_hour_or_share	meter_xp	own	count
+DYE_AQUAMARINE	Common	10000000	35	0		total sea_creature_species atoll_croaker+bogged+frog_man+frozen_steve+haggard+jumpin_jack+sea_walker+squid+trash_gobbler
+DYE_AQUAMARINE	Uncommon	5000000	32	0		total sea_creature_species bloated_mithril_grubber+brineling+dumpster_diver+frosty+inkling+large_mithril_grubber+lotus_guardian+medium_mithril_grubber+nurse_shark+oasis_rabbit+oasis_sheep+rider_of_the_deep+scarecrow+sea_archer+sea_witch+small_mithril_grubber+wetwing
+DYE_AQUAMARINE	Rare	2500000	21	0		total sea_creature_species agarimoo+banshee+blue_shark+carrot_king+catfish+gorf+grinch+nightmare+poisoned_water_worm+sea_leech+snapping_turtle+sprawl+tadgang+water_worm
+DYE_AQUAMARINE	Epic	500000	9.4	0		total sea_creature_species bayou_sludge+drowned_captain+ent+manta_ray+nutcracker+outpost_protector+tiger_shark+torrid+werewolf
+DYE_AQUAMARINE	Legendary	50000	2.2	0		total sea_creature_species abyssal_miner+alligator+blue_ringed_octopus+great_white_shark+hub_guardian+loch_emperor+phantom_fisher+puddle_jumper+silkbreeze+yeti
+DYE_AQUAMARINE	Mythic	25000	0.4	0		total sea_creature_species frog_prince+giant_isopod+grim_reaper+nessie+reindrake+titanoboa+water_hydra+wiki_tiki
+DYE_ARCHFIEND	Archfiend Dice	6666	0	0	coins:666666	total everyday.dice_ledger normal.rolls
+DYE_ARCHFIEND	High Class Dice	666	0	0	coins:6666666	total everyday.dice_ledger high.rolls
+DYE_BONE	Skeletons	3000000	3000	0		kill Skeleton;Miner Skeleton;Undead Skeleton;Flint Skeleton;Obsidian Defender;Wither Skeleton;Wither Spectre;Wither Guard;Bladesoul;Sea Archer;Wither Gourd;Skeleton Grunt;Skeleton Master;Skeleton Soldier;Skeleton Lord;Super Archer;Sniper;Withermancer;Wither Miner;Wither Husk;Skeletor;Scared Skeleton
+DYE_COPPER	Uncommon	100000	58	0		total garden_visitors rarity.uncommon
+DYE_COPPER	Rare	50000	31	0		total garden_visitors rarity.rare
+DYE_COPPER	Legendary	25000	9.7	0		total garden_visitors rarity.legendary
+DYE_COPPER	Mythic	5000	1	0		total garden_visitors rarity.mythic
+DYE_COPPER	Special	500	0.3	0		total garden_visitors rarity.special
+DYE_BRICK_RED	Tarantula Broodfather I	2500000	90	5		total slayer bosses_spider_1
+DYE_BRICK_RED	Tarantula Broodfather II	1000000	80	25		total slayer bosses_spider_2
+DYE_BRICK_RED	Tarantula Broodfather III	500000	70	100		total slayer bosses_spider_3
+DYE_BRICK_RED	Tarantula Broodfather IV	250000	50	500		total slayer bosses_spider_4
+DYE_BRICK_RED	Tarantula Broodfather V	100000	25	1500		total slayer bosses_spider_5
+DYE_BYZANTIUM	Voidgloom Seraph I	2500000	60	5		total slayer bosses_enderman_1
+DYE_BYZANTIUM	Voidgloom Seraph II	1000000	45	25		total slayer bosses_enderman_2
+DYE_BYZANTIUM	Voidgloom Seraph III	500000	35	100		total slayer bosses_enderman_3
+DYE_BYZANTIUM	Voidgloom Seraph IV	250000	22	500		total slayer bosses_enderman_4
+DYE_CARMINE	Common	10000000	10	0		total sea_creature_species fried_chicken
+DYE_CARMINE	Uncommon	5000000	40	0		total sea_creature_species magma_slug+moogma+volcanic_snail
+DYE_CARMINE	Rare	2500000	38	0		total sea_creature_species fire_eel+fireproof_witch+flaming_worm+lava_flame+lava_leech+pyroclastic_worm+stridersurfer
+DYE_CARMINE	Epic	500000	10	0		total sea_creature_species lava_blaze+lava_pigman+magma_pillar+taurus
+DYE_CARMINE	Legendary	50000	1.6	0		total sea_creature_species fiery_scuttler+thunder
+DYE_CARMINE	Mythic	25000	0.4	0		total sea_creature_species lord_jawbus+plhlegblast+ragnarok
+DYE_CELADON	Bacte	1000	5	0		total world_rift_bacte kills
+DYE_CELADON	Leech Supreme	2500	6	0		kill Leech Supreme
+DYE_CELADON	Leech Alpha	5000	6	0		kill Leech Alpha
+DYE_CELADON	Blobbercyst	10000	60	0		kill Blobbercyst
+DYE_CELADON	Leech Swarm	25000	60	0		kill Leech Swarm
+DYE_CELESTE	Sven Packmaster I	2500000	90	5		total slayer bosses_wolf_1
+DYE_CELESTE	Sven Packmaster II	1000000	80	25		total slayer bosses_wolf_2
+DYE_CELESTE	Sven Packmaster III	500000	70	100		total slayer bosses_wolf_3
+DYE_CELESTE	Sven Packmaster IV	250000	50	500		total slayer bosses_wolf_4
+DYE_CELESTE	Sven Packmaster V	100000	25	1500		total slayer bosses_wolf_5
+DYE_CYCLAMEN	Miniboss or Vanquisher	125000	40	0	none	kill Ashfang;Barbarian Duke X;Bladesoul;Hellwisp;Mage Outlaw;Magma Boss;Matcho;Vanquisher
+DYE_CYCLAMEN	Stronger mobs	1250000	1000	0		kill Ashfang Acolyte;Ashfang Follower;Ashfang Underling;Ghast;Magma Glare;Millennia-Aged Blaze;Smoldering Blaze;Unstable Magma;Wither Guard
+DYE_CYCLAMEN	Common mobs	5000000	3000	0		kill Blaze;Flaming Spider;Flare;Kada Knight;Magma Cube;Magma Cube Rider;Mushroom Bull;Wither Skeleton;Wither Spectre
+DYE_DARK_PURPLE	Round 1, 3 or 4	400	3	0	once:20000000	-
+DYE_DUNG	Pests	250000	98	0		total garden_pest_profit kills_beetle+kills_cricket+kills_dragonfly+kills_earthworm+kills_firefly+kills_fly+kills_locust+kills_mite+kills_mosquito+kills_moth+kills_praying_mantis+kills_rat+kills_slug
+DYE_DUNG	Field Mouse, Lunar Moth	50000	2	0		total garden_pest_profit kills_field_mouse+kills_lunar_moth
+DYE_EMERALD	Common	500000	45	0		-
+DYE_EMERALD	Uncommon	250000	30	0		-
+DYE_EMERALD	Rare	100000	16	0		-
+DYE_EMERALD	Epic	50000	7	0		-
+DYE_EMERALD	Legendary	25000	2	0		-
+DYE_FLAME	Inferno Demonlord I	2500000	45	5		total slayer bosses_blaze_1
+DYE_FLAME	Inferno Demonlord II	1000000	35	25		total slayer bosses_blaze_2
+DYE_FLAME	Inferno Demonlord III	500000	25	100		total slayer bosses_blaze_3
+DYE_FLAME	Inferno Demonlord IV	250000	16	500		total slayer bosses_blaze_4
+DYE_FOSSIL	Excavation	250000	60	0		total mining_fossil_profit excavations
+DYE_FROSTBITTEN	Lapis	250000	50	0		total mining_corpse corpses.lapis
+DYE_FROSTBITTEN	Umber, Tungsten	25000	48	0		total mining_corpse corpses.umber+corpses.tungsten
+DYE_FROSTBITTEN	Vanguard	10000	2	0		total mining_corpse corpses.vanguard
+DYE_HOLLY	Red Gift	8000	0	0	item:RED_GIFT	on gifts.used type=red
+DYE_ICEBERG	Common	2500000	45	0		total sea_creature_species frozen_steve
+DYE_ICEBERG	Uncommon	1000000	33	0		total sea_creature_species frosty
+DYE_ICEBERG	Rare	500000	13	0		total sea_creature_species grinch
+DYE_ICEBERG	Epic	100000	6	0		total sea_creature_species nutcracker
+DYE_ICEBERG	Legendary	25000	2.6	0		total sea_creature_species yeti
+DYE_ICEBERG	Mythic	10000	0.4	0		total sea_creature_species reindrake
+DYE_JADE	Crystal Nucleus	100000	5	0		total mining_nucleus_profit runs
+DYE_LIVID	Master Mode Floor V	5000	10	300		total dungeons runs_M5
+DYE_MANGO	Fig	1000000	40	0		total foraging.tree_gifts gifts:fig
+DYE_MANGO	Mangrove	500000	30	0		total foraging.tree_gifts gifts:mangrove
+DYE_MANGO	Helix	100000	15	0		total foraging.tree_gifts gifts:helix
+DYE_MATCHA	Revenant Horror I	2500000	90	5		total slayer bosses_zombie_1
+DYE_MATCHA	Revenant Horror II	1000000	80	25		total slayer bosses_zombie_2
+DYE_MATCHA	Revenant Horror III	500000	70	100		total slayer bosses_zombie_3
+DYE_MATCHA	Revenant Horror IV	250000	50	500		total slayer bosses_zombie_4
+DYE_MATCHA	Revenant Horror V	100000	35	1500		total slayer bosses_zombie_5
+DYE_MIDNIGHT	Horseman, Bat Piñata	10000	3	0		kill Headless Horseman;Bat Piñata
+DYE_MIDNIGHT	Grim Reaper	10000	1	0		total sea_creature_species grim_reaper
+DYE_MIDNIGHT	Phantom Fisher	50000	3	0		total sea_creature_species phantom_fisher
+DYE_MIDNIGHT	Spooky mobs	100000	400	0		kill Crazy Witch;Phantom Spirit;Scary Jerry;Trick or Treater;Wither Gourd;Wraith
+DYE_MIDNIGHT	Werewolf	100000	15	0		total sea_creature_species werewolf
+DYE_MIDNIGHT	Other spooky sea creatures	1000000	150	0		total sea_creature_species nightmare+scarecrow+jumpin_jack
+DYE_MOCHA	Potion VIII	100000	600	0		-
+DYE_MOCHA	Potion VII	250000	600	0		-
+DYE_MOCHA	Potion VI	500000	600	0		-
+DYE_MOCHA	Potion V	750000	600	0		-
+DYE_MOCHA	Potion IV	1000000	600	0		-
+DYE_MOCHA	Potion III	2500000	600	0		-
+DYE_MOCHA	Potion II	5000000	600	0		-
+DYE_MOCHA	Potion I	100000000	600	0		-
+DYE_MYTHOLOGICAL	Hunter, Lynxes, Nymph, Bull	1000000	60	0		total diana_mobs creature.minos_hunter+creature.siamese_lynxes+creature.stranded_nymph+creature.cretan_bull
+DYE_MYTHOLOGICAL	Harpy, Gaia Construct	500000	23	0		total diana_mobs creature.harpy+creature.gaia_construct
+DYE_MYTHOLOGICAL	Minotaur, Champion	250000	14.5	0		total diana_mobs creature.minotaur+creature.minos_champion
+DYE_MYTHOLOGICAL	Inquisitor, Sphinx	50000	2	0		total diana_mobs creature.minos_inquisitor+creature.sphinx
+DYE_MYTHOLOGICAL	Manticore, King Minos	10000	0.5	0		total diana_mobs creature.manticore+creature.king_minos
+DYE_NADESHIKO	Metaphysical	10000	0	0		total experiments attempts.metaphysical
+DYE_NADESHIKO	Transcendent	20000	0	0		total experiments attempts.transcendent
+DYE_NADESHIKO	Supreme	30000	0	0		total experiments attempts.supreme
+DYE_NECRON	Master Mode Floor VII	2500	8	300		total dungeons runs_M7
+DYE_NYANZA	Commission	100000	30	0		total commissions done
+DYE_PEARLESCENT	Superior Dragon	12500	0.5	0	none	total dragons kind.superior
+DYE_PEARLESCENT	Dragons, Protector, Special Zealot	50000	12	0	none	total dragons kind.protector+kind.old+kind.wise+kind.unstable+kind.young+kind.strong | kill End Stone Protector;Special Zealot
+DYE_PEARLESCENT	Voidlings and Nest Endermites	2500000	2500	0		kill Nest Endermite;Voidling Extremist;Voidling Fanatic
+DYE_PEARLESCENT	Zealots and Endermen	5000000	2500	0		kill Enderman;Endermite;Obsidian Defender;Seer;Zealot;Zealot Bruiser
+DYE_PELT	Trackable	50000	40	0		total combat.trevor trackable
+DYE_PELT	Untrackable	25000	28	0		total combat.trevor untrackable
+DYE_PELT	Undetected	10000	19	0		total combat.trevor undetected
+DYE_PELT	Endangered	5000	10	0		total combat.trevor endangered
+DYE_PELT	Elusive	2500	3	0		total combat.trevor elusive
+DYE_PERIWINKLE	Level 200 and up	25000	4	0		on combat.special_killed runic=200
+DYE_PERIWINKLE	Level 150 to 199	50000	5	0		on combat.special_killed runic=150
+DYE_PERIWINKLE	Level 100 to 149	100000	6	0		on combat.special_killed runic=100
+DYE_PERIWINKLE	Level 50 to 99	200000	15	0		on combat.special_killed runic=50
+DYE_PERIWINKLE	Level 1 to 49	400000	15	0		on combat.special_killed runic=1
+DYE_SANGRIA	Riftstalker Bloodfiend I	25000	35	10		total slayer bosses_vampire_1
+DYE_SANGRIA	Riftstalker Bloodfiend II	20000	30	25		total slayer bosses_vampire_2
+DYE_SANGRIA	Riftstalker Bloodfiend III	15000	28	60		total slayer bosses_vampire_3
+DYE_SANGRIA	Riftstalker Bloodfiend IV	10000	25	120		total slayer bosses_vampire_4
+DYE_SANGRIA	Riftstalker Bloodfiend V	5000	22	150		total slayer bosses_vampire_5
+DYE_SECRET	Secret	250000	120	0		total dungeons.secrets secrets
+TENTACLE_DYE	Infernal	10000	12	0		on kuudra.run_done tier=5
+TENTACLE_DYE	Fiery	20000	14	0		on kuudra.run_done tier=4
+TENTACLE_DYE	Burning	30000	16	0		on kuudra.run_done tier=3
+TENTACLE_DYE	Hot	40000	17	0		on kuudra.run_done tier=2
+TENTACLE_DYE	Basic	50000	18	0		on kuudra.run_done tier=1
+DYE_TREASURE	Good Catch	1000000	88	0		total fishing_treasure good
+DYE_TREASURE	Great Catch	100000	11	0		total fishing_treasure great
+DYE_TREASURE	Outstanding Catch	10000	1	0		total fishing_treasure outstanding
+DYE_WILD_STRAWBERRY	Crop	150000000	72000	0		-
