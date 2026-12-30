@@ -60,7 +60,10 @@ final class AccessoryPowerGameTest {
         context.waitTicks(8);
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(4);
-        check.accept("the button opens the page", rows() > 20);
+        // A busy runner needs longer for the click and the list: wait for the rows, not for a time.
+        for (int waited = 0; waited < 100 && rows() <= 20; waited += 5) context.waitTicks(5);
+        int rows = rows();
+        check.accept("the button opens the page" + (rows > 20 ? "" : " (" + rows + " rows)"), rows > 20);
         shot("accessory-power");
         for (String id : pick()) {
             context.runOnClient(c -> page(c).pick(id));
