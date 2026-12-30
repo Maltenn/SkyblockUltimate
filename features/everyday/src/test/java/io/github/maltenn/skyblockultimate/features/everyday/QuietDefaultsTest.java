@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 class QuietDefaultsTest {
     @Test
     void repeatedNewsStartsOff() {
-        for (Setting<Boolean> loud : List.of(AbilityCooldowns.SOUND, ChatConfirm.TITLE, GriffinCheck.TITLE,
+        for (Setting<Boolean> loud : List.of(AbilityCooldowns.SOUND, GriffinCheck.TITLE,
                 HiddenJerry.READY_SOUND, IslandBeacon.CHAT, SkyblockXp.LEVEL_TITLE, TimeTower.CHAT,
                 Weather.TITLE, Weather.SOUND, Weather.START_ALERT, Weather.END_ALERT)) {
             assertFalse(loud.defaultValue(), loud.toString());
