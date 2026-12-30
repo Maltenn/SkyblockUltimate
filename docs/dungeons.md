@@ -949,6 +949,15 @@ the boss room. Record correct and wrong clicks to check for glint, item replacem
 other changes. Capture whether the menu closes itself before zero is visible and any completion
 line such as `activated a terminal! (n/7)` for a future terminal HUD.
 
+### Wasted clicks (`dungeons.wasted_clicks`, #1685)
+
+On by default, in all terminals but Melody, also with the helpers off. A slot fades from red for 0.4 seconds when the click on it
+did nothing: the frame, a wrong or finished slot, or a click the server did not take, found as described above. With
+color-blind safe colors it shows ✖ too. Only a picture: no click is held back, changed or repeated, and nothing is counted
+on screen. A slot of a board we cannot read never flashes. With a ping of 400 ms or more, a click that is only late does not flash
+either. In Correct Panes a finished pane does not flash, because that click does something: it turns the pane back.
+**Not checked live:** how soon after opening a terminal takes its first click, which should show as a flash.
+
 ## Order terminal (`dungeons.terminal_order`, #414)
 
 On by default (SAFE). In Goldor's `Click in order!` menu the strongest green marks the lowest

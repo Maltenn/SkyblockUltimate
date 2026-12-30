@@ -72,8 +72,9 @@ final class LevelScene {
             case "crest" -> CREST + 26;
             default -> scene.digits.height() + 23;
         };
-        var place = MomentPlace.level(width, height, ceiling, bar, w, h, 0);
-        scene.scale = place.scale();
+        float own = Math.max(Math.min(1, Sizes.of(Sizes.NEW_LEVEL)), Math.min(Sizes.of(Sizes.NEW_LEVEL), (width - 8) / w));
+        var place = MomentPlace.level(width, height, ceiling, bar, w * own, h * own, 0);
+        scene.scale = place.scale() * own;
         Rect box = new Rect(place.centerX() - w * scene.scale / 2, place.bottom() - h * scene.scale, w * scene.scale, h * scene.scale);
         Rect room = MomentPlace.around(width, height, box);
         painter.pushClip(room.x(), room.y(), room.width(), room.height());

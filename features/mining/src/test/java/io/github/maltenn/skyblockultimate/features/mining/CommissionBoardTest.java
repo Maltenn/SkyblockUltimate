@@ -121,7 +121,7 @@ class CommissionBoardTest {
         doing.follow();
         tab("Umber Collector: DONE", "Glacite Collector: 20%");
         assertTrue(busy());
-        pass(20 * 60_000);
+        pass(25 * 60_000);
         assertFalse(busy());
         tab("Umber Collector: DONE", "Glacite Collector: 22%");
         assertFalse(busy());

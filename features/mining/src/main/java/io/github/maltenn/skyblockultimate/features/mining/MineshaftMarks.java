@@ -394,6 +394,8 @@ public final class MineshaftMarks implements Feature {
             }
         }
         if (ladderVisible && settings.get(LADDER)) {
+            // Its name is enough. Without names an outline has to say where it is.
+            if (!MarkStyle.named(settings.get(MARK))) marks.add(new Shape.Outline(Box.around(ladder.position(), 1, 1), 0xffffff55, false, true));
             marks.add(new Shape.Label(ladder.position(), ladder.confirmed() ? "Ladder" : "Ladder, about here",
                     0xffffff55, true, true));
         }
@@ -408,7 +410,7 @@ public final class MineshaftMarks implements Feature {
 
     private void search(List<Shape> marks) {
         if (target != null) {
-            if (target.known()) marks.add(new Shape.Outline(corpseBox(target.feet()), FOUND_COLOR, false, true));
+            if (target.known() || !MarkStyle.named(settings.get(MARK))) marks.add(new Shape.Outline(corpseBox(target.feet()), FOUND_COLOR, false, true));
             marks.add(new Shape.Label(target.feet().add(0, LABEL, 0), target.known() ? "Corpse here" : "Corpse, about here",
                     FOUND_COLOR, true, true));
         }
@@ -432,6 +434,9 @@ public final class MineshaftMarks implements Feature {
         if (row.looted()) {
             if (settings.get(LOOTED).equals("hide")) return;
             if (settings.get(LOOTED).equals("dim")) {
+                if (!MarkStyle.named(settings.get(MARK))) {
+                    marks.add(new Shape.Outline(corpseBox(spot.feet()), 0xff777777, false, false));
+                }
                 marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), type.label() + " · looted", 0xffaaaaaa, false, true));
                 return;
             }

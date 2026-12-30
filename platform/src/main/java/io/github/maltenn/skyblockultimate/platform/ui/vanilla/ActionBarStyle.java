@@ -106,12 +106,13 @@ public final class ActionBarStyle {
 
     /** How much smaller a long line is drawn so that it stays in the middle and off the chat beside the hotbar. */
     private static float fit(int screenWidth, int screenHeight, int textWidth) {
+        VanillaMoves.Move move = VanillaMover.drawing();
         Rect chat = ChatStyle.beside(screenWidth) ? ChatBacking.lines() : null;
-        if (chat == null || chat.y() >= screenHeight - FROM_BOTTOM + HEIGHT / 2f || VanillaMover.drawing() != null) {
+        if (chat == null || chat.y() >= screenHeight - FROM_BOTTOM + HEIGHT / 2f || move != null && !move.inPlace()) {
             return 1;
         }
         float room = 2 * (screenWidth / 2f - chat.right() - CHAT_GAP);
-        return Math.clamp(room / (textWidth + 2 * PAD_X), LEAST_FIT, 1f);
+        return Math.clamp(room / (textWidth + 2 * PAD_X) / (move == null ? 1 : move.scale()), LEAST_FIT, 1f);
     }
 
     /** How wide {@code message} is on the screen: without the stats that have their own bars, with our backing. */

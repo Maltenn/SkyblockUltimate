@@ -112,7 +112,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 .get(io.github.maltenn.skyblockultimate.api.hud.HudParts.class)
                 instanceof io.github.maltenn.skyblockultimate.core.hud.VanillaMoves moves ? moves : null;
         WidgetCatalog cards = parts == null ? host.runtime() : parts.catalog(host.runtime(), () -> editor().space(),
-                space -> host.vanilla().parts(Math.round(space.guiWidth()), Math.round(space.guiHeight())),
+                space -> parts.settled(host.layout(), editor().scope(), space,
+                        host.vanilla().parts(Math.round(space.guiWidth()), Math.round(space.guiHeight()))),
                 () -> host.runtime().theme());
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(cards), this::openSettings);
         chrome.setFeatureOn(this::featureOn);

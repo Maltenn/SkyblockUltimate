@@ -78,6 +78,11 @@ final class SettingMoves {
     /** The old switches with their old defaults, and the choice with its new one. */
     private static final List<Mark> MARKS = marks();
     private static final String PLANTS = "foraging.plants.";
+    /** Switches of an outline, with the old switch of the name beside it. */
+    private static final Map<String, String> NAME_ALONE = Map.of(
+            "dungeons.starred.outline", "dungeons.starred.labels",
+            "everyday.jerry_marker.outline", "everyday.jerry_marker.label",
+            "fishing.trophy_spots.sulphur_box", "fishing.trophy_spots.labels");
 
     private final Map<Id, JsonElement> saved;
 
@@ -175,7 +180,7 @@ final class SettingMoves {
     }
 
     /** The last change of defaults in {@link #once}. */
-    static final int DEFAULTS = 3;
+    static final int DEFAULTS = 4;
 
     /**
      * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
@@ -187,6 +192,7 @@ final class SettingMoves {
         var moves = new SettingMoves(saved);
         if (number(done) < 2) moves.calmGuards();
         if (number(done) < 3) moves.fewerGuards();
+        if (number(done) < 4) moves.keptNames();
         if (number(done) >= 1) return;
         moves.reminders();
         // The chat's look hid lines on its own. It does so through Chat filter now.
@@ -379,7 +385,6 @@ final class SettingMoves {
                         walls ? MarkStyle.throughWalls(mark.standard()) : MarkStyle.throughWalls(now));
             }
         }
-        if (old.containsKey(id(PLANTS + "labels")) && !old.containsKey(id(PLANTS + "mark"))) take(PLANTS + "mark");
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_PUFFS)) && !old.containsKey(id(SPAWN)) && is(saved.get(id(SPAWN)), false)) take(SPAWN);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
@@ -641,9 +646,19 @@ final class SettingMoves {
             if (is(walls, !mark.through())) through = !mark.through();
             if (named != MarkStyle.named(now) || through != MarkStyle.throughWalls(now)) mark(mark, named, through);
         }
-        // The nearest three plants had a name. Who had set a number of their own wanted names, or none.
+    }
+
+    /** Names went off by default. Who had asked for them, or had nothing else to see, keeps them. */
+    private void keptNames() {
+        // The nearest three plants had a name. A number of their own says that the player wanted names, or none.
         long plants = number(saved.get(id(PLANTS + "labels")));
         if (plants > 0 && plants != 3) saved.putIfAbsent(id(PLANTS + "mark"), new JsonPrimitive(MarkStyle.NAME));
+        NAME_ALONE.forEach((box, name) -> {
+            // With the outline off the name was all there was, and the new default would draw nothing.
+            if (is(saved.get(id(box)), false) && !is(saved.get(id(name)), false)) {
+                saved.putIfAbsent(id(mark(name)), new JsonPrimitive(MarkStyle.NAME));
+            }
+        });
     }
 
     private String now(Mark mark) {

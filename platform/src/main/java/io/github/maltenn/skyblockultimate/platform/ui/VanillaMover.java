@@ -51,6 +51,7 @@ public final class VanillaMover {
     /** Wraps every step of every part, each in its own try: one that fails leaves only its part unmovable. */
     static void register(VanillaHudRects rects) {
         places = rects;
+        sizeBossBars();
         STEPS.forEach((part, steps) -> {
             for (Identifier step : steps) {
                 try {
@@ -73,6 +74,39 @@ public final class VanillaMover {
                 }
             }
         });
+    }
+
+    /** The boss bars grow down from the top of the screen; the game has no place of theirs to move. */
+    private static void sizeBossBars() {
+        try {
+            HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, vanilla -> new HudElement() {
+                @Override
+                public void update(DeltaTracker delta) {
+                    vanilla.update(delta);
+                }
+
+                @Override
+                public void extractRenderState(GuiGraphicsExtractor graphics) {
+                    float size = Sizes.of(Sizes.BOSS_BARS);
+                    if (size == 1) {
+                        vanilla.extractRenderState(graphics);
+                        return;
+                    }
+                    var pose = graphics.pose();
+                    pose.pushMatrix();
+                    try {
+                        float middle = graphics.guiWidth() / 2f;
+                        pose.translate(middle - middle * size, 0);
+                        pose.scale(size, size);
+                        vanilla.extractRenderState(graphics);
+                    } finally {
+                        pose.popMatrix();
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            LOG.warn("Skyblock Ultimate: the boss bars keep the game's size", e);
+        }
     }
 
     private static void draw(VanillaHudRects rects, VanillaElement part, HudElement vanilla, GuiGraphicsExtractor graphics) {
@@ -112,7 +146,20 @@ public final class VanillaMover {
 
     /** Whether the player moved this part away from where the game draws it. */
     public static boolean moved(VanillaElement part) {
-        return places != null && places.moves().containsKey(part);
+        VanillaMoves.Move move = places == null ? null : places.moves().get(part);
+        return move != null && !move.inPlace();
+    }
+
+    /** How many times its normal size a part is that stands where the game puts it; 1 for one the player moved. */
+    public static float size(VanillaElement part) {
+        VanillaMoves.Move move = places == null ? null : places.moves().get(part);
+        return move != null && move.inPlace() ? move.scale() : 1;
+    }
+
+    /** How far the bars at the bottom reach to each side of the middle, in GUI pixels: half of the hotbar, or of a larger bar. */
+    public static float halfBars() {
+        return 91 * Math.max(size(VanillaElement.HOTBAR),
+                Math.max(size(VanillaElement.EXPERIENCE_BAR), size(VanillaElement.HEALTH_AND_FOOD)));
     }
 
     /** Drawing steps drawn at a moved place so far, for the game test. */

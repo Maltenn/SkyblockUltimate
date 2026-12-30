@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":3" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":4" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -506,8 +506,19 @@ class SettingMovesTest {
         moves("\"world.diana_burrows.through_walls\":true", "\"world.diana_burrows.mark\":\"both\"");
         moves("\"mining.treasure_chests.label\":false,\"mining.treasure_chests.through_walls\":true",
                 "\"mining.treasure_chests.mark\":\"walls\"");
-        moves("\"foraging.plants.labels\":3", "\"foraging.plants.labels\":3");
-        moves("\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6,\"foraging.plants.mark\":\"name\"");
+    }
+
+    @Test
+    void namesStayOnceForWhoAskedForThem() {
+        moves("\"_defaults\":3,\"foraging.plants.labels\":3", "\"foraging.plants.labels\":3");
+        moves("\"_defaults\":3,\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6,\"foraging.plants.mark\":\"name\"");
+        moves("\"_defaults\":4,\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6");
+        // Without the outline the name was all there was.
+        moves("\"_defaults\":3,\"dungeons.starred.outline\":false",
+                "\"dungeons.starred.outline\":false,\"dungeons.starred.mark\":\"name\"");
+        moves("\"_defaults\":3,\"dungeons.starred.outline\":false,\"dungeons.starred.labels\":false",
+                "\"dungeons.starred.outline\":false");
+        moves("\"_defaults\":4,\"everyday.jerry_marker.outline\":false", "\"everyday.jerry_marker.outline\":false");
     }
 
     @Test
