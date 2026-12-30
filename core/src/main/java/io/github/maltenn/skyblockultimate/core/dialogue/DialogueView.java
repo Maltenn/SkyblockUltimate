@@ -14,39 +14,91 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Draws the NPC dialogue box (issue #179, round 5; mock
- * {@code docs/design/overhaul/mocks/r5-npc-dialogue.html}, variant 3) in GUI pixels. Marc: "it
- * should cover your hotbar at the bottom while it happens", so the box sits at the bottom of the
- * screen over the hotbar, the hearts and the XP bar (the platform hides those while it is open).
+ * Draws the NPC dialogue box (issue #179) in GUI pixels. Marc, 2026-12-30: it must never be in the way. So the box is
+ * small and stands over the hotbar and its bars, which stay in sight, below the crosshair and beside the chat; where the
+ * chat leaves no room there, it hangs from the top of the screen ({@link Place}). The world behind it is not darkened. It is
+ * one box for everything an NPC says in a row: it grows by a row when there is more to say, and past four rows the text
+ * moves up.
  *
- * <p>Parts, back to front: a backdrop gradient across the whole bottom of the screen (the world
- * darkens towards the box, as in FFXIV and Genshin); the lit sheet with an accent edge along its top;
- * a large portrait frame that breaks out above the sheet at the left (Hades); the name plate on
- * the top edge in the signature gradient (Persona's energy, kept quiet); the typed line with a
- * caret; progress pips instead of {@code 2/4}; and the keys as key caps, {@code Enter ›} and
- * {@code Esc ×}, instead of words. Only the caret, the chevron, the plate's drift and the opening
- * rise move; text never moves. The platform draws the NPC's bust (its 3D skin, head and upper
- * body, posed by {@link PortraitIdle}) into {@link Layout#portrait()}, then
- * {@link #paintPortraitOverlay} over it.
+ * <p>Parts, back to front: the lit sheet with an accent edge along its top; the portrait frame that breaks out above it
+ * at the left (Hades); the name plate on the top edge in the signature gradient; the text; and on the top edge at the
+ * right the key that closes it. The platform draws the NPC's bust (its 3D skin, head and upper body, posed by {@link
+ * PortraitIdle}) into {@link Layout#portrait()}, then {@link #paintPortraitOverlay} over it.
  */
 public final class DialogueView {
-    public static final float MAX_WIDTH = 332;
-    public static final float HEIGHT = 62;
-    /** Gap under the box: it covers the hotbar (22 tall) and the hearts above it. */
-    public static final float BOTTOM = 6;
-    /** Height of the backdrop gradient across the bottom of the screen. */
-    public static final float BACKDROP = 100;
+    public static final float WIDTH = 270;
+    /** From the screen's bottom to the box: over the hotbar, the bars, the held item's name and the action bar. */
+    public static final float BOTTOM = 76;
+    /** From the middle of the screen to the box at least: the crosshair and what it points at stay free. */
+    static final float UNDER_CROSSHAIR = 16;
     /** The portrait frame, and the head inside it. */
-    public static final float FRAME = 64;
-    public static final float FACE = 56;
-    /** Height of everything the box covers, from the screen's bottom to the portrait frame's top. */
-    public static final float TOP = BOTTOM + 6 + FRAME;
-    static final float PAD = 10;
+    public static final float FRAME = 46;
+    public static final float FACE = 40;
     static final float LINE = 12;
-    /** More lines than this show as {@code n/m} instead of pips. */
-    static final int MAX_PIPS = 8;
+    static final float TEXT_TOP = 11;
+    static final float TEXT_BOTTOM = 5;
+    static final int MOST_ROWS = 4;
+    /** The name plate and the key stand this far over the box's top edge. */
+    private static final float PLATE_RISE = 8;
 
     private DialogueView() {
+    }
+
+    /**
+     * Where the box stands.
+     *
+     * @param left what the closed chat takes at the left: over the hotbar the box moves over a little, at most until it
+     *     starts where the hotbar does
+     * @param top where it hangs from the top of the screen, or below 0 for over the hotbar
+     */
+    public record Place(float left, float top) {
+        public static final Place OVER_HOTBAR = new Place(0, -1);
+
+        /**
+         * @param chat how far the closed chat reaches over the screen
+         * @param underBossBars where the boss bars end
+         */
+        public static Place beside(float chat, float underBossBars, float screenWidth, float screenHeight) {
+            Place over = new Place(chat > 0 ? chat + 2 : 0, -1);
+            boolean room = chat < Layout.of(screenWidth, screenHeight, over, 1).box().x()
+                    && screenHeight / 2 >= BOTTOM + UNDER_CROSSHAIR + PLATE_RISE + height(MOST_ROWS);
+            return room ? over : new Place(0, underBossBars + 5);
+        }
+    }
+
+    /**
+     * The screen as the box sees it when it is drawn {@code size} times as large: everything is placed on a screen of this
+     * width and height, drawn at that size and moved down, so the box keeps its distance to hotbar, crosshair and chat.
+     */
+    public record Screen(float width, float height, float size, Place place) {
+        /** @param chat and {@code underBossBars}: as for {@link Place#beside} */
+        public static Screen of(float screenWidth, float screenHeight, float size, float chat, float underBossBars) {
+            float width = screenWidth / size;
+            float height = 2 * ((screenHeight / 2 - BOTTOM) / size + BOTTOM);
+            return new Screen(width, height, size, Place.beside(chat / size, underBossBars / size, width, height));
+        }
+
+        /** How far everything moves down after it was made larger. */
+        public float down() {
+            return place.top() >= 0 ? 0 : BOTTOM * (1 - size);
+        }
+
+        /** Where that is on the real screen. */
+        public Rect real(Rect at) {
+            return new Rect(at.x() * size, at.y() * size + down(), at.width() * size, at.height() * size);
+        }
+    }
+
+    private static float height(float rows) {
+        return Math.max(FRAME - PLATE_RISE + 3, TEXT_TOP + rows * LINE + TEXT_BOTTOM);
+    }
+
+    /** How many characters of plain text the box holds at once. */
+    public static int room(float screenWidth, TextMeasurer measure) {
+        float letter = measure.width("the quick brown fox jumps over it", TextStyle.BODY) / 33;
+        float width = Layout.of(screenWidth, 360, Place.OVER_HOTBAR, 1).text().width();
+        // A little less: rows break at words.
+        return Math.max(30, (int) (MOST_ROWS * width / letter * 0.85f));
     }
 
     /**
@@ -56,46 +108,106 @@ public final class DialogueView {
      * @param portrait where the head goes, inside the frame
      */
     public record Layout(Rect box, Rect frame, Rect portrait, Rect text) {
-        public static Layout of(float screenWidth, float screenHeight) {
-            float w = Math.min(MAX_WIDTH, Math.max(200, screenWidth - 24));
-            float x = Math.round((screenWidth - w) / 2);
-            float y = Math.round(Math.max(FRAME - HEIGHT + 14, screenHeight - BOTTOM - HEIGHT));
-            Rect box = new Rect(x, y, w, HEIGHT);
-            Rect frame = new Rect(x + 8, box.bottom() - 6 - FRAME, FRAME, FRAME);
+        /** @param rows rows of text, also between two whole numbers while the box grows */
+        public static Layout of(float screenWidth, float screenHeight, Place place, float rows) {
+            float w = Math.min(WIDTH, screenWidth - 8);
+            float middle = (screenWidth - w) / 2;
+            float x = Math.round(Math.clamp(place.left(), middle,
+                    Math.max(middle, Math.min(screenWidth / 2 - 91, screenWidth - w - 4))));
+            float h = height(rows);
+            // Over the hotbar it grows upwards, from the top downwards: the portrait stays where it is.
+            boolean hangs = place.top() >= 0;
+            float y = hangs ? place.top() + PLATE_RISE : screenHeight - BOTTOM - h;
+            Rect box = new Rect(x, y, w, h);
+            Rect frame = new Rect(x + 6, hangs ? place.top() : box.bottom() - 3 - FRAME, FRAME, FRAME);
             float inset = (FRAME - FACE) / 2;
             Rect face = new Rect(frame.x() + inset, frame.y() + inset, FACE, FACE);
-            float tx = frame.right() + 11;
-            Rect text = new Rect(tx, y + 15, x + w - PAD - tx, 3 * LINE);
-            return new Layout(box, frame, face, text);
+            float tx = frame.right() + 9;
+            return new Layout(box, frame, face, new Rect(tx, box.y() + TEXT_TOP, x + w - 9 - tx, h - TEXT_TOP - TEXT_BOTTOM));
+        }
+
+        /** All of it: the box with what stands out above it. */
+        public Rect all() {
+            return new Rect(box.x(), box.y() - PLATE_RISE, box.width(), box.height() + PLATE_RISE).union(frame);
         }
     }
 
+    /** The text in rows, and how far the box has grown and moved up. One for each box on screen. */
+    public static final class Page {
+        private static final double EASE_MS = 70;
+        private String text = "";
+        private float width;
+        private List<String> rows = List.of();
+        private float shown = 1;
+        private float top;
+        private double at = Double.NEGATIVE_INFINITY;
+
+        /** Brings the page up to {@code now}. A page not drawn for a moment starts at its place, without growing. */
+        void update(NpcDialogue dialogue, float textWidth, TextMeasurer measure, double now, boolean motion) {
+            if (!dialogue.text().equals(text) || textWidth != width) {
+                text = dialogue.text();
+                width = textWidth;
+                rows = page(text, width, measure);
+            }
+            int typed = dialogue.typedChars(now);
+            int used = 1;
+            for (int i = 0, start = 0; i < rows.size() && start < typed; start += rows.get(i++).length()) {
+                used = i + 1;
+            }
+            float target = Math.min(used, MOST_ROWS);
+            float targetTop = Math.max(0, used - MOST_ROWS);
+            double passed = now - at;
+            at = now;
+            float step = !motion || passed > 500 || passed < 0 ? 1 : (float) (1 - Math.exp(-passed / EASE_MS));
+            shown = near(shown + (target - shown) * step, target);
+            top = near(top + (targetTop - top) * step, targetTop);
+        }
+
+        private static float near(float value, float target) {
+            return Math.abs(value - target) < 0.02f ? target : value;
+        }
+
+        /** Rows the box is tall now. */
+        public float shown() {
+            return shown;
+        }
+    }
+
+    /** The rows of a text whose lines may end in line breaks; each break counts as the last character of its row. */
+    static List<String> page(String text, float width, TextMeasurer measure) {
+        List<String> rows = new ArrayList<>();
+        String[] parts = text.split("\n", -1);
+        for (int i = 0; i < parts.length; i++) {
+            rows.addAll(wrap(parts[i], width, measure));
+            if (i < parts.length - 1) {
+                rows.set(rows.size() - 1, rows.getLast() + " ");
+            }
+        }
+        return rows;
+    }
+
     /**
-     * Draws the box for the dialogue's current line.
+     * Draws the box.
      *
-     * @param keyLabel the next-line key's name, as bound (default "Enter")
-     * @param now UI milliseconds, for typing, the caret and the chevron
-     * @param motion false with reduced motion: no blinking or bobbing
+     * @param keyLabel the name of the key that closes it, as bound (default "Enter")
+     * @param now UI milliseconds, for typing and growing
+     * @param motion false with reduced motion: no growing
      */
-    public static Layout paint(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, float screenWidth,
-            float screenHeight, String keyLabel, double now, boolean motion) {
-        Layout l = Layout.of(screenWidth, screenHeight);
+    public static Layout paint(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, Page page,
+            float screenWidth, float screenHeight, Place place, String keyLabel, double now, boolean motion) {
+        float textWidth = Layout.of(screenWidth, screenHeight, place, 1).text().width();
+        page.update(dialogue, textWidth, measure, now, motion);
+        Layout l = Layout.of(screenWidth, screenHeight, place, page.shown);
         Rect b = l.box();
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 6);
         int accent = theme.color(ThemeTokens.ACCENT);
         int sunken = theme.color(ThemeTokens.SURFACE_SUNKEN);
 
-        // The backdrop: the bottom of the world darkens towards the box, so the box reads as part
-        // of the scene and not a sticker on it.
-        float by = screenHeight - BACKDROP;
-        out.fillGradient(0, by, screenWidth, BACKDROP, 0, Colors.withAlpha(sunken, 0),
-                Colors.withAlpha(sunken, 0x70), 0.55f, Colors.withAlpha(sunken, 0xD0));
-
         // The sheet: float shadow, lit fill with grain, a soft accent light from the portrait's
         // side, the signature highlight, then a bright accent edge along the top that fades right.
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, b.x(), b.y(), b.width(), b.height(), radius,
                 Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xFF)); // opaque: the world stays out of the text
-        out.radialLight(l.frame().centerX(), b.y() + 8, 150, 70, Colors.withAlpha(accent, 0x24));
+        out.radialLight(l.frame().centerX(), b.y() + 8, 110, Math.min(50, b.height()), Colors.withAlpha(accent, 0x24));
         Surfaces.signatureHighlight(out, theme, b.x(), b.y(), b.width(), radius);
         float edgeX = b.x() + radius;
         out.fillHorizontalGradient(edgeX, b.y(), b.width() - 2 * radius, 1, 0, accent, Colors.withAlpha(accent, 0x90),
@@ -113,13 +225,28 @@ public final class DialogueView {
                 Math.max(0, fr - 2), sunken);
         portraitBackdrop(out, theme, p, accent, sunken);
 
+        // The text. Wrapped as a whole, so words never jump to the next row while they are typed.
+        Rect t = l.text();
+        int before = dialogue.typedChars(now);
+        out.pushClip(t.x(), t.y() - 2, t.width() + 4, t.height() + 3);
+        for (int i = 0; i < page.rows.size() && before > 0; i++) {
+            String row = page.rows.get(i);
+            float y = t.y() + (i - page.top) * LINE;
+            if (y > t.y() - LINE) {
+                out.text(row.substring(0, Math.min(row.length(), before)), t.x(), y, TextStyle.BODY,
+                        theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+            }
+            before -= row.length();
+        }
+        out.popClip();
+
         // The name plate on the top edge: the signature gradient, the name in caps on it.
-        String name = dialogue.speaker().toUpperCase(Locale.ROOT);
-        float nameW = measure.width(name, TextStyle.CARD_TITLE);
-        float plateX = l.text().x() - 3;
-        float plateW = nameW + 16;
+        float keyLeft = closeKey(out, theme, measure, keyLabel, b.right() - 7, b.y() - PLATE_RISE + 1);
+        float plateX = t.x() - 3;
+        String name = fit(dialogue.speaker().toUpperCase(Locale.ROOT), keyLeft - 6 - plateX - 16, measure);
+        float plateW = measure.width(name, TextStyle.CARD_TITLE) + 16;
         float plateH = 15;
-        float plateY = b.y() - 8;
+        float plateY = b.y() - PLATE_RISE;
         float pr = Math.min(theme.number(ThemeTokens.RADIUS, 4), 3);
         out.shadow(plateX, plateY, plateW, plateH, pr, 4, 1, Colors.withAlpha(theme.color(ThemeTokens.SHADOW), 0x60));
         Surfaces.signatureFill(out, theme, plateX, plateY, plateW, plateH, pr);
@@ -130,53 +257,15 @@ public final class DialogueView {
         out.fillRect(plateX + pr, plateY, plateW - 2 * pr, 1, 0, 0x38FFFFFF); // lit top lip
         out.text(name, plateX + 8, plateY + Math.round((plateH - measure.lineHeight(TextStyle.CARD_TITLE)) / 2),
                 TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT_ON_ACCENT), TextShadow.NONE);
-
-        // The text, typed. Wrapped on the whole line so words never jump to the next row mid-typing.
-        String line = dialogue.line();
-        int shown = dialogue.typedChars(now);
-        List<String> rows = wrap(line, l.text().width(), measure);
-        int left = shown;
-        float ty = l.text().y();
-        float caretX = l.text().x();
-        float caretY = ty;
-        for (int i = 0; i < rows.size() && i < 3; i++) {
-            String row = rows.get(i);
-            int take = Math.max(0, Math.min(row.length(), left));
-            String part = row.substring(0, take);
-            out.text(part, l.text().x(), ty, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-            if (take > 0 || i == 0) {
-                caretX = l.text().x() + measure.width(part, TextStyle.BODY);
-                caretY = ty;
-            }
-            left -= row.length();
-            if (left <= 0) {
-                break;
-            }
-            ty += LINE;
-        }
-        boolean typing = shown < line.length();
-        if (typing && (!motion || (now % 1200) < 780)) {
-            out.fillRect(caretX + 1, caretY - 1, 1, 10, 0, theme.color(ThemeTokens.ACCENT_TEXT));
-        }
-
-        // Progress: a pip per line, the current one a lit bar; n/m past eight lines.
-        float rowY = b.bottom() - 12;
-        progress(out, theme, measure, dialogue, l.text().x(), rowY + 4);
-
-        // The keys, as key caps with a glyph: Enter ›, Esc ×; on the last line only Enter ×.
-        boolean closing = dialogue.last() && !typing;
-        float x = b.right() - PAD;
-        int glyph = theme.color(ThemeTokens.ACCENT_TEXT);
-        if (!closing) {
-            x = cross(out, x - 5, rowY + 3, theme.color(ThemeTokens.TEXT_MUTED)) - 4;
-            x = keyCap(out, theme, measure, "Esc", x, rowY) - 8;
-            float bob = motion ? (float) (Math.sin(now / 1800.0 * 2 * Math.PI) * 1.2) : 0;
-            x = chevron(out, x - 3 + bob, rowY + 3, glyph) - 4;
-        } else {
-            x = cross(out, x - 5, rowY + 3, glyph) - 4;
-        }
-        keyCap(out, theme, measure, keyLabel, x, rowY);
         return l;
+    }
+
+    private static String fit(String name, float width, TextMeasurer measure) {
+        String out = name;
+        while (out.length() > 4 && measure.width(out, TextStyle.CARD_TITLE) > width) {
+            out = out.substring(0, out.length() - 2).strip() + "…";
+        }
+        return out;
     }
 
     /** How the theme draws the portrait: lit (Overhaul), flat pixel steps (Lite), or vanilla's plain well. */
@@ -259,33 +348,9 @@ public final class DialogueView {
         }
     }
 
-    private static void progress(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, float x, float cy) {
-        int count = dialogue.count();
-        int current = dialogue.number();
-        if (count <= 1) {
-            return;
-        }
-        if (count > MAX_PIPS) {
-            String text = current + "/" + count;
-            out.text(text, x, cy - 4, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            return;
-        }
-        int done = theme.color(ThemeTokens.TEXT_SECONDARY);
-        int ahead = Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x80);
-        for (int i = 1; i <= count; i++) {
-            if (i == current) {
-                Surfaces.signatureFill(out, theme, x, Math.round(cy - 1.5f), 9, 3, Surfaces.round(theme, 1.5f));
-                x += 9 + 3;
-            } else {
-                out.fillRect(x, Math.round(cy - 1.5f), 3, 3, Surfaces.round(theme, 1.5f), i < current ? done : ahead);
-                x += 3 + 3;
-            }
-        }
-    }
-
-    /** A key cap 12 tall ending at {@code right}: raised fill, lit top, a darker base. Returns its left edge. */
-    private static float keyCap(Painter out, Theme theme, TextMeasurer measure, String label, float right, float y) {
-        float w = Math.max(14, measure.width(label, TextStyle.CHIP) + 10);
+    /** The key that closes the box, as a key cap with a cross on it, ending at {@code right}. Returns its left edge. */
+    private static float closeKey(Painter out, Theme theme, TextMeasurer measure, String label, float right, float y) {
+        float w = measure.width(label, TextStyle.CHIP) + 19;
         float x = right - w;
         float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 3), 3);
         if (Surfaces.blocky(theme)) {
@@ -296,27 +361,18 @@ public final class DialogueView {
             out.strokeRect(x, y, w, 12, 1, r, Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x90));
             out.fillRect(x + r, y + 1, w - 2 * r, 1, 0, 0x22FFFFFF);
         }
-        out.text(label, x + Math.round((w - measure.width(label, TextStyle.CHIP)) / 2),
-                y + Math.round((12 - measure.lineHeight(TextStyle.CHIP)) / 2), TextStyle.CHIP,
+        out.text(label, x + 5, y + Math.round((12 - measure.lineHeight(TextStyle.CHIP)) / 2), TextStyle.CHIP,
                 theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        cross(out, right - 8, y + 3, theme.color(ThemeTokens.ACCENT_TEXT));
         return x;
     }
 
-    /** A 4 x 7 chevron pointing right, its right edge at {@code right}. Returns its left edge. */
-    private static float chevron(Painter out, float right, float y, int argb) {
-        for (int i = -3; i <= 3; i++) {
-            out.fillRect(right - 1 - Math.abs(i), y + 3 + i, 1, 1, 0, argb);
-        }
-        return right - 4;
-    }
-
-    /** A 5 x 5 cross centred at {@code cx}. Returns its left edge. */
-    private static float cross(Painter out, float cx, float y, int argb) {
+    /** A 5 x 5 cross centred at {@code cx}. */
+    private static void cross(Painter out, float cx, float y, int argb) {
         for (int i = -2; i <= 2; i++) {
             out.fillRect(cx + i, y + 3 + i, 1, 1, 0, argb);
             out.fillRect(cx + i, y + 3 - i, 1, 1, 0, argb);
         }
-        return cx - 3;
     }
 
     /** Splits a line into rows no wider than {@code width}, at spaces (a word longer than a row stays whole). */

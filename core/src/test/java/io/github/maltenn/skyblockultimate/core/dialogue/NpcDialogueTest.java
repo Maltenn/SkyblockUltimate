@@ -6,61 +6,83 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
-import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class NpcDialogueTest {
     private final NpcDialogue d = new NpcDialogue();
 
+    /** Ticks as the game does, every 50 ms. */
+    private static double run(NpcDialogue d, double from, double to) {
+        for (double t = from; t <= to; t += 50) d.tick(t);
+        return to;
+    }
+
     @Test
-    void linesFromOneNpcFormOneDialogueAndTheKeyTypesThenAdvancesThenCloses() {
+    void whatOneNpcSaysInARowIsOneText() {
         d.offer("Farmer Jon", "Welcome to the Hub!", 0);
-        d.offer("Farmer Jon", "Bring me 64 wheat.", 500);
         assertTrue(d.open());
+        assertTrue(d.typedChars(50) < d.text().length(), "typing");
+        run(d, 0, 1_400);
+        d.offer("Farmer Jon", "Bring me 64 wheat", 1_400);
+        d.offer("Farmer Jon", "and a hoe.", 1_450);
         assertEquals("Farmer Jon", d.speaker());
-        assertEquals(1, d.number());
-        assertEquals(2, d.count());
-        assertTrue(d.typedChars(100) < d.line().length(), "typing");
-        assertEquals(NpcDialogue.Step.TYPED, d.advance(100), "the first press finishes the line");
-        assertEquals(d.line().length(), d.typedChars(100));
-        assertEquals(NpcDialogue.Step.NEXT, d.advance(200));
-        assertEquals("Bring me 64 wheat.", d.line());
-        assertEquals(2, d.number());
-        d.advance(300);
-        assertEquals(NpcDialogue.Step.CLOSED, d.advance(400), "the last line closes");
+        assertEquals("Welcome to the Hub! Bring me 64 wheat\nand a hoe.", d.text());
+        assertEquals(3, d.count());
+        run(d, 1_450, 2_000);
+        assertTrue(d.typedOut(2_000), "nobody waits for letters");
+    }
+
+    @Test
+    void theKeyClosesTheBoxAtAnyMoment() {
+        d.offer("Farmer Jon", "Welcome to the Hub!", 0);
+        d.offer("Farmer Jon", "Bring me 64 wheat.", 10);
+        assertEquals(NpcDialogue.Step.CLOSED, d.advance(100), "one press, however many lines");
         assertFalse(d.open());
         assertEquals(NpcDialogue.Step.NONE, d.advance(500), "no box: the key is passed on");
+        assertEquals(List.of("Welcome to the Hub!", "Bring me 64 wheat."), d.takeHeard());
+        assertEquals(List.of(), d.takeHeard());
     }
 
     @Test
-    void linesAdvanceOnTheirOwnAndTheLastClosesItself() {
-        d.offer("Jacob", "Hi.", 0);
-        d.offer("Jacob", "The contest starts soon.", 100);
-        double t = 0;
-        while (d.number() == 1 && t < 10_000) {
-            t += 50;
-            d.tick(t);
-        }
-        assertEquals(2, d.number(), "moved on by itself after " + t + " ms");
-        assertTrue(t < 5_000);
-        while (d.open() && t < 20_000) {
-            t += 50;
-            d.tick(t);
-        }
-        assertFalse(d.open(), "closed itself");
-    }
-
-    @Test
-    void escapeClosesTheWholeDialogueUntilTheNpcPauses() {
-        d.offer("Farmer Jon", "One.", 0);
-        assertTrue(d.close(100));
+    void theBoxGoesByItselfAfterTheTimeToRead() {
+        String line = "The contest starts soon, so bring your hoe to me."; // 49 characters
+        d.offer("Jacob", line, 0);
+        run(d, 0, 3_000);
+        assertTrue(d.open(), "still reading");
+        run(d, 3_050, 4_000);
         assertFalse(d.open());
-        assertFalse(d.offer("Farmer Jon", "Two.", 1_500), "the rest stays in chat only");
-        assertFalse(d.offer("Farmer Jon", "Three.", 4_000), "still talking: each line extends the pause");
-        assertTrue(d.offer("Someone Else", "Hello!", 4_100), "another NPC opens a box");
-        assertTrue(d.offer("Farmer Jon", "Back again.", 20_000), "after a pause the NPC shows again");
-        assertEquals(1, d.count());
+        assertEquals(List.of(line), d.takeHeard());
+        d.offer("Jacob", "Oh, and one more thing.", 5_000);
+        assertTrue(d.open());
+        assertEquals("Oh, and one more thing.", d.text(), "what was read is not shown again");
+    }
+
+    @Test
+    void moreThanFitsWaitsUntilTheStartIsRead() {
+        d.setRoom(40);
+        d.offer("Elder", "x".repeat(130), 0);
+        run(d, 0, 500);
+        assertTrue(d.typedChars(500) >= 40 && d.typedChars(500) < 60, "shown " + d.typedChars(500));
+        assertEquals(NpcDialogue.Step.MORE, d.advance(500));
+        assertTrue(d.typedChars(1_000) > 60);
+        assertEquals(NpcDialogue.Step.MORE, d.advance(1_000));
+        assertEquals(NpcDialogue.Step.CLOSED, d.advance(1_500));
+    }
+
+    @Test
+    void steppingAsideForgetsWhatThereWasNoTimeToRead() {
+        d.offer("Jon", "One.", 0);
+        d.offer("Jon", "A much longer line that nobody could read in half a second.", 10);
+        run(d, 0, 500);
+        d.stepAside(500);
+        assertFalse(d.open());
+        assertEquals(List.of("One."), d.takeHeard());
+        NpcDialogue waits = new NpcDialogue(NpcDialogue.HOLD_MS);
+        waits.offer("Jon", "One.", 0);
+        waits.stepAside(100);
+        waits.tick(1_000);
+        assertFalse(waits.open(), "it does not come later");
     }
 
     @Test
@@ -69,21 +91,9 @@ class NpcDialogueTest {
         d.offer("A", "two", 100);
         d.offer("B", "hi", 200);
         assertEquals("B", d.speaker());
-        assertEquals(1, d.count());
+        assertEquals("hi", d.text());
         d.offer("B", "later", 200 + NpcDialogue.CONTINUE_MS + 1);
-        assertEquals(1, d.count(), "a long pause: a new dialogue");
-    }
-
-    @Test
-    void aLineAfterTheBoxClosedItselfContinuesTheCount() {
-        d.offer("A", "one", 0);
-        d.advance(10);
-        d.advance(20);
-        assertFalse(d.open());
-        d.offer("A", "two", 1_000);
-        assertTrue(d.open());
-        assertEquals(2, d.number());
-        assertEquals(2, d.count());
+        assertEquals("later", d.text(), "a long pause: a new dialogue");
     }
 
     @Test
@@ -91,6 +101,26 @@ class NpcDialogueTest {
         d.setInstant(true);
         d.offer("A", "a whole line", 0);
         assertTrue(d.typedOut(0));
+    }
+
+    @Test
+    void aCallWaitsLongerForItsMenuAndHasOneSign() {
+        NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
+        // Recorded: two lines, then the Drill Anvil.
+        d.offer("Jotraeline Greatforge", "✆ Pro Drill Maintenance, Jotraeline speaking.", 0);
+        run(d, 0, 1_250);
+        assertFalse(d.open());
+        d.offer("Jotraeline Greatforge", "✆ Yes of course we can upgrade your drill.", 1_251);
+        d.menuOpened(1_251);
+        d.stepAside(1_251);
+        run(d, 1_300, 5_000);
+        assertFalse(d.open());
+        assertEquals(2, d.takeHeard().size(), "these words announce a menu, tomorrow too");
+        d.offer("Hoppity", "✆ What's up?", 50_000);
+        d.offer("Hoppity", "✆ Nothing here.", 50_100);
+        run(d, 50_100, 52_100);
+        assertTrue(d.open());
+        assertEquals("✆ What's up? Nothing here.", d.text());
     }
 
     @Test
@@ -103,66 +133,59 @@ class NpcDialogueTest {
     }
 
     @Test
-    void theViewDrawsTheNamePlateTextAndKeyCaps() {
-        d.offer("Farmer Jon", "Welcome to the Hub!", 0);
-        d.offer("Farmer Jon", "Bring me 64 wheat.", 10);
-        d.advance(20);
-        d.advance(30);
-        List<String> texts = new ArrayList<>();
-        var painter = new io.github.maltenn.skyblockultimate.core.ui.Painter() {
-            @Override
-            public void fillRect(float x, float y, float width, float height, float radius, int argb) {
+    void theBoxStaysClearOfHotbarCrosshairAndChat() {
+        float bossBars = 17;
+        for (float[] screen : new float[][] {{960, 540, 260}, {640, 360, 223}, {640, 360, 300}, {480, 270, 245}, {480, 270, 0},
+                {427, 240, 250}}) {
+            float w = screen[0], h = screen[1], chat = screen[2];
+            var place = DialogueView.Place.beside(chat, bossBars, w, h);
+            for (int rows = 1; rows <= DialogueView.MOST_ROWS; rows++) {
+                var layout = DialogueView.Layout.of(w, h, place, rows);
+                var all = layout.all();
+                String at = w + " x " + h + ", chat " + chat + ", " + rows + " rows: " + all;
+                var crosshair = new io.github.maltenn.skyblockultimate.api.ui.Rect(w / 2 - 8, h / 2 - 8, 16, 16);
+                assertFalse(all.intersects(crosshair), at);
+                assertFalse(all.intersects(new io.github.maltenn.skyblockultimate.api.ui.Rect(0, h - 140, chat, 100)), at);
+                assertTrue(all.bottom() <= h - 40 && all.y() > bossBars && all.x() >= 0 && all.right() <= w, at);
+                assertEquals(DialogueView.Layout.of(w, h, place, 1).frame(), layout.frame(), "the portrait stands still");
+                assertTrue(layout.text().height() >= rows * DialogueView.LINE - 0.01f);
             }
+        }
+        assertEquals(-1, DialogueView.Place.beside(223, bossBars, 640, 360).top(), "beside the chat, over the hotbar");
+        assertEquals(22, DialogueView.Place.beside(300, bossBars, 640, 360).top(), "the chat is too wide");
+        assertEquals(22, DialogueView.Place.beside(0, bossBars, 480, 270).top(), "the screen is too low");
+    }
 
-            @Override
-            public void strokeRect(float x, float y, float width, float height, float lineWidth, float radius, int argb) {
-            }
+    @Test
+    void theBoxGrowsSmoothlyAndTheTextMovesUpWhenItIsFull() {
+        d.setInstant(true);
+        d.offer("Farmer Jon", "One row.", 0);
+        var page = new DialogueView.Page();
+        assertEquals(1, shown(page, 0));
+        d.offer("Farmer Jon", "Another line that needs a good deal more room than there is left in the first row.", 100);
+        float half = shown(page, 50);
+        assertTrue(half > 1 && half < 3, "" + half);
+        d.offer("Farmer Jon", "word ".repeat(80), 200);
+        shown(page, 5_000);
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, page, 480, 270, DialogueView.Place.OVER_HOTBAR, "Enter", 10_000, true);
+        assertEquals(DialogueView.MOST_ROWS, page.shown());
+        assertTrue(painter.calls.stream().noneMatch(c -> c.startsWith("text One row.")), "the start has moved out");
+        assertTrue(painter.calls.stream().anyMatch(c -> c.startsWith("text word")));
+    }
 
-            @Override
-            public void text(String text, float x, float y, io.github.maltenn.skyblockultimate.core.ui.TextStyle style,
-                    int argb, io.github.maltenn.skyblockultimate.api.ui.TextShadow shadow) {
-                texts.add(text);
-            }
+    private float shown(DialogueView.Page page, double now) {
+        DialogueView.paint(new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter(), Themes.MODERN,
+                new FixedWidthMeasurer(), d, page, 480, 270, DialogueView.Place.OVER_HOTBAR, "Enter", now, true);
+        return page.shown();
+    }
 
-            @Override
-            public void item(String itemId, float x, float y, float size) {
-            }
-
-            @Override
-            public void pushClip(float x, float y, float width, float height) {
-            }
-
-            @Override
-            public void popClip() {
-            }
-
-            @Override
-            public void pushTransform(float translateX, float translateY, float scale) {
-            }
-
-            @Override
-            public void popTransform() {
-            }
-        };
-        DialogueView.Layout layout = DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, 480, 270,
-                "Enter", 10_000, true);
-        // Round 5: symbols over words. The name in caps, pips instead of 2/2, the key as a cap.
-        assertTrue(texts.containsAll(List.of("FARMER JON", "Enter")), texts.toString());
-        assertTrue(texts.stream().noneMatch(t -> t.equals("Close") || t.equals("Next") || t.equals("2/2")), texts.toString());
-        assertTrue(texts.stream().noneMatch(t -> t.equals("Esc")), "on the last line only Enter shows: it closes");
-        // At the bottom, over the hotbar (22 tall) and the hearts above it.
-        assertEquals(270 - DialogueView.BOTTOM, layout.box().bottom(), 0.5f);
-        assertTrue(layout.box().y() < 270 - 22 - 17, "covers the hotbar and the hearts");
-        assertTrue(layout.box().width() >= 182, "as wide as the hotbar at least");
-        assertTrue(layout.frame().y() < layout.box().y(), "the portrait breaks out above the box");
-        assertTrue(layout.portrait().width() >= 48, "a large portrait");
-        assertEquals(240, layout.box().centerX(), 0.5f);
-
-        // Before the last line: Enter and Esc as caps.
-        texts.clear();
-        d.offer("Farmer Jon", "One more thing.", 40);
-        DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, 480, 270, "Enter", 10_000, true);
-        assertTrue(texts.containsAll(List.of("Enter", "Esc")), texts.toString());
+    @Test
+    void theNameStandsInCapsAndALongOneIsCut() {
+        d.offer("Farmer Jon", "Welcome!", 0);
+        assertTrue(calls(Themes.MODERN, 10_000).stream().anyMatch(c -> c.startsWith("text FARMER JON ")));
+        d.offer("The Very Long Named Keeper Of The Old Village Well", "Hm.", 0);
+        assertTrue(calls(Themes.MODERN, 10_000).stream().anyMatch(c -> c.startsWith("text THE VERY") && c.contains("…")));
     }
 
     @Test
@@ -172,18 +195,24 @@ class NpcDialogueTest {
         assertEquals(DialogueView.PortraitStyle.VANILLA, DialogueView.PortraitStyle.of(Themes.VANILLA));
     }
 
+    /** What the platform does when a menu opens. */
+    private static void menu(NpcDialogue d, double now) {
+        d.menuOpened(now);
+        d.stepAside(now);
+    }
+
     @Test
     void anNpcWhoOpensAMenuGetsNoBox() {
         NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
         // Maddox in the recording: the line and the menu in one tick.
         assertTrue(d.offer("Maddox", "Hello?", 1000));
         assertFalse(d.open());
-        d.menuOpened(1000);
+        menu(d, 1000);
         d.tick(5000);
         assertFalse(d.open());
         // The next time nothing even waits, also when their menu takes two seconds.
         assertFalse(d.offer("Maddox", "You hear the line pick up...", 20_000));
-        d.menuOpened(22_000);
+        menu(d, 22_000);
         assertFalse(d.offer("Maddox", "Hello?", 40_000));
         assertFalse(d.open());
     }
@@ -197,58 +226,27 @@ class NpcDialogueTest {
         d.tick(300);
         assertTrue(d.open());
         assertEquals(300, d.openedAt());
-        d.menuOpened(2000);
+        menu(d, 2000);
         assertFalse(d.open());
-        // A line that brings no menu: they are only talking, so the line after it has the box again.
-        assertFalse(d.offer("Smith", "Nice weather.", 10_000));
-        assertTrue(d.offer("Smith", "Did you hear?", 14_000));
-        d.tick(14_300);
+        // A visit without a menu stays in chat as a whole, so no talk begins in its middle. The next has the box.
+        assertFalse(d.offer("Smith", "Nice weather.", 20_000));
+        assertFalse(d.offer("Smith", "Did you hear?", 24_000));
+        assertTrue(d.offer("Smith", "You again!", 60_000));
+        d.tick(60_300);
         assertTrue(d.open());
-    }
-
-    @Test
-    void aMenuLongAfterTheTalkChangesNothing() {
-        NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
-        d.offer("Guide", "Welcome.", 0);
-        d.tick(300);
-        d.menuOpened(3500);
-        assertTrue(d.open());
-        assertTrue(d.offer("Guide", "Look around.", 4000));
     }
 
     private List<String> calls(io.github.maltenn.skyblockultimate.core.ui.Theme theme, double now) {
         var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
-        DialogueView.paint(painter, theme, new FixedWidthMeasurer(), d, 480, 270, "Enter", now, false);
+        DialogueView.paint(painter, theme, new FixedWidthMeasurer(), d, new DialogueView.Page(), 480, 270, DialogueView.Place.OVER_HOTBAR, "Enter", now, false);
         return painter.calls;
     }
 
     @Test
-    void aLongTalkCountsItsLinesInNumbers() {
-        for (int i = 1; i <= 8; i++) d.offer("Farmer Jon", "Line " + i, i);
-        assertTrue(calls(Themes.MODERN, 20).stream().noneMatch(c -> c.startsWith("text 1/8")), "a mark for each");
-        d.offer("Farmer Jon", "Line 9", 9);
-        assertTrue(calls(Themes.MODERN, 20).stream().anyMatch(c -> c.startsWith("text 1/9 ")));
-    }
-
-    @Test
-    void aLineOfThreeRowsIsTypedRowByRow() {
-        String line = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
-        d.offer("Farmer Jon", line, 0);
-        List<String> rows = DialogueView.wrap(line, DialogueView.Layout.of(480, 270).text().width(), new FixedWidthMeasurer());
-        assertEquals(3, rows.size());
-        double now = 0;
-        while (d.typedChars(now) <= rows.getFirst().length()) now += 10;
-        List<String> early = calls(Themes.MODERN, now);
-        assertTrue(early.stream().anyMatch(c -> c.startsWith("text " + rows.getFirst())), early.toString());
-        assertTrue(early.stream().noneMatch(c -> c.contains(rows.getLast())), "the last row is not there yet");
-        List<String> late = calls(Themes.MODERN, 60_000);
-        assertTrue(late.stream().anyMatch(c -> c.startsWith("text " + rows.getLast() + " ")), late.toString());
-    }
-
-    @Test
     void everyLookDrawsTheTextAndKeysAndStaysInsideTheWell() {
+        d.setInstant(true);
         d.offer("Farmer Jon", "Hello", 0);
-        var layout = DialogueView.Layout.of(480, 270);
+        var layout = DialogueView.Layout.of(480, 270, DialogueView.Place.OVER_HOTBAR, 1);
         for (var theme : List.of(Themes.MODERN, Themes.LITE, Themes.VANILLA)) {
             assertTrue(calls(theme, 10_000).stream().anyMatch(c -> c.startsWith("text Hello ")));
             assertTrue(calls(theme, 10_000).stream().anyMatch(c -> c.startsWith("text Enter ")));
@@ -264,5 +262,20 @@ class NpcDialogueTest {
                         && y + Float.parseFloat(size[1]) <= well.bottom() + 0.01f, c + " in " + well);
             }
         }
+    }
+
+    @Test
+    void aSizedBoxKeepsItsDistanceToHotbarAndChat() {
+        for (float size : new float[] {.5f, 1, 1.5f}) {
+            var screen = DialogueView.Screen.of(960, 540, size, 100, 0);
+            assertTrue(screen.place().top() < 0, "over the hotbar at " + size);
+            var box = screen.real(DialogueView.Layout.of(screen.width(), screen.height(), screen.place(), 2).box());
+            assertEquals(540 - DialogueView.BOTTOM, box.bottom(), .01, "its lower edge at " + size);
+            assertTrue(box.x() >= 100 && box.right() <= 960, "beside the chat at " + size + ": " + box);
+        }
+        var hangs = DialogueView.Screen.of(480, 270, 2, 0, 20);
+        assertTrue(hangs.place().top() >= 0);
+        var all = hangs.real(DialogueView.Layout.of(hangs.width(), hangs.height(), hangs.place(), 1).all());
+        assertTrue(all.y() >= 20 && all.x() >= 0 && all.right() <= 480, "under the boss bars: " + all);
     }
 }

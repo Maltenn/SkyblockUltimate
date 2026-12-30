@@ -1636,27 +1636,32 @@ strip described under "Vanilla status bars" below.
   wells. Slots get no rarity marks; the selected-slot frame is the only mark there, and it is
   drawn **inside** the slot, never touching the strip's edge (outside, it made a double outline).
 
-### 9.10a NPC dialogue box (#179, built in round 4, redesigned in round 5)
+### 9.10a NPC dialogue box (#179; since 2026-12-30 small, one text, out of the way)
 
-Mock: `mocks/r5-npc-dialogue.html` (four variants drafted, `?v=3` picked: the strongest portrait
-and the most energy while staying quiet). *Round 5, Marc: "looks pretty ugly, getting closer; it
-should cover your hotbar at the bottom while it happens."* A `[NPC] Name: text` chat line on
-SkyBlock opens a box **at the bottom of the screen, over the hotbar**: 332 x 62 gp at most,
-6 gp above the bottom, centred. While it shows, the hotbar, hearts, armour, hunger, air, XP bar,
-held-item name and action bar are hidden (Fabric HUD element wrappers; they come back when it
-closes, and our own bars check `NpcDialogueHost.coversHotbar()`). Drawn in front of chat and the
-sidebar.
-- **Backdrop:** a 100 gp gradient across the whole bottom of the screen, `surface_sunken` from 0 to
-  44 % at 55 % to 82 % at the edge, so the world darkens towards the box (FFXIV, Genshin) instead
-  of the box floating like a sticker.
+*Marc, 2026-12-30: "I find more often than not it is an annoyance rather than a benefit ... make it a cool feature without
+being ever in the way or slowing down progress."* This replaces round 5's box over the hotbar (mock
+`mocks/r5-npc-dialogue.html`; its frame, name plate and light stayed). `[NPC] Name: text` chat lines on SkyBlock become **one
+text in one small box**: 270 gp wide, one to four rows, growing by a row as the NPC goes on; past four rows the text moves up.
+- **Place:** over the hotbar, bars and action bar (76 gp above the bottom), at least 16 gp under the crosshair, and beside the
+  chat (it starts where the hotbar does when the chat stands beside that). Where there is no room for that, it hangs from the
+  top of the screen under the boss bars (GUI scale 4 on a 1080p screen, or a chat over the hotbar). Nothing is hidden, moved or darkened for it
+  (`DialogueView.Place`).
+- **When it shows:** only for what is said to you, only for lines you have **not read before** (`NpcHeard`, a local file of
+  hashes; numbers do not count as news; *Also what you heard before* turns this off), never in a dungeon, Kuudra or slayer boss fight,
+  and never for whoever takes commissions.
+- **When it goes:** by itself, 1.8 s after the time to read it (25 characters a second). One press of Enter or Escape. **Any
+  screen** opens (a menu, the inventory, the chat): it does not come back after it, and what the NPC says then stays in chat
+  until the player speaks to somebody again. The same when the player is hit, hits a block or mob, or walks 16 blocks away.
+- **Menus:** a first line waits 0.3 s for a menu, a phone call 2 s (recorded: Jotraeline's Drill Anvil opens 1.25 s after her
+  first line). Words that only announced a menu never open the box again.
 - **Sheet:** opaque `surface` with the float shadow, grain and the signature highlight, a soft
   accent light from the portrait's side, and a 1 gp **accent edge along the top** that fades out
   to the right (Hades).
-- **Portrait:** a 64 gp raised frame that **breaks out 8 gp above the sheet** at the left, a lit
+- **Portrait:** a 46 gp raised frame (it was 64) that **breaks out above the sheet** at the left and stands still while the box grows, a lit
   accent rim and a sunken well. *Round 6, Marc: "instead of a head, render the NPC's skin: upper
-  body and head."* The well (56 gp) shows the NPC's **3D player model as a bust**, head and upper
+  body and head."* The well (40 gp) shows the NPC's **3D player model as a bust**, head and upper
   body, drawn with the game's own entity-in-GUI rendering (as the inventory's player preview) and
-  clipped to the well: 48 gp a block, the neck at the well's centre and the hair clear of its top. The model
+  clipped to the well: 34 gp a block, the neck at the well's centre and the hair clear of its top. The model
   is the nearest loaded player of that name, or the nameless player standing at its name hologram
   (Hypixel NPCs), re-read every frame so its armour, held item and idle arm sway show. *Round 8, Marc: use the NPC
   skins from the wiki's list.* With no entity near, the bust wears the skin that NPC is known to wear
@@ -1697,29 +1702,22 @@ sidebar.
 - **Name plate:** on the top edge over the text column, 15 gp tall, filled with the drifting
   signature gradient, a lit top lip and a soft shadow; the name in caps, Card title weight, in
   `text_on_accent` (Persona's energy, kept to one element).
-- **Text:** Body, 12 gp rhythm, up to 3 rows, typed at 45 characters a second with a blinking
-  caret; it never moves.
-- **Progress and keys (symbols, not words):** pips at the bottom left of the text column (a 3 gp
-  dot per line, the current one a 9 gp signature bar; `n/m` only past 8 lines). At the bottom right
-  **key caps** with a depth line: `[Enter] ›` (the chevron bobs) and `[Esc] ×`; on the last line
-  only `[Enter] ×`, since Enter closes.
-- **Motion:** fades in over 160 ms while rising 10 gp into place (ease out), and sinks as it fades
-  out; reduced motion: no rise, no caret blink, no bob.
+- **Text:** Body, 12 gp rhythm, typed at 120 characters a second: quicker than anybody reads. A line that ends without a full
+  stop ends its row; the others run on.
+- **Key:** one key cap on the top edge at the right, `[Enter] ×`.
+- **Motion:** fades in over 120 ms while rising 6 gp into place, grows and moves its text softly; reduced motion: none of it.
 - **Only for what is said to you (Marc, 2026-12-29):** the box opens for an NPC the player clicked, who answers a choice
   they made in chat, or whose call rings on their Abiphone, and stays with that NPC until they pause for 8 s. What an NPC calls to the
   whole lobby, party or island (Don Expresso, Jacob, Elle, Mort, Sirius) stays in chat. No list of names (`core.dialogue.NpcTalk`).
-- **Keys (the key-safety rules on #179):** the rebindable *Next dialogue line* key (default Enter)
-  first finishes the typing, then moves on, and on the last line closes. **Escape closes the whole
-  dialogue** (Marc, round 4) and does not pause; that NPC's further lines stay in chat only until
-  they pause for 4 s. Lines also move on by themselves (1.6 s plus 45 ms a character, at most 7 s
-  once typed), and the last closes itself, so no key is ever needed. *Space also advances* is off
-  by default and then works only with the box open, no movement key held, on the ground (not
-  flying, swimming or riding), no damage in the last 5 s, off dungeon and Kuudra islands and
-  without a slayer boss, and never for a Space held from before the box appeared.
-- **Never:** keys are not read while any screen is open (the box hides and its time stops);
+- **Keys (the key-safety rules on #179):** the rebindable *Close NPC dialogue* key (default Enter) and **Escape** (which
+  then does not pause) close it; only a text too long for the box shows its next part first. No key is ever needed. *Space
+  closes the box* is off by default and then works only with the box open, no movement key held, on the ground (not
+  flying, swimming or riding), no damage in the last 5 s and without a slayer quest, and never for a Space held from before the
+  box appeared.
+- **Never:** keys are not read while any screen is open;
   nothing is sent to the server; the chat line always stays in chat. The *NPC dialogue* switch in
   Appearance turns the box off. If the key hook does not apply, Escape pauses and Space jumps as
-  usual; the box still advances with the Next key and on its own. Reduced motion shows lines whole.
+  usual.
 
 ### 9.11 HUD cards
 
