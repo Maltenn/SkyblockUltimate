@@ -135,7 +135,10 @@ export const ACTIVITIES = {
   fishing: 'Fishing and sea creatures',
   mining: 'Mining events and commissions',
   garden: 'Garden and farming',
+  foraging: 'Foraging and Galatea',
+  combat: 'Dragons, bosses and mobs',
   rift: 'The Rift',
+  events: 'SkyBlock events',
   carries: 'Carries',
   other: 'Anything else',
 };
