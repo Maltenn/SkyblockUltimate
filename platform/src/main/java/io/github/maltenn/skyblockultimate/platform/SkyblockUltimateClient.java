@@ -606,8 +606,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         suggestedWarp = new SuggestedWarpKey(keyCategory, session.values(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock());
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
-                () -> session.context().onSkyblock(),
-                card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
+                () -> session.context().onSkyblock(), dialogue);
         commandOffers = new CommandOfferKeys(keyCategory, services.commandOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
