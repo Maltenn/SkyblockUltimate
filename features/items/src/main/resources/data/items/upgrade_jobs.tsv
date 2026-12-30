@@ -3,6 +3,7 @@
 #   total: the 100 the formula starts from and what such a player has (docs/research/upgrade-value.md, our own estimate)
 #   weight: how much of that outcome counts for the job, 1 = it is the job. A stat that is not here does nothing for it.
 #   Crit Chance is nearly always at 100% already, ore and block fortune only count for some blocks: large totals.
+#   Weapons and armor for fighting count damage and defense alone, equally (Marc, 2026-12-30): no drops, XP or mana.
 #   outcome: the word players read behind the percent
 # job	stat	total	weight	outcome
 damage	damage	355	1	damage
@@ -14,11 +15,9 @@ damage	any	500	1	damage
 damage	extra	100	1	damage
 damage	ferocity	175	1	damage
 damage	attack_speed	180	1	damage
-damage	magic_find	400	.3	drops
-damage	health	4000	.25	survival
-damage	defense	1100	.25	survival
-damage	true_defense	750	.25	survival
-damage	wisdom	150	.1	XP
+damage	health	4000	1	defense
+damage	defense	1100	1	defense
+damage	true_defense	750	1	defense
 mage	intelligence	2800	1	damage
 mage	ability_damage	160	1	damage
 mage	any	500	1	damage
@@ -26,18 +25,14 @@ mage	damage	355	.1	melee damage
 mage	strength	1100	.1	melee damage
 mage	crit_damage	1100	.1	melee damage
 mage	hit	500	.1	melee damage
-mage	mana	100	.3	mana
-mage	magic_find	400	.3	drops
-mage	health	4000	.25	survival
-mage	defense	1100	.25	survival
-mage	true_defense	750	.25	survival
-mage	wisdom	150	.1	XP
-tank	health	6000	1	survival
-tank	defense	2100	1	survival
-tank	true_defense	750	1	survival
+mage	health	4000	1	defense
+mage	defense	1100	1	defense
+mage	true_defense	750	1	defense
+tank	health	6000	1	defense
+tank	defense	2100	1	defense
+tank	true_defense	750	1	defense
 tank	strength	1100	.1	damage
 tank	crit_damage	1100	.1	damage
-tank	intelligence	2800	.1	mana
 farming	farming_fortune	2300	1	crops
 farming	overbloom	200	.3	rare crops
 farming	bonus_pest_chance	200	.3	pests
@@ -65,8 +60,8 @@ fishing	extra	100	1	catches
 fishing	treasure_chance	100	.5	treasure
 fishing	trophy_chance	100	.2	trophies
 fishing	magic_find	400	.3	drops
-fishing	health	4000	.1	survival
-fishing	defense	1100	.1	survival
+fishing	health	4000	.1	defense
+fishing	defense	1100	.1	defense
 fishing	strength	1100	.1	damage
 fishing	wisdom	150	.1	XP
 # What moves the player or sets blocks: nothing that hits harder is of use on it.

@@ -195,7 +195,7 @@ class UpgradeAuditTest {
         var rubies = of(plate, "2 Flawless Ruby");
         assertEquals(4e6, rubies.coins().orElseThrow());
         assertEquals(Map.of("FLAWLESS_RUBY_GEM", 2L), rubies.parts());
-        assertTrue(rubies.does().endsWith("survival"), rubies.does());
+        assertTrue(rubies.does().endsWith("defense"), rubies.does());
     }
 
     /** Hypixel's item list says which accessories never take a Recombobulator. */
@@ -219,7 +219,7 @@ class UpgradeAuditTest {
         var byLabel = new java.util.HashMap<String, MissingUpgrades.Missing>();
         steps.steps().forEach(step -> byLabel.put(step.label(), step));
         assertEquals("300k", byLabel.get("Champion").price(true));
-        assertEquals("+6.7% XP", byLabel.get("Champion").does());
+        assertEquals(0, byLabel.get("Champion").gain().orElseThrow().percent(), "XP makes nobody hit harder");
         assertEquals("your choice", byLabel.get("An ultimate enchantment").price(true));
         // Nobody offers it: a buy order at one coin is no price.
         prices.bazaar("ENCHANTMENT_DIVINE_GIFT_1", 0, 1);

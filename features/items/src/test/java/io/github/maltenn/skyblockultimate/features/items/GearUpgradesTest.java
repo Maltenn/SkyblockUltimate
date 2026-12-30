@@ -109,12 +109,12 @@ class GearUpgradesTest {
         assertTrue(open.contains("Boots: 6 Hot Potato Books") && open.contains("300k"), open);
         assertTrue(open.contains("Sword: Recombobulator") && open.contains("With your purse"), open);
         assertTrue(open.contains("+2.8%"), open);
-        // Recombobulators for sword and boots are the third and fourth row.
-        click(3);
+        // Recombobulators for sword and boots are the fifth and sixth row.
+        click(5);
         assertEquals("RECOMBOBULATOR_3000", game.kernel().settings().get(ShoppingList.ITEMS));
-        click(4);
+        click(6);
         assertEquals("RECOMBOBULATOR_3000:2", game.kernel().settings().get(ShoppingList.ITEMS));
-        click(3);
+        click(5);
         assertEquals("RECOMBOBULATOR_3000:1", game.kernel().settings().get(ShoppingList.ITEMS));
         assertTrue(parts().stream().allMatch(part -> part.click().isEmpty()), "never sends anything");
         game.kernel().settings().set(Setting.toggle("items.shopping_list.enabled", true), false);
@@ -131,14 +131,14 @@ class GearUpgradesTest {
         game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5; RECOMBOBULATOR_3000");
         wear();
         click(0);
-        click(3);
+        click(5);
         assertEquals("Coal:5", game.kernel().settings().get(ShoppingList.ITEMS), "one click takes it off");
-        click(3);
-        click(4);
+        click(5);
+        click(6);
         assertEquals("Coal:5; RECOMBOBULATOR_3000:2", game.kernel().settings().get(ShoppingList.ITEMS));
         // Taken off the buy list by hand in between: the rows follow the list, not what they remember.
         game.kernel().settings().set(ShoppingList.ITEMS, "Coal:5");
-        click(4);
+        click(6);
         assertEquals("Coal:5; RECOMBOBULATOR_3000", game.kernel().settings().get(ShoppingList.ITEMS));
     }
 
@@ -147,8 +147,8 @@ class GearUpgradesTest {
         var prices = new FixedPrices();
         prices(prices);
         var plan = GearUpgrades.plan(List.of(HELMET, BOOTS, SWORD, item("OLD", "", "COMMON BOOTS")), prices, null, false);
-        assertEquals(List.of("Helmet: 10 Hot Potato Books", "Boots: 6 Hot Potato Books", "Sword: Recombobulator", "Boots: Recombobulator",
-                "Helmet: 5 Fuming Potato Books", "Boots: 5 Fuming Potato Books", "Sword: The Art of War",
+        assertEquals(List.of("Helmet: 10 Hot Potato Books", "Boots: 6 Hot Potato Books", "Helmet: 5 Fuming Potato Books",
+                "Boots: 5 Fuming Potato Books", "Sword: Recombobulator", "Boots: Recombobulator", "Sword: The Art of War",
                 "Helmet: The Art of Peace", "Boots: The Art of Peace"),
                 plan.rows().stream().map(GearUpgrades.Row::label).toList());
         assertTrue(plan.table().isEmpty());

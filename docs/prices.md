@@ -385,7 +385,7 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 
 Hold Shift on gear: what it can take next, **the most gain per coin first** (Marc, 2026-12-30, #1649), each with what it does for
 the job of the piece (`5 Fuming Potato Books · +3.7% damage · 7.6M`). How a gain is worked out, and what experienced players say:
-[upgrade-value.md](research/upgrade-value.md). What does nothing for the job, or less than 0.01% for 1M coins, is left out and only counted
+[upgrade-value.md](research/upgrade-value.md). On weapons and armor for fighting only damage and defense count. What does nothing for the job, or less than 0.01% for 1M coins, is left out and only counted
 (`4 of little use left out`). What nobody can judge (accessories, a piece without stats) follows by price. The sum is in the title (`+` when a part has no price, is
 your choice, or several fit) and how far the purse goes down the list (`purse: first 3 of 9`). Five rows, then
 `+N more` with their sum. A part without a price says `no price` and is never counted as free.

@@ -4,6 +4,7 @@ Newest first. One entry per decision: date, what was decided, why.
 
 - **2026-12-30**: **The best upgrades are those with the most gain per coin** (Marc, #1649: "not just the cheapest upgrade as a lot of upgrades are
   useless"). Missing upgrades and Gear upgrades sort by what a step does for the job of the piece, divided by its price, and leave out what does nothing.
+  On fighting gear only damage and defense count, equally (Marc: "just focus on whatever would raise damage or defense the most on that specific item").
   The estimates behind it are ours: [upgrade-value.md](research/upgrade-value.md).
 - **2026-12-30**: **Using an item never asks, and being rare is no reason to ask** (Marc: "Still way too many rare item protections. It even asks me
   before I drink a god potion"). Consumable and Quick Craft protection are off, salvage and trades ask only about locked items, an NPC sale from 1M

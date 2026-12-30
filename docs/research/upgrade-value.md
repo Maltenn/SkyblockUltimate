@@ -10,7 +10,8 @@ judges, what players with nearly everything say, and what order comes out.
    advice already reads that from a piece (`reforge_jobs.tsv`), the rest follows its type and its own stats. Accessories have no job and are not judged.
 2. **What one more point does.** Stats of one kind add up before they multiply, so a point is worth `100 / total` percent of the outcome: 5 Strength on
    top of 1,000 is +0.5% damage, and 5 damage on a weapon of 355 is +1.4%. The totals are those of a player who has nearly everything
-   (`upgrade_jobs.tsv`). Stats that help the job a little (survival on a damage piece) count for less.
+   (`upgrade_jobs.tsv`). On weapons and armor for fighting **only damage and defense count,
+   both the same** (Marc, 2026-12-30): no drops, XP or mana. Melee damage on a mage weapon counts a tenth, because abilities take nothing from it.
 3. **What a book does** is its own text for every level (`enchant_worth.tsv`) times a share: how often the effect counts. Smite counts for half of
    the hits, Cubism for a tenth. Books that only heal, save coins or add comfort have a `-` and are never recommended.
 4. **Gain divided by coins** is the order. What gives less than 0.01% for 1M coins, or nothing at all, is left out and only counted.
@@ -36,13 +37,13 @@ doubles what its steps are worth, while the steps of one piece often lie a hundr
 
 Bazaar and lowest BIN of 2026-12-30, about 2:15 PM ET, for pieces with a reforge and the usual books. What comes from the Enchantment Table is not listed.
 
-**Hyperion (mage)**: Smite VI +1.0% damage for 66.2k, Looting VI +1.3% drops for 36k, Ultimate Wise V (4 II books) +10% mana for 346.5k, Giant Killer VI +3.0% damage for 857.2k, Critical VI +1.8% melee damage for 63.5k, Ender Slayer VI +0.4% damage for 278.1k, Sharpness VI +3.0% melee damage for 1.6M, Champion +6.7% XP for 4.6M, Recombobulator +0.9% damage for 10.3M, 5 Fuming Potato Books +3.7% melee damage for 7.6M, Prosecute VI +3.0% damage for 79.1M, 2 locked gem slots +0.8% damage for 23.3M, Divine Gift +0.5% drops for no price. Left out: The Art of War, Cleave VI, Cubism VI, First Strike V, Lethality VI, Scavenger V, Thunderlord VI, Venomous VI, Tabasco, Vicious.
+**Hyperion (mage)**: Smite VI +1.0% damage for 66.2k, Giant Killer VI +3.0% damage for 857.2k, Critical VI +1.8% melee damage for 63.5k, Ender Slayer VI +0.4% damage for 278.1k, Sharpness VI +3.0% melee damage for 1.6M, Recombobulator +0.9% damage for 10.3M, 2 locked gem slots +1.3% defense for 23.3M, 5 Fuming Potato Books +3.7% melee damage for 7.6M, Prosecute VI +3.0% damage for 79.1M. Left out: The Art of War, Cleave VI, Cubism VI, First Strike V, Lethality VI, Looting VI, Scavenger V, Thunderlord VI, Ultimate Wise V, Venomous VI, Champion, Divine Gift, Tabasco, Vicious.
 
-**Terminator (damage)**: Looting VI +1.3% drops for 36k, Overload IV (4 I books) +3.1% damage for 3.6M, 5 Fuming Potato Books +3.7% damage for 7.6M, Soul Eater IV (4 I books) +2.0% damage for 4.1M, Toxophilite +1.0% damage for 4.8M, Vicious +1.7% damage for 13.6M, Power VII +3.0% damage for 89.4M, Tabasco +0.3% damage for 8.5M, The Art of War +0.5% damage for 24.3M, Divine Gift +0.5% drops for no price. Left out: Cubism VI, Snipe IV.
+**Terminator (damage)**: Overload IV (4 I books) +3.1% damage for 3.6M, 5 Fuming Potato Books +3.7% damage for 7.6M, Soul Eater IV (4 I books) +2.0% damage for 4.1M, Toxophilite +1.0% damage for 4.8M, Vicious +1.7% damage for 13.6M, Power VII +3.0% damage for 89.4M, Tabasco +0.3% damage for 8.5M, The Art of War +0.5% damage for 24.3M. Left out: Cubism VI, Looting VI, Snipe IV, Divine Gift.
 
-**Necron Chestplate (damage)**: Ancient reforge (Precursor Gear) +4.4% damage for 764.1k, Vivacious Vitality +0.1% damage for 150k, Last Stand IV (2 II books) +0.5% survival for 511.5k, True Protection +0.7% survival for 1.1M, Recombobulator +1.1% damage for 10.3M, 2 Flawless Jasper +0.7% damage for 6.9M, 5 Fuming Potato Books +1.4% survival for 7.6M, Protection VI +0.5% survival for 3.4M, Growth VI +0.4% survival for 3.4M. Left out: The Art of Peace, Counter-Strike.
+**Necron Chestplate (damage)**: Ancient reforge (Precursor Gear) +4.4% damage for 764.1k, Vivacious Vitality +0.1% damage for 150k, Last Stand IV (2 II books) +0.5% defense for 511.5k, True Protection +0.7% defense for 1.1M, 5 Fuming Potato Books +1.4% defense for 7.6M, Protection VI +0.5% defense for 3.4M, Growth VI +0.4% defense for 3.4M, Recombobulator +1.1% damage for 10.3M, 2 Flawless Jasper +0.7% damage for 6.9M, The Art of Peace +1.0% defense for 50.9M, Counter-Strike +0.3% defense for 21.3M. Left out: nothing.
 
-**Storm Chestplate (mage)**: Hardened Vitality +0.1% survival for 141.2k, True Protection +0.7% survival for 1.1M, 5 Fuming Potato Books +1.4% survival for 7.6M, 2 locked gem slots +0.9% damage for 23.3M, Protection VI +0.5% survival for 3.4M, Growth VI +0.4% survival for 3.4M. Left out: The Art of Peace, Counter-Strike, Rejuvenate.
+**Storm Chestplate (mage)**: Hardened Vitality +0.1% defense for 141.2k, True Protection +0.7% defense for 1.1M, 5 Fuming Potato Books +1.4% defense for 7.6M, Protection VI +0.5% defense for 3.4M, Growth VI +0.4% defense for 3.4M, 2 locked gem slots +1.7% defense for 23.3M, The Art of Peace +1.0% defense for 50.9M, Counter-Strike +0.3% defense for 21.3M. Left out: Rejuvenate.
 
 **Titanium Drill (mining)**: Fortune IV +0.7% ore for 9k, Lapidary +0.3% ore for 16k, 1 empty gem slot (Fine Amber) +0.6% speed for 35.7k, 2 locked gem slots +1.9% ore for 9.3M, Prismatic II (1 I book) +0.4% gems for 1.7M, Divan Powder Coating +8.3% speed for 56.1M, 5 Silex +1.7% speed for 17.1M, 5 Polarvoid Books +0.8% speed for 14.9M, Recombobulator +0.4% speed for 10.3M. Left out: Paleontologist.
 
@@ -56,9 +57,9 @@ Bazaar and lowest BIN of 2026-12-30, about 2:15 PM ET, for pieces with a reforge
 
 **AOTV (utility)**: 4 Transmission Tuners +7.0% range for 84.7k, Ultimate Wise V (4 II books) +10% mana for 346.5k. Left out: Recombobulator, 10 Hot Potato Books, 5 Fuming Potato Books, The Art of War, 1 empty gem slot, Sharpness VI, Champion, Divine Gift, Tabasco, Vicious.
 
-**Molten Necklace (damage)**: Prosperity +0.08% survival for 551.9k, 1 star, 2,500 Crimson +0.04% damage for 2.9M. Left out: Recombobulator, 9 more stars, Cayenne, Quantum.
+**Molten Necklace (damage)**: Prosperity +0.08% defense for 551.9k, 1 star, 2,500 Crimson +0.05% defense for 2.9M, Cayenne +0.4% defense for 35.7M. Left out: Recombobulator, 9 more stars, Quantum.
 
-**Goldor Chestplate (tank)**: 10 Hot Potato Books +1.6% survival for 510k, True Protection +0.7% survival for 1.1M, Hardened Vitality +0.06% survival for 141.2k, 5 Fuming Potato Books +0.8% survival for 7.6M, Recombobulator +1.0% survival for 10.3M, 2 locked gem slots +1.1% survival for 22.5M, The Art of Peace +0.7% survival for 50.9M. Left out: Counter-Strike, Rejuvenate.
+**Goldor Chestplate (tank)**: 10 Hot Potato Books +1.6% defense for 510k, True Protection +0.7% defense for 1.1M, Hardened Vitality +0.06% defense for 141.2k, 5 Fuming Potato Books +0.8% defense for 7.6M, Recombobulator +1.0% defense for 10.3M, 2 locked gem slots +1.1% defense for 22.5M, The Art of Peace +0.7% defense for 50.9M. Left out: Counter-Strike, Rejuvenate.
 
 Rebuild the gem amounts with `tools/recipes/build_gems.py`. After a patch adds a book, `UpgradeWorthTest` fails until `enchant_worth.tsv` judges it.
 
