@@ -119,8 +119,8 @@ final class QuestMenus {
         var quests = new ArrayList<Logged>();
         for (MenuItem item : menu.items()) {
             if (item.lore().stream().noneMatch(line -> match(QuestPatterns.STARTED, line.strip()).matches())) continue;
-            var quest = quest(item);
-            if (quest != null) quests.add(quest);
+            var quest = quest(item.name().strip(), item.lore());
+            if (!quest.step().isEmpty()) quests.add(quest);
         }
         // The button is the last to come, so the page is complete with it.
         boolean whole = menu.item("Completed Quests").isPresent() && menu.item("Next Page").isEmpty() && menu.item("Previous Page").isEmpty();
@@ -128,11 +128,29 @@ final class QuestMenus {
         return true;
     }
 
-    /** The first step with a cross, joined from its lines. */
-    private Logged quest(MenuItem item) {
+    /**
+     * The quest under the mouse of "OBJECTIVE COMPLETE", its step empty when all of them have a tick.
+     *
+     * @return null when there is none
+     */
+    Logged objective(String line, List<String> hover) {
+        if (!match(QuestPatterns.OBJECTIVE_DONE, line).matches()) return null;
+        // Every piece of the line can carry the same text.
+        for (String text : hover) {
+            var lines = text.lines().toList();
+            for (int i = 0; i < lines.size(); i++) {
+                var name = match(QuestPatterns.OBJECTIVE_QUEST, lines.get(i));
+                if (name.matches()) return quest(name.group("quest"), lines.subList(i + 1, lines.size()));
+            }
+        }
+        return null;
+    }
+
+    /** The first step with a cross, joined from its lines, or an empty one. The mark decides: a done step can read (0/512). */
+    private Logged quest(String quest, List<String> lines) {
         int done = 0;
         StringBuilder open = null;
-        for (String line : item.lore()) {
+        for (String line : lines) {
             var step = match(QuestPatterns.STEP, line);
             if (step.matches()) {
                 if (open != null) break;
@@ -145,9 +163,8 @@ final class QuestMenus {
             if (!more.matches()) break;
             open.append(' ').append(more.group("more"));
         }
-        if (open == null) return null;
-        String text = open.toString();
-        return new Logged(item.name().strip(), text.endsWith(".") ? text.substring(0, text.length() - 1) : text, done);
+        String text = open == null ? "" : open.toString();
+        return new Logged(quest, text.endsWith(".") ? text.substring(0, text.length() - 1) : text, done);
     }
 
     private boolean completed(Menu menu, QuestBook book) {

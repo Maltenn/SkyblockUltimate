@@ -36,7 +36,7 @@ final class QuestBook {
      */
     record Step(String title, String hint, Where at, Task task, boolean open) {}
 
-    /** A quest of the Quest Log. @param done steps ticked off before this one */
+    /** A quest of the Quest Log. @param step empty when all that we saw were done @param done steps ticked off before this one */
     record Logged(String name, String step, int done) {}
 
     private final Function<String, String> read;
@@ -302,6 +302,19 @@ final class QuestBook {
                 .map(quest -> "\n" + quest.name() + "\t" + quest.step() + "\t" + quest.done()).collect(Collectors.joining()));
     }
 
+    /** One quest went on, as the chat says. Whether it is over when all steps have a tick, the Quest Log says. */
+    void went(Logged quest) {
+        var log = log();
+        boolean followed = quest() != null && same(quest(), quest.name());
+        String talked = read.apply("talked");
+        // A log that was never open stays unread: one quest is not all of them.
+        if (log != null) {
+            String name = logged(quest.name()).map(Logged::name).orElse(quest.name());
+            log(List.of(new Logged(name, quest.step(), quest.done())), false);
+        }
+        write.accept("talked", !followed ? talked : log == null || quest.step().isEmpty() ? "yes" : "");
+    }
+
     Optional<Logged> logged(String quest) {
         var log = log();
         return log == null ? Optional.empty() : log.stream().filter(known -> same(known.name(), quest)).findFirst();
@@ -400,9 +413,9 @@ final class QuestBook {
     private Step now(String quest, String here) {
         var known = known(quest);
         var logged = logged(quest).orElse(null);
-        if (logged != null && read.apply("talked").isEmpty()) return new Step(logged.step(), logged.done() < 2 ? known.map(Quest::hint).orElse("") : "",
+        if (logged != null && !logged.step().isEmpty() && read.apply("talked").isEmpty()) return new Step(logged.step(), logged.done() < 2 ? known.map(Quest::hint).orElse("") : "",
                 person(logged.step(), known.map(Quest::at).map(Where::island).orElse(""), here), null, false);
-        if (known.isEmpty() || !read.apply("talked").isEmpty())
+        if (logged != null || known.isEmpty() || !read.apply("talked").isEmpty())
             return new Step("Open /quests", "It shows your next step", null, null, true);
         var at = known.get().at();
         return new Step(at == null ? quest : "Talk to " + person(at.name()), known.get().hint(), at, null, false);

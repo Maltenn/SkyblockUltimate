@@ -30,12 +30,18 @@ public final class QuestPatterns {
     /** A step of a quest; what comes after the open one is not listed. VERIFIED */
     public static final TextPattern STEP = TextPattern.of("lore.world.quest_step",
             "\\s*(?<mark>[✔✖])\\s+(?<step>\\S.*?)\\s*", " ✔ Talk to Shaggy.", " ✖ Kill an Arachne's Keeper.",
-            " ✖ Races Completed: 12/96", " ✖ Search for the Hidden Relics. (11/28)");
+            " ✖ Races Completed: 12/96", " ✖ Search for the Hidden Relics. (11/28)", " ✔ Collect Dark Oak Logs. (0/512)");
     /** The rest of a step that did not fit in one line. VERIFIED */
     public static final TextPattern MORE = TextPattern.of("lore.world.quest_step_more",
             "\\s{3,}(?<more>[^\\s✔✖].*?)\\s*", "     Talisman.", "     Adventurer.");
     /** VERIFIED */
     public static final TextPattern STARTED = TextPattern.of("lore.world.quest_started", "Started:", "Started:");
+    /** Chat after a step. Only the text under the mouse names the quest. Source: live recording of 2026-12-30. VERIFIED */
+    public static final TextPattern OBJECTIVE_DONE = TextPattern.of("chat.world.quest_objective_done",
+            "\\s*OBJECTIVE COMPLETE\\s*", "  OBJECTIVE COMPLETE");
+    /** First line under the mouse; the steps follow as in the Quest Log. Source: live recording of 2026-12-30. VERIFIED */
+    public static final TextPattern OBJECTIVE_QUEST = TextPattern.of("chat.world.quest_objective_name",
+            "\\s*Quest: (?<quest>\\S.*?)\\s*", "Quest: Smeltin' Time");
     /**
      * A task on the page of one chapter that is done. Source: a video of the release day shows CLAIMED (no reference for the
      * others, which are the game's usual words for it); UNVERIFIED
@@ -45,5 +51,5 @@ public final class QuestPatterns {
             "CLAIMED", "COMPLETE", "COMPLETED!", "✔ Completed", "Click to claim!", "You have completed this task!");
 
     public static final List<TextPattern> ALL = List.of(CHAPTERS, QUEST_LOG, COMPLETED, CHAPTER, COUNT, NOT_BEGUN, STEP, MORE, STARTED,
-            TASK_DONE);
+            OBJECTIVE_DONE, OBJECTIVE_QUEST, TASK_DONE);
 }

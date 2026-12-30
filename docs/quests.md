@@ -26,6 +26,8 @@ and a small card shows the step to do now, with the way there. Issue #1687. Noth
   an item is held or a set worn. Only on islands whose menu was read once. The rest is yours to tick: `/sbu quests next`.
 - When a menu knows of fewer done tasks than we do, the menu is right and our ticks of that chapter go.
 - A quest that was in the Quest Log and is not any more is done. When the sidebar had the step we show and goes on, the card asks for `/quests`.
+- "OBJECTIVE COMPLETE" in chat names its quest and steps only in the text under the mouse; from there the card goes on by itself. When all steps have
+  a tick, the card asks for `/quests`, which says whether the quest is over. The ✔ or ✖ decides, never the count: a done step can read "(0/512)".
 - `/sbu quests <name>`, `next`, `skip` (another task first), `stop`. Progress is kept per profile. The mod never clicks, warps or types for you.
 
 Values: `world.quests_name`, `world.quests_step`, `world.quests_done`, `world.quests_total`, absent while nothing is followed. Triggers:
@@ -49,6 +51,6 @@ A task without a goal is ticked by hand or by the menu: "Catch Verdant Shards" d
 
 ## Not checked live
 
-The menu Chapters, an island's page and the Quest Log are proven by the live recording of 2026-12-14. **The page of a single chapter and the page
+The menu Chapters, an island's page and the Quest Log are proven by the live recording of 2026-12-14, the Quest Log again and "OBJECTIVE COMPLETE" by one of 2026-12-30. **The page of a single chapter and the page
 Completed Quests were never recorded.** A chapter's page is known by the names of its tasks, a done one by a lime icon or words such as CLAIMED. When no
 task on it reads as done although the game counts some, the page is left alone and the player ticks by hand. Playtest step `quests`.

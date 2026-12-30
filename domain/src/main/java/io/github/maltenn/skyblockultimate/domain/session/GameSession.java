@@ -251,6 +251,7 @@ public final class GameSession {
         patterns.observed("SkyHanni KuudraApi.kt chat.complete", GuidePatterns.KUUDRA_DOWN);
         patterns.observed("live recording 2026-12-14", QuestPatterns.CHAPTERS, QuestPatterns.QUEST_LOG, QuestPatterns.CHAPTER, QuestPatterns.COUNT,
                 QuestPatterns.NOT_BEGUN, QuestPatterns.STEP, QuestPatterns.MORE, QuestPatterns.STARTED);
+        patterns.observed("live recording 2026-12-30", QuestPatterns.OBJECTIVE_DONE, QuestPatterns.OBJECTIVE_QUEST);
         patterns.unverified(QuestPatterns.COMPLETED, QuestPatterns.TASK_DONE);
         patterns.observed("Skyblocker DungeonManager.java, Odin ExtraStats.kt", InFight.TEAM_SCORE);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);

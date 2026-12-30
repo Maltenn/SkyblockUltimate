@@ -149,8 +149,9 @@ final class QuestList extends StepList {
     }
 
     private void running(Rows page, QuestBook.Logged quest) {
-        page.add(BOOK, quest.name(), quest.name().equals(book.quest()) ? "Now" : "", quest.step(), "Follow",
-                tip(BOOK, quest.name(), quest.step()), () -> leave(() -> host.follow(quest.name())));
+        String step = quest.step().isEmpty() ? "Open /quests" : quest.step();
+        page.add(BOOK, quest.name(), quest.name().equals(book.quest()) ? "Now" : "", step, "Follow",
+                tip(BOOK, quest.name(), step), () -> leave(() -> host.follow(quest.name())));
     }
 
     /** Quests we know of that do not run. Whether they were done long ago is only known once Completed Quests was open. */

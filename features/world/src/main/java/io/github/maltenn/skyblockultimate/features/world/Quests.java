@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.XpTasks;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -199,6 +200,13 @@ public final class Quests implements Feature, ModCommands.Command {
                 context.own(chat.on(id, pattern, caught -> happened(Goal.CATCH, creature))));
         for (var source : CAUGHT) context.own(chat.on(id, source.pattern(), match ->
                 ShardLines.read(source, match).ifPresent(gain -> happened(Goal.SHARD, gain.name()))));
+        context.on(ChatReceived.class, line -> {
+            var quest = profile() ? menus.objective(line.text(), line.hover()) : null;
+            if (quest == null) return;
+            if (book.quest() != null && same(book.quest(), quest.name())) onStep = false;
+            book.went(quest);
+            settle();
+        });
         context.on(InventorySnapshot.class, inventory -> held(Goal.OWN, inventory.slots().values()));
         context.on(WornSnapshot.class, worn -> held(Goal.WEAR, worn.slots().values()));
     }

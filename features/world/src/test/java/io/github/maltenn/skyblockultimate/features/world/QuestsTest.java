@@ -250,6 +250,31 @@ class QuestsTest {
         assertTrue(type(name).contains("is done"));
     }
 
+    @Test
+    void theChatSaysThatAStepIsDone() {
+        String name = "Smeltin' Time";
+        log(name, "Craft a Smelting Talisman.");
+        type(name);
+        assertEquals("Craft a Smelting Talisman", step());
+        objective("Quest: " + name, "", " ✔ Talk.", " ✔ Craft a Smelting Talisman. (0/1)", " ✖ Place the Smelting Talisman in your",
+                "    Accessory Bag.", "", "Click to view your Quest Log!");
+        assertEquals("Place the Smelting Talisman in your Accessory Bag", step());
+        objective("Quest: Another", "", " ✖ Do that.");
+        assertEquals("Place the Smelting Talisman in your Accessory Bag", step());
+        objective("Quest: " + name, "", " ✔ Craft a Smelting Talisman.", " ✔ Place the Smelting Talisman in your", "    Accessory Bag.",
+                " ✔ Travel to the Golemforge.", "", "Click to view your Quest Log!");
+        assertEquals("Open /quests", step());
+        assertEquals(State.OPEN, quest(name).state(), "only the log says that it is over");
+        log("Another", "Do that.");
+        assertEquals(State.DONE, quest(name).state());
+        assertTrue(card().isEmpty());
+    }
+
+    private void objective(String... hover) {
+        game.accept(new Facts.Chat(GameText.of("  OBJECTIVE COMPLETE"), false, List.of(String.join("\n", hover))));
+        game.ticks(2);
+    }
+
     private void log(String quest, String step) {
         menu("Quest Log", item(11, "minecraft:paper", quest, " ✔ Talk.", " ✖ " + step, "", "Started:", "1 day ago"),
                 item(50, "minecraft:book", "Completed Quests"));
