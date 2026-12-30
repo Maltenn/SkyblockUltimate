@@ -232,11 +232,8 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         timeFee = time.map(ListingTime::coins).orElse(0L);
         listed = bin ? item : null;
         int level = item.pet().map(AuctionUndercut::level).orElse(1);
-        String step = "+" + (level < 200 ? 100 : 200);
-        String trained = prices.exactKey(item) + step;
-        // Nobody sells one like it with this skin: then the price without a skin is the nearest.
-        if (prices.lowestBin(trained).isEmpty()) trained = prices.priceKey(item) + step;
-        boolean known = level >= 100 && prices.lowestBin(trained).isPresent();
+        String trained = prices.exactKey(item);
+        boolean known = trained.contains("+");
         var like = ListingPrice.of(item, prices, upgrades);
         String key = known ? trained : like.key();
         // The lowest BIN of a pet is one of level 1, far below what a trained one brings.
