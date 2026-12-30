@@ -48,6 +48,10 @@ public final class CommissionRoute implements Feature {
     private static final String VEINS = "Glacite ";
     /** Emissaries take commissions from Milestone I on (docs/game/guides/commissions.md). */
     private static final int EMISSARIES_AFTER = 5;
+    /** So much further than {@link #RADIUS} a stop counts as left. Players run or teleport through one: no line back to it. */
+    private static final int PASSED = 10;
+    /** In the air, or while a new way is worked out, none is known for a moment: the last one to the same stop stays. */
+    private static final long KEEP_MILLIS = 2_000;
     public static final ValueKey<String> ROUTE = ValueKey.of(ID, String.class);
     public static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
     public static final ValueKey<Long> DISTANCE = ValueKey.of(ID + "_next_distance", Long.class);
@@ -86,6 +90,8 @@ public final class CommissionRoute implements Feature {
     private GuideLines.Line ground;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
+    private Vec3 wayTo;
+    private long waySeen;
     private ValuePublisher<String> route, next;
     private ValuePublisher<Long> distance, stops, unknown, placeless, handInDistance;
     private ValuePublisher<Boolean> returning, leads;
@@ -280,9 +286,16 @@ public final class CommissionRoute implements Feature {
         boolean waits = ground.waits();
         boolean wanted = p != null && !plan.isEmpty() && settings.get(MARKERS);
         var next = wanted && !waits && !arrived ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
+        if (!next.isEmpty()) {
+            wayTo = plan.getFirst().pos();
+            waySeen = clock.millis();
+        } else if (wanted && !waits && !arrived && !way.isEmpty() && plan.getFirst().pos().equals(wayTo)
+                && clock.millis() - waySeen <= KEEP_MILLIS) {
+            next = way;
+        }
         // While another guide leads it stays settled which of the two, the gem veins or this one, is back afterwards.
-        boolean ours = !plan.isEmpty() && !(next.isEmpty()
-                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith(VEINS));
+        boolean ours = !plan.isEmpty() && (arrived && ground.leads() || !(next.isEmpty()
+                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith(VEINS)));
         if (!waits || plan.isEmpty()) leads.set(ours);
         // At the stop the line stays ours: a few steps out of it and back bring no other one.
         if (!wanted || !ours) ground.rest();
@@ -374,12 +387,13 @@ public final class CommissionRoute implements Feature {
             for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
         }
         String previous = plan.isEmpty() ? "" : plan.getFirst().place();
+        Vec3 before = plan.isEmpty() ? null : plan.getFirst().pos();
         plan = origin == null ? List.of() : RoutePlanner.plan(origin, needs, 6, nearest(needs));
         walk.end();
         missing = gaps.entrySet().stream().map(e -> "? " + e.getKey() + ": " + String.join(", ", e.getValue())).toList();
         draw();
         String first = plan.isEmpty() ? "" : plan.getFirst().place();
-        if (!first.equals(previous)) arrived = false;
+        if (!first.equals(previous) || !plan.isEmpty() && !plan.getFirst().pos().equals(before)) arrived = false;
         if (first.isEmpty()) {
             next.clear();
             distance.clear();
@@ -434,7 +448,7 @@ public final class CommissionRoute implements Feature {
             lines.addAll(missing);
             route.set(String.join("\n", lines));
         }
-        boolean inside = blocks <= settings.get(RADIUS);
+        boolean inside = blocks <= settings.get(RADIUS) + (arrived ? PASSED : 0);
         if (inside && !arrived) {
             triggers.fire(Id.of(ID + "_arrived"), Map.of("place", first.place(),
                     "commission", String.join(", ", first.commissions())));

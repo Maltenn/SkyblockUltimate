@@ -103,6 +103,7 @@ class WalkedWayTest {
         game.ticks(10);
         assertWay();
         learning.close();
+        now += 2_500;
         game.ticks(10);
         assertEquals(List.of(), lines(), "no straight line where there was none before");
         tab();
@@ -146,6 +147,7 @@ class WalkedWayTest {
         assertLine(ROUTE, "the commission route");
         // No way is known any more: the bundled place does not count, a vein the player saw does.
         mapped.close();
+        now += 2_500;
         game.ticks(20);
         assertEquals(List.of(), lines());
         player.walk(45.5, 308.5);

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -18,11 +19,17 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 
 /**
  * Commissions (roadmap area 7, feature 1) from the {@link CommissionBoard}: each
@@ -66,6 +73,8 @@ public final class Commissions implements Feature {
     }
 
     private final Map<String, Progress> progress = new LinkedHashMap<>();
+    /** Said by the chat before any list named them, in small letters: the list is no news then. */
+    private final Set<String> told = new HashSet<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -80,26 +89,35 @@ public final class Commissions implements Feature {
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         progress.clear();
+        told.clear();
 
         Runnable publishRate = () -> {
             session.set(Math.round(tracker.session("done")));
             perHour.set(Math.round(tracker.perHour("done")));
         };
         context.own(tracker.onReset(publishRate));
+        Consumer<String> finish = name -> {
+            tracker.count("done", 1);
+            triggers.fire(Id.of("mining.commission_done"), Map.of("name", name));
+            if (settings.get(DONE_ALERT)) {
+                boolean callable = values.get(CallKey.HAND_IN).orElse(false);
+                alerts.notice("minecraft:writable_book", name + " done"
+                        + (callable ? " · /call " + CallKey.MISMYLA : ""), callable ? 4 : 2);
+                alerts.sound(Alerts.Sound.BELL);
+            }
+        };
+        // "Mineshaft Explorer" is done on joining the mineshaft, before the first tab list there.
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), CallPatterns.COMPLETE, match -> {
+            String shouted = match.group("name").strip().toLowerCase(Locale.ROOT);
+            if (progress.keySet().stream().anyMatch(shouted::equalsIgnoreCase) || !told.add(shouted)) return;
+            finish.accept(titled(shouted));
+            publishRate.run();
+        }));
         CommissionBoard.watch(context, widget -> {
             if (widget.isEmpty()) {
                 return;
             }
-            for (String name : read(widget.get(), clock.instant())) {
-                tracker.count("done", 1);
-                triggers.fire(Id.of("mining.commission_done"), Map.of("name", name));
-                if (settings.get(DONE_ALERT)) {
-                    boolean callable = values.get(CallKey.HAND_IN).orElse(false);
-                    alerts.notice("minecraft:writable_book", name + " done"
-                            + (callable ? " · /call " + CallKey.MISMYLA : ""), callable ? 4 : 2);
-                    alerts.sound(Alerts.Sound.BELL);
-                }
-            }
+            read(widget.get(), clock.instant()).forEach(finish);
             list.set(text());
             publishRate.run();
         });
@@ -123,16 +141,25 @@ public final class Commissions implements Feature {
             Progress old = progress.get(name);
             if (old == null || percent < old.percent()) {
                 next.put(name, new Progress(percent, now, percent, now));
+                if (percent >= 100) told.remove(name.toLowerCase(Locale.ROOT));
             } else {
                 next.put(name, new Progress(old.firstPercent(), old.firstSeen(), percent, now));
-                if (percent >= 100 && !old.done()) {
+                if (percent >= 100 && !old.done() && !told.remove(name.toLowerCase(Locale.ROOT))) {
                     finished.add(name);
                 }
             }
         }
         progress.clear();
         progress.putAll(next);
+        told.removeIf(name -> next.keySet().stream().noneMatch(name::equalsIgnoreCase));
         return finished;
+    }
+
+    /** The chat shouts the name in capitals. */
+    private static String titled(String name) {
+        return Arrays.stream(name.split(" ")).filter(word -> !word.isEmpty())
+                .map(word -> word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1))
+                .collect(Collectors.joining(" "));
     }
 
     long finished() {

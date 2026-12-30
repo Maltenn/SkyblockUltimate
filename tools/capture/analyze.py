@@ -24,6 +24,7 @@ import bisect
 import collections
 import gzip
 import json
+import math
 import os
 import re
 import statistics
@@ -37,6 +38,7 @@ INSTANCES = (
     "PrismLauncher/instances/SkyblockUltimate-Dev/minecraft",
 )
 TICK = 0.05
+THERE = 14     # blocks; the guides end their line at 12, and the position is up to 0.2 s old
 NEAR = 28      # blocks; the mod reads mobs up to 48 away
 FOLLOW = 20.0  # seconds in which a change still counts as an answer to a line
 MANY = 3       # times something must be seen before it is called a pattern
@@ -140,6 +142,7 @@ class Session:
         self.waits = collections.defaultdict(list)          # name -> seconds
         self.network = collections.defaultdict(list)        # island -> (window s, ticks, longest gap ms, pings)
         self.guides = []                                    # the line along the ground: (t, owner, steps, end)
+        self.reached = set()                                # when a line ended because the player was there
         self.shown = []                                     # what the mod showed: (t, kind, id, text)
         self.spawns = collections.defaultdict(collections.Counter)   # (island, what) -> place -> times
         self.length = seconds(facts[-1]) - seconds(facts[0]) if facts else 0
@@ -161,7 +164,7 @@ class Session:
     def _walk(self):
         tab, side, menu, title = None, None, None, ""
         island, opened, clicked, command, joined, joined_tab = "", None, None, None, None, False
-        known, settled, stood = set(), 0, None
+        known, settled, stood, feet, goal = set(), 0, None, None, None
         for f in self.facts:
             t, kind, body = seconds(f), f["type"], f["fact"]
             if kind == "chat":
@@ -260,8 +263,14 @@ class Session:
                 if stood and (here[0] - stood[0]) ** 2 + (here[1] - stood[1]) ** 2 > 64:
                     settled = max(settled, t + 2)      # a teleport brings its surroundings into view
                 stood = here
+                feet = (body["x"], body["y"], body["z"])
             elif kind == "guide":
-                self.guides.append((t, body["owner"], body["steps"], (body["x"], body["y"], body["z"])))
+                end = (body["x"], body["y"], body["z"])
+                self.guides.append((t, body["owner"], body["steps"], end))
+                if body["steps"]:
+                    goal = end
+                elif goal and feet and math.dist(goal, feet) < THERE:
+                    self.reached.add(t)
             elif kind == "entities":
                 for e in body["entities"]:
                     self._spawn(e, body, island, known, t < settled)
@@ -446,7 +455,7 @@ def reactions(sessions):
 
 
 def trail_waits(sessions):
-    """How long a guide has the lead and shows no way: the time a new trail takes to appear."""
+    """How long a guide has the lead and shows no way: the time a new trail takes to appear. At its goal it needs none."""
     waits = collections.defaultdict(list)
     for s in sessions:
         since = None
@@ -455,7 +464,7 @@ def trail_waits(sessions):
                 if since and steps and since[1] == owner and t - since[0] < 30:
                     waits[f"guide line {owner}: no way drawn"].append(t - since[0])
                 since = None
-            elif since is None or since[1] != owner:
+            elif t not in s.reached and (since is None or since[1] != owner):
                 since = (t, owner)
     return waits
 
