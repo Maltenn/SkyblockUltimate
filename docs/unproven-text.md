@@ -200,6 +200,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Park quests | ✖ Into the Woods | On a profile without the Park, open SkyBlock Leveling, Tasks, Story (`foraging.park_quests`) | Quest card does not know the Park quest is still open |
 | Visitor shopping list | Wheat x2 (Missing) in the offer lore | Open a visitor whose items you lack (`garden.visitors`) | Single missing items are not marked, own stock is still compared |
 | Garden level | Earn Garden experience by as the first lore line of the Garden icon in the SkyBlock Menu | Open the SkyBlock Menu in the Garden and hover the Garden icon (`garden.level_stereo`) | Garden XP is not read from that one menu (Desk and Garden Levels are proven) |
+| Chat | 10 and one icon glyph above the hotbar | Fight with stacking armor and look above the hotbar: no small box with a number (`crimson.armor_stacks`) | A small stat still pops up above the hotbar, or something that matters is hidden there |
 | Rabbit collection | COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit | Open a page of Hoppity's Collection in /cf (`events.hoppity_collection`) | Opening the collection does not store rabbits by rarity |
 | Hoppity eggs | The Egglocator's first particle is within 5 blocks of the eyes, and the trail is 6 or more long | Use the Egglocator in spring while recording and see one Egg mark (`events.hoppity_locator`) | No Egg mark after using the Egglocator |
 | Chocolate Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
@@ -207,7 +208,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
-| Chat | 10 and one icon glyph above the hotbar | Fight with stacking armor and look above the hotbar: no small box with a number (``) | A small stat still pops up above the hotbar, or something that matters is hidden there |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (225, 10 off by default)
