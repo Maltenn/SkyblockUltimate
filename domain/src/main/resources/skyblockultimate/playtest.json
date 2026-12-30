@@ -8872,13 +8872,15 @@
           "todo": [
             "Use the Plant Diagnostics Tool on a growing crop",
             "Check a harvestable crop and a dry one if available",
-            "Use it on a second crop and compare Next Stage"
+            "Use it on a second crop and compare Next Stage",
+            "Turn on Hide Magic Jellybeans beside one"
           ],
           "judge": [
             "Panel Greenhouse row = Next Stage in the menu",
             "Beacon: green harvestable, amber drops only, red growing",
             "Bucket green if watered or no water needed. Log dry lore",
-            "Same Next Stage on both crops, or a timer per crop?"
+            "Same Next Stage on both crops, or a timer per crop?",
+            "Only the Jellybean heads are gone, other plants stay"
           ],
           "features": [
             "farm-greenhouse"
@@ -11920,7 +11922,7 @@
           ],
           "judge": [
             "Nothing shows before the throw",
-            "Bounces match the number in chat",
+            "Bounces match the action bar and the number in chat",
             "The ring sits where the ball comes down",
             "The ring follows your ball, not another one",
             "Session treats match your inventory",
@@ -12085,7 +12087,8 @@
             "No guess after a failed use",
             "Treasure burrows still show as Treasure",
             "Note how many trail particles one use sends",
-            "Cast hint names a place that really helps"
+            "Cast hint names a place that really helps",
+            "Find all chains: each guess stays, ends at seven"
           ],
           "features": [
             "diana-spade"
@@ -12164,7 +12167,8 @@
             "No guess after the last burrow of a chain",
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
-            "Note the three arrow colors and their distances"
+            "Note the three arrow colors and their distances",
+            "The Guess with the highest percent is mostly right"
           ],
           "features": [
             "diana-arrow"

@@ -26,6 +26,9 @@ class ShopPatternsTest {
             assertTrue(PESTS.compiled().matcher("40" + gap + "Pests").matches());
             assertTrue(COINS.compiled().matcher("1" + gap + "Coin").matches());
         }
+        // A category of two pages says so in front (SkyHanni 901c2b2).
+        assertEquals("Farming Essentials", ShopRead.kind("(1/2) SkyMart Farming Essentials").orElseThrow().page());
+        assertEquals("Farming Essentials 2", ShopRead.kind("(2/2) SkyMart Farming Essentials").orElseThrow().page());
         assertEquals("Pests", ShopRead.kind("SkyMart Pests").orElseThrow().page());
         for (String s : List.of("SkyMart", "Anita's Shop", "Pesthunter")) assertTrue(ShopRead.kind(s).isEmpty());
     }

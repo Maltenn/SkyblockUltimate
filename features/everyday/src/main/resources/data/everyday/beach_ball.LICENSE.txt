@@ -1,6 +1,7 @@
 The two head skins in BeachBallSkins.java (NORMAL_BEACH_BALL and GIANT_BEACH_BALL, each decoded from base64 to its hash)
 come from constants/Skulls.json in the SkyHanni data repository
-(https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
+(https://github.com/SkyHanniStudios/SkyHanni-REPO, commit 0ef140b4d96d80c5a61759e56622d483d2de324a;
+GIANT_BEFORE from commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
 
 MIT License
 

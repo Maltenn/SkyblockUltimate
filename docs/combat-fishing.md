@@ -4383,8 +4383,8 @@ the card alone when the mobs stood too far away to count. The totals last over w
   default, maximum one trillion). The `combat.damage_best` trigger supplies `amount` and
   `previous` only when a live hit beats an existing profile record.
 
-`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss or
-Ashfang) or always. The card keeps counting.
+`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss,
+Ashfang or any Minos Inquisitor, King Minos, Manticore or Sphinx, whose health everybody around reads) or always. The card keeps counting.
 
 Outside #355 are per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
@@ -6402,9 +6402,9 @@ new points agree. After eight points without a match, a cubic fit can instead
 show a flat search area. **Guess ~6** means an estimated six-block radius.
 Noise can put the burrow outside that area, especially on long trails.
 
-When several blocks still fit, those on a known grass block of the Hub come first (`hub_spots.bin.gz`, SBO,
-Apache-2.0). That names one block sooner, also in chunks you have not loaded. If none of them is on the
-map, all of them stay possible.
+When several blocks still fit, those players have dug burrows on come first (`burrow_frequency.bin.gz`, SBO,
+Apache-2.0: about 18,000 blocks of the Hub and how often a burrow is on each). That names one block sooner, also in
+chunks you have not loaded. If none of them is on the list, all of them stay possible.
 
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. For a search area a find within the area does,
@@ -6426,8 +6426,13 @@ With `cast_advice` (on), the card says where the next cast can still find someth
 **New burrow: cast here** or **cast from Castle**; the key for the suggested warp goes there. It appears outside a chain, after a cast
 that pointed at a burrow you already had, or once nothing is left to dig. Outside a chain the
 spade points at the burrow nearest to you (measured by SBO), so each cast also rules out the
-ground closer to you. Only your own casts, the burrows already marked and the known warp
-landings count. Nothing is revealed or sent.
+ground closer to you. Places are weighed by how often burrows are on the ground that is still open around them.
+Only your own casts, the burrows already marked, that list and the known warp landings count. Nothing is revealed or sent.
+
+With `all_chains` (off, for players who want all seven chains before they dig) the card says so from the start and goes on until
+seven burrows or guesses are known, or four casts in a row bring nothing new. Until then each guess stays on the route
+instead of making room for the next. It begins again when a chain is finished and rests inside one. SBO's **Look For Max
+Chains** also picks places between the warps to fly to; ours names only where you stand and the warps.
 `diana.cast_from` holds `here` or the warp.
 
 Under `world.diana_burrows.`, `guess` starts on and an empty `guess_color`
@@ -6457,8 +6462,9 @@ From the dug block centre, follow the shaft direction in 3D to the measured Hub
 boundary. Step by whole blocks along the shortest axis spanning at least a block.
 Keep in-band block centres within 0.00001 block of the line per block travelled.
 Blocks on a mapped grass block of the Hub are tried first, the others only when none of those is left.
-Only the nearest remaining candidate joins the route. **Guess 1/3** shows its
-position among alternatives. A unique candidate sets exact. All arrow stops have
+Only the nearest remaining candidate joins the route. **Guess 62%** says how
+likely it is, from how often burrows are on each block that is left; the most likely one leads, not the nearest. On
+ground nobody is known to have dug on, **Guess 1/3** shows its position among the alternatives. A unique candidate sets exact. All arrow stops have
 zero radius.
 
 Every four ticks we check the current candidate and up to 31 more. Unloaded
@@ -6833,7 +6839,8 @@ Everything stays local. Nothing is sent to the server.
 
 Only one of the two cats takes damage at a time. The server shows angry villager particles above that one and moves
 them after every hit. **Mark the lynx you can hit** (`lynx`, on) outlines it in green, never through walls, and drops the mark
-a second after the last particle. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
+a second after the last particle. While a cat has the outline its own particles are hidden, because they cover it and say the same
+(`lynx_particles`, on); without a mark they stay. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
 from SBO (`LynxHighlight.kt`, Apache-2.0). Cats are read only after such a particle. Not checked live.
 
 ### Phases and warnings
@@ -8492,13 +8499,15 @@ of the bundled list is read, shown or counted.
 ### Rounds
 
 Things you visit one after the other are a round: `/sbu area safari bells` leads to a bell, on arrival to the next, and ends after the
-last. There are 25 on thirteen islands: Safari Bells, Hideyho Spots, Floor Drops, Fishing Hotspots, Wormholes, Hideonleafs, Hideonsuns,
+last. There are 26 on fourteen islands: Safari Bells, Hideyho Spots, Floor Drops, Fishing Hotspots, Wormholes, Hideonleafs, Hideonsuns,
 Honeyhives, Protected Trees, Pangolin and Sanger Spots, Golem Spawns, Crimson Minibosses, Blood Effigies,
-Rift Eyes and Emissaries. Fairy Souls, relics, Enigma Souls, the [wooden buttons](#wooden-buttons-worldrift_buttons) and
+Rift Eyes, Emissaries and Spot's Places. Fairy Souls, relics, Enigma Souls, the [wooden buttons](#wooden-buttons-worldrift_buttons) and
 [Montezuma's soul](#montezumas-soul-worldmontezuma) have guides of their own that know what you still miss; the command says so. Hoppity's eggs have [theirs](#hoppity-eggs-worldhoppity_eggs).
 
 - The order is the [round by walking distance](#which-place-a-guide-leads-to) of the soul guides, worked out again when you go somewhere else or tick one off out of turn.
   SkyHanni's `/shnavigateall` keeps its list as it was.
+- **Spot's Places** (`/sbu area spot` in the Gold Mine, for the Feline Scrap) keep the order of the data: the NPC runs on to the next place once you clicked him
+  until he vanishes, so only the first open place counts and leads. Names of such rounds: `AreaRound.IN_ORDER`.
 - **"Visited" means you stood there**, within the guide line's `radius` (3 blocks). No mod we know reads a message about a rung bell, so we cannot tell whether you
   rang it. One you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
 - **Skip and back.** `/sbu area skip` goes on without this one. `/sbu area back` returns to the last one you visited or skipped and stays with it until
@@ -8512,7 +8521,7 @@ A round is a `round` row of the list below, from the source's tags (`ROUNDS` in 
 
 ### Places that come with the mod
 
-`area_places.csv` has 968 names on eighteen islands (139 areas, 139 houses, caves and biomes, 568 NPCs, 97 chosen places and 25 rounds), from the island graphs of
+`area_places.csv` has 968 names on eighteen islands (139 areas, 139 houses, caves and biomes, 567 NPCs, 97 chosen places and 26 rounds), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
 one entrance; mapper notes, landmarks, souls, eggs, most mobs and ores are left out.

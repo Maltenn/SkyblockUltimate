@@ -231,7 +231,7 @@ mixins call `Burrows.INSTANCE.getCloseBurrowDetection()`).
 - **Chains** (`ChainTracker.kt`, `ExpiredChains.kt`, `overlays/Chains.kt`): assigns chain step (e.g. 3/10) to burrows
   and guesses, chain-end color, ongoing chains overlay (up to 7), chain-end "use spade" title.
 - **Spade Guess Optimizer / "Look For Max Chains"** (`SpadeGuessOptimizer.kt`, WIP): ships every possible burrow block in
-  the Hub (`assets/sbo/diana/hub_spots.bin.gz`) and suggests where to stand to find new chains, tracking searched
+  the Hub (`assets/sbo/diana/hub_spots.bin.gz`, since 2026-12-27 `burrow_frequency.bin.gz` with how often each block has a burrow) and suggests where to stand to find new chains, tracking searched
   blocks.
 - **Routing** (`BurrowRoute.kt`): "Group Nearby Burrows" picks the order of the next N stops minimizing total time;
   "Chain Ends Last"; hysteresis to stop the line flickering.

@@ -15,8 +15,8 @@ final class ShopPatterns {
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni AnitaMedalProfit.kt; VERIFIED */
     static final TextPattern ANITA = TextPattern.of(KEY + "anita", "Anita", "Anita");
     /** Source: SkyHanni SkyMartBrassPrice.kt; OBSERVED for the prefix. The page names are SkyMart items in our recording, not titles we saw. */
-    static final TextPattern SKY = TextPattern.of(KEY + "skymart", "SkyMart +(?<page>\\S.*)",
-            "SkyMart Farming Essentials", "SkyMart Pests");
+    static final TextPattern SKY = TextPattern.of(KEY + "skymart", "(?:\\((?<number>\\d+)/\\d+\\) +)?SkyMart +(?<page>\\S.*)",
+            "SkyMart Farming Essentials", "SkyMart Pests", "(1/2) SkyMart Farming Essentials");
     /** Source: SkyHanni PesthunterProfit.kt; OBSERVED (our recording has it only as an item name) */
     static final TextPattern PHILLIP = TextPattern.of(KEY + "pesthunter", "Pesthunter's Wares", "Pesthunter's Wares");
     /** Source: SkyHanni LoreCostUtils.kt trade.click; OBSERVED. "Click to trade!" is also in our recording. */

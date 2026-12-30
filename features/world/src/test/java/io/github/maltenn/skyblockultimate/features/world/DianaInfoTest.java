@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -268,6 +269,10 @@ class DianaInfoTest {
         return new SeenEntity(id, SeenEntity.BODY, LynxMark.CAT, x, 64, 0, .6, .7);
     }
 
+    private Set<RenderLimits.Spot> lynxSpots() {
+        return game.services().renderLimits().current().local().particles();
+    }
+
     private void angry(double x) {
         game.kernel().events().post(new ParticleSent(LynxMark.PARTICLE, new Vec3(x, 65.2, 0), new Vec3(0, 0, 0), 1, false, now));
     }
@@ -284,6 +289,17 @@ class DianaInfoTest {
         cats(4, 7);
         angry(4.1);
         assertEquals(4, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).box().center().x(), .01);
+        // The outline is enough: its particles go, those of anybody else stay.
+        var spot = lynxSpots().iterator().next();
+        assertEquals(4, spot.center().x(), .01);
+        assertEquals(Set.of(LynxMark.PARTICLE), spot.types());
+        settings.set(LYNX_PARTICLES, false);
+        cats(4, 7);
+        assertTrue(lynxSpots().isEmpty());
+        assertEquals(1, shapes().size());
+        settings.set(LYNX_PARTICLES, true);
+        cats(4, 7);
+        assertEquals(1, lynxSpots().size());
         now += 300;
         angry(7);
         cats(4, 7);
@@ -293,6 +309,7 @@ class DianaInfoTest {
         now += 1100;
         cats(5, 5.2);
         assertTrue(shapes().isEmpty());
+        assertTrue(lynxSpots().isEmpty());
         angry(5.1);
         cats(5, 5.2);
         assertTrue(shapes().isEmpty());

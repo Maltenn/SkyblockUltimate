@@ -134,6 +134,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | codex, 2026-12-30 16:06 |
+| 112 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #TBD |
 
 ## Milestones
 

@@ -66,4 +66,15 @@ class CreatureCatalogTest {
         assertEquals(12, fresh.all().size());
         assertFalse(fresh.resolve("New Beast").rare());
     }
+
+    @Test
+    void everyTagOfADianaMobIsReadAndOtherMobsAreRuledOutFirst() {
+        for (var pattern : java.util.List.of(InfoPatterns.TAG, InfoPatterns.HITS))
+            for (String tag : pattern.examples()) assertTrue(catalog.possible(tag), tag);
+        for (var species : catalog.all()) {
+            assertTrue(catalog.possible("[Lv95] Exalted " + species.name().toUpperCase(java.util.Locale.ROOT) + " 1/2❤"));
+        }
+        assertTrue(catalog.possible("[Lv95] Azrael 1/2❤"));
+        assertFalse(catalog.possible("[Lv15] Zombie 100/200❤"));
+    }
 }

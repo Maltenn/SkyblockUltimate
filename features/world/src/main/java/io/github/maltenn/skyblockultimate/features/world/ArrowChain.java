@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.features.world.SpadeCurve.Fit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Only the remaining ordered blocks survive. No terrain history or invalid-block cache. */
@@ -13,16 +14,18 @@ final class ArrowChain {
     private final ArrayList<Fit> blocks;
     private final ArrayList<Subscription> columns = new ArrayList<>();
     private int index = 1;
-    /** Blocks the map has no open grass at. The map can be old, so they count once the others are used up. */
+    /** Blocks nobody is known to have dug a burrow on. The list can be old, so they count once the others are used up. */
     private List<Fit> spare = List.of();
 
     ArrowChain(List<Fit> blocks) { this.blocks = new ArrayList<>(blocks); }
 
-    static ArrowChain onGrass(List<Fit> blocks, HubTerrain terrain) {
-        var grass = terrain.spots(blocks);
-        if (grass.isEmpty() || grass.size() == blocks.size()) return new ArrowChain(blocks);
+    /** The blocks burrows are on most often first. As likely ones keep their order. */
+    static ArrowChain likely(List<Fit> blocks, HubTerrain terrain) {
+        var grass = new ArrayList<>(terrain.spots(blocks));
+        if (grass.isEmpty()) return new ArrowChain(blocks);
+        grass.sort(Comparator.comparingInt(terrain::frequency).reversed());
         var chain = new ArrowChain(grass);
-        chain.spare = blocks.stream().filter(block -> !grass.contains(block)).toList();
+        if (grass.size() < blocks.size()) chain.spare = blocks.stream().filter(block -> !grass.contains(block)).toList();
         return chain;
     }
 
