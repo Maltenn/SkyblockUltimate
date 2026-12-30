@@ -209,6 +209,20 @@ public final class StyledText {
         return out;
     }
 
+    /**
+     * The game's floating text in our font at {@code pixels} screen pixels per letter pixel, as tall as the game's letters.
+     * Scrambled letters, progress bars and signs our font lacks keep the game's.
+     */
+    public static Component floating(FormattedCharSequence text, int pixels) {
+        return component(sink -> text.accept((index, style, codepoint) -> sink.accept(index,
+                !FontDescription.DEFAULT.equals(style.getFont()) || style.isObfuscated() || !UiFonts.covers(codepoint)
+                        || bar(style, codepoint) ? style
+                        : style.withFont(UiFonts.font(style.isBold() ? FLOATING_BOLD : FLOATING, pixels)).withBold(false), codepoint)));
+    }
+
+    private static final TextStyle FLOATING = TextStyle.MEDIUM.withSize(10);
+    private static final TextStyle FLOATING_BOLD = new TextStyle(TextStyle.Weight.SEMIBOLD, 10);
+
     /** {@code text} as a component with the same characters and styles (so the game can wrap it). */
     static Component component(FormattedCharSequence text) {
         MutableComponent out = Component.empty();

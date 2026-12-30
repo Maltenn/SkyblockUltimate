@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMover;
 import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -60,19 +62,18 @@ public final class StatBars {
     static final int BAR_H = 7;
     /** The bar's bottom above the vanilla rows' bottom; the icon, one gp taller each way, ends on it. */
     static final int BAR_LIFT = 1;
-    /** How far the digits reach down into the bar, in gp: they straddle its top edge. */
-    static final float NUMBER_DIP = 2.5f;
+    /** How far the digits reach down into the bar, in gp: onto its outline. */
+    static final float NUMBER_DIP = 1;
     /** Distance from the screen's bottom to the vanilla rows' bottom; the XP bar starts one below. */
     static final int ROWS_BOTTOM = 30;
     /** A hit's trail holds this long before it drains; every new hit restarts the hold. */
     static final long HOLD_NANOS = 400_000_000L;
     private static final long FLASH_NANOS = 110_000_000L;
     private static final long SHIMMER_NANOS = 700_000_000L;
-    private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 10);
-    /** The SkyBlock level between the two bars, the largest of the three numbers. */
-    private static final TextStyle LEVEL = new TextStyle(TextStyle.Weight.SEMIBOLD, 12);
-    /** How far the level reaches down into the experience bar, in gp: to the middle of it. */
-    private static final float LEVEL_DIP = 3.5f;
+    /** Smaller than they were (Marc, 2026-12-30); {@link Sizes#NUMBERS} is on top of it. */
+    private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 8);
+    /** The SkyBlock level between the two bars, a little larger than the two numbers. */
+    private static final TextStyle LEVEL = new TextStyle(TextStyle.Weight.SEMIBOLD, 9);
     /** The outline's eight directions. */
     private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
     private static final int LINE = 0xFF08070C;
@@ -306,7 +307,7 @@ public final class StatBars {
 
     /** Whether the chat reaches over to the health bar at this width. */
     static boolean chatMeetsBar(int screenWidth) {
-        return ChatStyle.reach() > screenWidth / 2f - 91 - 6;
+        return ChatStyle.reach() > screenWidth / 2f - VanillaMover.halfBars() - 6;
     }
 
     /** Whether the health bar replaces the hearts now. */
@@ -461,15 +462,23 @@ public final class StatBars {
         rows(painter, x, top, XP_W, 0, snap(inner * Math.clamp(progress, 0, 1)), XP_ROWS, 0, 0);
         if (level >= 0) {
             String text = Integer.toString(level);
-            TextStyle style = between && UiFonts.smooth() ? LEVEL : VALUE;
-            strong(painter, text, snap(x + (XP_W - MEASURE.width(text, style)) / 2),
-                    digitTop(top + (between ? LEVEL_DIP : NUMBER_DIP), style), style, XP_TEXT);
+            TextStyle style = between ? LEVEL : VALUE;
+            float size = size(style);
+            strong(painter, text, snap(x + (XP_W - MEASURE.width(text, style) * size) / 2), top + NUMBER_DIP, style, size, XP_TEXT);
         }
     }
 
-    /** Where a line of this style starts so that its digits end at {@code line}. */
-    private static float digitTop(float line, TextStyle style) {
-        return snap(line - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * style.size());
+    /**
+     * How much larger or smaller than its style a number is drawn. The game's letters keep whole screen pixels, or their
+     * strokes would be of different widths.
+     */
+    private static float size(TextStyle style) {
+        float size = Sizes.of(Sizes.NUMBERS);
+        if (UiFonts.smooth()) {
+            return size;
+        }
+        int scale = UiFonts.guiScale();
+        return Math.max(1, Math.round(style.scale() * size * scale)) / (scale * style.scale());
     }
 
     /** {@code v} on the device pixel grid. */
@@ -545,46 +554,44 @@ public final class StatBars {
         String v = String.format(Locale.ROOT, "%,d", value);
         String plus = !bar.health && bonus > 0 ? "+" + compact(bonus) : "";
         float gap = plus.isEmpty() ? 0 : 4;
-        float plusWidth = plus.isEmpty() ? 0 : MEASURE.width(plus, VALUE);
-        if (MEASURE.width(v, VALUE) + gap + plusWidth > BAR_W - 4) {
+        float size = size(VALUE);
+        float plusWidth = plus.isEmpty() ? 0 : MEASURE.width(plus, VALUE) * size;
+        if (MEASURE.width(v, VALUE) * size + gap + plusWidth > BAR_W - 4) {
             v = compact(value);
         }
-        float width = MEASURE.width(v, VALUE);
-        float ty = digitTop(top + NUMBER_DIP, VALUE);
+        float width = MEASURE.width(v, VALUE) * size;
+        float line = top + NUMBER_DIP;
         float tx = snap(x + (BAR_W - width - gap - plusWidth) / 2);
         int color = !bar.health ? MANA_TEXT : bonus > 0 ? GOLD_TEXT : low ? LOW_TEXT : HEALTH_TEXT;
         if (!plus.isEmpty()) {
-            strong(painter, plus, snap(tx + width + gap), ty, VALUE, OVERFLOW_TEXT);
+            strong(painter, plus, snap(tx + width + gap), line, VALUE, size, OVERFLOW_TEXT);
         }
-        strong(painter, v, tx, ty, VALUE, color);
+        strong(painter, v, tx, line, VALUE, size, color);
     }
 
-    /**
-     * Where Oxanium's digits sit in a line, as parts of the size: they start 0.19 below the
-     * line's top and are 0.66 tall (measured in the game test at GUI scales 2, 3 and 4).
-     */
-    private static final float DIGIT_TOP = 0.215f;
-    private static final float DIGIT_H = 0.63f;
-    /** The game font's digits: 7 of its 9 pixels, from the line's top. */
-    private static final float GAME_DIGIT_H = 7f / 9f;
+    /** Both fonts stand their digits this far under a line's top, at every size of our own. */
+    private static final float BASELINE = 7;
+
     /**
      * Text with a solid black outline about one gp thick, built from rings one device pixel apart,
      * so it reads over the fill, the empty part and whatever the world shows behind it.
+     *
+     * @param line what its digits stand on
      */
-    private static void strong(MinecraftPainter painter, String text, float x, float y, TextStyle style, int color) {
-        if (!UiFonts.smooth()) {
-            painter.text(text, x, y, style, color, TextShadow.OUTLINE);
-            return;
-        }
-        int scale = UiFonts.guiScale();
-        int thick = Math.max(1, Math.round(scale * 0.75f));
-        for (int ring = 1; ring <= thick; ring++) {
-            for (float[] step : RING) {
-                painter.text(text, x + step[0] * ring / scale, y + step[1] * ring / scale, style, LINE,
-                        TextShadow.NONE);
+    private static void strong(MinecraftPainter painter, String text, float x, float line, TextStyle style, float size, int color) {
+        boolean smooth = UiFonts.smooth();
+        painter.pushTransform(x, snap(line - BASELINE * (smooth ? 1 : style.scale()) * size), size);
+        if (smooth) {
+            float pixel = UiFonts.guiScale() * size;
+            int thick = Math.max(1, Math.round(UiFonts.guiScale() * 0.75f * Math.min(1, size)));
+            for (int ring = 1; ring <= thick; ring++) {
+                for (float[] step : RING) {
+                    painter.text(text, step[0] * ring / pixel, step[1] * ring / pixel, style, LINE, TextShadow.NONE);
+                }
             }
         }
-        painter.text(text, x, y, style, color, TextShadow.NONE);
+        painter.text(text, 0, 0, style, color, smooth ? TextShadow.NONE : TextShadow.OUTLINE);
+        painter.popTransform();
     }
 
     /** {@code 2,450}, {@code 12.4k}, {@code 124k}, {@code 1.2M}. */

@@ -355,6 +355,9 @@ Read the last one before picking up anything the other side started.
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
+- **Sizes (Marc, 2026-12-30):** every part of the screen has a size in percent in the setup tour and under Sizes (`appearance.size`, class `Sizes` in platform/ui). A new part of
+  the screen asks `Sizes.of(...)` when it draws and gets its slider in `style-builder.json`; what the HUD editor can size is mirrored from the layout, never stored twice.
+
 - **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
   ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
   after it, and has nothing to click through.
