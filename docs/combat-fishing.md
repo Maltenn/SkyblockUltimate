@@ -2434,7 +2434,7 @@ becomes the baseline. Only increases above it show as a bonus.
 
 Under `combat.stacks.`, `stacks` and `ferocity` show their respective rows by default.
 `full_alert` (off) announces reaching max once until a drop, with a ping if `sound`
-(on) is enabled. `dropping_alert` (on) warns once at max with `warn_seconds` left
+(on) is enabled. `dropping_alert` (off, since it came 38 times in three hours of slayers) warns once at max with `warn_seconds` left
 (default 1.5, range 0.5–4). `lost_alert` (off) announces a drop from at least three
 to zero. `baseline_seconds` defaults to 30 and accepts 5–300.
 

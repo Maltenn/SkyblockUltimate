@@ -66,6 +66,7 @@ class ArmorStacksTest {
         var dropping = listen("dropping");
         var lost = listen("lost");
         settings.set(FULL_ALERT, true);
+        settings.set(ArmorStacks.DROPPING_ALERT, true);
         settings.set(LOST_ALERT, true);
         values.publish(SkyblockValues.ARMOR_CHESTPLATE).set(new SkyblockItem("CRIMSON_CHESTPLATE", Optional.empty(),
                 "Crimson Chestplate", StackSetsTest.CRIMSON, 1, Optional.empty(), "", false, Optional.empty(),

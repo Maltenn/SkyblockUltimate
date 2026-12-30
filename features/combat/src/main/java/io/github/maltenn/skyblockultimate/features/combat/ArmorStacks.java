@@ -35,7 +35,7 @@ public final class ArmorStacks implements Feature {
     public static final Setting<Boolean> SHOW_STACKS = Setting.toggle(PREFIX + "stacks", true);
     public static final Setting<Boolean> SHOW_FEROCITY = Setting.toggle(PREFIX + "ferocity", true);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", false);
-    public static final Setting<Boolean> DROPPING_ALERT = Setting.toggle(PREFIX + "dropping_alert", true);
+    public static final Setting<Boolean> DROPPING_ALERT = Setting.toggle(PREFIX + "dropping_alert", false);
     public static final Setting<Boolean> LOST_ALERT = Setting.toggle(PREFIX + "lost_alert", false).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(FULL_ALERT);
     public static final Setting<Double> WARN_SECONDS = Setting.number(PREFIX + "warn_seconds", 1.5, .5, 4).more();
