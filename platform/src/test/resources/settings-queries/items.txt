@@ -1,5 +1,7 @@
 bingo minion craft > items.bingo_minions
 # words a player types > feature id
+how do i get more magical power > items.accessories
+craft or buy accessories > items.accessories
 accessory bag missing talismans > items.accessories
 what accessories should i buy next > items.accessories
 cheapest magical power > items.accessories
