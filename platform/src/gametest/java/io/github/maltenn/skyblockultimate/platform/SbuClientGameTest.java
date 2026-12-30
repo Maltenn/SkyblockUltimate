@@ -858,12 +858,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> mod.kernel().features().refresh());
         }
         var sheets = new CritiqueSheets(context, mod, scale);
-        sheets.title();
+        if (CritiquePages.ONLY.isEmpty()) sheets.title();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             sheets.world(world);
         }
-        if (scale == 2) {
+        if (scale == 2 && CritiquePages.ONLY.isEmpty()) {
             // In a world of its own: the first one is still on the server the pictures above were made with.
             try (TestSingleplayerContext world = context.worldBuilder().create()) {
                 context.waitTicks(60);

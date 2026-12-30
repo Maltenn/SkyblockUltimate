@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
+import io.github.maltenn.skyblockultimate.core.ui.page.RankedListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -44,8 +45,10 @@ import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -69,6 +72,9 @@ import net.minecraft.world.item.component.CustomData;
  * {@link CritiqueSheets}. Pictures only; every name and item in them is made up.
  */
 final class CritiquePages {
+    /** {@code -PsbuPages=dyes,storage}: only these groups of pages, and nothing else of the critique. */
+    static final Set<String> ONLY = System.getProperty("sbu.gametest.pages", "").isBlank() ? Set.of()
+            : Set.of(System.getProperty("sbu.gametest.pages").split(","));
     private static final List<Setting<String>> LISTS = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
             Radial.SLICES, PlayerTags.ENTRIES);
     private static final Setting<Boolean> ROOMS = Setting.toggle("dungeons.rooms.enabled", true);
@@ -131,9 +137,9 @@ final class CritiquePages {
             fillPlaces();
             for (String look : Looks.LEVELS) {
                 wear.accept(look);
-                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::accessories, this::areas, this::warps, this::waypoints, this::keys, this::lists,
-                        this::studio, this::sounds, this::itemLook, this::auctions, this::more, this::rooms, () -> styles(look))
-                        .forEach(this::each);
+                groups(look).forEach((name, pages) -> {
+                    if (ONLY.isEmpty() || ONLY.contains(name)) each(pages);
+                });
             }
         } finally {
             close();
@@ -150,6 +156,29 @@ final class CritiquePages {
             context.waitTicks(5);
         }
         if (failed != null) throw failed;
+    }
+
+    private Map<String, Runnable> groups(String look) {
+        var groups = new LinkedHashMap<String, Runnable>();
+        groups.put("storage", this::storage);
+        groups.put("profiles", this::profiles);
+        groups.put("recipes", this::recipes);
+        groups.put("accessories", this::accessories);
+        groups.put("dyes", this::dyes);
+        groups.put("areas", this::areas);
+        groups.put("warps", this::warps);
+        groups.put("waypoints", this::waypoints);
+        groups.put("keys", this::keys);
+        groups.put("lists", this::lists);
+        groups.put("studio", this::studio);
+        groups.put("sounds", this::sounds);
+        groups.put("look", this::itemLook);
+        groups.put("auctions", this::auctions);
+        groups.put("more", this::more);
+        groups.put("rooms", this::rooms);
+        groups.put("styles", () -> styles(look));
+        if (!groups.keySet().containsAll(ONLY)) throw new AssertionError("No such pages: " + ONLY + ", there are " + groups.keySet());
+        return groups;
     }
 
     /** A page that does not open costs its own pictures, not those of the pages after it; the run still fails in the end. */
@@ -297,7 +326,22 @@ final class CritiquePages {
     /** On the bag page that the panels before this have opened. */
     private void accessories() {
         page("ap", "accessory-power");
+        close();
+    }
+
+    /** With a slayer already played for, the years of its boosts, and what each kind of source says. */
+    private void dyes() {
         page("dyes", "dyes");
+        for (String dye : List.of("DYE_AQUAMARINE", "DYE_BYZANTIUM", "DYE_ARCHFIEND", "DYE_NADESHIKO")) {
+            boolean there = client(c -> {
+                if (!(c.gui.screen() instanceof PageScreen<?> screen) || !(screen.page() instanceof RankedListPage list)) return false;
+                list.pick(dye);
+                return list.picked().equals(dye);
+            });
+            if (!there) throw new AssertionError("The page has no " + dye);
+            context.waitTicks(4);
+            shot.accept("dyes-" + dye.substring(4).toLowerCase(Locale.ROOT));
+        }
         close();
     }
 
