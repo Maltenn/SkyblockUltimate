@@ -49,9 +49,11 @@ public final class ItemViewKeys {
         return held(compare);
     }
 
-    /** Whether this press is the compare key, for the pin that Shift makes of it. */
+    /** Whether this press completes Shift and the compare key, in either order: that pins the item. */
     public boolean pins(KeyEvent key) {
-        return compare != null && key.hasShiftDown() && ItemKeys.newPress(key) && compare.matches(key) && usable();
+        if (compare == null || !ItemKeys.newPress(key)) return false;
+        boolean shift = key.key() == InputConstants.KEY_LSHIFT || key.key() == InputConstants.KEY_RSHIFT;
+        return shift ? comparing() : key.hasShiftDown() && compare.matches(key) && usable();
     }
 
     /** A mouse button cannot be asked for while a screen is open, so it counts as no key. */

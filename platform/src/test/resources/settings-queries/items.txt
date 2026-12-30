@@ -81,7 +81,7 @@ how old is my item > items.details
 item creation date > items.details
 midas price paid > items.details
 pet candy used > items.details
-compare armor with what I wear > items.compare
+compare gear with mine > items.compare
 is this item better than mine > items.compare
 item stat difference > items.compare
 dungeon item quality > items.dungeon_quality
