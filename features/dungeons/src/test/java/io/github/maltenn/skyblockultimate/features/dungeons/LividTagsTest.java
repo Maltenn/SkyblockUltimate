@@ -29,6 +29,16 @@ class LividTagsTest {
     }
 
     @Test
+    void theColourOfTheIconsBeforeTheNameDoesNotCount() {
+        var yellow = new Span("\ue07b", 0xffff55, false);
+        String line = "\ue07b\ue073 Livid 7M\u2764";
+        var right = new Tag(1, line, List.of(yellow, new Span("\ue073 Livid 7M\u2764", 0xff5555, false)));
+        assertEquals("✔ ", LividTags.edit(right, found, true, true).orElseThrow().spans().getFirst().text());
+        var wrong = new Tag(1, line, List.of(yellow, new Span("\ue073 Livid 7M\u2764", 0x5555ff, false)));
+        assertTrue(LividTags.edit(wrong, found, true, true).orElseThrow().hidden());
+    }
+
+    @Test
     void hidesOnlyWrongLividsWithPermissionAndConfirmation() {
         var wrong = tag("Livid", 0xffffff);
         assertTrue(LividTags.edit(wrong, found, true, true).orElseThrow().hidden());
