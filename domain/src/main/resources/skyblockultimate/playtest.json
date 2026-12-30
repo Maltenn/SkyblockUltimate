@@ -3086,6 +3086,31 @@
           "optional": false
         },
         {
+          "id": "accessory_power_page",
+          "title": "Accessory Power page",
+          "where": "Anywhere, /accessorybag",
+          "todo": [
+            "Page through your whole Accessory Bag",
+            "Click What to get next on the card",
+            "Open the menus the top line names, then /sbu ap",
+            "Pick a craft, compare it with its recipe",
+            "Look at Most AP and To earn"
+          ],
+          "judge": [
+            "Unlocked collections are not listed as needed",
+            "Materials match the recipe in the game",
+            "The Auction House price is close to the real one",
+            "Nothing you already own is advised"
+          ],
+          "features": [
+            "item-accessories"
+          ],
+          "enable": [
+            "items.accessories"
+          ],
+          "optional": true
+        },
+        {
           "id": "power_stones",
           "title": "Power comparison and stones",
           "where": "The Hub, Maxwell; then the Power Stones Guide",
@@ -5177,6 +5202,8 @@
             "Your boss, party, summons and minibosses stay solid",
             "All is solid again when the boss dies",
             "Fireballs near the Demonlord are gone, its cues stay",
+            "Hardly any particles where a boss or miniboss spawns",
+            "Nothing swirls around you in Crimson armor",
             "Distant ground is clear, unloaded ground stays hidden"
           ],
           "features": [
@@ -5188,6 +5215,8 @@
           "enable": [
             "combat.slayer_focus",
             "combat.quest_cleanup",
+            "combat.spawn_effects",
+            "combat.armor_effects",
             "combat.slayer",
             "performance.air_fog"
           ],

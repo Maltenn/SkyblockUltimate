@@ -23,13 +23,13 @@ record GuideCard(String guide, int number, int total, String step, List<String> 
     private static final int LINE = 30;
 
     static HudWidget widget(Runnable open) {
-        return widget("world.guides", "Guide", CARD, new GuideCard("First days", 4, 11, "Talk to the Lazy Miner",
+        return widget("world.guides", "Guide", 1, CARD, new GuideCard("First days", 4, 11, "Talk to the Lazy Miner",
                 List.of("He gives you a Stone Pickaxe"), "Lazy Miner", 42L), open);
     }
 
-    /** The same card for something else that has steps. */
-    static HudWidget widget(String id, String name, ValueKey<GuideCard> key, GuideCard preview, Runnable open) {
-        return HudWidget.builder(id).name(name).show(Show.WHEN_ACTIVE)
+    /** The same card for something else that has steps. @param lines shown without the details key */
+    static HudWidget widget(String id, String name, int lines, ValueKey<GuideCard> key, GuideCard preview, Runnable open) {
+        return HudWidget.builder(id).name(name).rows(lines).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(key).isPresent()).preview(key, preview).onClick(open)
                 .content(reader -> reader.get(key).map(GuideCard::render).orElse(Element.EMPTY)).build();
     }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.item;
 
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
+import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
@@ -49,6 +50,16 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     public OptionalInt catacombsLevel(String id) {
         Integer level = catalog.get().catacombs.get(id.toUpperCase(Locale.ROOT));
         return level == null ? OptionalInt.empty() : OptionalInt.of(level);
+    }
+
+    @Override
+    public List<ItemNeed> needs(String id) {
+        return catalog.get().needs.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());
+    }
+
+    @Override
+    public Optional<String> source(String id) {
+        return catalog.get().source(id);
     }
 
     @Override

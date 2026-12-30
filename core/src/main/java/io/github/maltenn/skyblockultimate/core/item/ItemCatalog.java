@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
@@ -20,9 +21,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -56,6 +59,8 @@ public final class ItemCatalog {
     /** The bits above, only for items with one: about 700 of 6,000. */
     private final Map<String, Byte> flags;
     final Map<String, Integer> catacombs;
+    final Map<String, List<ItemNeed>> needs;
+    private final Map<String, String> sources;
     final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
@@ -81,6 +86,8 @@ public final class ItemCatalog {
         salvages = Map.copyOf(upgrades.salvages);
         flags = Map.copyOf(upgrades.flags);
         catacombs = Map.copyOf(upgrades.catacombs);
+        needs = Map.copyOf(upgrades.needs);
+        sources = Map.copyOf(upgrades.sources);
         gemSlots = Map.copyOf(upgrades.gemSlots);
         prestiges = Map.copyOf(upgrades.prestiges);
         memberships = List.copyOf(upgrades.memberships);
@@ -178,6 +185,8 @@ public final class ItemCatalog {
         final Map<String, List<UpgradeCost>> salvages = new HashMap<>();
         final Map<String, Byte> flags = new HashMap<>();
         final Map<String, Integer> catacombs = new HashMap<>();
+        final Map<String, List<ItemNeed>> needs = new HashMap<>();
+        final Map<String, String> sources = new HashMap<>();
         final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
@@ -280,8 +289,28 @@ public final class ItemCatalog {
             }
         }
 
+        /**
+         * {@code "requirements":[{"type":"SLAYER","slayer_boss_type":"zombie","level":3}]}: a type, one or two words that say
+         * of what, and a level or tier.
+         */
+        private void needs(String key, JsonElement requirements) {
+            if (!(requirements instanceof JsonArray list)) return;
+            var result = new ArrayList<ItemNeed>();
+            for (JsonElement entry : list) {
+                if (!(entry instanceof JsonObject one) || string(one, "type") == null) continue;
+                String what = Stream.of("slayer_boss_type", "skill", "trophy_type", "dungeon_type", "collection", "faction", "kuudra_tier",
+                        "reward").map(field -> string(one, field)).filter(Objects::nonNull).collect(Collectors.joining(" "));
+                int level = Stream.of("level", "tier", "reputation").map(one::get)
+                        .filter(value -> value instanceof JsonPrimitive number && number.isNumber()).mapToInt(JsonElement::getAsInt).findFirst().orElse(0);
+                result.add(one(new ItemNeed(string(one, "type").intern(), what.intern(), level)));
+            }
+            if (!result.isEmpty()) needs.put(key, one(List.copyOf(result)));
+        }
+
         void read(String key, JsonObject item) {
             flags(key, item);
+            needs(key, item.get("requirements"));
+            if (string(item, "obtainment") != null && "ACCESSORY".equals(string(item, "category"))) sources.put(key, string(item, "obtainment"));
             catacombs(key, item.get("catacombs_requirements"));
             if (item.has("salvages")) {
                 var returns = costs(item.get("salvages"));
@@ -463,6 +492,12 @@ public final class ItemCatalog {
         }
         return index.getOrDefault(ProductNames.withoutIcon(displayName.replaceAll("§.", "").strip()).toLowerCase(Locale.ROOT),
                 List.of());
+    }
+
+    /** How the game says one gets it, a sentence with names instead of ids. */
+    public Optional<String> source(String skyblockId) {
+        return Optional.ofNullable(sources.get(skyblockId.toUpperCase(Locale.ROOT)))
+                .map(raw -> ObtainText.read(raw, id -> name(id).orElse(id))).filter(text -> !text.isEmpty());
     }
 
     /** Stand skin to item id. Prefer a deployable when the catalogue reuses a skin. */
