@@ -467,6 +467,16 @@ final class CritiquePanels {
 
     // ---- the recordings ----
 
+    /** A menu of the live recording by its title, as a chest to open. */
+    static SimpleContainer menu(String title) {
+        load();
+        var contents = recorded.get(title);
+        if (contents == null) throw new AssertionError("No recorded menu " + title);
+        var chest = new SimpleContainer(recordedSlots.get(title));
+        for (SlotItem item : contents.items()) if (item.slot() < chest.getContainerSize()) chest.setItem(item.slot(), stack(item));
+        return chest;
+    }
+
     private static void record() {
         var titles = new HashMap<Integer, String>();
         try (var in = new BufferedReader(new InputStreamReader(new GZIPInputStream(

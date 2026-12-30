@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.domain.fact;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.InstantSource;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -14,6 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
@@ -28,6 +31,9 @@ public final class CaptureFile {
     /** Facts that may wait for the disk. More than a minute of a busy island. */
     static final int WAITING = 20_000;
     private static final long FLUSH_MILLIS = 5_000;
+    /** A virus scanner or a sync program can hold a folder for a moment: that must not end a whole evening's recording. */
+    private static final int TRIES = 4;
+    private static final long TRY_AGAIN_MILLIS = 250;
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     /** Only names of our own are ever deleted. */
     private static final Pattern OURS = Pattern.compile("\\d{4}-\\d\\d-\\d\\d_\\d\\d-\\d\\d-\\d\\d(-\\d+)?\\.jsonl\\.gz");
@@ -35,8 +41,9 @@ public final class CaptureFile {
     private final Path folder;
     private final long limitBytes;
     private final InstantSource clock;
+    private volatile Thread thread;
     private final ExecutorService writer = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "SkyblockUltimate capture");
+        thread = new Thread(runnable, "SkyblockUltimate capture");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);
         return thread;
@@ -91,17 +98,34 @@ public final class CaptureFile {
         since = clock.millis();
         String name = LocalDateTime.ofInstant(clock.instant(), ZoneId.systemDefault()).format(NAME);
         writer.execute(() -> {
-            try {
-                Files.createDirectories(folder);
-                tidy();
-                Path file = folder.resolve(name + ".jsonl.gz");
-                for (int n = 2; Files.exists(file); n++) file = folder.resolve(name + "-" + n + ".jsonl.gz");
-                out = new GZIPOutputStream(Files.newOutputStream(file), 1 << 14, true);
-                flushed = clock.millis();
-            } catch (IOException | RuntimeException e) {
-                fail(e);
+            for (int left = TRIES - 1; ; left--) {
+                try {
+                    Files.createDirectories(folder);
+                    out = new GZIPOutputStream(create(name), 1 << 14, true);
+                    flushed = clock.millis();
+                    break;
+                } catch (IOException | RuntimeException e) {
+                    if (left == 0) {
+                        fail(e);
+                        return;
+                    }
+                    LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(TRY_AGAIN_MILLIS));
+                }
             }
+            tidy();
         });
+    }
+
+    /** Always a new file: asking first whether it exists can be answered wrongly, and would then empty the last one. */
+    private OutputStream create(String name) throws IOException {
+        for (int n = 1; ; n++) {
+            try {
+                return Files.newOutputStream(folder.resolve(name + (n == 1 ? "" : "-" + n) + ".jsonl.gz"),
+                        StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+            } catch (FileAlreadyExistsException taken) {
+                // The next number.
+            }
+        }
     }
 
     public void add(long tick, Fact fact) {
@@ -136,9 +160,16 @@ public final class CaptureFile {
 
     /** Ends the file when the game quits: the writer is a daemon thread and would lose the end of it. */
     public void shutdown() throws InterruptedException {
+        shutdown(5);
+    }
+
+    /** @return whether everything is on the disk */
+    boolean shutdown(int seconds) throws InterruptedException {
         stop();
         writer.shutdown();
-        writer.awaitTermination(5, TimeUnit.SECONDS);
+        // Now somebody waits for it, and on a busy PC the lowest priority may get no turn at all.
+        if (thread != null) thread.setPriority(Thread.NORM_PRIORITY);
+        return writer.awaitTermination(seconds, TimeUnit.SECONDS);
     }
 
     private void fail(Exception e) {
@@ -156,20 +187,21 @@ public final class CaptureFile {
         out = null;
     }
 
-    private void tidy() throws IOException {
+    /** After the new file is open: what goes wrong here only keeps old files longer. */
+    private void tidy() {
         List<Path> files;
         try (Stream<Path> all = Files.list(folder)) {
             files = all.filter(f -> OURS.matcher(f.getFileName().toString()).matches()).sorted().toList();
+        } catch (IOException | RuntimeException e) {
+            return;
         }
         long total = 0;
         for (Path file : files.reversed()) {
-            total += Files.size(file);
-            if (total > limitBytes) {
-                try {
-                    Files.delete(file);
-                } catch (IOException inUse) {
-                    // Somebody is reading it: the next file tries again.
-                }
+            try {
+                total += Files.size(file);
+                if (total > limitBytes) Files.delete(file);
+            } catch (IOException inUse) {
+                // Somebody is reading it, or it is gone already: the next file tries again.
             }
         }
     }

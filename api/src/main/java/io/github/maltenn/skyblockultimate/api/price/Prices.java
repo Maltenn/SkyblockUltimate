@@ -112,6 +112,33 @@ public interface Prices {
     }
 
     /**
+     * The key for the lowest BIN of copies at least as good as this one: with a Recombobulator if it has one
+     * ({@code REAPER_ORB+RECOMB}), with five or ten stars if it has them ({@code HYPERION+5STAR},
+     * {@code HYPERION+5STAR+RECOMB}). {@link #lowestBin} of a plain key is the cheapest copy of any kind, often far below.
+     * Where no such copy is listed this is {@link #exactKey}. Other upgrades are not told apart.
+     */
+    @Experimental
+    default String upgradedKey(SkyblockItem item) {
+        String best = exactKey(item);
+        String id = item.id().toUpperCase(Locale.ROOT);
+        if (item.pet().isPresent() || !best.equals(id)) return best;
+        double price = lowestBin(best).orElse(0);
+        for (String recombobulated : item.recombobulated() ? new String[] {"+RECOMB", ""} : new String[] {""}) {
+            for (int stars : new int[] {10, 5, 0}) {
+                if (item.stars() < stars) continue;
+                String key = id + (stars > 0 ? "+" + stars + "STAR" : "") + recombobulated;
+                double each = lowestBin(key).orElse(0);
+                // Every such list holds this item's rivals, so the highest of them is the closest.
+                if (each > price) {
+                    best = key;
+                    price = each;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
      * One coin value for one of this item: the Bazaar instant-sell price for Bazaar products, else
      * the lowest BIN (by {@link #exactKey}), else the NPC price.
      */

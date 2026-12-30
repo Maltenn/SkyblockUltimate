@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -70,6 +71,6 @@ public final class LevelMoment implements Feature {
 
     /** The game writes skill levels in Roman numerals; large, a number reads faster. */
     private static String number(String level) {
-        return Character.isDigit(level.charAt(0)) ? level : Integer.toString(TierEntry.number(level));
+        return Character.isDigit(level.charAt(0)) ? level : Integer.toString(CollectionProgress.number(level));
     }
 }

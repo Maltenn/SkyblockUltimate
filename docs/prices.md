@@ -78,6 +78,13 @@ not counted. `value`, tooltips, the auction checks, listing prices, trades and t
 (drops, trackers, the net worth of stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
 hats, potions, tool levels and shiny items could follow.
 
+**Prices of upgraded copies** (Marc, 2026-12-30). The cheapest copy of an item is mostly a bare one. The job also publishes the
+cheapest copy with a Recombobulator (`REAPER_ORB+RECOMB`), with five or ten stars (`HYPERION+5STAR`, `+10STAR`) and with both
+(`HYPERION+5STAR+RECOMB`), each with at least that much on it. On 2026-12-30, 474 of the 551 items on sale recombobulated cost over
+10% more that way: a Reaper Orb 65.7M against 50.8M. `Prices.upgradedKey(item)` picks the key, `ListingPrice` in `features/items` decides
+whether to believe it: above 1.25 times the estimate it is one seller's hope and the plain price stays. The listing price, its
+question, the auction checks and tooltips use it. The estimate still starts from a clean copy, so nothing counts twice.
+
 **When prices stop:** `.github/workflows/prices-watch.yml` looks twice a day and opens an issue when the published
 prices are more than a day old. It closes the issue once they are fresh again.
 
@@ -565,9 +572,14 @@ price and stat accuracy, custom heads on the model, hand swaps and tooltip clear
 
 ## Equipment beside the inventory (#445, `items.equipment`)
 
-Press E on any SkyBlock island to see the last known necklace, cloak, belt and gloves
-or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
-vanilla inventory slots, so the card shows remembered readings. The chip ages from
+Press E on any SkyBlock island: your necklace, cloak, belt and gloves or bracelet stand in four slots
+between your character and the crafting grid (Marc, 2026-12-30, #1668). Hover one for its tooltip, click it for the
+equipment menu. The slots are pictures (experimental `InventoryColumn`): nothing can be put in or taken out. The fourth
+lies on the off hand's slot, which is gone while it is empty; with something in the off hand the game keeps its slot and
+the **card** beside the inventory shows instead. The card also shows with `slots` off, once a menu was read.
+
+SkyBlock equipment has no vanilla inventory slots, so both show remembered readings. In the slots a piece older than
+`stale_hours` says when it was seen. On the card, the chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
 `Empty` means a known empty slot and `Not seen` means no reading yet. With the feature off the pieces are still read for
 the inventory card, the farming tool check, the ready check and the storage search, as long as `items.storage` is on.
@@ -575,7 +587,10 @@ the inventory card, the farming tool check, the ready check and the storage sear
 The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
 or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
 Duplicate kinds keep the previous reading. In Equipment Sets it reads only the four
-positions above the single Equipped selector. The loadout editor is ignored. A right-click
+positions above the single Equipped selector. In Loadouts it reads slots 10, 19, 28 and 37, which show what is worn now:
+after a click on a loadout the server opens the menu again with the new pieces, 0.13 to 0.17 s later (3 of 3 swaps in a
+silent recording of 2026-12-30). Before #1668 that menu was not read, so a swap left the old pieces standing. The loadout
+editor is ignored. A right-click
 equip message can refresh one piece by matching its exact name against recent inventory
 snapshots and losses within five seconds. Each reading saves to the profile, including
 its time. Readings before profile identification merge into the saved set.
@@ -588,14 +603,14 @@ On Ironman, Stranded and Bingo no value shows. A piece saved before lore was kep
 no tooltip until the next reading. Click a piece to open Stats & Equipment:
 one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
 
-Enabled by default, rated SAFE. The card leaves the inventory screen, textures, buttons
-and vanilla slots alone.
+Enabled by default, rated SAFE.
 
 ### Settings
 
 | Under `items.equipment.` | Default | Effect |
 | --- | --- | --- |
-| `panel` | true | Show the card beside your own inventory |
+| `slots` | true | Show the pieces between player and crafting grid |
+| `panel` | true | Show the card when the slots cannot, or are off |
 | `tooltip` | true | Show the piece's item tooltip on hover |
 | `click` | true | Open Stats & Equipment with a click on a piece |
 | `values` | true | What each piece and all four are worth |
@@ -609,11 +624,11 @@ and vanilla slots alone.
 `items.equipment_gloves` give the current context's names or `Empty`, absent while unknown.
 `items.equipment_known` counts known slots (0–4), including empty ones.
 `items.equipment_changed` supplies `slot` (necklace, cloak, belt or gloves), `from`, `to`,
-`item_id` (empty on removal), `source` (`menu`, `equipment_sets` or `chat`) and `context`.
+`item_id` (empty on removal), `source` (`menu`, `equipment_sets`, `loadouts` or `chat`) and `context`.
 Only changes between observed states in the same context fire. First readings, profile
 loads and context switches are silent.
 
-**Outside this run.** Real slots inside the frame, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+**Outside this run.** Built-in HUD widget, armour display (vanilla
 already shows it) or per-piece stats. Players can build a widget from the values.
 
 ### Not verified yet
@@ -634,7 +649,10 @@ used as soon as the prices release carries it.
 
 On any island, open Create BIN Auction or Create Auction with one identifiable SkyBlock item.
 **List for** suggests a BIN price. **Start at** suggests a classic opening bid. Both use the
-current lowest BIN for the item's price key times the stack size. Missing data or a total at
+lowest BIN of copies at least as good (`ListingPrice`: Recombobulator, 5 or 10 stars) times the stack size, and the card
+names them: **Cheapest one recombobulated**. Two corrections: when the estimate is over 5% higher (enchantments, gems, or no
+rival with the same upgrades), it is the price to undercut, and when rivals ask over 10% more than building one costs, that cost
+is. Each says so in a line. From one hour on the card says how old the prices are. Missing data or a total at
 or below one coin gives no suggestion. A Bazaar product without a BIN shows its Bazaar sale
 total instead.
 
@@ -644,7 +662,7 @@ one coin and 50B, with a further cap of five times the stack's NPC sale value fo
 The panel flags a lowest BIN more than `outlier_percent` (default 25, range 5–90) away from
 the three-day median of hourly lowest BINs. A cheap listing may sell quickly. The suggestion
 still undercuts it. An applied NPC cap takes priority over the market warning. Upgrade estimates
-use the same breakdown as Item Value and never raise the suggestion.
+use the same breakdown as Item Value.
 
 **Gems still in the item.** Both create menus show what you could keep by removing and
 instant-selling the gems, even without a lowest BIN. Each gem must cover the Bazaar tax and
@@ -729,7 +747,7 @@ The comparison uses whole stacks. Typical is the three-day median of hourly lowe
 falling back to one day and then the live lowest BIN. Below NPC sell value always counts
 as cheap. An NPC price alone cannot establish an upper market price. The overpricing
 threshold applies above the highest of typical, live lowest BIN and the upgrade estimate
-from Item Value. In Manage Auctions, any own BIN above the live lowest BIN shows the gap.
+from Item Value. In Manage Auctions, any own BIN above the live lowest BIN of copies like it shows the gap.
 Own classic listings are ignored.
 
 Auction View shows the price, typical, lowest BIN and any higher upgrade estimate.
@@ -1606,6 +1624,36 @@ the old item sells at its quoted value.
 | Trigger | Fields | When |
 | --- | --- | --- |
 | `accessory.cheap_mp` | name, mp, coins_per_mp | A market refresh takes the best rate across the threshold from above, once per candidate per hour. First readings and world or profile changes stay quiet. |
+
+### The Accessory Power page (`/sbu ap`, #1659)
+
+**What to get next** on the card in the bag, or `/sbu ap`, opens a full page: a list on the left, everything about the chosen piece on the right.
+
+| Tab | What stands there |
+| --- | --- |
+| Best value | What can be done now, cheapest coins per AP first: what the purse (or the set budget) pays for, then what to save up for, then what needs a free slot, then what is still locked, nearest first |
+| Most AP | The best end of every line, most AP first, whatever it costs |
+| To earn | What coins cannot buy: Rift finds, quests, contacts for the Abicase |
+
+The details name the gain, the price per AP, **Buy or craft** with what the cheaper way saves, what has to be unlocked and how far the player is, every
+material with what is already held and what is still to buy, the crafts in order, and the tiers of the line. **Cheaper once unlocked** says when a collection would
+make the piece cheaper than buying it today. The buttons do one thing each: wiki, shopping list, Bazaar or Auction House, recipe, the way to the seller.
+
+How it is worked out (`AccessorySteps`, `AccessoryRoutes`):
+
+- A line may jump: Talisman to Artifact at once when that costs less per AP than the Ring first. Later steps of a line assume the earlier ones are done.
+- Every material is bought or crafted, whichever costs less, down through the whole recipe. The order counts
+  every material at its price; **Still to buy** in the details takes off what the player holds.
+- A craft the player has not unlocked is never the advised way. Its needs come from the collection and slayer menus. A menu nobody opened makes a need
+  **unknown**: the row says "Check …" and the top line names the menus to open. Unknown is never treated as locked or as done.
+- Crafting keeps a recombobulator, buying does not, and the gain counts that.
+- On Ironman, Stranded and Bingo there are no market prices: the order goes by what is ready and what is held.
+
+`AccessoryStore.READING.join(ctx)` gives other features the same result (the damage page uses it). The page itself is a `RankedPage`
+(experimental, `api.ui`), which any feature can open through `RankedPages`.
+
+Limits: the needs of trophy fish and frogs and of Melody's Hair are always unknown, Heart of the Mountain is only known while a mining feature runs, and the
+price of more bag slots is described but not part of the order.
 
 ### Not verified yet
 

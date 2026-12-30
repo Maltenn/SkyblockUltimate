@@ -16,8 +16,8 @@ final class AccessoryCards {
      */
     record Listing(Filter filter, int start, Element strip, Map<Element, Object> parts) {}
 
-    /** Under the pointer: the line that turns to the next rows, and the enrichment count. */
-    enum Part { MORE, PLAIN }
+    /** Under the pointer: the line that turns to the next rows, the enrichment count, and the button to the page. */
+    enum Part { MORE, PLAIN, PAGE }
 
     static Element panel(AccessoryAdvice advice, AccessoryBook book, Optional<Plan> plan, int rows, boolean purse) {
         return panel(advice, book, plan, rows, purse, new Listing(Filter.ALL, 0, Element.EMPTY, new IdentityHashMap<>()));
@@ -57,18 +57,26 @@ final class AccessoryCards {
             listing.parts().put(row, Part.PLAIN);
         }
         if (!book.complete()) {
-            var ranges = new StringJoiner(", ");
-            for (int n = 1; n <= book.count; n++) {
-                if (book.pages.containsKey(n)) continue;
-                int start = n;
-                while (n < book.count && !book.pages.containsKey(n + 1)) n++;
-                ranges.add(start == n ? Integer.toString(n) : start + "–" + n);
-            }
-            body.add(Ui.hint("Open pages " + ranges + " to see all"));
+            body.add(Ui.hint("Open pages " + unread(book) + " to see all"));
         }
         if (advice.npc) body.add(Ui.hint("No market on this profile"));
+        var page = Ui.chip("What to get next", Tone.ACCENT);
+        body.add(page);
+        listing.parts().put(page, Part.PAGE);
         return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP"))
                 : Ui.header("Accessories"), body);
+    }
+
+    /** The pages of the bag that nobody opened yet, {@code 2–4, 6}. */
+    static String unread(AccessoryBook book) {
+        var ranges = new StringJoiner(", ");
+        for (int n = 1; n <= book.count; n++) {
+            if (book.pages.containsKey(n)) continue;
+            int start = n;
+            while (n < book.count && !book.pages.containsKey(n + 1)) n++;
+            ranges.add(start == n ? Integer.toString(n) : start + "–" + n);
+        }
+        return ranges.toString();
     }
 
     /** Which accessories take an enrichment and have none. */
