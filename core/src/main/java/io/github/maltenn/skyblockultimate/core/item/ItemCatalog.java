@@ -333,7 +333,7 @@ public final class ItemCatalog {
                         Optional.ofNullable(string(item, "origin")), bool(item, "rift_transferrable"),
                         Optional.ofNullable(string(item, "can_recombobulate")).map(Boolean::valueOf))));
             }
-            GearList.read(key, item).ifPresent(known -> gear.put(key, known));
+            GearList.read(key, item, needs.getOrDefault(key, List.of())).ifPresent(known -> gear.put(key, known));
             JsonElement levels = item.get("upgrade_costs");
             if (levels != null && levels.isJsonArray()) {
                 List<List<UpgradeCost>> rows = new ArrayList<>();

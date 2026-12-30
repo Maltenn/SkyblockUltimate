@@ -1,12 +1,11 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.GearFacts;
+import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +25,7 @@ final class GearList {
     }
 
     /** Empty for everything else, for gear of the Rift, and for what the list says too little about. */
-    static Optional<GearFacts> read(String id, JsonObject item) {
+    static Optional<GearFacts> read(String id, JsonObject item, List<ItemNeed> needs) {
         String category = text(item, "category");
         String name = text(item, "name");
         if (!KINDS.contains(category) || name.isEmpty() || !(item.get("stats") instanceof JsonObject listed)) return Optional.empty();
@@ -40,22 +39,7 @@ final class GearList {
         }
         if (stats.isEmpty()) return Optional.empty();
         return Optional.of(new GearFacts(id, name.replaceAll("\u00a7.", ""), category.intern(), Rarity.parse(text(item, "tier")),
-                stats, number(item.get("ability_damage_scaling")), needs(item.get("requirements"))));
-    }
-
-    private static List<GearFacts.Need> needs(JsonElement requirements) {
-        if (!(requirements instanceof JsonArray list)) return List.of();
-        var needs = new ArrayList<GearFacts.Need>();
-        for (JsonElement entry : list) {
-            if (!(entry instanceof JsonObject one)) continue;
-            String what = "";
-            for (String field : new String[] {"skill", "slayer_boss_type", "dungeon_type", "kuudra_tier", "faction", "collection"}) {
-                if (what.isEmpty()) what = text(one, field).toLowerCase(Locale.ROOT);
-            }
-            double level = Math.max(number(one.get("level")), Math.max(number(one.get("tier")), number(one.get("reputation"))));
-            needs.add(new GearFacts.Need(text(one, "type").intern(), what.intern(), (int) level));
-        }
-        return needs;
+                stats, number(item.get("ability_damage_scaling")), needs));
     }
 
     private static String text(JsonObject item, String field) {

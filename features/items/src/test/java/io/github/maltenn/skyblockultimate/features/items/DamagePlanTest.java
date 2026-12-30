@@ -1,0 +1,176 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.GearFacts;
+import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.features.items.DamagePlan.Kind;
+import io.github.maltenn.skyblockultimate.features.items.DamagePlan.Step;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.Test;
+
+class DamagePlanTest {
+    private static final SkyblockItem SWORD = item("TEST_SWORD", ",\"modifier\":\"fabled\",\"hot_potato_count\":10",
+            "Damage: +150", "Strength: +100", "Crit Damage: +50%", "This item can be reforged!", "LEGENDARY SWORD");
+    private static final SkyblockItem CHEST = item("TEST_CHESTPLATE", ",\"modifier\":\"fierce\",\"hot_potato_count\":10",
+            "Strength: +60", "Crit Damage: +30%", "Health: +200", "This item can be reforged!", "LEGENDARY CHESTPLATE");
+    private static final Map<String, Long> SKILLS = Map.of("combat", 30L, "foraging", 20L, "enchanting", 25L, "hunting", 16L);
+
+    private final Map<String, GearFacts> list = new HashMap<>();
+    private final ItemUpgrades upgrades = new ItemUpgrades() {
+        @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+        @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+        @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+        @Override public Optional<GearFacts> gear(String id) { return Optional.ofNullable(list.get(id)); }
+    };
+    private final FixedPrices prices = new FixedPrices();
+
+    private static SkyblockItem item(String id, String fields, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"" + fields + "}"), id, List.of(lore), 1).orElseThrow();
+    }
+
+    private void gear(String id, String category, Map<String, Double> stats, ItemNeed... needs) {
+        list.put(id, new GearFacts(id, id, category, Optional.of(Rarity.LEGENDARY), stats, 0, List.of(needs)));
+    }
+
+    private static DamageInput player(SkyblockItem weapon, AttributeLevels attributes, DamageInput.Accessories bag,
+                                      Map<String, Integer> tuning, long points, DamageTarget target) {
+        return new DamageInput(weapon, List.of(CHEST), Optional.of(List.of()), Optional.empty(), Optional.ofNullable(attributes),
+                SKILLS, Map.of(), bag, tuning, points, DamageInput.style(weapon), target, 0);
+    }
+
+    private static DamageInput player() {
+        return player(SWORD, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING);
+    }
+
+    private DamagePlan plan(DamageInput player) {
+        return DamagePlan.of(player, prices, upgrades, OptionalLong.empty(), slayer -> -1);
+    }
+
+    private static Optional<Step> find(DamagePlan plan, String id) {
+        return plan.steps().stream().filter(step -> step.id().equals(id)).findFirst();
+    }
+
+    @Test
+    void theMostDamageForTheCoinsStandsFirst() {
+        prices.bazaar("RECOMBOBULATOR_3000", 9e6, 8e6).bazaar("FUMING_POTATO_BOOK", 1.3e6, 1.2e6);
+        var bought = plan(player()).steps().stream().filter(step -> step.kind() == Kind.PRICED).toList();
+        assertTrue(bought.size() >= 3, bought.toString());
+        for (int i = 1; i < bought.size(); i++) assertTrue(bought.get(i - 1).value() >= bought.get(i).value(), bought.toString());
+    }
+
+    @Test
+    void withoutAWeaponThereIsNothingToSay() {
+        assertEquals(List.of(), plan(player(null, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING)).steps());
+    }
+
+    @Test
+    void severalStepsAddUpInsideOneFactorAndMultiplyOverTwo() {
+        var model = player().model();
+        double two = model.gain(Map.of("strength", 100.0, "crit_damage", 100.0));
+        double apart = ((1 + model.gain(Map.of("strength", 100.0)) / 100) * (1 + model.gain(Map.of("crit_damage", 100.0)) / 100) - 1) * 100;
+        assertEquals(apart, two, 1e-6);
+        assertTrue(model.gain(Map.of("strength", 200.0)) < 2.0001 * model.gain(Map.of("strength", 100.0)));
+    }
+
+    @Test
+    void anotherWeaponCountsWithoutTheUpgradesOfTheOldOne() {
+        gear("TEST_SWORD", "SWORD", Map.of("damage", 100.0, "strength", 60.0, "crit_damage", 40.0));
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "strength", 60.0, "crit_chance", 100.0, "crit_damage", 50.0, "attack_speed", 50.0));
+        prices.lowestBin("LIVID_DAGGER", 5e6);
+        var swap = find(plan(player()), "swap/LIVID_DAGGER").orElseThrow();
+        assertEquals(Kind.PRICED, swap.kind());
+        assertTrue(swap.weapon());
+        assertTrue(swap.percent() > 20, swap.toString());
+        // A purse is spent on the gear one keeps: another weapon would change all the rest.
+        assertFalse(plan(player()).affordable(1e9).contains(swap));
+    }
+
+    @Test
+    void whatThePlayerCannotUseYetComesLast() {
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_chance", 100.0, "crit_damage", 50.0, "attack_speed", 50.0),
+                new ItemNeed("DUNGEON_TIER", "catacombs", 5));
+        prices.lowestBin("LIVID_DAGGER", 5e6);
+        var plan = plan(player());
+        assertEquals(Kind.LATER, plan.steps().getLast().kind());
+        assertEquals("Needs F5 done", plan.steps().getLast().place());
+        // Gear that needs the same floor proves it.
+        gear("TEST_CHESTPLATE", "CHESTPLATE", Map.of("strength", 40.0), new ItemNeed("DUNGEON_TIER", "catacombs", 6));
+        assertEquals(Kind.PRICED, find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().kind());
+    }
+
+    @Test
+    void nobodyCanBuyWhatHasNoPriceOnTheMarket() {
+        gear("LIVID_DAGGER", "SWORD", Map.of("damage", 210.0, "crit_damage", 50.0));
+        assertTrue(find(plan(player()), "swap/LIVID_DAGGER").isEmpty());
+        prices.valuation(Valuation.NPC);
+        assertEquals(Kind.UNPRICED, find(plan(player()), "swap/LIVID_DAGGER").orElseThrow().kind());
+    }
+
+    @Test
+    void attributesTakeAsManyLevelsAsAnybodyNotices() {
+        var known = Map.of("SHARD_WARRIOR", new AttributeLevels.Level("Warrior", 1, 1, 30, true));
+        prices.bazaar("SHARD_FLASH", 10_000, 9_000).bazaar("SHARD_ENDER", 5_000, 4_000);
+        var plan = plan(player(SWORD, new AttributeLevels(known, true, 1), DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING));
+        var light = find(plan, "attribute/SHARD_FLASH").orElseThrow();
+        assertTrue(light.percent() >= .5 || light.name().endsWith(" X"), light.toString());
+        assertEquals(light.parts().get("SHARD_FLASH") * 10_000.0, light.coins().orElseThrow(), 1);
+        // Not on every page read yet: nobody knows whether they have it.
+        plan = plan(player(SWORD, new AttributeLevels(known, false, 1), DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING));
+        assertTrue(find(plan, "attribute/SHARD_FLASH").isEmpty());
+    }
+
+    @Test
+    void tuningNamesOnlyAMoveThatIsWorthTheVisit() {
+        var wrong = player(SWORD, null, DamageInput.Accessories.UNKNOWN, Map.of("intelligence", 60), 60, DamageTarget.ANYTHING);
+        var move = find(plan(wrong), "power/tuning").orElseThrow();
+        assertEquals(Kind.FREE, move.kind());
+        assertEquals(60, move.more().stream().mapToInt(line -> Integer.parseInt(line.split(" ")[0])).sum());
+        assertTrue(move.more().stream().noneMatch(line -> line.contains("Attack Speed")), move.toString());
+        var best = new HashMap<String, Integer>();
+        for (String line : move.more()) best.put(DamageStats.key(line.split(" into ")[1]), Integer.parseInt(line.split(" ")[0]));
+        assertTrue(find(plan(player(SWORD, null, DamageInput.Accessories.UNKNOWN, best, 60, DamageTarget.ANYTHING)), "power/tuning").isEmpty());
+    }
+
+    @Test
+    void aBookAgainstOneKindOfMobCountsInFullOnlyInThatFight() {
+        prices.bazaar("ENCHANTMENT_ENDER_SLAYER_6", 300_000, 200_000).bazaar("ENCHANTMENT_SMITE_6", 300_000, 200_000);
+        var sword = item("TEST_SWORD", ",\"modifier\":\"fabled\",\"enchantments\":{\"ender_slayer\":5}", "Damage: +150", "Strength: +100",
+                "This item can be reforged!", "LEGENDARY SWORD");
+        String id = "gear/TEST_SWORD/Ender Slayer VI";
+        var any = find(plan(player(sword, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ANYTHING)), id);
+        var ender = find(plan(player(sword, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ENDER)), id).orElseThrow();
+        assertTrue(ender.percent() > 3 * any.map(Step::percent).orElse(0.0), any + " " + ender);
+        assertTrue(find(plan(player(sword, null, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.WOLVES)), id).isEmpty());
+    }
+
+    @Test
+    void skillsComeAfterEverythingForCoins() {
+        var plan = plan(player());
+        var combat = find(plan, "skill/combat").orElseThrow();
+        assertEquals("Combat 31", combat.name());
+        assertEquals(Kind.PLAY, combat.kind());
+        assertTrue(plan.steps().indexOf(combat) > plan.steps().stream().filter(step -> step.kind() == Kind.PRICED).count() - 1);
+    }
+
+    @Test
+    void theNeedsOfEveryCandidateCanBeSaid() {
+        assertTrue(DamageAttributes.all().size() >= 40);
+        for (var one : DamageAttributes.all()) assertTrue(one.shards(0, DamageAttributes.MOST) > one.shards(0, 1), one.shard());
+    }
+}

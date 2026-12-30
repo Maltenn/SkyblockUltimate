@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.GearFacts;
+import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -387,18 +388,23 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             }
         }
 
+        /** The list writes the same words in either case. */
+        private static String what(ItemNeed need) {
+            return need.what().toLowerCase(Locale.ROOT);
+        }
+
         private record Need(String text, boolean missing) {
         }
 
         /** Floors from 101 to 107 and in Master Mode from 111 to 117, Kuudra tiers from 200 on, to compare what somebody cleared. */
-        private static int place(GearFacts.Need need) {
-            return need.kind().equals("DUNGEON_TIER") ? (need.what().startsWith("master") ? 110 : 100) + need.level()
-                    : 200 + Math.max(0, List.of("none", "hot", "burning", "fiery", "infernal").indexOf(need.what()));
+        private static int place(ItemNeed need) {
+            return need.type().equals("DUNGEON_TIER") ? (what(need).startsWith("master") ? 110 : 100) + need.level()
+                    : 200 + Math.max(0, List.of("none", "hot", "burning", "fiery", "infernal").indexOf(what(need)));
         }
 
-        private static String done(GearFacts.Need need) {
-            return need.kind().equals("DUNGEON_TIER") ? (need.what().startsWith("master") ? "M" : "F") + need.level() + " done"
-                    : (need.what().equals("none") ? "Basic" : word(need.what())) + " Kuudra done";
+        private static String done(ItemNeed need) {
+            return need.type().equals("DUNGEON_TIER") ? (what(need).startsWith("master") ? "M" : "F") + need.level() + " done"
+                    : (what(need).equals("none") ? "Basic" : word(what(need))) + " Kuudra done";
         }
 
         /** The gear a player wears proves what they cleared. */
@@ -406,21 +412,21 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             int most = 0;
             for (var piece : player.gear()) {
                 for (var need : upgrades.gear(DamageGear.plain(piece.id())).map(GearFacts::needs).orElse(List.of())) {
-                    if (need.kind().equals(kind)) most = Math.max(most, place(need));
+                    if (need.type().equals(kind)) most = Math.max(most, place(need));
                 }
             }
             return most;
         }
 
-        private Need need(GearFacts.Need need) {
-            return switch (need.kind()) {
+        private Need need(ItemNeed need) {
+            return switch (need.type()) {
                 case "SKILL" -> {
-                    long have = player.skills().getOrDefault(need.what(), -1L);
-                    yield have >= need.level() ? null : new Need("Needs " + word(need.what()) + " " + need.level(), true);
+                    long have = player.skills().getOrDefault(what(need), -1L);
+                    yield have >= need.level() ? null : new Need("Needs " + word(what(need)) + " " + need.level(), true);
                 }
                 case "SLAYER" -> {
-                    long have = slayer.applyAsLong(need.what());
-                    yield have >= need.level() ? null : new Need("Needs " + word(need.what()) + " Slayer " + need.level(), true);
+                    long have = slayer.applyAsLong(what(need));
+                    yield have >= need.level() ? null : new Need("Needs " + word(what(need)) + " Slayer " + need.level(), true);
                 }
                 case "DUNGEON_TIER", "KUUDRA_COMPLETION" -> {
                     int place = place(need);

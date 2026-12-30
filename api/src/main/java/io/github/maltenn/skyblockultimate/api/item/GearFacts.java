@@ -16,18 +16,9 @@ import java.util.Optional;
  */
 @Experimental
 public record GearFacts(String id, String name, String category, Optional<Rarity> tier, Map<String, Double> stats,
-                        double scaling, List<Need> needs) {
+                        double scaling, List<ItemNeed> needs) {
     public GearFacts {
         stats = Map.copyOf(stats);
         needs = List.copyOf(needs);
-    }
-
-    /**
-     * @param kind as the list writes it, such as {@code SKILL}, {@code SLAYER} or {@code DUNGEON_TIER}
-     * @param what the skill or boss in lower case, such as {@code combat} or {@code enderman}, empty when the kind says it all
-     * @param level 0 when the list names none
-     */
-    @Experimental
-    public record Need(String kind, String what, int level) {
     }
 }
