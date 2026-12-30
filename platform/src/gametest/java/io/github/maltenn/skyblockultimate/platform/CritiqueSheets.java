@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
@@ -258,6 +259,10 @@ final class CritiqueSheets {
                 });
             }
         });
+        with(Sizes.TAB_LIST, 80L, () -> {
+            context.waitTicks(10);
+            shot("tab-small");
+        });
         ownTabList();
         context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
         strip(List.of("under"), 6, 23, 45);
@@ -306,6 +311,11 @@ final class CritiqueSheets {
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(2));
         context.waitTicks(20);
         shot("bars");
+        with(Sizes.HOTBAR, 130L, () -> with(Sizes.STAT_BARS, 140L, () -> with(Sizes.SCOREBOARD, 80L, () -> with(Sizes.BOSS_BARS, 130L, () -> {
+            context.waitTicks(10);
+            shot("sizes");
+        }))));
+        context.waitTicks(5);
         var clock = context.computeOnClient(client -> mod.hud().clock());
         try {
             context.runOnClient(client -> {

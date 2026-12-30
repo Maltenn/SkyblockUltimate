@@ -249,6 +249,15 @@
           ]
         },
         {
+          "name": "Size",
+          "setting": "appearance.size.scoreboard",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.vanilla_hud.enabled", "is": [true]}
+        },
+        {
           "name": "Pictures",
           "setting": "appearance.game_ui.scoreboard_icons",
           "only": {
@@ -304,6 +313,15 @@
               }
             }
           ]
+        },
+        {
+          "name": "Size",
+          "setting": "appearance.size.tab_list",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "appearance.game_ui.tab_list", "is": [true]}
         }
       ]
     },
@@ -372,6 +390,14 @@
           "only": {"setting": "appearance.style.card_look", "is": ["bare"], "hide": true}
         },
         {
+          "name": "Size",
+          "setting": "appearance.style.card_size",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
           "name": "Arrangement",
           "options": [
             {
@@ -401,6 +427,15 @@
         {
           "name": "On my screen",
           "setting": "everyday.inventory_hud.enabled"
+        },
+        {
+          "name": "Size",
+          "setting": "appearance.size.inventory",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.inventory_hud.enabled", "is": [true]}
         },
         {
           "name": "Background",
@@ -509,6 +544,23 @@
           }
         },
         {
+          "name": "Number size",
+          "setting": "appearance.size.numbers",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
+          "name": "Health and mana size",
+          "setting": "appearance.size.stat_bars",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.vanilla_hud.enabled", "is": [true]}
+        },
+        {
           "name": "XP bar",
           "picture": "xp",
           "options": [
@@ -527,6 +579,15 @@
           ]
         },
         {
+          "name": "XP bar size",
+          "setting": "appearance.size.xp_bar",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.vanilla_hud.enabled", "is": [true]}
+        },
+        {
           "name": "Hotbar",
           "picture": "hotbar",
           "options": [
@@ -543,6 +604,15 @@
               }
             }
           ]
+        },
+        {
+          "name": "Hotbar size",
+          "setting": "appearance.size.hotbar",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.vanilla_hud.enabled", "is": [true]}
         }
       ]
     },
@@ -577,6 +647,14 @@
           ]
         },
         {
+          "name": "Boss bar size",
+          "setting": "appearance.size.boss_bars",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
           "name": "Small notices",
           "picture": "notice",
           "options": [
@@ -601,6 +679,15 @@
               }
             }
           ]
+        },
+        {
+          "name": "Notice size",
+          "setting": "appearance.size.notices",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "appearance.notices.show", "is": [true]}
         },
         {
           "name": "New level",
@@ -632,6 +719,15 @@
           ]
         },
         {
+          "name": "Level size",
+          "setting": "appearance.size.new_level",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "everyday.level_moment.look", "is": ["lift", "band", "crest"]}
+        },
+        {
           "name": "New drop",
           "options": [
             {
@@ -661,6 +757,14 @@
           ]
         },
         {
+          "name": "Drop size",
+          "setting": "appearance.size.new_drop",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
           "name": "Best hit",
           "options": [
             {
@@ -676,6 +780,15 @@
               }
             }
           ]
+        },
+        {
+          "name": "Hit size",
+          "setting": "appearance.size.best_hit",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "combat.best_hit.look", "is": ["heavy"]}
         }
       ]
     },
@@ -755,6 +868,14 @@
           ]
         },
         {
+          "name": "Size",
+          "setting": "items.gui_scale.tooltip",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
           "name": "Header color",
           "setting": "appearance.tooltip.header",
           "min": 0,
@@ -828,6 +949,14 @@
           ]
         },
         {
+          "name": "Size",
+          "setting": "items.gui_scale.menu",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
+        },
+        {
           "name": "Chest buttons",
           "options": [
             {
@@ -857,6 +986,15 @@
         {
           "name": "NPC dialogue box",
           "setting": "appearance.surface.npc_dialogue"
+        },
+        {
+          "name": "NPC box size",
+          "setting": "appearance.size.npc_dialogue",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "only": {"setting": "appearance.surface.npc_dialogue", "is": [true]}
         }
       ]
     },
@@ -933,6 +1071,14 @@
               }
             }
           ]
+        },
+        {
+          "name": "Size",
+          "setting": "appearance.size.guide_line",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "unit": "%"
         },
         {
           "name": "Next step in a dungeon",

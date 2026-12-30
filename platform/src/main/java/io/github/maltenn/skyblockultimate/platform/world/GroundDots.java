@@ -56,6 +56,13 @@ final class GroundDots {
     private final GuidePellets pellets = new GuidePellets();
     private final BlockPos.MutableBlockPos spot = new BlockPos.MutableBlockPos();
 
+    /** How many times their normal size the dots are ({@code appearance.size.guide_line}). */
+    private static double times = 1;
+
+    static void size(double value) {
+        times = value;
+    }
+
     /** Forgets the ways nobody asked for in this frame. */
     void frame() {
         for (int i = known.size() - 1; i >= 0; i--) {
@@ -169,7 +176,7 @@ final class GroundDots {
         double dx = x - camera.x, dy = y - camera.y, dz = z - camera.z;
         if (dx * near.x + dy * near.y + dz * near.z > -.1) return;
         double away = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        double e = PIXEL * share * Math.clamp(away / GROWS, 1, LARGEST);
+        double e = PIXEL * times * share * Math.clamp(away / GROWS, 1, LARGEST);
         var plane = new Plane(x, y, z, right, up.scale(-1));
         int full = WorldShapeRenderer.afterSky(withAlpha(p.argb(), strength));
         if (p.hollow()) {
@@ -206,7 +213,7 @@ final class GroundDots {
                 // Behind the eyes: this one can never be on the screen.
                 if (dx * near.x + dy * near.y + dz * near.z > 1) continue;
                 double away = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                double size = Math.clamp(away / GROWS, 1, LARGEST);
+                double size = times * Math.clamp(away / GROWS, 1, LARGEST);
                 float strength = (float) dots.strength(i) * alpha;
                 double half = (dots.hollow(i) ? HOLLOW : SOLID) * size;
                 Plane plane = climb ? new Plane(x, y, z, right, up.scale(-1)) : lying(x, y, z, dx, dy, dz, half);

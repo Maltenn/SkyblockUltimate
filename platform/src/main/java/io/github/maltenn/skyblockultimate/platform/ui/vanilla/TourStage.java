@@ -58,6 +58,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.MomentLayer;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import java.nio.charset.StandardCharsets;
@@ -193,7 +194,7 @@ public final class TourStage {
                         board(h);
                     }
                     veil();
-                    cards(w > 420 && h > 300 ? 1.5f : 1);
+                    cards(Math.min(w > 420 && h > 300 ? 1.5f : 1, Math.max(1, (h - 70) / 110 / cardSize())));
                 }
                 case "inventory" -> {
                     cards(1);
@@ -204,7 +205,9 @@ public final class TourStage {
                 case "bars" -> {
                     cards(1);
                     veil();
-                    hotbar(Math.min(2.5f, (w - 16) / 190), true);
+                    float widest = Math.max(1.25f, Math.max(Sizes.of(Sizes.HOTBAR),
+                            Math.max(Sizes.of(Sizes.XP_BAR), Sizes.of(Sizes.STAT_BARS))));
+                    hotbar(Math.min(2.5f, (w - 16) / 190 / widest), true);
                 }
                 case "tab" -> {
                     hotbar(1, false);
@@ -303,7 +306,12 @@ public final class TourStage {
         cards(scale, CARDS.length);
     }
 
-    private void cards(float scale, int count) {
+    private float cardSize() {
+        return settings.get(Appearance.CARD_SIZE) / 100f;
+    }
+
+    private void cards(float zoom, int count) {
+        float scale = zoom * cardSize();
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
@@ -365,6 +373,13 @@ public final class TourStage {
     }
 
     private void board(float height) {
+        float size = Sizes.of(Sizes.SCOREBOARD);
+        out.pushTransform((w - 5) * (1 - size), height / 2 * (1 - size), size);
+        boardAsItIs(height);
+        out.popTransform();
+    }
+
+    private void boardAsItIs(float height) {
         if (!settings.get(VanillaStyle.SCOREBOARD)) {
             gameBoard(height);
             return;
@@ -482,7 +497,11 @@ public final class TourStage {
     /** The hotbar at the bottom centre with the stats above it. */
     private void hotbar(float scale, boolean moving) {
         out.pushTransform(Math.round(w / 2 - 91 * scale), Math.round(h - 60 * scale), scale);
-        // From here the hotbar's own corner is at 0, 38 of a 182 by 60 box.
+        // From here the hotbar's own corner is at 0, 38 of a 182 by 60 box. What stands over a larger part moves up.
+        float bar = Sizes.of(Sizes.HOTBAR);
+        float xp = Sizes.of(Sizes.XP_BAR);
+        float stats = Sizes.of(Sizes.STAT_BARS);
+        out.pushTransform(91 - 91 * bar, 60 - 60 * bar, bar);
         if ("slab".equals(settings.get(VanillaStyle.HOTBAR))) {
             HotbarSlab.slab(out, theme, 0, 38, 9);
             HotbarSlab.selected(out, theme, 2, 40);
@@ -495,9 +514,15 @@ public final class TourStage {
                 out.item("minecraft:" + HOTBAR[i], 3 + i * 20, 41, 16);
             }
         }
+        out.popTransform();
+        float up = 22 * (bar - 1);
+        out.pushTransform(91 - 91 * xp, 37 - 37 * xp - up, xp);
         xp("matching".equals(settings.get(VanillaStyle.XP_BAR)), !chatOver && ourStats());
+        out.popTransform();
         if (!chatOver) {
+            out.pushTransform(91 - 91 * stats, 30 - 30 * stats - up - 6 * (xp - 1), stats);
             stats(0, 30, moving);
+            out.popTransform();
         }
         out.popTransform();
     }
@@ -556,8 +581,9 @@ public final class TourStage {
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         Size size = CardSample.record((Element.Box) grid, Id.of("everyday.inventory_hud"),
                 CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
-        boolean beside = w / 2 + 91 + size.width() + 8 <= w;
-        out.pushTransform(Math.round(w - 8 - size.width()), Math.round(h - (beside ? 8 : 64) - size.height()), 1);
+        float scale = Math.min(Sizes.of(Sizes.INVENTORY), (w - 16) / size.width());
+        boolean beside = w / 2 + 91 + size.width() * scale + 8 <= w;
+        out.pushTransform(Math.round(w - 8 - size.width() * scale), Math.round(h - (beside ? 8 : 64) - size.height() * scale), scale);
         list.replay(out);
         out.popTransform();
         out.withEdge(null);
@@ -594,8 +620,7 @@ public final class TourStage {
             gameTab();
             return;
         }
-        for (int tenths = 10; tenths > 3; tenths--) {
-            float scale = tenths / 10f;
+        for (float scale = Sizes.of(Sizes.TAB_LIST); scale > 0.35f; scale -= 0.1f) {
             graphics.pose().pushMatrix();
             try {
                 graphics.pose().scale(scale);
@@ -643,6 +668,7 @@ public final class TourStage {
     private static final BossEvent[] BOSSES = {boss("§5§lEnder Dragon", 0.62f, BossEvent.BossBarColor.PURPLE),
         boss("§c§lBarbarian Duke X", 0.35f, BossEvent.BossBarColor.RED)};
     private String[] played = {"", "", "", ""};
+    private float[] sizesSeen;
     private double roundAt;
     private int round;
     private final DrawList drop = new DrawList();
@@ -654,6 +680,8 @@ public final class TourStage {
 
     private void notices() {
         int left = Math.round(w / 2) - 91;
+        float boss = Sizes.of(Sizes.BOSS_BARS);
+        out.pushTransform(w / 2 * (1 - boss), 0, boss);
         for (int i = 0; i < BOSSES.length; i++) {
             int y = 12 + i * 19;
             if (BossBarStyle.bar(graphics, left, y, BOSSES[i])) {
@@ -662,6 +690,7 @@ public final class TourStage {
                 gameBoss(BOSSES[i], left, y);
             }
         }
+        out.popTransform();
         String level = settings.get(Looks.LEVEL_MOMENT);
         String hit = settings.get(Looks.BEST_HIT);
         String[] wanted = {level, hit, settings.get(AlertCenter.CARDS) + settings.get(AlertCenter.DESIGN),
@@ -681,9 +710,25 @@ public final class TourStage {
             round++;
             return; // the next frame knows the times of the next level
         }
+        float[] sizes = {Sizes.of(Sizes.NEW_LEVEL), Sizes.of(Sizes.BEST_HIT), Sizes.of(Sizes.NOTICES), Sizes.of(Sizes.NEW_DROP)};
+        double[] stands = {MomentStage.length(moment) * 0.45, hitAt + MomentMotion.LENGTH_MS * 0.35, NoticeSample.LENGTH_MS / 3.0,
+            dropAt + DropSample.LENGTH_MS * 0.4};
+        for (int i = 0; i < sizes.length; i++) {
+            if (sizesSeen != null && sizes[i] != sizesSeen[i]) {
+                roundAt = now() - stands[i]; // while its size is being set it stays in sight
+            }
+        }
+        sizesSeen = sizes;
         double at = still() ? 0 : now() - roundAt;
         boolean wide = w / 2 + 91 + 190 <= w;
-        notice(at, wide ? 8 : 48);
+        float news = Sizes.of(Sizes.NOTICES);
+        float edge = w - 8;
+        float top = wide ? 8 : 48;
+        // From its corner at the top right, also while it only slides in there.
+        out.pushTransform(settings.get(AlertCenter.CARDS) ? edge * (1 - news) : 0, settings.get(AlertCenter.CARDS) ? top * (1 - news) : 0,
+                settings.get(AlertCenter.CARDS) ? news : 1);
+        notice(at, top);
+        out.popTransform();
         if (!level.equals("off") && at < MomentStage.length(moment)) {
             MomentLayer.sampleLevel(out, theme, level, moment, at, still(), Math.round(w), Math.round(h), h - 75);
         }
@@ -705,7 +750,8 @@ public final class TourStage {
                 : CardSample.plain(element, theme, MEASURE, false, drop);
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         // Under the boss bars.
-        out.pushTransform(Math.round((w - size.width()) / 2), 46, 1);
+        float scale = Math.min(Sizes.of(Sizes.NEW_DROP), (w - 8) / size.width());
+        out.pushTransform(Math.round((w - size.width() * scale) / 2), Math.round(8 + 38 * Sizes.of(Sizes.BOSS_BARS)), scale);
         drop.replay(out, null, now(), at);
         out.popTransform();
         out.withEdge(null);
@@ -810,7 +856,7 @@ public final class TourStage {
     }
 
     private void way() {
-        guide(settings.get(Appearance.GUIDE_LINE), new Rect(0, h * 0.52f, w, h * 0.48f), 1);
+        guide(settings.get(Appearance.GUIDE_LINE), new Rect(0, h * 0.52f, w, h * 0.48f), Sizes.of(Sizes.GUIDE_LINE));
         String style = settings.get(DungeonCopilot.STYLE);
         DrawList list = new DrawList();
         Size size = record(step(style), list);
@@ -839,7 +885,7 @@ public final class TourStage {
         boolean line = look.equals("line");
         int color = theme.color(ThemeTokens.ACCENT) | 0xFF000000;
         // Near the player a step covers more of the screen than far away.
-        for (float depth = 0.97f; depth > 0.12f; depth -= line ? 0.6f / r.height() : Math.max(0.035f, depth * 0.13f)) {
+        for (float depth = 0.97f; depth > 0.12f; depth -= line ? 0.6f / r.height() : Math.max(0.035f, depth * 0.13f) * Math.max(1, size)) {
             float y = r.y() + r.height() * depth;
             float x = r.centerX() + (float) Math.sin((1 - depth) * 4.2f) * r.width() * 0.13f;
             float wide = Math.max(1, (line ? 4 : 11) * depth * size);
@@ -936,6 +982,13 @@ public final class TourStage {
     }
 
     private void tooltip() {
+        float size = settings.get(Sizes.TOOLTIPS).floatValue();
+        out.pushTransform(Math.round(w / 2) * (1 - size), Math.round(h / 2) * (1 - size), size);
+        tooltip(Math.round((h - 12) / Math.max(1, size)));
+        out.popTransform();
+    }
+
+    private void tooltip(int most) {
         if (sword == null) {
             sword = SWORD.stream().map(TourStage::lore).toList();
             swordStack = new ItemStack(Items.IRON_SWORD);
@@ -943,7 +996,7 @@ public final class TourStage {
         int cx = Math.round(w / 2);
         int cy = Math.round(h / 2);
         if (settings.get(VanillaStyle.TOOLTIPS)
-                && TooltipStyle.sample(graphics, swordStack, sword, PRICE, cx, cy, Math.round(h - 12)) != null) {
+                && TooltipStyle.sample(graphics, swordStack, sword, PRICE, cx, cy, most) != null) {
             return;
         }
         Font font = Minecraft.getInstance().font;
@@ -966,14 +1019,20 @@ public final class TourStage {
         boolean side = "side".equals(settings.get(Looks.CHEST_BUTTONS));
         float x = Math.round((w - 176 - (side ? 86 : 0)) / 2);
         float y = side ? 10 : 30;
+        float wide = side ? 262 : 176;
+        float size = Math.min(settings.get(Sizes.MENUS).floatValue(), (w - 8) / wide);
+        float middle = x + wide / 2;
+        float edge = side ? y : y - 20;
+        out.pushTransform(middle * (1 - size), edge * (1 - size), size);
         chest(menuTheme(), x, y, side);
         float below = y + 78 + 8;
-        if (below + 60 < h - DialogueView.TOP - 4) {
+        if (edge + (below + 60 - edge) * size < h - DialogueView.TOP - 4) {
             Theme inventory = settings.get(Appearance.SURFACE_CONTAINERS) ? menuTheme() : null;
             panel(inventory, x, below, 176, 60);
             title(inventory, "Inventory", x + 8, below + 6);
             slots(inventory, x + 7, below + 17, 2, false);
         }
+        out.popTransform();
         npc();
     }
 

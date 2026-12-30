@@ -217,7 +217,7 @@ public final class Appearance {
         return new ModuleDescriptor(Id.of("appearance"), Set.of(), List.of(new FeatureDescriptor(FEATURE,
                 Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS),
                 io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle.feature(host),
-                io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.feature(), dialogue));
+                io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.feature(), Sizes.feature(host), dialogue));
     }
 
     /**
