@@ -98,7 +98,7 @@ final class AttributeRead {
                 }
             }
         }
-        if (entries.isEmpty()) return Optional.empty();
+        if (entries.isEmpty() && (!totals.containsKey("Found") || totals.get("Found").have() != 0)) return Optional.empty();
         return Optional.of(new Page(at.page, at.pages, filtered, advanced, Optional.ofNullable(totals.get("Found")),
                 Optional.ofNullable(totals.get("Maxed")), Optional.ofNullable(totals.get("XP")),
                 List.copyOf(entries), skipped));

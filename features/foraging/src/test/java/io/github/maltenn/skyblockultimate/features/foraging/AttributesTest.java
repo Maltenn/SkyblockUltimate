@@ -400,4 +400,36 @@ class AttributesTest {
         page(5);
         assertTrue(draw(9, false).contains("4/2 in box"), draw(9, false));
     }
+
+    @Test void cloakTracksChatMenusAndProfileLifetime() {
+        settings.set(SORT, "cloak");
+        open("Attribute Menu", icon(5, "Attribute Menu", "Attributes Found: 0/325"),
+                icon(6, "Advanced Mode", "Toggled: OFF"));
+        assertEquals(2, values.get(CLOAK_TARGET).orElseThrow());
+        assertEquals(2, values.get(CLOAK_BUY).orElseThrow());
+        assertEquals(25, values.get(CLOAK_COINS).orElseThrow());
+        assertEquals(1, values.get(CLOAK_SWEEP).orElseThrow());
+        assertTrue(panel().contains("David's Cloak"), panel());
+        assertTrue(panel().contains("Starborn Shard"), panel());
+        chat("+1 Almighty Echo Attribute (Level 1) - 2 more to upgrade!");
+        assertEquals(1, values.get(CLOAK_BUY).orElseThrow());
+        assertEquals(5, values.get(CLOAK_COINS).orElseThrow());
+        open("Oddities ➜ Shards");
+        assertTrue(panel().contains("David's Cloak"), panel());
+        settings.set(CLOAK, false);
+        assertFalse(panel().contains("David's Cloak"));
+        assertTrue(panel().contains("Starborn Shard"));
+        settings.set(CLOAK, true);
+        warp();
+        for (var key : List.of(CLOAK_TARGET, CLOAK_BUY, CLOAK_COINS, CLOAK_SWEEP))
+            assertTrue(values.get(key).isEmpty());
+        profile(1);
+        assertEquals(1, values.get(CLOAK_BUY).orElseThrow());
+        profile(2);
+        assertTrue(values.get(CLOAK_TARGET).isEmpty());
+        open("Attribute Menu", icon(5, "Attribute Menu", "Attributes Found: 150/325"),
+                icon(7, "Nature Elemental X", "Global", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
+        assertTrue(values.get(CLOAK_TARGET).isEmpty());
+        assertFalse(panel().contains("David's Cloak"));
+    }
 }

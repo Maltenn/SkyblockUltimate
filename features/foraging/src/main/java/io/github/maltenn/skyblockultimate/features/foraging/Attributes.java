@@ -25,6 +25,7 @@ import java.util.*;
 public final class Attributes implements Feature {
     private static final String PREFIX = "foraging.attributes.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> CLOAK = Setting.toggle(PREFIX + "cloak", true).onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more().onlyIf(HOVER);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
@@ -38,10 +39,14 @@ public final class Attributes implements Feature {
     public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true).more();
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
-    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "level", "name");
+    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "level", "name", "cloak");
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_buy",
             "insta_buy", "buy_order", "none");
 
+    static final ValueKey<Long> CLOAK_TARGET = ValueKey.of("foraging.cloak_target", Long.class);
+    static final ValueKey<Long> CLOAK_BUY = ValueKey.of("foraging.cloak_buy", Long.class);
+    static final ValueKey<Long> CLOAK_COINS = ValueKey.of("foraging.cloak_coins", Long.class);
+    static final ValueKey<Long> CLOAK_SWEEP = ValueKey.of("foraging.cloak_sweep", Long.class);
     static final ValueKey<Long> FOUND = ValueKey.of("foraging.attr_found", Long.class);
     static final ValueKey<Long> MAXED = ValueKey.of("foraging.attr_maxed", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("foraging.attr_total", Long.class);
@@ -104,14 +109,15 @@ public final class Attributes implements Feature {
         clock = context.service(InstantSource.class);
         values = context.service(Values.class);
         for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
-                UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES))
+                UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES,
+                CLOAK_TARGET, CLOAK_BUY, CLOAK_COINS, CLOAK_SWEEP))
             numbers.put(key, context.own(values.publish(key)));
         open = context.own(values.publish(OPEN));
         stale = context.own(values.publish(STALE));
         table = context.own(values.publish(TABLE));
         cheapest = context.own(values.publish(CHEAPEST));
         context.own(this::reset);
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, SOURCES, BAZAAR_PANEL, USE_BOX, USE_ORDERS, FOCUS,
+        for (Setting<?> setting : List.of(PANEL, CLOAK, HOVER, REQUIRE_SHIFT, SLOT_TEXT, SOURCES, BAZAAR_PANEL, USE_BOX, USE_ORDERS, FOCUS,
                 HIDE_MAXED, ROWS, STALE_HOURS, SORT, PRICE_SOURCE)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -290,17 +296,24 @@ public final class Attributes implements Feature {
         long now = clock.millis();
         var coverage = book.coverage(now);
         if (coverage.stale() || !book.entries().isEmpty()) stale.set(coverage.stale());
-        if (book.entries().isEmpty()) return null;
+        if (book.entries().isEmpty() && book.found().isEmpty()) return null;
         var snapshot = book.levels(coverage.complete());
         if (!snapshot.equals(lastTable)) {
             lastTable = snapshot;
             table.set(snapshot);
         }
         var stock = box.coverage(now);
-        var plan = AttributePlan.build(book, values.get(HUNTING).orElse(-1L), amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
+        var inventory = new AttributePlan.Stock(values.get(HUNTING).orElse(-1L), amounts, settings.get(USE_ORDERS) ? orders : Map.of(),
                 stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
-                prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(FOCUS),
-                settings.get(HIDE_MAXED));
+                prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX));
+        String sort = settings.get(SORT);
+        var plan = AttributePlan.build(book, inventory, sort, settings.get(FOCUS), settings.get(HIDE_MAXED));
+        var cloak = CloakPlan.build(book, coverage, plan, inventory);
+        number(CLOAK_TARGET, cloak.map(CloakPlan::target).orElse(-1));
+        number(CLOAK_SWEEP, cloak.map(CloakPlan::sweep).orElse(-1));
+        number(CLOAK_BUY, cloak.map(CloakPlan::buy).orElse(-1));
+        number(CLOAK_COINS, cloak.filter(step -> !step.partial()).map(CloakPlan::coins).orElse(-1L));
+        var ranked = sort.equals("cloak") ? cloak.map(CloakPlan::shopping).orElse(List.of()) : plan.ranked();
         number(FOUND, plan.found());
         number(MAXED, plan.maxed());
         number(TOTAL, plan.all());
@@ -312,28 +325,31 @@ public final class Attributes implements Feature {
         number(UNPRICED, plan.pricing() ? plan.unpriced().size() : -1);
         number(PAGES_UNREAD, coverage.pages() - coverage.read());
         number(READ_AGE_MINUTES, coverage.minutes());
-        if (plan.ranked().isEmpty() || plan.ranked().getFirst().maxed()) {
+        if (ranked.isEmpty() || ranked.getFirst().maxed()) {
             cheapest.clear();
             numbers.get(CHEAPEST_COST).clear();
         } else {
-            var first = plan.ranked().getFirst();
+            var first = ranked.getFirst();
             cheapest.set(first.entry().name());
             number(CHEAPEST_COST, first.costNext());
         }
         closeViews();
-        if (menu != null) show(plan, coverage);
+        if (menu != null) show(plan, coverage, cloak.filter(step -> settings.get(CLOAK)), ranked);
         return plan;
     }
 
     private void closeViews() {
+        parts.clear();
         views.forEach(Subscription::close);
         views.clear();
     }
 
-    private void show(AttributePlan plan, AttributeBook.Coverage coverage) {
+    private void show(AttributePlan plan, AttributeBook.Coverage coverage, Optional<CloakPlan> cloak,
+                      List<AttributePlan.Row> ranked) {
         Menu current = menu;
         if (settings.get(PANEL) && (page != null || settings.get(BAZAAR_PANEL) && bazaar.get(current.title()))) {
-            var panel = AttributeCard.overview(plan, coverage, settings.get(ROWS), settings.get(STALE_HOURS), sources(), parts);
+            var panel = AttributeCard.overview(plan, coverage, settings.get(ROWS), settings.get(STALE_HOURS),
+                    sources(), parts, cloak, ranked, settings.get(SORT).equals("cloak"));
             views.add(panels.add(owner, contents -> contents.menu().filter(current::equals).isPresent()
                     ? panel : Element.EMPTY, element -> Optional.ofNullable(parts.get(element))));
         }
