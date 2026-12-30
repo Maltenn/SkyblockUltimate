@@ -419,6 +419,12 @@ public final class MobState implements Mobs {
         if (!available) shown = List.of();
     }
 
+    private boolean headsAvailable = true;
+
+    @Override public boolean headsAvailable() { return headsAvailable; }
+
+    public void headsAvailable(boolean available) { headsAvailable = available; }
+
     private int arrowWatches;
     private List<FloatingArrow> arrows = List.of();
     private boolean arrowsAvailable = true;

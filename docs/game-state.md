@@ -2167,7 +2167,7 @@ No saved countdown is restored after a warp.
 | `chat.hoppity.hunt_begun` | OBSERVED | SkyHanni ChatFilter.kt hoppity-begin · `Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!` |
 | `chat.hoppity.egg_shared_skyhanni` | OBSERVED | SkyHanni HoppityEggsShared.kt egg.shared · `CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453` |
 | `chat.hoppity.egg_shared_skyblocker` | UNVERIFIED | Skyblocker EggFinder.java shareLocation, no reference example · `Name: [Skyblocker] Chocolate Lunch Egg found at 12, 70, -40` |
-| `world.hoppity_eggs.textures` | UNVERIFIED | Skyblocker EggFinder.java EggType · comma-separated skin hashes for 07:00, 14:00, 21:00. Game data only. |
+| `world.hoppity_eggs.textures` | OBSERVED | Skyblocker EggFinder.java EggType, all three on stands in our capture of 2026-12-30 · comma-separated skin hashes for 07:00, 14:00, 21:00. Game data only. |
 
 Déjeune and Déjeuner identify the same meal. A found line retains the hint after “Egg”.
 Use `world.hoppity_eggs.learned` for local import and export. Each line has

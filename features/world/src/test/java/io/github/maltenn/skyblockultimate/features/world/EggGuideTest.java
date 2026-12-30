@@ -23,6 +23,8 @@ class EggGuideTest {
     private Vec3 feet = new Vec3(54.5, 68, -21.5);
     private ReplayHarness game;
     private int watched;
+    /** What the player has a clear view of. */
+    private boolean sight;
     private final List<String> lines = new ArrayList<>();
 
     @BeforeEach void start(@TempDir Path folder) {
@@ -41,6 +43,10 @@ class EggGuideTest {
                 watched++;
                 return () -> watched--;
             }
+        });
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public boolean figureInSight(Vec3 at) { return sight; }
         });
         game.services().alerts().log().listen(entry -> {
             if (entry.kind().equals("line")) lines.add(entry.text());
@@ -220,5 +226,120 @@ class EggGuideTest {
         // Another profile has its own eggs.
         chat("You are playing on profile: Banana");
         assertEquals(List.of(), labels());
+    }
+
+    /** Reads of what is around, five a second. */
+    private void look(int times, Facts.SeenEntity... heads) {
+        for (int i = 0; i < times; i++) {
+            now += 200;
+            game.accept(new Facts.Entities("Self", feet.x(), feet.y(), feet.z(), List.of(heads)));
+            game.ticks(4);
+        }
+    }
+
+    /** The stand of an egg at this place. Skins by hour: 0 is 07:00, 1 is 14:00, 2 is 21:00. */
+    private Facts.SeenEntity egg(String name, int skin) {
+        Vec3 at = spot(name).point().add(.5, -1.45, .5);
+        return new Facts.SeenEntity(7, "head", "texture:" + game.kernel().settings().get(HoppityEggs.TEXTURES).split(",")[skin],
+                at.x(), at.y(), at.z(), .5, 1);
+    }
+
+    private boolean spotMarked(String name) { return labels().contains("Egg spot · " + name); }
+
+    @Test void aPlaceSeenWithoutAnEggIsClearedUntilTheNextEgg() {
+        chat(SPAWN);
+        feet = spot("Castle").point().add(12, 0, 0);
+        pass(2);
+        assertTrue(spotMarked("Castle"), labels().toString());
+        look(10);
+        assertTrue(spotMarked("Castle"), "behind a wall nothing is known");
+        sight = true;
+        look(EggLooks.LOOKS - 1);
+        assertTrue(spotMarked("Castle"));
+        look(1);
+        assertFalse(spotMarked("Castle"), labels().toString());
+        // Not seen again by walking around.
+        feet = feet.add(10, 0, 0);
+        pass(4);
+        assertFalse(spotMarked("Castle"));
+        chat(HoppityEggPatterns.SPAWN.examples().get(2));
+        assertTrue(spotMarked("Castle"), "the new egg can be anywhere");
+    }
+
+    @Test void aPlaceWithAnEggStaysAndComesBackWhenSeen() {
+        chat(SPAWN);
+        feet = spot("Castle").point().add(12, 0, 0);
+        pass(2);
+        sight = true;
+        look(10, egg("Castle", 1));
+        assertTrue(spotMarked("Castle"));
+        look(EggLooks.LOOKS);
+        assertFalse(spotMarked("Castle"));
+        sight = false;
+        look(1, egg("Castle", 1));
+        assertFalse(spotMarked("Castle"), "an egg behind a wall is not given away");
+        sight = true;
+        look(1, egg("Castle", 1));
+        assertTrue(spotMarked("Castle"));
+    }
+
+    @Test void anEggTheProfileHadIsNoEgg() {
+        chat(SPAWN);
+        chat(HoppityEggPatterns.SPAWN.examples().get(1));
+        chat(HoppityEggPatterns.SPAWN.examples().get(2));
+        feet = spot("Castle").point().add(1, 0, 0);
+        pass(2);
+        chat(FOUND);
+        look(1, egg("Castle", 1));
+        assertFalse(spotMarked("Castle"), "taken: gone at once, also without a look");
+        chat(HoppityEggPatterns.SPAWN.examples().get(4));
+        pass(2);
+        assertFalse(spotMarked("Castle"), "the egg that was taken still stands there");
+    }
+
+    @Test void noLineToAPlaceWithoutAnEgg() {
+        cast("Castle");
+        pass(3);
+        feet = spot("Castle").point().add(20, 0, 0);
+        pass(2);
+        assertEquals(List.of("Egg · Castle"), labels());
+        sight = true;
+        look(EggLooks.LOOKS);
+        assertEquals(List.of(), labels());
+        assertTrue(game.services().waypoints().on("hub").isEmpty());
+        // Pointing there again leads nowhere either, and says why.
+        click("EGGLOCATOR");
+        fly(EggTrailTest.middle(spot("Castle")), 0, 15);
+        assertEquals(List.of(), labels());
+        pass(4);
+        assertEquals(List.of("Egglocator points where you saw no egg"), lines);
+        cast("Bazaar");
+        assertEquals(List.of("Egg · Bazaar"), labels());
+    }
+
+    @Test void aSharedEggThatIsNotThereGoes() {
+        String share = HoppityEggPatterns.BLOCKER.examples().getFirst();
+        chat(share);
+        feet = new Vec3(20, 70, -40);
+        pass(2);
+        assertEquals(1, game.services().waypoints().on("hub").size());
+        sight = true;
+        look(EggLooks.LOOKS);
+        assertTrue(game.services().waypoints().on("hub").isEmpty());
+        chat(share);
+        assertTrue(game.services().waypoints().on("hub").isEmpty(), "known to be empty");
+    }
+
+    @Test void aWarpForgetsWhatWasSeen() {
+        chat(SPAWN);
+        feet = spot("Castle").point().add(12, 0, 0);
+        pass(2);
+        sight = true;
+        look(EggLooks.LOOKS);
+        assertFalse(spotMarked("Castle"));
+        sight = false;
+        warp("mini2A", "hub");
+        pass(2);
+        assertTrue(spotMarked("Castle"), labels().toString());
     }
 }
