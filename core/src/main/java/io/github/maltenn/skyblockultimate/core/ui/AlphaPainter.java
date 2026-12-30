@@ -67,6 +67,11 @@ public final class AlphaPainter implements Painter {
     }
 
     @Override
+    public int[][] fragments(String itemId) {
+        return target.fragments(itemId);
+    }
+
+    @Override
     public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         if (alpha >= ITEM_THRESHOLD) {
             target.worn(pieces, x, y, width, height);

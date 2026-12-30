@@ -50,6 +50,11 @@ public interface Painter {
         return Palette.NONE;
     }
 
+    /** Pieces of an item's own picture ({@link Fragments}); empty while it is not known, and without pictures. */
+    default int[][] fragments(String itemId) {
+        return Fragments.NONE;
+    }
+
     /** Draws four pieces of armor on the player's model; painters that cannot draw their icons, top to bottom. */
     default void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         float size = Math.min(16, Math.min(width, height / pieces.size()));

@@ -82,6 +82,11 @@ class RevealTest {
         }
 
         @Override
+        public int[][] fragments(String id) {
+            return Fragments.stone(0xFF3090B0, 0xFFFFFF, 0);
+        }
+
+        @Override
         public void layer() {
             layer++;
         }
@@ -217,6 +222,25 @@ class RevealTest {
                 }
                 assertTrue(eye.texts.get(0)[1] >= eye.item[3] - 2, "under the item");
             }
+        }
+    }
+
+    @Test
+    void everyWayItCanComeStaysInTheBox() {
+        try {
+            for (String style : List.of("chips", "blocks", "clean")) {
+                System.setProperty("sbu.dropStyle", style);
+                for (var scene : Element.Reveal.Scene.values()) {
+                    var plan = row(scene, 4, 6000);
+                    for (double at = 0; at < 6100; at += 17) {
+                        Eye eye = look(plan, at);
+                        assertEquals(List.of(), eye.outside, style + " " + scene + " at " + at);
+                        assertTrue(eye.calls < 1300, style + " " + scene + " at " + at + ": " + eye.calls);
+                    }
+                }
+            }
+        } finally {
+            System.clearProperty("sbu.dropStyle");
         }
     }
 

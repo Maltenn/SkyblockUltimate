@@ -3,8 +3,8 @@ package io.github.maltenn.skyblockultimate.core.ui;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 
 /**
- * An item falling into its slot (round 17, "Into the slot"): it drops from above, the slot lights up as it lands and a
- * few bits fly off. Drawn from the time since it began, so a recorded card plays it without being recorded again.
+ * An item falling into its slot (round 17, "Into the slot"): it drops from above, and the slot lights up
+ * as it lands. Drawn from the time since it began, so a recorded card plays it without being recorded again.
  */
 public final class Landing {
     /** The whole motion; from then on the item lies in its lit slot. */
@@ -16,12 +16,7 @@ public final class Landing {
     static final double FALL = 500;
     static final float HEIGHT = 36;
     private static final double LIGHT = 500;
-    private static final double BITS_AT = 700;
-    private static final double BITS = 550;
     private static final Easing DROP = Easing.cubicBezier(.5f, 0, .9f, .6f);
-    /** Where each bit flies to, from the middle of the slot. */
-    private static final int[][] BIT = {{-24, -8}, {-17, -17}, {-9, -20}, {3, -18}, {12, -20}, {21, -12}, {25, 2}, {15, 11},
-            {-14, 10}, {-26, 4}};
 
     private Landing() {
     }
@@ -41,7 +36,7 @@ public final class Landing {
             float left = 1 - DROP.apply((float) fall);
             out.item(item, 1, 1 - Math.round(left * HEIGHT), size, (float) Math.min(1, fall / 0.3));
         }
-        lit(out, slot, color, landed, elapsed - BITS_AT);
+        lit(out, slot, color, landed);
         out.popTransform();
     }
 
@@ -52,23 +47,13 @@ public final class Landing {
         out.strokeRect(0, 0, slot, slot, 1, 0, filled ? color : Colors.withAlpha(color, 0x8C));
     }
 
-    /** The slot at 0, 0 lights up {@code landed} milliseconds after the item came, and bits fly off. */
-    static void lit(Painter out, float slot, int color, double landed, double flew) {
+    /** The slot at 0, 0 lights up {@code landed} milliseconds after the item came, if only for a moment. */
+    static void lit(Painter out, float slot, int color, double landed) {
         float size = slot - 2;
         if (landed >= 0 && landed < LIGHT) {
             float glow = 1 - (float) (landed / LIGHT);
             out.fillRect(1, 1, size, size, 0, Colors.withAlpha(Colors.mix(color, 0xFFFFFFFF, 0.5f), Math.round(0x78 * glow * glow)));
             out.strokeRect(0, 0, slot, slot, 1, 0, Colors.withAlpha(0xFFFFFFFF, Math.round(0xE0 * glow)));
-        }
-        double flying = flew / BITS;
-        if (flying > 0 && flying < 1) {
-            float way = Easing.EASE_OUT.apply((float) flying);
-            int faint = Math.round(255 * (1 - (float) (flying * flying)));
-            for (int i = 0; i < BIT.length; i++) {
-                float bx = Math.round(slot / 2 - 1 + BIT[i][0] * way);
-                float by = Math.round(slot / 2 - 1 + BIT[i][1] * way);
-                out.fillRect(bx, by, 2, 2, 0, Colors.withAlpha(i % 3 == 0 ? 0xFFFFFFFF : color, faint));
-            }
         }
     }
 }

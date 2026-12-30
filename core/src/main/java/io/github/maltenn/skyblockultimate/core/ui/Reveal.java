@@ -41,6 +41,20 @@ final class Reveal {
     private static final int WARM = 0xFFFFD58A;
     private static final int GLARE = 0xFFFFF3D6;
 
+    /** How the item comes. */
+    enum Style { CHIPS, BLOCKS, CLEAN }
+
+    /** Being chosen: the game test films each. */
+    private static Style style(RevealPlan plan) {
+        String wanted = System.getProperty("sbu.dropStyle", "");
+        for (Style style : Style.values()) {
+            if (style.name().equalsIgnoreCase(wanted)) {
+                return style;
+            }
+        }
+        return Style.CHIPS;
+    }
+
     private Reveal() {
     }
 
@@ -65,10 +79,6 @@ final class Reveal {
 
     // ---- party --------------------------------------------------------------------------------------------------
 
-    /** When each throw goes up, how many pieces it has, and how far beside the item it starts. */
-    private static final int[][] THROWS = {{260, 76, 0}, {900, 24, -92}, {1040, 24, 92}, {1900, 48, 0}, {3500, 40, 0}};
-    private static final Confetti.Area SKY = new Confetti.Area(0, 0, W, H);
-
     private static void party(Painter out, RevealPlan plan, double elapsed, boolean still) {
         double leaves = plan.millis() > 0 ? plan.millis() - 260 : Double.MAX_VALUE;
         float there = still ? 1 : 1 - part(elapsed, leaves, 240);
@@ -91,48 +101,80 @@ final class Reveal {
         }
         double slots = slotsAt(plan);
         double into = still ? -1 : elapsed - slots;
-        int[] colors = out.colors(plan.item());
-        if (colors.length == 0) {
-            colors = new int[] {plan.rgb(), bright, Colors.mix(plan.rgb(), WHITE, 0.75f)};
+        Style style = style(plan);
+        if (style == Style.CHIPS && there >= 1) {
+            chips(out, plan, still ? 60_000 : elapsed - 60 - DROP_MS, into, cx, cy, 92, H - 2);
         }
-        if (still) {
-            Confetti.still(out, 46, cx, W / 2 - 8, SKY, colors);
-        }
-        float size = ICON * here * (0.4f + 0.6f * there);
+        float dip = style == Style.CHIPS && !still ? dropped(elapsed - 60) : 0;
+        float size = ICON * (style == Style.CHIPS ? 1 : here) * (0.4f + 0.6f * there);
         if (into >= 0) {
             slots(out, plan, into, cx, cy, there);
+        } else if (style == Style.BLOCKS && !still && elapsed < 200 + STACK_MS) {
+            stack(out, plan, elapsed - 200, cx - ICON / 2, cy - ICON / 2);
         } else if (size >= 2 && there > 0.05f) {
-            out.item(plan.item(), cx - size / 2, cy - size / 2, size);
+            out.item(plan.item(), cx - size / 2, cy - size / 2 + dip, size);
         }
         out.layer();
-        if (!still) {
-            for (int i = 0; i < THROWS.length; i++) {
-                int[] one = THROWS[i];
-                boolean middle = one[2] == 0;
-                if (one[0] + 1200 > Math.min(leaves, slots)) {
-                    continue; // it would not be down before the item flies off
-                }
-                if (middle) {
-                    Confetti.burst(out, one[1], elapsed - one[0], cx, cy, 116, 50, SKY, colors, 11 * i);
-                } else {
-                    Confetti.paint(out, one[1], elapsed - one[0], cx + one[2], H - 8, 34, 60, SKY, colors, 11 * i);
-                }
-            }
-        }
         if (into >= 0) {
             told(out, plan, into, bright, 0xFFE8EAFF, there);
             return;
         }
         // The name comes down on its place, from large to its size.
-        float named = still ? 1 : part(elapsed, 420, 260);
+        double words = 420;
+        float named = still ? 1 : part(elapsed, words, 260);
         if (named > 0) {
             float half = plan.titleStyle().size() * 0.4f;
             words(out, plan.title(), plan.titleWidth(), plan.titleBase() + half, -half, plan.titleStyle(), bright,
                     named * there, 1 + 0.55f * (1 - Easing.EASE_OUT.apply(named)));
         }
-        float told = still ? 1 : part(elapsed, 660, 220);
+        float told = still ? 1 : part(elapsed, words + 240, 220);
         words(out, plan.line(), plan.lineWidth(), plan.lineBase() + 3 * (1 - told), 0, plan.lineStyle(), 0xFFE8EAFF,
                 told * there, 1);
+    }
+
+    /** Pieces of the item's own picture, or plain ones in its colours. */
+    private static int[][] looks(Painter out, RevealPlan plan) {
+        int[][] looks = out.fragments(plan.item());
+        return looks.length > 0 ? looks : Fragments.stone(plan.rgb(), 0xFFFFFFFF, 0xFF000000);
+    }
+
+    private static final double DROP_MS = 250;
+
+    /** How far above its place the item still is, {@code elapsed} milliseconds after it was let go; it gives a little as it hits. */
+    private static float dropped(double elapsed) {
+        float fell = part(elapsed, 0, DROP_MS);
+        return -(ICON + LINTEL) * (1 - fell * fell) + 2.5f * (float) Math.sin(Math.PI * part(elapsed, DROP_MS, 150));
+    }
+
+    /** What the blow knocks off lies on the floor, until the item takes it along into its slot. */
+    private static void chips(Painter out, RevealPlan plan, double elapsed, double into, float cx, float cy, float reach, float floor) {
+        int count = plan.slots().size();
+        float slotX = cx - (count * PITCH - 2) / 2f + plan.at() * PITCH + SLOT / 2;
+        Chips.paint(out, looks(out, plan), 16, elapsed, cx, cy + 4, reach, 15, floor, 5, into - FLY_AT + 60, FLY_MS, slotX, ROW + SLOT / 2);
+    }
+
+    // ---- built from its own blocks ------------------------------------------------------------------------------
+
+    private static final int TILES = 8;
+    private static final double TILE_FALLS = 170;
+    static final double STACK_MS = 7 * 52 + 4 * 14 + 40 + TILE_FALLS;
+
+    /** The item's picture falls into place block by block, the lowest row first. */
+    private static void stack(Painter out, RevealPlan plan, double elapsed, float x, float y) {
+        float side = ICON / TILES;
+        for (int i = 0; i < TILES * TILES; i++) {
+            int column = i % TILES;
+            int row = i / TILES;
+            double began = (TILES - 1 - row) * 52 + Math.abs(column - 3.5) * 14 - 7 + 40 * Confetti.chance(i, 77);
+            float fell = part(elapsed, began, TILE_FALLS);
+            if (fell <= 0) {
+                continue;
+            }
+            float above = (y + row * side + side) * (1 - fell * fell);
+            out.pushClip(x + column * side, y + row * side - above, side, side);
+            out.item(plan.item(), x, y - above, ICON);
+            out.popClip();
+        }
     }
 
     /** One centred line, {@code inner} from {@code y}, around which it is scaled. */
@@ -184,7 +226,11 @@ final class Reveal {
                 continue;
             }
             Element.Reveal.Slot each = plan.slots().get(i);
-            out.pushTransform(left + i * PITCH, Math.round(ROW + 6 * (1 - seen)), 1);
+            // The row takes the blow: the slot gives, and those beside it hop, the nearest first and highest.
+            int far = Math.abs(i - plan.at());
+            float hop = far == 0 ? 2 * (float) Math.sin(Math.PI * part(landed, 0, 130))
+                    : -Math.max(0, 4 - far) * (float) Math.sin(Math.PI * part(landed, 20 + 34 * far, 170));
+            out.pushTransform(left + i * PITCH, Math.round((ROW + 6 * (1 - seen) + hop) * 2) / 2f, 1);
             if (i == plan.at()) {
                 Landing.slot(out, SLOT, Colors.scaleAlpha(plan.rgb(), seen), landed >= 0);
             } else {
@@ -205,7 +251,7 @@ final class Reveal {
         }
         if (landed >= 0 && there >= 1) {
             out.pushTransform(slotX - SLOT / 2, ROW, 1);
-            Landing.lit(out, SLOT, plan.rgb(), landed, landed);
+            Landing.lit(out, SLOT, plan.rgb(), landed);
             out.popTransform();
         }
     }
@@ -264,15 +310,15 @@ final class Reveal {
         if (glow > 0) {
             light(out, middle, shift, glow, open);
         }
-        if (!still) {
-            dust(out, stone, elapsed, shuts, middle, shift);
-        }
         out.popClip();
         frame(out, plan, glow);
         if (shift > 0) {
             out.fillRect(middle - shift, H - SILL, 2 * shift, 1, 0, Colors.withAlpha(WARM, Math.round(0xA0 * glow)));
         }
     }
+
+    private static final double STACK_AT = SLIDE_AT + 260;
+    private static final double FALLS_AT = SLIDE_AT + 480;
 
     private static void behind(Painter out, RevealPlan plan, double elapsed, boolean still) {
         float cx = W / 2;
@@ -281,20 +327,19 @@ final class Reveal {
         // A lit room: brightest at its back wall, and a plain floor the item stands over.
         out.fillGradient(SIDE, LINTEL, 2 * HALF, TALL * 0.62f, 0, 0x30FFD58A, 0x58FFC878, 0.6f, 0x00FFC878);
         out.radialLight(cx, cy, 70, 34, 0x70FFD9A0);
-        if (!still) {
-            for (int i = 0; i < 12; i++) {
-                // Motes that rise in the light.
-                double age = (elapsed / (2600 + 900 * Confetti.chance(i, 5)) + Confetti.chance(i, 6)) % 1;
-                float px = cx + (Confetti.chance(i, 7) * 2 - 1) * 84;
-                out.fillRect(px, LINTEL + TALL * (1 - (float) age), 1, 1, 0,
-                        Colors.withAlpha(GLARE, (int) (0xB0 * Math.sin(Math.PI * age))));
-            }
-        }
         float seen = still ? 1 : Easing.EASE_OUT.apply(part(elapsed, SLIDE_AT + 120, 620));
         float size = ICON * (0.7f + 0.3f * seen);
         double into = still ? -1 : elapsed - slotsAt(plan);
-        if (into < 0) {
-            out.item(plan.item(), cx - size / 2, cy - size / 2 + 6 * (1 - seen), size);
+        Style style = style(plan);
+        if (style == Style.CHIPS) {
+            chips(out, plan, still ? 60_000 : elapsed - FALLS_AT - DROP_MS, into, cx, cy, 78, LINTEL + TALL);
+        }
+        if (style == Style.BLOCKS && !still && elapsed < STACK_AT + STACK_MS) {
+            stack(out, plan, elapsed - STACK_AT, cx - ICON / 2, cy - ICON / 2);
+        } else if (into < 0) {
+            boolean falls = style == Style.CHIPS && !still;
+            float at = falls ? dropped(elapsed - FALLS_AT) : 6 * (1 - seen);
+            out.item(plan.item(), cx - (falls ? ICON : size) / 2, cy - (falls ? ICON : size) / 2 + at, falls ? ICON : size);
         }
         // Shade under the words: light text on light would be lost.
         out.fillGradient(SIDE, LINTEL + TALL - 32, 2 * HALF, 32, 0, 0x00160A06, 0xA0160A06, 0.35f, 0xD0160A06);
@@ -414,45 +459,6 @@ final class Reveal {
         out.fillHorizontalGradient(middle - shift - 1 - REST, LINTEL, REST, TALL, 0, gone, between, 0.6f, near);
         out.fillRect(middle + shift, LINTEL, 1, TALL, 0, line);
         out.fillHorizontalGradient(middle + shift + 1, LINTEL, REST, TALL, 0, near, between, 0.4f, gone);
-    }
-
-    /** Dust from the sill while the stone slides, a cloud where it hits the wall, and one in the middle as it shuts. */
-    private static void dust(Painter out, RevealPlan.Stone stone, double elapsed, double shuts, float middle, float shift) {
-        int color = Colors.mix(stone.face(), 0xFFE8DCC8, 0.55f);
-        float floor = LINTEL + TALL;
-        if (elapsed > SLIDE_AT && elapsed < OPEN_AT + 300) {
-            for (int i = 0; i < 16; i++) {
-                double began = SLIDE_AT + i * 50;
-                double age = (elapsed - began) / 380;
-                if (age > 0 && age < 1) {
-                    float side = i % 2 == 0 ? -1 : 1;
-                    float from = open(began, 0) * TRAVEL - 3 - 8 * (float) age * Confetti.chance(i, 31);
-                    puff(out, middle + side * from, floor - 1 - 9 * Confetti.chance(i, 32) * (float) (age * (2 - age)),
-                            1 + i % 2, color, age);
-                }
-            }
-        }
-        cloud(out, elapsed - OPEN_AT, middle - shift, floor, 1, color, 41);
-        cloud(out, elapsed - OPEN_AT, middle + shift, floor, -1, color, 51);
-        double shut = elapsed - shuts - SHUT_MS;
-        cloud(out, shut, middle, floor, 1, color, 61);
-        cloud(out, shut, middle, floor, -1, color, 71);
-    }
-
-    private static void cloud(Painter out, double elapsed, float x, float floor, float side, int color, int salt) {
-        for (int i = 0; i < 14 && elapsed > 0; i++) {
-            double age = elapsed / (420 + 420 * Confetti.chance(i, salt));
-            if (age < 1) {
-                float way = (float) (age * (2 - age));
-                float y = i % 3 == 0 ? LINTEL + 2 + 16 * (float) (age * age) * (0.4f + Confetti.chance(i, salt + 1))
-                        : floor - 1 - 16 * Confetti.chance(i, salt + 1) * way;
-                puff(out, x + side * (1 + 26 * Confetti.chance(i, salt + 2) * way), y, 1 + i % 3, color, age);
-            }
-        }
-    }
-
-    private static void puff(Painter out, float x, float y, float size, int color, double age) {
-        out.fillRect(Math.round(x), Math.round(y - size), size, size, 0, Colors.withAlpha(color, (int) (0xD0 * (1 - age))));
     }
 
     private static void frame(Painter out, RevealPlan plan, float glow) {
