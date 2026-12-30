@@ -78,6 +78,13 @@ not counted. `value`, tooltips, the auction checks, listing prices, trades and t
 (drops, trackers, the net worth of stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
 hats, potions, tool levels and shiny items could follow.
 
+**Prices of upgraded copies** (Marc, 2026-12-30). The cheapest copy of an item is mostly a bare one. The job also publishes the
+cheapest copy with a Recombobulator (`REAPER_ORB+RECOMB`), with five or ten stars (`HYPERION+5STAR`, `+10STAR`) and with both
+(`HYPERION+5STAR+RECOMB`), each with at least that much on it. On 2026-12-30, 474 of the 551 items on sale recombobulated cost over
+10% more that way: a Reaper Orb 65.7M against 50.8M. `Prices.upgradedKey(item)` picks the key, `ListingPrice` in `features/items` decides
+whether to believe it: above 1.25 times the estimate it is one seller's hope and the plain price stays. The listing price, its
+question, the auction checks and tooltips use it. The estimate still starts from a clean copy, so nothing counts twice.
+
 **When prices stop:** `.github/workflows/prices-watch.yml` looks twice a day and opens an issue when the published
 prices are more than a day old. It closes the issue once they are fresh again.
 
@@ -634,7 +641,10 @@ used as soon as the prices release carries it.
 
 On any island, open Create BIN Auction or Create Auction with one identifiable SkyBlock item.
 **List for** suggests a BIN price. **Start at** suggests a classic opening bid. Both use the
-current lowest BIN for the item's price key times the stack size. Missing data or a total at
+lowest BIN of copies at least as good (`ListingPrice`: Recombobulator, 5 or 10 stars) times the stack size, and the card
+names them: **Cheapest one recombobulated**. Two corrections: when the estimate is over 5% higher (enchantments, gems, or no
+rival with the same upgrades), it is the price to undercut, and when rivals ask over 10% more than building one costs, that cost
+is. Each says so in a line. From one hour on the card says how old the prices are. Missing data or a total at
 or below one coin gives no suggestion. A Bazaar product without a BIN shows its Bazaar sale
 total instead.
 
@@ -644,7 +654,7 @@ one coin and 50B, with a further cap of five times the stack's NPC sale value fo
 The panel flags a lowest BIN more than `outlier_percent` (default 25, range 5–90) away from
 the three-day median of hourly lowest BINs. A cheap listing may sell quickly. The suggestion
 still undercuts it. An applied NPC cap takes priority over the market warning. Upgrade estimates
-use the same breakdown as Item Value and never raise the suggestion.
+use the same breakdown as Item Value.
 
 **Gems still in the item.** Both create menus show what you could keep by removing and
 instant-selling the gems, even without a lowest BIN. Each gem must cover the Bazaar tax and
@@ -729,7 +739,7 @@ The comparison uses whole stacks. Typical is the three-day median of hourly lowe
 falling back to one day and then the live lowest BIN. Below NPC sell value always counts
 as cheap. An NPC price alone cannot establish an upper market price. The overpricing
 threshold applies above the highest of typical, live lowest BIN and the upgrade estimate
-from Item Value. In Manage Auctions, any own BIN above the live lowest BIN shows the gap.
+from Item Value. In Manage Auctions, any own BIN above the live lowest BIN of copies like it shows the gap.
 Own classic listings are ignored.
 
 Auction View shows the price, typical, lowest BIN and any higher upgrade estimate.
