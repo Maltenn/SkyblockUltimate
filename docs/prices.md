@@ -248,6 +248,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
+| [`items.kits`](#kits-itemskits) | Save what you carry as a named kit; later see what is missing and where it lies | `kits.panel` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -2605,6 +2606,36 @@ Hold an item and type `/sbu storage tag fishing set`: every search now finds it 
 storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
 so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `items.storage.tag_mark` (off) puts a small # on every tagged item's slot. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
 opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works). Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+
+## Kits (`items.kits`)
+
+`/sbu kit save fishing` remembers what you carry and wear right now: tools, weapons, consumables, armor, equipment and
+the pet. `/sbu kit fishing` says later what is missing and where each thing lies: "fishing: 2 missing. Backpack 3: Rod
+of the Sea. Sacks: Sea Soup (3 of 64)." (#1696). Nothing is ever moved or clicked for you.
+
+**While you get it together.** With items missing, the page in the Storage menu and the slots in backpacks, Ender Chest
+pages, the wardrobe, the Accessory Bag, the Pets menu and island chests are outlined in blue. A small card beside these
+menus lists the rest by place; a press on a line opens that place or takes the amount from the sacks, one command a
+press. In the Rift it only shows the places. One line says when you have it all, or what cannot be found once the known
+ones are with you. **Stop**, `/sbu kit stop` or 15 minutes without progress end it. It survives warps.
+
+**What belongs.** Loot, materials, fresh dungeon drops and menu buttons are left out by themselves. `/sbu kit` opens a page with
+a tab for each kit: **Leave out** and **Put in** change the choice, and saving the kit again keeps it.
+`/sbu kit add fishing` adds the held item, or puts it in the place of a missing one of its kind. `rename` and `delete`
+do what they say. Up to 30 kits of 80 items for each profile.
+
+**What counts as the same item.** Your own copy first: Hypixel gives gear a number of its own, of which we keep a
+one-way fingerprint. Upgrades, reforges and new names change nothing, and the kit takes over the new name. If your copy
+is known to lie elsewhere, a twin you carry does not count and the page says "Another one is with you". Only when nobody
+knows where your copy is does another of its kind do. Stacks need half of what you saved, or one with **One is enough**.
+One item may be in any number of kits.
+
+**Where it looks** is what [Storage search](#storage-search-946) remembers. The wardrobe, Accessory Bag and island chests are
+known only while their features are on, and a place counts from the first time you opened it. Places not seen for longer than
+`items.storage_preview.stale_hours` say how long ago. A pet nobody has read is never called missing.
+
+Values for your own widgets and rules: `items.kit` and `items.kit_missing`. The experimental `SavedKits.SAVED` lists the names, so
+that another card can offer `/sbu kit <name>`. `StoragePlaces` is the one search behind this and `/sbu storage`.
 
 ## Crops for Carrolyn (`items.carrolyn`)
 

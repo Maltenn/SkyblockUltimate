@@ -1354,6 +1354,36 @@
           "optional": true
         },
         {
+          "id": "kits",
+          "title": "Kits",
+          "where": "Your Private Island",
+          "todo": [
+            "Carry and wear what you fish with",
+            "Type /sbu kit save fishing",
+            "Put the rod in a backpack, the bait in a sack",
+            "Change your armor in the Wardrobe",
+            "Type /sbu kit fishing, then open Storage",
+            "Take each marked item back",
+            "Type /sbu kit and leave one item out"
+          ],
+          "judge": [
+            "It names each missing item and the right place",
+            "Tools and gear are in, loot is left out",
+            "The page and then the slot are outlined in blue",
+            "One line says you have it all, then it is quiet",
+            "Nothing is called missing that you have with you"
+          ],
+          "features": [
+            "item-kits"
+          ],
+          "enable": [
+            "items.kits",
+            "items.storage",
+            "items.wardrobe"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage-search",
           "title": "Storage search",
           "where": "Anywhere, then the Rift Storage in the Rift",

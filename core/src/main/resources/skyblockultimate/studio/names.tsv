@@ -1920,6 +1920,8 @@ items.kat_plan_coins	Coins for the next Pet Score reward
 items.kat_plan_pets	Pets for the next Pet Score reward
 items.kat_score_missing	Pet Score points still needed
 items.kat_waiting	Pet that is done at Kat
+items.kit	Kit you are getting together
+items.kit_missing	Items still missing from the kit
 items.minions_full	Minions that are full by now
 items.minions_known	Minions you have opened that can fill up
 items.minions_next_full_seconds	Time until the next minion is full

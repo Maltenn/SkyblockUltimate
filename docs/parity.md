@@ -551,6 +551,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | done | high | L | done | #946 (rival gaps round 8). `items.storage`, `/sbu storage`; adds api `MenuSearch`. Needs recording: `/backpack n`, `/enderchest n`. |
+| item-kits | Named kits of carried items: what is missing and where it lies | none | missing | high | M | done | PR #TBD (#1696). `items.kits`, `/sbu kit`; adds api `SavedKits`. No new game text; needs a live check. |
 | item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | done | PR #396. Experimental MenuPanels.addHover; needs recording. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | done | PR #655 (#642). Compactor on/off flag shows as unknown until recorded. Needs recording. The six skill compactors show what their own menu showed (#1454); its text is from SkyHanni PR 6633 and needs a recording. |
 | item-compact-recipe | Key from a material to the recipe of its compact form | SH PR 5937 | missing | low | S | done | #1454. `items.compact_recipe`, unbound key. The command over a sack row needs a live check. |
