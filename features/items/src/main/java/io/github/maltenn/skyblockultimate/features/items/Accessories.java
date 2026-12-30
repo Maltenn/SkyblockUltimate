@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
@@ -43,6 +45,8 @@ public final class Accessories implements Feature {
     private ValuePublisher<Double> planCost;
     private ValuePublisher<Long> unenriched;
     private Links links;
+    private RankedPages pages;
+    private InventoryQuery inventory;
     private final Map<Element, Object> parts = new IdentityHashMap<>();
     private Element strip = Element.EMPTY;
     private int start;
@@ -94,6 +98,12 @@ public final class Accessories implements Feature {
         unenriched = ctx.own(values.publish(ValueKey.of("accessory.not_enriched", Long.class)));
         links = ctx.service(Links.class);
         owner = ctx.featureId();
+        pages = ctx.service(RankedPages.class);
+        inventory = ctx.service(InventoryQuery.class);
+        ctx.own(ctx.service(ModCommands.class).add(owner, "ap", input -> {
+            if (!input.isEmpty()) throw new IllegalArgumentException("Type /sbu ap");
+            return open() ? "" : "Can't open it right now";
+        }));
         panels = ctx.service(MenuPanels.class);
         ctx.own((Subscription) this::removeHover);
         sync(false);
@@ -183,6 +193,7 @@ public final class Accessories implements Feature {
             });
             case AccessoryCards.Part.PLAIN -> PanelPart.card(shift -> AccessoryCards.plain(advice)).at(
                     advice.plain.keySet().stream().filter(p -> p.page() == currentPage).map(p -> p.slot()).toList());
+            case AccessoryCards.Part.PAGE -> PanelPart.local(this::open);
             case null, default -> null;
         });
     }
@@ -196,15 +207,24 @@ public final class Accessories implements Feature {
         var card = Optional.<PanelPart.Card>of(shift -> AccessoryCards.hover(shown, values.get(MP)));
         List<Integer> slots = c.position().page() == currentPage ? List.of(c.position().slot()) : List.of();
         if (advice.npc || settings.get(CLICK).equals("wiki") || !name.matches("[\\w' -]{2,60}")) {
-            return new PanelPart(Optional.empty(), Optional.empty(), Optional.of(() -> links.confirm(WikiUrls.build(
-                    settings.get(ItemWiki.DESTINATION), settings.get(ItemWiki.CUSTOM_PAGE), settings.get(ItemWiki.CUSTOM_SEARCH),
-                    new WikiTitles.WikiTarget(name, name)).page())), card, slots);
+            return new PanelPart(Optional.empty(), Optional.empty(), Optional.of(() -> wiki(name)), card, slots);
         }
         String id = c.kind() == AccessoryAdvice.Kind.RECOMB ? AccessoryAdvice.RECOMBOBULATOR : c.target();
         boolean bazaar = prices.bazaarBuy(id).isPresent();
         return new PanelPart(Optional.empty(), Optional.of(new MenuButtons.MenuButton("accessory_search",
                 bazaar ? "Bazaar" : "Search auctions", "minecraft:paper", (bazaar ? "bz " : "ahs ") + name,
                 MenuButtons.State.NORMAL, false)), Optional.empty(), card, slots);
+    }
+
+    private void wiki(String name) {
+        links.confirm(WikiUrls.build(settings.get(ItemWiki.DESTINATION), settings.get(ItemWiki.CUSTOM_PAGE),
+                settings.get(ItemWiki.CUSTOM_SEARCH), new WikiTitles.WikiTarget(name, name)).page());
+    }
+
+    /** The page with everything about Accessory Power. */
+    private boolean open() {
+        return AccessoryStore.of(values).map(store -> pages.open(new AccessoryPage(store, values, settings, prices, items,
+                inventory, this::wiki))).orElse(false);
     }
 
     private Element panel(MenuContents contents) {

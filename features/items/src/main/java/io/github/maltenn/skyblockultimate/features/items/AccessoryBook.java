@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.*;
 
 final class AccessoryBook {
+    private static final long WEEK = 7 * 86_400;
     final Map<Integer, Page> pages = new TreeMap<>();
     int count;
     String sort = "";
@@ -19,6 +20,8 @@ final class AccessoryBook {
 
     void put(Page page, long now) {
         if (page.page() < 1 || page.page() > page.pages()) return;
+        // The bag's own search shows fewer pages for a moment: that is not a new bag.
+        if (count > 0 && page.pages() < count - 1 && now - readAt < WEEK) return;
         if (page.pages() != count || !sort.equals(page.sort())) {
             pages.clear();
             times.clear();

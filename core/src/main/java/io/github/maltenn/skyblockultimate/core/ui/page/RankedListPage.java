@@ -426,7 +426,7 @@ public final class RankedListPage extends Component implements CloseButton.Host 
             }
             var row = line.row();
             boolean now = row.id().equals(picked);
-            boolean ready = row.state() == State.READY;
+            boolean ready = row.state() != State.MISSING;
             Marks.row(out, ctx.theme(), b, now, isHovered());
             out.item(row.icon(), b.x() + 5, b.y() + (ROW_H - ICON) / 2, ICON, ready || now ? 1 : 0.6f);
             float x = b.x() + 5 + ICON + 5, right = b.right() - 4;

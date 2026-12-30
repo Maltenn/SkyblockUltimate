@@ -138,12 +138,16 @@ class AccessoriesTest {
         game.kernel().settings().set(Accessories.ROWS, 6L);
         var parts = show(game, contents);
         assertTrue(drawn.contains("1–6 of 8 · more"), drawn);
-        parts.getLast().local().orElseThrow().run();
+        parts.get(parts.size() - 2).local().orElseThrow().run();
         parts = show(game, contents);
         assertTrue(drawn.contains("7–8 of 8") && drawn.contains("Item 7") && !drawn.contains("Item 0"), drawn);
-        parts.getLast().local().orElseThrow().run();
+        parts.get(parts.size() - 2).local().orElseThrow().run();
         show(game, contents);
         assertTrue(drawn.contains("Item 0"), drawn);
+        assertTrue(drawn.contains("What to get next"), drawn);
+        // No game window here, so the page cannot open, and says so.
+        assertEquals("Can't open it right now", game.services().modCommands().run("ap").text());
+        assertEquals(List.of(), game.errors());
     }
 
     @Test void enrichmentsAreCountedAndRemembered() {

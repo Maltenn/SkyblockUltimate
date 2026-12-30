@@ -17,7 +17,7 @@ import java.util.*;
  * Power that follow from it, the prices and what the player has unlocked. The accessory helper, its page and whoever
  * else counts Accessory Power join it, so it does not end with one of them. The steps are only worked out when asked for.
  */
-final class AccessoryStore implements Feature {
+final class AccessoryStore implements Feature, AccessoryPage.Source {
     static final SharedReading<AccessoryStore> READING = new SharedReading<>(AccessoryStore::new);
     /** Named after the feature that first kept the bag. */
     static final Id TRACKER = Id.of("items.accessories");
@@ -116,11 +116,12 @@ final class AccessoryStore implements Feature {
         changed();
     }
 
-    AccessoryBook book() { return book; }
+    @Override public AccessoryBook book() { return book; }
     String profile() { return profile; }
 
     /** Changes with the bag, the prices and what is unlocked. */
-    long version() {
+    @Override
+    public long version() {
         if (mode != prices.valuation() || recipesSeen != recipes.version()) {
             mode = prices.valuation();
             recipesSeen = recipes.version();
@@ -129,8 +130,8 @@ final class AccessoryStore implements Feature {
         return version;
     }
 
-    /** Null while no page of the bag was read. */
-    AccessorySteps steps() {
+    @Override
+    public AccessorySteps steps() {
         version();
         if (steps == null && !book.pages.isEmpty()) {
             var mountain = values.get(MOUNTAIN).map(OptionalLong::of).orElseGet(OptionalLong::empty);

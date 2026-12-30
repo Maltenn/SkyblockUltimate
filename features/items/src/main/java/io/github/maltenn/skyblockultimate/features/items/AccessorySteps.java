@@ -37,6 +37,20 @@ final class AccessorySteps {
         double rate() { return coins.isPresent() ? coins.getAsDouble() / gain() : Double.POSITIVE_INFINITY; }
         boolean needsSlot() { return held == null; }
         String id() { return way == Way.RECOMB ? "recomb:" + target.id() : target.id(); }
+        /** What this way asks for, met or not. */
+        List<AccessoryNeed> needs() {
+            if (route == null) return List.of();
+            var needs = new ArrayList<>(route.use());
+            var craft = way == Way.BUY ? null : route.shown();
+            if (craft != null) needs.addAll(craft.needs());
+            return needs;
+        }
+        /** How far the least advanced of the missing needs is, 0 for one that nobody can count. */
+        private double share() {
+            double least = 1;
+            for (var need : needs()) if (need.state() == State.MISSING) least = Math.min(least, Math.max(0, need.share()));
+            return least;
+        }
         /** Whether it can be done with coins alone, now. */
         boolean open() { return way != Way.LOCKED && way != Way.EARN; }
     }
@@ -174,8 +188,7 @@ final class AccessorySteps {
         boolean below = routes.npc && craft != null && chains.family(target).stream()
                 .anyMatch(tier -> !tier.equals(now == null ? "" : now.id()) && craft.parts().containsKey(tier));
         if (craft != null && !below && (craft.known() || routes.npc)) {
-            boolean keeps = now != null && now.recomb() && craft.keeps();
-            var held = new Held(target, keeps, keeps ? AccessoryPower.forecastRecombed(items, target) : AccessoryPower.forecast(items, target));
+            var held = made(now, target, craft);
             if (held.ap() > before) best = new Step(line, Way.CRAFT, now, held, route, coins(craft.coins()),
                     AccessoryNeed.worst(List.of(new AccessoryNeed("", AccessoryNeed.worst(craft.needs()), "", 0),
                             new AccessoryNeed("", AccessoryNeed.worst(route.use()), "", 0))));
@@ -186,6 +199,12 @@ final class AccessorySteps {
             if (held.ap() > before && (best == null || ORDER.compare(buy, best) < 0)) best = buy;
         }
         return best;
+    }
+
+    /** What crafting this gives. A recombobulator stays on when the piece itself goes into the grid. */
+    private Held made(Held now, String target, AccessoryRoutes.Craft craft) {
+        boolean keeps = now != null && now.recomb() && craft != null && craft.keeps();
+        return new Held(target, keeps, keeps ? AccessoryPower.forecastRecombed(items, target) : AccessoryPower.forecast(items, target));
     }
 
     private Step recomb(Line line, Held now) {
@@ -202,17 +221,16 @@ final class AccessorySteps {
         Step locked = null, earn = null;
         int before = now == null ? 0 : now.ap();
         for (String target : targets(line, now)) {
-            var held = new Held(target, false, AccessoryPower.forecast(items, target));
-            if (held.ap() <= before) continue;
             var route = routes.route(now == null ? null : now.id(), target);
+            var held = made(now, target, route.shown());
+            if (held.ap() <= before) continue;
             var later = route.later() != null ? route.later() : route.usable() ? null : route.craft();
             if (later != null || !route.usable()) {
                 double coins = later != null && later.known() && (route.offer().isEmpty() || later.coins() < route.buying())
                         ? later.coins() : route.buying();
                 if (!route.usable() || route.offer().isEmpty()) {
                     var step = new Step(line, Way.LOCKED, now, held, route, coins(coins), State.MISSING);
-                    if (locked == null || ORDER.compare(step, locked) < 0
-                            || locked.coins().isEmpty() && step.coins().isEmpty() && step.gain() < locked.gain()) locked = step;
+                    if (locked == null || NEAR.compare(step, locked) < 0) locked = step;
                     continue;
                 }
             }
@@ -233,9 +251,9 @@ final class AccessorySteps {
         for (String target : targets(line, now)) {
             var step = open(line, now, target);
             if (step == null || step.coins().isEmpty() && !routes.npc) {
-                var held = new Held(target, false, AccessoryPower.forecast(items, target));
-                if (held.ap() <= (now == null ? 0 : now.ap())) continue;
                 var route = routes.route(now == null ? null : now.id(), target);
+                var held = made(now, target, route.shown());
+                if (held.ap() <= (now == null ? 0 : now.ap())) continue;
                 boolean locked = route.later() != null || !route.usable();
                 step = new Step(line, locked ? Way.LOCKED : Way.EARN, now, held, route,
                         locked && route.later() != null ? coins(route.later().coins()) : OptionalDouble.empty(), State.MISSING);
@@ -251,6 +269,10 @@ final class AccessorySteps {
 
     static final Comparator<Step> ORDER = Comparator.comparingDouble(Step::rate)
             .thenComparing(Comparator.comparingInt(Step::gain).reversed()).thenComparing(Step::id);
+
+    /** Closest to being unlocked first, as far as anybody can tell. */
+    static final Comparator<Step> NEAR = Comparator.comparingDouble((Step step) -> -step.share())
+            .thenComparing(step -> step.coins().isEmpty()).thenComparing(step -> step.coins().isEmpty() ? step.gain() : 0).thenComparing(ORDER);
 
     /** Always the best first step of what is left of each line: a step never stands before the one it builds on. */
     private static List<Step> merged(List<List<Step>> lines) {
