@@ -356,6 +356,10 @@ Read the last one before picking up anything the other side started.
 - **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` (off by default, GREY) lists the most used pets, one click summons one
   ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
 
+- **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
+  `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
+  A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

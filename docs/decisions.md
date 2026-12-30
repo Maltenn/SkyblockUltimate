@@ -5,6 +5,10 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-30**: **Pets show themselves, not our marks** (Marc: "so you can actually see what the pets are"). No held-item letters, a level half the
   size, none on a maxed pet. He also asked for a list of his most used pets where a click equips one: [Most used pets](prices.md#most-used-pets-itemsfrequent_pets).
   It clicks for the player, so it follows his rule of 2026-12-28: one press is one click, and off by default.
+- **2026-12-30**: **The best upgrades are those with the most gain per coin** (Marc, #1649: "not just the cheapest upgrade as a lot of upgrades are
+  useless"). Missing upgrades and Gear upgrades sort by what a step does for the job of the piece, divided by its price, and leave out what does nothing.
+  On fighting gear only damage and defense count, equally (Marc: "just focus on whatever would raise damage or defense the most on that specific item").
+  The estimates behind it are ours: [upgrade-value.md](research/upgrade-value.md).
 - **2026-12-30**: **Using an item never asks, and being rare is no reason to ask** (Marc: "Still way too many rare item protections. It even asks me
   before I drink a god potion"). Consumable and Quick Craft protection are off, salvage and trades ask only about locked items, an NPC sale from 1M
   coins lost. What still asks: [prices.md](prices.md#item-protection-itemguard-service).

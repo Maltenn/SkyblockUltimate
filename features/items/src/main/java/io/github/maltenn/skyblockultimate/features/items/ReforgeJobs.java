@@ -126,7 +126,7 @@ final class ReforgeJobs {
     }
 
     /** The stats a piece has of its own, without what books, reforge, gems and stars added in brackets. */
-    private static Map<String, Double> own(SkyblockItem item) {
+    static Map<String, Double> own(SkyblockItem item) {
         var stats = new HashMap<String, Double>();
         var match = StatPatterns.STAT.compiled().matcher("");
         for (String line : item.lore()) {

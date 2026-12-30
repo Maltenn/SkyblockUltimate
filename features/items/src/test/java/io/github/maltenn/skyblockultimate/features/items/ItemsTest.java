@@ -207,13 +207,13 @@ class ItemsTest {
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(UpgradeAudit.ENCHANTS, false);
         audit = audit(bare);
-        assertTrue(audit.containsAll(List.of("  Recombobulator · no price", "  Reforge · 500 a roll",
-                "  5 Fuming Potato Books · no price", "  Last: The Art of War", "  3 stars · no price")), audit.toString());
+        assertTrue(audit.containsAll(List.of("  Recombobulator · +3.2% damage · no price", "  Reforge · 500 a roll",
+                "  5 Fuming Potato Books · +3.7% damage · no price", "  The Art of War · +0.5% damage · no price", "  3 stars · no price")), audit.toString());
         assertTrue(audit.stream().noneMatch(line -> line.contains("From the table")), audit.toString());
         harness.prices().bazaar("RECOMBOBULATOR_3000", 7e6, 6e6);
         harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         harness.ticks(1);
-        assertTrue(audit(bare).contains("  Recombobulator · 7M"), audit(bare).toString());
+        assertTrue(audit(bare).contains("  Recombobulator · +3.2% damage · 7M"), audit(bare).toString());
         SkyblockItem done = item("{\"id\":\"HYPERION\",\"modifier\":\"heroic\",\"rarity_upgrades\":1,\"upgrade_level\":5,"
                 + "\"hot_potato_count\":15,\"art_of_war_count\":1}", "Heroic Hyperion", 1, "a MYTHIC DUNGEON SWORD a");
         assertEquals(List.of(), audit(done));

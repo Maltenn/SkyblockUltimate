@@ -1,0 +1,69 @@
+# What one more point of a stat does for a player who has nearly everything, by the job of the piece.
+#   one point = 100 / total percent of that outcome, so the same stat is worth less the more of it there is
+#   total: the 100 the formula starts from and what such a player has (docs/research/upgrade-value.md, our own estimate)
+#   weight: how much of that outcome counts for the job, 1 = it is the job. A stat that is not here does nothing for it.
+#   Crit Chance is nearly always at 100% already, ore and block fortune only count for some blocks: large totals.
+#   Weapons and armor for fighting count damage and defense alone, equally (Marc, 2026-12-30): no drops, XP or mana.
+#   outcome: the word players read behind the percent
+# job	stat	total	weight	outcome
+damage	damage	355	1	damage
+damage	strength	1100	1	damage
+damage	crit_damage	1100	1	damage
+damage	crit_chance	1000	1	damage
+damage	hit	500	1	damage
+damage	any	500	1	damage
+damage	extra	100	1	damage
+damage	ferocity	175	1	damage
+damage	attack_speed	180	1	damage
+damage	health	4000	1	defense
+damage	defense	1100	1	defense
+damage	true_defense	750	1	defense
+mage	intelligence	2800	1	damage
+mage	ability_damage	160	1	damage
+mage	any	500	1	damage
+mage	damage	355	.1	melee damage
+mage	strength	1100	.1	melee damage
+mage	crit_damage	1100	.1	melee damage
+mage	hit	500	.1	melee damage
+mage	health	4000	1	defense
+mage	defense	1100	1	defense
+mage	true_defense	750	1	defense
+tank	health	6000	1	defense
+tank	defense	2100	1	defense
+tank	true_defense	750	1	defense
+tank	strength	1100	.1	damage
+tank	crit_damage	1100	.1	damage
+farming	farming_fortune	2300	1	crops
+farming	overbloom	200	.3	rare crops
+farming	bonus_pest_chance	200	.3	pests
+farming	must	100	1	must-have
+farming	vacuum	300	.3	vacuum damage
+farming	extra	100	1	crops
+farming	wisdom	150	.1	XP
+farming	farming_wisdom	150	.1	XP
+mining	mining_fortune	2100	1	ore
+mining	ore_fortune	4200	1	ore
+mining	block_fortune	10500	1	ore
+mining	mining_speed	6000	.6	speed
+mining	pristine	142	.8	gems
+mining	cold_resistance	100	.3	time in the cold
+mining	wisdom	150	.1	XP
+mining	mining_wisdom	150	.1	XP
+foraging	foraging_fortune	1100	1	logs
+foraging	sweep	700	1	speed
+foraging	extra	100	1	logs
+foraging	wisdom	150	.1	XP
+foraging	foraging_wisdom	150	.1	XP
+fishing	sea_creature_chance	200	1	sea creatures
+fishing	fishing_speed	400	1	speed
+fishing	extra	100	1	catches
+fishing	treasure_chance	100	.5	treasure
+fishing	trophy_chance	100	.2	trophies
+fishing	magic_find	400	.3	drops
+fishing	health	4000	.1	defense
+fishing	defense	1100	.1	defense
+fishing	strength	1100	.1	damage
+fishing	wisdom	150	.1	XP
+# What moves the player or sets blocks: nothing that hits harder is of use on it.
+utility	mana	100	.3	mana
+utility	range	57	1	range

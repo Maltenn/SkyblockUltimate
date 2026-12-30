@@ -226,7 +226,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level (small, none on a maxed pet), dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
-| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, cheapest first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
+| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Off by default. Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -383,7 +383,10 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 
 ## Missing upgrades (`items.upgrade_audit`)
 
-Hold Shift on gear: what it can take next, cheapest first, with the sum in the title (`+` when a part has no price, is
+Hold Shift on gear: what it can take next, **the most gain per coin first** (Marc, 2026-12-30, #1649), each with what it does for
+the job of the piece (`5 Fuming Potato Books · +3.7% damage · 7.6M`). How a gain is worked out, and what experienced players say:
+[upgrade-value.md](research/upgrade-value.md). On weapons and armor for fighting only damage and defense count. What does nothing for the job, or less than 0.01% for 1M coins, is left out and only counted
+(`4 of little use left out`). What nobody can judge (accessories, a piece without stats) follows by price. The sum is in the title (`+` when a part has no price, is
 your choice, or several fit) and how far the purse goes down the list (`purse: first 3 of 9`). Five rows, then
 `+N more` with their sum. A part without a price says `no price` and is never counted as free.
 
@@ -395,7 +398,7 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
   (`EnchantTable`), and only offers count: a buy order nobody answers is no price. Enchantments that grow by use
   (Champion, Compact and so on) are left out.
 - **Missing enchantments** from books, with what the first level costs. Those that conflict with one on the item are left
-  out, of several that exclude each other it says `Execute or Prosecute` or `Any Protection`, and an ultimate is
+  out, of several that exclude each other it names the one with the most gain per coin (`Execute or Prosecute` where none can be judged), and an ultimate is
   `your choice`. One For All has none missing. A book that one job needs (`data/items/enchant_jobs.tsv`: Pesterminator,
   Green Thumb, Ice Cold, Forest Pledge) is only missing on a piece of that job, as the reforge advice reads it; a level
   the player put on still gets its next one. The table gives Looting V to tools as well, but a bought level is named on
@@ -409,22 +412,23 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
   accessories.
 - Stars from Hypixel's item list: a dungeon item's first three, then the last two; elsewhere the next one, then the
   rest. An item that Malik has to make a dungeon item first gets none: those are the items with a
-  `dungeon_item_conversion_cost` in the list (`ItemUpgrades.dungeonConvertible`), not those with a Catacombs level. Open gem slots at the cheapest Fine gem that
-  fits, locked ones at what opening them takes.
-- **Last**, one line outside the sum: The Art of War, The Art of Peace, more master stars once begun, and everything from
-  20M on. The order follows [item-upgrades.md](game/guides/item-upgrades.md).
+  `dungeon_item_conversion_cost` in the list (`ItemUpgrades.dungeonConvertible`), not those with a Catacombs level. Open gem slots with the Fine gem that
+  does most for the job, locked ones at what opening them takes, and the next quality of each gem in the piece (`2 Flawless Jasper`).
+- **A reforge stone** (`Ancient reforge (Precursor Gear)`) when the reforge advice is sure that it is better, with its fee.
+- Four Transmission Tuners on an Aspect of the End or Void, Divan Powder Coating on a drill. What teleports is judged by range and mana alone.
+- **Last**, one line outside the sum: what nobody can judge from 20M on. Master stars are only named once begun.
 
 On Ironman, Stranded and Bingo there are no market prices and no ways to compare, only the parts. Switch the
-enchantments off with `upgrade_audit.enchants`. It says what fits, not what is worth having for a build.
+enchantments off with `upgrade_audit.enchants`. Without a market the largest gain comes first.
 
 **Gear upgrades**, a small button beside the player's own inventory, opens the same steps for the worn armor, the
-equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, cheapest first, with the
+equipment and the weapon or tool in the hand (else the first weapon of the hotbar) as one list, the most gain per coin first, with the
 piece named and one purse line for all. Pieces below Rare are left out, and so is everything under **Last** and what is
 your choice. Hovering a row shows what to buy, a click puts it on the [shopping list](#shopping-list-itemsshopping_list) or takes it
 off again, and two pieces that need the same part add up. After a restart the rows find their parts on the shopping list
 again, so the first click still takes one off. It sends nothing. Without a market the value is the mob that drops the
 part, as far as the bundled list knows. Equipment is known once `/equipment` was open or a piece was put on with it in
-the inventory: its upgrades are kept with the profile (`WornFacts`); the hint to open it stands only while a slot is unread. The button is not there when nothing is left to
+the inventory: its upgrades and its own stats, which say its job, are kept with the profile (`WornFacts`); the hint to open it stands only while a slot is unread. The button is not there when nothing is left to
 do; switch it off with `upgrade_audit.panel`. The list is worked out when the inventory opens, never while playing.
 
 Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
