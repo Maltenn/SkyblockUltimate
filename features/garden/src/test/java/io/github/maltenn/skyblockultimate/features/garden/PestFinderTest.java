@@ -45,6 +45,8 @@ class PestFinderTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(PestFinder.MARK, "name");
         game.services().setParticles(new Particles() {
             @Override public boolean available() { return true; }
             @Override public Subscription watch(Set<String> types) {
@@ -189,9 +191,9 @@ class PestFinderTest {
         settings.set(LINE, true);
         move(96, tag(1, "fLy", 100));
         assertEquals(6, shapes().size());
-        assertFalse(((Shape.Outline) shapes().get(3)).throughWalls());
-        assertFalse(((Shape.Label) shapes().get(4)).throughWalls());
-        assertFalse(((Shape.Line) shapes().getLast()).throughWalls());
+        assertFalse(((Shape.Outline) shapes().get(4)).throughWalls());
+        assertFalse(((Shape.Label) shapes().get(5)).throughWalls());
+        assertFalse(((Shape.Line) shapes().get(3)).throughWalls());
         assertEquals("11", values.get(NEXT_PLOT).orElseThrow());
         move(190);
         assertEquals("3", values.get(NEXT_PLOT).orElseThrow());

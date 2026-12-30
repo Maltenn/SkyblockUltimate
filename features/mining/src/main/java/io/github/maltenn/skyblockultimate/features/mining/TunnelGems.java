@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
@@ -45,8 +46,7 @@ import java.util.stream.Collectors;
 public final class TunnelGems implements Feature {
     private static final String ID = "mining.tunnel_gems";
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true).onlyIf(MARKERS);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false);
+    public static final Setting<String> MARK = MarkStyle.place(ID + ".mark", MarkStyle.OUTLINE).onlyIf(MARKERS);
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "commission", "all", "commission");
     /** The ten gems of the Tunnels. */
     public static final Setting<String> GEM = Setting.choice(ID + ".gem", "none", "none", "onyx", "aquamarine",
@@ -113,6 +113,7 @@ public final class TunnelGems implements Feature {
         triggers = context.service(Triggers.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.HELPERS);
@@ -140,7 +141,7 @@ public final class TunnelGems implements Feature {
             book.load(text);
             resetVisit();
         }));
-        for (Setting<?> option : List.of(MARKERS, LABELS, THROUGH_WALLS, SHOW, MAX, RANGE, RECENT_SECONDS, HUD, LEARN)) {
+        for (Setting<?> option : List.of(MARKERS, MARK, SHOW, MAX, RANGE, RECENT_SECONDS, HUD, LEARN)) {
             context.own(settings.onChange(option, ignored -> refresh()));
         }
         context.own(settings.onChange(GEM, ignored -> {
@@ -446,7 +447,7 @@ public final class TunnelGems implements Feature {
             return;
         }
         List<Shape> marks = new ArrayList<>();
-        boolean walls = settings.get(THROUGH_WALLS);
+        boolean walls = MarkStyle.throughWalls(settings.get(MARK));
         var points = waypoints.on(MiningTab.DWARVEN_MINES);
         for (GemVein v : picks) {
             if (points.stream().anyMatch(w -> v.distance(w.center()) <= 8)) continue;
@@ -455,16 +456,12 @@ public final class TunnelGems implements Feature {
                 // Where to go, not what is there: a faint disc to stand on instead of a vein's outline.
                 color = WalkedPaths.Route.faint(color);
                 marks.add(new Shape.Round(v.anchor().add(0, .05, 0), 1.5, color, false));
-                if (settings.get(LABELS)) {
-                    marks.add(new Shape.Label(v.anchor().add(0, 1.6, 0), v.gem().label() + " spot",
-                            rgb(v.gem()) | 0xaa000000, walls, true));
-                }
+                marks.add(new Shape.Label(v.anchor().add(0, 1.6, 0), v.gem().label() + " spot",
+                        rgb(v.gem()) | 0xaa000000, walls, true));
                 continue;
             }
             marks.add(new Shape.Outline(v.box().grow(.05), color, false, walls));
-            if (settings.get(LABELS)) {
-                marks.add(new Shape.Label(v.anchor().add(0, .6, 0), v.gem().label(), color, walls, true));
-            }
+            marks.add(new Shape.Label(v.anchor().add(0, .6, 0), v.gem().label(), color, walls, true));
         }
         display(marks);
     }
@@ -501,7 +498,7 @@ public final class TunnelGems implements Feature {
             if (to == null) spare.rest();
             else spare.lead(!next.isEmpty());
         }
-        boolean walls = settings.get(THROUGH_WALLS);
+        boolean walls = MarkStyle.throughWalls(settings.get(MARK));
         if (next != way || walls != wayWalls) {
             way = next;
             wayWalls = walls;

@@ -26,7 +26,7 @@ public final class Invisibugs implements Feature {
     /** Sparkles required in two seconds. Does nothing when particle capture is unavailable. */
     public static final Setting<Long> MIN_PARTICLES = Setting.wholeNumber(PREFIX + "min_particles", 3, 1, 10);
     /** Show the name and distance at confirmed trails. */
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     /** Announce confirmed trails locally. */
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with trail alerts. */
@@ -71,6 +71,7 @@ public final class Invisibugs implements Feature {
         context.own(mobs.watchBodies(TYPES));
         context.own(particles.watch(Set.of(PARTICLE)));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         var values = context.service(Values.class);
         nearby = context.own(values.publish(NEARBY));
         distance = context.own(values.publish(DISTANCE));
@@ -85,7 +86,6 @@ public final class Invisibugs implements Feature {
             color = parseColor(text);
             refresh();
         }));
-        context.own(settings.onChange(LABELS, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             trails.clear();
             refresh();
@@ -151,9 +151,7 @@ public final class Invisibugs implements Feature {
             Vec3 centre = trail.centre();
             marks.add(new Shape.Outline(Box.around(centre.add(0, -.25, 0), .5, .5),
                     0x66000000 | (color & 0xFFFFFF), true, false));
-            if (settings.get(LABELS)) {
-                marks.add(new Shape.Label(centre.add(0, .6, 0), "Invisibug", color, false, true));
-            }
+            marks.add(new Shape.Label(centre.add(0, .6, 0), "Invisibug", color, false, true));
         }
         shapes.set(marks);
         nearby.set((long) live.size());

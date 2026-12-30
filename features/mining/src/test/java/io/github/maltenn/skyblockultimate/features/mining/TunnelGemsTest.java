@@ -52,6 +52,8 @@ class TunnelGemsTest {
                 .findFirst().orElseThrow();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(TunnelGems.MARK, "name");
         settings = game.kernel().settings();
         settings.set(TunnelGems.SHOW, "all");
         disk = new SettingsPersistence(game.kernel().settings(), folder.resolve("settings.json"),
@@ -115,7 +117,7 @@ class TunnelGemsTest {
         assertEquals("Onyx", first());
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         for (boolean walls : List.of(false, true, false)) {
-            if (walls || settings.get(THROUGH_WALLS)) settings.set(THROUGH_WALLS, walls);
+            settings.set(MARK, walls ? "both" : "name");
             assertEquals(2, shapes().size());
             assertEquals(walls, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).throughWalls());
             assertEquals(walls, assertInstanceOf(Shape.Label.class, shapes().getLast()).throughWalls());
@@ -331,7 +333,7 @@ class TunnelGemsTest {
         assertTrue(shapes().isEmpty());
         assertEquals("Onyx", card().rows().getFirst().name());
         handle.close();
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         assertEquals(1, shapes().size());
         settings.set(MARKERS, false);
         assertTrue(shapes().isEmpty());

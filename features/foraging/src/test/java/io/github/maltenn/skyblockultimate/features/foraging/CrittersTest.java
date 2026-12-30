@@ -45,6 +45,9 @@ class CrittersTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.critters"))).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(Critters.MARK, "name");
+        game.kernel().settings().set(Critters.SPOT_MARK, "both");
         game.kernel().settings().set(Critters.ALERT, true);
         game.kernel().settings().set(Critters.SPOT_MARKERS, 3L);
         game.kernel().settings().set(Critters.SPOT_BEAM, true);
@@ -151,7 +154,7 @@ class CrittersTest {
         assertTrue(alerts.isEmpty());
         assertTrue(game.alerts().isEmpty());
         game.kernel().settings().set(Critters.COLOR, "lotum=123456");
-        game.kernel().settings().set(Critters.LABELS, false);
+        game.kernel().settings().set(Critters.MARK, "outline");
         assertEquals(1, marks().size());
         assertEquals(0xFF123456, ((Shape.Outline) marks().getFirst()).argb());
         game.kernel().settings().set(Critters.RANGE, 8L);

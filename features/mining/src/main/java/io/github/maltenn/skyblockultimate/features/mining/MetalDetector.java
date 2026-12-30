@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -35,6 +36,7 @@ import java.util.Map;
 @RegisterFeature(id = "mining.metal", islands = {MiningTab.CRYSTAL_HOLLOWS})
 public final class MetalDetector implements Feature {
     public static final Setting<Boolean> WAYPOINT = Setting.toggle("mining.metal.waypoint", true);
+    public static final Setting<String> MARK = MarkStyle.place("mining.metal.mark", MarkStyle.BOTH).onlyIf(WAYPOINT);
     public static final Setting<Boolean> BEAM = Setting.toggle("mining.metal.beam", true);
     public static final Setting<Boolean> CANDIDATES = Setting.toggle("mining.metal.candidates", true);
     public static final Setting<Boolean> CHAT = Setting.toggle("mining.metal.chat", false);
@@ -103,6 +105,7 @@ public final class MetalDetector implements Feature {
         foundSession = ctx.own(values.publish(FOUND_SESSION));
         lastSeconds = ctx.own(values.publish(LAST_SECONDS));
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) this::closeMarker);
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));

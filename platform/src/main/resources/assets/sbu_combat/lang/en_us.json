@@ -1,4 +1,5 @@
 {
+  "skyblockultimate.setting.combat.void_glyph.skull_mark": "How skulls are marked",
   "skyblockultimate.setting.combat.player_tags.party_colour": "Party outline color",
   "skyblockultimate.choice.combat.player_tags.party_colour.white": "White",
   "skyblockultimate.choice.combat.player_tags.party_colour.red": "Red",
@@ -848,7 +849,6 @@
   "skyblockultimate.feature.combat.special_mobs.desc": "Outlines Runic and Corrupted mobs near you.",
   "skyblockultimate.feature.combat.special_mobs.words": "rune corruption tier special purple highlight alert enchanting table",
   "skyblockultimate.setting.combat.special_mobs.box": "Outline",
-  "skyblockultimate.setting.combat.special_mobs.label": "Name above them",
   "skyblockultimate.setting.combat.special_mobs.alert_runic": "Big message for Runic mobs",
   "skyblockultimate.setting.combat.special_mobs.alert_corrupted": "Big message for Corrupted mobs",
   "skyblockultimate.setting.combat.special_mobs.runic_color": "Runic color",

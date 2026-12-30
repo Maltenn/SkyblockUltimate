@@ -33,6 +33,8 @@ class HoppityEggsWarnTest {
     @BeforeEach void start() {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochSecond(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(HoppityEggs.MARK, "name");
         values = game.kernel().services().get(Values.class);
         var triggers = game.kernel().services().get(Triggers.class);
         triggers.listen(Id.of("world.hoppity_egg_wasting"), warnings::add);

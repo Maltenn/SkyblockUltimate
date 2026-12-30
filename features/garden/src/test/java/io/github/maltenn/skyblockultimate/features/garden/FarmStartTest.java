@@ -42,6 +42,8 @@ class FarmStartTest {
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(FarmStart.MARK, "both");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         settings.set(ContestWatch.REMIND, true);
@@ -130,7 +132,7 @@ class FarmStartTest {
         }
         settings.set(BEAM, false);
         assertEquals(4, shapes());
-        settings.set(THROUGH_WALLS, false);
+        settings.set(MARK, "name");
         for (var shape : game.services().worldShapes().shapes()) {
             if (shape instanceof Shape.Label label) assertFalse(label.throughWalls());
             if (shape instanceof Shape.Outline outline) assertFalse(outline.throughWalls());

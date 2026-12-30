@@ -273,9 +273,9 @@ class WalkedWayTest {
         tab("Onyx Gemstone Collector: 10%");
         game.ticks(10);
         assertWay();
-        settings.set(TunnelGems.THROUGH_WALLS, true);
+        settings.set(TunnelGems.MARK, "walls");
         assertTrue(lines().getLast().throughWalls(), "the unknown part follows the setting at once");
-        settings.set(TunnelGems.THROUGH_WALLS, false);
+        settings.set(TunnelGems.MARK, "outline");
         assertWay();
         // A stop nearer than the bundled Onyx veins: the route leads now, so there is one line, not two.
         game.services().waypoints().put(MINES, new Waypoint("Royal Mines", 200, 100, 45, -1));

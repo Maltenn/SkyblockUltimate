@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -43,7 +44,7 @@ public final class CapsuleHelper implements Feature {
     private static final String PLAIN = "CRITTER_CAPSULE";
     private static final String MASTER = "MASTERFUL_CRITTER_CAPSULE";
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "");
     /** Used while {@link #COLOR} is blank. */
     public static final Setting<Boolean> RARITY_COLORS = Setting.toggle(PREFIX + "rarity_colors", true).more();
@@ -130,6 +131,7 @@ public final class CapsuleHelper implements Feature {
             book = new CapsuleBook(context.service(Trackers.class).tracker(Id.of("foraging_capsule")));
             context.own(book.tracker().onReset(this::refresh));
             shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+            shapes.style(MARK);
             card = new Output<>(context, CapsuleCard.KEY);
             target = new Output<>(context, TARGET);
             secondsLeft = new Output<>(context, SECONDS_LEFT);
@@ -154,7 +156,7 @@ public final class CapsuleHelper implements Feature {
                 }
             });
             context.on(InventorySnapshot.class, this::inventory);
-            for (var setting : List.of(MARKER, LABEL, SKIP_SURE, RARITY_COLORS, CROSSHAIR_LINE)) {
+            for (var setting : List.of(MARKER, SKIP_SURE, RARITY_COLORS, CROSSHAIR_LINE)) {
                 context.own(settings.onChange(setting, ignored -> marks()));
             }
             context.own(settings.onChange(COLOR, ignored -> marks()));
@@ -367,10 +369,8 @@ public final class CapsuleHelper implements Feature {
                 int color = color(attempt.critter());
                 next.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(CROSSHAIR_LINE)) next.add(new Shape.Lead(box.center(), color));
-                if (settings.get(LABEL)) {
-                    Vec3 top = new Vec3(box.center().x(), box.max().y() + .2, box.center().z());
-                    next.add(new Shape.Label(top, attempt.critter(), color, false, false));
-                }
+                Vec3 top = new Vec3(box.center().x(), box.max().y() + .2, box.center().z());
+                next.add(new Shape.Label(top, attempt.critter(), color, false, false));
             }
             if (!drawn.equals(next)) {
                 drawn = next;

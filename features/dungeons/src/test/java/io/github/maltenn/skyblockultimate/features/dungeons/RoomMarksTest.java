@@ -59,6 +59,8 @@ class RoomMarksTest {
                 || f.id().equals(Id.of("dungeons.rare_room")) || f.id().equals(Id.of("dungeons.room_marks"))).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), Set.of(), features));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(RoomMarks.MARK, "name");
         values = game.kernel().services().get(Values.class);
         RoomReading.CATALOGS.put(values, catalog);
         settings = game.kernel().services().get(Settings.class);

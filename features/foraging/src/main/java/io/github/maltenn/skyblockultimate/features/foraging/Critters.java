@@ -42,13 +42,14 @@ public final class Critters implements Feature {
     /** Maximum distance to a live critter in blocks. */
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
     /** Show live names and distances. */
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).more();
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     /** Announce new sightings locally. */
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with sighting alerts. */
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more().onlyIf(ALERT);
     /** Remember sightings and suggest places to check. */
     public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
+    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(SPOTS);
     /** Maximum number of places to mark. */
     public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10).onlyIf(SPOTS);
     /** Search distance for learned places in blocks. */
@@ -110,7 +111,7 @@ public final class Critters implements Feature {
     private Mobs mobs;
     private PlayerPosition player;
     private InstantSource clock;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, spotShapes;
     private Tracker tracker;
     private Alerts alerts;
     private Triggers triggers;
@@ -136,6 +137,9 @@ public final class Critters implements Feature {
         context.own(tracker.onReset(() -> redraw(clock.millis())));
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
+        spotShapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        spotShapes.style(SPOT_MARK);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         lead = new CritterLead(context.service(WalkedPaths.class));
@@ -174,7 +178,7 @@ public final class Critters implements Feature {
             redraw(clock.millis());
         }));
         context.own(settings.onChange(RANGE, ignored -> read()));
-        for (var setting : List.of(LABELS, SPOTS, SPOT_BEAM)) {
+        for (var setting : List.of(SPOTS, SPOT_BEAM)) {
             context.own(settings.onChange(setting, ignored -> redraw(clock.millis())));
         }
         for (var setting : List.of(SPOT_MARKERS, SPOT_RANGE, RECHECK_SECONDS)) {
@@ -417,6 +421,7 @@ public final class Critters implements Feature {
 
     private void redraw(long now) {
         var marks = new ArrayList<Shape>();
+        var spotMarks = new ArrayList<Shape>();
         var rows = new ArrayList<CritterCard.Row>();
         var here = feet();
         var visible = sight.visible();
@@ -473,10 +478,11 @@ public final class Critters implements Feature {
                 next.set(rounded(first.position().distanceTo(feet)));
                 rows.add(new CritterCard.Row("Next spot", first.kind().display() + " · "
                         + CritterCard.direction(feet, first.position(), player.look())));
-                for (var place : places) mark(place, marks);
+                for (var place : places) mark(place, spotMarks);
             }
         }
         shapes.set(marks);
+        spotShapes.set(spotMarks);
         if (rows.isEmpty() && now >= caughtUntil && values.get(Invisibugs.DISTANCE).isEmpty()) card.clear();
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
     }
@@ -534,11 +540,9 @@ public final class Critters implements Feature {
             marks.add(new Shape.Line(followFrom.add(0, 1.5, 0), box.center(), color, false));
             marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x50000000, true, false));
         } else marks.add(new Shape.Outline(box, color, false, false));
-        if (settings.get(LABELS)) {
-            // The game already writes the name over one with a tag: only how far, and above that name.
-            Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
-            marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
-        }
+        // The game already writes the name over one with a tag: only how far, and above that name.
+        Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
+        marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
     }
 
     private void mark(Spot s, List<Shape> marks) {

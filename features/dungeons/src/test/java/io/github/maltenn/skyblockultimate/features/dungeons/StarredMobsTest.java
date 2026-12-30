@@ -35,6 +35,8 @@ class StarredMobsTest {
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.starred"))).toList());
         game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH), only);
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(StarredMobs.MARK, "name");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

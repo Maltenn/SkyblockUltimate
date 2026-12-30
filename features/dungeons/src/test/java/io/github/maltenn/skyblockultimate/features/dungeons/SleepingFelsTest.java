@@ -39,6 +39,8 @@ class SleepingFelsTest {
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.starred"))).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(StarredMobs.MARK, "name");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         for (String key : List.of("dungeon.starred_killed", "dungeon.miniboss_seen")) {
@@ -127,11 +129,11 @@ class SleepingFelsTest {
         scan(head(1, 5));
         settings.set(COLOR_FEL, "112233");
         assertEquals(0xff112233, ((Shape.Outline) shapes().getFirst()).argb());
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         assertEquals(1, shapes().size());
         settings.set(OUTLINE, false);
         assertTrue(shapes().isEmpty());
-        settings.set(LABELS, true);
+        settings.set(MARK, "name");
         assertEquals(List.of("Fel · asleep"), labels());
         settings.set(FELS, false);
         assertTrue(shapes().isEmpty());

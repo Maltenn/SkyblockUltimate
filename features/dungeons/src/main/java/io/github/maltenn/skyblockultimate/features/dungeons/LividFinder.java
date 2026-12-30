@@ -27,7 +27,7 @@ public final class LividFinder implements Feature {
     private static final String PLAYER = "minecraft:player";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME);
     public static final Setting<Boolean> MARK_TAG = Setting.toggle(ID + ".mark_tag", true).more();
     public static final Setting<Boolean> HIDE_WRONG_TAGS = Setting.toggle(ID + ".hide_wrong_tags", false).more();
     public static final Setting<Boolean> HIDE_WRONG = Setting.toggle(ID + ".hide_wrong", true);
@@ -112,7 +112,7 @@ public final class LividFinder implements Feature {
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card("Red", "Found", Tone.SUCCESS, 12L, 1, 2, 0)).build()));
-        for (var setting : List.of(HUD, OUTLINE, LABEL, MARK_TAG, HIDE_WRONG_TAGS, HIDE_WRONG, HIT_TIMER, ALERT, SOUND, HOLD_SECONDS, COLOR)) {
+        for (var setting : List.of(HUD, OUTLINE, MARK_TAG, HIDE_WRONG_TAGS, HIDE_WRONG, HIT_TIMER, ALERT, SOUND, HOLD_SECONDS, COLOR)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (demand != null) {
                     configure();
@@ -319,7 +319,7 @@ public final class LividFinder implements Feature {
         if (selected != null && selected.box().isPresent()) {
             int argb = ColorCode.of(settings.get(COLOR), matchedRgb | 0xff000000);
             if (pick.state() == State.HELD) argb = (argb & 0xffffff) | (((argb >>> 24) / 2) << 24);
-            view = new LividMarks.View(selected.box().get(), argb, settings.get(OUTLINE), settings.get(LABEL));
+            view = new LividMarks.View(selected.box().get(), argb, settings.get(OUTLINE));
             if (mobs.player().isPresent()) blocks = Math.round(selected.position().distanceTo(mobs.player().get()));
         }
         marks.update(view);

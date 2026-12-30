@@ -36,6 +36,8 @@ class FloorDropsTest {
         assertEquals(RulesRating.SAFE, feature.rating());
         assertTrue(feature.enabledByDefault());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(FloorDrops.MARK, "name");
         game.services().setParticles(new Particles() {
             public boolean available() { return available; }
             public Subscription watch(Set<String> types) {
@@ -217,7 +219,7 @@ class FloorDropsTest {
         island("safari");
         spark(2);
         var settings = game.kernel().settings();
-        settings.set(LABEL, false);
+        settings.set(MARK, "outline");
         settings.set(COLOR, "00FF00");
         assertEquals(List.of(new Shape.Outline(Box.block(2, 64, 0).grow(.002), 0x5500FF00, true, false)), shapes());
         settings.set(COLOR, "invalid");

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.world;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import java.util.List;
 
 /**
@@ -35,6 +36,14 @@ public interface WorldShapes {
          * For a group that follows mobs or players: no waypoint look the player picks shows it through walls.
          */
         default void living() {}
+
+        /**
+         * Draws this group the way the player chose in {@code mark}, a setting made by {@link MarkStyle}: without a name
+         * its labels, icons and tags are left out, and without a choice through walls nothing of it shows there. Hand over
+         * the outline and the name every time, through walls where that is allowed. Words that say more than what the thing is, such as a time or an answer, go into
+         * a group of their own. Lines and guides stay as they are.
+         */
+        default void style(Setting<String> mark) {}
 
         /** Replaces the group's shapes; an empty list hides it. */
         void set(List<? extends Shape> shapes);

@@ -51,6 +51,10 @@ class CollectorWaysTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. What the player gets by default is in the platform's MarksTest.
+        game.kernel().settings().set(Relics.MARK, "both");
+        game.kernel().settings().set(FairySouls.MARK, "both");
+        game.kernel().settings().set(EnigmaSouls.MARK, "both");
         settings = game.kernel().settings();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
