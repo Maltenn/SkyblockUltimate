@@ -23,7 +23,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-@RegisterFeature(id = "items.protect_use")
+/**
+ * Asks for a second right-click before a valuable consumable is used up. Off by default: using an item is what it is for,
+ * and nobody wants to confirm a God Potion (Marc, 2026-12-30).
+ */
+@RegisterFeature(id = "items.protect_use", enabledByDefault = false)
 public final class UseGuard implements Feature, ItemGuard.Guard {
     public static final Setting<Long> MIN_VALUE = Setting.wholeNumber("items.protect_use.min_value",
             1_000_000, 0, Long.MAX_VALUE);
