@@ -1654,6 +1654,10 @@ text in one small box**: 270 gp wide, one to four rows, growing by a row as the 
   until the player speaks to somebody again. The same when the player is hit, hits a block or mob, or walks 16 blocks away.
 - **Menus:** a first line waits 0.3 s for a menu, a phone call 2 s (recorded: Jotraeline's Drill Anvil opens 1.25 s after her
   first line). Words that only announced a menu never open the box again.
+- **Answers** (Marc, 2026-12-30: "the ability to more easily click the option you want but we dont ever need these big pop
+  ups"): when the game asks for an answer, the answers stand under the text, 13 gp a row, each with its key in an 11 gp cap,
+  side by side when short. The text then has fewer rows, so the box stays under the crosshair. They stay until one is given or the player does
+  something else; with the chat open they can be clicked. Where the text no longer fits, its last whole sentences stay (the question). Rules: [everyday.md](../../everyday.md#confirmation-prompts-422).
 - **Sheet:** opaque `surface` with the float shadow, grain and the signature highlight, a soft
   accent light from the portrait's side, and a 1 gp **accent edge along the top** that fades out
   to the right (Hades).

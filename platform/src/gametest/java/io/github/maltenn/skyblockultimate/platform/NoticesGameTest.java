@@ -224,7 +224,8 @@ final class NoticesGameTest {
     /** A fresh line, then Space: whether that closed the box. */
     private boolean advances(NpcDialogueHost host) {
         check.accept("the box opens", opens(host));
-        return context.computeOnClient(c -> NpcDialogueHost.onKey(InputConstants.KEY_SPACE, true) && !host.model().open());
+        return context.computeOnClient(c -> NpcDialogueHost.onKey(
+                new net.minecraft.client.input.KeyEvent(InputConstants.KEY_SPACE, 0, 0, false), true) && !host.model().open());
     }
 
     private boolean opens(NpcDialogueHost host) {

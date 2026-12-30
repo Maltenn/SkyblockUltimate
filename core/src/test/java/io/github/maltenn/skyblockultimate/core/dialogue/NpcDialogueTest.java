@@ -138,7 +138,7 @@ class NpcDialogueTest {
         for (float[] screen : new float[][] {{960, 540, 260}, {640, 360, 223}, {640, 360, 300}, {480, 270, 245}, {480, 270, 0},
                 {427, 240, 250}}) {
             float w = screen[0], h = screen[1], chat = screen[2];
-            var place = DialogueView.Place.beside(chat, bossBars, w, h);
+            var place = DialogueView.Place.beside(chat, bossBars, 0, w, h);
             for (int rows = 1; rows <= DialogueView.MOST_ROWS; rows++) {
                 var layout = DialogueView.Layout.of(w, h, place, rows);
                 var all = layout.all();
@@ -151,9 +151,9 @@ class NpcDialogueTest {
                 assertTrue(layout.text().height() >= rows * DialogueView.LINE - 0.01f);
             }
         }
-        assertEquals(-1, DialogueView.Place.beside(223, bossBars, 640, 360).top(), "beside the chat, over the hotbar");
-        assertEquals(22, DialogueView.Place.beside(300, bossBars, 640, 360).top(), "the chat is too wide");
-        assertEquals(22, DialogueView.Place.beside(0, bossBars, 480, 270).top(), "the screen is too low");
+        assertEquals(-1, DialogueView.Place.beside(223, bossBars, 0, 640, 360).top(), "beside the chat, over the hotbar");
+        assertEquals(22, DialogueView.Place.beside(300, bossBars, 0, 640, 360).top(), "the chat is too wide");
+        assertEquals(22, DialogueView.Place.beside(0, bossBars, 0, 480, 270).top(), "the screen is too low");
     }
 
     @Test
@@ -262,5 +262,103 @@ class NpcDialogueTest {
                         && y + Float.parseFloat(size[1]) <= well.bottom() + 0.01f, c + " in " + well);
             }
         }
+    }
+
+    private static final List<NpcDialogue.Answer> LONG = List.of(
+            new NpcDialogue.Answer("1", "How do I stay warm down here?", false),
+            new NpcDialogue.Answer("2", "What can I find in the Glacite Tunnels?", false),
+            new NpcDialogue.Answer("3", "Why do you enjoy the cold so very much, of all things in the world?", false),
+            new NpcDialogue.Answer("4", "Bye.", false));
+
+    @Test
+    void answersStayUntilOneIsGiven() {
+        NpcDialogue d = new NpcDialogue();
+        d.offer("Bubu", "Hello there.", 0);
+        d.ask("Bubu", "Hello there.", LONG, 100);
+        assertEquals("Hello there.", d.text(), "not said twice");
+        d.tick(20_000);
+        assertTrue(d.asking(), "no hurry");
+        d.offer("Bubu", "Well?", 21_000);
+        assertTrue(d.asking() && d.text().equals("Hello there. Well?"));
+        d.answered(22_000);
+        assertFalse(d.asking());
+        d.offer("Bubu", "Good choice.", 22_300);
+        assertEquals("Good choice.", d.text());
+        d.tick(22_300);
+        d.ask("Bubu", "Another?", LONG, 22_400);
+        assertEquals("Good choice. Another?", d.text());
+        d.stepAside(23_000);
+        assertFalse(d.asking());
+        assertFalse(d.open());
+        // Words read before stay in chat: then the box opens with the question.
+        d.ask("Kat", "Which pet?", LONG, 40_000);
+        assertTrue(d.open() && d.typedOut(40_000));
+        d.answered(41_000);
+        d.tick(42_000);
+        assertFalse(d.open(), "gone soon after the answer");
+    }
+
+    @Test
+    void answersKeepTheCrosshairFreeAndFit() {
+        var measure = new FixedWidthMeasurer();
+        for (int[] size : new int[][] {{480, 270}, {640, 360}, {960, 540}, {1280, 720}}) {
+            for (int count : new int[] {2, 4, 6}) {
+                NpcDialogue d = new NpcDialogue();
+                var answers = new java.util.ArrayList<NpcDialogue.Answer>();
+                for (int i = 0; i < count; i++) {
+                    answers.add(LONG.get(i % 4));
+                }
+                d.ask("Cold Enjoyer", "A long story about the cold. ".repeat(12), answers, 0);
+                var place = DialogueView.Place.beside(0, 22, 0, size[0], size[1]);
+                var page = new DialogueView.Page();
+                var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+                var layout = DialogueView.paint(painter, Themes.MODERN, measure, d, page, size[0], size[1], place, "Enter", 10, true);
+                boolean hangs = place.top() >= 0;
+                float middle = size[1] / 2f;
+                assertTrue(hangs ? layout.box().bottom() <= middle - 8 : layout.box().y() - 8 >= middle + 8,
+                        size[0] + " with " + count + ": " + layout.box());
+                var rows = DialogueView.answers(layout, answers, measure);
+                assertEquals(count, rows.size());
+                for (var row : rows) {
+                    assertTrue(row.x() >= layout.text().x() && row.right() <= layout.text().right() + 0.01f
+                            && row.y() >= layout.text().bottom() - 0.01f && row.bottom() <= layout.box().bottom(), row + " in " + layout);
+                }
+            }
+        }
+        // Short answers stand side by side.
+        var layout = DialogueView.Layout.of(640, 360, DialogueView.Place.OVER_HOTBAR, 1);
+        var rows = DialogueView.answers(layout, List.of(new NpcDialogue.Answer("1", "YES", false),
+                new NpcDialogue.Answer("2", "NO", false)), measure);
+        assertEquals(rows.get(0).y(), rows.get(1).y());
+    }
+
+    @Test
+    void theNumberKeysBelongToWhomeverThePlayerTalksWith() {
+        NpcTalk talk = new NpcTalk();
+        assertFalse(talk.with("Trevor", 0));
+        talk.clicked(() -> List.of("Trevor"), true, 0);
+        assertTrue(talk.with("Trevor", 1_000) && !talk.with("Kat", 2_000));
+        talk.hears("Trevor", "Hunt?", false, "the_farming_islands", 1_000);
+        talk.over(); // a menu
+        assertTrue(talk.with("Trevor", 20_000), "the question comes after the menu");
+        talk.reset(); // a fight
+        assertFalse(talk.with("Trevor", 20_000));
+    }
+
+    @Test
+    void theQuestionStaysWholeOverItsAnswers() {
+        var measure = new FixedWidthMeasurer();
+        NpcDialogue d = new NpcDialogue();
+        d.offer("Cold Enjoyer", "The tunnels are cold, and I would not have it any other way at all. What now?", 0);
+        d.ask("Cold Enjoyer", "What now?", LONG, 10);
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        DialogueView.paint(painter, Themes.MODERN, measure, d, new DialogueView.Page(), 640, 360, DialogueView.Place.OVER_HOTBAR,
+                "Enter", 20, true);
+        assertTrue(painter.calls.toString().contains("What now?"), painter.calls.toString());
+        assertFalse(painter.calls.toString().contains("at all"));
+        // Beside the scoreboard where it hangs from the top.
+        var place = DialogueView.Place.beside(0, 22, 350, 480, 270);
+        assertTrue(DialogueView.Layout.of(480, 270, place, 1).box().right() <= 346);
+        assertEquals(105, DialogueView.Layout.of(480, 270, DialogueView.Place.beside(0, 22, 0, 480, 270), 1).box().x());
     }
 }
