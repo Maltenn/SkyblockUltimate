@@ -114,7 +114,7 @@ class GiftsTest {
         assertEquals(1L, values.get(Gifts.NORTH_STARS).orElseThrow());
         assertEquals("Snow Suit Helmet", values.get(Gifts.LAST_REWARD).orElseThrow());
         assertEquals("party", values.get(Gifts.LAST_RARITY).orElseThrow());
-        assertTrue(game.alerts().isEmpty());
+        assertEquals(List.of("sound LEVEL_UP"), game.alerts(), "the helmet is new in the collection log");
     }
 
     @Test
