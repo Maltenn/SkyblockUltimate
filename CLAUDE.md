@@ -344,6 +344,10 @@ Read the last one before picking up anything the other side started.
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
+- **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
+  ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
+  after it, and has nothing to click through.
+
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
 
@@ -355,6 +359,10 @@ Read the last one before picking up anything the other side started.
 
 - **Outline first, names rarely (Marc, 2026-12-30):** a mark in the world is an outline while in sight; a name only on what is really important. Each kind has one choice, `MarkStyle.seen` (mobs, players,
   dungeon secrets: never through walls) or `MarkStyle.place`, handed over with `Handle.style(setting)`, and a row in `marks.tsv` for `/sbu marks`, the walkthrough by area. No more `labels` or `through_walls` switches: [marks.md](docs/marks.md).
+
+- **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
+  `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
+  A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

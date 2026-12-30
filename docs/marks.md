@@ -14,8 +14,8 @@ new marks and how the choice works.
 
 ## For players
 
-One choice per kind of mark, in the settings of its feature as **Look**: Outline, Outline through walls, Outline and
-name, Outline and name through walls. **`/sbu marks`** (also **Marks** in the settings) goes through them area by area
+One choice per kind of mark, in the settings of its feature: Outline, Outline through walls, Outline and
+name, Both through walls. **`/sbu marks`** (also **Marks** in the settings) goes through them area by area
 with a picture of each choice, and opens at the island you are on. A click there changes it at once.
 
 Not every kind offers "through walls". Hypixel does not allow a mod to show mobs, players or hidden secrets through
