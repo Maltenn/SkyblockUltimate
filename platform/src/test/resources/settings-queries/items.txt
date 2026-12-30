@@ -27,6 +27,9 @@ price alert > items.price_alerts
 bazaar favorites > items.bazaar_pins
 pin bazaar product > items.bazaar_pins
 tag items > items.storage
+what can go from my storage > items.clean_out
+make room in backpacks > items.clean_out
+clean > items.clean_out
 save what i carry > items.kits
 gear set for fishing > items.kits
 what did i forget to bring > items.kits

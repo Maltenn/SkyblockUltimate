@@ -1383,6 +1383,34 @@
           "optional": true
         },
         {
+          "id": "clean-out",
+          "title": "Clean out",
+          "where": "Your Private Island",
+          "todo": [
+            "Open Storage and each page in it once",
+            "Open your Accessory Bag and Wardrobe",
+            "Type /sbu clean and read every row in Can go",
+            "Press Keep on one, Don't need it on one in Your call",
+            "Type /sbu clean mark, then open a marked page"
+          ],
+          "judge": [
+            "Nothing in Can go is something you would miss",
+            "Prices fit what the Auction House and Bazaar show",
+            "Upgraded gear, pets and event items are in Your call",
+            "Kits, wardrobe sets and locked items are in Keep",
+            "Marked slots are outlined in gold"
+          ],
+          "features": [
+            "item-clean-out"
+          ],
+          "enable": [
+            "items.clean_out",
+            "items.storage",
+            "items.wardrobe"
+          ],
+          "optional": true
+        },
+        {
           "id": "kits",
           "title": "Kits",
           "where": "Your Private Island",

@@ -443,7 +443,7 @@ public final class Kits implements Feature {
         if (menu != null) {
             var page = StorageLayout.page(menu.title());
             if (StorageLayout.overview(menu.title())) marks = overview();
-            else if (page.isPresent() || List.of("storage_chest", "wardrobe", "accessory_bag").contains(menu.type())) {
+            else if (page.isPresent() || MenuMarks.keeps(menu)) {
                 marks = wanted(menu, contents.items());
                 here = page.map(PageId::label).orElse(menu.type().equals("storage_chest") ? "Island chest" : "");
             } else if (menu.type().equals("pets")) {
@@ -461,29 +461,16 @@ public final class Kits implements Feature {
     /** The pages of the Storage menu that hold something. */
     private Set<Integer> overview() {
         var slots = new HashSet<Integer>();
-        for (var found : check.known()) {
-            var page = found.where().page();
-            if (page == null || !page.kind().storage()) continue;
-            slots.add(page.number() - 1 + (page.kind() == StorageLayout.Kind.ENDER ? StorageLayout.ENDER_FIRST_SLOT
-                    : StorageLayout.BACKPACK_FIRST_SLOT));
-        }
+        for (var found : check.known()) MenuMarks.overview(found.where().page()).ifPresent(slots::add);
         return slots;
     }
 
-    /** Full items omit empty slots and buttons: both lists are in slot order. Nothing while the menu is half changed. */
     private Set<Integer> wanted(Menu menu, List<SkyblockItem> all) {
-        var slots = new HashSet<Integer>();
-        var full = all.iterator();
         var missing = check.missing();
-        for (var slot : menu.items()) {
-            if (slot.skyblockId().isEmpty()) continue;
-            if (!full.hasNext()) return Set.of();
-            var item = full.next();
-            if (!slot.skyblockId().get().equals(item.id())) return Set.of();
+        return MenuMarks.slots(menu, all, item -> {
             var is = item(item);
-            if (missing.stream().anyMatch(found -> wants(found, is))) slots.add(slot.slot());
-        }
-        return slots;
+            return missing.stream().anyMatch(found -> wants(found, is));
+        });
     }
 
     /** Another one of its kind only counts while nobody knows where the very item is. */

@@ -56,6 +56,8 @@ public final class ItemReader {
      * slots ({@code RUBY_0}) name their gem themselves.
      */
     public static final String GEM_TYPES = "gem_types";
+    /** The color of a leather piece (0xRRGGBB), which the platform adds from the stack itself. */
+    public static final String DYED_COLOR = "dyed_color";
 
     /** An item that somebody shows in chat: its words are all there is, and its {@code id} is empty. */
     public static SkyblockItem shown(String name, List<String> lore) {

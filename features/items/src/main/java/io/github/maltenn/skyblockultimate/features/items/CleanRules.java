@@ -1,0 +1,416 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.features.items.CleanStock.Held;
+import io.github.maltenn.skyblockultimate.features.items.CleanStock.Spot;
+import io.github.maltenn.skyblockultimate.features.items.StoragePlaces.Kind;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.function.Function;
+
+/**
+ * What to do with one thing the player owns. A wrong "sell" costs gear, a wrong "keep" a slot: whatever leaves a doubt
+ * is the player's call, and only what has a reason to go is in a group that adds up.
+ */
+final class CleanRules {
+    enum Group {
+        LIST("List on the Auction House"), BAZAAR("Sell on the Bazaar"), NPC("Sell to an NPC"), DONATE("Donate to the Museum"),
+        SALVAGE("Salvage"), CHECK("Your call"), KEEP("Keep");
+
+        final String label;
+
+        Group(String label) { this.label = label; }
+
+        /** Has a reason to go. */
+        boolean out() { return ordinal() < CHECK.ordinal(); }
+        boolean coins() { return this == LIST || this == BAZAAR || this == NPC; }
+    }
+
+    /**
+     * @param coins what is left of selling all of it, 0 when nobody can say
+     * @param facts what the details add, label and value
+     */
+    record Verdict(Group group, String reason, double coins, List<String[]> facts) {
+        private Verdict to(Group next, String why) { return new Verdict(next, why, coins, facts); }
+    }
+
+    /** The player's own word about an item. */
+    enum Said { KEEP, SPARE }
+
+    /**
+     * What is known about the player.
+     *
+     * @param reserved why a thing is not up for sale: locked, in a kit, on a list. Empty for most
+     * @param usedDays days since it was held or worn, empty when nobody saw that
+     * @param playedDays on how many days of playing somebody watched
+     * @param bag ids in the Accessory Bag, null while not all of it is known
+     * @param needs null while no Museum page was read
+     */
+    record Known(Prices prices, ItemUpgrades upgrades, SaleFees fees, long minGain, SalvageVerdict.Rules salvage, long museumLimit,
+                 MuseumNeeds needs, Set<String> bag, boolean coop, int playedDays, Function<Held, Optional<Said>> said,
+                 Function<Held, Optional<String>> reserved, Function<Held, Optional<Long>> usedDays) {}
+
+    /** Held or worn since this many days ago: in use. */
+    static final int RECENT = 30;
+    /** Days of playing without a use that say a plain piece is not needed. */
+    static final int WATCHED = 14;
+    /** Buying it back may cost this much more, as a share of what it brings. */
+    private static final double SPREAD = 0.25;
+    private static final double SMALL_LOSS = 100_000;
+    /** The lowest BIN this far over its usual price is one seller's hope. */
+    private static final double JUMP = 1.5;
+    private static final int LISTINGS = 3;
+    /** Pieces of one armor that make it a set somebody keeps. */
+    private static final int SET = 3;
+    private static final List<String> ARMOR = List.of("_HELMET", "_CHESTPLATE", "_LEGGINGS", "_BOOTS");
+    private static final Set<String> COLLECTED = Set.of("NEW_YEAR_CAKE", "RUNE", "UNIQUE_RUNE");
+    /** For a season, an event or a mayor: not used today says nothing about them. */
+    private static final List<String> SEASONAL = List.of("SPOOKY", "_CANDY", "_GIFT", "GRIFFIN", "ANCESTRAL_SPADE", "ARCHAIC_SPADE",
+            "DEIFIC_SPADE", "DAEDALUS", "MINOS", "PARTY_HAT", "BALLOON_HAT", "NEW_YEAR", "CENTURY", "CARNIVAL",
+            "GREAT_SPOOK", "PRIMAL_FEAR", "BINGO");
+
+    private final Known known;
+    private final boolean npc;
+    private final Map<String, List<Held>> copies = new HashMap<>();
+    private final Map<String, Set<String>> sets = new HashMap<>();
+    /** By Museum id. */
+    private final Map<String, List<Held>> pieces = new HashMap<>();
+
+    CleanRules(Known known, List<Held> all) {
+        this.known = known;
+        npc = known.prices().valuation() == Valuation.NPC;
+        for (var held : all) {
+            if (held.item().isPresent() || held.in(Kind.CARRIED) || held.in(Kind.WARDROBE)) copies.computeIfAbsent(plainId(held), id -> new ArrayList<>()).add(held);
+            armorSet(held).ifPresent(set -> sets.computeIfAbsent(set, id -> new HashSet<>()).add(plainId(held)));
+            if (known.needs() != null) pieces.computeIfAbsent(known.needs().chains().base(held.id()), id -> new ArrayList<>()).add(held);
+        }
+    }
+
+    private static String plainId(Held held) {
+        return held.id().startsWith("STARRED_") ? held.id().substring("STARRED_".length()) : held.id();
+    }
+
+    /** By id: the wardrobe remembers no type. */
+    private static Optional<String> armorSet(Held held) {
+        String id = plainId(held);
+        for (String part : ARMOR) if (id.endsWith(part)) return Optional.of(id.substring(0, id.length() - part.length()));
+        return Optional.empty();
+    }
+
+    Verdict judge(Held held) {
+        var said = known.said().apply(held);
+        boolean spare = said.filter(Said.SPARE::equals).isPresent();
+        String keep = said.filter(Said.KEEP::equals).isPresent() ? "You keep it" : inUse(held, spare);
+        if (!keep.isEmpty()) return keep(held, keep);
+        if (held.bound() || known.upgrades().soulbound(held.id()).isPresent()) {
+            // Donating a bound piece costs nothing. Selling it is not possible.
+            return museum(held, 0).filter(verdict -> spare || !worked(held) && doubt(held).isEmpty()).orElseGet(() -> keep(held, "Soulbound"));
+        }
+        if (held.id().equals(Kit.PET)) return pet(held, spare);
+        String doubt = spare ? "" : doubt(held);
+        // A book can have an id of its own and is still a Bazaar product.
+        boolean product = GearFacts.kind(held.words()).isEmpty() && known.prices().bazaarSell(held.key()).isPresent();
+        return held.gear() && !product ? gear(held, spare, doubt) : stack(held, spare, doubt);
+    }
+
+    private Verdict keep(Held held, String reason) {
+        return new Verdict(Group.KEEP, reason, worth(held).orElse(0), List.of());
+    }
+
+    private OptionalDouble worth(Held held) {
+        var each = held.item().map(item -> known.prices().worth(item)).orElseGet(() -> known.prices().worthOf(held.key()));
+        return each.isPresent() ? OptionalDouble.of(each.getAsDouble() * held.count()) : each;
+    }
+
+    /** Why it is in use or promised to something, empty when it is not. */
+    private String inUse(Held held, boolean spare) {
+        var reserved = known.reserved().apply(held);
+        if (reserved.isPresent()) return reserved.get();
+        for (var spot : held.spots()) {
+            if (spot.vault()) return "In your Personal Vault";
+            if (spot.kind() == null) continue;
+            switch (spot.kind()) {
+                case WARDROBE -> { return "In " + spot.where().replace("Set ", "wardrobe set ").replace("Equipment", "equipment"); }
+                case ACCESSORIES -> { return "In your Accessory Bag"; }
+                case TOOLKIT, HUNTAXE -> { return "In use: " + spot.kind().label; }
+                case CARRIED -> {
+                    if (!spot.where().equals("Inventory")) return "Worn";
+                    if (held.gear()) return "With you";
+                }
+                default -> { }
+            }
+        }
+        if (spare) return "";
+        var used = known.usedDays().apply(held).filter(days -> days <= RECENT);
+        return used.map(days -> days == 0 ? "Used today" : "Used " + days + "d ago").orElse("");
+    }
+
+    /** What makes a thing more than its price, for this player or for a collector. Empty for most. */
+    private String doubt(Held held) {
+        var item = held.item().orElse(held.words());
+        String id = held.id(), type = item.type();
+        if (COLLECTED.contains(id) || type.contains("COSMETIC") || type.endsWith("DYE") || type.endsWith("MEMENTO")
+                || item.attribute("edition").isPresent()) return "A collector's item";
+        if (color(item)) return "Unusual color";
+        if (item.attribute("dye_item").isPresent() || item.attribute("skin").isPresent()) return "Dyed or with a skin";
+        for (String part : SEASONAL) if (id.contains(part)) return "For an event";
+        if (id.contains("_GENERATOR_")) return "A minion you could place";
+        if (known.coop() && held.spots().stream().anyMatch(Spot::chest)) return "May be a partner's";
+        return "";
+    }
+
+    private boolean color(SkyblockItem item) {
+        var rgb = item.number("dyed_color");
+        return rgb.isPresent() && ColorVerdict.classify(item.id(), rgb.get().intValue() & 0xFFFFFF, item.attribute("dye_item").isPresent(),
+                known.upgrades().defaultColor(item.id()), Optional.empty(), known.upgrades()::defaultColor).unusual();
+    }
+
+    private Verdict pet(Held held, boolean spare) {
+        // Neither its level nor its held item is in the price.
+        var bin = npc ? OptionalDouble.empty() : known.prices().lowestBin(held.key());
+        double coins = bin.isEmpty() ? 0 : known.fees().afterBin(bin.getAsDouble()) * held.count();
+        var facts = bin.isEmpty() ? List.<String[]>of() : List.<String[]>of(fact("Lowest BIN, any level", bin.getAsDouble()));
+        return new Verdict(spare && coins > 0 ? Group.LIST : npc ? Group.KEEP : Group.CHECK,
+                spare ? "You don't need it" : "A pet: price by its level", coins, facts);
+    }
+
+    // Gear: weapons, armor, equipment, accessories, tools and whatever else has an id of its own.
+
+    private Verdict gear(Held held, boolean spare, String doubt) {
+        if (held.item().isEmpty()) return unread(held);
+        var item = held.item().get();
+        var sale = sale(held, item);
+        if (!spare && doubt.isEmpty()) doubt = personal(held, item);
+        boolean two = twice(held, item);
+        if (!doubt.isEmpty()) return sale.to(npc ? Group.KEEP : Group.CHECK, doubt);
+        var museum = museum(held, npc ? 0 : MuseumTooltip.resale(item, known.prices(), known.upgrades()));
+        if (museum.isPresent()) return museum.get();
+        String why = spare ? "You don't need it" : two ? "You have another one"
+                : known.playedDays() >= WATCHED ? "Not used in " + known.playedDays() + " days of playing" : "";
+        var salvage = salvage(item, sale.coins(), why);
+        if (salvage.isPresent()) return salvage.get();
+        if (npc) return sale.to(Group.KEEP, "Can't be bought back");
+        if (sale.coins() <= 0) return sale;
+        if (sale.group() != Group.LIST) return spare && sale.group() == Group.CHECK ? sale.to(Group.LIST, "Check the price: " + sale.reason()) : sale;
+        if (why.isEmpty()) return sale.to(Group.CHECK, "No use seen yet");
+        if (known.needs() == null || !known.needs().wants(item)) return sale.to(Group.LIST, why);
+        var facts = new ArrayList<>(sale.facts());
+        facts.add(new String[] {"Museum", "Missing there. Donated, it can't be sold"});
+        return new Verdict(Group.LIST, why, sale.coins(), facts);
+    }
+
+    /** Its lowest BIN could be far too low: what was put into it is not known. So it stays the player's call. */
+    private Verdict unread(Held held) {
+        boolean chest = held.spots().stream().anyMatch(Spot::chest);
+        var bin = npc ? OptionalDouble.empty() : known.prices().lowestBin(held.key());
+        return new Verdict(npc ? Group.KEEP : Group.CHECK, chest ? "Upgrades not known in chests"
+                : "Open " + held.spots().getFirst().place().label() + " once more",
+                bin.isEmpty() ? 0 : known.fees().afterBin(bin.getAsDouble()) * held.count(),
+                bin.isEmpty() ? List.of() : List.<String[]>of(fact("Lowest BIN, any copy", bin.getAsDouble())));
+    }
+
+    /** The sale by itself: LIST with a firm price, CHECK with a weak one, KEEP when it cannot be sold. */
+    private Verdict sale(Held held, SkyblockItem item) {
+        if (npc) return new Verdict(Group.KEEP, "", worth(held).orElse(0), List.of());
+        if (known.upgrades().auctionable(held.id()).filter(can -> !can).isPresent()) {
+            return new Verdict(Group.KEEP, "Can't be auctioned", 0, List.of());
+        }
+        var price = ListingPrice.of(item, known.prices(), known.upgrades());
+        if (price.ask().isEmpty()) return new Verdict(Group.KEEP, "No price known", 0, List.of());
+        double ask = price.ask().getAsDouble();
+        var facts = new ArrayList<String[]>();
+        ListingPrice.words(price.key()).ifPresent(words -> facts.add(new String[] {"Like yours", words}));
+        facts.add(fact("Lowest BIN", price.lowest().orElse(ask)));
+        if (price.basis() != ListingPrice.Basis.LOWEST) facts.add(fact("With its upgrades", ask));
+        String plain = known.prices().exactKey(item);
+        var usual = usual(price.key()).or(() -> usual(plain));
+        usual.ifPresent(coins -> facts.add(fact("Usual price", coins)));
+        double left = known.fees().afterBin(ask);
+        facts.add(fact("You keep", left));
+        int listed = known.prices().cleanBin(plain).map(Prices.CleanBin::listings).orElse(0);
+        String weak = usual.isEmpty() && listed < LISTINGS ? "Hardly any for sale"
+                : usual(price.key()).filter(coins -> ask > coins * JUMP && price.basis() == ListingPrice.Basis.LOWEST).isPresent()
+                        ? "Price far above usual" : "";
+        return new Verdict(weak.isEmpty() ? Group.LIST : Group.CHECK, weak, left * held.count(), List.copyOf(facts));
+    }
+
+    private Optional<Double> usual(String key) {
+        var usual = known.prices().averageBin(key, 3);
+        if (usual.isEmpty()) usual = known.prices().averageBin(key, 1);
+        return usual.isPresent() && usual.getAsDouble() > 0 ? Optional.of(usual.getAsDouble()) : Optional.empty();
+    }
+
+    /** What speaks for a use nobody has seen: upgrades, a job, a set. */
+    private String personal(Held held, SkyblockItem item) {
+        String kind = GearFacts.kind(item);
+        if (kind.equals("accessory")) return accessory(held, item);
+        String upgrades = upgrades(item);
+        if (!upgrades.isEmpty()) return upgrades;
+        if (kind.isEmpty()) return "Not clear what you use it for";
+        // The best roll or a shiny one: SalvageVerdict knows what makes a drop special.
+        var drop = SalvageVerdict.judge(item, OptionalDouble.empty(), known.salvage());
+        if (drop.isPresent() && drop.get().kind() == SalvageVerdict.Kind.KEEP) return capital(drop.get().reason());
+        if (twice(held, item)) return "";
+        String job = ReforgeJobs.job(item);
+        if (!job.isEmpty() && !job.equals("damage")) return "For " + job;
+        var stats = ReforgeJobs.own(item);
+        if (stats.containsKey("Magic Find") || stats.containsKey("Pet Luck")) return "Has Magic Find";
+        if (armorSet(held).filter(set -> sets.get(set).size() >= SET).isPresent()) return "Part of a set you have";
+        return "";
+    }
+
+    private String accessory(Held held, SkyblockItem item) {
+        if (known.bag() == null) return "Open your Accessory Bag first";
+        var chains = AccessoryChains.bundled();
+        boolean covered = known.bag().contains(held.id()) || chains.higher(held.id()).stream().anyMatch(known.bag()::contains);
+        if (!covered) return "Not in your Accessory Bag";
+        return upgrades(item);
+    }
+
+    /** What somebody put into it, in a few words. A fresh dungeon drop has a reforge and books up to V of its own. */
+    private String upgrades(SkyblockItem item) {
+        boolean fresh = SalvageVerdict.gear(item) && item.attribute("baseStatBoostPercentage").isPresent();
+        if (item.stars() > 0) return "Upgraded: " + item.stars() + (item.stars() == 1 ? " star" : " stars");
+        if (item.recombobulated()) return "Upgraded: recombobulated";
+        if (item.hotPotatoBooks() > 0 || item.artOfWar() || !item.gems().isEmpty() || item.enchantments().entrySet().stream()
+                .anyMatch(e -> !fresh || e.getValue() > 5 || e.getKey().startsWith("ultimate_"))
+                || !fresh && item.reforge().isPresent()
+                || UpgradeParts.of(item, known.prices()).parts().stream().anyMatch(part -> !part.group().equals("reforge"))) return "Upgraded";
+        return "";
+    }
+
+    private boolean worked(Held held) {
+        return held.item().map(item -> !upgrades(item).isEmpty()).orElse(true);
+    }
+
+    /**
+     * Whether a better or equal copy stays. Never for weapons: two of them are a swap. Of equal ones the first stays.
+     * Only among copies whose upgrades are known.
+     */
+    private boolean twice(Held held, SkyblockItem item) {
+        String kind = GearFacts.kind(item);
+        if (kind.isEmpty() || kind.equals("sword") || kind.equals("bow") || !upgrades(item).isEmpty()) return false;
+        boolean before = true;
+        for (var other : copies.getOrDefault(plainId(held), List.of())) {
+            if (other == held) {
+                before = false;
+                continue;
+            }
+            if (known.said().apply(other).filter(Said.SPARE::equals).isPresent()) continue;
+            if (before || worked(other) || !inUse(other, false).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private Optional<Verdict> salvage(SkyblockItem item, double coins, String why) {
+        if (!known.upgrades().salvageable(item.id())) return Optional.empty();
+        // A drop without a price is no cheap drop.
+        var value = coins > 0 ? OptionalDouble.of(coins) : npc ? OptionalDouble.of(0) : OptionalDouble.empty();
+        boolean drop = item.attribute("baseStatBoostPercentage").isPresent();
+        if (!drop && why.isEmpty()) return Optional.empty();
+        return SalvageVerdict.judge(item, value, known.salvage()).filter(verdict -> verdict.kind() == SalvageVerdict.Kind.SAFE)
+                .map(verdict -> new Verdict(Group.SALVAGE, why.isEmpty() ? "A plain drop" : why, 0, coins > 0 && !npc
+                        ? List.<String[]>of(fact("Sold you keep", coins)) : List.of()));
+    }
+
+    /** @param resale what donating gives up: it makes the piece soulbound */
+    private Optional<Verdict> museum(Held held, double resale) {
+        if (known.needs() == null || held.item().isEmpty() || !known.needs().wants(held.item().get())
+                || known.museumLimit() > 0 && resale >= known.museumLimit()) return Optional.empty();
+        var chains = known.needs().chains();
+        String base = chains.base(held.id());
+        for (String key : chains.keys(held.id())) {
+            var entry = chains.entries.get(key);
+            // A set goes in as a whole.
+            if (entry.special() || entry.xp() <= 0 || !known.needs().pieces().contains(base) || !entry.pieces().stream().allMatch(piece -> piece.equals(base) || free(piece))) continue;
+            var facts = new ArrayList<String[]>();
+            facts.add(new String[] {"Museum", "+" + entry.xp() + " XP" + (entry.pieces().size() > 1 ? " for the set" : "")});
+            if (resale > 0) facts.add(fact("Sold you get", resale));
+            return Optional.of(new Verdict(Group.DONATE, "Missing in your Museum", 0, facts));
+        }
+        return Optional.empty();
+    }
+
+    /** Whether a piece of a set is there to give away with the others. */
+    private boolean free(String piece) {
+        return pieces.getOrDefault(piece, List.of()).stream().anyMatch(held -> held.item().isPresent() && !worked(held)
+                && inUse(held, false).isEmpty() && known.said().apply(held).filter(Said.KEEP::equals).isEmpty());
+    }
+
+    // Stacks: materials, books, consumables.
+
+    private Verdict stack(Held held, boolean spare, String doubt) {
+        var prices = known.prices();
+        long count = held.count();
+        if (!spare && (held.id().equals("ATTRIBUTE_SHARD") || held.key().startsWith("SHARD_") || held.in(Kind.HUNTING_BOX))) {
+            doubt = "For attributes and fusions";
+        }
+        if (!spare && KitSort.belongs(held.words())) return keep(held, "You use it up");
+        var each = prices.npcSell(held.id());
+        if (npc) {
+            boolean junk = SalvageVerdict.junk(held.words()) && doubt.isEmpty();
+            double coins = each.orElse(0) * count;
+            return coins > 0 && (spare || junk) ? new Verdict(Group.NPC, spare ? "You don't need it" : "Dungeon loot", coins, List.<String[]>of(fact("NPC pays", coins)))
+                    : new Verdict(Group.KEEP, "Can't be bought back", coins, List.of());
+        }
+        var sell = prices.bazaarSell(held.key());
+        if (sell.isEmpty()) return unlisted(held, spare, doubt, each);
+        var buy = prices.bazaarBuy(held.key());
+        var book = prices.bazaarBook(held.key());
+        boolean moves = book.map(b -> b.instantBuysWeek() >= Math.max(10, count)).orElse(true);
+        double tax = known.fees().bazaar();
+        var quote = SellQuote.quote(moves ? buy : OptionalDouble.empty(), sell, each, count, tax, known.minGain());
+        double now = sell.getAsDouble() * (1 - tax) * count;
+        double coins = quote.map(SellQuote::total).orElse(now);
+        String best = quote.map(SellQuote::best).orElse(SellQuote.INSTANT);
+        var facts = new ArrayList<String[]>();
+        facts.add(fact("Instant sell", now));
+        quote.ifPresent(q -> {
+            if (q.offer().isPresent()) facts.add(fact("Sell offer", q.offer().getAsDouble()));
+            if (q.npc().isPresent()) facts.add(fact("NPC", q.npc().getAsDouble()));
+        });
+        var group = best.equals(SellQuote.NPC) ? Group.NPC : Group.BAZAAR;
+        var sale = new Verdict(group, spare ? "You don't need it" : best.equals(SellQuote.OFFER) ? "As a sell offer"
+                : best.equals(SellQuote.NPC) ? "An NPC pays more" : "Instant sell", coins, List.copyOf(facts));
+        if (!doubt.isEmpty()) return sale.to(Group.CHECK, doubt);
+        if (spare) return sale;
+        double loss = buy.orElse(0) * count - coins;
+        if (loss > SMALL_LOSS && loss > coins * SPREAD) return sale.to(Group.CHECK, "Buying it back costs " + Format.coins(loss) + " more");
+        if (book.isPresent() && book.get().instantSellsWeek() + book.get().instantBuysWeek() < count) return sale.to(Group.CHECK, "Few buyers for so many");
+        return sale;
+    }
+
+    private Verdict unlisted(Held held, boolean spare, String doubt, OptionalDouble each) {
+        boolean junk = SalvageVerdict.junk(held.words());
+        double npcCoins = each.orElse(0) * held.count();
+        var bin = known.prices().lowestBin(held.key());
+        // Without its lore it may be gear, and nobody knows with what on it.
+        if (bin.isPresent() && held.words().lore().isEmpty() && !held.in(Kind.SACKS)) return unread(held);
+        if (bin.isPresent() && known.upgrades().auctionable(held.id()).orElse(true)) {
+            double coins = known.fees().afterBin(bin.getAsDouble()) * held.count();
+            return new Verdict(spare ? Group.LIST : Group.CHECK, spare ? "You don't need it" : doubt.isEmpty() ? "Only on the Auction House" : doubt,
+                    coins, List.<String[]>of(fact("Lowest BIN", bin.getAsDouble())));
+        }
+        if (npcCoins <= 0) return new Verdict(Group.KEEP, "No price known", 0, List.of());
+        return new Verdict(spare || junk && doubt.isEmpty() ? Group.NPC : Group.CHECK, spare ? "You don't need it" : !doubt.isEmpty() ? doubt
+                : junk ? "Dungeon loot" : "Only an NPC buys it", npcCoins, List.<String[]>of(fact("NPC pays", npcCoins)));
+    }
+
+    private static String[] fact(String label, double coins) {
+        return new String[] {label, Format.coins(coins)};
+    }
+
+    private static String capital(String text) {
+        return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    }
+}

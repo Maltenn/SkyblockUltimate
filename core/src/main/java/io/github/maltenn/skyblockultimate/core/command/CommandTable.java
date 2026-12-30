@@ -220,6 +220,10 @@ public final class CommandTable {
                     .form("tag <words>", "Your own words for the held item", "tag fishing set")
                     .form("tag", "Clear the held item's words")
                     .form("tags", "Edit your item tags"),
+            cmd("clean", Group.FIND, "What you own by value, and what can go").also("cleanout", "declutter", "junk")
+                    .needs("items.clean_out", SKYBLOCK)
+                    .form("", "Sell, donate, salvage or keep, with the reason")
+                    .form("mark", "Outline what can go in your menus").form("stop", "No more marks in menus"),
             cmd("kit", Group.FIND, "Sets of what you carry, and where the missing things are").also("kits", "outfit", "gear")
                     .needs("items.kits", SKYBLOCK).same(Map.of("remove", "delete"))
                     .form("", "Look through your kits and change them")
