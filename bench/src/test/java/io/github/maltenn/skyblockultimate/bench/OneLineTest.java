@@ -233,7 +233,7 @@ class OneLineTest {
     /** A quest whose giver is in the Hub. */
     private Guide quest() {
         return guide("world.quests", "Quests", Rank.STARTED, 0xE0AF68,
-                () -> game.services().modCommands().run("quests lost and found"));
+                () -> game.services().modCommands().run("quests library card"));
     }
 
     /** The guides whose line is drawn now. */

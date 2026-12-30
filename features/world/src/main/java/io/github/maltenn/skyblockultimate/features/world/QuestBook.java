@@ -330,6 +330,14 @@ final class QuestBook {
 
     private static boolean same(String a, String b) { return QuestCatalog.fold(a).equals(QuestCatalog.fold(b)); }
 
+    /** Everything that {@link #progress()} comes from. */
+    String saved() {
+        var all = new StringBuilder(read.apply("completed")).append('|').append(read.apply("log"));
+        for (Chapters set : QuestCatalog.sets()) for (String key : List.of("begun.", "count.", "done.", "live.", "hand."))
+            all.append('|').append(read.apply(key + set.id()));
+        return all.toString();
+    }
+
     /** All of it, for whoever else wants to know. */
     ChapterProgress progress() {
         var islands = QuestCatalog.sets().stream().map(set -> new ChapterProgress.Island(set.id(), set.name(),

@@ -156,7 +156,6 @@ class QuestsTest {
 
     @Test
     void theRecordedQuestLogHasTheStep() {
-        type("lost and found");
         recorded("Quest Log");
         var log = values.get(SkyblockValues.CHAPTERS).orElseThrow().quests().stream().filter(quest -> quest.state() == State.OPEN).toList();
         assertTrue(log.size() >= 5, log.toString());

@@ -171,6 +171,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Supercraft loss guard | The Supercraft button of a recipe page and its amount (reference mods only, no recipe page with it is recorded) | Open a recipe page with a Supercraft button and hover it while recording (`hub.sack_craft`) | No loss line and no stopped click on a losing craft |
 | Command and warp shortcuts | The server has no command of its own named /b or /e (then ours stays out) | Type /b 1 and /e 1 (`hub.chat`) | /b 3 or /e 2 does something else than open the page |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
+| Quests and chapters | The page of one chapter (its tasks, and how a done one is marked) and the page Completed Quests | Type /chapters bayou, click a chapter with some tasks done, then /quests and Completed Quests (`hub.quests`) | The step keeps asking to open the chapter, or a done task stays open until /sbu quests next |
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
 | Shopping list | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
@@ -207,7 +208,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
-| Quests and chapters | The page of one chapter (its tasks, and how a done one is marked) and the page Completed Quests | Type /chapters bayou, click a chapter with some tasks done, then /quests and Completed Quests (`world.quests`) | The step keeps asking to open the chapter, or a done task stays open until /sbu quests next |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
 ### Regulars of one activity (225, 10 off by default)

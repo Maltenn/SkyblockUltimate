@@ -2211,6 +2211,32 @@
           ]
         },
         {
+          "id": "quests",
+          "title": "Island chapters and quests",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /chapters, then /chapters bayou",
+            "Click a chapter with some tasks done",
+            "Type /quests and open Completed Quests",
+            "Type /sbu quests and follow a chapter",
+            "Do its task, then type /sbu quests stop"
+          ],
+          "judge": [
+            "The card names a task that is really open",
+            "Its line or its warp leads to the right place",
+            "The task is ticked off as you do it",
+            "Done chapters and quests are not offered again"
+          ],
+          "features": [
+            "nav-quests"
+          ],
+          "enable": [
+            "world.quests",
+            "world.walked_paths"
+          ]
+        },
+        {
           "id": "guides_slayer",
           "title": "Guide to a first Slayer",
           "where": "Hub",

@@ -51,7 +51,3 @@ A task without a goal is ticked by hand or by the menu: "Catch Verdant Shards" d
 The menu Chapters, an island's page and the Quest Log are proven by the live recording of 2026-12-14. **The page of a single chapter and the page
 Completed Quests were never recorded.** A chapter's page is known by the names of its tasks, a done one by a lime icon or words such as CLAIMED. When no
 task on it reads as done although the game counts some, the page is left alone and the player ticks by hand. Playtest step `quests`.
-
-## Open for Lucas
-
-- Should another source of steps use the same card and list later? The list takes any lists of steps (`StepList`), the card is `GuideCard`.

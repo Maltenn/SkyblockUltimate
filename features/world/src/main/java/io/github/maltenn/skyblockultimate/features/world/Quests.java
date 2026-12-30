@@ -75,6 +75,10 @@ public final class Quests implements Feature, ModCommands.Command {
     private static final Set<ShardLines.Source> CAUGHT = EnumSet.of(ShardLines.Source.HUNT, ShardLines.Source.FISHING,
             ShardLines.Source.CHARM, ShardLines.Source.CAPTURE);
 
+    /** Worked out from what is saved, which is {@code saved}. Kept, so that a warp does not do it again. */
+    private record Read(String saved, ChapterProgress progress, Map<Goal, List<Open>> open) {}
+
+    private static final Kept<AtomicReference<Read>> READ = new Kept<>(AtomicReference::new);
     /** The step shown last. A warp takes the values away, and often it is what ends a step. */
     private static final Kept<AtomicReference<String>> SHOWN = new Kept<>(AtomicReference::new);
 
@@ -99,7 +103,8 @@ public final class Quests implements Feature, ModCommands.Command {
     private ValuePublisher<ChapterProgress> progress;
     private Subscription timer, screen;
     private QuestList list;
-    private final Map<Goal, List<Open>> open = new EnumMap<>(Goal.class);
+    private AtomicReference<Read> kept;
+    private Map<Goal, List<Open>> open = Map.of();
     /** The book was written since open tasks and progress were worked out. */
     private boolean changed = true;
     /** Whether the sidebar showed the step of the quest that is followed. */
@@ -122,6 +127,7 @@ public final class Quests implements Feature, ModCommands.Command {
         book = new QuestBook(key -> tracker.label(key).orElse(""), this::save);
         menus = new QuestMenus(state);
         shown = SHOWN.open(context);
+        kept = READ.open(context);
         name = context.own(values.publish(NAME));
         step = context.own(values.publish(STEP));
         done = context.own(values.publish(DONE));
@@ -148,6 +154,7 @@ public final class Quests implements Feature, ModCommands.Command {
         context.own(values.observe(SkyblockValues.ALPHA, ignored -> show()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             shown = SHOWN.of(values);
+            kept = READ.of(values);
             closeList();
             changed = true;
             onStep = false;
@@ -268,12 +275,20 @@ public final class Quests implements Feature, ModCommands.Command {
     private void refresh() {
         if (!changed) return;
         changed = false;
-        open.clear();
         if (!profile()) {
+            open = Map.of();
             progress.clear();
             return;
         }
-        progress.set(book.progress());
+        String saved = book.saved();
+        var read = kept.get();
+        if (read == null || !read.saved.equals(saved)) kept.set(read = new Read(saved, book.progress(), work()));
+        open = read.open;
+        progress.set(read.progress);
+    }
+
+    private Map<Goal, List<Open>> work() {
+        var open = new EnumMap<Goal, List<Open>>(Goal.class);
         for (var set : QuestCatalog.sets()) {
             // Before the game said how far the player is, a tick would only guess.
             if (!book.known(set)) continue;
@@ -286,6 +301,7 @@ public final class Quests implements Feature, ModCommands.Command {
                 open.computeIfAbsent(goal, key -> new ArrayList<>()).add(new Open(set, chapter, task));
             }
         }
+        return open;
     }
 
     private boolean tick(Goal goal, Predicate<Task> which, Proof proof) {
