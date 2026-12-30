@@ -84,13 +84,9 @@ class SlayerBestTest {
     }
 
     private void boss(String player, String timer) {
-        boss(player, timer, "1M");
-    }
-
-    private void boss(String player, String timer, String health) {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 2.9),
-                tag(21, "☠ Revenant Horror " + health + "❤", 67.4), tag(22, timer, 67.1),
+                tag(21, "☠ Revenant Horror 1M❤", 67.4), tag(22, timer, 67.1),
                 tag(23, "Spawned by: " + player, 66.8))));
     }
 
@@ -103,21 +99,38 @@ class SlayerBestTest {
         chat(KILL);
     }
 
+    /** One of Marc's kills on 2026-12-30, with the texts and the ticks of his recording. */
     @Test
     void theBossTimeRunsFromItsBodyToItsEmptyNameTag() {
         start("hub");
         chat("SLAYER QUEST STARTED!");
-        sidebar(PROGRESS);
+        horror("1,200/2,400 Combat XP");
         now = now.plusSeconds(10);
-        sidebar(SlayerTracker.SLAY);
-        now = now.plusMillis(900);
-        boss("Me", "02:59");
-        now = now.plusMillis(1900);
-        boss("Me", "02:57", "0");
-        now = now.plusMillis(1400);
-        chat(KILL);
-        assertEquals(1.9, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
-        assertEquals("Revenant IV slain: Quest 14s · first time, Boss 1.9s · first time", popup());
+        horror(SlayerTracker.SLAY);
+        now = now.plusMillis(24 * 50);
+        chat("SLAYER BOSS! The Atoned Horror spawned!");
+        atoned("10M/10M");
+        now = now.plusMillis(28 * 50);
+        atoned("0/10M");
+        now = now.plusMillis(8 * 50);
+        horror("Boss slain!");
+        atoned("0/10M");
+        now = now.plusMillis(20 * 50);
+        chat("SLAYER QUEST COMPLETE!");
+        assertEquals(1.4, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
+        assertEquals("Revenant V slain: Quest 14s · first time, Boss 1.4s · first time", popup());
+    }
+
+    private void horror(String progress) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
+                GameText.of("Revenant Horror V"), GameText.of(progress))));
+    }
+
+    private void atoned(String health) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 2.9),
+                tag(21, "[Lv377] \uE084 Atoned Horror " + health + "❤", 67.4), tag(22, "02:59", 67.1),
+                tag(23, "Me's SLAYER BOSS", 66.8))));
     }
 
     @Test
