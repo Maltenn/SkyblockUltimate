@@ -104,7 +104,7 @@ final class KitFinder {
         stacks = new ArrayList<>();
         for (var thing : places.things()) stacks.add(stack(thing, rift));
         for (var page : store.pages()) {
-            var place = new Place(page.id().label(), rift ? Optional.empty() : page.id().open(), page.seenMillis(), page.id(), null, false);
+            var place = place(page, rift);
             for (var slot : page.slots()) {
                 if (slot.skyblockId().isEmpty() || places.moved(page.id(), slot)) continue;
                 stacks.add(new Stack(slot.skyblockId().get(), slot.priceKey().orElse(""), slot.name(), slot.icon(),
@@ -118,9 +118,11 @@ final class KitFinder {
     private static Stack stack(Thing thing, boolean rift) {
         // Pets share one id, which only the price key and the picture tell apart.
         String id = thing.icon().startsWith("PET:") ? Kit.PET : thing.icon();
-        if (thing.kind() == StoragePlaces.Kind.CARRIED) {
-            return new Stack(id, thing.priceKey(), thing.name(), thing.icon(), thing.fingerprint(), thing.count(), null);
-        }
+        return new Stack(id, thing.priceKey(), thing.name(), thing.icon(), thing.fingerprint(), thing.count(),
+                thing.kind() == StoragePlaces.Kind.CARRIED ? null : place(thing, rift));
+    }
+
+    static Place place(Thing thing, boolean rift) {
         String label = switch (thing.kind()) {
             case SACKS -> thing.spot().isEmpty() ? "Sacks" : thing.spot();
             case CHESTS -> "Island chest";
@@ -128,9 +130,12 @@ final class KitFinder {
             case ACCESSORIES -> "Accessory Bag " + thing.page();
             default -> thing.kind().label;
         };
-        return new Stack(id, thing.priceKey(), thing.name(), thing.icon(), thing.fingerprint(), thing.count(), new Place(label,
-                rift ? Optional.empty() : StoragePlaces.open(thing), thing.seenMillis(), null, thing.chest(),
-                thing.kind() == StoragePlaces.Kind.SACKS));
+        return new Place(label, rift ? Optional.empty() : StoragePlaces.open(thing), thing.seenMillis(), null, thing.chest(),
+                thing.kind() == StoragePlaces.Kind.SACKS);
+    }
+
+    static Place place(StoragePage page, boolean rift) {
+        return new Place(page.id().label(), rift ? Optional.empty() : page.id().open(), page.seenMillis(), page.id(), null, false);
     }
 
     /** @param pet the summoned one, empty while that is not known: then nothing is said about the kit's */

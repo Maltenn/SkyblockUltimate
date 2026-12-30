@@ -39,6 +39,18 @@ class StorageCodecTest {
         assertEquals("glint:PET:COW|minecraft:bone", full.slots().getLast().icon());
     }
 
+    @Test
+    void keepsWhatWasPutIntoGear() {
+        var slots = List.of(new Slot(3, "minecraft:bow", Optional.of("BOW"), 1, "Bow", false, Optional.of(new StoragePage.Details("BOW",
+                Optional.of("abc"), "{\"stars\":5,\"more\":{\"a\":\"b|c\\\\\"}}")), List.of("Bow", "\u00a77Lore")),
+                new Slot(4, "minecraft:stone", Optional.of("STONE"), 64, "Stone"));
+        var full = new StoragePage(id, "Jumbo Backpack (Slot #4)", 45, slots, 9);
+        String text = StorageCodec.encode(full);
+        assertTrue(text.startsWith("v4"), text);
+        assertEquals(full, StorageCodec.decode(id, text).orElseThrow());
+        assertTrue(StorageCodec.encode(page("Gem")).startsWith("v3"));
+    }
+
     private static final String FIRST = "v1\nJumbo Backpack (Slot #4)|45|1234\n0|minecraft:stone||1|\n"
             + "44|minecraft:player_head|GEM|32|Gem";
     private static final String SECOND = "v2\nJumbo Backpack (Slot #4)|45|1234\n0|minecraft:stone||1||0||\n"
