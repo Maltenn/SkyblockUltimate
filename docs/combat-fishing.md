@@ -2620,7 +2620,7 @@ On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a 
 left-click until the hit count reaches zero. The usual target is eight hits in seven seconds.
 The card reads hits from the tag, so a Wisp helping with hits should count too. Each new
 whole-second reading starts a clock that advances at most one second. Repeated tags and changes
-to hits alone keep that clock running. The card prioritizes your most urgent pillar by time
+to hits alone keep that clock running. Without a pillar or a pit the card is empty, also when the details key opens it. The card prioritizes your most urgent pillar by time
 left, then other players' pillars if enabled, then pits.
 
 Ownership is an estimate. A tag within `link_range` (16 blocks) of your boss counts as yours.

@@ -1065,7 +1065,7 @@ yet. The hives are visited in a round by walking distance, which only changes wh
 leave one behind after a visit, or when you go another way. So two hives about as far away do not take turns. Line, beam,
 “Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. While
 [another guide](combat-fishing.md#one-line-at-a-time) leads there is no line, they mean the nearest one, and the round goes on afterwards. The line may end below
-the hive, since it hangs on a tree. It says nothing about dangers on the way. Outside a round, where no known way leads or
+the hive, since it hangs on a tree. It says nothing about dangers on the way. While no way is known for a moment, as in a jump, the last one stays for about two seconds. Outside a round, where no known way leads or
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows

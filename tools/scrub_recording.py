@@ -45,6 +45,20 @@ for o in lines:
         names.update(re.findall(RANK+r' ([A-Za-z0-9_]{3,16})\b',page))
         if 'Co-op partners:' in page:
             names.update(m.group(1) for p in page.split('\n') if (m:=PARTNER.fullmatch(p.strip())))
+# lines that name a player without a rank: chat, name tags and what stands under the mouse (long recording of 2026-12-30)
+ANYWHERE=re.compile(r"^ ?☠ "+NAME+r" (?:was |fell |died|burned |drowned|suffocated|disconnected)|\[Auction\] "+NAME+r" (?:bought|bid|purchased|collected) "
+    r"|(?:Friend|Guild|Officer|Party|Co-op) > "+NAME+r" (?:joined|left)|(?:Buyer|Purchased by|[Ss]old to|Bought by|Spawned by):? "+NAME+r"\b|^"+NAME+r"'s? SLAYER BOSS$",re.M)
+def unranked(o):
+    f=o['fact']
+    if o['type']=='entities': yield from (e['name'] for e in f['entities'] if e.get('name') and e['kind']=='name_tag')
+    else:
+        yield from (g['plain'] for g in texts(o))
+        yield from f.get('hover') or ()
+for o in lines:
+    for t in unranked(o):
+        for m in ANYWHERE.finditer(re.sub('§.','',t)): names[next(g for g in m.groups() if g)]+=1
+# words that stand where a name does: "the [VIP] rank", "sold to the ..."
+for word in ('rank','the','your','you','You','Unknown','None'): names.pop(word,None)
 # a tab entry may cut a long name short ("Exampl" for "Example1"): find full words that extend one
 allwords=collections.Counter()
 for o in lines:
@@ -73,9 +87,12 @@ for e in profiles:
 for e in people:
     if e.get('name'): e['name']=alias.get(e['name'],'Player0')
 print('names:',len(names))
-def plain_re(n): return re.compile(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])')
-def fmt_re(n): return re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))'+r'(?:§.)*'.join(re.escape(c) for c in n)+r'(?![A-Za-z0-9_])')
-pres=[(plain_re(n),alias[n]) for n in order]; fres=[(fmt_re(n),alias[n]) for n in order]
+# one pattern for all names: a long recording has hundreds of names and hundreds of thousands of texts
+NOBODY='(?!)'
+PLAIN=re.compile(r'(?<![A-Za-z0-9_])(?:'+('|'.join(map(re.escape,order)) or NOBODY)+r')(?![A-Za-z0-9_])')
+FORMATTED=re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))(?:'+('|'.join(r'(?:§.)*'.join(n) for n in order) or NOBODY)+r')(?![A-Za-z0-9_])')
+def plain(t): return PLAIN.sub(lambda m: alias[m[0]],t)
+def formatted(t): return FORMATTED.sub(lambda m: alias[re.sub('§.','',m[0])],t)
 UUID=re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
 # server ids: "mini123AB" in the location and in chat is "m123AB" in the sidebar, where colors may stand between the
 # characters. One server stays one server. "§m" is a style, not a sidebar id
@@ -85,15 +102,13 @@ def server(m):
     colors=''.join(re.findall('§.',m[2]))
     return m[1]+colors+servers.setdefault(re.sub('§.','',m[2]),f'{len(servers)+1}A')
 def fix(g):
-    p,f=g['plain'],g['formatted']
-    for r,a in pres: p=r.sub(a,p)
-    for r,a in fres: f=r.sub(a,f)
+    p,f=plain(g['plain']),formatted(g['formatted'])
     g['plain']=SERVER.sub(server,UUID.sub('00000000-0000-0000-0000-000000000000',p))
     g['formatted']=SERVER.sub(server,UUID.sub('00000000-0000-0000-0000-000000000000',f))
 for o in lines:
     for g in texts(o): fix(g)
 # looks for the quest menus (since 2026-12-24) never name a player on purpose: drop one that does after all
-lines=[o for o in lines if o['type']!='entity_look' or not any(r.search(o['fact']['name']) for r,a in pres)]
+lines=[o for o in lines if o['type']!='entity_look' or not PLAIN.search(o['fact']['name'])]
 # pet identities (since 2026-12-23): other ids, but twins stay apart and a pet stays the same pet
 pets={}
 for o in lines:
@@ -111,8 +126,7 @@ def rest(v,key=None):
     if not isinstance(v,str) or key in KEEP: return v
     if v in seen: return seen[v]
     was=v
-    for (p,a),(f,_) in zip(pres,fres): v=f.sub(a,p.sub(a,v))
-    v=SERVER.sub(server,v)
+    v=SERVER.sub(server,formatted(plain(v)))
     seen[was]=UUID.sub(lambda m: m[0] if m[0].startswith('00000000-') else ids.setdefault(m[0],f'00000000-0000-4000-a000-{len(ids)+1:012x}'),v)
     return seen[was]
 for o in lines: o['fact']=rest(o['fact'])
@@ -126,4 +140,4 @@ for o in lines:
             if not m.group(1).startswith('Player'): left[m.group(0)]+=1
 print('ranked names left:',left.most_common(10))
 raw=open(dst,encoding='utf-8').read()
-print('original names still present:',[n for n in names if re.search(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])',raw.replace('§',' '))])
+print('original names still present:',sorted(set(names)&set(re.findall('[A-Za-z0-9_]+',raw.replace('§',' ')))))

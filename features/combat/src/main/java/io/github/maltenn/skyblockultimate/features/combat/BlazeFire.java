@@ -328,12 +328,14 @@ public final class BlazeFire implements Feature {
             return Ui.card(Ui.header("Fire pits", Ui.value(v.get(PITS_SECONDS).orElse(0.0) + "s left", Tone.DANGER)),
                     List.of(Ui.hint(v.get(IN_PIT).orElse(false) ? "You are in the fire" : "Move")));
         }
-        double left = v.get(PILLAR_SECONDS).orElse(4.2);
+        // Opened with the details key while nothing burns.
+        if (v.get(PILLAR_SECONDS).isEmpty()) return Element.EMPTY;
+        double left = v.get(PILLAR_SECONDS).get();
         boolean behind = v.get(PILLAR_BEHIND).orElse(false);
         Tone tone = behind || left <= 2 ? Tone.DANGER : left <= warnAt ? Tone.WARNING : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();
         rows.add(HealthLabel.meter(left / 7, tone));
-        rows.add(Ui.row("Hits to break", Long.toString(v.get(PILLAR_HITS).orElse(5L)), tone));
+        rows.add(Ui.row("Hits to break", Long.toString(v.get(PILLAR_HITS).orElse(0L)), tone));
         if (behind) rows.add(Ui.hint("Hit faster"));
         if (!v.get(PILLAR_OWN).orElse(true)) rows.add(Ui.hint("Another player's pillar"));
         return Ui.card(Ui.header("Fire pillar", Ui.value(left + "s left", tone)), rows);

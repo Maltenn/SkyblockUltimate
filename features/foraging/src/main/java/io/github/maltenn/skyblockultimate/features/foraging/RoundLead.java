@@ -19,6 +19,8 @@ final class RoundLead<T> {
     private static final double THERE = 6;
     /** What is left of the way grew by this much: the player goes somewhere else. */
     private static final double STRAYED = 15;
+    /** In the air, or while a new way is worked out, none is known for a moment: the last one stays for this many questions, about two seconds. */
+    private static final int KEPT = 5;
 
     private final Function<T, Vec3> at, stand;
     private final double reach;
@@ -40,6 +42,8 @@ final class RoundLead<T> {
     private Vec3 paused;
     private Route way = Route.NONE;
     private double length, left, least;
+    /** Questions in a row without a way. */
+    private int gaps;
 
     /**
      * @param stand where a way to a place should end
@@ -150,6 +154,11 @@ final class RoundLead<T> {
     Route follow(Vec3 feet) {
         if (target == null || paused != null) return Route.NONE;
         var next = trail.to(feet, end);
+        if (next.isEmpty() && !way.isEmpty() && gaps < KEPT && end.distanceTo(feet) > THERE && !there(feet)) {
+            gaps++;
+            return way;
+        }
+        gaps = 0;
         if (next != way) {
             way = next;
             length = 0;

@@ -84,6 +84,14 @@ On the PC that has them:
 | 2026-12-30 | same | No place was known for Glacite, so the route led nowhere for 15 and 30 s | One place added, from where Marc mined it |
 | 2026-12-30 | same | Quick Craft asked for every one of 11 equal gem crafts | Goes to the item protection rework |
 | 2026-12-30 | `CaptureFileTest` failed once on a busy PC (cause likely, not proven) | A new file had one try, and one failure ended the recording until the next start. At quit, the writer waited for the disk at the lowest priority | Four tries, never over an existing file, a failed clean-up ends nothing, normal priority while the game quits |
+| 2026-12-30 | 7 silent captures, 175 minutes, alpha 44: 178 Revenant Horror V quests, Hub, Torrhus Canyon, Crimson Isle and more | 167 of 184 slayer minibosses were announced twice, the second time about 1.2 s later, when they died: the name tag stays about 16 ticks at 0 health after the body is gone, with an id of its own | A tag alone at 0 health is no new miniboss |
+| 2026-12-30 | same | "Gummy Polar Bear" came 178 times, once per quest | Once per Slayer until the effect ran again |
+| 2026-12-30 | same | 101 of 110 rare drop notices were Revenant Viscera and Foul Flesh | A cheap drop that came in the last 15 minutes too is no news |
+| 2026-12-30 | same | Our boss time ran from the sidebar line to the kill message: 4.0 s for a fight of 1.4 s. The boss's tag is there 1.2 s after the sidebar line and at 0 health 1.4 s before the kill message | First sight to 0 health (PR 1673) |
+| 2026-12-30 | same | The honeyhive line blinked 8 times, the line to the next tree 4 times: no way was known for a moment | The last way to the same place stays for about 2 s in all foraging guides |
+| 2026-12-30 | same | The Fire card stood 35 s on the Crimson Isle with numbers made up for the HUD editor, without a pillar | Empty without a pillar; `MadeUpCardsTest` checks all cards on every island |
+| 2026-12-30 | same | A pet change by Autopet is in chat 1.5 s before the tab list shows it (3.0 s at worst, 355 times) | Nothing to gain: `PetReader` already reads the chat line |
+| 2026-12-30 | same | On the Crimson Isle no line led to the Town Board in the 51 s after "Fetch quest ready" | Goes to the Crimson Isle helper |
 
 ## For developers
 

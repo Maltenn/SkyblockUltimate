@@ -71,6 +71,18 @@ class ScrubTest(unittest.TestCase):
         self.assertNotRegex(out, r"(Ranked|Plain)_1")
         self.assertIn("profile: Mango (Co-op)", out)
 
+    def test_lines_that_name_a_player_without_a_rank(self):
+        chat = [" ☠ Fallen_1 was killed by Zombie.", "[Auction] Winner_1 bought Aspect of the End for 5 coins!",
+                "Friend > Friend_1 joined.", "Guild > Guild_1 left.", "You need the [VIP] rank to do this, not a low rank"]
+        facts = [("chat", {"text": text(line), "actionBar": False}) for line in chat]
+        lore = [text("Purchased by: Buyer_1"), text("Item sold to Trader_1")]
+        facts.append(("menu_contents", {"items": [{"slot": 1, "name": text("Bow"), "lore": lore}]}))
+        facts.append(("entities", {"self": "Me_1", "x": 0, "y": 0, "z": 0,
+                                   "entities": [tag("Spawned by: Spawner_1"), tag("§cSlayer_1's SLAYER BOSS")]}))
+        out = self.scrub(facts)
+        self.assertNotRegex(out, r"(Fallen|Winner|Friend|Guild|Buyer|Trader|Spawner|Slayer)_1")
+        self.assertIn("[VIP] rank to do this, not a low rank", out)
+
     def test_players_and_map_heads_of_a_silent_recording(self):
         person = {"name": "Nearby_1", "x": 1, "y": 2, "z": 3, "yaw": 0, "held": "STICK"}
         mark = {"type": "player", "x": 1, "y": 2, "rotation": 0, "name": "Mapped_1"}

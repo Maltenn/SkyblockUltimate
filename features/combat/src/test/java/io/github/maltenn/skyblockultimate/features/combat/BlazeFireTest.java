@@ -124,7 +124,7 @@ class BlazeFireTest {
 
     @Test
     void gatesAndCleanup() {
-        card(Tone.WARNING, "4.2s left", Ui.row("Hits to break", "5", Tone.WARNING).toString());
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY, BlazeFire.content(values, 5), "no pillar, no numbers");
         read(45, 10, "7s 8 hits");
         quest(true);
         read(45, 35, "7s 8 hits");
