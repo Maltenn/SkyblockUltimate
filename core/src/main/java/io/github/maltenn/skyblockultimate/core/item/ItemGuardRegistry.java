@@ -55,7 +55,7 @@ public final class ItemGuardRegistry implements ItemGuard {
     private final List<Entry> guards = new ArrayList<>();
     private final Map<Action, Pending> pending = new EnumMap<>(Action.class);
     private final Map<Approved, Instant> approved = new HashMap<>();
-    /** How long a yes to a sale, a salvage or a trade holds after the last time it was used. */
+    /** How long a yes to a sale, a salvage, a trade or a craft holds after the last time it was used. */
     static final int HAND_OVER_SECONDS = 60;
 
     public ItemGuardRegistry(ClientThread thread, ErrorSink errors, InstantSource clock) {
@@ -84,8 +84,8 @@ public final class ItemGuardRegistry implements ItemGuard {
     private static int holds(Action action) {
         return switch (action) {
             case DROP -> CONFIRM_SECONDS;
-            case SELL, SALVAGE, TRADE -> HAND_OVER_SECONDS;
-            case CRAFT, USE, MOVE, MENU, FRAME, CLOSE -> 0;
+            case SELL, SALVAGE, TRADE, CRAFT -> HAND_OVER_SECONDS;
+            case USE, MOVE, MENU, FRAME, CLOSE -> 0;
         };
     }
 

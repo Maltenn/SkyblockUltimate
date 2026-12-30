@@ -113,6 +113,8 @@ class DungeonSalvageTest {
         var guard = harness.services().itemGuard();
         var events = new ArrayList<Map<String, Object>>();
         harness.kernel().services().get(Triggers.class).listen(DungeonSalvage.BLOCKED_TRIGGER, events::add);
+        for (Action action : Action.values()) assertTrue(guard.check(roll, action).isEmpty(), "marked, never asked about");
+        settings.set(DungeonSalvage.GUARD, true);
         assertTrue(guard.check(roll, Action.DROP).isEmpty());
         for (Action action : List.of(Action.SALVAGE, Action.SELL)) {
             assertTrue(guard.check(plain, action).isEmpty());
@@ -131,6 +133,7 @@ class DungeonSalvageTest {
     @Test
     void switchesAreIndependentAndDeactivationRemovesProviders() {
         var guard = harness.services().itemGuard();
+        settings.set(DungeonSalvage.GUARD, true);
         settings.set(DungeonSalvage.MARKS, false);
         assertTrue(slot(roll, SALVAGE).orElseThrow().highlight().isEmpty());
         assertTrue(hasKeepLine());

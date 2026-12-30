@@ -311,6 +311,8 @@ class ItemsWarpTest {
     void guardCountersRunOn() {
         var potion = ItemReader.read(Map.of("id", "POTION"), "God Potion",
                 List.of("Right-click to consume!"), 10).orElseThrow();
+        game.kernel().settings().set(Setting.toggle("items.protect_use.enabled", false), true);
+        game.kernel().features().refresh();
         assertTrue(game.services().itemGuard().check(potion, Action.USE).isPresent());
         game.kernel().settings().set(ItemProtection.DROP, true);
         assertTrue(game.services().itemGuard().check(potion, Action.DROP).isPresent());

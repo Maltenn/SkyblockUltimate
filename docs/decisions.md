@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **Using an item never asks, and being rare is no reason to ask** (Marc: "Still way too many rare item protections. It even asks me
+  before I drink a god potion"). Consumable and Quick Craft protection are off, salvage and trades ask only about locked items, an NPC sale from 1M
+  coins lost. What still asks: [prices.md](prices.md#item-protection-itemguard-service).
 - **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
   it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
   game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.

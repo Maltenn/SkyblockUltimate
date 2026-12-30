@@ -16,7 +16,7 @@ public final class BulkSell implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> ASK = Setting.toggle("items.bulk_sell.ask", true);
     public static final Setting<Long> MIN_LOSS = Setting.wholeNumber("items.bulk_sell.min_loss", 500_000, 0, 1_000_000_000).onlyIf(ASK);
     public static final Setting<Long> MIN_GAIN_PERCENT = Setting.wholeNumber("items.bulk_sell.min_gain_percent", 5, 0, 100);
-    public static final Setting<String> KEEP = Setting.text("items.bulk_sell.keep", "Recombobulator 3000, Booster Cookie").onlyIf(ASK);
+    public static final Setting<String> KEEP = Setting.text("items.bulk_sell.keep", "").onlyIf(ASK);
     private static final Setting<Boolean> SLOT_LOCK = Setting.toggle("items.slot_lock.enabled", true);
     /** Not worth a line. */
     private static final double SMALL = 10_000;
