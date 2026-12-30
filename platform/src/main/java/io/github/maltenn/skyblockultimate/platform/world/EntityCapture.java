@@ -209,6 +209,7 @@ public final class EntityCapture {
             captureSkull(stand, stand.getItemBySlot(EquipmentSlot.MAINHAND), Facts.SeenEntity.HELD_HEAD, heldHashes, seen);
         } catch (LinkageError | RuntimeException unavailable) {
             readHeads = false;
+            mobs.headsAvailable(false);
             hashes.clear();
             heldHashes.clear();
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,

@@ -4757,13 +4757,28 @@ We fit a cubic to them and work out where the curve ends, with the launch of Dia
   and the mark says `Egg?`. Two places that fit about equally are both marked, the second as `Or here`; after five seconds at the
   first the line goes to the second. No known place near a clear end gives `Egg near here` at the end itself.
 - `found before` is added for a place this profile already found an egg at.
-- The mark goes when an egg is collected there, when you looked there for a second and left, when an egg that may have been this one is
+- The mark goes when an egg is collected there, when you see that no egg is there, when you were there for a second and left, when an egg that may have been this one is
   replaced, when no eggs are left, on a warp, and after ten minutes. Collecting another egg on the way keeps a sure mark.
 - A trail that says nothing gives one small line, `Egglocator trail unclear: use it again`. A use without a trail (cooldown) says nothing.
 - Repeated positions, jumps over three blocks and particles at a bobber are left out, and a click during the flight does not cut it.
 
 Particle, count 1, speed 0 and the five seconds are from SkyHanni's `HoppityEggLocator.kt`. Never recorded by us, so the launch
 geometry and the start of the trail within five blocks of the eyes need a live check (playtest `hoppity_locator`).
+
+**No egg there (#1650).** A mark, a shared egg and the line to it go as soon as the player has looked at the place and saw no egg: three
+looks, 0.6 seconds in all, from within 44 blocks with nothing solid in between (`EggLooks`, `VisibleBlocks.figureInSight`). Going there is not
+needed. The place an egg was taken from goes with the egg, and so does the grey "Found here before".
+
+- Only a look tells. A place behind a wall keeps its mark whether or not an egg stands there, and never comes back because of one.
+- Any head stand within 1.5 blocks of the place keeps the mark, also with a skin we do not know. For a place known roughly it is an egg skin within 7 blocks. An
+  egg of a meal this profile already found counts as none.
+- The next egg of any meal can be anywhere, so it opens the cleared places again. A taken egg stays cleared until its own meal is
+  replaced. A cleared place where the player does see an egg gets its mark back. A warp or another profile starts anew.
+- The Egglocator then picks among the places that are left. If its trail still ends within five blocks of an empty one, nothing is marked and one line says
+  `Egglocator points where you saw no egg`. A share for an empty place is ignored.
+- Heads are read only while a place to look at is within 44 blocks.
+- Measured in Marc's capture of 2026-12-30 (Dwarven Mines, four eggs): each stand is 0.5, -1.45, 0.5 from the corner of a listed block, the
+  three skins are right, the client knew the stands from 85 to 107 blocks on, and had them within 0.4 seconds after a warp. Not recorded yet: whether a stand stays after the egg is taken.
 
 **Built-in places.** `data/world/hoppity_eggs.csv` holds 228 places on 15 islands (15 each, 18 in the Hub)
 from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with `tools/world/build_places.py`). They are places where an egg may be: nothing on the

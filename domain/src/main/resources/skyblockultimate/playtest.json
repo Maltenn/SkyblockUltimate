@@ -12483,10 +12483,12 @@
             "Use the Egglocator once after finding all",
             "Ask a friend with SkyHanni or Skyblocker to share an egg",
             "Visit three Egg spot marks, note any where none fits",
+            "Look at an Egg spot without an egg for a second",
             "Warp to another island and back"
           ],
           "judge": [
             "Marks sit where an egg can be, none counts as found yet",
+            "The mark leaves where no egg is, and stays where one is",
             "Meal turns found on the line",
             "Exact spot learned at the egg",
             "Second click: already collected, no new spot",

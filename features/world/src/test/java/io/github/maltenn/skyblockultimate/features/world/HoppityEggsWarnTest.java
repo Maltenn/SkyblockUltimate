@@ -190,6 +190,13 @@ class HoppityEggsWarnTest {
         assertEquals(1L, values.get(VISITED).orElseThrow());
         advance(350);
         chat(HoppityEggPatterns.SPAWN.examples().get(2));
+        java.util.function.BooleanSupplier before = () -> shapes().stream()
+                .anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Found here before"));
+        assertFalse(before.getAsBoolean(), "the taken egg still stands there");
+        island("mining_3");
+        island("hub");
+        advance(1);
+        assertTrue(before.getAsBoolean());
         assertEquals("Found here before", assertInstanceOf(Shape.Label.class, shapes().getFirst()).text());
         profile(2);
         assertTrue(values.get(VISITED).isEmpty());
