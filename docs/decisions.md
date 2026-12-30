@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **Build what players wish for, except the old item look** (Marc, #1685: "Start working on all of them besides the second one, we can
+  just make our modpack compatible with that one"). So: the party finder for every activity, no doubled features beside SkyHanni or Skyblocker, the quest
+  and chapters tracker, and the small ones. Evidence: [player-wishes.md](research/player-wishes.md).
+- **2026-12-30**: **Answers to an NPC stand in the small dialogue box, never on a card** (Marc: "when there are options there should be the
+  ability to more easily click the option you want but we dont ever need these big pop ups on the screen"). The Confirm card and its big title are
+  gone. Each answer has a number key while you talk with that NPC. A question nobody started takes no number key and stays in chat, unless a Yes
+  or No key is bound.
 - **2026-12-30**: **The best upgrades are those with the most gain per coin** (Marc, #1649: "not just the cheapest upgrade as a lot of upgrades are
   useless"). Missing upgrades and Gear upgrades sort by what a step does for the job of the piece, divided by its price, and leave out what does nothing.
   On fighting gear only damage and defense count, equally (Marc: "just focus on whatever would raise damage or defense the most on that specific item").

@@ -2786,42 +2786,45 @@ hotbar spacing at GUI scales 2, 3 and 4 with the offhand on each side.
 
 ## Confirmation prompts (#422)
 
-`everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A card and
-a ping draw attention to an offer even with chat closed. The movable **Confirm** card
-at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
-countdown. When the question is missing, it uses the latest NPC name and text from
-the last four non-prompt lines, shortened to 48 characters, or the offer type.
-For a pickup prompt, a nearby Abiphone header supplies the caller's name. It can arrive after
-the first ring and update the open card. Without a name the card says Call. Further rings from
-the same caller keep the original deadline. Hoppity shares one ping with the call warning.
-A newer prompt replaces the card and alerts again. An identical line within three
-seconds of opening, after the same question, leaves the timer and count alone.
-
-Answer in the original chat line or with a key. Clicking the card only dismisses
-it. The feature writes no chat note and never hides the prompt or replaces its text.
-We infer offers from keyed text shapes and sender prefixes, rejecting player chat.
-Hover text can help exclude invitations.
+`everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. There is no card of its own (Marc, 2026-12-30:
+"there should be the ability to more easily click the option you want but we dont ever need these big pop ups"): the
+answers stand in the small [NPC dialogue box](design/overhaul/design-language.md), under what the NPC said, one row each
+or side by side when they are short, up to six. Long ones are cut with "…"; the line in chat stays whole and clickable.
 
 ### Answer with a key
 
-Bind **Answer Yes** and **Answer No** in Controls under Skyblock Ultimate. Both start
-unbound. The card then shows each key beside its choice, such as `Y · YES` and `N · NO`,
-and one press answers. An Abiphone call uses the Yes key for the first 20 seconds.
-
-- **Two keys, no guessing.** Yes only ever accepts and No only ever declines. Choices that are
-  neither, such as `[Forest] [Caves]`, get no key and stay a click. The same key for both does nothing.
+- **Number keys.** While you talk with an NPC, the number beside an answer gives it. The keys are those of the hotbar
+  slots, so a changed binding shows as it is. You talk with an NPC when you clicked them or answered them, for a minute,
+  also after a menu of theirs. A number without an answer still picks its hotbar slot, and so do all of them once the
+  question is gone. `numbers` turns this off.
+- **Yes and No keys.** **Answer Yes** and **Answer No** in Controls, both unbound at first, answer every question with a clear yes or
+  no, also an Abiphone call (first 20 seconds) and a question you did not ask for. Those never take the number keys, and
+  without a bound key they show nothing: only chat, and a ping for calls and play again offers.
+- **Mouse.** With the chat open, click an answer in the box.
 - **It is the server's own command.** The platform reads it from the bracket's click in the chat
   packet itself and runs it once. A line written by a player, this mod or another mod has no answer.
   Only `/chatprompt`, `/selectnpcoption` and `/cb` count, so party invites, trades and payments never do.
   A choice may also carry the game's own click packet (Skyblocker sends these since December 2026): the key sends exactly that one.
-- **Nothing you have not seen.** The card must have been in view for 0.4 s, with no screen open. That
+- **Nothing you have not seen.** The answers must have been in view for 0.4 s; an earlier number is a hotbar key. That
   starts over when the question, its commands or your key binds change. A held key counts once.
-- **Yes twice when it can cost you.** If the question, its hover text or the last NPC lines mention coins, a
-  trade, a price, a loss and the like, or no question was found, the card turns to the warning colour and says
-  `Check first · press Y twice`. The first press shows `Press Y again` for 5 s. No always takes one press.
-- Any answer closes the card, also a click in chat. The command keys' `keybinds.min_gap_ms` gap applies.
+- **Twice when it can cost you.** If the question, its hover text or the last NPC lines mention coins, a
+  trade, a price, a loss and the like, or no question was found, the first press marks the answer "Again:" for 5 s and the
+  second gives it. No always takes one press, and so does a click.
+- **Out of the way.** The box goes when an answer is given (also by a click in chat), a menu opens, you are hit, hit something or walk off,
+  and with Enter or Escape. It then stays away; the chat still has the question. Nothing shows in a dungeon, Kuudra or slayer boss fight.
+  A question that comes during a menu waits for its end.
 
-Rules, timers and features cannot answer. A feature only names the line and which labels mean
+The subject is the caller or question. When the question is missing, it uses the latest NPC name and text from
+the last four non-prompt lines, shortened to 48 characters, or the offer type.
+For a pickup prompt, a nearby Abiphone header supplies the caller's name. It can arrive after
+the first ring. Without a name the subject says Call. Further rings from
+the same caller keep the original deadline. Hoppity shares one ping with the call warning.
+A newer prompt replaces the old one. An identical line within three
+seconds of opening, after the same question, leaves the timer and count alone.
+We infer offers from keyed text shapes and sender prefixes, rejecting player chat.
+Hover text can help exclude invitations.
+
+Rules, timers and features cannot answer. A feature only names the line, its labels and which mean
 yes and no (`api.command.PromptKeys`, experimental). It never sees a command.
 
 ### Settings
@@ -2830,9 +2833,9 @@ All settings start with `everyday.chat_confirm.` and apply immediately.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `title`, `sound`, `hud` | off, on, on | Show a title, play pings, or show the card independently. |
+| `hud`, `numbers`, `sound` | on | Show the answers in the box, let the number keys pick them, ping for calls and play again offers. |
 | `window_seconds` | 30 (5–120) | Local estimate of how long the offer lasts, measured from opening. |
-| `remind_seconds` | 10 (0–60) | One small line, and the timer changes tone, with this many seconds left. Zero turns the reminder off. |
+| `remind_seconds` | 0 (0–60) | One small line with this many seconds left. Zero turns the reminder off. |
 | `yes_no`, `options`, `calls`, `requeue` | on | Watch confirmations, NPC choices, Abiphone calls and repeat runs independently. |
 | `ignore` | empty | Skip offers containing any comma-separated word in the subject or line, ignoring case. |
 
@@ -2845,7 +2848,7 @@ activation). While open, `chat_prompt.kind` is `yes_no`, `options`, `call` or
 
 - `chat_prompt.shown` carries `kind`, `subject`, `choices` and the boolean `replaced`.
 - `chat_prompt.closed` carries `kind`, `subject`, `open_seconds` and `reason`.
-  Reasons are `answered` (by key or click), `expired`, `replaced`, `dismissed`, `world_change` (island, server
+  Reasons are `answered` (by key or click), `expired`, `replaced`, `world_change` (island, server
   or profile switch) and `disabled`. Replacement closes the old offer first.
 
 ### Not verified yet
@@ -2853,10 +2856,9 @@ activation). While open, `chat_prompt.kind` is `yes_no`, `options`, `call` or
 Run `/sbu record` while taking a Trevor hunt, talking to an NPC with options,
 receiving an Abiphone call and finishing a dungeon as party leader. Also check
 Kuudra requeue. Capture each exact choices line, whether the question shares it,
-bracket hover text, validity time and whether calm chat merges repeats. With both
-keys bound, answer each kind once by key. If a choice shows no key, its click is
-not one of the three commands, or it is a custom click packet, which Skyblocker
-handles and we leave to the mouse. Requeue commands are unknown, so requeue has no key.
+bracket hover text, validity time and whether calm chat merges repeats. Answer
+each kind once by key. If a choice shows no key, its click is
+not one of the three commands. Requeue commands are unknown, so requeue has no key.
 
 Marking the chat line itself is not done. Party invites have [their own card](#party-invites-everydayparty_invite); trade and duel invites stay separate. Calm chat already keeps them.
 
