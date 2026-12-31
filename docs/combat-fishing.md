@@ -3393,15 +3393,16 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
 - On by default while fishing, and stays active while creatures are tracked. Skips Dungeons
   and Kuudra. Every species marked rare in the catch catalog qualifies. Lower `min_rarity`
   from `legendary` to include more species. Raising it never excludes a marked rare.
-- Each visible body gets a box with its name, health and estimated time left. Yours stand
-  out at full brightness. Others have half opacity and an “· other” label. Neither boxes nor
+- Each visible body gets an outline; its own name tag says name and health. Immune, shield and the last minute are written over it
+  with every mark style, the name only with "Outline and name". Yours stand
+  out at full brightness. Others have half opacity. Neither boxes nor
   labels show through walls. The **Rare** card lists up to four, yours first, then nearest. It, the Golden Fish, the
   Slugfish and the Totem cards take turns in the fishing tracker’s place, in that order.
 - Ownership is an estimate. After your catch line, the nearest new matching creature within
   12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
   this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
   alerts still come from `fishing.sea_creatures`.
-- `immune 4s` in front of the health, `Immune 4s` on the card: this boss takes no damage yet, so save the big hit. Fourteen species
+- `Immune 4s` over the creature and on the card: this boss takes no damage yet, so save the big hit. Fourteen species
   have it for five seconds after they appear: Blue Ringed Octopus, Wiki Tiki, Great White Shark, Yeti, Phantom Fisher,
   Grim Reaper, Fiery Scuttler, Thunder, Abyssal Miner, Nessie, Loch Emperor, Frog Prince, Silkbreeze and Giant Isopod
   (Feesh `SeaCreatures.kt`, which calls it not fully exact). It shows only when the spawn was seen: your own catch, or

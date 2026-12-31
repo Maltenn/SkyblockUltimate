@@ -312,9 +312,9 @@ public final class StatBars {
         return on() ? CHAT_CLEARANCE : textHolds() ? TEXT_CLEARANCE : 0;
     }
 
-    /** Whether the game's own line over the hotbar carries health and mana: always on SkyBlock. */
+    /** Whether the game's own line over the hotbar carries health and mana: always on SkyBlock. The game's own chat stays where it is. */
     private static boolean textHolds() {
-        return onSkyblock() && !VanillaMover.moved(VanillaElement.ACTION_BAR);
+        return ChatStyle.on() && onSkyblock() && !VanillaMover.moved(VanillaElement.ACTION_BAR);
     }
 
     static final int CHAT_CLEARANCE = 9;

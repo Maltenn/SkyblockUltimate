@@ -44,7 +44,7 @@ import java.util.OptionalLong;
 public final class RareHighlight implements Feature {
     private static final String PREFIX = "fishing.rare_highlight.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.NAME).onlyIf(BOX);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
     public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", false);
@@ -73,6 +73,8 @@ public final class RareHighlight implements Feature {
     private InstantSource clock;
     private Subscription need;
     private WorldShapes.Handle boxes;
+    /** What to watch out for, said with every style. */
+    private WorldShapes.Handle warnings;
     private ValuePublisher<Long> nearby;
     private ValuePublisher<Long> own;
     private ValuePublisher<String> nearest;
@@ -90,6 +92,7 @@ public final class RareHighlight implements Feature {
         clock = context.service(InstantSource.class);
         boxes = context.own(context.service(WorldShapes.class).add(List.of()));
         boxes.style(MARK);
+        warnings = context.own(context.service(WorldShapes.class).add(List.of()));
         nearby = context.own(values.publish(NEARBY));
         own = context.own(values.publish(OWN));
         nearest = context.own(values.publish(NEAREST));
@@ -211,20 +214,22 @@ public final class RareHighlight implements Feature {
 
     private void draw(List<RareCreature> alive) {
         List<Shape> shapes = new ArrayList<>();
+        List<Shape> warned = new ArrayList<>();
         if (settings.get(BOX)) {
             for (RareCreature c : RareCreatures.visible(alive, settings.get(OTHERS), settings.get(MAX))) {
                 var box = c.box().orElseThrow().grow(.1);
                 int color = color(c);
                 shapes.add(new Shape.Outline(box, color, false, false));
-                // The game's own name tag says who it is and how much health it has.
+                // The game's own name tag says who it is and how much health it has, so the name is a choice.
                 String text = c.immune() > 0 ? "Immune " + c.immune() + "s" : !c.shield().isEmpty() ? capital(c.shield())
                         : c.seconds() < LATE ? time(c.seconds()) + " left" : "";
-                if (text.isEmpty()) continue;
                 Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                shapes.add(new Shape.Label(at, text, color, false, false));
+                if (!text.isEmpty()) warned.add(new Shape.Label(at, text, color, false, false));
+                else shapes.add(new Shape.Label(at, c.species().name() + (c.own() ? "" : " · other player"), color, false, false));
             }
         }
         boxes.set(shapes);
+        warnings.set(warned);
     }
 
     private int color(RareCreature c) {

@@ -88,7 +88,7 @@ Every activity was played in a test game with all defaults on, and compared with
 - **Not what chat just said.** News that chat shows in our own shorter words counts as told, and a reminder a few seconds later is dropped when a line of the
   server holds all its words. So start a reminder with the game's own words ("Talk to Maddox · no slayer quest").
 - **One panel per menu says one thing.** Menu value is for storage only: with `every_menu` it added up the icons of shops, crop milestones and plots as if the
-  player owned them, and the preset Everything had that on. Where a feature knows a shop better, the general shop panel steps aside (Garden shops, coupons).
+  player owned them, and the preset Everything had that on. Where a feature knows a shop better, the general shop panel steps aside (Garden shops, coupons). Beside Garden shops it still lists what costs coins alone and earns something, because that card has no coin trades.
 - **The best few.** A panel beside a menu lists about five and says "+8 more"; the thing the player works on always stays in. No rows that only say "Open SkyMart".
 - **Nothing to act on in a fight.** Server lag is on the details key of the F7 timers and in the run summary. A countdown has one unit.
 

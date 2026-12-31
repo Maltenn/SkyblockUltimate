@@ -33,7 +33,7 @@ new default. The Waypoint look (`world.waypoint_style`) still decides color, thi
 | Everywhere | Fairy Souls | `world.fairy_souls.mark` | Outline, through walls | yes | a place to walk to |
 | Everywhere | Runic and corrupted mobs | `combat.special_mobs.mark` | Outline, in sight | no | the outline says enough |
 | Everywhere | Hidden Jerry | `everyday.jerry_marker.mark` | Outline, in sight | no | the outline says enough |
-| Everywhere | Rare sea creatures | `fishing.rare_highlight.mark` | Outline and name, in sight | no | rare, worth stopping for |
+| Everywhere | Rare sea creatures | `fishing.rare_highlight.mark` | Outline, in sight | no | its own name tag says who it is; Immune, shield and the last minute are said with either style |
 | Hub | Diana's burrows | `world.diana_burrows.mark` | Outline and name, in sight | yes | start, mob and treasure play differently |
 | Hub | Rare Diana mobs | `world.diana_rare.mark` | Outline and name, in sight | no | rare, worth stopping for |
 | The Barn | Trevor's animal | `combat.trevor.mark` | Outline and name, in sight | no | one animal, on a clock |

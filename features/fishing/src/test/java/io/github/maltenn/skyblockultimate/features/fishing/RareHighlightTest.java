@@ -89,6 +89,10 @@ class RareHighlightTest {
         assertEquals(0xFFFF55FF, outline.argb());
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
+        game.kernel().settings().set(RareHighlight.MARK, "name");
+        assertEquals("Lord Jawbus", ((Shape.Label) shapes().getLast()).text());
+        game.kernel().settings().set(RareHighlight.MARK, "outline");
+        assertEquals(1, shapes().size());
         assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
         assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
         assertEquals(360L, values.get(RareHighlight.DESPAWN_SECONDS).orElseThrow());

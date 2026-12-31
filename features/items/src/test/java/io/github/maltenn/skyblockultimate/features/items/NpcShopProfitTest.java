@@ -231,7 +231,14 @@ class NpcShopProfitTest {
         assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
         // Live recording 2026-12-14, Anita: the name already carries the count.
         var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "1,000 Coins");
-        assertFalse(panel(menu(Menu.UNKNOWN, "Anita", pumps)).contains("Prismapump"), "Garden shops has its own card there");
+        var medals = item("{\"id\":\"A\"}", "Medal Thing", 1, "Gold medal x2");
+        var dear = item("{\"id\":\"A\"}", "Dear Thing", 1, "9,000 Coins");
+        for (String title : List.of("Anita", "SkyMart Farming Essentials", "(1/2) SkyMart Farming Essentials", "Pesthunter's Wares")) {
+            String beside = panel(menu(Menu.UNKNOWN, title, medals, pumps, dear));
+            assertTrue(beside.contains("Prismapump ×4"), "coins alone are not on the Garden card: " + title);
+            assertFalse(beside.contains("Medal Thing") || beside.contains("Dear Thing"), beside);
+            assertFalse(panel(menu(Menu.UNKNOWN, title, medals, dear)).contains("Thing"), title);
+        }
         settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("garden.shops.panel", true), false);
         String shown = panel(menu(Menu.UNKNOWN, "Anita", pumps));
         assertTrue(shown.contains("Prismapump ×4") && !shown.contains("x4"), shown);
