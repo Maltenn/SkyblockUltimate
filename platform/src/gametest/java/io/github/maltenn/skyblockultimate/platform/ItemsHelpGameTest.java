@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.AuctionSearch;
 import io.github.maltenn.skyblockultimate.features.items.DamageUpgrades;
@@ -59,6 +61,7 @@ final class ItemsHelpGameTest {
             book();
             minions();
             damage();
+            fishing();
         } finally {
             close();
             context.runOnClient(c -> {
@@ -195,6 +198,23 @@ final class ItemsHelpGameTest {
         context.runOnClient(c -> mod.kernel().settings().reset(DamageUpgrades.TARGET));
         world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
         context.waitTicks(5);
+    }
+
+    private void fishing() {
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu fishing"));
+        context.waitTicks(8);
+        String before = context.computeOnClient(c -> {
+            if (!(c.gui.screen() instanceof RankedScreen screen)) return "";
+            var option = screen.page().optionButtons().getFirst();
+            String label = option.label();
+            option.onKey(new KeyEvent(Key.ENTER, 0));
+            return label;
+        });
+        context.waitTicks(5);
+        check.accept("the fishing page switches islands", context.computeOnClient(c ->
+                !before.isEmpty() && c.gui.screen() instanceof RankedScreen screen
+                        && !screen.page().optionButtons().getFirst().label().equals(before)));
+        close();
     }
 
     private void minions() {
