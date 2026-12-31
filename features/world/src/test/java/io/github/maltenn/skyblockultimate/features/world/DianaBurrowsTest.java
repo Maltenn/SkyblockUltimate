@@ -1346,6 +1346,8 @@ class DianaBurrowsTest {
         settings.set(MARK, "outline");
         burrowAt(20.5);
         burrowAt(12.5);
+        assertEquals(1, shapes().size(), "only the next burrow has a beam");
+        settings.set(BEAMS_ALL, true);
         assertEquals(2, shapes().size());
         settings.set(MAX_MARKERS, 1L);
         assertEquals(List.of(new Shape.Beam(new Vec3(12.5, 70, .5), BurrowKind.TREASURE.colour)), shapes());

@@ -104,7 +104,7 @@ class GriffinCheckTest {
         advance(2);
         assertTrue(warnings.isEmpty());
         advance(1);
-        assertEquals("Wrong pet for burrows: Rabbit", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals(Optional.empty(), values.get(Id.of("sbu.alert.line")));
         assertEquals(List.of("title Check your Griffin", "sound PING"), game.alerts());
         advance(5);
         assertEquals(List.of(Map.of("verdict", "wrong_pet", "pet", "Rabbit", "rarity", "LEGENDARY",
@@ -122,7 +122,18 @@ class GriffinCheckTest {
     }
 
     @Test
+    void saysItInALineWithoutTheCard() {
+        settings.set(GriffinCheck.HUD, false);
+        election("Diana", Optional.empty());
+        held.set(spade);
+        tab("Rabbit");
+        advance(3);
+        assertEquals("Wrong pet for burrows: Rabbit", values.get(Id.of("sbu.alert.line")).orElseThrow());
+    }
+
+    @Test
     void menuAndLiveMinimum() {
+        settings.set(GriffinCheck.HUD, false);
         held.set(spade);
         chat("You summoned your Griffin!");
         advance(5);
@@ -199,6 +210,7 @@ class GriffinCheckTest {
 
     @Test
     void firstDigRestartsGraceAndAutopetCanResolveIt() {
+        settings.set(GriffinCheck.HUD, false);
         held.set(spade);
         tab("Rabbit");
         advance(2);

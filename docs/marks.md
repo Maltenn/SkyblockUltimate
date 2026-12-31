@@ -7,7 +7,7 @@ new marks and how the choice works.
 ## The rule
 
 - A thing in the world gets an **outline while it is in sight**. That is the default.
-- It gets a **name** only when one is worth stopping for (Vanquisher, a rare sea creature), when the player asked for
+- It gets a **name** only when one is worth stopping for (a rare sea creature), when the player asked for
   exactly that place (compass, Metal Detector), or when the name tells two alike apart (Livid, corpses, burrows).
 - A **place to walk to** shows through walls without a name.
 - Something that says a fact instead of a name stays text: time left, an answer, health, a price.
@@ -35,7 +35,7 @@ new default. The Waypoint look (`world.waypoint_style`) still decides color, thi
 | Everywhere | Hidden Jerry | `everyday.jerry_marker.mark` | Outline, in sight | no | the outline says enough |
 | Everywhere | Rare sea creatures | `fishing.rare_highlight.mark` | Outline, in sight | no | its own name tag says who it is; Immune, shield and the last minute are said with either style |
 | Hub | Diana's burrows | `world.diana_burrows.mark` | Outline and name, in sight | yes | start, mob and treasure play differently |
-| Hub | Rare Diana mobs | `world.diana_rare.mark` | Outline and name, in sight | no | rare, worth stopping for |
+| Hub | Rare Diana mobs | `world.diana_rare.mark` | Outline, in sight | no | its own name tag stands right there |
 | The Barn | Trevor's animal | `combat.trevor.mark` | Outline and name, in sight | no | one animal, on a clock |
 | Garden | Pests | `garden.pest_finder.pest_mark` | Outline, in sight | no | the outline says enough |
 | Garden | Farm start and last stop | `garden.farm_start.mark` | Outline, through walls | yes | a place to walk to |
@@ -61,7 +61,7 @@ new default. The Waypoint look (`world.waypoint_style`) still decides color, thi
 | Crystal Hollows | Gem veins you mined before | `mining.hollows_veins.mark` | Outline, in sight | yes | the outline says enough |
 | Spider's Den | Relics | `world.relics.mark` | Outline, through walls | yes | a place to walk to |
 | The End | Voidgloom's skulls | `combat.void_glyph.skull_mark` | Outline, in sight | no | the outline says enough |
-| Crimson Isle | Vanquishers | `combat.vanquisher.mark` | Outline and name, in sight | no | rare, worth stopping for |
+| Crimson Isle | Vanquishers | `combat.vanquisher.mark` | Outline, in sight | no | its own name tag stands right there |
 | Crimson Isle | Ashfang's blazes and orbs | `combat.ashfang.mark` | Outline, in sight | no | the outline says enough |
 | Crimson Isle | Atoms | `combat.atoms.mark` | Outline, in sight | no | the outline says enough |
 | Crimson Isle | Trophy Fish spots | `fishing.trophy_spots.mark` | Outline, in sight | no | the outline says enough |

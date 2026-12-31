@@ -618,9 +618,12 @@ public final class Honeyhives implements Feature {
             marks.add(new Shape.Outline(box, argb, false, false));
             // Only ready labels and one beam cross walls. These are fixed public waypoints, and
             // readiness comes from our own timer or from what the player saw, never from a block out of sight.
-            if (settings.get(LABELS)) {
+            // Hypixel's own text over a hive says that it is ready. Minutes stand alone: "60m · 8 m" says nothing.
+            if (timer.ready() && tagged.contains(hive.position())) {
+                // Outline and beam are enough.
+            } else if (settings.get(LABELS)) {
                 String text = !hive.confirmed() ? timer.empty() ? "Empty" : "Not checked" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
-                marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
+                marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), timer.ready()));
             } else if (timer.ready()) {
                 words.add(Shape.Label.over(box, "Ready", argb));
             }

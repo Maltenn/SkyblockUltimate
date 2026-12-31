@@ -64,7 +64,7 @@ public final class Vanquisher implements Feature {
     public static final Setting<Boolean> NEARBY_ALERT = Setting.toggle(ID + ".nearby_alert", true);
     public static final Setting<Boolean> PARTY_ALERT = Setting.toggle(ID + ".party_alert", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
-    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.OUTLINE);
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFF7768E").more();
     public static final Setting<Boolean> SHARE = Setting.toggle(ID + ".share", true);
     public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq").more();

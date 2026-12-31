@@ -6396,7 +6396,7 @@ inside the Hub changes server. There is no terrain penalty map.
 
 Under `world.diana_burrows.`, `outline`, `beams`, `numbers` and
 `hud` start on, `mark` ([marks](marks.md)) with the name. `line` and `filled` start off. Beams appear beyond
-`beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
+`beam_distance` (8 blocks, 0–64). Only the next burrow has a beam; `beams_all` (off) gives every one its own. `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
 `alert` enables a local notice once per find, at most every two seconds.

@@ -4,7 +4,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -36,6 +38,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
  * are tested one by one elsewhere; here is the sum. {@code -Dsbu.scene=garden,kuudra} plays only those.
  */
 final class InPlayGameTest {
+    /** Who really is mayor, while a scene has its own. */
+    private Optional<Election.Snapshot> elected;
     private static final String BAR = "§c4,210/4,210❤     §a1,180§a❈ Defense     §b1,890/1,890✎ Mana";
 
     private final ClientGameTestContext context;
@@ -71,7 +75,9 @@ final class InPlayGameTest {
         scenes.put("bayou", this::bayou);
         scenes.put("isle", this::isle);
         scenes.put("kuudra", this::kuudra);
+        scenes.put("burrows", this::burrows);
         scenes.put("diana", this::diana);
+        scenes.put("hives", this::hives);
         scenes.put("rift", this::rift);
         scenes.put("den", this::den);
         scenes.put("park", this::park);
@@ -82,6 +88,7 @@ final class InPlayGameTest {
         scenes.put("blaze", this::blaze);
         scenes.put("typing", this::typing);
         String only = System.getProperty("sbu.scene");
+        if ("trees".equals(only)) scenes.put("trees", this::trees);
         // Pictures of SkyBlock's menus with what a new install adds to them, asked for by name: -Dsbu.scene=menus.
         if ("menus".equals(only)) scenes.put("menus", () -> {
             run("gamemode survival @a");
@@ -109,6 +116,7 @@ final class InPlayGameTest {
             });
         } finally {
             WorldShapeRenderer.drawAnywhere = anywhere;
+            if (elected != null) elect(elected);
             run("kill @e[tag=sbu_play]");
             run("clear @a");
             context.runOnClient(c -> {
@@ -312,32 +320,94 @@ final class InPlayGameTest {
         look("kuudra", 2, 2);
     }
 
-    private void diana() {
-        context.runOnClient(c -> {
-            Instant now = Instant.now();
-            var term = Election.Term.at(now);
-            event(new ElectionUpdated(Optional.of(new Election.Snapshot("Diana", "diana", List.of(new Election.Perk("Mythological Ritual", "")),
-                    Optional.empty(), term.year(), now, List.of(), term.open(now)))));
-        });
+    /** Four burrows, as they show themselves: a puff every half second. */
+    private void puffs() {
+        for (int puff = 0; puff < 2; puff++) {
+            context.runOnClient(c -> {
+                for (int n = 0; n < 4; n++) for (int k = -2; k <= 2; k++) {
+                    Vec3 at = new Vec3(x - 9 + n * 6 + k * .18 + .5, y + .1, z + 9 + n % 2 * 6 + .5);
+                    event(new ParticleSeen("minecraft:enchant", at, now()));
+                    event(new ParticleSeen(List.of("minecraft:enchanted_hit", "minecraft:crit", "minecraft:dripping_lava", "minecraft:crit").get(n), at, now()));
+                }
+            });
+            run("title @a actionbar \"" + BAR + "\"");
+            context.waitTicks(11);
+        }
+    }
+
+    /** Digging with nobody calling a rare mob: only then the burrows are marked. */
+    private void burrows() {
+        spade();
+        chat("§eYou dug out a Griffin Burrow! §7(2/4)", "§6§lWow! §r§eYou dug out §r§625,000 coins§r§e!");
+        for (int i = 0; i < 4; i++) puffs();
+        SbuClientGameTest.clearToasts(context);
+        look("burrows", 2, 4);
+    }
+
+    /** A round of hives, begun with a click on the first. */
+    private void hives() {
+        go("foraging_3", "Torrhus Canyon", -575, 100, 200, "red_sandstone", 0, 5);
+        hold("golden_axe", "FIG_AXE", "Moonlit Figstone Splitter", "LEGENDARY AXE");
+        board("§6Torrhus Canyon", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Torrhus Canyon", " Server: mini20A", "", profile(), "", "Skills: Foraging 50: 12%");
+        for (int i = 0; i < 2; i++) run("setblock " + (x + i * 8) + " " + (y + 1) + " " + (z + 8) + " bee_nest");
+        tag("§aClick to loot!", 8, 8, 2.4);
+        context.waitTicks(30);
+        context.runOnClient(c -> event(new BlockUsed("minecraft:bee_nest", new Vec3(x, y + 1, z + 8), now())));
+        chat("§eYou stick your hand into the honeyhive and feel around...");
+        settle(80);
+        look("hives", 2, 2);
+    }
+
+    /** Trees for longer than a minute, when the small profit card comes. Asked for by name: it takes that minute. */
+    private void trees() {
+        go("foraging_2", "Galatea", -650, 100, 20, "moss_block", 0, 5);
+        hold("golden_axe", "FIG_AXE", "Moonlit Figstone Splitter", "LEGENDARY AXE");
+        board("§2Murkwater Shallows", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Galatea", " Server: mini20A", "", profile(), "", "Skills: Foraging 50: 12%");
+        for (int i = 0; i < 16; i++) {
+            int n = i;
+            context.runOnClient(c -> {
+                for (int k = 0; k < 6; k++) event(new BlockMined("minecraft:stripped_spruce_wood", new Vec3(x - 5, y + k, z + 8 + n), now()));
+            });
+            run("give @a stripped_spruce_wood[custom_data={id:\"FIG_LOG\"},custom_name=\"§fFig Log\"] 24");
+            settle(80);
+        }
+        look("trees", 2, 2);
+    }
+
+    /** Diana is mayor, and the spade is in the hand. */
+    private void spade() {
         go("hub", "Hub", 60, 72, 40, "grass_block", 0, 5);
         hold("golden_shovel", "ANCESTRAL_SPADE", "Deific Spade", "MYTHIC SPADE");
         board("§bWilderness", "§fPurse: §612,480,221", "§fBits: §b1,200");
         tab("Area: Hub", " Server: mini13DV", "", profile(), "", "Mythological Ritual");
-        for (int i = 0; i < 4; i++) {
-            int n = i;
-            for (int puff = 0; puff < 2; puff++) {
-                context.runOnClient(c -> {
-                    for (int k = -2; k <= 2; k++) {
-                        Vec3 at = new Vec3(x - 9 + n * 6 + k * .18 + .5, y + .1, z + 9 + n % 2 * 6 + .5);
-                        event(new ParticleSeen("minecraft:enchant", at, now()));
-                        event(new ParticleSeen(List.of("minecraft:enchanted_hit", "minecraft:crit", "minecraft:dripping_lava", "minecraft:crit").get(n), at, now()));
-                    }
-                });
-                context.waitTicks(11);
+        elect(Optional.of(new Election.Snapshot("Diana", "diana", List.of(new Election.Perk("Mythological Ritual", "")),
+                Optional.empty(), Election.Term.at(Instant.now()).year(), Instant.now(), List.of(), false)));
+    }
+
+    /** The mayor comes from Hypixel's own list, so who really rules today would decide what the test shows. */
+    private void elect(Optional<Election.Snapshot> mayor) {
+        context.runOnClient(c -> {
+            var service = mod.kernel().services().get(Election.class);
+            try {
+                var shown = service.getClass().getDeclaredField("visible");
+                shown.setAccessible(true);
+                if (elected == null) elected = service.snapshot();
+                shown.set(service, mayor);
+            } catch (ReflectiveOperationException moved) {
+                throw new IllegalStateException(moved);
             }
-        }
+            event(new ElectionUpdated(mayor));
+        });
+        context.waitTicks(12);
+    }
+
+    private void diana() {
+        spade();
+        puffs();
         chat("§eYou dug out a Griffin Burrow! §7(2/4)", "§c§lUh oh! §r§eYou dug out a §r§2Minos Champion§r§e!", "§6§lRARE DROP! §9Griffin Feather",
-                "§6§lWow! §r§eYou dug out §r§625,000 coins§r§e!", "§9Party §8> §b[MVP] Ash§f: x: 70, y: 71, z: 30 | Minos Inquisitor spawned!");
+                "§6§lWow! §r§eYou dug out §r§625,000 coins§r§e!", "§9Party §8> §b[MVP] Ash§f: x: 78, y: 72, z: 90 | Minos Inquisitor spawned!");
         mob("iron_golem", "§8[§7Lv225§8] §2✿ §c§2Minos Champion §a12M§f/§a12M§c❤", 1, 6, 3);
         settle(80);
         look("diana", 2, 2);
@@ -599,12 +669,15 @@ final class InPlayGameTest {
         });
         long own = said.stream().filter(line -> line.startsWith("notice ") || line.startsWith("line ") || line.startsWith("chat ")).count();
         System.out.println("PLAY " + name + " cards " + cards.keySet().stream().map(Id::value).sorted().toList() + " shapes " + shapes + " said " + said);
-        context.takeScreenshot("play-" + name);
+        // The other way to take a picture leaves out everything we mark in the world.
+        SbuClientGameTest.frameShot(context, "play-" + name);
         // The small figure beside the hotbar is no card, and what aims at something belongs there.
         cards.keySet().removeIf(id -> Set.of("everyday.sprint", "dungeons.copilot_aim").contains(id.value()));
         String where = " " + cards;
         check.accept(name + ": at most " + most + " cards at once" + where, cards.size() <= most);
         check.accept(name + ": at most " + names + " names of ours in the world " + shapes, count(shapes.getLast()) <= names);
+        check.accept(name + ": at most one beam " + shapes, context.computeOnClient(c ->
+                mod.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance).count()) <= 1);
         check.accept(name + ": at most two lines of ours in chat " + said, own <= 2);
         List<String> wrong = context.computeOnClient(c -> {
             Rect screen = new Rect(0, 0, c.getWindow().getGuiScaledWidth(), c.getWindow().getGuiScaledHeight());

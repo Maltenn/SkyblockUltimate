@@ -52,7 +52,8 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(RECEIVE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(RECEIVE);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).onlyIf(RECEIVE);
+    /** Off: the mark for the coordinates in chat stands there already, with the same name. */
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", false).onlyIf(RECEIVE);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true).onlyIf(RECEIVE);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 60, 15, 180);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
