@@ -75,6 +75,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> studio;
 
+    /** What opens the choices for marks in the world; it gets the screen to go back to. */
+    public static void installMarks(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
+        marks = opener;
+    }
+
+    private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> marks;
+
     /** What opens the list of recent alerts; it gets the screen to go back to. */
     public static void installRecent(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
         recent = opener;
@@ -131,6 +138,10 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
             memory = page.memory();
             // Made again on the way back: a switch may have changed there.
             recent.accept(() -> new SettingsScreen(kernel, host, "", extra));
+        });
+        if (marks != null) page.setMarks(() -> {
+            memory = page.memory();
+            marks.accept(() -> new SettingsScreen(kernel, host, "", extra));
         });
         if (studio != null) page.setStudio(() -> {
             memory = page.memory();

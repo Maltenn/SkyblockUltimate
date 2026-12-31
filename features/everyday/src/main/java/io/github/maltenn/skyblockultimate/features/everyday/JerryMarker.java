@@ -28,7 +28,7 @@ public final class JerryMarker implements Feature {
     private static final String ID = "everyday.jerry_marker";
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> BEAM = Setting.toggle(ID + ".golden_beam", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OTHERS = Setting.toggle(ID + ".others", false);
@@ -84,6 +84,7 @@ public final class JerryMarker implements Feature {
         hits = context.own(values.publish(HITS));
         show = context.own(values.publish(SHOW));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         shapes.living();
         context.own(this::release);
@@ -107,7 +108,7 @@ public final class JerryMarker implements Feature {
             book.others = enabled;
             if (need != null && !first) scan(mobs.nearby());
         }));
-        for (var toggle : List.of(OUTLINE, LINE, LABEL, BEAM)) {
+        for (var toggle : List.of(OUTLINE, LINE, BEAM)) {
             context.own(settings.onChange(toggle, ignored -> refresh(feet(), true)));
         }
         context.own(settings.onChange(HUD, enabled -> {
@@ -216,7 +217,7 @@ public final class JerryMarker implements Feature {
         boolean line = nearest != null && settings.get(LINE);
         boolean moved = line && (origin == null ? feet != null : feet == null || origin.distanceTo(feet) >= 0.5);
         if (force || moved || book.moved(drawn)) {
-            shapes.set(book.shapes(feet, settings.get(OUTLINE), line, settings.get(LABEL), settings.get(BEAM)));
+            shapes.set(book.shapes(feet, settings.get(OUTLINE), line, settings.get(BEAM)));
             drawn = List.copyOf(book.entries());
             origin = feet;
         }

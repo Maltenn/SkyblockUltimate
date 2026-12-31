@@ -37,6 +37,7 @@ class TarantulaTest {
                 .filter(f -> Set.of(Id.of("combat.slayer"), Id.of("combat.tarantula")).contains(f.id())).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(Tarantula.OUTLINE, true);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         var triggers = game.services().triggers();
         triggers.listen(Id.of("slayer.tarantula_invulnerable"), starts::add);

@@ -27,19 +27,19 @@ final class FarmStartCard {
 
     private FarmStartCard() {}
 
-    static List<Shape> shapes(String crop, List<Vec3> starts, Vec3 stop, boolean walls, boolean beam) {
+    static List<Shape> shapes(String crop, List<Vec3> starts, Vec3 stop, boolean beam) {
         var result = new ArrayList<Shape>();
         if (stop != null) {
             if (beam) result.add(new Shape.Beam(stop.add(.5, 0, .5), STOP_COLOR));
-            mark(result, stop, crop + " · last stop", STOP_COLOR, true, walls);
+            mark(result, stop, crop + " · last stop", STOP_COLOR, true);
         }
-        for (Vec3 start : starts) mark(result, start, crop + " · start", START_COLOR, false, walls);
+        for (Vec3 start : starts) mark(result, start, crop + " · start", START_COLOR, false);
         return result;
     }
 
-    private static void mark(List<Shape> shapes, Vec3 p, String label, int color, boolean filled, boolean walls) {
-        shapes.add(new Shape.Outline(Box.block((int) p.x(), (int) p.y(), (int) p.z()), color, filled, walls));
-        shapes.add(new Shape.Label(p.add(.5, filled ? 2 : 1.4, .5), label, color, walls, true));
+    private static void mark(List<Shape> shapes, Vec3 p, String label, int color, boolean filled) {
+        shapes.add(new Shape.Outline(Box.block((int) p.x(), (int) p.y(), (int) p.z()), color, filled, true));
+        shapes.add(new Shape.Label(p.add(.5, filled ? 2 : 1.4, .5), label, color, true, true));
     }
 
     static HudWidget widget() {

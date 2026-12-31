@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -30,8 +31,8 @@ public final class Atoms implements Feature {
     public static final Setting<Boolean> EXE = Setting.toggle(PREFIX + "exe", true);
     public static final Setting<Boolean> WAI = Setting.toggle(PREFIX + "wai", true);
     public static final Setting<Boolean> ZEE = Setting.toggle(PREFIX + "zee", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more().onlyIf(LABELS);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
+    public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more().onlyIf(MARK, MarkStyle.NAME);
     public static final Setting<Boolean> PAIR = Setting.toggle(PREFIX + "pair", true).more();
     public static final Setting<String> COLOR_EXE = Setting.color(PREFIX + "color_exe", AtomKind.EXE.color).onlyIf(EXE);
     public static final Setting<String> COLOR_WAI = Setting.color(PREFIX + "color_wai", AtomKind.WAI.color).onlyIf(WAI);
@@ -64,8 +65,9 @@ public final class Atoms implements Feature {
         distance = context.own(values.publish(DISTANCE));
         // Untagged so marker appearance settings cannot override depth testing.
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         context.own(this::stop);
-        for (var setting : List.of(EXE, WAI, ZEE, LABELS, GIVES, PAIR, COLOR_EXE, COLOR_WAI, COLOR_ZEE)) {
+        for (var setting : List.of(EXE, WAI, ZEE, GIVES, PAIR, COLOR_EXE, COLOR_WAI, COLOR_ZEE)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> update()));
         }
@@ -155,12 +157,10 @@ public final class Atoms implements Feature {
                 result.add(new Shape.Outline(box.grow(.02), color, false, false));
                 if (box.max().y() > top.max().y()) top = box;
             }
-            if (settings.get(LABELS)) {
-                var center = top.center();
-                var above = new Vec3(center.x(), top.max().y() + .35, center.z());
-                result.add(new Shape.Label(above, gives ? kind.name + " · " + kind.gives : kind.name,
-                        color, false, false));
-            }
+            var center = top.center();
+            var above = new Vec3(center.x(), top.max().y() + .35, center.z());
+            result.add(new Shape.Label(above, gives ? kind.name + " · " + kind.gives : kind.name,
+                    color, false, false));
         }
         if (pair != null) {
             var from = pair.first().center();

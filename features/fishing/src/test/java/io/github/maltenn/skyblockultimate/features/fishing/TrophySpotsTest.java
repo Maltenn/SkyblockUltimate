@@ -48,6 +48,8 @@ class TrophySpotsTest {
         assertEquals(1, only.size());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(fishing.id(), Set.of(), only));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(TrophySpots.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -312,7 +314,7 @@ class TrophySpotsTest {
         assertTrue(shapes().contains(new Shape.Outline(new Box(ORE.add(-4,-4,-4), ORE.add(5,5,5)),
                 0xFF7AA2F7, false, false)));
         var settings = game.kernel().settings();
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         assertEquals(3, shapes().size());
         settings.set(BOX, false);
         assertEquals(2, shapes().size());
