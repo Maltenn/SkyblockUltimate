@@ -30,7 +30,7 @@ class ThunderSparksTest {
     @BeforeEach
     void boot(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(ThunderSparks.MARK, "name");
         values = game.kernel().services().get(Values.class);

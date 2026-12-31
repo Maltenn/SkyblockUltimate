@@ -48,7 +48,7 @@ class BazaarFlipTest {
         var features = module.features().stream().filter(f -> List.of("items.bazaar_flip", "items.bazaar_limit",
                 "items.bazaar_watch", "items.bazaar_reorder").contains(f.id().value()) && (watch || !f.id().value().endsWith("_watch"))).toList();
         game = ReplayHarness.withServices(folder, () -> now,
-                new ModuleDescriptor(module.id(), module.dependsOn(), features));
+                new ModuleDescriptor(module.id(), module.dependsOn(), features)).showNotices();
         settings = game.kernel().settings();
         values = game.session().values();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

@@ -33,7 +33,7 @@ class RiftBacteTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_bacte"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules).showNotices();
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.services().alerts().setOutput(new ClientOutput() {

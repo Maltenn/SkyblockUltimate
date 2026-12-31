@@ -46,7 +46,7 @@ class ToolLevelTest {
     private ReplayHarness open(Path folder) {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
-                module.dependsOn(), module.features().stream().filter(f -> f.id().equals(Id.of("garden.tool_level"))).toList()));
+                module.dependsOn(), module.features().stream().filter(f -> f.id().equals(Id.of("garden.tool_level"))).toList())).showNotices();
         values = game.session().values();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         warp("garden", ONE);

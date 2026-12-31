@@ -98,6 +98,7 @@ public final class FairySouls implements Feature {
     private Vec3 previousFeet;
     private Subscription chat, timer;
     private SoulHunt hunt;
+    private Doing doing;
     private boolean active, draws, hunts;
     private FairySoulCard shown;
     /** The line about Tia in the guide and on the level task, or none. */
@@ -219,6 +220,7 @@ public final class FairySouls implements Feature {
         }
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(Id.of("world_fairy_souls"));
+        doing = context.service(Doing.class);
         shapes = context.own(new FairySoulShapes(context));
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Pos::center, (p, at) -> Math.sqrt(p.squared(at)), true);
         var lines = context.service(GuideLines.class);
@@ -264,6 +266,8 @@ public final class FairySouls implements Feature {
         enter();
         context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
         context.service(SkyblockState.class).menu().ifPresent(this::guide);
+        context.own(doing.onChange(this::picked));
+        picked();
     }
 
     private void loadProfile() {
@@ -300,7 +304,7 @@ public final class FairySouls implements Feature {
         if (book.importProfile(text, profile, data)) {
             status.set("Imported Fairy Souls for this profile");
             context.service(Alerts.class).chat("Fairy Souls imported for this profile");
-            hunt.note(clock.millis(), true);
+            note(true);
             changed();
         } else {
             status.set("No matching Fairy Souls for this profile");
@@ -334,11 +338,23 @@ public final class FairySouls implements Feature {
         if (!menu.type().equals("fairy_souls") || menu.items().isEmpty()) return;
         var reading = GuideMenuRead.read(menu);
         long now = clock.millis();
-        hunt.note(now, true);
+        note(true);
         reading.counts().forEach((id, count) -> book.report(id, count, now, data));
         reading.other().ifPresent(book::other);
         status.set("NEU " + data.revision() + ", skipped rows " + data.skipped() + ", guide " + reading.skipped());
         changed();
+    }
+
+    private void note(boolean guide) {
+        hunt.note(clock.millis(), guide);
+        if (hunt.draws(clock.millis())) doing.did(Activity.SOULS, Doing.SURE);
+    }
+
+    /** The player says that they look for souls: that is as good as opening the guide. */
+    private void picked() {
+        if (hunt == null || doing.picked().filter(Activity.SOULS::equals).isEmpty() || hunt.draws(clock.millis())) return;
+        hunt.note(clock.millis(), true);
+        refresh(true);
     }
 
     private void changed() {
@@ -368,7 +384,7 @@ public final class FairySouls implements Feature {
     /** A soul far from every place on our list: the island's count still goes up, no place is marked. */
     private void findUnlisted(boolean fresh) {
         if (!fresh || !book.markUnlisted(island, data)) return;
-        hunt.note(clock.millis(), false);
+        note(false);
         changed();
     }
 
@@ -376,7 +392,7 @@ public final class FairySouls implements Feature {
         int max = book.total(island, data);
         boolean wasComplete = book.found(island) >= max;
         book.mark(island, point, fresh);
-        hunt.note(clock.millis(), false);
+        note(false);
         changed();
         long count = book.found(island);
         var triggers = context.service(Triggers.class);
@@ -384,7 +400,7 @@ public final class FairySouls implements Feature {
         if (!fresh) return;
         boolean completed = !wasComplete && count >= max;
         if (completed) triggers.fire(COMPLETE, Map.of("island", island, "total", (long) max));
-        if (settings.get(FIND_LINE)) context.service(Alerts.class).line(completed
+        if (settings.get(FIND_LINE)) context.service(Alerts.class).asked(completed
                 ? "All Fairy Souls on " + GuideMenuRead.name(island) : "Fairy Soul " + count + "/" + max, 3);
     }
 

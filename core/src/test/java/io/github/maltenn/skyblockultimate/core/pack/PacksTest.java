@@ -764,7 +764,7 @@ class PacksTest {
         load("\"garden.pests.at\":2");
         backup(1, "\"everyday.extra_stats.air_alert\":true,\"fishing.tracker.gold_alerts\":null");
         me.packs.undo();
-        assertEquals("{\"_version\":1,\"_defaults\":4,\"garden.pests.at\":2}", me.settings.toJson(), "Low air is on, so the old warning was silent");
+        assertEquals("{\"_version\":1,\"_defaults\":5,\"garden.pests.at\":2}", me.settings.toJson(), "Low air is on, so the old warning was silent");
     }
 
     @Test
@@ -788,7 +788,7 @@ class PacksTest {
         var again = new PackHome(me.backups.getParent());
         again.settings.loadJson(me.settings.toJson());
         again.packs.undo();
-        assertEquals("{\"_version\":1,\"_defaults\":4}", again.settings.toJson());
+        assertEquals("{\"_version\":1,\"_defaults\":5}", again.settings.toJson());
         // Both had one.
         backup(1, "\"performance.name_tag_distance\":40");
         me.packs.undo();
@@ -835,7 +835,7 @@ class PacksTest {
         assertEquals("count", me.settings.own(SHAPE));
         assertEquals(false, me.settings.own(BREAKER));
         me.packs.undo();
-        assertEquals("{\"_version\":1,\"_defaults\":4}", me.settings.toJson());
+        assertEquals("{\"_version\":1,\"_defaults\":5}", me.settings.toJson());
     }
 
     @Test

@@ -23,7 +23,7 @@ class QueueEstimateTest {
     private final List<Map<String, Object>> starts = new ArrayList<>(), ends = new ArrayList<>();
 
     @BeforeEach void setup(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         values.observe(Id.of("sbu.alert.line"), v -> v.ifPresent(line -> lines.add(line.toString())));
         game.services().triggers().listen(Id.of("everyday.queue_started"), starts::add);

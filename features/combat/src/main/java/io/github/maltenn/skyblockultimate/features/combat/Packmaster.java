@@ -225,7 +225,7 @@ public final class Packmaster implements Feature {
         long limit = settings.get(FRENZY_ALERT);
         boolean over = limit > 0 && stacks >= limit;
         if (over && !enraged) {
-            alerts.line("Bloodfrenzy " + stacks, 2);
+            alerts.asked("Bloodfrenzy " + stacks, 2);
             alerts.sound(Alerts.Sound.PING);
         }
         if (over && !enraged || stacks == 0 && enraged) {

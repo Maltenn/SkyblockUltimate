@@ -40,7 +40,7 @@ class BitsStatusTest {
 
     @BeforeEach
     void start() {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));

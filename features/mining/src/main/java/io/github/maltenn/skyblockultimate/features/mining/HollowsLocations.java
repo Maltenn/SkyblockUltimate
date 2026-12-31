@@ -243,7 +243,7 @@ public final class HollowsLocations implements Feature {
             triggers.fire(RECEIVED, Map.of("place", place.name, "sender", sender));
             if (settings.get(INCOMING_LINE)) alerts.line(sender + " shared " + place.name
                     + player.feet().map(p -> " · " + Math.round(pos.distanceTo(p)) + " m").orElse(""), 3);
-        } else if (old == null && settings.get(FOUND_LINE)) alerts.line("Found " + place.name, 2);
+        } else if (old == null && settings.get(FOUND_LINE)) alerts.asked("Found " + place.name, 2);
     }
 
     private void edit(Map<String, Object> fields) {

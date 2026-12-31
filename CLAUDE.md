@@ -325,6 +325,10 @@ Read the last one before picking up anything the other side started.
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
+- **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
+  player turned on by name, `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
+  `ReplayHarness.showNotices()`. Kills left until a slayer boss and miniboss return labels are off by default.
+  Small stats above the hotbar are left out: [quiet-screen.md](docs/quiet-screen.md#pop-ups).
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
@@ -349,6 +353,10 @@ Read the last one before picking up anything the other side started.
 - **Dungeons count the team (Marc, 2026-12-29):** the next room is weighed by points per second and shared out by where teammates are (`RolePlanner`; try a change of its weights in `TeamSimTest`),
   the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
   is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
+
+- **What the player is doing (Marc, 2026-12-30, #1660):** `everyday.activity` works it out from actions, never from the island alone; key **B** or `/sbu doing` picks it
+  ([how](docs/everyday.md#what-you-are-doing-everydayactivity)). **A route shows nothing before the first real action or the player's pick** (Marc: "it shouldn't give me that until I click on my first
+  hive"). Every new feature that leads from place to place, or marks places, gets a line in `core/doing/ActivityTable`; a sign only it hears goes through the experimental `api.skyblock.Doing`.
 
 - **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
   icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
@@ -449,7 +457,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 502 steps in 13 areas, 65 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 503 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

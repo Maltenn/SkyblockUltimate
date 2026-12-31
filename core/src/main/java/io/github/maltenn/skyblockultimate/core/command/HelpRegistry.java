@@ -159,6 +159,9 @@ public final class HelpRegistry implements HelpOffers {
                 case ELIZABETH -> "warp elizabeth";
                 case HUB -> "warp hub";
                 case HOME -> "warp home";
+                case PARK -> "warp park";
+                case GALATEA -> "warp galatea";
+                case TORRHUS -> "warp torrhus";
             };
         };
     }

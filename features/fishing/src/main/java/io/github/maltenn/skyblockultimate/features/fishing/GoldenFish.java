@@ -349,7 +349,7 @@ public final class GoldenFish implements Feature {
         }
         if (!session.opened && clock.earliestIn(now, limits) == 0) {
             session.opened = true;
-            if (settings.get(WINDOW_ALERT)) alerts.line("Golden Fish can spawn now", 3);
+            if (settings.get(WINDOW_ALERT)) alerts.asked("Golden Fish can spawn now", 3);
             triggers.fire(Id.of("fishing.golden_window"), Map.of("earliest", limits.earliest()));
         }
     }

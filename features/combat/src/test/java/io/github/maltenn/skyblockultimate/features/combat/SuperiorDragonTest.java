@@ -98,7 +98,7 @@ class SuperiorDragonTest {
         assertTrue(game.alerts().contains("chat [SBU] Superior Dragon! Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown"));
         assertEquals("Dragons since your last Superior: 0 · Superiors: 1 of 1 (100.0%)", game.hovers().getLast());
         game.ticks(1);
-        assertEquals("title SUPERIOR DRAGON", game.alerts().getLast());
+        assertEquals("card Superior Dragon: Just spawned", game.alerts().getLast());
         game.ticks(4);
         assertEquals("sound BELL", sounds().getLast());
         game.ticks(1);
@@ -127,7 +127,7 @@ class SuperiorDragonTest {
         game.ticks(6);
         assertEquals(1, spawned.size());
         assertTrue(superior.isEmpty());
-        assertFalse(game.alerts().contains("title SUPERIOR DRAGON"));
+        assertFalse(game.alerts().contains("card Superior Dragon: Just spawned"));
         assertEquals(List.of("chat [SBU] Wise Dragon · your eyes 1/8"),
                 game.alerts().stream().filter(line -> line.startsWith("chat ")).toList());
         chat("WISE DRAGON DOWN!");
@@ -142,7 +142,7 @@ class SuperiorDragonTest {
         settings.set(AreaBosses.SOUND, false);
         tab("Dragon: (Superior)");
         game.ticks(1);
-        assertTrue(game.alerts().contains("title Superior Dragon here"));
+        assertTrue(game.alerts().contains("card Superior Dragon: Already here"));
         tab("Dragon: Superior Dragon");
         chat(SPAWN);
         game.ticks(6);

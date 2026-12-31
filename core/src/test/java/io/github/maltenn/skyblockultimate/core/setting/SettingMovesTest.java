@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":4" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":5" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -60,6 +60,19 @@ class SettingMovesTest {
             "everyday.event_timers.remind.spooky_festival":true,"everyday.event_timers.remind.fishing_festival":true,
             "everyday.event_timers.remind.traveling_zoo":true,"everyday.event_timers.remind.jerrys_workshop":true,
             "everyday.event_timers.remind.season_of_jerry":true,"everyday.event_timers.remind.new_year":true""";
+
+    /** The warnings before a slayer boss and before a new egg are off by default since 2026-12-30. */
+    @Test
+    void whoSetUpAWarningKeepsIt() {
+        String soon = "\"combat.slayer.spawn_soon_kills\":10", egg = "\"world.hoppity_eggs.warn_minutes\":5";
+        for (String done : List.of("", "\"_defaults\":4,")) {
+            moves(done + soon, soon + ",\"combat.slayer.spawn_soon\":true");
+            moves(done + egg, egg + ",\"world.hoppity_eggs.warn\":true");
+            moves(done + soon + ",\"combat.slayer.spawn_soon\":false", soon + ",\"combat.slayer.spawn_soon\":false");
+        }
+        moves("\"_defaults\":5," + soon, soon);
+        moves("", "");
+    }
 
     /** Every reminder of an event is off by default since 2026-12-28. */
     @Test

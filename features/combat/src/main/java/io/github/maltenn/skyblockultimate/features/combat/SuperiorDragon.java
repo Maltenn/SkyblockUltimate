@@ -219,10 +219,10 @@ public final class SuperiorDragon implements Feature {
     }
 
     private void alert(Altar.Fight fight, long since) {
-        // One title slot, last write wins. Replace AreaBosses' generic Dragon! on the next tick.
+        // After the generic news of AreaBosses, on the next tick.
         if (settings.get(TITLE)) context.scheduler().after(1, () -> {
             if (altar.current() == fight && settings.get(TITLE)) {
-                alerts.title(fight.late() ? "Superior Dragon here" : "SUPERIOR DRAGON",
+                alerts.toast("Superior Dragon", fight.late() ? "Already here" : "Just spawned",
                         fight.late() ? 2 : settings.get(TITLE_SECONDS));
             }
         });

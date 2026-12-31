@@ -37,7 +37,7 @@ class CreatureRoutesTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = module.features().stream().filter(f -> f.id().value().equals("fishing.creature_routes")).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new ModuleDescriptor(module.id(), module.dependsOn(), only));
+                new ModuleDescriptor(module.id(), module.dependsOn(), only)).showNotices();
         values = game.session().values();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.services().shareOffers().setKey("G");

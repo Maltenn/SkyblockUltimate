@@ -434,6 +434,22 @@ class AlertCenterTest {
     }
 
     @Test
+    void linesOfNewsGoToChatWhileSmallNoticesAreOff() {
+        List<String> news = quiet();
+        var eggs = alerts.forFeature(Id.of("world.hoppity_eggs"));
+        eggs.line("Supper egg respawns in 3m", 4);
+        advance(1);
+        assertEquals(Optional.empty(), values.get(AlertCenter.LINE));
+        assertEquals(List.of("world.hoppity_eggs: Supper egg respawns in 3m"), news);
+        eggs.asked("Tea timer done", 1);
+        assertEquals(Optional.of("Tea timer done"), values.get(AlertCenter.LINE));
+        eggs.urgent("Boss in ~5s", 1);
+        assertEquals(Optional.of("Boss in ~5s"), values.get(AlertCenter.LINE));
+        advance(1);
+        assertEquals(1, news.size());
+    }
+
+    @Test
     void whatThePlayerAskedACardForStillShows() {
         List<String> news = quiet();
         alerts.toast("Guild", "+70 Event EXP", 2);

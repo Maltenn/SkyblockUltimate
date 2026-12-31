@@ -4618,6 +4618,7 @@
           "title": "Area minibosses",
           "where": "Crypts, or The End for Extremists",
           "todo": [
+            "Turn on Area minibosses: Time until the next one",
             "Kill a Golden Ghoul or Voidling Extremist and stay",
             "Do it three times at one place, then walk to the next",
             "Leave the island and come back"
@@ -7937,6 +7938,34 @@
           "optional": true
         },
         {
+          "id": "activity",
+          "title": "What you are doing",
+          "where": "Torrhus Canyon, then Galatea",
+          "todo": [
+            "Arrive and walk past two Honeyhives",
+            "Loot one, then cut trees for two minutes",
+            "Press B, pick Honeyhives, press B again and pick Auto",
+            "Do a commission in the mines, then go fishing"
+          ],
+          "judge": [
+            "No hive mark or line before the first loot",
+            "Tree timers show after a few logs, hive marks go",
+            "One small card with coins per hour after a minute",
+            "The pick shows its line at once",
+            "The commission line starts with the first progress"
+          ],
+          "features": [
+            "qol-activity"
+          ],
+          "enable": [
+            "everyday.activity",
+            "foraging.honeyhive",
+            "foraging.tree_regrow",
+            "mining.commission_route"
+          ],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
@@ -10900,6 +10929,7 @@
             "Decay countdown matches the real losses",
             "Full and dropping alerts fire once",
             "Ferocity bonus shows the buff only",
+            "No small number pops up above the hotbar",
             "Note Fervor and Hollow symbols and lore lines"
           ],
           "features": [
