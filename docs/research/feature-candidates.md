@@ -80,10 +80,10 @@ Questions players still answer with websites and forum threads. First pass 2026-
 ### 17. Fishing: the way to both caps
 
 - **Evidence:** [July 2026](https://hypixel.net/threads/fishing-leveling.6128231/): how to reach 300 Fishing Speed and 100 Sea Creature Chance (replies could not be read). In a [thread of 30 December](https://hypixel.net/threads/anything-i-can-be-reccomended-to-do-pretty-lost.6187632/) the advice is to cap both first, for about 350M (their number). Thin.
-- **We have:** a tip over the cap (`SpeedCap`) and no gain past a cap in Missing upgrades (#1728, [how](upgrade-value.md#how-it-is-worked-out)).
-- **Left:** both stats by source, worn against the best stored set, the cheapest set of steps to each cap.
+- **We have:** a tip over the cap (`SpeedCap`) and no gain past a cap in Missing upgrades (#1728, [how](upgrade-value.md#how-it-is-worked-out)), and `/sbu fishing` for the cheapest set of steps on rod and worn gear to both caps (#1735, [how](../prices.md#fishing-caps-itemsfishing_caps)).
+- **Left:** both stats by source, worn against the best stored set.
 - **Text:** both totals are proven, the page with the sources of Sea Creature Chance is not.
-- **Risk:** the stats of a stored set without its set bonus would be a guess, and a set of steps needs one search over all pieces. Bait, weather and hotspots count apart.
+- **Risk:** the stats of a stored set without its set bonus would be a guess. Bait, weather and hotspots count apart.
 
 ### 6. Cheapest next SkyBlock Levels
 
@@ -150,8 +150,7 @@ Found by reading the code on 2026-12-31, none of it played or tested.
 
 | Where | What goes wrong |
 | --- | --- |
-| `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
-| The same odds | The log and the recipe book say from which tier a slayer drop comes and that Tier V needs Slayer 7 (#1732). The level of each single drop is still missing: our tables do not have it |
+| `DropOdds` and the recipe book | The log and the recipe book say from which tier a slayer drop comes and that Tier V needs Slayer 7 (#1732). The level of each single drop is still missing: our tables do not have it |
 
 ## Watch, do not build yet
 

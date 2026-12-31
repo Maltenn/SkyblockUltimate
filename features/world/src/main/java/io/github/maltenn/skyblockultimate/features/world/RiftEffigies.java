@@ -277,7 +277,7 @@ public final class RiftEffigies implements Feature {
                 if (next == null || slot.respawnAt < next.respawnAt) next = slot;
                 if (slot.soon(now, settings.get(SOON_SECONDS))) {
                     long left = row.seconds();
-                    alerts.line("Effigy " + slot.index + " in " + SkyblockCalendar.countdown(left), 3);
+                    alerts.asked("Effigy " + slot.index + " in " + SkyblockCalendar.countdown(left), 3);
                 }
             }
             if (show && !(slot.state == State.BROKEN && settings.get(HIDE_BROKEN))) marker(markers, slot, row);

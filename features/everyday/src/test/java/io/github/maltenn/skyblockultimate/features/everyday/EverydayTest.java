@@ -674,6 +674,8 @@ class EverydayTest {
         settings.set(EventTimers.REMIND_EARLIER, "2h; dark auction 10m, 5m");
         seconds(31);
         assertEquals(List.of("title Dark Auction in 10m", "sound PING"), harness.alerts());
+        assertEquals(List.of(), harness.newsInChat(), "turned on by name: a card, also while small notices are off");
+        assertTrue(values.get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("Dark Auction in 10m"));
         seconds(290);
         assertEquals(2, harness.alerts().size());
         harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");

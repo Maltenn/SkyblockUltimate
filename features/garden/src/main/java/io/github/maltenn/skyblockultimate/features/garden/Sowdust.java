@@ -109,7 +109,7 @@ public final class Sowdust implements Feature {
             session.below = 0;
             triggers.fire(REACHED, Map.of("goal", goal, "balance", reading.amount()));
             if (!settings.get(GOAL_ALERT)) return;
-            alerts.notice(Ui.SOWDUST, "Sowdust goal reached · " + GardenHud.compact(goal), 3);
+            alerts.asked(Ui.SOWDUST, "Sowdust goal reached · " + GardenHud.compact(goal), 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }

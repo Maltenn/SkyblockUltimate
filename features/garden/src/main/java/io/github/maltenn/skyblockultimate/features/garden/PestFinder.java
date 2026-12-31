@@ -292,7 +292,7 @@ public final class PestFinder implements Feature {
             changes(Set.of(), List.of());
             triggers.fire(Id.of("garden.pests_clear"), Map.of("plots_cleared", cleared));
             if (settings.get(CLEAR_TITLE)) {
-                alerts.notice(GardenHud.PEST_ICON, "Garden clear", 1.5);
+                alerts.asked(GardenHud.PEST_ICON, "Garden clear", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         }

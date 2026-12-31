@@ -148,6 +148,64 @@ class IceFillTest {
         assertEquals(25L, values.get(LEFT).orElseThrow());
     }
 
+    /** The tiles of the drawn route, as places on the five wide floor. */
+    private List<Integer> route() {
+        var tiles = new ArrayList<Integer>();
+        for (var line : lines()) tiles.add(tile(line.from()));
+        tiles.add(tile(lines().getLast().to()));
+        return tiles;
+    }
+
+    private static int tile(Vec3 at) {
+        return (int) (at.x() + 2 - .5) + 5 * (int) (at.z() - 4 - .5);
+    }
+
+    @Test
+    void runningOverSeveralTilesBetweenTwoReadsKeepsTheRoute() {
+        var off = listen("off_route");
+        open();
+        scan(0, 65, 4, floor(5, true, Set.of(), Set.of()));
+        var route = route();
+        assertEquals(25, route.size());
+        for (int at = 0; at < 24; ) {
+            int next = at + 1;
+            while (next < 24 && next - at < 3 && steps(route.get(at), route.get(next + 1)) == next + 1 - at) next++;
+            at = next;
+            // The ice under the last two tiles has not changed yet.
+            scan(route.get(at) % 5 - 2, 65, 4 + route.get(at) / 5,
+                    floor(5, true, Set.of(), Set.copyOf(route.subList(0, Math.max(0, at - 1)))));
+            assertEquals(24L - at, values.get(LEFT).orElseThrow());
+            assertEquals(at == 24 ? "done" : "route", values.get(STATE).orElseThrow());
+            if (at < 24) assertEquals(route.subList(at, 25), route());
+        }
+        assertEquals(List.of(), off);
+    }
+
+    private static int steps(int a, int b) {
+        return Math.abs(a % 5 - b % 5) + Math.abs(a / 5 - b / 5);
+    }
+
+    @Test
+    void anotherWayAroundACornerIsNoticed() {
+        var off = listen("off_route");
+        open();
+        scan(0, 65, 4, floor(5, true, Set.of(), Set.of()));
+        var route = route();
+        int corner = 1;
+        while (steps(route.get(corner - 1), route.get(corner + 1)) != 2
+                || route.get(corner + 1) % 5 == route.get(corner - 1) % 5
+                || route.get(corner + 1) / 5 == route.get(corner - 1) / 5) corner++;
+        for (int i = 1; i < corner; i++) {
+            scan(route.get(i) % 5 - 2, 65, 4 + route.get(i) / 5, floor(5, true, Set.of(), Set.copyOf(route.subList(0, i))));
+        }
+        int before = route.get(corner - 1), after = route.get(corner + 1);
+        int other = before + after - route.get(corner);
+        var walked = new HashSet<>(route.subList(0, corner));
+        walked.add(other);
+        scan(after % 5 - 2, 65, 4 + after / 5, floor(5, true, Set.of(), walked));
+        assertEquals(1, off.size());
+    }
+
     @Test
     void noRouteAndOldRecordings() {
         open();

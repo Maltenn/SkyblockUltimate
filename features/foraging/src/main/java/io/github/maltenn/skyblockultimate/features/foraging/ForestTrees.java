@@ -173,7 +173,9 @@ final class ForestTrees {
 
     /** Cutting a guarded tree costs a fine and skipping one costs nothing, so when in doubt it stays guarded. */
     private void guard(ForestTree tree, Vec3 player, long passed, Predicate<ForestTree> clear) {
-        for (var at : orders) {
+        // Every tree with each reading of the name tags: no iterator.
+        for (int i = 0; i < orders.size(); i++) {
+            var at = orders.get(i);
             if (side(at, tree.place) <= ORDER && Math.abs(at.y() - tree.place.y()) <= 18 && nearest(at) == tree) {
                 tree.guarded = true;
                 tree.bare = 0;

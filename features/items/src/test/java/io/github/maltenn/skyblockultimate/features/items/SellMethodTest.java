@@ -72,14 +72,14 @@ class SellMethodTest {
         assertEquals("Best sale: Instant sell 98.8", lines(1).getLast().text());
         harness.prices().bazaarBook("GEM", new io.github.maltenn.skyblockultimate.api.price.BazaarBook(
                 List.of(), List.of(), 900, 50, Instant.EPOCH));
-        assertEquals("Best sale: Sell offer 118.5 (+19.8 vs instant sell)", lines(1).getLast().text());
+        assertEquals("Best sale: Sell offer 118.5 (+19.8 vs instant)", lines(1).getLast().text());
         assertTrue(lines(64).getLast().text().startsWith("Best sale: Instant sell 6"), lines(64).toString());
     }
 
     @Test
     void offerFollowsRawPricesAndSharesStackSetting() {
-        assertEquals(new TooltipLine("Best sale: Sell offer 118.5 (+19.8 vs instant sell)", TooltipLine.GREEN), lines(1).getLast());
-        assertEquals(new TooltipLine("Best sale: Sell offer 474 (+79 vs instant sell)", TooltipLine.GREEN), lines(4).getLast());
+        assertEquals(new TooltipLine("Best sale: Sell offer 118.5 (+19.8 vs instant)", TooltipLine.GREEN), lines(1).getLast());
+        assertEquals(new TooltipLine("Best sale: Sell offer 474 (+79 vs instant)", TooltipLine.GREEN), lines(4).getLast());
         settings.set(PriceTooltips.STACK, false);
         assertEquals(lines(1), lines(4));
         settings.set(SellMethod.TOOLTIP, false);

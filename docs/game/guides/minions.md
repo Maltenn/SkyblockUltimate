@@ -26,7 +26,7 @@ You craft it from that item (80 for Tier I, with the first collection tier), and
 6. **Then the island-wide boosts:** the matching crystal, a Beacon, a Postcard, the right pet.
 7. **Leave Flycatchers, Infusions and Free Wills for last.** They cost millions per minion and take years to pay back on an ordinary one.
 8. **Best sellers on 2026-12-24:** Tropical Fish, Squid, Spruce, Ghast and Pufferfish. The fish are two weeks old, so check the price the day you buy.
-9. **Until 2026-12-30 17:55 UTC:** Lukas sells the Tier XII stones for Clay and Cod, then not again before 2027-02-25. Until the end of December Einary sells Snow XII and Ice XII. See [Tier XII](#tier-xii).
+9. **Sellers that come and go:** Lukas, with the Tier XII stones for Clay and Cod, is gone until 2027-02-25. Until the end of December, and in every Late Winter, Einary sells Snow XII and Ice XII. See [Tier XII](#tier-xii).
 
 ## How a minion works
 
@@ -139,7 +139,8 @@ Costs **2,000,000 coins** unless noted, the Tier XI minion and the listed materi
 | Frog Prince | Lotus Atoll, a sea creature from Fishing X | Lily Pad stone, 1% drop; about 1 in 400 catches is a Frog Prince |
 | Museum milestone 10 | crafting recipe | Flower |
 
-- **Year of the Seal:** 2026-12-25 13:55 to 12-30 17:55 UTC, then again two months later, from 2027-02-25 ([events-calendar.md](events-calendar.md#year-of-the-seal-witch-and-pig)).
+- **Year of the Seal:** over since 2026-12-30 17:55 UTC. The next runs from 2027-02-25 13:55 to 03-02 17:55 ([events-calendar.md](events-calendar.md#year-of-the-seal-witch-and-pig)).
+- **Mycelium and Red Sand need reputation for every tier,** with the Mages or the Barbarians: 500 for Tier I, 1,000, 1,500, 2,000 and 3,000 up to V, 4,000, 5,500, 6,500, 7,500 and 9,000 up to X, 10,000 for XI and 12,000 for XII (Minecraft Wiki, Red Sand Minion 907093 and Mycelium Minion, read 2026-12-31).
 - **Missed the seller?** The upgrade **stones** are traded on the Bazaar, in their own group since 0.28. Einary, Tony, Bulvar and the Crimson shops sell the minion itself, so there is no stone for those.
 
 **No Tier XII:** Cave Spider, Creeper, Enderman, End Stone, Gravel, Inferno, Pufferfish, Salmon, Sand, Skeleton, Slime, Spider, Sponge, Squid, Tropical Fish, Vampire,

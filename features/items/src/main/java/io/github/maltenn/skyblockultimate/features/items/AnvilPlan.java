@@ -85,6 +85,13 @@ final class AnvilPlan {
             int r = right.enchantments().getOrDefault(id, 0);
             if (l == result && r == 0) continue;
             Kind kind;
+            String gone = l == 0 ? displaced(id, left, preview) : "";
+            if (!gone.isEmpty()) {
+                boolean ultimate = gone.startsWith("ultimate_");
+                steps.add(new Step(id, ultimate ? left.enchantments().get(gone) : l, r, result,
+                        ultimate ? Kind.REPLACES_ULTIMATE : Kind.CONFLICT, gone));
+                continue;
+            }
             if (l == 0) kind = Kind.ADD;
             else if (l == r && result > l) kind = Kind.UPGRADE;
             else if (result > l) kind = Kind.RAISE;
@@ -92,7 +99,26 @@ final class AnvilPlan {
             else kind = Kind.AT_CAP;
             steps.add(new Step(id, l, r, result, kind));
         }
+        // A preview that still equals the left item may only be late, so it says nothing about the book.
+        if (!preview.enchantments().equals(left.enchantments())) {
+            for (var entry : new TreeMap<>(right.enchantments()).entrySet()) {
+                String id = entry.getKey();
+                if (preview.enchantments().containsKey(id)) continue;
+                int l = left.enchantments().getOrDefault(id, 0);
+                steps.add(new Step(id, l, entry.getValue(), l, Kind.NOT_COMBINABLE));
+            }
+        }
         return new Plan(List.copyOf(steps), true);
+    }
+
+    /** The enchantment of the left item that the new one pushes out, or empty. */
+    private static String displaced(String id, SkyblockItem left, SkyblockItem preview) {
+        for (String old : left.enchantments().keySet()) {
+            if (preview.enchantments().containsKey(old)) continue;
+            if (id.startsWith("ultimate_") && old.startsWith("ultimate_")
+                    || CONFLICTS.stream().anyMatch(pair -> pair.contains(id) && pair.contains(old))) return old;
+        }
+        return "";
     }
 
     private static String name(String id) {

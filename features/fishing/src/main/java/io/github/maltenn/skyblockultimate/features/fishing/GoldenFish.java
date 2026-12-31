@@ -291,7 +291,7 @@ public final class GoldenFish implements Feature {
     }
 
     private void announce(String text, Alerts.Sound sound) {
-        if (settings.get(TITLE)) alerts.notice("minecraft:tropical_fish", text, 2);
+        if (settings.get(TITLE)) alerts.asked("minecraft:tropical_fish", text, 2);
         else alerts.urgent(text, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }
@@ -321,7 +321,7 @@ public final class GoldenFish implements Feature {
         session.opened = false;
         publish(now);
         if (settings.get(RECAST_WARN_SECONDS) > 0) {
-            alerts.line("Golden Fish clock reset: no lava cast for " + format(limits.recast()), 3);
+            alerts.asked("Golden Fish clock reset: no lava cast for " + format(limits.recast()), 3);
         }
         triggers.fire(Id.of("fishing.golden_lost"), Map.of("elapsed", elapsed));
         return true;

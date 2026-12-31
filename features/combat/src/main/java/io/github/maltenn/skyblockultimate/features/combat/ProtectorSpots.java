@@ -12,7 +12,7 @@ final class ProtectorSpots {
     static final Set<String> HEADS = Set.of("minecraft:player_head", "minecraft:player_wall_head");
     static final List<Spot> ALL = List.of(
             new Spot("South", -649, -219), new Spot("East", -644, -269),
-            new Spot("Centre", -689, -273), new Spot("West", -727, -284),
+            new Spot("Center", -689, -273), new Spot("West", -727, -284),
             new Spot("North-east", -639, -328), new Spot("North", -678, -332));
 
     private ProtectorSpots() {}

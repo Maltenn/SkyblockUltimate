@@ -180,6 +180,36 @@ class NpcDialogueTest {
         return page.shown();
     }
 
+    /** The same words in a wider font: what fitted a row before would end outside the box. */
+    @Test
+    void anotherFontBreaksTheWordsAgain() {
+        d.setInstant(true);
+        d.offer("Farmer Jon", "The farms are just past the village, and the wheat out east is ready to cut.", 0);
+        var page = new DialogueView.Page();
+        shown(page, 0);
+        float before = page.shown();
+        var narrow = new FixedWidthMeasurer();
+        var wide = new io.github.maltenn.skyblockultimate.core.ui.TextMeasurer() {
+            @Override
+            public float width(String text, io.github.maltenn.skyblockultimate.core.ui.TextStyle style) {
+                return narrow.width(text, style) * 1.5f;
+            }
+
+            @Override
+            public float lineHeight() {
+                return narrow.lineHeight();
+            }
+
+            @Override
+            public float lineHeight(io.github.maltenn.skyblockultimate.core.ui.TextStyle style) {
+                return narrow.lineHeight(style);
+            }
+        };
+        DialogueView.paint(new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter(), Themes.MODERN, wide, d, page,
+                480, 270, DialogueView.Place.OVER_HOTBAR, "Enter", 10_000, true);
+        assertTrue(page.shown() > before, before + " rows, then " + page.shown());
+    }
+
     @Test
     void theNameStandsInCapsAndALongOneIsCut() {
         d.offer("Farmer Jon", "Welcome!", 0);

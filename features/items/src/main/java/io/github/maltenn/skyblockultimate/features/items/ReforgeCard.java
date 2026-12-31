@@ -130,8 +130,9 @@ final class ReforgeCard {
     private static void best(List<Element> rows, List<Option> options, boolean costs, boolean one,
                              Map<Element, Reforge> parts, StoneSource source) {
         var useful = options.stream().filter(o -> !o.allowed() || !o.diff().isEmpty() || !o.extra().isEmpty()).toList();
-        for (var option : useful.subList(0, Math.min(SHOWN, useful.size()))) add(rows, option, costs, one, parts, source);
-        if (useful.size() > SHOWN) rows.add(Ui.hint("+" + (useful.size() - SHOWN) + " more"));
+        int shown = Ui.shown(useful.size(), SHOWN);
+        for (var option : useful.subList(0, shown)) add(rows, option, costs, one, parts, source);
+        if (useful.size() > shown) rows.add(Ui.hint("+" + (useful.size() - shown) + " more"));
     }
 
     /** One stat is named by the card's chip. Two are named on a line of their own. */
@@ -155,7 +156,9 @@ final class ReforgeCard {
             // From the left, and in one line where nothing stands on the right.
             if (!cost.isEmpty()) choice(rows, Ui.row(name, cost), option, parts);
             else spans.addFirst(Span.of(name + "  "));
-            choice(rows, Ui.flat(spans.toArray(Span[]::new)), option, parts);
+            // A stone such as Withered has no stats of its own, only what it does.
+            if (spans.isEmpty()) choice(rows, Ui.hint(option.extra()), option, parts);
+            else choice(rows, Ui.flat(spans.toArray(Span[]::new)), option, parts);
         }
     }
 

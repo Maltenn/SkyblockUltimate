@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -87,6 +89,32 @@ class SlayerRngTest {
 
     private static final String[] MATCHA = {"Selected Drop", "Matcha Dye", "", "Progress: 10.5%",
             "                          2,631,638/25M", "", "Click to view!"};
+
+    private Optional<String> matcha() {
+        return DropOdds.meter(values, "Revenant Horror IV", "DYE_MATCHA", "Matcha Dye");
+    }
+
+    @Test
+    void confirmedMeterFollowsTheProfileAndStopsWithTheReader() {
+        menu("Slayer", button("Revenant Horror", MATCHA));
+        assertEquals(Optional.of("RNG meter 10%"), matcha());
+        boss();
+        assertEquals(Optional.of("RNG meter 10%, full in about 13,556 bosses like your last"), matcha());
+        var beforeWarp = matcha();
+        warp("mini2B");
+        assertEquals(beforeWarp, matcha());
+        game.warp("mini3C", "hub", "Banana", "11111111-1111-1111-1111-111111111111");
+        assertTrue(matcha().isEmpty());
+        menu("Slayer", button("Revenant Horror", MATCHA));
+        assertTrue(matcha().isPresent());
+        var enabled = Setting.toggle("combat.slayer.enabled", true);
+        settings.set(enabled, false);
+        game.kernel().features().refresh();
+        assertTrue(matcha().isEmpty());
+        settings.set(enabled, true);
+        game.kernel().features().refresh();
+        assertTrue(matcha().isEmpty(), "the saved reading could be stale");
+    }
 
     @Test
     void readsTheSelectedDropOfTheLiveMeterMenu() {

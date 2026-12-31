@@ -72,6 +72,8 @@ public final class IceFill implements Feature {
     private IceBoard board;
     private Cell standing;
     private final Set<Cell> footsteps = new HashSet<>();
+    /** Tiles of the route run over between two reads. The ice there may still have to change. */
+    private final Set<Cell> crossed = new HashSet<>();
     private List<Cell> path = List.of();
     private int remaining;
     private String status = "waiting";
@@ -183,6 +185,7 @@ public final class IceFill implements Feature {
         board = null;
         standing = null;
         footsteps.clear();
+        crossed.clear();
         path = List.of();
         number.clear();
         left.clear();
@@ -268,20 +271,26 @@ public final class IceFill implements Feature {
         if (next.equals(board) && Objects.equals(standing, here)) return;
         if (!same || reset || here == null && standing != null) {
             footsteps.clear();
+            crossed.clear();
             path = List.of();
             cancelWarning();
         }
         if (!same || reset || standing == null && here != null) entered = time.millis();
         boolean moved = here != null && !here.equals(standing);
-        boolean wrong = moved && !path.isEmpty() && !here.equals(path.getFirst())
-                && (path.size() < 2 || !here.equals(path.get(1)));
+        if (same && !reset && !crossed.isEmpty() && elsewhere(next)) {
+            for (var c : crossed) if (next.tile(c) == Tile.FREE) footsteps.remove(c);
+            crossed.clear();
+        }
+        int run = moved ? along(here, next) : -1;
+        boolean wrong = moved && !path.isEmpty() && run < 0;
         standing = here;
         board = next;
+        for (int i = 0; i < run; i++) if (footsteps.add(path.get(i))) crossed.add(path.get(i));
+        if (run > 0) path = path.subList(run, path.size());
         if (here != null && board.tile(here) != Tile.BLOCKED) footsteps.add(here);
         remaining = Collections.frequency(board.tiles(), Tile.FREE);
         for (var c : footsteps) if (board.tile(c) == Tile.FREE) remaining--;
         Cell from = here == null ? board.entry() : here;
-        if (path.size() > 1 && path.get(1).equals(from)) path = path.subList(1, path.size());
         if (!valid(from)) {
             var result = IceRoute.solve(board, from, footsteps, IceRoute.BUDGET);
             path = result.route();
@@ -314,6 +323,37 @@ public final class IceFill implements Feature {
         }
         state.set(status);
         redraw();
+    }
+
+    /**
+     * How far along the route this tile is, or -1 when the player left it. Positions come every few ticks, so somebody who runs
+     * is several tiles further each time. A tile beside them that the route only reaches later is not on their way.
+     */
+    private int along(Cell here, IceBoard next) {
+        int run = path.indexOf(here);
+        if (run < 2) return run;
+        var from = path.getFirst();
+        if (Math.abs(here.x() - from.x()) + Math.abs(here.z() - from.z()) != run) return -1;
+        var way = path.subList(0, run);
+        for (int i = 0; i < next.tiles().size(); i++) {
+            var c = new Cell(i % next.n(), i / next.n());
+            if (fresh(c, next) && !way.contains(c) && !c.equals(here)) return -1;
+        }
+        return run;
+    }
+
+    /** Whether the ice shows a way that is not the one we took for granted. */
+    private boolean elsewhere(IceBoard next) {
+        for (int i = 0; i < next.tiles().size(); i++) {
+            var c = new Cell(i % next.n(), i / next.n());
+            if (fresh(c, next) && !path.contains(c)) return true;
+        }
+        return false;
+    }
+
+    /** Walked on since the last read, without a step of the player there that we know of. */
+    private boolean fresh(Cell c, IceBoard next) {
+        return next.tile(c) == Tile.WALKED && board.tile(c) == Tile.FREE && !footsteps.contains(c);
     }
 
     private void cancelWarning() {

@@ -275,7 +275,7 @@ public final class FossilProfit implements Feature {
             if (r.fossil()) {
                 triggers.fire(Id.of("mining.fossil_profit_fossil"), Map.of("fossil", r.name(), "count", r.count()));
                 if (settings.get(FOSSIL_ALERT) && !(valuable && settings.get(VALUABLE_ALERT))) {
-                    alerts.notice("CLAW_FOSSIL|minecraft:bone", r.name() + "!", 3);
+                    alerts.asked("CLAW_FOSSIL|minecraft:bone", r.name() + "!", 3);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }

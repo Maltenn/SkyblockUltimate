@@ -106,8 +106,7 @@ final class ShardCatalog {
         if (shard == null || shard.sources().isEmpty()) return List.of();
         String here = Islands.id(island);
         var from = shard.from(here);
-        // One hidden line needs as much room as saying so.
-        int shown = from.size() <= most + 1 ? from.size() : most;
+        int shown = Ui.shown(from.size(), most);
         var rows = new ArrayList<Element>();
         for (var source : from.subList(0, shown)) {
             rows.add(Ui.row(source.who(), source.place() + (source.on(here) ? " · here" : "")));

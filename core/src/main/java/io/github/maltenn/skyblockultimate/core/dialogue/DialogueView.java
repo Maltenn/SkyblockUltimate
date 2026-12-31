@@ -212,6 +212,8 @@ public final class DialogueView {
         private static final double EASE_MS = 70;
         private String text = "";
         private float width;
+        /** How wide the text is in the font it was broken for: another look brings another font. */
+        private float drawn;
         private List<String> rows = List.of();
         private float shown = 1;
         private float top;
@@ -229,9 +231,11 @@ public final class DialogueView {
             float targetBelow = DialogueView.below(dialogue.answers(), textWidth, measure);
             int before = most;
             most = targetBelow == 0 ? MOST_ROWS : most(place, screenHeight, targetBelow);
-            if (!dialogue.text().equals(text) || textWidth != width || most != before) {
+            float wide = measure.width(dialogue.text(), TextStyle.BODY);
+            if (!dialogue.text().equals(text) || textWidth != width || wide != drawn || most != before) {
                 text = dialogue.text();
                 width = textWidth;
+                drawn = wide;
                 rows = page(text, width, measure);
                 question = false;
                 if (targetBelow > 0 && rows.size() > most) {

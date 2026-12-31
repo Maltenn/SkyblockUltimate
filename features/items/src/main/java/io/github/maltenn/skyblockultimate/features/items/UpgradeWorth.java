@@ -136,6 +136,15 @@ final class UpgradeWorth {
         this.frame = frame;
     }
 
+    // Keep the actual signed differences even on gear normally judged for another job.
+    private boolean planning;
+
+    static UpgradeWorth fishing(SkyblockItem item) {
+        var worth = new UpgradeWorth(item, "fishing", Data.JOBS.get("fishing"), null, StatCaps.NONE);
+        worth.planning = true;
+        return worth;
+    }
+
     static UpgradeWorth of(SkyblockItem item, String type) {
         return of(item, type, StatCaps.NONE);
     }
@@ -201,6 +210,7 @@ final class UpgradeWorth {
     }
 
     Gain stats(Map<String, Double> more) {
+        if (planning) return new Gain(0, 0, "", Map.copyOf(more));
         if (frame != null) return own(more);
         var sum = new Sum();
         for (var stat : more.entrySet()) sum.add(stat.getKey(), stat.getValue());
@@ -359,6 +369,7 @@ final class UpgradeWorth {
     }
 
     Gain stat(String stat, double amount) {
+        if (planning) return stats(Map.of(stat, amount));
         if (frame != null) return own(Map.of(stat, amount));
         var sum = new Sum();
         sum.add(stat, amount);
@@ -369,6 +380,11 @@ final class UpgradeWorth {
     Optional<Gain> book(String id, int from, int to) {
         var effects = Data.BOOKS.get(id);
         if (effects == null || !known()) return Optional.empty();
+        if (planning) {
+            var more = new HashMap<String, Double>();
+            for (Effect effect : effects) more.merge(effect.stat(), effect.at(to) - effect.at(from), Double::sum);
+            return Optional.of(stats(more));
+        }
         if (frame != null) {
             // Its bonus is on fish, not on hits.
             if (id.equals("ultimate_bobbin_time")) return Optional.of(Gain.NONE);
@@ -420,9 +436,15 @@ final class UpgradeWorth {
 
     /** One gem in a slot, in place of another of its kind when {@code from} is not empty. */
     Gain gem(String gem, String from, String to) {
+        return gem(gem, from, to, false);
+    }
+
+    Gain gem(String gem, String from, String to, boolean raised) {
         String stat = Data.GEM_STATS.get(gem);
         if (stat == null) return Gain.NONE;
-        return stat(stat, gemAmount(gem, to, rarity()) - (from.isEmpty() ? 0 : gemAmount(gem, from, rarity())));
+        Rarity tier = rarity();
+        if (raised && tier.ordinal() + 1 < Rarity.values().length) tier = ReforgeTable.tier(Rarity.values()[tier.ordinal() + 1]);
+        return stat(stat, gemAmount(gem, to, tier) - (from.isEmpty() ? 0 : gemAmount(gem, from, tier)));
     }
 
     /** The stats of a reforge, with the part that grows with the Catacombs level. */
@@ -445,19 +467,23 @@ final class UpgradeWorth {
      * when it has none yet. Empty when nobody can say what the reforge gives there.
      */
     Optional<Gain> rarityUp() {
+        return rarityUp(ReforgeAdvice.current(item));
+    }
+
+    Optional<Gain> rarityUp(Optional<Reforge> current) {
         if (!known()) return Optional.empty();
         if (utility()) return Optional.of(Gain.NONE);
         Rarity now = rarity();
         if (now.ordinal() + 1 >= Rarity.values().length) return Optional.empty();
         Rarity next = ReforgeTable.tier(Rarity.values()[now.ordinal() + 1]);
-        var reforge = ReforgeAdvice.current(item);
-        if (reforge.isEmpty() && item.reforge().isEmpty()) {
+        var reforge = current;
+        if (!planning && reforge.isEmpty() && item.reforge().isEmpty()) {
             reforge = ReforgeJobs.row(item, job).flatMap(row -> java.util.stream.Stream.concat(row.stones().stream(),
                     row.rolls().stream()).map(ReforgeJobs.Pick::reforge).findFirst());
         }
-        if (reforge.isEmpty()) return Optional.empty();
-        var before = ReforgeTable.stats(reforge.get(), now);
-        var after = ReforgeTable.stats(reforge.get(), next);
+        if (reforge.isEmpty() && !planning) return Optional.empty();
+        var before = reforge.isEmpty() ? Optional.of(Map.<String, Double>of()) : ReforgeTable.stats(reforge.get(), now);
+        var after = reforge.isEmpty() ? Optional.of(Map.<String, Double>of()) : ReforgeTable.stats(reforge.get(), next);
         if (before.isEmpty() || after.isEmpty()) return Optional.empty();
         var more = new HashMap<>(after.get());
         before.get().forEach((stat, amount) -> more.merge(stat, -amount, Double::sum));
@@ -471,7 +497,7 @@ final class UpgradeWorth {
 
     /** What a star gives in percent of the piece's own stats. A dungeon item gets two outside of the Catacombs. */
     double star(double inside) {
-        return frame != null && !frame.dungeon() ? Math.min(2, inside) : inside;
+        return planning || frame != null && !frame.dungeon() ? Math.min(2, inside) : inside;
     }
 
     /** More of what the piece has of its own, as a star gives. Empty when its stats are not known. */

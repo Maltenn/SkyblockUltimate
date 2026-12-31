@@ -725,9 +725,9 @@ Set a key to return to island spawn with `/sbu key when 1 winter.reindrake_activ
 The mod never warps on its own. Outside the island, `everyday.season_locked.enabled` adds
 an opening countdown to seasonal lock messages at most once per name every 30 seconds.
 
-**Settings** under `everyday.winter.` apply immediately. `hud`, `defense_card`,
-`close_alert` and `reindrake_alert` start on. `wave_alert`, `sound` and `reindrake_own`
-start off. Set `close_card_minutes` (0–120), `close_alert_minutes` (1–60, default 5)
+**Settings** under `everyday.winter.` apply immediately. `hud`, `close_alert` and
+`reindrake_alert` start on. `defense_card` (the scoreboard says the wave and the damage already),
+`wave_alert`, `sound` and `reindrake_own` start off. Set `close_card_minutes` (0–120), `close_alert_minutes` (1–60, default 5)
 and `reindrake_seconds` (15–600).
 
 **Values** under `winter.` include `workshop_closes_in` in seconds when known,

@@ -309,7 +309,9 @@ public final class ChatAlerts implements Feature, RareDrops.Listener {
         if (!announced(line) || line.item().equals(TREASURE_DYE) || routine(drop, seen)) return;
         String words = text(settings, TITLE_TEXT), news = OneVoice.drop(line.item());
         Runnable notice = () -> {
-            alerts.notice("minecraft:nether_star", DropTemplate.fill(words, fields), 3);
+            String shown = DropTemplate.fill(words, fields);
+            if (listed(ALWAYS, line)) alerts.asked("minecraft:nether_star", shown, 3);
+            else alerts.notice("minecraft:nether_star", shown, 3);
             voice.tell(news);
         };
         // The Collection log may be about to show this drop. What the player asked for by name or in own words stays.

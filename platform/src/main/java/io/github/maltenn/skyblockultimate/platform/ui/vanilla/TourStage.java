@@ -328,7 +328,7 @@ public final class TourStage {
             list.replay(out);
             if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
                 Season season = Season.on(LocalDate.now());
-                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, 0);
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width(), 7, false, true, 0);
             }
             out.popTransform();
             out.withEdge(null);
@@ -345,7 +345,7 @@ public final class TourStage {
                 boolean badge = look == CardLook.BADGE;
                 float inset = badge ? CardLook.BADGE_OUT : 0;
                 out.pushTransform(inset, inset, 1);
-                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width() - inset, i == 0 ? 7 : 4 + inset, badge, i);
+                edges.paint(out, season == null ? Season.CHRISTMAS : season, size.width() - inset, i == 0 ? 7 : 4 + inset, badge, true, i);
                 out.popTransform();
             }
             out.popTransform();

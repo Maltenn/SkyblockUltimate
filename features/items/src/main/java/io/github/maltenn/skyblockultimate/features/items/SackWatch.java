@@ -399,7 +399,7 @@ public final class SackWatch implements Feature {
                 }
                 alerts.chat(message, detail.toString());
             }
-            default -> alerts.notice("minecraft:chest", message, 3);
+            default -> alerts.asked("minecraft:chest", message, 3);
         }
         String sound = settings.get(SOUND);
         if (!sound.equals("off")) alerts.sound(stall ? Alerts.Sound.WARNING : crossing ? Alerts.Sound.LEVEL_UP

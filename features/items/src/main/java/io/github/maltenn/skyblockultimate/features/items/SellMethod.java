@@ -114,7 +114,7 @@ public final class SellMethod implements Feature {
         boolean instant = q.best().equals(SellQuote.INSTANT);
         String text = "Best sale: " + label(q.best()) + " " + Format.coins(q.total());
         if (!instant && q.gain() > 0) {
-            String other = q.best().equals(SellQuote.NPC) ? "Bazaar" : comparison(q.second());
+            String other = q.best().equals(SellQuote.NPC) ? "Bazaar" : q.second().equals(SellQuote.INSTANT) ? "instant" : comparison(q.second());
             text += " (+" + Format.coins(q.gain()) + " vs " + other + ")";
         }
         return List.of(new TooltipLine(text, instant ? TooltipLine.GRAY : TooltipLine.GREEN));

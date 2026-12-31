@@ -43,7 +43,7 @@ public final class LevelTasks implements Feature {
         if (read.need() == 0) return;
         title = menu.title();
         var rows = new ArrayList<Element>();
-        int max = settings.get(ROWS).intValue();
+        int max = Ui.shown(read.tasks().size(), settings.get(ROWS).intValue());
         read.tasks().stream().limit(max).forEach(task ->
                 rows.add(Ui.row(task.name(), Format.signed(task.left()))));
         if (read.tasks().size() > max) rows.add(Ui.hint("+" + (read.tasks().size() - max) + " more"));

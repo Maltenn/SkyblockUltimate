@@ -326,10 +326,20 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **Lists on cards (#1703, 2026-12-31):** a list never ends with "+1 more": ask `Ui.shown`. Names on marks further than 32 blocks are small on purpose (Marc). A new season
+  of the holiday edge (`SeasonEdge`) stays above a card's first row. What another player wrote silences only a notice made from that very line (`ToldInChat`).
+- **Said twice (#1703, 2026-12-31):** `SaidTwiceTest` in `bench` compares cards with the scoreboard, island by island. It cannot see what needs a place in the world: look at the `in_play` pictures for that.
+  A made-up scoreboard has at most 15 lines.
+- **Advice and tables of December 31:** `slayer_drops.csv` (`SlayerDrops`) is the one table of slayer drops: change it there and in `docs/game/combat-slayers.md` (#1730). Price divided by XP goal ranks any
+  RNG meter; its bonus to the chosen drop comes from `DropOdds.meter`, never added to Magic Find ([how](docs/drop-chances.md)). The slayer level of each single drop is not proven either (`DropOdds`); the Minecraft Wiki may not be used for it (#1732).
+  A crop never farmed is guessed only in `CropPace`, the Forge's idle time comes from `ForgeAdvice.idle`, storage chests of a plan from `MinionPlans.bought`.
+- **Upgrade pages (#1731, #1735, 2026-12-31):** `/sbu damage alive` ranks for a `PlayerGoal` (`DamageModel` or `LifeModel`): a new kind of step needs both answers ([how](docs/research/damage-page.md#staying-alive)).
+  `/sbu fishing` searches one set for both caps ([how](docs/prices.md#fishing-caps-itemsfishing_caps)): fishing totals come from `StatReading.fishing`, alternatives that exclude each other stay together in `FishingSteps`.
+  Neither is tried live.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
 - **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
-  player turned on by name, `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
+  player turned on by name (with an icon it is a card; never `notice` for these), `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
   `ReplayHarness.showNotices()`. Kills left until a slayer boss and miniboss return labels are off by default.
   Small stats above the hotbar are left out: [quiet-screen.md](docs/quiet-screen.md#pop-ups).
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
@@ -424,6 +434,25 @@ Read the last one before picking up anything the other side started.
 - **Party finder (#100, Marc 2026-12-30):** server and live connection (`tools/backend`, `PartyLink`, experimental `api.online.PartyFinder`) are here, not deployed; the screen is closed client
   code and never enters this repository. One key press of the leader sends one `/party invite`, nothing invites, accepts or kicks by itself ([backend.md](docs/backend.md#party-finder-live-2026-12-30-issue-100)).
   A new activity also goes into `tools/discord/src/backend-admin.js`.
+
+- **From the notes of December 30 and 31:**
+  - F3 is our board ([f3.md](docs/design/f3.md)): what we draw at a screen edge asks `DebugView.covers`; never list lines of other mods.
+  - Autopet ([how](docs/everyday.md#autopet-rules-everydaypet_checkrules)): a trigger no recording has is never judged; a new one goes into `AutopetPatterns` and `Rule.known()`. `OwnedPets` says a pet is missing only after every page was read.
+  - `/sbu doubles`: a new, renamed or removed feature that SkyHanni, Skyblocker or SBO has too changes its row in `overlaps.tsv` ([how](docs/other-mods.md)). The old item look is left to Detexturify and PackDisabler.
+  - Crimson quests: a new need is a step in `QuestNeeds`, a place a row in `tools/combat/build_quest_spots.py`. The profile line comes seconds after the first tab list: what began before it survives the reload.
+  - One place per question: where an item lies `StoragePlaces` or `KitFinder`; what became of it `LostSearch`; where to get it `MaterialWays` (`gather.tsv`); which island chest is open `OpenChest`; what the Museum misses `MuseumReading`; a chance with Magic Find `DropOdds`; Magic Find `MagicFind.READING`; what a day's amount costs `SkillMarket`; what opens a recipe `CraftNeeds`; what a minion makes `MinionYield`; gains and losses of gear `UpgradeWorth.changes`; stat caps `StatReading.caps`; Fishing Speed caps `FishingCaps`; more damage `DamagePlan.Builder`; an armor color `PieceColor` and `ColorDistance`.
+  - A menu that keeps items on pages or in sets goes into `LostPlace.KEEPS`, or what is put there counts as lost. Never save a menu title: it can hold a player's name. Only the first `InventorySnapshot` after a menu closed says what the player has.
+  - Rates per hour use `PayClock` where gains lie over 3 minutes apart; a new money counter goes into `Earnings.SOURCES` and `PayActivity`, or `Earnings.ASIDE`.
+  - Buying costs `CraftCost.typical`, selling brings `CraftCost.usual`. Our Auction House data are listings, not sales: never rank by them as a sale. Advice that cannot be undone needs a known price, else "Your call"; a page with prices says when they are missing or old.
+  - Clean out: a new reason to keep goes into `CleanReserved`. Dyes come from `tools/dyes/build_dyes.py`. Default key V belongs to the item comparison.
+  - No table in the jar comes from hypixelskyblock.minecraft.wiki ([data-sources.md](docs/research/data-sources.md)); an unproven value is an `unknown` row.
+  - `everyday.game_language`: translate at the last step through `GlossaryHook`, match and search the English text ([languages.md](docs/languages.md)).
+  - `mayor.perk.*.active` has no value while nobody knows the mayor: `orElse(true)` keeps a feature running.
+  - A shared store that reads menus reads once for all its users (`StorageStore`), and a panel provider first asks `contents.items().isEmpty()`: terminals sit at the cost limit.
+  - Mobs, blocks and `Mobs.player()` are read every 4 ticks: a runner is several blocks further each time. Judge a route by where they are on it, never by the next step alone.
+  - A name tag stays about a second at 0 health after its body, with an id of its own: no new mob. A clue about a special mob counts only at one in the player's sight.
+  - Say it once ([quiet-screen.md](docs/quiet-screen.md#say-it-once-1703)): no card with sample numbers (`Element.EMPTY`, samples in `.preview`), no chat line for what a card on screen says (`Hud.switchedOn`), a grind's notices once (`ChatAlerts.routine`), one beam at a time.
+  - Tests: a new activity gets a scene in the game test section `in_play`; pictures of boxes and beams use `SbuClientGameTest.frameShot`; a test that moves the player puts them back; work in `bench` needs an entry in `Budget`; a new reader of `SackCounts` or `EquipmentReading` is named in the reader lists of their tests.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

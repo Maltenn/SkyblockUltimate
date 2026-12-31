@@ -67,7 +67,59 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 - Pet skills: Wisps gain no skill XP, so their missing rows are right.
 - Read without a fault: Safari, its visits and encounters, capsules, critters; what #1599, #1601, #1613 and #1623 had left unread, without the setup
   tour's own drawing (`TourStage`, `MotionShow`, `Confetti`); #1718, #1723, #1724; later changes of #1670, #1691, #1701, #1702, #1704, #1705, #1708.
-- Next: puzzles and the menu helpers.
+
+## Round 6, 2026-12-31
+
+The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does not run: it counts every byte.
+
+| What | Bytes before | Bytes now | Why |
+| --- | --- | --- | --- |
+| Fusion Box, each changed icon | 34,560 | 17,216 | The list of possible fusions made two lists for each of 69 recipes, also without a single shard |
+| A soul found | 37,430 | under 36,000 | One text for each missing soul, joined afterwards |
+| Tree timers on Galatea | 3,784 | under 3,600 | An iterator per tree with each reading of the name tags |
+
+- With every shard owned the list of fusions takes 144 KB instead of 693 KB. Old and new code gave the same 253,507 fusions for 2,000 random boxes.
+- Still 1 to 4% over in that mode only: Fusion Box, confirm fusion, attributes, starred mobs in the dragon fight, a Diana item in the hand
+  (eight features together). The menu panels of the terminals and the forest tree are over by more; they belong to the visual overhaul.
+- Read without a fault: all of #1729 (lost items, Autopet rules, stat caps, the possessed wolf); Three Weirdos, Tic-Tac-Toe, Blaze;
+  Chronomatron, Ultrasequencer, Superpairs, Harp; the terminals' boards and answers, Simon Says' sequence and grid.
+- Next: Water Board, Boulder, Ice Fill, Silverfish, Teleport Maze and Creeper Beams; Quiz; the anvil, Brewing Stand and Supercraft helpers.
+
+## Round 7, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `items` `AnvilPlan` | With both items in, the card follows the game's own preview, and then said "Legion I added" in green while it replaced Ultimate Wise V. The same for conflicting enchantments and for books the item did not take | `AnvilPlanTest.previewStillWarnsOfWhatIsLost`, `previewNamesWhatTheBookDidNotAdd` |
+| `dungeons` `IceFill` | "New route" while running along the line: positions come every 4 ticks, so a runner skips tiles, and that counted as leaving the route | `IceFillTest.runningOverSeveralTilesBetweenTwoReadsKeepsTheRoute`, `anotherWayAroundACornerIsNoticed` |
+
+- Not seen live: whether the Anvil's preview carries all enchantments, and Ice Fill at speed.
+- Read without a fault: #1734, and before their merge #1733 and #1736 (at 5e9e39be9); Water Board, Boulder, Silverfish, Teleport Maze, Creeper Beams, Quiz; Brewing Stand, both Supercraft helpers.
+
+## Round 8, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `combat` `Vanquisher` | The outline and name jumped a whole block at a time behind a Vanquisher, because its place was rounded to a block | `VanquisherTest.theOutlineFollowsAMobWithinOneBlock` |
+| `Alerts` and 34 features | What the player had set up or turned on by name (own timers, `/sbu remind`, price alerts, watched items, goals, "Small notice when all pests are gone") was one gray line in chat since small notices are off by default. With "Alerts as a small notice" on, a Golden Fish or Queen Ant showed less than with it off | `asked(icon, text, seconds)` in `Alerts`; `RemindersTest`, `TimersTest`, `PestFinderTest` with small notices off |
+| `combat` `TrevorCard` | Inside the zone, with nothing measured yet and no time known, only a title stood there | no card without a row |
+| `platform` `PartyLinkTest` | Nothing in the game. A late answer made the test fail on a busy machine | the test waits for the next try |
+
+- A search over all features found no other mark on a mob that is rounded to blocks. Not seen live.
+- Read without a fault: Golden Fish, bank interest, Dwarven dailies, Arachne, Sweep, quests in the world, farm start, Lootshare, Hotspots,
+  Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists, Honeyhives, the lasso, Kuudra profit, experiment profit,
+  Auctions, Park quests, pest profit, mining breakpoints, Slayer profit, Pest finder's route, Hoppity eggs, the commission route, rare Diana mobs' loot share; before their merge the code of #1738 (at 81d91edc0) and #1740 (at d3b290f26); #1742 after its merge.
+
+## Round 9, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `everyday` `EventTimers` | An event reminder, which is off until the player turns it on, was one gray line in chat | `EverydayTest.moreReminderTimesPerEvent` |
+| `everyday` `TimeTower`, `Weather`; `combat` `Bestiary`; `world` `RiftEffigies`; `fishing` `GoldenFish` | The same for a charge of the Time Tower, weather that starts soon or ends, kills left to a tier, an effigy that comes back and "no lava cast for": all off until set, then hardly to be seen | they call `Alerts.asked`; found by a search for `line` and `notice` beside settings that are off or 0 |
+| `foraging` `HotfPerk`, `HotfCosts` | A perk of Tiers 4 to 8 showed no price for its next level, because only Forest Whispers were read. The Desert price is now shown and never set against Forest Whispers | `HotfCostsTest.desertWhispersAreShownButNeverCountedAsForestOnes`; the wording follows the guide, not seen live |
+
+- Read without a fault: deployables, ordered routes, Tunnels gems, gem profit, farm guide, farming rate, tree timers, shard goals, the ready-to-fish
+  check, trophy frogs, Enigma Souls, the room walk, the storage browser, auction comparison, Greenhouse layouts, event timers apart from the above;
+  #1744, #1745 and #1748 after their merge.
 
 ## Game test
 

@@ -395,7 +395,7 @@ public final class PetLevelProfit implements Feature {
             voice.tell(OneVoice.PET_MAXED);
         }
         if (settings.get(MAXED_TITLE)) {
-            alerts.notice("minecraft:bone", name + " maxed", 2);
+            alerts.asked("minecraft:bone", name + " maxed", 2);
             voice.tell(OneVoice.PET_MAXED);
         }
     }

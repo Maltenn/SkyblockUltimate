@@ -235,7 +235,7 @@ public final class ComposterCost implements Feature {
             triggers.fire(Id.of("garden.composter_cheapest_changed"), Map.of("kind", kind,
                     "item", item.name(), "per_thousand", item.perThousand()));
             if (settings.get(CHANGE_ALERT)) {
-                alert("Cheapest " + kind + " · " + item.name());
+                asked("Cheapest " + kind + " · " + item.name());
             }
         }
     }
@@ -282,7 +282,7 @@ public final class ComposterCost implements Feature {
                     triggers.fire(Id.of("garden.composter_unprofitable"), Map.of("profit_per_hour", hourly,
                             "matter", organic.name(), "fuel", energy.name()));
                     if (settings.get(LOSS_ALERT)) {
-                        alert("Composting at a loss");
+                        asked("Composting at a loss");
                     }
                 }
             }
@@ -334,6 +334,12 @@ public final class ComposterCost implements Feature {
             if (settings.get(GARDEN_CARD) && hud.switchedOn(Id.of("garden.hud"))) alerts.sound(Alerts.Sound.BELL);
             else alert("Composter low on " + run.limit());
         }
+    }
+
+    /** For the two alerts that are off until the player turns them on. */
+    private void asked(String title) {
+        alerts.asked("minecraft:composter", title, 2);
+        alerts.sound(Alerts.Sound.BELL);
     }
 
     private void alert(String title) {

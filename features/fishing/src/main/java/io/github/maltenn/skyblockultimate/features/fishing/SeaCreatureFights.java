@@ -289,7 +289,7 @@ public final class SeaCreatureFights implements Feature {
         history();
         if (line) alerts.line(result + (time.clean() ? " · avg " + KillTimes.format(average(key)) : ""), 2);
         if (record && recordAlert) {
-            alerts.notice("minecraft:prismarine_crystals", species.name() + " record " + KillTimes.format(time.fightMillis()), 2);
+            alerts.asked("minecraft:prismarine_crystals", species.name() + " record " + KillTimes.format(time.fightMillis()), 2);
             alerts.sound(Alerts.Sound.LEVEL_UP);
         }
         return record;

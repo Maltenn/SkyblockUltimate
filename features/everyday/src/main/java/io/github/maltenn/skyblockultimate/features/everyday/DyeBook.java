@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.RngMeter;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -155,9 +156,9 @@ final class DyeBook {
     private MeterState meter(Dye dye, Meter meter) {
         var tracker = trackers.tracker(Id.of(meter.tracker()));
         if (meter.label().isEmpty()) {
-            String drop = tracker.label("drop").orElse("");
-            long xp = Math.round(tracker.total("xp"));
-            return new MeterState(Math.clamp(xp, 0, meter.goal()), xp > 0 || !drop.isEmpty(), drop.equalsIgnoreCase(dye.item()));
+            var saved = RngMeter.load(tracker);
+            return new MeterState(Math.clamp(saved.xp(), 0, meter.goal()), saved.xp() > 0 || !saved.drop().isEmpty(),
+                    saved.chosen(dye.id(), dye.item()));
         }
         String[] parts = tracker.label(meter.label()).orElse("").split("\\|", 3);
         if (parts.length < 3 || !parts[0].matches("\\d{1,15}")) return new MeterState(0, false, false);

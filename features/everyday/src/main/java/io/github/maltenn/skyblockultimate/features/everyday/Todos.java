@@ -408,7 +408,7 @@ public final class Todos implements Feature {
         if (soonest == Long.MAX_VALUE) seconds.clear();
         else seconds.set(soonest);
         if (settings.get(SHOW_DONE)) rows.addAll(completed);
-        int limit = Math.min(settings.get(MAX_ROWS).intValue(), rows.size());
+        int limit = Ui.shown(rows.size(), settings.get(MAX_ROWS).intValue());
         var view = new Card(completed.size(), size, List.copyOf(rows.subList(0, limit)), rows.size() - limit, invalidZone);
         card.set(view);
         return view;

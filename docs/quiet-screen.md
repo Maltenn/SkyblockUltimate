@@ -66,6 +66,7 @@ useless". Small notices were off already, but only the cards at the top right li
 - **`Alerts.line` and `Alerts.notice` are news.** Both follow `appearance.notices.show` (off): one gray line in chat, or nothing when chat says
   it already. So never build a feature that needs its line to be seen.
 - **`Alerts.asked`** is the same line for what the player set up or turned on by name: a timer, a goal, a rule, a setting that is off by default.
+  With a picture in front it is the card at the top right: `asked(icon, text, seconds)`. Never use `notice` there, or it is a gray line in chat.
 - **`Alerts.urgent`** stays for danger, countdowns of seconds and answers to a key.
 - **`Alerts.toast`** is the small card at the top right that always shows. It is for the few moments a player waits for: the slayer boss, a
   Special Zealot, the own Vanquisher, a Superior Dragon, a goal reached. These stood as big text in the middle before (Marc: "just be like a small pop up
@@ -83,11 +84,17 @@ Every activity was played in a test game with all defaults on, and compared with
   alarm and holds the card up. The Fire pillar card stood through whole Blaze quests like that. Samples belong in `.preview(...)`. `IdleCardsTest` in
   `bench` warps to every island, with and without a slayer quest, and expects no card.
 - **Not what the scoreboard above says.** The dungeon card lost the floor and the time, the Watcher takes one row, Kuudra's supplies say no "Recover supplies". The rest is on the details key.
+  `SaidTwiceTest` in `bench` plays 32 kinds of scoreboard (events, bosses, minigames) and fails when a row of a card has only numbers that stand there
+  already. A new scoreboard text gets a line in it.
 - **Not what the name tag says.** A rare sea creature is an outline; text over it only for a shield, for the seconds it takes no damage and for its last minute.
 - **Only near the edge.** The lootshare circle shows from 8 blocks inside its edge to 16 outside.
 - **Short rows.** A card in the scoreboard's column makes the whole column as wide as its longest row: a shared spot is what and which way, one row.
 - **Not what chat just said.** News that chat shows in our own shorter words counts as told, and a reminder a few seconds later is dropped when a line of the
   server holds all its words. So start a reminder with the game's own words ("Talk to Maddox · no slayer quest").
+- **Small screens too.** At 1366 x 768 with GUI scale 3 the screen has only 455 x 256 GUI pixels. There the chat ends before the crosshair, and a wide card
+  under the news at the top right steps aside (`CardFlow.clearNews`).
+- **Nothing that is over.** "Blood done" leaves the dungeon card in the boss room.
+- **Never "+1 more".** One hidden row needs as much room as saying so. Ask `Ui.shown(all, most)` how many rows a list shows.
 - **One panel per menu says one thing.** Menu value is for storage only: with `every_menu` it added up the icons of shops, crop milestones and plots as if the
   player owned them, and the preset Everything had that on. Where a feature knows a shop better, the general shop panel steps aside (Garden shops, coupons). Beside Garden shops it still lists what costs coins alone and earns something, because that card has no coin trades.
 - **The best few.** A panel beside a menu lists about five and says "+8 more"; the thing the player works on always stays in. No rows that only say "Open SkyMart".

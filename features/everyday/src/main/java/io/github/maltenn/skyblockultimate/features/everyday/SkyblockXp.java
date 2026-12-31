@@ -248,7 +248,7 @@ public final class SkyblockXp implements Feature {
         tracker.add("levels", 1);
         long levels = levels();
         ups.set(levels);
-        if (settings.get(LEVEL_TITLE)) alerts.notice("minecraft:experience_bottle", title(number), 3);
+        if (settings.get(LEVEL_TITLE)) alerts.asked("minecraft:experience_bottle", title(number), 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
         triggers.fire(Id.of("skyblock_xp.level_up"), number.isPresent()
                 ? Map.of("level", number.getAsLong(), "session_levels", levels)

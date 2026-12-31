@@ -296,7 +296,11 @@ class PartyLinkTest {
         until(() -> fake.count("GET /v1/party/all/listings") > before);
         sockets.status = 101;
         clock.pass(Duration.ofMinutes(1));
-        until(() -> link.link() == Link.LIVE);
+        // The refusal of a try before that minute may arrive only now, and its wait begins then.
+        until(() -> {
+            clock.pass(Duration.ofMillis(1));
+            return link.link() == Link.LIVE;
+        });
     }
 
     @Test

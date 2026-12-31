@@ -317,7 +317,7 @@ public final class Timers implements Feature {
     }
 
     private void announce(String message, Alerts.Sound sound) {
-        if (settings.get(TITLE)) alerts.notice("minecraft:clock", message, 2);
+        if (settings.get(TITLE)) alerts.asked("minecraft:clock", message, 2);
         else alerts.urgent(message, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }

@@ -46,11 +46,10 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
                 ready++;
                 continue;
             }
-            addName(rows, name);
             if (!exact || inventory == null) {
                 uncertain = true;
                 unread = true;
-                rows.add(Ui.line("Need up to " + need));
+                rows.add(Ui.row(name, "Need up to " + need));
                 continue;
             }
             missing += need;
@@ -62,15 +61,10 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
             double cost = unit * need;
             if (cost > 0 && Double.isFinite(cost)) {
                 total += cost;
-                String sum = Format.shortNumber(cost);
-                if (Long.toString(need).length() + sum.length() <= 9) rows.add(Ui.row("Need " + need, sum));
-                else {
-                    rows.add(Ui.line("Need " + need));
-                    rows.add(Ui.row("Cost", sum));
-                }
+                rows.add(Ui.row(name, "Need " + need + " · " + Format.shortNumber(cost)));
             } else {
                 unknownPrice = true;
-                rows.add(Ui.line("Need " + need));
+                rows.add(Ui.row(name, "Need " + need));
             }
             // ShoppingList subtracts inventory and sacks itself.
             if (id != null) targets.put(id, entry.getValue());
@@ -95,16 +89,6 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
         }
         return new CityProjectPanel(rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("City Project"), rows),
                 uncertain || rows.isEmpty() ? null : missing, expires, button, before, after);
-    }
-
-    private static void addName(List<Element> rows, String name) {
-        while (name.length() > 15) {
-            int end = name.lastIndexOf(' ', 15);
-            if (end <= 0) end = 15;
-            rows.add(Ui.line(name.substring(0, end)));
-            name = name.substring(end).stripLeading();
-        }
-        rows.add(Ui.line(name));
     }
 
     private static String append(String text, Map<String, Long> targets, Prices prices) {

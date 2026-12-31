@@ -64,12 +64,16 @@ final class InPlayGameTest {
         String preset = context.computeOnClient(c -> mod.kernel().presets().global());
         Map<String, Runnable> scenes = new java.util.LinkedHashMap<>();
         scenes.put("hub", this::hub);
+        // Early: what others share in chat stays marked for three minutes, also over a new login.
+        scenes.put("login", this::login);
         scenes.put("revenant", this::revenant);
         scenes.put("zealots", this::zealots);
         scenes.put("voidgloom", this::voidgloom);
         scenes.put("dungeon", this::dungeon);
         scenes.put("tunnels", this::tunnels);
         scenes.put("hollows", this::hollows);
+        // Before the trees: who chops them sees no critters any more.
+        scenes.put("critters", this::critters);
         scenes.put("galatea", this::galatea);
         scenes.put("garden", this::garden);
         scenes.put("bayou", this::bayou);
@@ -86,6 +90,11 @@ final class InPlayGameTest {
         scenes.put("mineshaft", this::mineshaft);
         scenes.put("goldor", this::goldor);
         scenes.put("blaze", this::blaze);
+        scenes.put("lava", this::lava);
+        scenes.put("festival", this::festival);
+        scenes.put("workshop", this::workshop);
+        scenes.put("safari", this::safari);
+        scenes.put("atoll", this::atoll);
         scenes.put("typing", this::typing);
         String only = System.getProperty("sbu.scene");
         if ("trees".equals(only)) scenes.put("trees", this::trees);
@@ -164,7 +173,7 @@ final class InPlayGameTest {
                 "§6§lRARE DROP! §9Revenant Catalyst §b(+212% ✯ Magic Find)");
         board("§cGraveyard", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§4Revenant Horror IV", "§aBoss slain!");
         settle(20);
-        look("revenant-slain", 1, 1);
+        look("revenant-slain", 2, 1);
     }
 
     private void zealots() {
@@ -254,6 +263,21 @@ final class InPlayGameTest {
         look("galatea", 2, 2);
     }
 
+    /** Every critter of the island at once, some with Hypixel's own name over them. */
+    private void critters() {
+        go("foraging_2", "Galatea", -650, 100, 220, "moss_block", 0, 5);
+        hold("lead", "ABYSMAL_LASSO", "Abysmal Lasso", "COMMON LASSO");
+        board("§2Murkwater Shallows", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Galatea", " Server: mini20A", "", profile(), "", "Skills: Hunting 20: 12%");
+        mob("tadpole", "§8[§7Lv10§8] §aBirries", -5, 6, 1);
+        run("summon shulker " + (x - 2) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon shulker " + x + ".5 " + y + " " + (z + 11) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon turtle " + (x + 3) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        run("summon axolotl " + (x + 5) + ".5 " + y + " " + (z + 8) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        settle(80);
+        look("critters", 2, 2);
+    }
+
     private void garden() {
         go("garden", "Garden", 40, 71, 40, "farmland", 0, 5);
         run("fill 30 71 43 50 71 56 wheat[age=7]");
@@ -290,6 +314,73 @@ final class InPlayGameTest {
         mob("husk", "§8[§7Lv200§8] §9⚓ §cAlligator §a4M§f/§a4M§c❤", 0, 8, 2.4);
         settle(60);
         look("bayou", 2, 2);
+    }
+
+    private void lava() {
+        go("crimson_isle", "Crimson Isle", -511, 84, -540, "netherrack", 0, 8);
+        run("fill -521 83 -535 -501 83 -512 lava");
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§cBurning Desert", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Crimson Isle", " Server: mini74K", " Volcano: INACTIVE", "", profile(), "", "Skills: Fishing 50: 40%", "", "Trophy Fish:");
+        chat("§6§lTROPHY FISH! §bYou caught a §fSulphur Skitter §8§lBRONZE§b!", "§aYou hear a faint Moo from the lava... A Moogma appears.",
+                "§e§lIt's a §r§aDouble Hook§r§e! Woot woot!", "§aTaurus and his steed emerge.");
+        for (int i = 0; i < 4; i++) mob("husk", "§8[§7Lv210§8] §4♨ §cMoogma §a750k§f/§a750k§c❤", i * 4 - 6, 7, 1.6);
+        mob("wither_skeleton", "§8[§7Lv375§8] §4♨ §cTaurus §a3M§f/§a3M§c❤", 1, 11, 2.6);
+        settle(80);
+        look("lava", 2, 2);
+    }
+
+    private void workshop() {
+        go("winter", "Jerry's Workshop", -4, 77, 20, "snow_block", 0, 8);
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§cJerry's Workshop", "§fPurse: §612,480,221", "  ", "§fWave §b3", "§fNext Wave: §a0:32", "§fYour Total Damage: §c13,804 §7(#12)",
+                "§fYour Cube Damage: §c303", "§fMagma Cubes Left: §c41");
+        tab("Area: Jerry's Workshop", " Server: mini13DV", " Island closes in: 28m", "", profile(), "", "Skills: Fishing 50: 40%");
+        for (int i = 0; i < 6; i++) mob("magma_cube", "§8[§7Lv15§8] §cMagma Cube §a2,000§f/§a2,000§c❤", i % 3 * 4 - 4, 7 + i / 3 * 4, 1.4);
+        chat("§c§lWOAH! §7[§aVIP§7] §aStranger §7summoned a §cReindrake §7from the depths!", "§aA snowman pops out of the water. He looks harmless.");
+        settle(80);
+        look("workshop", 1, 2);
+    }
+
+    private void safari() {
+        go("safari", "Safari", -74, 66, -60, "snow_block", 0, 8);
+        hold("lead", "ABYSMAL_LASSO", "Abysmal Lasso", "COMMON LASSO");
+        board("§bIcy Biome", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fCaptured Mobs: §a3");
+        tab("Area: Safari", " Server: mini2B", "", profile(), "", "Skills: Hunting 20: 12%");
+        mob("polar_bear", "§a\uE087 §aStrongarm", -4, 7, 1.6);
+        mob("rabbit", "§a\uE087 §aWumpa", 0, 9, .8);
+        mob("fox", "§a\uE087 §aTroodon", 5, 8, .9);
+        mob("fox", "§a\uE087 §6§lSPARKLING §aNozzlenose", 3, 13, .9);
+        chat("§a§lCAPTURE! §7You caught a §aStrongarm §7and gained a §aStrongarm Shard§7!", "§e[MOB] Hideyho§f: No peeking!");
+        settle(80);
+        look("safari", 2, 2);
+    }
+
+    private void atoll() {
+        go("lotus_atoll", "Lotus Atoll", -20, 66, 20, "sandstone", 0, 8);
+        run("fill -34 65 26 -6 65 44 water");
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§bLotus Atoll", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Lotus Atoll", " Server: mini2C", "", profile(), "", "Skills: Fishing 50: 40%");
+        for (int i = 0; i < 3; i++) {
+            run("setblock " + (x - 4 + i * 4) + " " + y + " " + (z + 8) + " lily_pad");
+            mob("frog", "§8[§7Lv10§8] §aLotum", i * 4 - 4, 8, .7);
+        }
+        chat("§6§lGREAT CATCH! §r§bYou caught a §r§aGiant Rod§r§b!");
+        settle(80);
+        look("atoll", 2, 2);
+    }
+
+    private void festival() {
+        go("hub", "Hub", -40, 70, -10, "grass_block", 0, 5);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§bVillage", "§fPurse: §612,480,221", "§fBits: §b1,200", "  ", "§6Spooky Festival§f 50:54", "§7Your Candy: ", "§a12 Green§7, §53 Purple §7(§627 §7pts.)");
+        tab("Area: Hub", " Server: mini13DV", "", profile(), "", "Skills: Combat 60: MAX", "", "Event: Spooky Festival", " Ends In: 50m");
+        for (int i = 0; i < 6; i++) mob("husk", "§8[§7Lv50§8] §cTrick or Treater §a1,000§f/§a1,000§c❤", i % 3 * 4 - 4, 7 + i / 3 * 4, 2.2);
+        run("setblock " + (x + 3) + " " + y + " " + (z + 5) + " chest");
+        chat("§6§lSPOOKY! §7A §6Trick or Treat Chest §7has appeared!", "§a§lPARTY! §7A §aParty Chest §7has appeared!");
+        settle(80);
+        look("festival", 2, 2);
     }
 
     private void isle() {
@@ -453,6 +544,33 @@ final class InPlayGameTest {
         look("park", 2, 2);
     }
 
+    /** Back in the game with things that wait: what comes in the first seconds, and what is left of it after half a minute. */
+    private void login() {
+        go("mining_3", "Dwarven Mines", 200, 149, -68, "stone", 0, 5);
+        tab("Area: Dwarven Mines", " Server: mini20A", "", profile(), "", "Forges:", " 1) Refined Diamond: Ready!", " 2) Refined Diamond: Ready!", " 3) EMPTY",
+                "", "Commissions:", " Mithril Miner: DONE", " Titanium Miner: 20%");
+        settle(40);
+        context.runOnClient(c -> {
+            // As after a night away.
+            mod.services().trackers().tracker(Id.of("everyday.waiting")).setLabel("seen", Long.toString(System.currentTimeMillis() / 1000 - 36_000));
+            accept(new Facts.Connection(false));
+            accept(new Facts.Connection(true));
+        });
+        context.waitTicks(20);
+        said.clear();
+        go("hub", "Hub", -3, 70, -70, "grass_block", 0, 5);
+        board("§bVillage", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Hub", " Server: mini74K", "", profile(), "", "Skills: Farming 50: 40%", "", "Event: Spooky Festival", " Starts In: 40m", "", "Party: No party");
+        chat("§aYou are playing on profile: §ePapaya", "§eYou have §r§a5 items §r§estashed away!",
+                "§6[Auction] §eWren §bbought §aHyperion §bfor §6912,000,000 coins §6§lCLICK", "§6[Bazaar] §r§7Your §r§aSell Offer §r§7for §r§a71,680§r§7x §r§9Enchanted Diamond §r§7was filled!");
+        settle(60);
+        look("login", 2, 0);
+        settle(120);
+        look("login-later", 2, 0);
+        settle(500);
+        look("login-over", 1, 0);
+    }
+
     private void island() {
         go("dynamic", "Private Island", 7, 100, 7, "grass_block", 0, 5);
         board("§aYour Island", "§fPurse: §612,480,221", "§fBits: §b1,200");
@@ -569,6 +687,8 @@ final class InPlayGameTest {
             accept(new Facts.HypixelHello("PRODUCTION"));
             accept(new Facts.Location("mini" + ++server + "T", "SKYBLOCK", null, mode, map));
         });
+        // Hypixel says it after every warp; without it whatever is kept per profile stays silent.
+        say("§8Profile ID: 00000000-0000-0000-0000-000000000000");
         run("title @a actionbar \"" + BAR + "\"");
         context.waitTicks(10);
     }

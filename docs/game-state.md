@@ -1751,7 +1751,7 @@ leading spaces and an optional `You have` before reset chat.
 | `menu.foraging.hotf_disabled` | unverified | no reference | `DISABLED, Click to select!` |
 | `menu.foraging.hotf_locked` | observed | SkyHanni HotfData.kt | `Forest!, Requires Strength Boost, Requires Tier 5, Click to unlock!, LOCKED` |
 | `menu.foraging.hotf_cost` | unverified | no reference | `Cost, Cost: 1,331 Forest Whispers` |
-| `menu.foraging.hotf_price` | unverified | no reference | `1,331 Forest Whispers, 1 Token of the Forest` |
+| `menu.foraging.hotf_price` | unverified | no reference | `1,331 Forest Whispers, 1,331 Desert Whispers, 1 Token of the Forest` |
 | `menu.foraging.hotf_tokens` | observed | SkyHanni HotfData.kt | `Token of the Forest: 3, Tokens of the Forest: 3` |
 | `menu.foraging.hotf_spent` | unverified | no reference | `Tokens Spent: 9` |
 | `menu.foraging.hotf_refund` | observed | SkyHanni HotfData.kt | `- 9 Token of the Forest, - 114,060 Forest Whispers` |

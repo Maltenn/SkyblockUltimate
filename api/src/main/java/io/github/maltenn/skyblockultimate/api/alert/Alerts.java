@@ -58,6 +58,15 @@ public interface Alerts {
     }
 
     /**
+     * The card of {@link #notice}, also while small notices are off, for the same cases as {@link #asked(String, double)}:
+     * the player's own timer, goal or watch list, or a setting of its own that is off by default, also in every preset.
+     */
+    @Experimental
+    default void asked(String itemId, String text, double seconds) {
+        notice(itemId, text, seconds);
+    }
+
+    /**
      * The same line, at once and in place of any other, also while small notices are off. Only for these: a boss's move or another thing to react to
      * within seconds, a countdown of seconds, danger to the player, and the answer to a key the player just pressed.
      */

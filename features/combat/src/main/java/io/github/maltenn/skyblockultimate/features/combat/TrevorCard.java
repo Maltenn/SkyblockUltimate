@@ -18,10 +18,8 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
     Element render() {
         var rows = new ArrayList<Element>();
         if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
-        if (!zone.isEmpty()) {
-            if (inside) rows.add(Ui.row("In zone", zone, Tone.NEUTRAL));
-            else rows.add(Ui.row("Go to", zone + distance(zoneDistance), Tone.NEUTRAL));
-        }
+        // Inside, the scoreboard names the zone twice already.
+        if (!zone.isEmpty() && !inside) rows.add(Ui.row("Go to", zone + distance(zoneDistance), Tone.NEUTRAL));
         // Once the animal is in sight the estimates only repeat it.
         if (animal == null && height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
         if (animal == null && spotDistance != null) rows.add(Ui.row("Likely spot", "~" + spotDistance + " m", Tone.NEUTRAL));
@@ -29,6 +27,7 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
             rows.add(Ui.row("Time", SkyblockCalendar.countdown(seconds) + " left"));
         }
         if (pelts > 0) rows.add(Ui.symbolRow("Pelts", "+" + pelts + Ui.perHour(rate, Long.toString(rate)), Tone.SUCCESS));
+        if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(rarity.isEmpty() ? Ui.header("Trevor hunt")
                 : Ui.header("Trevor hunt", rarityWord()), rows);
     }

@@ -443,7 +443,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** The edge of a panel that is no card (our scoreboard), its top left corner at the origin. */
     public void seasonEdge(Painter painter, float width, float room) {
         if (season != null) {
-            edges.paint(painter, season, width, room, false, 1);
+            edges.paint(painter, season, width, room, false, false, 1);
         }
     }
 
@@ -465,7 +465,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             Painter target = p.alpha >= 1 ? painter : fader.wrap(painter, p.alpha);
             target.pushTransform(p.x, p.y, p.pixel);
-            edges.paint(target, season, p.width / p.pixel, room / p.pixel, p.badge, p.variant);
+            edges.paint(target, season, p.width / p.pixel, room / p.pixel, p.badge, true, p.variant);
             target.popTransform();
         }
     }
@@ -1472,6 +1472,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     }
                 }
                 rects.put(NEWS, news);
+            }
+            if (news != null && !asleep.contains(NEWS)) {
+                CardFlow.clearNews(rects, free, asleep, NEWS, screen);
             }
         }
         if (focus != null) {

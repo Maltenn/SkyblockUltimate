@@ -63,15 +63,19 @@ final class ReforgeAdvice {
                 .flatMap(fee -> ReforgeTable.byModifier(fee.reforge())).or(() -> ReforgeTable.byModifier(modifier)));
     }
 
-    static OptionalDouble price(Reforge row, Prices prices) {
-        var id = row.stone().flatMap(prices::idForName)
+    static Optional<String> stoneId(Reforge row, Prices prices) {
+        return row.stone().flatMap(prices::idForName)
                 .or(() -> ReforgeFees.load().reforge(row.name()).map(ReforgeFees.Fee::stoneId));
+    }
+
+    static OptionalDouble price(Reforge row, Prices prices) {
+        var id = stoneId(row, prices);
         if (id.isEmpty() || prices.valuation() == Valuation.NPC) return OptionalDouble.empty();
         var buy = prices.bazaarBuy(id.get());
         return buy.isPresent() ? buy : prices.lowestBin(id.get());
     }
 
-    private static OptionalDouble cost(Reforge row, Rarity rarity, Prices prices) {
+    static OptionalDouble cost(Reforge row, Rarity rarity, Prices prices) {
         if (row.stone().isEmpty()) return OptionalDouble.of(ReforgeTable.ROLL_COST);
         var fee = row.applyCost().get(ReforgeTable.tier(rarity));
         var price = price(row, prices);

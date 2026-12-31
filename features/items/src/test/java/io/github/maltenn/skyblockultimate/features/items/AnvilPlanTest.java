@@ -14,6 +14,11 @@ class AnvilPlanTest {
                 type.equals("SWORD") ? "Sword" : "Enchanted Book", List.of(id + level), 1).orElseThrow();
     }
 
+    private static SkyblockItem two(String type, String id, int level, String other, int otherLevel) {
+        return ItemReader.read(Map.of("id", type, "enchantments", Map.of(id, level, other, otherLevel)),
+                type, List.of(id + level), 1).orElseThrow();
+    }
+
     static SkyblockItem book(String id, int level) {
         return item("ENCHANTED_BOOK", id, level);
     }
@@ -79,5 +84,26 @@ class AnvilPlanTest {
         assertTrue(AnvilPlan.fromPreview(left, book("growth", 1), left).steps().isEmpty());
         assertEquals(7, AnvilPlan.fromPreview(left, book("protection", 6), book("protection", 7))
                 .steps().getFirst().result());
+    }
+
+    @Test
+    void previewStillWarnsOfWhatIsLost() {
+        var wise = book("ultimate_wise", 5);
+        var swap = AnvilPlan.fromPreview(wise, book("ultimate_legion", 1), book("ultimate_legion", 1));
+        assertEquals("Ultimate Wise V replaced by Legion I", AnvilPlan.text(swap.steps().getFirst()));
+        assertTrue(swap.warning() && !swap.useful());
+        var steal = AnvilPlan.fromPreview(book("life_steal", 3), book("syphon", 4), book("syphon", 4));
+        assertEquals("Drain conflicts with Life Steal", AnvilPlan.text(steal.steps().getFirst()));
+        assertTrue(steal.warning());
+    }
+
+    @Test
+    void previewNamesWhatTheBookDidNotAdd() {
+        var before = two("SWORD", "sharpness", 5, "ultimate_wise", 5);
+        var after = two("SWORD", "sharpness", 6, "ultimate_wise", 5);
+        var plan = AnvilPlan.fromPreview(before, two("ENCHANTED_BOOK", "sharpness", 6, "growth", 1), after);
+        assertEquals(List.of("Sharpness V → VI", "Growth can't be combined"),
+                plan.steps().stream().map(AnvilPlan::text).toList());
+        assertTrue(plan.useful() && plan.warning());
     }
 }

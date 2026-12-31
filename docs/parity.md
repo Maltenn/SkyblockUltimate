@@ -136,7 +136,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
 | 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | done: PR #1724 |
 | 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
-| 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | codex, 2026-12-31 01:05 |
+| 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | done: PR #1738 |
+| 115 | odds-meter | Drop chances say what the chosen RNG meter drop already has. api, features/items, features/everyday. Brief: odds-meter.md | #1743 | done: PR #1744 |
 
 ## Milestones
 
@@ -201,6 +202,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-31 02:50: PR #1744 merged: odds-meter (#1743, Codex) and the fishing page after a profile switch. All GitHub checks green, not checked on Hypixel. Nothing started: no row is both useful and ready.
+- 2026-12-31 02:20: PR #1738 merged: fish-cap-plan (#1735, Codex), `/sbu fishing`. All GitHub checks green, not checked on Hypixel. odds-meter (#1743, Codex) finished and is in PR #1744 with a small fix to the fishing page after a profile switch (found by another session); local gate 16,752 tests green, GitHub CI still running: merge it when green. No worker running, no row ready.
 - 2026-12-31 01:05: nothing to land. Started fish-cap-plan (#1735, Codex): PR #1729 made both fishing totals and the caps per island readable, so the cheapest set of steps to both caps can be worked out. Sources, stored sets and set bonuses stay out: no proven numbers.
 - 2026-12-30 22:10: PR #1724 merged: slayer-tier-worth (#1722, Codex). Local gate 16,309 tests, GitHub CI and all game test parts green; not checked on Hypixel, and the game test's picture of the panel was not looked at. No worker running, no row ready.
 - 2026-12-30 21:45: PR #1718 merged (the game test for the most used pets no longer depends on a slow machine; all game test parts green on GitHub). Started slayer-tier-worth (#1722, Codex): what each slayer tier really paid you, at Maddox. An estimate from drop chances is left out: the tables come from a wiki whose licence does not allow bundling them.
@@ -825,7 +828,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-gear-blockers | Gear that blocks trophy fish | Feesh | missing | med | S | done | #1418, in `fishing.ready_check`. |
 | fish-peace-treaty | Hunter Armor that stops sea creatures | own | missing | med | S | done | #1490, in `fishing.ready_check` (`hunter_armor`). No other mod says this. |
 | fish-speed-cap | Fishing Speed over the island's cap | own | missing | med | S | done | #1418, in `fishing.ready_check`. No other mod says this. |
-| fish-cap-plan | Both fishing caps: how far, and the cheapest set of steps on rod and armor that gets there | own | missing | med | M | codex | #1735. Step 3 of candidate 17 in research/feature-candidates.md; none of the mods we studied plans toward the caps. |
+| fish-cap-plan | Both fishing caps: how far, and the cheapest set of steps on rod and armor that gets there | own | missing | med | M | done | #1735, PR #1738. `/sbu fishing`. Stored sets, pets, attributes and set bonuses are not counted. None of the mods we studied plans toward the caps. Live check pending. |
+| odds-meter | Drop chances in the recipe book and collection log show the chosen RNG meter drop's progress | own | done | med | S | done | #1743, PR #1744. A weak spot in research/feature-candidates.md: the line says "The RNG meter is not counted" although the meter is known. |
 | fish-profit-coverage | Nearly all fishing loot in the profit | Feesh/SH | missing | high | L | done | #1386, `fishing.tracker`. Needs a recording: compactor and stash lines. #1504: Starlyn contest rewards. |
 | fish-net-profit | Bait and other costs taken off | Feesh | missing | high | M | done | #1386 on top of #33: main value ids and switch, one cost counter. |
 | hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |

@@ -230,7 +230,7 @@ final class AccessoryPage implements RankedPage {
         boolean known = step.route() != null || recomb;
         String target = step.target().id();
         String name = known ? steps.name(target) : step.line().name();
-        String price = step.coins().isEmpty() ? "" : Format.shortNumber(step.coins().getAsDouble())
+        String price = step.coins().isEmpty() ? "" : step.coins().getAsDouble() <= 0 ? "Free" : Format.shortNumber(step.coins().getAsDouble())
                 + (step.open() ? " · " + Format.shortNumber(step.rate()) + "/AP" : "");
         var color = recomb || !known ? ThemeTokens.TEXT : items.facts(target).flatMap(CatalogFacts::tier)
                 .map(AccessoryDetails::color).orElse(ThemeTokens.TEXT);
@@ -289,7 +289,7 @@ final class AccessoryPage implements RankedPage {
         var book = store.book();
         if (steps == null) return lines;
         if (!book.complete()) {
-            lines.add(Ui.hint("Open pages " + AccessoryCards.unread(book) + " of your Accessory Bag to count all"));
+            lines.add(Ui.hint("Open " + AccessoryCards.unread(book) + " of your Accessory Bag to count all"));
         }
         var unread = unread();
         if (!unread.isEmpty()) lines.add(Ui.hint("Open " + unread + " to check what you unlocked"));

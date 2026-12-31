@@ -74,6 +74,8 @@ class RemindersTest {
         assertEquals(Element.EMPTY, card());
         advance(1);
         assertEquals(List.of("sound bell", "notice Check the Forge"), told());
+        // A card, not a gray line in chat, though small notices are off.
+        assertTrue(game.session().values().get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("Check the Forge"));
         assertEquals(Map.of("text", "Check the Forge", "late_seconds", 0L), fired.getFirst());
         assertTrue(card().toString().contains("Check the Forge · now"));
         game.warp("mini2", "combat_3", "Apple", "12345678-1234-1234-1234-123456789012");
