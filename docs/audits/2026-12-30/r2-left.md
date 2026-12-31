@@ -95,6 +95,18 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Not seen live: whether the Anvil's preview carries all enchantments, and Ice Fill at speed.
 - Read without a fault: #1734, and before their merge #1733 and #1736 (at 5e9e39be9); Water Board, Boulder, Silverfish, Teleport Maze, Creeper Beams, Quiz; Brewing Stand, both Supercraft helpers.
 
+## Round 8, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `combat` `Vanquisher` | The outline and name jumped a whole block at a time behind a Vanquisher, because its place was rounded to a block | `VanquisherTest.theOutlineFollowsAMobWithinOneBlock` |
+
+- A search over all features found no other mark on a mob that is rounded to blocks. Not seen live.
+- Read without a fault: Golden Fish, bank interest, Dwarven dailies, Arachne, Sweep, quests in the world, farm start, Lootshare, Hotspots,
+  Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists.
+- Read in part only, no fault so far: Auctions, Park quests, pest profit, timers, mining breakpoints, Honeyhives, the lasso, Kuudra profit,
+  experiment profit. Start the next round with the rest of these.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
