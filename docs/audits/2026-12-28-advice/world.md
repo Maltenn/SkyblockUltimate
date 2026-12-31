@@ -49,6 +49,7 @@ odd states (nothing read, maxed, no price). The right answers come from [docs/ga
 | Puzzler block, King of today, Star Cult | commissions | right; the King's order is open |
 | Raffle "n more tickets", Don Expresso | commissions, 10 each | right |
 | Forge: time left, best job, free slot | forge: Quick Forge 10% to 30%, tax, HotM need, daily volume | right |
+| Forge: best job for who is not there when it ends (2026-12-31, #1732) | 100k in 6h against 170k in 12h, two looks a day: with about 6h of waiting 8.3k/h against 9.4k/h (`ForgeAdviceTest`) | **fixed**: ranked the 6h job first; counts your own wait now |
 | Glacite gem to farm, veins | The player chooses | right |
 | Scatha timer, worm profit | crystal-hollows, 30 s | right |
 | Suspicious Scrap per hour | From one minute of shaft time on | right |

@@ -24,13 +24,14 @@ import java.util.Set;
 import java.util.function.ToLongFunction;
 
 /**
- * Everything that raises one player's damage, whatever part of the game it comes from, on one scale: percent more
- * damage for a million coins. How each part is counted: docs/research/damage-page.md.
+ * Everything that raises one player's damage or keeps them alive, whatever part of the game it comes from, on one scale:
+ * percent more of it for a million coins. How each part is counted: docs/research/damage-page.md.
  *
+ * @param goal what the percents are of
  * @param steps in the order to do them
  * @param poor how many do next to nothing for their price
  */
-record DamagePlan(DamageModel model, List<Step> steps, int poor) {
+record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor) {
     enum Source {
         GEAR("Gear"), ATTRIBUTES("Attributes"), POWER("Accessory Power"), PETS("Pets"), ESSENCE("Essence"), SKILLS("Skills");
 
@@ -43,7 +44,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
     /** In the order of the page. */
     enum Kind {
-        FREE("Free"), PRICED("For coins"), UNPRICED("No price"), PLAY("By playing"), LATER("Needs something first");
+        FREE("Free"), PRICED("For coins"), UNPRICED("No price"), TRADE("Costs damage"), PLAY("By playing"), LATER("Needs something first");
 
         final String label;
 
@@ -56,7 +57,8 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
      * @param icon an item id
      * @param name what to get, in a few words
      * @param place what it goes on or where it comes from, in a few words
-     * @param percent more damage than now, by this step alone
+     * @param percent more than now, by this step alone
+     * @param damage what it does to the damage, in percent, where the goal is another one
      * @param stats what it adds, to count several steps together
      * @param coins empty without a price
      * @param parts what to buy and how many
@@ -64,10 +66,11 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
      * @param once places that take one step only, such as the ultimate enchantment of a piece
      */
     record Step(String id, Source source, Kind kind, String icon, String name, String place, double percent,
-                Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more, Set<String> once) {
+                double damage, Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more,
+                Set<String> once) {
         Step(String id, Source source, Kind kind, String icon, String name, String place, double percent,
              Map<String, Double> stats, OptionalDouble coins, Map<String, Long> parts, List<String> more) {
-            this(id, source, kind, icon, name, place, percent, stats, coins, parts, more, Set.of());
+            this(id, source, kind, icon, name, place, percent, 0, stats, coins, parts, more, Set.of());
         }
 
         Step {
@@ -75,6 +78,13 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             parts = Map.copyOf(parts);
             more = List.copyOf(more);
             once = Set.copyOf(once);
+        }
+
+        /** With what it does to the damage. What costs a part of it stands apart: nobody should lose it unasked. */
+        Step beside(double change) {
+            boolean trade = change < -DEARLY && (kind == Kind.FREE || kind == Kind.PRICED || kind == Kind.UNPRICED);
+            return new Step(id, source, trade ? Kind.TRADE : kind, icon, name, place, percent, change, stats,
+                    trade && kind == Kind.FREE ? OptionalDouble.of(0) : coins, parts, more, once);
         }
 
         /** Whether it asks for something nobody has seen yet. */
@@ -96,12 +106,15 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         }
     }
 
-    /** A perk of an essence shop that raises damage, everywhere or against one target only. */
+    /** A perk of an essence shop that raises damage or effective health, everywhere or against one target only. */
     record Perk(String essence, String name, String stat, double each, DamageTarget only) {
     }
 
     static final List<Perk> PERKS = List.of(new Perk("WITHER", "Forbidden Strength", "strength", 1, null),
             new Perk("WITHER", "Forbidden Intelligence", "intelligence", 2, null),
+            new Perk("WITHER", "Forbidden Health", "health", 2, null), new Perk("WITHER", "Forbidden Defense", "defense", 1, null),
+            new Perk("UNDEAD", "Health Essence", "health", 25, DamageTarget.CATACOMBS),
+            new Perk("UNDEAD", "Defense Essence", "defense", 10, DamageTarget.CATACOMBS),
             new Perk("UNDEAD", "Strength Essence", "strength", 10, DamageTarget.CATACOMBS),
             new Perk("UNDEAD", "Critical Essence", "crit_damage", 10, DamageTarget.CATACOMBS),
             new Perk("UNDEAD", "Intelligence Essence", "intelligence", 15, DamageTarget.CATACOMBS),
@@ -111,11 +124,13 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
     private static final String INSTEAD = "Instead of your weapon";
     /** Below this nobody notices it, even for nothing. */
     private static final double LEAST = .05;
+    /** Losing more damage than this, in percent, is a decision. */
+    private static final double DEARLY = .5;
     /** Another weapon or set has to bring more than the sums can be off. */
     private static final double SWAP = 2;
 
-    static final DamagePlan NONE = new DamagePlan(new DamageModel(Style.MELEE, Map.of(), 0, 0, DamageModel.Trait.PLAIN),
-            List.of(), 0);
+    private static final DamageModel NOBODY = new DamageModel(Style.MELEE, Map.of(), 0, 0, DamageModel.Trait.PLAIN);
+    static final DamagePlan NONE = new DamagePlan(NOBODY, NOBODY, List.of(), 0);
 
     /**
      * @param mining the player's Mining level for reforge stones, empty when unknown
@@ -123,14 +138,25 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
      */
     static DamagePlan of(DamageInput player, Prices prices, ItemUpgrades upgrades, OptionalLong mining,
                          ToLongFunction<String> slayer) {
-        return new Builder(player, prices, upgrades, mining, slayer).build();
+        var model = player.model();
+        return new Builder(player, prices, upgrades, mining, slayer, model, model).build();
+    }
+
+    /** The same for staying alive. Empty until the stats menu said how much Health the player has. */
+    static Optional<DamagePlan> alive(DamageInput player, Prices prices, ItemUpgrades upgrades, OptionalLong mining,
+                                      ToLongFunction<String> slayer) {
+        return player.life().map(life -> new Builder(player, prices, upgrades, mining, slayer, player.model(), life).build());
     }
 
     /** What several steps do together. Exact: what adds up is added up first, and a full stat stays full. */
     double together(List<Step> steps) {
         var all = new HashMap<String, Double>();
         for (Step step : steps) step.stats().forEach((stat, amount) -> all.merge(stat, amount, Double::sum));
-        return model.gain(all);
+        return goal.gain(all);
+    }
+
+    boolean alive() {
+        return goal != model;
     }
 
     /** The first steps that cost coins and that these pay for, in order. Other gear is left out: it changes the rest. */
@@ -155,33 +181,40 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         private final OptionalLong mining;
         private final ToLongFunction<String> slayer;
         private final DamageModel model;
+        private final PlayerGoal goal;
+        private final boolean alive;
         private final boolean market;
         private final List<Step> steps = new ArrayList<>();
         private int poor;
         private int done;
         private int kuudra;
 
-        Builder(DamageInput player, Prices prices, ItemUpgrades upgrades, OptionalLong mining, ToLongFunction<String> slayer) {
+        Builder(DamageInput player, Prices prices, ItemUpgrades upgrades, OptionalLong mining, ToLongFunction<String> slayer,
+                DamageModel model, PlayerGoal goal) {
             this.player = player;
             this.prices = prices;
             this.upgrades = upgrades;
             this.mining = mining;
             this.slayer = slayer;
-            model = player.model();
+            this.model = model;
+            this.goal = goal;
+            alive = goal != model;
             market = prices.valuation() == Valuation.MARKET;
         }
 
         DamagePlan build() {
-            if (player.weapon() == null) return new DamagePlan(model, List.of(), 0);
+            if (player.weapon() == null) return new DamagePlan(model, goal, List.of(), 0);
             gear();
-            swaps();
+            // What a set does for its wearer is mostly its bonus, which nobody can count here.
+            if (!alive) swaps();
             attributes();
             accessories();
             pets();
             essence();
             skills();
+            if (alive) steps.replaceAll(step -> step.beside(model.gain(step.stats())));
             steps.sort(Comparator.comparing(Step::kind).thenComparingDouble(step -> -step.value()).thenComparing(Step::id));
-            return new DamagePlan(model, List.copyOf(steps), poor);
+            return new DamagePlan(model, goal, List.copyOf(steps), poor);
         }
 
         private void add(Source source, String id, String icon, String name, String place, Map<String, Double> stats,
@@ -192,12 +225,12 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         /** Free, for coins, or without a price, and nothing that does too little. */
         private void add(Source source, String id, String icon, String name, String place, Map<String, Double> stats,
                          OptionalDouble coins, Map<String, Long> parts, List<String> more, boolean later, Set<String> once) {
-            double percent = model.gain(stats);
+            double percent = goal.gain(stats);
             if (percent < LEAST) return;
             OptionalDouble price = market ? coins : OptionalDouble.empty();
             Kind kind = later ? Kind.LATER : coins.isPresent() && coins.getAsDouble() == 0 ? Kind.FREE
                     : price.isPresent() ? Kind.PRICED : Kind.UNPRICED;
-            var step = new Step(id, source, kind, icon, name, place, percent, stats, kind == Kind.FREE ? OptionalDouble.empty() : price,
+            var step = new Step(id, source, kind, icon, name, place, percent, 0, stats, kind == Kind.FREE ? OptionalDouble.empty() : price,
                     parts, more, once);
             if (kind != Kind.FREE && price.isPresent() && step.value() < MissingUpgrades.POOR) {
                 poor++;
@@ -208,7 +241,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
         /** One step on one piece. */
         private record Upgrade(SkyblockItem piece, String name, Map<String, Double> stats, OptionalDouble coins,
-                               Map<String, Long> parts, List<String> more, boolean ultimate) {
+                               Map<String, Long> parts, List<String> more, String once) {
             /** The same for pieces that take the same step at the same price for the same gain. */
             String key(double percent) {
                 return name + "/" + (coins.isPresent() ? Math.round(coins.getAsDouble()) : "") + "/" + Math.round(percent * 5);
@@ -217,7 +250,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
 
         private void gear() {
             int catacombs = player.catacombs();
-            var frame = new UpgradeWorth.Frame(model, player.target().shares(), player.target() == DamageTarget.CATACOMBS, catacombs);
+            var frame = new UpgradeWorth.Frame(goal, player.target().shares(), player.target() == DamageTarget.CATACOMBS, catacombs);
             var found = new java.util.LinkedHashMap<String, List<Upgrade>>();
             for (SkyblockItem piece : player.gear()) {
                 String type = MissingUpgrades.type(piece);
@@ -225,13 +258,14 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 var worth = UpgradeWorth.of(piece, type, frame);
                 if (!worth.known()) continue;
                 var upgrades = new ArrayList<Upgrade>();
-                var roll = roll(piece, worth);
+                var roll = alive ? Optional.<Upgrade>empty() : roll(piece, worth);
                 roll.ifPresent(upgrades::add);
+                if (alive) sturdier(piece, worth, upgrades);
                 table(piece, worth);
                 // Nobody invests in what is replaced within the hour.
                 if (piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.RARE) >= 0) bought(piece, type, worth, roll, upgrades);
                 for (var upgrade : upgrades) {
-                    double percent = model.gain(upgrade.stats());
+                    double percent = goal.gain(upgrade.stats());
                     if (percent < .005) continue;
                     found.computeIfAbsent(upgrade.key(percent), key -> new ArrayList<>()).add(upgrade);
                 }
@@ -246,6 +280,8 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             missing.addAll(ultimates);
             for (Missing step : missing) {
                 if (step.kind() == MissingUpgrades.Kind.FEE || step.gain().isEmpty()) continue;
+                // That one is for the job of the piece.
+                if (alive && step.label().endsWith(" reforge")) continue;
                 var stats = new HashMap<>(step.gain().get().stats());
                 // A stone has to beat the roll for 500 coins, not a piece without a reforge.
                 if (step.label().endsWith(" reforge") && roll.isPresent()) {
@@ -255,13 +291,13 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 if (!step.how().isEmpty()) more.add("With " + step.how());
                 boolean ultimate = ultimates.contains(step);
                 if (ultimate && ultimates.size() > 1) more.add("Only one ultimate enchantment fits on it");
-                out.add(new Upgrade(piece, step.label(), stats, step.coins(), step.parts(), more, ultimate));
+                out.add(new Upgrade(piece, step.label(), stats, step.coins(), step.parts(), more, ultimate ? "ultimate/" : ""));
             }
         }
 
         private static Set<String> once(List<Upgrade> same) {
             var out = new HashSet<String>();
-            for (var one : same) if (one.ultimate()) out.add("ultimate/" + one.piece().id());
+            for (var one : same) if (!one.once().isEmpty()) out.add(one.once() + one.piece().id());
             return out;
         }
 
@@ -307,7 +343,55 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                     .max(Comparator.comparingDouble(pick -> pick.getValue().percent()))
                     .filter(best -> best.getValue().useful()).map(best -> new Upgrade(piece, best.getKey().name() + " reforge",
                             best.getValue().stats(), OptionalDouble.of(ReforgeTable.ROLL_COST), Map.of(),
-                            List.of("Roll it at the Blacksmith. The price is one roll"), false)));
+                            List.of(ONE_ROLL), "")));
+        }
+
+        private static final String ONE_ROLL = "Roll it at the Blacksmith. The price is one roll";
+
+        /**
+         * The reforges that keep the player alive, whatever the piece is for: the best roll, and of the stones that beat
+         * it the best for the coins and the best of all.
+         */
+        private void sturdier(SkyblockItem piece, UpgradeWorth worth, List<Upgrade> out) {
+            if (WEAPON.contains(MissingUpgrades.type(piece))) return;
+            var now = ReforgeAdvice.current(piece);
+            // Nobody knows what another one would take away.
+            if (now.isEmpty() && !MissingUpgrades.reforges(piece)) return;
+            var scale = new ReforgeAdvice.Scale(piece, "health", prices, mining, ReforgeJobs.cata(piece));
+            boolean stones = piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.EPIC) >= 0;
+            Upgrade roll = null;
+            Upgrade cheap = null;
+            Upgrade best = null;
+            for (var reforge : ReforgeTable.valid(piece)) {
+                if (now.filter(reforge::equals).isPresent()) continue;
+                boolean stone = reforge.stone().isPresent();
+                var option = scale.option(reforge);
+                if (!option.allowed() || stone && !stones || market && option.cost().isEmpty()) continue;
+                var gain = worth.reforge(now, reforge, 0);
+                if (!gain.useful()) continue;
+                var more = new ArrayList<String>();
+                if (!stone) more.add(ONE_ROLL);
+                ReforgeJobs.bonus(reforge).filter(bonus -> bonus.stat().isEmpty()).ifPresent(bonus -> more.add("Also: " + bonus.text()));
+                now.ifPresent(old -> more.add("Replaces " + old.name() + ReforgeJobs.bonus(old).filter(bonus -> bonus.stat().isEmpty())
+                        .map(bonus -> ", " + bonus.text()).orElse("")));
+                var id = reforge.stone().flatMap(prices::idForName);
+                var next = new Upgrade(piece, reforge.name() + " reforge", gain.stats(), option.cost(),
+                        id.map(part -> Map.of(part, 1L)).orElse(Map.of()), more, "reforge/");
+                if (!stone) {
+                    if (roll == null || goal.gain(next.stats()) > goal.gain(roll.stats())) roll = next;
+                    continue;
+                }
+                if (best == null || goal.gain(next.stats()) > goal.gain(best.stats())) best = next;
+                if (cheap == null || forCoins(next) > forCoins(cheap)) cheap = next;
+            }
+            if (roll != null) out.add(roll);
+            double least = roll == null ? 0 : goal.gain(roll.stats());
+            if (cheap != null && cheap != best && goal.gain(cheap.stats()) > least) out.add(cheap);
+            if (best != null && goal.gain(best.stats()) > least) out.add(best);
+        }
+
+        private double forCoins(Upgrade upgrade) {
+            return goal.gain(upgrade.stats()) / (market ? Math.max(1, upgrade.coins().orElse(1)) : 1);
         }
 
         // Other gear
@@ -518,7 +602,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 // As many levels at once as anybody notices: ten lines of next to nothing help nobody.
                 int to = have + 1;
                 long shards = have > 0 && level.need() > 0 ? level.need() : one.shards(have, to);
-                while (to < DamageAttributes.MOST && model.gain(attribute(now, one.shard(), to)) < NOTICED) {
+                while (to < DamageAttributes.MOST && goal.gain(attribute(now, one.shard(), to)) < NOTICED) {
                     shards += one.shards(to, to + 1);
                     to++;
                 }
@@ -526,7 +610,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                     long all = shards + one.shards(to, DamageAttributes.MOST);
                     more.add("To level " + DamageAttributes.MOST + ": " + all + " shards"
                             + (market && each.isPresent() ? ", " + Format.coins(each.getAsDouble() * all) : "") + ", +"
-                            + UpgradeWorth.percent(model.gain(attribute(now, one.shard(), DamageAttributes.MOST))) + "%");
+                            + UpgradeWorth.percent(goal.gain(attribute(now, one.shard(), DamageAttributes.MOST))) + "%");
                 }
                 add(Source.ATTRIBUTES, "attribute/" + one.shard(), icon, one.name() + " " + Format.roman(to), "Attribute, "
                         + (have == 0 ? "you have none" : "you have " + Format.roman(have)), attribute(now, one.shard(), to),
@@ -575,7 +659,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                     names.add(climb.name());
                     more = new HashMap<>(power(next));
                     for (var stat : before.entrySet()) more.merge(stat.getKey(), -stat.getValue(), Double::sum);
-                    percent = model.gain(more);
+                    percent = goal.gain(more);
                 }
                 if (names.isEmpty()) return;
                 var says = new ArrayList<String>();
@@ -600,7 +684,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             bag.chosen().ifPresent(power -> power.stats().values().forEach(stat ->
                     more.merge(DamageStats.key(stat.name()), stat.amount() * ratio, Double::sum)));
             int points = (int) (next / 10 - bag.power() / 10);
-            if (points > 0) DamageInput.tuned(spend(model.with(more), points)).forEach((stat, amount) -> more.merge(stat, amount, Double::sum));
+            if (points > 0) DamageInput.tuned(spend(goal.with(more), points)).forEach((stat, amount) -> more.merge(stat, amount, Double::sum));
             return more;
         }
 
@@ -614,7 +698,7 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
                 if (power.isEmpty()) continue;
                 var more = DamageInput.stats(power.get());
                 now.forEach((stat, amount) -> more.merge(stat, -amount, Double::sum));
-                double percent = model.gain(more);
+                double percent = goal.gain(more);
                 if (percent < LEAST) continue;
                 var guide = bag.book().guide.get(entry.getKey());
                 if (power.get().selectable() && !power.get().locked()) {
@@ -662,10 +746,10 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             if (points <= 0 || used > points) return;
             var without = new HashMap<String, Double>();
             DamageInput.tuned(player.tuning()).forEach((stat, amount) -> without.put(stat, -amount));
-            var best = spend(model.with(without), points);
+            var best = spend(goal.with(without), points);
             var more = new HashMap<>(DamageInput.tuned(best));
             without.forEach((stat, amount) -> more.merge(stat, amount, Double::sum));
-            double percent = model.gain(more);
+            double percent = goal.gain(more);
             // Moving points for less than this is not worth the visit.
             if (percent < .5) return;
             var says = new ArrayList<String>();
@@ -680,14 +764,14 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             return java.util.Arrays.stream(stat.split("_")).map(Builder::word).collect(java.util.stream.Collectors.joining(" "));
         }
 
-        /** Point by point into what gives most: each factor of the damage grows in a straight line up to its cap. */
-        private Map<String, Integer> spend(DamageModel from, int points) {
+        /** Point by point into what gives most: each factor of the outcome grows in a straight line up to its cap. */
+        private Map<String, Integer> spend(PlayerGoal from, int points) {
             var spent = new HashMap<String, Integer>();
             var given = new HashMap<String, Double>();
             for (int i = 0; i < points; i++) {
                 String best = null;
                 double most = 0;
-                for (String stat : DamageInput.ADVISED) {
+                for (String stat : from.tunes()) {
                     double had = given.getOrDefault(stat, 0.0);
                     given.put(stat, had + DamageInput.TUNES.get(stat));
                     double outcome = from.outcome(given);
@@ -717,11 +801,11 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             if (player.pets().out().isEmpty()) return;
             var out = player.pets().out().get();
             var mine = player.pets().owned().stream().filter(pet -> !pet.equals(out))
-                    .max(Comparator.comparingDouble(pet -> model.gain(pet(pet))));
+                    .max(Comparator.comparingDouble(pet -> goal.gain(pet(pet))));
             double best = 0;
-            if (mine.isPresent() && model.gain(pet(mine.get())) >= SWAP) {
+            if (mine.isPresent() && goal.gain(pet(mine.get())) >= SWAP) {
                 var pet = mine.get();
-                best = model.gain(pet(pet));
+                best = goal.gain(pet(pet));
                 steps.add(new Step("swap/pet/" + pet.key(), Source.PETS, Kind.FREE, pet.key(), "Take out your " + pet.name(),
                         "Level " + pet.level() + (out.type().isEmpty() ? "" : ", instead of your " + out.name()), best, pet(pet),
                         OptionalDouble.empty(), Map.of(), notCounted(pet, out)));
@@ -729,13 +813,13 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             var raise = new ArrayList<>(player.pets().owned());
             if (DamagePets.known(out) && raise.stream().noneMatch(pet -> pet.key().equals(out.key()))) raise.add(out);
             // Only the one that ends up the best is worth the XP.
-            raise.stream().filter(pet -> pet.level() < pet.cap()).max(Comparator.comparingDouble(pet -> model.gain(pet(pet.top()))))
-                    .ifPresent(pet -> level(pet, model.gain(pet(pet.top()))));
+            raise.stream().filter(pet -> pet.level() < pet.cap()).max(Comparator.comparingDouble(pet -> goal.gain(pet(pet.top()))))
+                    .ifPresent(pet -> level(pet, goal.gain(pet(pet.top()))));
             var found = new ArrayList<Step>();
             for (var pet : DamagePets.all()) {
                 boolean owned = pet.key().equals(out.key())
                         || player.pets().owned().stream().anyMatch(have -> have.type().equals(pet.type()) && have.tier().compareTo(pet.tier()) >= 0);
-                double percent = model.gain(pet(pet));
+                double percent = goal.gain(pet(pet));
                 if (owned || percent < best + SWAP) continue;
                 var more = new ArrayList<String>();
                 if (pet.type().equals("GOLDEN_DRAGON")) more.add(player.bank() > 0 ? "Counted with the " + Format.coins(player.bank()) + " in your bank"
@@ -765,11 +849,11 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
         }
 
         /** A perk that is left out may turn the order around, on either side, so it is said. */
-        private static List<String> notCounted(DamagePets.Pet pet, DamagePets.Pet out) {
+        private List<String> notCounted(DamagePets.Pet pet, DamagePets.Pet out) {
             var lines = new ArrayList<String>();
-            String its = DamagePets.open(pet);
+            String its = DamagePets.open(pet, alive);
             if (!its.isEmpty()) lines.add("Not counted: " + its);
-            String old = pet.key().equals(out.key()) ? "" : DamagePets.open(out);
+            String old = pet.key().equals(out.key()) ? "" : DamagePets.open(out, alive);
             if (!old.isEmpty()) lines.add("Your " + out.name() + " also has " + old + ", not counted");
             lines.add("Pet items are left out");
             return lines;
@@ -803,12 +887,22 @@ record DamagePlan(DamageModel model, List<Step> steps, int poor) {
             skill("foraging", 57, "minecraft:jungle_sapling", Map.of("strength", 2.0));
             skill("enchanting", 60, "minecraft:enchanting_table", Map.of("intelligence", 2.0, "ability_damage", .5));
             skill("alchemy", 50, "minecraft:brewing_stand", Map.of("intelligence", 2.0));
+            skill("farming", 60, "minecraft:golden_hoe", Map.of("health", grows("farming", 2)));
+            skill("fishing", 50, "minecraft:fishing_rod", Map.of("health", grows("fishing", 2)));
+            skill("mining", 60, "minecraft:stone_pickaxe", Map.of("defense", player.skills().getOrDefault("mining", 0L) < 14 ? 1.0 : 2.0));
+            skill("carpentry", 50, "minecraft:crafting_table", Map.of("health", 1.0));
+        }
+
+        /** What the next level gives: one more from levels 15, 20 and 26 on (NotEnoughUpdates-REPO constants/bonuses.json, MIT). */
+        private double grows(String skill, double first) {
+            long next = player.skills().getOrDefault(skill, 0L) + 1;
+            return first + (next >= 15 ? 1 : 0) + (next >= 20 ? 1 : 0) + (next >= 26 ? 1 : 0);
         }
 
         private void skill(String skill, int most, String icon, Map<String, Double> gives) {
             Long have = player.skills().get(skill);
             if (have == null || have >= most) return;
-            double percent = model.gain(gives);
+            double percent = goal.gain(gives);
             if (percent < LEAST) return;
             steps.add(new Step("skill/" + skill, Source.SKILLS, Kind.PLAY, icon, word(skill) + " " + (have + 1), "Skill", percent, gives,
                     OptionalDouble.empty(), Map.of(), List.of()));

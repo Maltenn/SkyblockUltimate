@@ -2980,6 +2980,14 @@ Kills keep counting during a pause. Saved results remain visible with profit tra
 in that period lacked a price, possibly on another tier. **NPC prices** indicates the current valuation setting.
 Saved amounts keep their original prices. Bloodfiend costs Motes, so it has no Profit column.
 
+**Estimate** (#1730, `SlayerTierEstimate`) fills that gap for Tiers III to V you have slain fewer than ten times: the average per boss from the
+chances of all drops your slayer level opens, at your Magic Find plus what the level adds against its boss, sold after fees, less
+the fee (Aatrox's half price and the 4% for three lines at level VII count). It says under it what it rests on: "At 100 Magic Find, rare drops
+in, RNG meter not". At prices of 2026-12-31 a Revenant V brings −54k without Magic Find, −11k at 100 and breaks even near 125, which fits our
+178 recorded ones. Those also show that Magic Find counts for tokens: 123 Revenant Flesh each instead of 48. Most of it is rare drops: a
+short run usually ends below the average. Left out: dyes, the 5% of the Bartender's Brewery project, loot of the mobs before the boss.
+Nothing is shown while the slayer level is unknown, on Ironman, in the Rift, or when fewer than 7 in 10 drops have a price.
+
 Quest progress arms the clock. Timing starts when your own boss appears and ends when its name tag shows 0 health.
 In Marc's recording of 2026-12-30 (178 Revenant Horror V) the sidebar's `Slay the boss!` came 0.9 s before the boss and the kill message
 1.4 s after 0 health, so neither may be used while the boss is in sight. A boss not seen within two seconds of the sidebar line counts
@@ -4159,6 +4167,21 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     once a day per boss type, and only when a menu has shown that nothing is selected. An unknown selection
     stays silent. The memory survives warps and restarts, and a selection ends it. Trigger `slayer.rng.empty`
     (`type`). `rng_hide_chat` (off) hides the stored XP line while the card shows that meter.
+- **RNG meter: which drop to choose** (#1730, `combat.slayer.rng_panel`, on; `MeterChoice`). Beside the boss's own RNG Meter page a small
+  card, **Worth choosing**: the five drops that add the most coins per boss at your tier, best first, and the chosen one marked ▶.
+  - **Per boss** is the price after fees, times the amount your tier drops, times the XP one boss gives, divided by the XP goal.
+    **Bosses** is how many until it drops for sure: those that fill the meter and the one after, 1 when it is full.
+  - A full meter guarantees one drop and takes its goal off the stored XP; the rest stays, and choosing another drop keeps it too.
+  - **The better chance on the way is left out.** Hypixel's example (33% filled, 1% becomes 1.65%) and the Minecraft Wiki say it rises up to
+    three times, but nobody has shown how that works together with Magic Find since patch 0.27.3. It does not change the order:
+    every goal is 50,000 divided by the chance in percent, so a cycle is equally long for every drop. Our sums put what the
+    meter adds in all at 0.96 (Tier V) to 1.2 (Tier IV) times the number shown, and up to 1.7 times in Tier III.
+  - The tier is that of the running quest, else the one the last boss's meter XP fits, else the highest one you have slain. The XP is
+    what the last boss really gave (Aatrox counts), else the tier's own. Without a Tier III boss or higher it only says so.
+  - A drop without a price is not ranked, only counted ("No price: 2"), and so are drops of higher tiers. On Ironman there are no
+    coins: the eight hardest drops with their bosses, soonest first.
+  - Amounts, tiers and chances: `slayer_drops.csv` (dyes left out: they count as one at any tier). Drops the page does not offer for
+    choosing are not named. The Catacombs meter has its own page helper in [dungeons.md](dungeons.md#catacombs-rng-meter).
 - **Rare bosses** (`combat.mob_highlight.rare`, on) get a gold outline without being on your list, each on its own
   island: Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist, Millennia-Aged Blaze and Boss Corleone.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer

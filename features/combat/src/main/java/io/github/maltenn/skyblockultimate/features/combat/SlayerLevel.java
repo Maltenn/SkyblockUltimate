@@ -62,6 +62,7 @@ public final class SlayerLevel implements Feature {
     private static final ValueKey<Long> WARNING = ValueKey.of("slayer.level.near_bosses", Long.class);
     static final ValueKey<Boolean> AATROX = ValueKey.of("mayor.perk.slayer_xp_buff.active", Boolean.class);
     static final ValueKey<Boolean> AURA = ValueKey.of("mayor.perk.work_smarter.active", Boolean.class);
+    static final Id TRACKER = Id.of("slayer_level");
     static final ValueKey<Boolean> SLASHED = ValueKey.of("mayor.perk.slashed_pricing.active", Boolean.class);
 
     static final String WORD = SlayerLevelPatterns.WORD;
@@ -106,7 +107,7 @@ public final class SlayerLevel implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("slayer_level"));
+        tracker = context.service(Trackers.class).tracker(TRACKER);
         kept = MEMORY.open(context, fresh -> kept = fresh);
         type = context.own(values.publish(TYPE));
         current = context.own(values.publish(CURRENT));

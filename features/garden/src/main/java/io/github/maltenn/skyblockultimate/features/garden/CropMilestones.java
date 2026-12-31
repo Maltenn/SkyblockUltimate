@@ -132,6 +132,9 @@ final class CropMilestones {
         }
     }
 
+    /** The last pace of every crop farmed so far. */
+    Map<String, Long> rates() { return rates; }
+
     private static String canonical(String name) {
         return name.equals("Melon Slice") ? "Melon" : name;
     }
@@ -263,7 +266,10 @@ final class CropMilestones {
     }
 
     /** Compare fractional hours before rounding the display. Ties follow the sorted crop names. */
-    String best() {
+    String best() { return best(CropPace.FLAT); }
+
+    /** @param pace how fast a crop is that was never farmed */
+    String best(CropPace pace) {
         double fastest = Double.POSITIVE_INFINITY;
         String winner = "";
         long seconds = 0;
@@ -273,7 +279,7 @@ final class CropMilestones {
                 continue;
             }
             var progress = known(crop, counts.get(crop));
-            long rate = rates.getOrDefault(crop, CropRanking.defaultRate(entry.getValue()));
+            long rate = rates.containsKey(crop) ? rates.get(crop) : pace.guess(crop);
             double hours = (double) progress.remaining() / rate;
             if (hours > 0 && hours < fastest) {
                 fastest = hours;

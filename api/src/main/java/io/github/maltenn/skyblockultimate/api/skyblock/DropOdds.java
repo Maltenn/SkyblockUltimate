@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,6 +45,11 @@ public final class DropOdds {
     /** The slayer bosses, and what the slayer card calls them in {@code bosses_<word>_<tier>}. */
     private static final Map<String, String> SLAYERS = Map.of("revenant horror", "revenant", "tarantula broodfather", "tarantula",
             "sven packmaster", "sven", "voidgloom seraph", "voidgloom", "inferno demonlord", "inferno");
+    /** The boss and the Slayer level it counts for, by the word of the level lines ({@link PlayerProgress#slayer}). */
+    private static final Map<String, String> LINES = Map.of("revenant horror", "Zombie", "tarantula broodfather", "Spider",
+            "sven packmaster", "Wolf", "voidgloom seraph", "Enderman", "inferno demonlord", "Blaze", "riftstalker bloodfiend", "Vampire");
+    /** Opens Tier V, except in the Rift; no drop asks for more. docs/game/guides/slayers.md, docs/game/combat-slayers.md. */
+    private static final int TOP_LEVEL = 7, VAMPIRE_LEVEL = 5;
     private static final List<String> TIERS = List.of("", "i", "ii", "iii", "iv", "v");
     /** Every drop but dyes; docs/game/guides/magic-find-pet-growth.md, "What it does not touch". */
     private static final Set<String> IMMUNE = Set.of("bladesoul", "ashfang", "barbarian duke x", "mage outlaw", "magma boss",
@@ -75,9 +81,60 @@ public final class DropOdds {
     }
 
     /** Of a slayer boss, 0 for any other mob. */
-    private static int tier(String name) {
+    private static int tier(String name) { return tier(name, SLAYERS); }
+
+    private static int tier(String name, Map<String, String> bosses) {
         int space = name.lastIndexOf(' ');
-        return space > 0 && SLAYERS.containsKey(name.substring(0, space)) ? Math.max(0, TIERS.indexOf(name.substring(space + 1))) : 0;
+        return space > 0 && bosses.containsKey(name.substring(0, space)) ? Math.max(0, TIERS.indexOf(name.substring(space + 1))) : 0;
+    }
+
+    private static String line(String name) { return LINES.get(name.substring(0, name.lastIndexOf(' '))); }
+
+    /**
+     * {@code Needs Zombie Slayer 7} for a slayer tier that is not open to everybody. Empty for any other mob, and once the
+     * player is known to have the level.
+     */
+    public static String needs(String mob, PlayerProgress progress) {
+        String name = mob.toLowerCase(Locale.ROOT);
+        if (tier(name, LINES) < 5 || line(name).equals("Vampire")) return "";
+        return progress.slayer(line(name)).orElse(0) >= TOP_LEVEL ? "" : "Needs " + line(name) + " Slayer " + TOP_LEVEL;
+    }
+
+    /** Whether {@link #needs} asks for a level the player is known not to have. */
+    public static boolean locked(String mob, PlayerProgress progress) {
+        return !needs(mob, progress).isEmpty() && progress.slayer(line(mob.toLowerCase(Locale.ROOT))).isPresent();
+    }
+
+    /**
+     * Whether this slayer boss may hold back drops from the player: many ask for a Slayer level, and our tables do not say
+     * which. No drop asks for more than the highest of them.
+     */
+    public static boolean heldBack(String mob, PlayerProgress progress) {
+        String name = mob.toLowerCase(Locale.ROOT);
+        if (tier(name, LINES) == 0) return false;
+        return progress.slayer(line(name)).orElse(0) < (line(name).equals("Vampire") ? VAMPIRE_LEVEL : TOP_LEVEL);
+    }
+
+    /**
+     * What a slayer drop asks for, {@code From Tier V, needs Zombie Slayer 7} or {@code From Tier IV, may need a Slayer level}.
+     * Empty when every tier has it, when it comes from another mob too, and for everything else.
+     *
+     * @param mobs every mob that drops it, as in our tables
+     */
+    public static String from(Collection<String> mobs, PlayerProgress progress) {
+        String lowest = "";
+        int least = TIERS.size();
+        for (String mob : mobs) {
+            int tier = tier(mob.toLowerCase(Locale.ROOT), LINES);
+            if (tier == 0) return "";
+            if (tier >= least) continue;
+            least = tier;
+            lowest = mob;
+        }
+        if (lowest.isEmpty() || least == 1) return "";
+        String needs = needs(lowest, progress);
+        return "From Tier " + TIERS.get(least).toUpperCase(Locale.ROOT) + (!needs.isEmpty() ? ", n" + needs.substring(1)
+                : heldBack(lowest, progress) ? ", may need a Slayer level" : "");
     }
 
     /** What a mob of our tables is counted as in {@link #KILLS}: {@code stridersurfer} for "Stridersurfer (Sea Creature)". */

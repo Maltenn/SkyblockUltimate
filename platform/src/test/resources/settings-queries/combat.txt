@@ -234,6 +234,7 @@ kuudra where do i stand > combat.kuudra_spots
 zombie slayer explosion > combat.revenant
 vampire slayer impel mania ice > combat.vampire
 slayer rng meter > combat.slayer
+best rng meter drop > combat.slayer
 batphone reminder > combat.slayer_rewards
 half price slayer aatrox > combat.slayer_profit
 scammer list > combat.player_tags
