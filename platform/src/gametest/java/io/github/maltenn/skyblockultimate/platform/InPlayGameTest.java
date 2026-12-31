@@ -64,6 +64,8 @@ final class InPlayGameTest {
         String preset = context.computeOnClient(c -> mod.kernel().presets().global());
         Map<String, Runnable> scenes = new java.util.LinkedHashMap<>();
         scenes.put("hub", this::hub);
+        // Early: what others share in chat stays marked for three minutes, also over a new login.
+        scenes.put("login", this::login);
         scenes.put("revenant", this::revenant);
         scenes.put("zealots", this::zealots);
         scenes.put("voidgloom", this::voidgloom);
@@ -88,7 +90,6 @@ final class InPlayGameTest {
         scenes.put("mineshaft", this::mineshaft);
         scenes.put("goldor", this::goldor);
         scenes.put("blaze", this::blaze);
-        scenes.put("login", this::login);
         scenes.put("typing", this::typing);
         String only = System.getProperty("sbu.scene");
         if ("trees".equals(only)) scenes.put("trees", this::trees);
