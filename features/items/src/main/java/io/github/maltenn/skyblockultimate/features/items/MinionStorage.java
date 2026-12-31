@@ -406,7 +406,7 @@ public final class MinionStorage implements Feature {
         long now = clock.millis();
         boolean turbo = values.get(TURBO).orElse(false);
         var table = MinionTable.find(reading.name());
-        var product = table.map(m -> m.product(reading.stored().keySet()));
+        var product = table.map(m -> m.product(reading.stored().keySet())).filter(id -> !id.isEmpty());
         // The menu's own numbers include every boost, so the table only stands in for missing ones.
         var stats = table.map(m -> m.stats(reading.tier())).orElse(MinionMenuReading.Stats.EMPTY);
         boolean plain = reading.actionSeconds().isEmpty() && stats.time().isPresent();
@@ -442,13 +442,10 @@ public final class MinionStorage implements Feature {
                 .or(() -> mainRate.map(XpRates.Rate::skill))
                 .or(() -> estimate.totals().keySet().stream().sorted().findFirst())
                 .ifPresentOrElse(skill::set, skill::clear);
-        if (output.actionsPerHour() > 0) {
-            actions.set(output.actionsPerHour());
-            items.set(output.itemsPerHour());
-        } else {
-            actions.clear();
-            items.clear();
-        }
+        if (output.actionsPerHour() > 0) actions.set(output.actionsPerHour());
+        else actions.clear();
+        if (output.itemsPerHour() > 0) items.set(output.itemsPerHour());
+        else items.clear();
         output.coinsPerHour().ifPresentOrElse(coins::set, coins::clear);
         // The Coins row counts the items at their price. What decides (a tier, a bucket) counts what a sale leaves.
         var net = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")

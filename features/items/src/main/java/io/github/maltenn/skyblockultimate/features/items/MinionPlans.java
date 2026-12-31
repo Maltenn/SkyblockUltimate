@@ -101,6 +101,12 @@ final class MinionPlans {
                 .sorted(Comparator.comparing(Minion::name)).toList();
     }
 
+    /** The ones no usable source tells about. */
+    static List<Minion> unknown() {
+        return MinionTable.names().stream().filter(minion -> MinionFacts.unknown(minion.id()))
+                .sorted(Comparator.comparing(Minion::name)).toList();
+    }
+
     /** What one item brings after fees, 0 when nobody is known to buy it. */
     double unit(String item) {
         return units.computeIfAbsent(item, id -> MinionCoins.of(prices, source, id, fees).orElse(0));
@@ -113,13 +119,17 @@ final class MinionPlans {
         return item.isEmpty() ? OptionalDouble.of(0) : extras.computeIfAbsent(item, id -> npc ? costs.crafted(id) : costs.cost(id, 1));
     }
 
+    /** What a finished one usually costs, empty where nobody sells it. */
+    private OptionalDouble buy(Minion minion, int tier) {
+        return npc ? OptionalDouble.empty() : CraftCost.typical(prices, minion.key(tier));
+    }
+
     /** @param locked its recipes are not open yet, so only a finished one helps */
     Price price(Minion minion, int tier, boolean locked) {
         var craft = costs.total(minion, tier);
         var made = craft.map(total -> OptionalDouble.of(total.coins())).orElseGet(OptionalDouble::empty);
         boolean found = craft.filter(MinionUpgrades.Total::found).isPresent();
-        var buy = npc ? OptionalDouble.empty() : prices.lowestBin(minion.key(tier));
-        if (buy.orElse(0) <= 0) buy = OptionalDouble.empty();
+        var buy = buy(minion, tier);
         if (buy.isPresent() && (made.isEmpty() || found || locked || buy.getAsDouble() < made.getAsDouble())) {
             return new Price(buy.getAsDouble(), false, true, made, buy);
         }
@@ -141,8 +151,7 @@ final class MinionPlans {
     private Pair search(Minion minion) {
         var need = need(minion, progress);
         boolean locked = need != null && need.state() == AccessoryNeed.State.MISSING;
-        boolean sold = locked && !npc && IntStream.rangeClosed(1, minion.tiers())
-                .anyMatch(tier -> prices.lowestBin(minion.key(tier)).orElse(0) > 0);
+        boolean sold = locked && IntStream.rangeClosed(1, minion.tiers()).anyMatch(tier -> buy(minion, tier).isPresent());
         Plan coins = null;
         Plan quick = null;
         for (int tier = 1; tier <= minion.tiers(); tier++) {

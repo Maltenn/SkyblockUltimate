@@ -20,7 +20,9 @@ final class MinionYield {
             SOIL = "CORRUPT_SOIL", FLYCATCHER = "FLYCATCHER_UPGRADE", EXPANDER = "MINION_EXPANDER", SMELTER = "AUTO_SMELTER",
             LAVA = "ENCHANTED_LAVA_BUCKET";
     static final int STACK = 64;
+    /** One for ten items: hypixel-skyblock.fandom.com, Diamond Spreading. */
     private static final double DIAMOND_CHANCE = 0.1;
+    /** One each from a corrupted mob: hypixel-skyblock.fandom.com, Corrupt Soil and Corrupted Mobs. */
     private static final String SULPHUR = "SULPHUR_ORE", FRAGMENT = "CORRUPTED_FRAGMENT";
 
     /**
@@ -154,14 +156,14 @@ final class MinionYield {
     }
 
     /** Raw items in one harvest, the main one first. */
-    static Map<String, Double> harvest(MinionTable.Minion minion, Setup setup, boolean home) {
+    static Map<String, Double> harvest(MinionTable.Minion minion, Setup setup) {
         var made = new LinkedHashMap<String, Double>();
         int times = MinionFacts.fuel(setup.fuel).map(MinionFacts.Fuel::times).orElse(1);
         var tool = MinionFacts.tool(minion.id()).filter(t -> setup.upgrades.contains(t.upgrade())
                 || t.upgrade().equals(SMELTER) && setup.upgrades.contains(DWARVEN));
         double all = 0;
         for (var drop : MinionFacts.drops(minion.id())) {
-            double amount = times * (home ? drop.home() : drop.away());
+            double amount = times * drop.amount();
             String item = tool.filter(t -> t.from().equals(drop.item())).map(MinionFacts.Tool::into).orElse(drop.item());
             made.merge(item, amount, Double::sum);
             all += amount;
@@ -181,7 +183,7 @@ final class MinionYield {
         double harvests = 86_400 / (2 * seconds(minion, setup));
         var chains = new ArrayList<Chain>();
         var made = new LinkedHashMap<String, Double>();
-        harvest(minion, setup, false).forEach((item, amount) -> {
+        harvest(minion, setup).forEach((item, amount) -> {
             if (amount <= 0) return;
             chains.add(new Chain(item, setup.compacts(), amount * harvests / 24));
             made.put(item, amount * harvests);
@@ -215,7 +217,7 @@ final class MinionYield {
         var drops = MinionFacts.drops(minion.id());
         var beside = new HashMap<String, Double>();
         for (var drop : drops.subList(Math.min(1, drops.size()), drops.size())) {
-            double share = drop.away() / drops.getFirst().away();
+            double share = drop.amount() / drops.getFirst().amount();
             var form = compacted ? MinionFacts.up(drop.item()) : Optional.<MinionFacts.Form>empty();
             beside.put(form.map(MinionFacts.Form::item).orElse(drop.item()), share / form.map(MinionFacts.Form::count).orElse(1L));
         }

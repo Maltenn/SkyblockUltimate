@@ -63,6 +63,15 @@ final class MinionDetails {
         return body;
     }
 
+    /** A minion that is on no list, because a guess would rank it. */
+    List<Element> unknown(MinionTable.Minion minion) {
+        var body = new ArrayList<Element>();
+        body.add(Ui.header(minion.key(1), minion.name(), Element.EMPTY));
+        body.add(Ui.row("Makes", "Not known"));
+        AccessoryDetails.note(body, "No source of ours says how much it makes, so it has no place in the lists.");
+        return body;
+    }
+
     private void cost(List<Element> body, Plan plan) {
         if (plan.price() == null) {
             body.add(Ui.row("Cost", "No price"));
@@ -106,8 +115,8 @@ final class MinionDetails {
         }
         var marks = MinionFacts.drops(plan.minion().id()).stream().map(MinionFacts.Drop::mark).collect(Collectors.toSet());
         if (marks.contains(MinionFacts.Mark.LOW)) AccessoryDetails.note(body, "May bring more: how much is not certain.");
-        else if (marks.contains(MinionFacts.Mark.SINGLE)) AccessoryDetails.note(body, "New minion: its drops come from one source.");
-        else if (marks.contains(MinionFacts.Mark.DIFFER)) AccessoryDetails.note(body, "Sources differ a little on its drops.");
+        else if (marks.contains(MinionFacts.Mark.DIFFER)) AccessoryDetails.note(body, "Sources differ on what it makes.");
+        else if (marks.contains(MinionFacts.Mark.SINGLE)) AccessoryDetails.note(body, "What it makes comes from one source.");
     }
 
     private void made(List<Element> body, Plan plan) {

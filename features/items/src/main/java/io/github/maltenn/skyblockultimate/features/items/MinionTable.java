@@ -16,7 +16,10 @@ import java.util.OptionalLong;
  * {@link MinionFacts}.
  */
 final class MinionTable {
-    /** @param harvest main items in one harvest while the player is away */
+    /**
+     * @param product empty when nobody knows what it makes
+     * @param harvest main items in one harvest while the player is away, 0 when nobody knows
+     */
     record Minion(String id, String name, String product, double[] seconds, long[] storage, double harvest) {
         int tiers() { return seconds.length; }
 
@@ -46,10 +49,12 @@ final class MinionTable {
                 if (line.startsWith("#") || line.isBlank()) continue;
                 String[] f = line.split("\t");
                 var drops = MinionFacts.drops(f[0]);
-                BY_NAME.put(f[1], new Minion(f[0], f[1], drops.isEmpty() ? f[2] : drops.getFirst().item(),
+                // The recipe's material says nothing: a Sven Minion makes no Wolf Teeth.
+                boolean unknown = MinionFacts.unknown(f[0]);
+                BY_NAME.put(f[1], new Minion(f[0], f[1], unknown ? "" : drops.isEmpty() ? f[2] : drops.getFirst().item(),
                         Arrays.stream(f[3].split(",")).mapToDouble(Double::parseDouble).toArray(),
                         Arrays.stream(f[4].split(",")).mapToLong(Long::parseLong).toArray(),
-                        drops.isEmpty() ? 1 : drops.getFirst().away()));
+                        unknown ? 0 : drops.isEmpty() ? 1 : drops.getFirst().amount()));
             }
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);

@@ -129,10 +129,20 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     /** The lowest BIN, but no more than it usually is: a single dear listing is nobody's price. */
     static OptionalDouble usual(Prices prices, String key) {
         var lowest = prices.lowestBin(key);
-        if (lowest.isEmpty()) return lowest;
+        double typical = typical(prices, key).orElse(0);
+        return typical > 0 ? OptionalDouble.of(Math.min(typical, lowest.getAsDouble())) : lowest;
+    }
+
+    /**
+     * What buying one costs for a plan: the usual lowest BIN of the last three days (one day without it). A single listing,
+     * absurdly dear or cheap, does not change it. Empty while nobody sells one, the lowest BIN without a history.
+     */
+    static OptionalDouble typical(Prices prices, String key) {
+        var lowest = prices.lowestBin(key);
+        if (lowest.orElse(0) <= 0) return OptionalDouble.empty();
         for (int days : new int[]{3, 1}) {
-            double median = prices.averageBin(key, days).orElse(0);
-            if (median > 0) return OptionalDouble.of(Math.min(median, lowest.getAsDouble()));
+            var median = prices.averageBin(key, days);
+            if (median.orElse(0) > 0) return median;
         }
         return lowest;
     }

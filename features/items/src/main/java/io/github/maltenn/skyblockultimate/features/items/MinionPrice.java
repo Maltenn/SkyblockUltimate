@@ -22,7 +22,7 @@ record MinionPrice(double coins, Market market) {
         double bazaar = Math.max(raw, compacted);
         double npc = prices.npcSell(id).orElse(0);
         if (bazaar > 0) return npc > bazaar ? new MinionPrice(npc, Market.NPC) : new MinionPrice(bazaar, Market.BAZAAR);
-        double bin = prices.lowestBin(id).orElse(0);
+        double bin = CraftCost.usual(prices, id).orElse(0);
         if (bin > 0) return npc > bin ? new MinionPrice(npc, Market.NPC) : new MinionPrice(bin, Market.AUCTION);
         return npc > 0 ? new MinionPrice(npc, Market.NPC) : null;
     }

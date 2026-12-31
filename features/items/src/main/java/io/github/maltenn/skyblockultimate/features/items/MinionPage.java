@@ -21,7 +21,7 @@ import java.util.StringJoiner;
 /** The page behind {@code /sbu minions}. It shows and never crafts, buys or places anything. */
 final class MinionPage implements RankedPage {
     static final int COINS = 0, PAYBACK = 1, XP = 2, SLOT = 3;
-    static final String SETUP = "setup", NEXT = "slot";
+    static final String SETUP = "setup", NEXT = "slot", UNKNOWN = "unknown:";
     private static final Setting<Boolean> LIST = Setting.toggle("items.shopping_list.enabled", true);
     private static final List<String> SKILLS = List.of("Mining", "Farming", "Combat", "Foraging", "Fishing");
 
@@ -97,7 +97,12 @@ final class MinionPage implements RankedPage {
             best.add(pair.coins());
             quick.add(pair.quick());
         }
-        tabs.add(ranked("coins:", best, Comparator.comparingDouble((Plan plan) -> -plan.coins()), 0));
+        var coins = ranked("coins:", best, Comparator.comparingDouble((Plan plan) -> -plan.coins()), 0);
+        for (var minion : MinionPlans.unknown()) {
+            coins.add(new Row(UNKNOWN + minion.id(), minion.key(1), minion.name(), ThemeTokens.TEXT, "Amounts not known", "", "",
+                    RankedPage.State.UNKNOWN, "Drops not known"));
+        }
+        tabs.add(coins);
         tabs.add(ranked("payback:", quick, Comparator.comparingDouble(plan -> plan.payback().orElse(Double.POSITIVE_INFINITY)),
                 LITTLE * best.stream().filter(plan -> plan.within() && !plan.locked()).mapToDouble(Plan::coins).max().orElse(0)));
         tabs.add(skills(best));
@@ -235,8 +240,14 @@ final class MinionPage implements RankedPage {
         if (id.equals(SETUP)) return setupDetails();
         if (id.equals(NEXT)) return details.slot(crafted, path.orElse(null));
         if (crafts.containsKey(id)) return details.craft(crafts.get(id));
+        var unknown = unknown(id);
+        if (unknown.isPresent()) return details.unknown(unknown.get());
         var plan = shown.get(id);
         return plan == null ? List.of() : details.of(plan);
+    }
+
+    private static Optional<MinionTable.Minion> unknown(String id) {
+        return MinionPlans.unknown().stream().filter(minion -> id.equals(UNKNOWN + minion.id())).findFirst();
     }
 
     private List<Element> setupDetails() {
@@ -274,6 +285,8 @@ final class MinionPage implements RankedPage {
             return List.of(turn("Upgrades", MinionPlanner.UPGRADES, MinionPlanner.SETS), turn("Fuel", MinionPlanner.FUEL, MinionPlanner.FUELS),
                     turn("How often", MinionPlanner.EMPTY, MinionPlanner.EVERY).asMain());
         }
+        var unknown = unknown(id);
+        if (unknown.isPresent()) return List.of(Action.local("Wiki", () -> source.wiki(unknown.get().name())).asMain());
         var step = crafts.get(id);
         var plan = shown.get(id);
         if (step == null && plan == null) return List.of();

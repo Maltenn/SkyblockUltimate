@@ -362,12 +362,14 @@ class MinionStorageTest {
         minion("Sven Minion V", stack(3, "", 1));
         assertTrue(values.get(COINS).isEmpty());
         assertFalse(text(-1).contains("Wolf Tooth"), text(-1));
-        // What it makes is known since 0.28: 3.08 Leather, 0.4 Raw Mutton and 0.2 Gold Ingots in a harvest.
-        game.prices().bazaar("LEATHER", 5, 4).bazaar("MUTTON", 3, 2);
-        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        // How much it makes has no source, so nothing is said about it, not even one item an action.
+        assertTrue(values.get(ITEMS).isEmpty());
+        assertTrue(values.get(MINUTES).isEmpty());
+        assertFalse(text(-1).contains("Items"), text(-1));
+        // The player's own number still counts.
+        game.kernel().settings().set(MinionStorage.ITEMS_PER_ACTION, 3.0);
         double harvests = 3600 / (2 * MinionTable.find("Sven Minion").orElseThrow().seconds()[4]);
-        assertEquals(harvests * 3.68, values.get(ITEMS).orElseThrow(), 1e-6);
-        assertEquals(harvests * (3.08 * 4 + 0.4 * 2), values.get(COINS).orElseThrow(), 1e-6);
+        assertEquals(harvests * 3, values.get(ITEMS).orElseThrow(), 1e-6);
     }
 
     @Test

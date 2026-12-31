@@ -15,15 +15,15 @@ import java.util.Set;
 
 /**
  * What minions really make, what a compactor turns it into, what unlocks them and what speeds them up. One source per
- * row in {@code data/items/minion_facts.tsv}, built by {@code tools/recipes/build_minion_facts.py} from both wikis and
- * NotEnoughUpdates-REPO (MIT).
+ * row in {@code data/items/minion_facts.tsv}, built by {@code tools/recipes/build_minion_facts.py}: NotEnoughUpdates-REPO
+ * (MIT), Hypixel, Minecraft's own rules and single facts of the Fandom wiki.
  */
 final class MinionFacts {
     /** How sure a drop is. */
     enum Mark { SURE, DIFFER, SINGLE, LOW }
 
-    /** @param away items in one harvest while nobody is on the island, {@code home} with somebody there */
-    record Drop(String item, double away, double home, Mark mark) {}
+    /** @param amount items in one harvest while nobody is on the island */
+    record Drop(String item, double amount, Mark mark) {}
     /** @param count this many of {@code from} make one */
     record Form(String item, String from, long count) {}
     /** @param slayer a boss instead of a collection, whose {@code tier} is its level */
@@ -39,6 +39,7 @@ final class MinionFacts {
     record Adds(String upgrade, String item, double amount) {}
 
     private static final Map<String, List<Drop>> DROPS = new HashMap<>();
+    private static final Set<String> UNKNOWN = new HashSet<>();
     /** By what goes in and by what comes out. */
     private static final Map<String, Form> UP = new HashMap<>(), MADE = new HashMap<>();
     private static final Map<String, Unlock> UNLOCKS = new HashMap<>();
@@ -56,12 +57,13 @@ final class MinionFacts {
                 String[] f = line.split("\t");
                 switch (f[0]) {
                     case "drop" -> DROPS.computeIfAbsent(f[1], id -> new ArrayList<>()).add(new Drop(f[2],
-                            Double.parseDouble(f[3]), Double.parseDouble(f[4]), switch (f[5]) {
+                            Double.parseDouble(f[3]), switch (f[4]) {
                                 case "" -> Mark.SURE;
                                 case "differ" -> Mark.DIFFER;
                                 case "single" -> Mark.SINGLE;
                                 default -> Mark.LOW;
                             }));
+                    case "unknown" -> UNKNOWN.add(f[1]);
                     case "form" -> {
                         var form = new Form(f[1], f[2], Long.parseLong(f[3]));
                         UP.put(form.from, form);
@@ -88,6 +90,9 @@ final class MinionFacts {
 
     /** The main drop first. Empty for a minion nobody tells about. */
     static List<Drop> drops(String minion) { return DROPS.getOrDefault(minion, List.of()); }
+
+    /** Whether no usable source says what it makes. */
+    static boolean unknown(String minion) { return UNKNOWN.contains(minion); }
 
     /** What a compactor makes of an item, one step up. */
     static Optional<Form> up(String item) { return Optional.ofNullable(UP.get(item)); }

@@ -3622,21 +3622,30 @@ page and the panel beside a minion say the same. Two actions are one harvest; sp
 the enchanted forms that pay more, and never into one that a day cannot fill; when storage is full, production stops.
 
 **The data** is `minion_facts.tsv`: drops, what a compactor makes of them, unlocks, fuels and upgrades, one source per row.
-`python3 -I tools/recipes/build_minion_facts.py <NEU checkout> <cache folder>` builds it from NotEnoughUpdates-REPO (MIT) and facts of both
-wikis, and checks them against each other. `differ` marks a drop on which the wikis disagree, `single` one that only one source
-gives (the minions of 0.28), `low` a weak one (Sponge). The page says so on that minion.
+`python3 -I tools/recipes/build_minion_facts.py <NEU checkout> <cache folder>` builds it. The sources, in the order they are asked:
 
-**Checked.** The Minecraft Wiki has its own calculator. Its table for 24 hours, a Super Compactor, no fuel and NPC prices
-(2026-12-30) agrees with ours within 0.3% for over 60 minions at tiers I, V and XI (`minion_wiki_check.tsv`, `MinionYieldTest`), and
-a few minions are worked out by hand in the same test. We differ on purpose here:
-
-| Minion | Why |
+| Source | What rests on it |
 | --- | --- |
-| Sponge | The wiki still makes an Enchanted Sponge of 40 Sponge. Since 0.28 it takes 160, a quarter of the income |
-| Melon | The wiki prices a block of nine slices as one slice |
-| Red Sand, Flower | Its NPC prices are missing or others |
-| Cod | Raw Cod sells for more at an NPC than the cooked form the wiki compacts to |
-| Logs, Melon, Pumpkin, Sponge | The wiki counts you at home. We count you away: 3 logs instead of 4, half of the others |
+| NotEnoughUpdates-REPO (MIT, notice beside the file) | recipes, the lore of minions, fuels and upgrades, slayer levels, and what a mob drops (Chicken, Cow, Zombie, Enderman and ten more) |
+| Hypixel | its public collections list, and patch notes 0.27.3 for the Cave Spider's string. The notes were read in a copy, because hypixel.net could not be reached |
+| Minecraft's own rules | what a block or a ripe plant drops, the rule is written in the row: clay 4, glowstone 2 to 4, redstone 4 to 5, lapis 4 to 8 |
+| The Fandom wiki (CC BY-SA), single facts, page and revision in the row | crops with a bonus, logs, mithril, hard stone, Slime, Magma Cube, Rabbit's second drops, Revenant, Tarantula, Voidling, Vampire, Flower and the fish minions; also one diamond for ten items (Diamond Spreading) and what Corrupt Soil adds |
+
+`single` marks a drop with one source and no rule behind it, `differ` one on which sources disagree (Hard Stone, Sunflower), `low` a weak
+one (Sponge, Squid). The page says so on that minion. **Copper and Sven have no usable numbers**: the patch notes and lore name what they
+fight, not how much it brings. They stand at the end of the Coins tab under **Drops not known** and are not ranked, and
+their panel shows no items or coins until you set your own `items_per_action`.
+
+The Minecraft Wiki is **no source** here, because its licence (CC BY-NC-SA) forbids commercial use: no row comes from it. Do not add one.
+
+**Checked.** Several minions are worked out by hand from the printed seconds and the rule for their drop (`MinionYieldTest`). Once, on
+2026-12-31, our values were compared with that wiki's: of its 99 amounts for 67 minions 89 are the same, 6 differ and 4 we do not have. The
+six are Slime and Magma Cube (ours 10% lower), Revenant flesh (5% lower), Voidling obsidian (3% lower) and the two flowers of the Sunflower Minion (half: we
+count one flower a harvest, and Fandom even three). It also lets Corrupt Soil work in the five fish minions, which the item's lore does not say, so we leave it out.
+
+**Usual prices.** A finished minion counts at its usual lowest BIN, the three-day median (one day without it), and so does a material that only
+the Auction House sells. One absurd listing, dear or cheap, changes neither the best tier nor the payback. An item that is sold there counts at
+the lower of the two.
 
 **Prices nobody can sell at.** Raw materials have thin buy orders and few offers: 163,000 bones at 8 coins do not exist. A raw item
 is therefore worth at least its share of the enchanted item when it is bought, as it already was when sold. That makes tiers dearer

@@ -56,15 +56,16 @@ class MinionUpgradesTest {
     void aDayBringsWhatTheGuideSays() {
         assertEquals(3600 * 0.75, day("Spruce Minion", 1), 1);
         assertEquals(6400 * 0.75, day("Oak Minion", 11), 1);
-        assertEquals(3323, day("Slime Minion", 1), 1);
-        assertEquals(7200, day("Slime Minion", 11), 1);
+        assertEquals(2991, day("Slime Minion", 1), 1);
+        assertEquals(6480, day("Slime Minion", 11), 1);
         assertEquals(6171, day("Cobblestone Minion", 11), 1);
         assertEquals(1137, day("Tropical Fish Minion", 1), 1);
         // The recipe takes slayer drops, the minion makes something else.
         assertEquals("STRING", MinionTable.find("Tarantula Minion").orElseThrow().product());
         assertEquals("ROTTEN_FLESH", MinionTable.find("Revenant Minion").orElseThrow().product());
-        assertEquals("LEATHER", MinionTable.find("Sven Minion").orElseThrow().product());
-        // Both wikis: three cacti a harvest, and five slices a harvest with nobody home.
+        // Nobody we may ask says how much a Sven Minion makes.
+        assertEquals("", MinionTable.find("Sven Minion").orElseThrow().product());
+        // Three cacti a harvest.
         assertEquals(3 * 1600, day("Cactus Minion", 1), 1);
         assertEquals("IRON_ORE", MinionTable.find("Iron Minion").orElseThrow().product());
     }

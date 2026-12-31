@@ -1,17 +1,14 @@
 """python3 -I tools/recipes/build_minion_facts.py NEU_CHECKOUT CACHE_FOLDER
 
 Writes data/items/minion_facts.tsv: what each minion makes in one harvest, what a Super Compactor 3000 turns that into,
-fuels, minion upgrades and the collection or slayer level that opens each minion. Every row names its sources.
-
-Only facts (numbers and names) are taken from the two wikis, no text. Pages missing in CACHE_FOLDER are downloaded:
-- https://hypixelskyblock.minecraft.wiki (Module:Minion/Data and each minion's own page), the current one
-- https://hypixel-skyblock.fandom.com (Module:Minion/Data), older
-- Hypixel's public /v2/resources/skyblock/items and /collections
-- NEU_CHECKOUT: https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, MIT: recipes and item lore
-
-Rules: a drop needs the current wiki's data and its own minion page to agree, or the build stops. Where the other wiki says something
-else and no dated patch explains it, the row is marked. A compacted form needs a recipe in NotEnoughUpdates-REPO made of
-one material only, and that recipe's count wins; a form without one is left out and printed.
+fuels, minion upgrades and the collection or slayer level that opens each minion. Every row names its source:
+- NEU_CHECKOUT, https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, MIT: recipes, item lore, what a mob drops
+- Hypixel's public /v2/resources/skyblock/collections (downloaded into CACHE_FOLDER when missing) and its patch notes
+- "Minecraft": what the block or plant drops in Minecraft itself, by the rule written beside it
+- "Fandom <page>": a single fact stated on that page of https://hypixel-skyblock.fandom.com (CC BY-SA), checked by hand;
+  the number is the revision that was read
+Other wikis are no source: do not add a row from one. What has no source here is no drop but a row "unknown", and the page
+says so.
 """
 import json
 from pathlib import Path
@@ -21,95 +18,154 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "features/items/src/main/resources/data/items"
-CURRENT, OLDER = "https://hypixelskyblock.minecraft.wiki", "https://hypixel-skyblock.fandom.com"
 HYPIXEL = "https://api.hypixel.net/v2/resources/skyblock/"
 
-# The older wiki is behind on these: the changes are dated in both wikis' page histories.
-PATCHED = {
-    ("Rabbit", "Rabbit's Foot"): "2025-07-08", ("Rabbit", "Rabbit Hide"): "2025-07-08",
-    ("Cave Spider", "String"): "0.27.3", ("Spider", "Spider Eye"): "0.27.3",
+# --- what a harvest brings while nobody is on the island, the main item first ---
+
+# Minecraft's rule: what one block or plant drops, on average.
+ITSELF, CROP = "Minecraft: the block drops itself", "Minecraft: a ripe one drops"
+RULES = {
+    "COBBLESTONE_GENERATOR": ("COBBLESTONE", 1, ITSELF),
+    "OBSIDIAN_GENERATOR": ("OBSIDIAN", 1, ITSELF),
+    "SAND_GENERATOR": ("SAND", 1, ITSELF),
+    "RED_SAND_GENERATOR": ("SAND:1", 1, ITSELF),
+    "GRAVEL_GENERATOR": ("GRAVEL", 1, ITSELF + "; no flint while away, Fandom Gravel Minion 606945"),
+    "MYCELIUM_GENERATOR": ("MYCEL", 1, ITSELF),
+    "ICE_GENERATOR": ("ICE", 1, ITSELF),
+    "ENDER_STONE_GENERATOR": ("ENDER_STONE", 1, ITSELF),
+    "IRON_GENERATOR": ("IRON_ORE", 1, ITSELF),
+    "GOLD_GENERATOR": ("GOLD_ORE", 1, ITSELF),
+    "PUMPKIN_GENERATOR": ("PUMPKIN", 1, ITSELF),
+    "LILY_PAD_GENERATOR": ("WATER_LILY", 1, ITSELF),
+    "COAL_GENERATOR": ("COAL", 1, "Minecraft: the ore drops 1"),
+    "DIAMOND_GENERATOR": ("DIAMOND", 1, "Minecraft: the ore drops 1"),
+    "EMERALD_GENERATOR": ("EMERALD", 1, "Minecraft: the ore drops 1"),
+    "QUARTZ_GENERATOR": ("QUARTZ", 1, "Minecraft: the ore drops 1"),
+    "REDSTONE_GENERATOR": ("REDSTONE", 4.5, "Minecraft: the ore drops 4 to 5"),
+    "LAPIS_GENERATOR": ("INK_SACK:4", 6, "Minecraft: the ore drops 4 to 8 (since 1.14 it is 4 to 9); Fandom Lapis Minion 410079"),
+    "GLOWSTONE_GENERATOR": ("GLOWSTONE_DUST", 3, "Minecraft: the block drops 2 to 4"),
+    "CLAY_GENERATOR": ("CLAY_BALL", 4, "Minecraft: the block drops 4"),
+    "SNOW_GENERATOR": ("SNOW_BALL", 4, "Minecraft: the block drops 4"),
+    "MELON_GENERATOR": ("MELON", 5, "Minecraft: the block drops 3 to 7"),
+    "COCOA_GENERATOR": ("INK_SACK:3", 3, CROP + " 3"),
+    "WHEAT_GENERATOR": ("WHEAT", 1, CROP + " 1"),
 }
-# Away, which is most of a day, these make less than with somebody on the island (both numbers per two actions).
-# Logs: both wikis, 3 in place of 4. Melon and pumpkin: harvested on every action at home (Minecraft wiki, last tested 2026-09-01).
-AWAY = {name: 0.75 for name in ("Oak", "Spruce", "Birch", "Dark Oak", "Acacia", "Jungle")}
-HOME = {"Melon": 2, "Pumpkin": 2}
-# The wiki counts one on every action and does not say whether that holds away. The lower number stands here.
-LOW = {"Sponge": 2}
-# Not in the table: the Fishing Minion can no longer be crafted (0.28), the Inferno Minion has inferno_minion.tsv.
-# What a compactor makes of the Sulphur from Corrupt Soil.
-SOIL_FORMS = ["ENCHANTED_SULPHUR", "ENCHANTED_SULPHUR_CUBE"]
-LEFT_OUT = {"Fishing", "Inferno"}
-# An upgrade that turns the drop into something else before anything is compacted.
-TOOLS = {"Iron": ("AUTO_SMELTER", "Iron Ore", "Iron Ingot"), "Gold": ("AUTO_SMELTER", "Gold Ore", "Gold Ingot"),
-         "Gravel": ("FLINT_SHOVEL", "Gravel", "Flint")}
-# Names the item list does not have, or has more than once.
-IDS = {"Melon Slice": "MELON", "Cactus Green": "INK_SACK:2", "Red Sand": "SAND:1", "White Wool": "WOOL",
-       "Snow Block": "SNOW_BLOCK",
-       # Two items share the name; the one with a recipe and a Bazaar product of its own.
-       "Enchanted Hay Bale": "ENCHANTED_HAY_BALE", "Enchanted Clay Block": "ENCHANTED_CLAY_BLOCK"}
+# What the mob's page in NotEnoughUpdates-REPO says it drops, read from there: file, and the level where it has several.
+# Things a mob drops that do not come from a minion are not listed.
+MOBS = {
+    "BLAZE_GENERATOR": ("BLAZE_MONSTER", 140, ["BLAZE_ROD"]),
+    "CAVESPIDER_GENERATOR": ("CAVE_SPIDER_MONSTER", 3, ["SPIDER_EYE"]),
+    "CHICKEN_GENERATOR": ("CHICKEN_CREATURE", 1, ["RAW_CHICKEN", "FEATHER"]),
+    "COW_GENERATOR": ("COW_CREATURE", 1, ["RAW_BEEF", "LEATHER"]),
+    "CREEPER_GENERATOR": ("CREEPER_MONSTER", 1, ["SULPHUR"]),
+    "ENDERMAN_GENERATOR": ("ENDERMAN_PRIVATE_ISLAND_MONSTER", None, ["ENDER_PEARL"]),
+    "GHAST_GENERATOR": ("GHAST_MONSTER", 140, ["GHAST_TEAR"]),
+    "PIG_GENERATOR": ("PIG_CREATURE", 1, ["PORK"]),
+    "RABBIT_GENERATOR": ("RABBIT_CREATURE", 1, ["RABBIT"]),
+    "SHEEP_GENERATOR": ("SHEEP_CREATURE", 1, ["MUTTON", "WOOL"]),
+    "SKELETON_GENERATOR": ("SKELETON_MONSTER", None, ["BONE"]),
+    "SPIDER_GENERATOR": ("SPIDER_MONSTER", None, ["STRING", "SPIDER_EYE"]),
+    "SQUID_GENERATOR": ("SQUID_SC", 1, ["INK_SACK"]),
+    "ZOMBIE_GENERATOR": ("ZOMBIE_MONSTER", None, ["ROTTEN_FLESH", "POISONOUS_POTATO", "POTATO_ITEM", "CARROT_ITEM"]),
+}
+# A squid can bring more than one, and nobody says how many a minion gets.
+LOW = {"SQUID_GENERATOR"}
+# Single facts: minion, item, amount, mark, source.
+LOG, FISH = "3 a tree while away, Fandom ", "one item a catch, Fandom Fishing Minion 601890 (before patch 0.28 split it up)"
+FACTS = [
+    ("CAVESPIDER_GENERATOR", "STRING", 1, "", "Hypixel, patch notes 0.27.3 (the repository still says half)"),
+    ("CACTUS_GENERATOR", "CACTUS", 3, "single", "Fandom Cactus Minion 408554"),
+    ("SUGAR_CANE_GENERATOR", "SUGAR_CANE", 3, "single", "Fandom Sugar Cane Minion 374685"),
+    ("CARROT_GENERATOR", "CARROT_ITEM", 3, "single", "2 to 4, Fandom Carrot Minion 615498"),
+    ("POTATO_GENERATOR", "POTATO_ITEM", 3, "single", "2 to 4, Fandom Potato Minion 615496"),
+    ("NETHER_WARTS_GENERATOR", "NETHER_STALK", 2.5, "single", "2 to 3, Fandom Nether Wart Minion 606943"),
+    ("WHEAT_GENERATOR", "SEEDS", 1.5, "single", "1 to 2, Fandom Wheat Minion 575519"),
+    ("MUSHROOM_GENERATOR", "RED_MUSHROOM", 0.5, "single", "one or the other, Fandom Mushroom Minion 504559"),
+    ("MUSHROOM_GENERATOR", "BROWN_MUSHROOM", 0.5, "single", "one or the other, Fandom Mushroom Minion 504559"),
+    ("OAK_GENERATOR", "LOG", 3, "single", LOG + "Oak Minion 599580"),
+    ("SPRUCE_GENERATOR", "LOG:1", 3, "single", LOG + "Spruce Minion 599582"),
+    ("BIRCH_GENERATOR", "LOG:2", 3, "single", LOG + "Birch Minion 599581"),
+    ("JUNGLE_GENERATOR", "LOG:3", 3, "single", LOG + "Jungle Minion 599586"),
+    ("ACACIA_GENERATOR", "LOG_2", 3, "single", LOG + "Acacia Minion 599584"),
+    ("DARK_OAK_GENERATOR", "LOG_2:1", 3, "single", LOG + "Dark Oak Minion 599583"),
+    ("MITHRIL_GENERATOR", "MITHRIL_ORE", 2, "single", "Fandom Mithril Minion 566240"),
+    ("HARD_STONE_GENERATOR", "HARD_STONE", 2, "differ", "Fandom Minion Data 615355; its Hard Stone Minion 602038 says 1"),
+    ("SLIME_GENERATOR", "SLIME_BALL", 1.8, "single", "Fandom Slime Minion 439078"),
+    ("MAGMA_CUBE_GENERATOR", "MAGMA_CREAM", 1.8, "single", "Fandom Magma Cube Minion 368032"),
+    ("RABBIT_GENERATOR", "RABBIT_FOOT", 0.7, "single", "35%, doubled on 2025-07-08, Fandom Rabbit Minion 589254"),
+    ("RABBIT_GENERATOR", "RABBIT_HIDE", 0.7, "single", "35%, doubled on 2025-07-08, Fandom Rabbit Minion 589254"),
+    ("REVENANT_GENERATOR", "ROTTEN_FLESH", 3, "single", "1 to 5, Fandom Revenant Minion 570012"),
+    ("REVENANT_GENERATOR", "DIAMOND", 0.2, "single", "Fandom Revenant Minion 570012"),
+    ("TARANTULA_GENERATOR", "STRING", 3.16, "single", "Fandom Tarantula Minion 401867"),
+    ("TARANTULA_GENERATOR", "SPIDER_EYE", 1, "single", "Fandom Tarantula Minion 401867"),
+    ("TARANTULA_GENERATOR", "IRON_INGOT", 0.2, "single", "Fandom Tarantula Minion 401867"),
+    ("VOIDLING_GENERATOR", "OBSIDIAN", 2.42, "single", "Fandom Voidling Minion 609523"),
+    ("VOIDLING_GENERATOR", "QUARTZ", 0.4, "single", "Fandom Voidling Minion 609523"),
+    ("VOIDLING_GENERATOR", "ENCHANTED_ENDER_PEARL", 0.000625, "single", "Fandom Voidling Minion 609523"),
+    ("VAMPIRE_GENERATOR", "HEMOVIBE", 1, "single", "Fandom Minion Data 615355"),
+    ("COD_GENERATOR", "RAW_FISH", 1, "single", FISH),
+    ("SALMON_GENERATOR", "RAW_FISH:1", 1, "single", FISH),
+    ("TROPICAL_FISH_GENERATOR", "RAW_FISH:2", 1, "single", FISH),
+    ("PUFFERFISH_GENERATOR", "RAW_FISH:3", 1, "single", FISH),
+    ("SPONGE_GENERATOR", "SPONGE", 1, "low", FISH),
+    ("SUNFLOWER_GENERATOR", "DOUBLE_PLANT", 0.5, "differ", "by day, its lore, one a plant as in Minecraft; Fandom Minion Data 615355 says 3"),
+    ("SUNFLOWER_GENERATOR", "MOONFLOWER", 0.5, "differ", "at night, its lore, one a plant as in Minecraft; Fandom Minion Data 615355 says 3"),
+    ("FLOWER_GENERATOR", "YELLOW_FLOWER", 0.35, "single", "Fandom Flower Minion 614530"),
+    ("FLOWER_GENERATOR", "RED_ROSE", 0.15, "single", "Fandom Flower Minion 614530"),
+]
+# The other half is shared evenly by eleven flowers: no more sunflowers since 2025-11-29.
+FACTS += [("FLOWER_GENERATOR", item, 0.04545, "single", "half of all over the 11 others, Fandom Flower Minion 614530") for item in (
+    "RED_ROSE:1", "RED_ROSE:2", "RED_ROSE:3", "RED_ROSE:4", "RED_ROSE:5", "RED_ROSE:6", "RED_ROSE:7", "RED_ROSE:8",
+    "DOUBLE_PLANT:1", "DOUBLE_PLANT:4", "DOUBLE_PLANT:5")]
+UNKNOWN = {
+    "SVEN_GENERATOR": "Hypixel, patch notes 0.28, names leather, mutton and gold ingots but no amounts",
+    "COPPER_GENERATOR": "its lore names Copper Golems but no drops",
+}
+# The Fishing Minion can no longer be crafted (0.28), the Inferno Minion has inferno_minion.tsv.
+LEFT_OUT = {"FISHING_GENERATOR", "INFERNO_GENERATOR"}
+
+# --- what a compactor makes of them ---
+
+# Everything made of one drop alone that is a "Collection Item" by its lore, and these, which are but do not say so.
+QUIET = {"ENCHANTED_POISONOUS_POTATO", "ENCHANTED_RABBIT_FOOT", "ENCHANTED_RABBIT_HIDE"}
+NO_FORM = {
+    "ENCHANTED_BREAD": "a fuel", "ENCHANTED_PAPER": "sugar cane becomes Enchanted Sugar", "ENCHANTED_GLASS": "not sand any more",
+    "HEMOBOMB": "a weapon", "LEATHER": "the item of the cow", "PACKED_ICE": "not enchanted",
+    "ENCHANTED_BONE_BLOCK": "new in 0.27.3, and nobody says that a minion makes it",
+}
+# 4 snowballs a block, 160 blocks: the only one made in two steps.
+SNOW = ("ENCHANTED_SNOW_BLOCK", "SNOW_BLOCK", "SNOW_BALL")
+
+# --- upgrades ---
+
+# An upgrade that turns the drop into something else before anything is compacted, by its lore.
+TOOLS = [("IRON_GENERATOR", "AUTO_SMELTER", "IRON_ORE", "IRON_INGOT"), ("GOLD_GENERATOR", "AUTO_SMELTER", "GOLD_ORE", "GOLD_INGOT"),
+         ("GRAVEL_GENERATOR", "FLINT_SHOVEL", "GRAVEL", "FLINT")]
 FUELS = ["ENCHANTED_BREAD", "ENCHANTED_COAL", "ENCHANTED_CHARCOAL", "ENCHANTED_LAVA_BUCKET", "MAGMA_BUCKET", "PLASMA_BUCKET",
          "EVERBURNING_FLAME", "HAMSTER_WHEEL", "FOUL_FLESH", "CHEESE_FUEL", "CATALYST", "HYPER_CATALYST"]
 # Speed in percent, from the item's own lore. Two of each fit except where the game allows one.
 SPEED = ["MINION_EXPANDER", "FLYCATCHER_UPGRADE"]
+# Corrupt Soil works in "any mob spawning minion", its lore: those that say this about what they do.
+FIGHTS = re.compile(r"generating and (slaying|squashing|struggling with) ")
 
 
-def download(cache, name, url, *data):
+def download(cache, name, url):
     file = cache / name
     if not file.exists():
-        args = ["curl", "-sS", "-f", "-L", "-m", "90", "-A", "minion-table", "-o", str(file), url]
-        for part in data:
-            args += ["--data-urlencode", part]
-        subprocess.run(args, check=True)
+        subprocess.run(["curl", "-sS", "-f", "-L", "-m", "90", "-A", "minion-table", "-o", str(file), url], check=True)
     return json.loads(file.read_text(encoding="utf8"))
 
 
-def pages(cache, name, wiki, titles):
-    """Title to (revision, wikitext)."""
-    found = {}
-    for start in range(0, len(titles), 25):
-        answer = download(cache, f"{name}{start}.json", wiki + "/api.php", "action=query", "prop=revisions",
-                          "rvprop=content|ids", "rvslots=main", "format=json", "formatversion=2",
-                          "titles=" + "|".join(titles[start:start + 25]))
-        for page in answer["query"]["pages"]:
-            if "revisions" in page:
-                revision = page["revisions"][0]
-                found[page["title"]] = (revision["revid"], revision["slots"]["main"]["content"])
-    return found
-
-
-def minions(module):
-    """Name to the text of its table in Module:Minion/Data."""
-    parts = re.split(r"\n\t\[?['\"]?([A-Z][\w' ]+?)['\"]?\]?\s*=\s*\{\n", module)
-    return dict(zip(parts[1::2], parts[2::2]))
-
-
-def number(text):
-    """Also a product, 0.5*2."""
-    total = 1.0
-    for part in text.split("*"):
-        total *= float(part)
-    return total
-
-
-def items(table):
-    """Item to its average in one harvest, without what needs an upgrade."""
-    block = re.search(r"\n\t+items\s*=\s*\{(.*?)\n\t+\},", table, re.S)
-    found = {}
-    for line in (block[1] if block else "").split("\n"):
-        line = re.sub(r"--.*", "", line)
-        entry = re.search(r"item = '((?:[^'\\]|\\.)*)', avg = ([\d.*]+)", line)
-        if entry and "condition" not in line:
-            found[entry[1].replace("\\", "")] = number(entry[2])
-    return found
-
-
-def compacted(table):
-    """(from, to, count) of what a Super Compactor 3000 makes, after an Auto Smelter or Flint Shovel too."""
-    found = []
-    for block in re.findall(r"\n\t+(?:smelter_|flintshovel_|enchantedegg_)?sc3000 = \{\n(.*?)\n\t+\},(?=\n\t+[\w}])", table, re.S):
-        for entry in re.finditer(r"item = '((?:[^'\\]|\\.)*)'[^\n]*from = \{ item = '((?:[^'\\]|\\.)*)', num = (\d+)", block):
-            found.append((entry[2].replace("\\", ""), entry[1].replace("\\", ""), int(entry[3])))
-    return found
+def chance(mob, level, item):
+    """How many of an item one mob drops on average, by its file in the repository."""
+    for made in mob.get("recipes", []):
+        if made.get("type") != "drops" or level is not None and made.get("level") != level:
+            continue
+        for drop in made["drops"]:
+            name, _, count = drop["id"].partition(":")
+            if name.replace("-", ":") == item and re.fullmatch(r"[\d.]+%", drop.get("chance") or ""):
+                return float(drop["chance"][:-1]) / 100 * int(count or 1)
+    raise ValueError(f"No chance of {item} at {mob['internalname']}")
 
 
 def lore(neu, item):
@@ -139,20 +195,6 @@ def recipe(neu, item):
     return None
 
 
-def raw(neu, item, material):
-    """How many of the material make one item, through blocks if need be."""
-    total, seen = 1, set()
-    while item not in seen:
-        seen.add(item)
-        step = recipe(neu, item)
-        if step is None:
-            return None
-        item, total = step[0], total * step[1]
-        if item == material:
-            return total
-    return None
-
-
 def boost(text):
     """Speed in percent, multiplier and hours, 0 hours for ever."""
     speed = re.search(r"speed of your minion by (\d+)%", text)
@@ -163,88 +205,60 @@ def boost(text):
     return int(speed[1]) if speed else 0, int(times[1]) if times else 1, int(hours[1]) if hours else 0
 
 
+def forms_of(made_of, items):
+    """What a compactor makes of these items and of what it made: item to (material, count). One way up from each."""
+    found, todo = {}, list(items)
+    while todo:
+        material = todo.pop()
+        ways = [(item, count) for item, count in made_of.get(material, []) if item not in NO_FORM]
+        if len(ways) > 1:
+            raise ValueError(f"A chain that splits: {material} into {ways}")
+        for item, count in ways:
+            if item not in found:
+                found[item] = (material, count)
+                todo.append(item)
+    return found
+
+
 def main(neu, cache):
     if not (neu / "LICENSE").read_text(encoding="utf8").startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
         raise ValueError("Review data license")
     cache.mkdir(parents=True, exist_ok=True)
-    commit = subprocess.run(["git", "-C", str(neu), "rev-parse", "--short=8", "HEAD"], check=True, capture_output=True,
-                            text=True).stdout.strip()
+    commit = "NEU " + subprocess.run(["git", "-C", str(neu), "rev-parse", "--short=8", "HEAD"], check=True, capture_output=True,
+                                     text=True).stdout.strip()
     table = [line.split("\t") for line in (OUT / "minions.tsv").read_text(encoding="utf8").splitlines() if line[0] != "#"]
     names = {row[1].removesuffix(" Minion"): row[0] for row in table}
-    own = pages(cache, "mc_minions_", CURRENT, [name + " Minion" for name in names])
-    module = "Module:Minion/Data"
-    current_revision, text = pages(cache, "mc_data_", CURRENT, [module, module + "/doc"])[module]
-    older_revision, older_text = pages(cache, "fandom_data_", OLDER, [module])[module]
-    current, older = minions(text), minions(older_text)
-    ids = {}
-    for item in download(cache, "hypixel_items.json", HYPIXEL + "items")["items"]:
-        if not item["id"].startswith("BUILDER_"):  # decoration of the same name
-            ids.setdefault(item["name"], []).append(item["id"])
+    minions = sorted(names.values())
 
-    unknown = {}
+    drops = {}
+    for minion, (item, amount, source) in RULES.items():
+        drops.setdefault(minion, []).append((item, amount, "", source))
+    for minion, (file, level, items) in MOBS.items():
+        mob = json.loads((neu / "items" / (file + ".json")).read_text(encoding="utf8"))
+        for item in items:
+            drops.setdefault(minion, []).append((item, chance(mob, level, item), "low" if minion in LOW else "", f"{file}, {commit}"))
+    for minion, item, amount, mark, source in FACTS:
+        drops.setdefault(minion, []).append((item, amount, mark, source))
+    if sorted([*drops, *UNKNOWN, *LEFT_OUT]) != minions:
+        raise ValueError(f"Not once each: {set(minions) ^ {*drops, *UNKNOWN, *LEFT_OUT}}")
+    rows = [("drop", minion, item, f"{amount:.5g}", mark, source) for minion in sorted(drops) for item, amount, mark, source in drops[minion]]
+    rows += [("unknown", minion, why) for minion, why in sorted(UNKNOWN.items())]
 
-    def find(name):
-        if name in IDS:
-            return IDS[name]
-        found = ids.get(name, [])
-        if len(found) != 1:
-            unknown[name] = found
-            return name
-        return found[0]
-
-    drops, forms, done = [], [], set()
-    for name, minion in sorted(names.items(), key=lambda entry: entry[1]):
-        if name in LEFT_OUT:
+    made_of = {}
+    for file in sorted((neu / "items").glob("*.json")):
+        item = file.stem.replace("-", ":")
+        if item not in QUIET and not re.search(r'"§8Collection Item', file.read_text(encoding="utf8")):
             continue
-        page_revision, page = own[name + " Minion"]
-        found, before = items(current[name]), items(older[name]) if name in older else None
-        tool = TOOLS.get(name)
-        stated = {item: float(amount) for item, amount in re.findall(r"Minion Average Harvest\|([^|}]+)\|([\d.]+)\}", page)}
-        if tool:  # the page's average is of the smelted item
-            stated = {tool[1]: found[tool[1]]}
-        if stated.keys() != found.keys() or any(abs(stated[item] - found[item]) > 0.001 for item in found):
-            raise ValueError(f"The wiki disagrees with itself on {name}: {found} and {stated}")
-        for item, amount in found.items():
-            source = f"MC {page_revision}, data {current_revision}"
-            mark = ""
-            if before is None:
-                mark = "single"
-            else:
-                source += f"; Fandom data {older_revision}"
-                if abs(before.get(item, 0) - amount) > 0.02 * amount:
-                    source += f" says {before.get(item, 0):g}"
-                    if (name, item) in PATCHED:
-                        source += f", changed {PATCHED[name, item]}"
-                    else:
-                        mark = "differ"
-            home = amount * HOME.get(name, 1)
-            if name in LOW:
-                mark, home = "low", amount * LOW[name]
-            away = amount * AWAY.get(name, 1)
-            drops.append(("drop", minion, find(item), f"{away:.5g}", f"{home:.5g}", mark, source))
-        for start, end, count in compacted(current[name]):
-            # Coal from smelted logs and the like: only what comes from this minion's own drops.
-            if (start, end) in done:
-                continue
-            done.add((start, end))
-            made, material = find(end), find(start)
-            real = raw(neu, made, material)
-            if real is None:  # The wiki names a smelted form in between; our minions make the raw one.
-                step = recipe(neu, made)
-                if step and step[0] in {find(item) for item in found}:
-                    material, real = step
-            if real is None:
-                print(f"No recipe of one material: {end} from {start} ({name}), left out")
-                continue
-            source = f"NEU {commit}; MC data {current_revision}" + ("" if real == count else f" says {count}")
-            forms.append(("form", made, material, real, source))
-    if unknown:
-        raise ValueError(f"No single id: {unknown}")
-    for made in SOIL_FORMS:
-        material, count = recipe(neu, made)
-        forms.append(("form", made, material, count, f"NEU {commit}"))
-    if len({row[1] for row in forms}) != len(forms) or len({row[2] for row in forms}) != len(forms):
-        raise ValueError("A chain that splits")
+        step = recipe(neu, item)
+        if step:
+            made_of.setdefault(step[0], []).append((item, step[1]))
+    block, balls = recipe(neu, SNOW[0]), recipe(neu, SNOW[1])
+    if (block[0], balls[0]) != SNOW[1:]:
+        raise ValueError("Snow is made in another way")
+    made_of.setdefault(SNOW[2], []).append((SNOW[0], block[1] * balls[1]))
+    raw = {row[2] for row in rows if row[0] == "drop"} | {tool[3] for tool in TOOLS} | {"EGG", "SULPHUR_ORE"}
+    forms = forms_of(made_of, raw)
+    rows += [("form", item, *forms[item], commit) for item in sorted(forms)]
 
     unlocks = []
     for section in download(cache, "hypixel_collections.json", HYPIXEL + "collections")["collections"].values():
@@ -255,36 +269,39 @@ def main(neu, cache):
                     if name != reward and name in names:
                         unlocks.append(("collection", names[name], collection["name"], section["name"], tier["tier"],
                                         tier["amountRequired"], "Hypixel collections"))
-    for minion in names.values():
-        need = json.loads((neu / "items" / (minion + "_1.json")).read_text(encoding="utf8")).get("slayer_req")
+    first = {minion: json.loads((neu / "items" / (minion + "_1.json")).read_text(encoding="utf8")) for minion in minions}
+    for minion in minions:
+        need = first[minion].get("slayer_req")
         if need:
             boss, _, level = need.rpartition("_")
             boss = {"EMAN": "ENDERMAN"}.get(boss, boss)
-            unlocks.append(("slayer", minion, boss.capitalize(), level, f"NEU {commit}"))
+            unlocks.append(("slayer", minion, boss.capitalize(), level, commit))
     known = {row[1] for row in unlocks}
-    print("No unlock known:", sorted(minion for minion in names.values() if minion not in known))
+    print("No unlock known:", [minion for minion in minions if minion not in known])
+    rows += sorted(unlocks)
 
-    boosts = []
     for item in FUELS:
-        speed, times, hours = boost(lore(neu, item))
-        fighting = re.search(r"(\d+)% extra speed on Combat minions", lore(neu, item))
-        boosts.append(("fuel", item, speed, speed + int(fighting[1]) if fighting else speed, times, hours, f"lore, NEU {commit}"))
+        text = lore(neu, item)
+        speed, times, hours = boost(text)
+        fighting = re.search(r"(\d+)% extra speed on Combat minions", text)
+        rows.append(("fuel", item, speed, speed + int(fighting[1]) if fighting else speed, times, hours, f"lore, {commit}"))
     for item in SPEED:
-        boosts.append(("speed", item, boost(lore(neu, item))[0], f"lore, NEU {commit}"))
-    for minion, (tool, start, end) in TOOLS.items():
-        boosts.append(("tool", names[minion], tool, find(start), find(end), f"MC data {current_revision}; lore, NEU {commit}"))
-    egg = re.search(r"item = 'Egg', avg = ([\d.]+)[^\n]*condition = 'Enchanted Egg'", current["Chicken"])[1]
-    boosts.append(("adds", names["Chicken"], "ENCHANTED_EGG", find("Egg"), egg, f"MC data {current_revision}; lore, NEU {commit}"))
-    upgrades = pages(cache, "mc_upgrades_", CURRENT, ["Minion Upgrades/Table"])["Minion Upgrades/Table"]
-    soil = re.search(r"\{\{Abbr\|Mob Minions\|([^}]*)\}\}", upgrades[1])[1].split(", ")
-    for name in soil:
-        if name not in LEFT_OUT:
-            boosts.append(("soil", names[name], f"MC {upgrades[0]}"))
+        rows.append(("speed", item, boost(lore(neu, item))[0], f"lore, {commit}"))
+    for text, upgrade in (("automatically smelt materials", "AUTO_SMELTER"), ("always receive flint", "FLINT_SHOVEL"),
+                          ("each chicken will drop an egg", "ENCHANTED_EGG"), ("any mob spawning minion", "CORRUPT_SOIL")):
+        if text not in lore(neu, upgrade):
+            raise ValueError("Its lore has changed: " + upgrade)
+    rows += [("tool", *tool, f"lore, {commit}") for tool in TOOLS]
+    rows.append(("adds", "CHICKEN_GENERATOR", "ENCHANTED_EGG", "EGG", 1, f"lore, {commit}"))
+    for minion in minions:
+        if minion not in LEFT_OUT and FIGHTS.search(re.sub("§.", "", " ".join(first[minion]["lore"]))):
+            rows.append(("soil", minion, f"lore, {commit}"))
 
-    lines = ["# From tools/recipes/build_minion_facts.py. Facts only from two wikis; recipes and lore from NotEnoughUpdates-REPO, MIT,",
-             "# text in minions.LICENSE.txt. MC is the Minecraft Wiki, Fandom the older one, NEU the repository, numbers are revisions.",
-             "# drop\tminion\titem\tin one harvest while away\twith somebody home\tmark\tsource",
-             "#   differ: the wikis disagree and no dated patch explains it. single: one source. low: may be more",
+    lines = ["# From tools/recipes/build_minion_facts.py, which says what the sources are. NEU is NotEnoughUpdates-REPO, MIT, text in",
+             "# minions.LICENSE.txt. Fandom is one fact stated on that page of hypixel-skyblock.fandom.com, with the revision read.",
+             "# drop\tminion\titem\tin one harvest while away\tmark\tsource",
+             "#   differ: sources disagree. single: only one source, no rule behind it. low: may be more",
+             "# unknown\tminion without usable numbers\twhy",
              "# form\titem\tmade from\tthis many\tsource",
              "# collection\tminion\tname\tcategory\ttier\tamount\tsource",
              "# slayer\tminion\tboss\tlevel\tsource",
@@ -292,11 +309,11 @@ def main(neu, cache):
              "# speed\tupgrade\tspeed %\tsource",
              "# tool\tminion\tupgrade\tturns\tinto\tsource",
              "# adds\tminion\tupgrade\tbrings\tin a harvest while away\tsource",
-             "# soil\tminion Corrupt Soil works in: +1 Sulphur and +1 Corrupted Fragment a harvest\tsource"]
-    for rows in (drops, sorted(forms), sorted(unlocks), boosts):
-        lines += ["\t".join(map(str, row)) for row in rows]
+             "# soil\tminion Corrupt Soil works in: +1 Sulphur and +1 Corrupted Fragment a harvest (MinionYield)\tsource"]
+    lines += ["\t".join(map(str, row)) for row in rows]
     (OUT / "minion_facts.tsv").write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
-    print(len(drops), "drops,", len(forms), "forms,", len(unlocks), "unlocks,", len(boosts), "boosts")
+    kinds = [row[0] for row in rows]
+    print(", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds)))
 
 
 if __name__ == "__main__":

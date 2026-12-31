@@ -186,6 +186,39 @@ class MinionPlannerTest {
         }
     }
 
+    /** One listing for a coin and one for a billion, beside the 9,000 and 40,000 these tiers usually cost. */
+    @Test
+    void oneAbsurdListingChangesNothing() {
+        try (var progress = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class).publish(PlayerProgress.VALUE)) {
+            progress.set(new PlayerProgress(Map.of("Cobblestone", new PlayerProgress.Collection(0, 20)), Set.of("Mining"), Map.of()));
+            setup("none", "none");
+            game.prices().lowestBin("COBBLESTONE_GENERATOR_5", 9_000).averageBin("COBBLESTONE_GENERATOR_5", 9_000, 9_000)
+                    .lowestBin("COBBLESTONE_GENERATOR_9", 40_000).averageBin("COBBLESTONE_GENERATOR_9", 40_000, 40_000);
+            run("minions 1m");
+            var coins = row(MinionPage.COINS, COBBLESTONE);
+            var payback = row(MinionPage.PAYBACK, "payback:COBBLESTONE_GENERATOR");
+            var cost = details(COBBLESTONE);
+            for (double[] now : new double[][] {{1, 40_000}, {9_000, 1}, {1e9, 40_000}, {9_000, 1e9}}) {
+                game.prices().lowestBin("COBBLESTONE_GENERATOR_5", now[0]).lowestBin("COBBLESTONE_GENERATOR_9", now[1]);
+                game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+                page.version();
+                assertEquals(coins, row(MinionPage.COINS, COBBLESTONE));
+                assertEquals(payback, row(MinionPage.PAYBACK, "payback:COBBLESTONE_GENERATOR"));
+                assertEquals(cost, details(COBBLESTONE));
+            }
+        }
+    }
+
+    @Test
+    void aMinionWithoutASourceIsNotRanked() {
+        run("minions");
+        var rows = page.rows(MinionPage.COINS).stream().filter(row -> row.group().equals("Drops not known")).map(Row::name).toList();
+        assertEquals(List.of("Copper Minion", "Sven Minion"), rows);
+        assertEquals("", row(MinionPage.COINS, "unknown:SVEN_GENERATOR").gain());
+        assertTrue(details("unknown:SVEN_GENERATOR").contains("Makes : Not known"), details("unknown:SVEN_GENERATOR").toString());
+        assertEquals(List.of("Wiki"), page.actions("unknown:SVEN_GENERATOR").stream().map(RankedPage.Action::label).toList());
+    }
+
     @Test
     void theFirstSnowMinionIsNoCraft() {
         game.prices().bazaar("ENCHANTED_SNOW_BLOCK", 2_000, 1_600).bazaar("SNOW_BLOCK", 12, 8).bazaar("SNOW_BALL", 3, 2);

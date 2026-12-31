@@ -233,6 +233,18 @@ class PayTest {
         assertTrue(run("earned goal Hiperion").contains("Did you mean Hyperion?"));
     }
 
+    /** Whether somebody asks for a coin or for a hundred billion, a Hyperion costs what it did all week. */
+    @Test void oneAbsurdListingMovesNoGoal() {
+        game.prices().name("HYPERION", "Hyperion").averageBin("HYPERION", 1_100_000_000, 1_000_000_000);
+        game.session().values().publish(SkyblockValues.PURSE).set(100_000_000L);
+        for (double listing : new double[] {1_000_000_000, 1, 1e11}) {
+            game.prices().lowestBin("HYPERION", listing);
+            assertTrue(run("earned goal Hyperion").startsWith("Hyperion: 900M left"), run("earned goal"));
+        }
+        game.prices().averageBin("HYPERION", 1_100_000_000, 0);
+        assertTrue(run("earned goal").startsWith("Hyperion: 1B left"), "one day, while three are missing");
+    }
+
     @Test void ironmanSavesForAnAmount() {
         game.prices().name("HYPERION", "Hyperion").lowestBin("HYPERION", 1_000_000_000);
         run("earned goal Hyperion");

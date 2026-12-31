@@ -78,7 +78,7 @@ record PayGoal(double amount, String item) {
         if (!item.isEmpty()) {
             name = prices.nameForId(item).orElse(item);
             price = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.bazaarBuy(item);
-            if (price.isEmpty() && prices.valuation() != Valuation.NPC) price = prices.lowestBin(item);
+            if (price.isEmpty() && prices.valuation() != Valuation.NPC) price = usual(prices, item);
         }
         double purse = values.get(SkyblockValues.PURSE).orElse(0L);
         var main = NetWorth.bank(values.get(SkyblockValues.BANK).orElse(""));
@@ -88,6 +88,15 @@ record PayGoal(double amount, String item) {
         boolean known = main.isPresent() && own.map(OptionalDouble::isPresent).orElse(true);
         double have = purse + main.orElse(0) + own.map(coins -> coins.orElse(0)).orElse(0.0);
         return new State(name, price, have, coop ? main.orElse(0) : 0, known);
+    }
+
+    /** The median of the last days, so that one absurd listing moves no goal. The lowest BIN without a history. */
+    private static OptionalDouble usual(Prices prices, String item) {
+        for (int days : new int[]{3, 1}) {
+            var median = prices.averageBin(item, days);
+            if (median.orElse(0) > 0) return median;
+        }
+        return prices.lowestBin(item);
     }
 
     /** Hours until the goal, with an activity that earns something. */
