@@ -87,6 +87,21 @@ class OneVoiceTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, all));
     }
 
+    /** From the sidebar and chat to the log, through both modules: the quest is named with its tier. */
+    @Test
+    void aSlainBossCountsInTheCollectionLog() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), Stream.of("12/14/26 m1A", "Slayer Quest", "Revenant Horror V",
+                "Slay the boss!", "www.hypixel.net").map(GameText::of).toList()));
+        ticks(2);
+        var fields = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CollectionLog.LOGGED, fields::add);
+        chat("  SLAYER QUEST COMPLETE!");
+        chat("VERY RARE DROP! (3x Revenant Shard) (+146\uE01A Magic Find)");
+        assertEquals(1, fields.size(), fields.toString());
+        assertEquals("Revenant Horror", fields.getFirst().get("source"));
+        assertEquals(1L, fields.getFirst().get("kc"));
+    }
+
     @Test
     void theCollectionBannerStandsAlone() {
         frame();

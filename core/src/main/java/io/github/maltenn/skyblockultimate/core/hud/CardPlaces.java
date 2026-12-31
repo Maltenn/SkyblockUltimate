@@ -46,9 +46,12 @@ public final class CardPlaces {
             Map.entry("garden.phantomleaf", 38),
             // Somewhere to go: a guide draws its way on the ground as well.
             Map.entry("world.ordered_route", 32),
+            Map.entry("world.quests", 31),
             Map.entry("world.guides", 30),
             Map.entry("world.lobby_hunt", 28),
             Map.entry("world.barn_clues", 28),
+            // What it earns: a small line behind every card that says more.
+            Map.entry("everyday.activity", 25),
             // The season.
             Map.entry("everyday.mayor", 20));
 

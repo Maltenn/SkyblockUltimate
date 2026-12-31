@@ -42,14 +42,14 @@ public final class Earnings implements Feature {
             "session", "today", "week", "month", "mayor", "total");
 
     /** One activity: a tracker, the counter with its coins and, where that is before costs, the counter to take off. */
-    private record Source(String name, String tracker, String counter, String costs) {
+    record Source(String name, String tracker, String counter, String costs) {
         Source(String name, String tracker, String counter) {
             this(name, tracker, counter, null);
         }
     }
 
     /** Lists the player made in My profit are left out: they may follow the same drops as a counter here. */
-    private static final List<Source> SOURCES = List.of(
+    static final List<Source> SOURCES = List.of(
             new Source("Slayer", "slayer", "profit"),
             new Source("Dragons", "dragon_profit", "profit"),
             new Source("Kuudra", "combat.kuudra_profit", "profit"),

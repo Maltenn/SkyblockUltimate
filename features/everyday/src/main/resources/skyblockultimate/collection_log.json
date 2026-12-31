@@ -12,15 +12,20 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Revenant Horror|Atoned Horror"
+      "match": "(?:Revenant Horror|Atoned Horror)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Revenant Horror|Atoned Horror"
+      "slayer": "(?:Revenant Horror|Atoned Horror)(?: [IVX]+)?"
      },
      "items": [
       {
        "id": "UNDEAD_CATALYST",
        "name": "Undead Catalyst",
+       "chance": 1.0
+      },
+      {
+       "id": "SHARD_REVENANT",
+       "name": "Revenant Shard",
        "chance": 1.0
       },
       {
@@ -51,6 +56,11 @@
       {
        "id": "BEHEADED_HORROR",
        "name": "Beheaded Horror",
+       "chance": 0.1
+      },
+      {
+       "id": "SHARD_PARAGON",
+       "name": "Paragon Shard",
        "chance": 0.1
       },
       {
@@ -87,15 +97,20 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Tarantula Broodfather|Conjoined Brood"
+      "match": "(?:Tarantula Broodfather|Conjoined Brood)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Tarantula Broodfather|Conjoined Brood"
+      "slayer": "(?:Tarantula Broodfather|Conjoined Brood)(?: [IVX]+)?"
      },
      "items": [
       {
        "id": "SPIDER_CATALYST",
        "name": "Spider Catalyst",
+       "chance": 1.0
+      },
+      {
+       "id": "SHARD_PRIMORDIAL",
+       "name": "Primordial Shard",
        "chance": 1.0
       },
       {
@@ -134,6 +149,11 @@
        "chance": 0.2
       },
       {
+       "id": "SHARD_PARAGON",
+       "name": "Paragon Shard",
+       "chance": 0.1
+      },
+      {
        "id": "VIAL_OF_VENOM",
        "name": "Vial of Venom",
        "chance": 0.1
@@ -167,15 +187,20 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Sven Packmaster|Packmaster Soul"
+      "match": "(?:Sven Packmaster|Packmaster Soul)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Sven Packmaster|Packmaster Soul"
+      "slayer": "(?:Sven Packmaster|Packmaster Soul)(?: [IVX]+)?"
      },
      "items": [
       {
        "id": "FURBALL",
        "name": "Furball",
+       "chance": 1.0
+      },
+      {
+       "id": "SHARD_PACKMASTER",
+       "name": "Packmaster Shard",
        "chance": 1.0
       },
       {
@@ -212,6 +237,11 @@
        "id": "EVER_REGENERATING_HEART",
        "name": "Ever Regenerating Heart",
        "chance": 0.15
+      },
+      {
+       "id": "SHARD_PARAGON",
+       "name": "Paragon Shard",
+       "chance": 0.1
       },
       {
        "id": "GRIZZLY_BAIT",
@@ -262,10 +292,10 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Voidgloom Seraph"
+      "match": "(?:Voidgloom Seraph)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Voidgloom Seraph"
+      "slayer": "(?:Voidgloom Seraph)(?: [IVX]+)?"
      },
      "items": [
       {
@@ -334,6 +364,11 @@
        "chance": 0.25
       },
       {
+       "id": "SHARD_PARAGON",
+       "name": "Paragon Shard",
+       "chance": 0.1
+      },
+      {
        "id": "ENCHANT_RUNE;1",
        "name": "◆ Enchant Rune I",
        "chance": 0.075
@@ -367,10 +402,10 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Inferno Demonlord"
+      "match": "(?:Inferno Demonlord)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Inferno Demonlord"
+      "slayer": "(?:Inferno Demonlord)(?: [IVX]+)?"
      },
      "items": [
       {
@@ -404,6 +439,11 @@
        "chance": 2.5
       },
       {
+       "id": "SHARD_BURNINGSOUL",
+       "name": "Inferno Demonlord Shard",
+       "chance": 2.0
+      },
+      {
        "id": "ULTIMATE_REITERATE;1",
        "name": "Duplex I",
        "chance": 2.0
@@ -434,6 +474,11 @@
        "chance": 0.25
       },
       {
+       "id": "SHARD_PARAGON",
+       "name": "Paragon Shard",
+       "chance": 0.1
+      },
+      {
        "id": "WILSON_ENGINEERING_PLANS",
        "name": "Wilson's Engineering Plans",
        "chance": 0.1
@@ -462,10 +507,10 @@
       "label": "Kills",
       "trigger": "slayer.boss_slain",
       "field": "boss",
-      "match": "Riftstalker Bloodfiend|Bloodfiend"
+      "match": "(?:Riftstalker Bloodfiend|Bloodfiend)(?: [IVX]+)?"
      },
      "where": {
-      "slayer": "Riftstalker Bloodfiend|Bloodfiend"
+      "slayer": "(?:Riftstalker Bloodfiend|Bloodfiend)(?: [IVX]+)?"
      },
      "items": [
       {
@@ -1255,7 +1300,9 @@
      "name": "Water",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "squid|sea_walker|sea_guardian|sea_witch|sea_archer|rider_of_the_deep|catfish|carrot_king|sea_leech|guardian_defender|deep_sea_protector|night_squid|oasis_rabbit|oasis_sheep|water_worm|poisoned_water_worm|water_hydra|sea_emperor|abyssal_miner|agarimoo|frog_man|snapping_turtle|blue_ringed_octopus|wiki_tiki|drowned_captain|puddle_jumper|giant_isopod|small_mithril_grubber|medium_mithril_grubber|large_mithril_grubber|bloated_mithril_grubber|hub_guardian|outpost_protector|manta_ray"
      },
      "items": [
       {
@@ -1385,7 +1432,9 @@
      "name": "Lava",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "magma_slug|moogma|lava_leech|pyroclastic_worm|lava_flame|fire_eel|taurus|flaming_worm|lava_blaze|lava_pigman|thunder|lord_jawbus|plhlegblast|ragnarok|fiery_scuttler|fried_chicken|fireproof_witch|brineling|volcanic_snail|magma_pillar"
      },
      "items": [
       {
@@ -1530,7 +1579,9 @@
      "name": "Spooky Festival",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "scarecrow|nightmare|werewolf|phantom_fisher|grim_reaper"
      },
      "items": [
       {
@@ -1580,7 +1631,9 @@
      "name": "Jerry's Workshop",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "frozen_steve|frosty|grinch|yeti|reindrake|nutcracker"
      },
      "items": [
       {
@@ -1615,7 +1668,9 @@
      "name": "Fishing Festival",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "nurse_shark|blue_shark|tiger_shark|great_white_shark"
      },
      "items": [
       {
@@ -1645,7 +1700,9 @@
      "name": "Backwater Bayou",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "trash_gobbler|dumpster_diver|banshee|bayou_sludge|alligator|titanoboa|bogged|wetwing"
      },
      "items": [
       {
@@ -1710,7 +1767,9 @@
      "name": "Galatea waters",
      "kc": {
       "label": "Catches",
-      "trigger": "fishing.species_caught"
+      "trigger": "fishing.species_caught",
+      "field": "species",
+      "match": "stridersurfer|tadgang|ent|loch_emperor|nessie|atoll_croaker|lotus_guardian|gorf|frog_prince|haggard|sprawl|torrid|silkbreeze|jumpin_jack|inkling"
      },
      "items": [
       {
@@ -2834,6 +2893,11 @@
        "chance": 1.0
       },
       {
+       "id": "SHARD_GRIZZLY_BEAR",
+       "name": "Grizzly Bear Shard",
+       "chance": 1.0
+      },
+      {
        "id": "SWEEP_BOOSTER",
        "name": "Common Sweep Booster",
        "chance": 0.5
@@ -2869,6 +2933,11 @@
        "chance": 0.05
       },
       {
+       "id": "SHARD_HUMMINGBIRD",
+       "name": "Hummingbird Shard",
+       "chance": 0.03
+      },
+      {
        "id": "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
        "name": "Epic Foraging Growth Boost",
        "chance": 0.025
@@ -2887,6 +2956,11 @@
        "id": "AXE_FADING_GREEN_RUNE;1",
        "name": "◆ Fading Green Rune I",
        "chance": 0.02
+      },
+      {
+       "id": "SHARD_CHAMELEON",
+       "name": "Chameleon Shard",
+       "chance": 0.01
       },
       {
        "id": "DYE_MANGO",

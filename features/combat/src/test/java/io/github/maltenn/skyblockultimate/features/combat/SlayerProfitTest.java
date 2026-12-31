@@ -195,7 +195,7 @@ class SlayerProfitTest {
         chat("You collected 5,000 coins from selling Hyperion to Alex in an auction!");
         harness.kernel().events().post(new PurseChanged(0, 5100));
         assertEquals(1, goals.size());
-        assertEquals(List.of("title Slayer goal reached", "sound LEVEL_UP"), harness.alerts());
+        assertEquals(List.of("card Slayer goal reached: 300 coins", "sound LEVEL_UP"), harness.alerts());
         chat(KILL);
         assertEquals(-48000, tracker.session("profit_fees"));
         start(REV);

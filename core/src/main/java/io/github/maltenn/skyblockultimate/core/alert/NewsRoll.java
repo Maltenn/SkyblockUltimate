@@ -68,14 +68,14 @@ public final class NewsRoll {
     static Element blocks(List<ToastStack.Card> cards) {
         List<Element> out = new ArrayList<>(cards.size());
         for (ToastStack.Card card : cards) {
-            Element title = Ui.value(title(card));
+            Element title = AlertCenter.title(card, title(card));
             Element words = card.text().isEmpty() ? title
                     : new Element.Flow(false, List.of(title, Ui.hint(text(card))), 0, Align.START);
             Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16), BoxStyle.NONE.withBackground(TILE_BACK)
                     .withPadding(new Insets(4, 3, 4, 3)));
             Element row = new Element.Flow(true, List.of(new Element.Box(words, BoxStyle.NONE
                     .withPadding(new Insets(INSET, 0, INSET, 0))), tile), 0, Align.CENTER);
-            Element time = new Element.Bar(card.left() / (float) ToastStack.STEPS, 0, 2, Tone.ACCENT.color(),
+            Element time = new Element.Bar(card.left() / (float) ToastStack.STEPS, 0, 2, AlertCenter.tone(card).color(),
                     ThemeTokens.BAR_TRACK);
             out.add(new Element.Box(new Element.Flow(false, List.of(row, time), 0, Align.STRETCH),
                     BoxStyle.NONE.withBackground(ThemeTokens.HUD_BACKGROUND).withMinSize(0, HEIGHT)));
@@ -88,7 +88,8 @@ public final class NewsRoll {
     }
 
     private static String text(ToastStack.Card card) {
-        return cut(card.text(), TEXT);
+        // A block has room for one line.
+        return cut(card.text().replace("\n", "  "), TEXT);
     }
 
     static String cut(String text, int most) {

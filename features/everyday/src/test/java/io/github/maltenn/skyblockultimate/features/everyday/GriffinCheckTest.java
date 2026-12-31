@@ -48,7 +48,7 @@ class GriffinCheckTest {
 
     @BeforeEach
     void start() {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().services().get(Settings.class);
         settings.set(GriffinCheck.TITLE, true);
         values = game.session().values();

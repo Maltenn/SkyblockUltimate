@@ -39,7 +39,7 @@ class GiftsTest {
 
     @BeforeEach
     void start() {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         hand = values.publish(SkyblockValues.HELD_ITEM);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
@@ -114,7 +114,7 @@ class GiftsTest {
         assertEquals(1L, values.get(Gifts.NORTH_STARS).orElseThrow());
         assertEquals("Snow Suit Helmet", values.get(Gifts.LAST_REWARD).orElseThrow());
         assertEquals("party", values.get(Gifts.LAST_RARITY).orElseThrow());
-        assertTrue(game.alerts().isEmpty());
+        assertEquals(List.of("sound LEVEL_UP"), game.alerts(), "the helmet is new in the collection log");
     }
 
     @Test

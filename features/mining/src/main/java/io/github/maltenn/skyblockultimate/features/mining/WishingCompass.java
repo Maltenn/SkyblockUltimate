@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -39,6 +40,7 @@ import java.util.Set;
 @RegisterFeature(id = "mining.compass", islands = {MiningTab.CRYSTAL_HOLLOWS})
 public final class WishingCompass implements Feature {
     public static final Setting<Boolean> WAYPOINT = Setting.toggle("mining.compass.waypoint", true);
+    public static final Setting<String> MARK = MarkStyle.place("mining.compass.mark", MarkStyle.BOTH).onlyIf(WAYPOINT);
     public static final Setting<Boolean> BEAM = Setting.toggle("mining.compass.beam", true);
     public static final Setting<Boolean> CHAT = Setting.toggle("mining.compass.chat", true);
     public static final Setting<Long> MAX_ERROR = Setting.wholeNumber("mining.compass.max_error", 12, 0, 100);
@@ -97,6 +99,7 @@ public final class WishingCompass implements Feature {
         distance = ctx.own(values.publish(DISTANCE));
         error = ctx.own(values.publish(ERROR));
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) () -> {
             stop();

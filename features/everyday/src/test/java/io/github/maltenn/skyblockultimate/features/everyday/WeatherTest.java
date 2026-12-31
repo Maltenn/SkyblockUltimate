@@ -32,7 +32,7 @@ class WeatherTest {
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.showEveryCard();
         game.kernel().settings().set(Weather.TITLE, true);
         game.kernel().settings().set(Weather.SOUND, true);

@@ -32,7 +32,7 @@ class HoppityAlertsTest {
     @BeforeEach void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 feature -> Set.of("world.hoppity_call", "world.hoppity_fish").contains(feature.id().value()),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.warp("mini1", "hub", "Apple", PROFILE);
         sky = game.kernel().services().get(SkyblockState.class);
         game.services().triggers().listenAll((id, data) -> {

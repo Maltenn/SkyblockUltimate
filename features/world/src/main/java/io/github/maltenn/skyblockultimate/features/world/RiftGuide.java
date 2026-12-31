@@ -217,7 +217,7 @@ public final class RiftGuide implements Feature {
         if (fresh.isEmpty()) return;
         Alerts alerts = context.service(Alerts.class);
         if (settings.get(ALERT))
-            alerts.line("Rift Guide: " + fresh.size() + " done (" + book.done() + "/" + book.total() + ")", 3);
+            alerts.asked("Rift Guide: " + fresh.size() + " done (" + book.done() + "/" + book.total() + ")", 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

@@ -37,7 +37,7 @@ public final class Bloodfiend implements Feature {
     public static final Setting<String> ICHOR_TEXTURES = Setting.text(PREFIX + "ichor_textures", "");
     /** Further Killer Spring skins, the same way. */
     public static final Setting<String> SPRING_TEXTURES = Setting.text(PREFIX + "spring_textures", "");
-    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", false);
     public static final Setting<String> OUTLINE_COLOR = Setting.color(PREFIX + "outline_color", "FFFF5555").onlyIf(OUTLINE);
     public static final Setting<String> STEAK_COLOR = Setting.color(PREFIX + "steak_color", "FF55FF55").onlyIf(OUTLINE);
     public static final Setting<String> EFFECT_COLOR = Setting.color(PREFIX + "effect_color", "FFFFAA00");

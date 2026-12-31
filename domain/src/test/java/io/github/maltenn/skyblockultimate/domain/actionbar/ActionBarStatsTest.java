@@ -61,6 +61,17 @@ class ActionBarStatsTest {
                 ActionBarState.stats(catalog, bar).spans().stream().map(span -> slice(bar, span)).toList());
     }
 
+    @Test
+    void smallStatsLeaveTheTextAndTheRestStays() {
+        String bar = "5,232/5,232\uE010     10\u1750     -20 Mana (Instant Transmission)     3\uE050     +12 Undead Essence     "
+                + "+2 SkyBlock XP (Pet Score) (20/100)     138/138\uE028     1,000s\uE020 Left     TREASURE: 5.2m     761/1,161\uE003 400\uE017";
+        assertEquals(List.of("10\u1750", "-20 Mana (Instant Transmission)", "3\uE050", "+12 Undead Essence", "+2 SkyBlock XP (Pet Score) (20/100)"),
+                ActionBarState.stats(catalog, bar, false, true, false).spans().stream().map(span -> slice(bar, span)).toList());
+        String secrets = "5,232/5,232\uE010     3/7 Secrets";
+        assertEquals(List.of("5,232/5,232\uE010"),
+                ActionBarState.stats(catalog, secrets, true, true, true).spans().stream().map(span -> slice(secrets, span)).toList());
+    }
+
     private static String slice(String plain, ActionBarState.Span span) {
         return plain.substring(span.start(), span.end());
     }

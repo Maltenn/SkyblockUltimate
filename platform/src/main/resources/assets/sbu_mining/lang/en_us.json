@@ -1,7 +1,6 @@
 {
   "skyblockultimate.setting.mining.spread_map.radius": "Distance, blocks",
   "skyblockultimate.setting.mining.commission_route.labels": "Show place and commission",
-  "skyblockultimate.setting.mining.commission_target.labels": "Show commission names",
   "skyblockultimate.feature.mining.quiet": "Quieter mining sounds",
   "skyblockultimate.feature.mining.quiet.desc": "Choose which heat warnings and Metal Detector pings to hear.",
   "skyblockultimate.feature.mining.quiet.words": "mute silence noise wolf panting harp divan heat detector",
@@ -469,10 +468,8 @@
   "skyblockultimate.feature.mining.treasure_chests": "Treasure chests",
   "skyblockultimate.feature.mining.treasure_chests.desc": "Marks chests you uncover while mining and counts down until they disappear.",
   "skyblockultimate.feature.mining.treasure_chests.words": "powder crystal hollows lockpick timer highlight loot open despawn chest great explorer mute quiet sound noise",
-  "skyblockultimate.setting.mining.treasure_chests.label": "Seconds above the chest",
   "skyblockultimate.setting.mining.treasure_chests.lead": "Line to the one ending first",
   "skyblockultimate.setting.mining.treasure_chests.lead.desc": "Only while two or more of your chests are open.",
-  "skyblockultimate.setting.mining.treasure_chests.through_walls": "Show my own through walls",
   "skyblockultimate.setting.mining.treasure_chests.max_marked": "Most chests marked",
   "skyblockultimate.setting.mining.treasure_chests.lifetime": "A chest lasts, seconds",
   "skyblockultimate.setting.mining.treasure_chests.learn": "Learn how long chests last",

@@ -242,7 +242,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         long now = clock.millis();
         Point point = sampler.change(island, event.previous().orElse(null), name, feet, now);
         if (point != null) {
-            if (settings.get(ENTER)) alerts.line("Entered " + name, 2);
+            if (settings.get(ENTER)) alerts.asked("Entered " + name, 2);
             learn(name, point);
         }
         resume(name, feet, now);
@@ -393,7 +393,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private boolean pass(AreaRound all, Vec3 feet, Point led) {
         if (!all.pass(feet, settings.get(GuideLine.RADIUS), led)) return false;
-        if (settings.get(GuideLine.NOTIFY)) alerts.line(all.goal.name() + (all.left() == 0
+        // The end is always said: the player asked for this round.
+        if (all.left() == 0 || settings.get(GuideLine.NOTIFY)) alerts.asked(all.goal.name() + (all.left() == 0
                 ? done(all) : " " + all.visited() + " of " + all.total), 2);
         return true;
     }
@@ -737,7 +738,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var shut = IslandWays.lacks(leg.way, skills) ? leg.way
                 : IslandWays.lacks(IslandWays.to(to).getLast(), skills) ? IslandWays.to(to).getLast() : null;
         if (shut != null) {
-            alerts.line(AreaList.island(shut.island()) + " " + shut.needs(skills), 5);
+            alerts.urgent(AreaList.island(shut.island()) + " " + shut.needs(skills), 5);
             return;
         }
         String text = (leg.warp.isEmpty() ? "" : "/warp " + leg.warp + ", then ") + step(leg) + gate(leg, to);
@@ -748,11 +749,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             if (wish != null && wish.goal.island().equals(to)) walk(wish.goal, leg);
             else if (feet != null) guide(new Goal(island, Kind.PLACE, leg.way.label(), false), leg.way.at(), feet, true, null, true);
         }
-        alerts.line(text, 5);
+        alerts.urgent(text, 5);
     }
 
     /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */
-    private static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
+    static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
         LandingBook.Landing best = null;
         double least = 0;
         // The first is the island's own, which everybody who has been there has.

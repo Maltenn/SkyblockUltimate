@@ -38,7 +38,7 @@ class StonksTest {
     void start(@TempDir Path folder) {
         var module = new GeneratedModule().modules().iterator().next();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> f.id().equals(ID)).toList()));
+                module.features().stream().filter(f -> f.id().equals(ID)).toList())).showNotices();
         values = game.session().values();
         values.observe(ValueKey.of("sbu.alert.line", String.class), l -> l.ifPresent(lines::add));
         game.services().triggers().listen(Id.of("items.stonks_ending"), ending::add);

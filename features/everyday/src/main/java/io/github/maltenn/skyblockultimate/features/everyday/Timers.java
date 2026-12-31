@@ -572,7 +572,7 @@ public final class Timers implements Feature {
             }
             changed(now);
             String text = TimerFormat.clock(result.getAsLong(), settings.get(TENTHS));
-            alerts.line(display + " " + text, 3);
+            alerts.asked(display + " " + text, 3);
             tellLaps(text);
             if (improved && settings.get(BEST_ALERT)) announce(display + " best " + text, Alerts.Sound.LEVEL_UP);
             fire("finished", Map.of("slot", spec.letter, "name", display, "source", source,

@@ -131,7 +131,7 @@ final class CritiquePages {
             fillPlaces();
             for (String look : Looks.LEVELS) {
                 wear.accept(look);
-                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::accessories, this::areas, this::warps, this::waypoints, this::keys, this::lists,
+                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::accessories, this::areas, this::warps, this::marks, this::waypoints, this::keys, this::lists,
                         this::studio, this::sounds, this::itemLook, this::auctions, this::more, this::rooms, () -> styles(look))
                         .forEach(this::each);
             }
@@ -253,6 +253,18 @@ final class CritiquePages {
         shot.accept("storage-list-tip");
         context.runOnClient(c -> settings().reset(StorageBrowser.GRID));
         close();
+    }
+
+    /** How things are marked: the area the player is on, one with things that may not show through walls, and the last. */
+    private void marks() {
+        island("foraging_3", "Torrhus Canyon");
+        page("marks", "marks");
+        press("Floor Drops: With its name");
+        shot.accept("marks-picked");
+        press("Crystal Hollows");
+        shot.accept("marks-hollows");
+        close();
+        context.runOnClient(c -> settings().reset(io.github.maltenn.skyblockultimate.features.foraging.FloorDrops.MARK));
     }
 
     /** The islands with their warps: nothing known, some locked and kept at the top, a search, and the pointer on one. */

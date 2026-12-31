@@ -38,6 +38,16 @@ final class TermView {
      * @param redraw called when only the player's own clicks changed the board, so cached marks must go
      */
     TermView(FeatureContext context, TermKind kind, Setting<Boolean> instant, Consumer<Boolean> update, Runnable redraw) {
+        this(context, kind, instant, update, redraw, (slot, late) -> {});
+    }
+
+    /** Only listens for clicks the terminal did not take, whatever the helper of this terminal is set to. */
+    static void listen(FeatureContext context, TermKind kind, TermClicks.Wasted wasted) {
+        new TermView(context, kind, null, fresh -> {}, () -> {}, wasted);
+    }
+
+    private TermView(FeatureContext context, TermKind kind, Setting<Boolean> instant, Consumer<Boolean> update,
+                     Runnable redraw, TermClicks.Wasted wasted) {
         this.context = context;
         this.kind = kind;
         this.instant = instant;
@@ -45,10 +55,12 @@ final class TermView {
         clock = context.service(InstantSource.class);
         game = context.service(SkyblockState.class);
         settings = context.service(Settings.class);
-        clicks = new TermClicks(kind);
+        clicks = new TermClicks(kind, (slot, late) -> {
+            if (closed == null) wasted.click(slot, late);
+        });
         context.on(MenuChanged.class, change -> update.accept(read(change.menu().orElse(null), change.reset(), change.opened())));
         context.on(MenuClick.class, this::click);
-        context.own(settings.onChange(instant, on -> {
+        if (instant != null) context.own(settings.onChange(instant, on -> {
             clicks.clear();
             read(game.menu().orElse(null), false, false);
             redraw.run();
@@ -92,7 +104,7 @@ final class TermView {
     private void click(MenuClick click) {
         if (closed != null || game.menu().filter(m -> m.title().equals(title) && !m.items().isEmpty()).isEmpty()) return;
         own++;
-        if (!sure || !clicks.click(click.slot(), click.button(), settings.get(instant), clock.millis())) return;
+        if (!sure || !clicks.click(click.slot(), click.button(), instant == null || settings.get(instant), clock.millis())) return;
         if (timer == null) timer = context.scheduler().every(2, this::tick);
         redraw.run();
     }

@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -46,6 +48,8 @@ public final class Honeyhives implements Feature {
     private static final Kept<Set<Vec3>> PASSED = new Kept<>(HashSet::new);
     private static final String PREFIX = "foraging.honeyhive.";
 
+    /** Hives nobody has looked at yet. The ones with a timer have {@link #LABELS}. */
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
@@ -82,10 +86,11 @@ public final class Honeyhives implements Feature {
     private ValuePublisher<String> scan;
     private ValuePublisher<HiveCard> card;
     private Settings settings;
+    private Doing doing;
     private Values values;
     private Mobs mobs;
     private PlayerPosition player;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, unlooked;
     /** The line to the next hive while the player collects, under the same switch as the beam. */
     private WorldShapes.Handle path;
     private GuideLines.Line ground;
@@ -132,6 +137,8 @@ public final class Honeyhives implements Feature {
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        unlooked = context.own(context.service(WorldShapes.class).add(List.of()));
+        unlooked.style(MARK);
         shapes.meaning(0x55FF55, Tone.SUCCESS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.meaning(0x55FF55, Tone.SUCCESS);
@@ -151,6 +158,7 @@ public final class Honeyhives implements Feature {
         queens = context.own(values.publish(QUEENS));
         scan = context.own(values.publish(SCAN));
         card = context.own(values.publish(HiveCard.KEY));
+        doing = context.service(Doing.class);
         context.own(context.service(Hud.class).add(HiveCard.widget()));
         context.own(() -> {
             release();
@@ -178,6 +186,7 @@ public final class Honeyhives implements Feature {
         context.on(BlockUsed.class, click -> {
             if (watch == null || !NEST.equals(click.block())) return;
             pending = click;
+            doing.did(Activity.HIVES, Doing.SURE);
             context.scheduler().after(60, () -> expire(click));
         });
         context.on(FeatureKeyPressed.class, key -> {
@@ -186,6 +195,7 @@ public final class Honeyhives implements Feature {
             update();
         });
         context.scheduler().every(20, this::update);
+        context.own(doing.onChange(this::update));
         context.scheduler().every(10, this::follow);
         profile(false);
         changeIsland();
@@ -405,6 +415,7 @@ public final class Honeyhives implements Feature {
             dirty = true;
         }
         tracker.add("looted", 1);
+        doing.did(Activity.HIVES, Doing.SURE);
         var fields = coordinates(position);
         fields.put("matched", matched);
         fields.put("since_last", previous < 0 ? -1L : (now - previous) / 1000);
@@ -493,6 +504,8 @@ public final class Honeyhives implements Feature {
                 timers.add(timer);
             }
         }
+        // A trail begins with the first hive of this visit or with the player's pick, never with an old loot (Marc, 2026-12-30).
+        collecting = doing.is(Activity.HIVES) || collecting && doing.begun(Activity.HIVES);
         // What is ready comes first. Without a loot lately nobody asked, so there is nothing to show.
         var listed = here == null || detached || !showUnknown && !collecting ? List.<Vec3>of() : places.left(book);
         // Beam, line, card and value all follow this one choice. Without a known way it is the nearest.
@@ -613,17 +626,19 @@ public final class Honeyhives implements Feature {
             }
             if (beam && timer == first) marks.add(new Shape.Beam(box.center(), argb));
         }
+        var open = new ArrayList<Shape>();
         for (var place : listed) {
-            marks.add(new Shape.Outline(at(place), grey, false, false));
-            if (settings.get(LABELS)) marks.add(new Shape.Label(at(place).center().add(0, 1, 0), "Not checked", grey, false, true));
+            open.add(new Shape.Outline(at(place), grey, false, true));
+            open.add(new Shape.Label(at(place).center().add(0, 1, 0), "Not checked", grey, true, true));
         }
         if (look != null) {
             Box box = at(look);
-            marks.add(new Shape.Outline(box, grey, false, false));
-            if (settings.get(LABELS)) marks.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
-            if (beam) marks.add(new Shape.Beam(box.center(), grey));
+            open.add(new Shape.Outline(box, grey, false, true));
+            open.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
+            if (beam) open.add(new Shape.Beam(box.center(), grey));
         }
         shapes.set(marks, words);
+        unlooked.set(open);
     }
 
     /** Where to stand: the listed place within reach of the hive, else a little below it, since a hive hangs on a tree. */

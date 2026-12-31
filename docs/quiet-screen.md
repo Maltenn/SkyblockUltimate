@@ -9,7 +9,8 @@ show you only what you need without showing you too much".
 1. **Everything** is the default preset and turns helpers, marks and lines on the ground on. It adds no cards: `everything.cards` stays empty
    (`PresetsTest`).
 2. A card is there by default only when the player must act on it now, or came for it (a dungeon run, a slayer quest, Kuudra supplies). Counters,
-   rates, prices and progress are `.hiddenByDefault()` and wait in `/sbu hud`.
+   rates, prices and progress are `.hiddenByDefault()` and wait in `/sbu hud`. One exception, because Marc asked for it on 2026-12-30 ("a tiny profit tracker"): the one line
+   with coins per hour of [what you are doing](everyday.md#what-you-are-doing-everydayactivity).
 3. Nothing twice: what the scoreboard, hotbar, tab list or a line on the ground already says gets no card.
 4. No card stands over the crosshair (`CardFlow.sight`), except the dungeon arrow, which belongs there, and alerts.
 5. A card the player added or moved is an entry of their own layout. It stays, whatever the preset says.
@@ -23,7 +24,7 @@ in the world as a label (burrows, a totem) rests until there is something the la
 
 Since the second pass (alpha 37), more cards share a place or rest: mining at the top right (`mining.ability`), lasso, capsule, shard goals and the
 Park quest, one Kuudra card (the overview), the boss clock (`dungeons.tick_timers`) and the areas of the Crimson Isle (`combat.area_bosses`). Goldor
-tasks, Guardians and Terracottas stand on the dungeon card. The slayer card waits for the last five kills, a danger or the end; the team card for
+tasks, Guardians and Terracottas stand on the dungeon card. The slayer card waits for a danger or the end (kills left until the boss only with `combat.slayer.show_kills_left`, since 2026-12-30); the team card for
 somebody low or dead; the inventory line for no free slot. A card of such a place that the player moves leaves it and keeps its own spot.
 
 ## One card under the scoreboard
@@ -56,6 +57,23 @@ The Garden card (`garden.hud`) holds only things to do. Rates and progress wait 
 Counted again with both (2026-12-29): in the 23 busy scenes three cards at most are up, in 17 of them only one, the Now line. In the
 recorded real play the average is 1.0 in the Spider's Den and the Park, 0.7 in The End, 0.6 in the Garden, 0.1 on Galatea and 0 in the Hub. The tables
 below are from before; where they name `everyday.full_inventory`, the line now says it.
+
+## Pop-ups
+
+Marc, 2026-12-30, about "Supper egg respawns in 3m: find it or lose it" above the hotbar: "little pop ups like this that are completely
+useless". Small notices were off already, but only the cards at the top right listened to that switch.
+
+- **`Alerts.line` and `Alerts.notice` are news.** Both follow `appearance.notices.show` (off): one gray line in chat, or nothing when chat says
+  it already. So never build a feature that needs its line to be seen.
+- **`Alerts.asked`** is the same line for what the player set up or turned on by name: a timer, a goal, a rule, a setting that is off by default.
+- **`Alerts.urgent`** stays for danger, countdowns of seconds and answers to a key.
+- **`Alerts.toast`** is the small card at the top right that always shows. It is for the few moments a player waits for: the slayer boss, a
+  Special Zealot, the own Vanquisher, a Superior Dragon, a goal reached. These stood as big text in the middle before (Marc: "just be like a small pop up
+  in the top right"). Big text (`Alerts.title`) is left for what needs a hand this second, such as "Break the glyph".
+- Confirmations of what the player just saw are off: an egg about to respawn, "Arrived", "Ballista built", "Snake cleared", a Kloon terminal,
+  the Berberis order, Trevor's animal in sight.
+- **Small stats above the hotbar** are left out (`appearance.chat.action_bar_gains`): XP, essence, drill fuel, armor stacks, ability costs, and any number
+  named only by an icon. What an activity needs stays: secrets, Rift time, treasure distance, race times.
 
 ## Before and after
 

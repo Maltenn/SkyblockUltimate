@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -40,15 +42,16 @@ public final class Critters implements Feature {
     public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
             "clicked", "nearest", "off").more().onlyIf(LOTUM);
     /** Maximum distance to a live critter in blocks. */
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
     /** Show live names and distances. */
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).more();
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     /** Announce new sightings locally. */
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with sighting alerts. */
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more().onlyIf(ALERT);
     /** Remember sightings and suggest places to check. */
     public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
+    public static final Setting<String> SPOT_MARK = MarkStyle.place(PREFIX + "spot_mark", MarkStyle.WALLS).onlyIf(SPOTS).more();
     /** Maximum number of places to mark. */
     public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10).onlyIf(SPOTS);
     /** Search distance for learned places in blocks. */
@@ -110,7 +113,7 @@ public final class Critters implements Feature {
     private Mobs mobs;
     private PlayerPosition player;
     private InstantSource clock;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, spotShapes;
     private Tracker tracker;
     private Alerts alerts;
     private Triggers triggers;
@@ -118,6 +121,7 @@ public final class Critters implements Feature {
     private ValuePublisher<String> nearest;
     private ValuePublisher<Double> distance, next;
     private ValuePublisher<CritterCard> card;
+    private Doing doing;
 
     @Override
     public void activate(FeatureContext context) {
@@ -130,12 +134,16 @@ public final class Critters implements Feature {
         blocks = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_critters"));
         context.own(tracker.onReset(() -> redraw(clock.millis())));
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
+        spotShapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        spotShapes.style(SPOT_MARK);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         lead = new CritterLead(context.service(WalkedPaths.class));
@@ -174,7 +182,7 @@ public final class Critters implements Feature {
             redraw(clock.millis());
         }));
         context.own(settings.onChange(RANGE, ignored -> read()));
-        for (var setting : List.of(LABELS, SPOTS, SPOT_BEAM)) {
+        for (var setting : List.of(SPOTS, SPOT_BEAM)) {
             context.own(settings.onChange(setting, ignored -> redraw(clock.millis())));
         }
         for (var setting : List.of(SPOT_MARKERS, SPOT_RANGE, RECHECK_SECONDS)) {
@@ -191,6 +199,7 @@ public final class Critters implements Feature {
             if (key.feature().equals(context.featureId())) skip();
         });
         context.scheduler().every(10, this::follow);
+        context.own(doing.onChange(() -> redraw(clock.millis())));
         changeIsland();
     }
 
@@ -362,7 +371,7 @@ public final class Critters implements Feature {
         if (!baseline && settings.get(ALERT) && now - alerted.getOrDefault(kind, -10_000L) >= 10_000) {
             alerted.put(kind, now);
             if (!news.again(island + " " + kind.id())) {
-                alerts.line(kind.display() + " · " + Math.round(d) + " m", 3);
+                alerts.asked(kind.display() + " · " + Math.round(d) + " m", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }
@@ -394,6 +403,7 @@ public final class Critters implements Feature {
             String key = "caught_" + kind.id();
             tracker.add(key, amount.longValue());
             tracker.add("all", amount.longValue());
+            doing.did(Activity.CRITTERS, Doing.SURE);
             caughtUntil = now + 10_000;
             if (kind == CritterKind.LOTUM) followed = null;
             else feet().ifPresent(p -> spots.caught(island, kind, p, now));
@@ -417,6 +427,7 @@ public final class Critters implements Feature {
 
     private void redraw(long now) {
         var marks = new ArrayList<Shape>();
+        var spotMarks = new ArrayList<Shape>();
         var rows = new ArrayList<CritterCard.Row>();
         var here = feet();
         var visible = sight.visible();
@@ -456,8 +467,8 @@ public final class Critters implements Feature {
             int limit = settings.get(SPOT_MARKERS).intValue();
             long range = settings.get(SPOT_RANGE);
             // With the line switched off there is nothing to wait with.
-            boolean waits = settings.get(SPOT_BEAM) && ground.waits();
-            var places = here.isPresent() && settings.get(SPOTS) && limit > 0
+            boolean waits = beams() && ground.waits();
+            var places = here.isPresent() && settings.get(SPOTS) && limit > 0 && doing.begun(Activity.CRITTERS)
                     ? lead.order(here.get(), spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
                             range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now, waits)
                     : List.<Spot>of();
@@ -473,17 +484,23 @@ public final class Critters implements Feature {
                 next.set(rounded(first.position().distanceTo(feet)));
                 rows.add(new CritterCard.Row("Next spot", first.kind().display() + " · "
                         + CritterCard.direction(feet, first.position(), player.look())));
-                for (var place : places) mark(place, marks);
+                for (var place : places) mark(place, spotMarks);
             }
         }
         shapes.set(marks);
+        spotShapes.set(spotMarks);
         if (rows.isEmpty() && now >= caughtUntil && values.get(Invisibugs.DISTANCE).isEmpty()) card.clear();
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
     }
 
+    /** Whoever says that they hunt critters gets the way as well. */
+    private boolean beams() {
+        return settings.get(SPOT_BEAM) || doing.picked().filter(Activity.CRITTERS::equals).isPresent();
+    }
+
     /** The place marked first counts as checked, so the next one takes over. */
     private void skip() {
-        if (led == null || settings.get(SPOT_BEAM) && ground.waits()) return;
+        if (led == null || beams() && ground.waits()) return;
         long now = clock.millis();
         spots.checked(led, now);
         redraw(now);
@@ -507,7 +524,7 @@ public final class Critters implements Feature {
     private void follow(Spot first) {
         led = first;
         var next = first == null ? WalkedPaths.Route.NONE : feet().map(lead::follow).orElse(WalkedPaths.Route.NONE);
-        if (!settings.get(SPOT_BEAM)) {
+        if (!beams()) {
             next = WalkedPaths.Route.NONE;
             ground.rest();
         } else if (first != null) ground.lead(!next.isEmpty());
@@ -534,18 +551,16 @@ public final class Critters implements Feature {
             marks.add(new Shape.Line(followFrom.add(0, 1.5, 0), box.center(), color, false));
             marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x50000000, true, false));
         } else marks.add(new Shape.Outline(box, color, false, false));
-        if (settings.get(LABELS)) {
-            // The game already writes the name over one with a tag: only how far, and above that name.
-            Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
-            marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
-        }
+        // The game already writes the name over one with a tag: only how far, and above that name.
+        Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
+        marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
     }
 
     private void mark(Spot s, List<Shape> marks) {
         int color = colors.getOrDefault(s.kind(), s.kind().argb());
         Box box = Box.block(s.x(), s.y(), s.z());
         marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x80000000, false, true));
-        if (settings.get(SPOT_BEAM)) marks.add(new Shape.Beam(box.center(), color));
+        if (beams()) marks.add(new Shape.Beam(box.center(), color));
         marks.add(new Shape.Label(box.center().add(0, 1, 0), s.kind().display() + " spot", color, true, true));
     }
 }

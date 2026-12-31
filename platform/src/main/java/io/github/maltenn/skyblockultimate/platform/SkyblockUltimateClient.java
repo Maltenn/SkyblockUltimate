@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.alert.NarratorState;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -57,6 +58,7 @@ import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
+import io.github.maltenn.skyblockultimate.core.world.MarkCatalog;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
@@ -167,6 +169,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ActivityScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.MarksScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
@@ -444,6 +448,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         SettingsScreen.installRecent(back -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, PlayerLists.recent(this), back)));
+        SettingsScreen.installMarks(back -> Minecraft.getInstance().gui.setScreen(marks(back)));
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
@@ -468,6 +473,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         services.installListEditor(list -> {
             openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
+            return true;
+        });
+        services.installActivityMenu(() -> {
+            openPage = () -> Minecraft.getInstance().gui.setScreen(new ActivityScreen(hud, services.doing(),
+                    Islands.id(session.values().get(SkyblockValues.ISLAND).orElse(""))));
             return true;
         });
         services.installRankedPages(page -> {
@@ -1308,6 +1318,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Opens it on the next tick with what a code holds, asking whether to add it. */
     void requestShared(boolean rules, String code) {
         openPage = () -> Minecraft.getInstance().gui.setScreen(studio(rules, () -> null).with(code));
+    }
+
+    /** How things in the world are marked, opened at the island the player is on. */
+    private MarksScreen marks(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new MarksScreen(hud, kernel.settings(), MarkCatalog.of(kernel.modules()),
+                session.values().get(SkyblockValues.LOBBY).isPresent() ? "lobby" : session.values().get(SkyblockValues.ISLAND).orElse(""), back);
+    }
+
+    void requestMarks() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(marks(() -> null));
     }
 
     /** Opens the editor for one of the player's own lists on the next tick. */

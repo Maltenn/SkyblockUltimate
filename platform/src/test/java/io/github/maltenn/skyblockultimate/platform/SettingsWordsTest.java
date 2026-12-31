@@ -10,10 +10,12 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.core.setting.SettingNeeds;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.core.overlap.DoubledFeatures;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
+import io.github.maltenn.skyblockultimate.core.world.MarkCatalog;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.net.OnlineFeatures;
@@ -192,6 +194,29 @@ class SettingsWordsTest {
             String words = TEXT.get(PREFIX + "setting." + id) + " " + TEXT.get(PREFIX + "setting." + id + ".desc");
             assertTrue(words.contains("rules"), id + ": " + words);
         }
+    }
+
+    /** {@code /sbu marks} shows every way a thing is marked, and everybody finds the things of an island there. */
+    @Test
+    void everyMarkIsInTheWalkthrough() {
+        Set<String> marks = new java.util.TreeSet<>();
+        rows(SettingsCatalog.Kind.OPTION).stream().filter(r -> MarkStyle.is(r.setting()))
+                .forEach(r -> marks.add(r.setting().id().value()));
+        assertEquals(marks, new java.util.TreeSet<>(MarkCatalog.named()), "core/src/main/resources/skyblockultimate/marks.tsv");
+        assertEquals(List.of(), MarkCatalog.of(MODULES).stream().flatMap(a -> a.marks().stream())
+                .filter(m -> m.name().length() > 34 || m.tag().length() > 10).map(MarkCatalog.Mark::name).toList());
+    }
+
+    /** What starts with a name over it, so that nobody adds one lightly (docs/marks.md). */
+    @Test
+    void onlyWhatMattersStartsWithAName() {
+        List<String> named = rows(SettingsCatalog.Kind.OPTION).stream().map(SettingsCatalog.Row::setting)
+                .filter(s -> MarkStyle.is(s) && MarkStyle.named((String) s.defaultValue())).map(s -> s.id().value()).sorted().toList();
+        assertEquals(List.of("combat.trevor.mark", "combat.vanquisher.mark", "dungeons.door_keys.mark", "dungeons.livid.mark",
+                "dungeons.secret_tracker.mark", "fishing.rare_highlight.mark", "foraging.queen_ant.mark", "mining.compass.mark",
+                "mining.goblins.mark", "mining.metal.mark", "mining.mineshaft_marks.mark", "mining.puzzler.mark",
+                "mining.treasure_chests.mark", "world.diana_burrows.mark", "world.diana_rare.mark", "world.enigma_souls.mark",
+                "world.hoppity_eggs.guess_mark", "world.rift_buttons.mark"), named);
     }
 
     @Test

@@ -713,7 +713,7 @@ live sighting can show one four-second line with the remaining loot count. The h
 flag for the latest sidebar server ID. Restoring that ID is silent, including after a restart.
 Without a server ID, discoveries stay in memory until identification.
 
-Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `places`, `through_walls`, `exit`, `ladder` and
+Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `places`, `exit`, `ladder` and
 `all_found_line` default on, `ding` off. Set `looted` to `dim` (gray check with normal occlusion),
 `show` (full marker with check) or `hide`. No card and no chat posts.
 
@@ -1131,9 +1131,9 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `hud` | on | Show the Chests row while a timer is running |
-| `outline`, `label` | both on | Blue outline and seconds above each visible chest, amber at half time and red near expiry |
+| `mark` | in sight, with its name | [Look](marks.md): blue outline and seconds above each visible chest, amber at half time and red near expiry |
 | `lead` | on | A line from the crosshair to the one of your own chests that ends first, while two or more are in view. Blocks hide it |
-| `through_walls` | off | Allow only markers matched to your own breaks to show through walls |
+| `outline` | on | Turn the outlines off. Only marks matched to your own breaks ever show through walls |
 | `max_marked` | 6 | Nearest markers first, from 1 to 20 |
 | `lifetime` | 60 | Fallback seconds, 20 to 180. The [mining notes](game/mining.md) estimate about a minute |
 | `learn` | on | Use the median of the last ten observed expiries on this profile once at least three are available |
@@ -2067,9 +2067,9 @@ Gem veins or its `markers` off, and after two seconds without a known way to the
 
 Settings under `mining.tunnel_gems.` apply immediately.
 
-- `markers`, `labels`, `hud` and `learn` start on. Turning learning off keeps
-  the list. **Through walls is off by default** for both outlines and labels.
-  Enable `through_walls` to see remembered marks through stone.
+- `markers`, `hud` and `learn` start on. Turning learning off keeps
+  the list. `mark` ([marks](marks.md)) starts as an outline
+  in sight and can show remembered places through stone.
 - `gem` defaults to `none` (only commissions).
 - `show` defaults to `commission`, only wanted gems (#1118). Choose `all` to mark every gem.
   `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).

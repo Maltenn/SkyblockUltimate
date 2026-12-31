@@ -381,6 +381,28 @@ public final class SettingsPage {
         return recentButton;
     }
 
+    /** Opens how things in the world are marked, with a picture of each choice. */
+    private Runnable marks;
+    private final QuietButton marksButton = new QuietButton("Marks", () -> {
+        if (marks != null) {
+            marks.run();
+        }
+    });
+    /** Whoever searches for one of these gets that button. */
+    private static final Set<String> MARK_WORDS = Set.of("mark", "marks", "marked", "marker", "markers", "outline", "outlines",
+            "label", "labels", "names", "walls", "esp", "glow");
+
+    /** What the Marks button opens; without it there is no button. */
+    public void setMarks(Runnable value) {
+        marks = value;
+        sheet.relayout();
+    }
+
+    /** That button, for tests. */
+    public Component marksButton() {
+        return marksButton;
+    }
+
     private Runnable studio;
     private final QuietButton studioButton = new QuietButton("Widgets & rules", () -> {
         if (studio != null) {
@@ -1768,6 +1790,7 @@ public final class SettingsPage {
             kids.add(adopt(soundsButton));
             kids.add(adopt(hudButton));
             kids.add(adopt(tourButton));
+            kids.add(adopt(marksButton));
             kids.add(adopt(recentButton));
             kids.add(adopt(changedButton));
             kids.add(adopt(undoButton));
@@ -1810,6 +1833,9 @@ public final class SettingsPage {
             if (c == changedButton) {
                 return showsChanged();
             }
+            if (c == marksButton) {
+                return showsMarks();
+            }
             if (c == recentButton) {
                 return showsRecent();
             }
@@ -1844,7 +1870,7 @@ public final class SettingsPage {
             }
             tabs.show(open);
             List<QuietButton> usual = new ArrayList<>();
-            for (QuietButton button : List.of(studioButton, keysButton, soundsButton, hudButton, tourButton, recentButton,
+            for (QuietButton button : List.of(studioButton, keysButton, soundsButton, hudButton, tourButton, marksButton, recentButton,
                     changedButton)) {
                 if (visible(button)) {
                     usual.add(button);
@@ -1956,6 +1982,23 @@ public final class SettingsPage {
         private boolean showsHud() {
             return hudEditor != null && (query.isEmpty() ? area == null
                     : SettingsSearch.split(query).stream().anyMatch(MOVES_CARDS::contains));
+        }
+
+        /** Beside World it takes the room that is left. Who searches for it gets it. */
+        private boolean showsMarks() {
+            if (marks == null || context == null) {
+                return false;
+            }
+            if (!query.isEmpty()) {
+                return SettingsSearch.split(query).stream().anyMatch(MARK_WORDS::contains);
+            }
+            float left = footRoom() - width(marksButton) - undoRoom();
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, tourButton)) {
+                if (visible(button)) {
+                    left -= width(button);
+                }
+            }
+            return "world".equals(area) && left >= 0;
         }
 
         /** Beside "Changed" where all the others leave room for it, and in any window for a search for alerts. */

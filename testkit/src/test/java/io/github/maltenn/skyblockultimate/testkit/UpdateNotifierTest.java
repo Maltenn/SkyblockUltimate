@@ -36,7 +36,7 @@ class UpdateNotifierTest {
     private void start(String version, boolean dev) {
         var env = new UpdateNotifier.Environment(version, "26.4", dev);
         notifier = UpdateNotifier.create(() -> data, env);
-        game = ReplayHarness.withServices(folder, InstantSource.system(), notifier.module());
+        game = ReplayHarness.withServices(folder, InstantSource.system(), notifier.module()).showNotices();
         game.services().triggers().listen(Id.of("sbu.update_found"), events::add);
     }
 
