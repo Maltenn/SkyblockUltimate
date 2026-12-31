@@ -18,8 +18,10 @@ record EnchantBooks(Map<String, Book> books) {
     /**
      * @param table highest level the enchantment table gives, 0 when it gives none
      * @param bazaar lowest level the Bazaar sells, 0 when it sells none
+     * @param combine highest level two equal books make, 0 when nothing says so
      */
-    record Book(String id, String name, int top, int table, int bazaar, Set<String> types, Set<String> conflicts) {
+    record Book(String id, String name, int top, int table, int bazaar, Set<String> types, Set<String> conflicts,
+                int combine) {
         boolean ultimate() {
             return id.startsWith("ultimate_");
         }
@@ -54,7 +56,7 @@ record EnchantBooks(Map<String, Book> books) {
         for (String line : lines) {
             String[] c = line.split("\t", -1);
             books.put(c[0], new Book(c[0], c[1], Integer.parseInt(c[2]), Integer.parseInt(c[3]), Integer.parseInt(c[4]),
-                    Set.of(c[5].split("\\|")), c[6].isEmpty() ? Set.of() : Set.of(c[6].split("\\|"))));
+                    Set.of(c[5].split("\\|")), c[6].isEmpty() ? Set.of() : Set.of(c[6].split("\\|")), Integer.parseInt(c[7])));
         }
         return new EnchantBooks(books);
     }

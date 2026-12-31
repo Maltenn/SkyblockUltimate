@@ -43,52 +43,31 @@ final class EnchantTable {
     }
 
     /**
-     * Highest level two equal books reach at an Anvil. Each was read on its own community wiki page
-     * (hypixelskyblock.minecraft.wiki, 2026-12-24). An enchantment without such a line is not in here.
+     * Highest level two equal books reach at an Anvil, where the books ({@link EnchantBooks.Book#combine}) do not say it:
+     * the ids Looting and Syphon had before, with the old end of the Enchantment Table (NotEnoughUpdates-REPO,
+     * constants/enchants.json), and Ultimate Jerry, whose book names no item type (a single fact from its wiki page).
      */
-    private static final Map<String, Integer> COMBINE = new HashMap<>();
-    /** Combine from VI to X only. */
+    private static final Map<String, Integer> COMBINE = Map.of("looting", 3, "drain", 3, "ultimate_jerry", 5);
+    /** Combine from VI to X only: the table ends at V, the Catacombs give VI to X (the books' own sources). */
     private static final Set<String> LATE = Set.of("feather_falling", "infinite_quiver");
-    /** No wiki line, but the Enchantment Table ends here and higher books only come from elsewhere. */
-    private static final Map<String, Integer> TABLE_ENDS = Map.of("syphon", 3, "drain", 3, "fortune", 3,
-            "respiration", 3, "looting", 3, "fire_aspect", 2);
 
-    static {
-        combine(3, "experience life_steal dedication scavenger snipe thorns mana_steal sugar_rush tabasco tidal "
-                + "ultimate_flowstate");
-        combine(4, "first_strike triple_strike");
-        combine(5, "arcane bane_of_arthropods big_brain bug_blender cayenne charm corruption cubism dragon_hunter "
-                + "ender_slayer execute feast fire_protection forest_pledge frail giant_killer green_thumb growth "
-                + "ice_cold impaling karma lapidary lethality luck_of_the_sea lure magmarizer magnet overload "
-                + "paleontologist pesterminator petalfall piscary power pristine prosecute prosperity protection "
-                + "quantum quick_bite reflection rejuvenate respite scuba sharpness small_brain smarty_pants smite "
-                + "stealth thunderbolt thunderlord titan_killer transylvanian vampirism vicious turbo_cactus turbo_cane "
-                + "turbo_carrot turbo_coco turbo_melon turbo_moonflower turbo_mushrooms turbo_potato turbo_pumpkin "
-                + "turbo_rose turbo_sunflower turbo_warts turbo_wheat");
-        combine(5, "ultimate_bank ultimate_bobbin_time ultimate_chimera ultimate_combo ultimate_crop_fever "
-                + "ultimate_fatal_tempo ultimate_first_impression ultimate_flash ultimate_habanero_tactics "
-                + "ultimate_inferno ultimate_jerry ultimate_last_stand ultimate_legion ultimate_missile "
-                + "ultimate_no_pain_no_gain ultimate_refrigerate ultimate_reiterate ultimate_rend ultimate_soul_eater "
-                + "ultimate_sunset ultimate_swarm ultimate_the_one ultimate_wisdom ultimate_wise");
-        combine(10, "ferocious_mana hardened_mana mana_vampire strong_mana");
-    }
-
-    private static void combine(int top, String names) {
-        for (String id : names.split(" ")) COMBINE.put(id, top);
+    /** 0 when nothing says that two books of it make a higher one. */
+    private static int combine(String key) {
+        Integer own = COMBINE.get(key);
+        return own != null ? own : EnchantBooks.load().find(key).map(EnchantBooks.Book::combine).orElse(0);
     }
 
     /** Whether a source says that two books of this level make the next one. */
     static boolean combines(String id, int level) {
         String key = id.toLowerCase(Locale.ROOT);
         if (LATE.contains(key)) return level >= 6 && level < 10;
-        return level >= 1 && level < COMBINE.getOrDefault(key, 0);
+        return level >= 1 && level < combine(key);
     }
 
     /** Where equal levels stop adding up, for the Anvil's forecast: the source's level, else the table's. */
     static int anvilTop(Rule rule) {
-        String key = rule.id().toLowerCase(Locale.ROOT);
-        Integer known = COMBINE.getOrDefault(key, TABLE_ENDS.get(key));
-        return known != null ? known : rule.kind() == Kind.ULTIMATE ? rule.max() : rule.table();
+        int known = combine(rule.id().toLowerCase(Locale.ROOT));
+        return known > 0 ? known : rule.kind() == Kind.ULTIMATE ? rule.max() : rule.table();
     }
 
     static Optional<Rule> rule(String id, String type, OptionalInt top) {
