@@ -4826,7 +4826,7 @@ Is it done on another island, the Help key offers the warp. A pick wins over the
 Everything that is not in the table always shows: dangers, your own waypoints and lines, events, dungeons, rescue missions. Floor Drops too, since they only
 mark what is in sight. Cards are not touched, they have their own rules.
 
-**The profit card.** After a minute one small line shows the activity and its coins per hour, from the same counters as [Earnings](#earnings), and with
+**The profit card.** After a minute one small line shows the activity and its coins, after 10 minutes its coins per hour (one good drop in the first minute read 281M/h), from the same counters as [Earnings](#earnings), and with
 the details key held the sum and the time. It stays away where nothing is counted
 or costs are ahead. Commissions and the mining between them count as one stretch.
 

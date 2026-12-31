@@ -227,6 +227,24 @@ class SlayerMinibossesTest {
         assertEquals(1, spawns.size());
     }
 
+    /** Live capture 2026-12-31: once the body is gone the tag shows its old health for up to 4 ticks more. */
+    @Test
+    void theTagKeepsItsOldHealthForAMoment() {
+        quest("Revenant Horror V");
+        spawn("Atoned Champion");
+        read("Atoned Champion", 4);
+        int before = harness.alerts().size();
+        var tag = new Facts.SeenEntity(104, Facts.SeenEntity.NAME_TAG, "[Lv271] Atoned Champion 1M/1M❤",
+                4, 67, 0, 0.5, 1.975);
+        now = now.plusMillis(100);
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(tag)));
+        assertEquals(before, harness.alerts().size());
+        assertEquals(1, spawns.size());
+        now = now.plusSeconds(1);
+        spawn("Atoned Champion");
+        assertEquals(2, spawns.size(), "a new one is still announced");
+    }
+
     @Test
     void chatAloneAlertsOnceAndLaterBodyDoesNotRepeatIt() {
         quest(QUEST);

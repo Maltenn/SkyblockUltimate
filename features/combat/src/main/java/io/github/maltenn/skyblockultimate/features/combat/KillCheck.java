@@ -11,15 +11,20 @@ final class KillCheck {
     enum Kind { WRONG_TARGET, UNCOUNTED, NO_QUEST }
     record Warning(Kind kind, SlayerLevels quest, SlayerLevels mobLine, String mob,
                    int kills, long seconds, String reason) {}
+    /** The sidebar counts in jumps when many die at once, and lags behind: the live server took up to 4 s. */
+    static final long LAG = 6000;
     private record Kill(long at, String name, Set<SlayerLevels> lines, boolean exact) {}
 
     private final Deque<Kill> pending = new ArrayDeque<>();
     private final Deque<Kill> targets = new ArrayDeque<>();
+    /** Not counted so far, but the sidebar may still do it. */
+    private final Deque<Kill> waiting = new ArrayDeque<>();
     private final Deque<Long> streak = new ArrayDeque<>();
     private final Deque<Long> steps = new ArrayDeque<>();
     private SlayerLevels quest;
     private boolean fighting, exact, warned;
     private String reason;
+    private String goal = "";
     private long endedAt, wrong, current = -1;
     private int kills, uncountedKills;
     private long grace;
@@ -43,8 +48,15 @@ final class KillCheck {
         fighting = SlayerTracker.fighting(progress);
         var m = SlayerTracker.SLAYER_PROGRESS.compiled().matcher(progress);
         exact = m.matches() && (m.group("unit").startsWith("Kill") || !rounded(m.group("current")));
-        if (!exact) streak.clear();
+        if (!exact) clearStreak();
         if (fighting) clearSamples();
+        // The goal changes with the kind of mob: from 6/51 to 6/26 is progress too.
+        String shown = m.reset().matches() ? m.group("total") : "";
+        if (!shown.isEmpty() && !goal.isEmpty() && !shown.equals(goal) && current >= 0) {
+            steps.addLast(now);
+            clearStreak();
+        }
+        goal = shown;
     }
 
     private static boolean rounded(String amount) {
@@ -56,7 +68,7 @@ final class KillCheck {
         if (changed && amount < current) clearQuest();
         else if (changed) {
             steps.addLast(now);
-            streak.clear();
+            clearStreak();
         }
         current = amount;
         return changed;
@@ -88,8 +100,13 @@ final class KillCheck {
     private void clearSamples() {
         pending.clear();
         targets.clear();
-        streak.clear();
+        clearStreak();
         steps.clear();
+    }
+
+    private void clearStreak() {
+        waiting.clear();
+        streak.clear();
     }
 
     private void clearQuest() {
@@ -132,7 +149,7 @@ final class KillCheck {
                 }
                 continue;
             }
-            if (k.exact && exact && steps.isEmpty()) streak.addLast(k.at);
+            if (k.exact && exact && steps.isEmpty()) waiting.addLast(k);
             boolean other = !k.lines.isEmpty() && !k.lines.contains(quest);
             if (other) wrong++;
             if (other && now - k.at <= 30_000) {
@@ -142,7 +159,12 @@ final class KillCheck {
                     targets.clear();
                 }
             }
-            if (result == null && streakOn && streak.size() >= uncountedKills) {
+        }
+        while (!waiting.isEmpty() && now - waiting.getFirst().at >= LAG) {
+            Kill k = waiting.removeFirst();
+            streak.addLast(k.at);
+            while (k.at - streak.getFirst() > 60_000) streak.removeFirst();
+            if (result == null && streakOn && now - k.at <= 60_000 && streak.size() >= uncountedKills) {
                 result = new Warning(Kind.UNCOUNTED, quest, null, k.name, streak.size(),
                         (k.at - streak.getFirst()) / 1000, "");
             }

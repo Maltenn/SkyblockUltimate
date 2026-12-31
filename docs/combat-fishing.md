@@ -2935,7 +2935,8 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 
 - `alert_value` defaults to 1M for a small line about a priced drop. The banner for rare drops
   belongs to `everyday.chat_alerts`. `half_price` defaults off.
-  `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
+  `learn_fee` defaults on. It knows the 4% of three Slayers at level VII, the 5% of the Bartender's Brewery project and
+  the half price, alone or together: 45,600 instead of 100,000 for a Tier V (live captures 2026-12-30 and 31). Turn it off to use only the table with manual or mayor discounts.
 - `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
   loot. What a sack compacts counts once, as the raw item. `sack_window_seconds` defaults to 45 (10–120).
 - `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
@@ -3121,7 +3122,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
   prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
   when your own quests advanced. A name shared with your current line is allowed.
 - **Kills not counting.** Three consecutive kills within a minute without progress prompt
-  a warning even for unknown mobs. Rounded current XP such as `4.2k` disables this check.
+  a warning even for unknown mobs. It waits 6 seconds after the third: the sidebar counts in jumps, up to 4 s late. A
+  new goal (6/51 to 6/26, it depends on the kind of mob) is progress too. Rounded current XP such as `4.2k` disables this check.
   A rounded goal alone is fine. Rift kill counts are exact.
 - **No quest.** After a kill, failure, cancellation or the quest disappearing from the sidebar,
   Auto-Slayer gets five seconds to restart. Two more Slayer mob kills in 30 seconds warn
@@ -4184,6 +4186,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     choosing are not named. The Catacombs meter has its own page helper in [dungeons.md](dungeons.md#catacombs-rng-meter).
 - **Rare bosses** (`combat.mob_highlight.rare`, on) get a gold outline without being on your list, each on its own
   island: Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist, Millennia-Aged Blaze and Boss Corleone.
+- **A miniboss's tag outlives its body** by about a second, with its old health for up to 4 ticks: a tag within 4 blocks of
+  where a body of that name was in the last 2 s is no new one.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three

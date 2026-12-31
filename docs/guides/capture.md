@@ -92,6 +92,12 @@ On the PC that has them:
 | 2026-12-30 | same | The Fire card stood 35 s on the Crimson Isle with numbers made up for the HUD editor, without a pillar | Empty without a pillar; `MadeUpCardsTest` checks all cards on every island |
 | 2026-12-30 | same | A pet change by Autopet is in chat 1.5 s before the tab list shows it (3.0 s at worst, 355 times) | Nothing to gain: `PetReader` already reads the chat line |
 | 2026-12-30 | same | On the Crimson Isle no line led to the Town Board in the 51 s after "Fetch quest ready" | Goes to the Crimson Isle helper |
+| 2026-12-31 | 3 silent captures, 122 minutes, alpha 48: Dark Monoliths in the Dwarven Mines, 162 Revenant Horror V quests | Yesterday's fixes hold: minibosses announced twice 8 of 183 (was 172 of 184), Gummy line 1 (was 178), rare drop notices 10 (was 110). No guide drew a line, so the blink fixes are still open | Nothing to do |
+| 2026-12-31 | same | The 8 double minibosses: once the body is gone, its tag shows the old health for up to 4 ticks before 0 | A tag where that body just was is no new miniboss |
+| 2026-12-31 | same | "Kills not counting" came 4 times and was wrong each time: the sidebar counts in jumps, up to 4 s late, and a goal that goes from 51 to 26 was not taken as progress | 6 s of patience, and a new goal counts |
+| 2026-12-31 | same | The Dark Monolith card changed its place 213 times in 22 minutes, 50 times back to the one before within 10 s | One place stays until it is checked or another is less than half as far |
+| 2026-12-31 | same | The activity card said "Combat 281.4M/h": one Scythe Blade (4.7M) in the first minute, times 60 | Coins until 10 minutes, then an hourly rate |
+| 2026-12-31 | same | 45,600 coins left the purse for each quest, we counted 50,000: 4,400 too much, about 700k in that session | The 4% and 5% discounts are known now |
 
 ## For developers
 

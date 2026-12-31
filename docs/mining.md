@@ -1665,7 +1665,8 @@ warps. Sound defaults off. Known spot labels skip your waypoints within three bl
 An egg in view gets its outline and one card row while you see it, in the top right corner. The ability cooldown goes first there. The nearest three unchecked spots and
 the count appear for ten minutes after you collect one, not when you only walk past. Set `show` to `always` to go
 round the spots from the start. Distance is a
-straight line, not a route. If all spots are checked the oldest check comes up first.
+straight line, not a route. The place on the card stays until it is checked or another is less than half as far (live capture
+2026-12-31: with teleports it changed 213 times in 22 minutes). If all spots are checked the oldest check comes up first.
 Hold the details key for session finds, coins and powder.
 
 An empty check needs a loaded read with no visible egg. Six of nine floor cells

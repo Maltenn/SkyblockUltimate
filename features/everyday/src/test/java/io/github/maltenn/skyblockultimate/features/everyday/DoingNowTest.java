@@ -114,6 +114,12 @@ class DoingNowTest {
         assertEquals(new DoingNow.Card(Activity.FISHING, 3_000, 2), card().orElseThrow());
     }
 
+    /** Live capture 2026-12-31: one drop of 4.7M in the first minute read "281.4M/h". */
+    @Test void oneDropAtTheStartMakesNoHourlyRate() {
+        assertTrue(new DoingNow.Card(Activity.COMBAT, 4_690_000, 1).draw(false).toString().contains("+4.7M"));
+        assertTrue(new DoingNow.Card(Activity.COMBAT, 4_690_000, 10).draw(false).toString().contains("28.1M/h"));
+    }
+
     @Test void oreBetweenTwoCommissionsKeepsTheSum() {
         go("mining_3");
         var gems = Earnings.SOURCES.stream().filter(s -> s.name().equals("Gemstones")).findFirst().orElseThrow();
