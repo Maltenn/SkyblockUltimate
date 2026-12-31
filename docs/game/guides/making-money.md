@@ -199,6 +199,7 @@ A hundred pests are 7.4M before vinyls, rare crops and the crops you break on th
 | **Matriarch** | 3 Heavy Pearls, about 1.1M (380,000 each on 2026-12-22) | Crimson Isle | Resets at midnight UTC. If you die inside, you wait 10 minutes |
 | **Fetchur** | 20,000 | Dwarven Mines | [commissions.md](commissions.md) |
 | **Coins Allowance** | 10,000 to 50,000 at login | Elizabeth, free, 75 days to the last step | Start it on day one |
+| **Time Pocket** | about 0.16M per hour online with six Moby-Ducks *(ours, 2026-12-31)* | Timite II in the Rift, about 11M to buy them | [cookies-bits-potions.md](cookies-bits-potions.md#the-time-pocket-coins-for-waiting) |
 | **Bank interest** | up to 0.19M in a starter account *(ours)* | 15M in the bank | below |
 
 **Bank interest** comes every **31 real hours**: 2% of the first 10M, 1% of the next 5M. So 1M earns 20,000, 10M earns 200,000, and 15M the starter maximum of 250,000.

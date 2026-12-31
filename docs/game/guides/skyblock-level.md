@@ -223,7 +223,8 @@ A Rock or Dolphin pet milestone is no longer a task of its own in the menu, alth
 
 ### Consumables: 327
 
-Each has a cap. Eat them when they come your way.
+Each has a cap. **Buy the cheap ones today:** the three Dwarven O's cereals Ore Oats, Block Bran and Gemstone Grahams cost 102,000 coins for 30 XP,
+seven kinds 4.4M for 90 XP (2026-12-31, [list by price](cookies-bits-potions.md#food-that-works-forever)). The rest when they come your way.
 
 | XP each | Item (how often) |
 | --- | --- |
