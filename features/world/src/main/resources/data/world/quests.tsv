@@ -1,0 +1,55 @@
+# Quests of Hypixel's Quest Log: who gives them and where, for a player who has not begun them or whose step names nobody.
+# Sources: docs/game/guides/npc-quests.md (read 2026-12-25). Names as in the game; those in our live recording are checked, the others not.
+# where: a place of area_places.csv with its island. id: what progress is saved under, never change one.
+id	quest	where	hint
+getting_started	Getting Started		Break a log, craft a table and a pickaxe
+cobblestone_quota	Cobblestone Quota	npc:Lazy Miner@hub	Take his pickaxe, bring 16 Cobblestone
+smeltin_time	Smeltin' Time	npc:Smelter Sienna@hub	Smelting Talisman in the Accessory Bag
+time_to_strike	Time to Strike	npc:Bartender@hub	Take the sword, kill Graveyard Zombies
+first_harvest	First Harvest	npc:Farmer Rigby@hub	10 Wheat from his field, then The Barn
+fishing_tutorial	Fishing Tutorial	npc:Fisherwoman Enid@hub	Take the rod and catch one fish
+foraging_tutorial	Foraging Tutorial	npc:Lumber Jack@hub	Talk first, then bring 20 Oak Logs
+saving_up	Saving Up	npc:Banker@hub	Talk, then deposit any coins
+library_card	Library Card	npc:Librarian@hub	Talk, then enchant any item
+auctioneer	Auctioneer	npc:Auction Master@hub	Just talk
+hub_explorer	Hub Explorer		Walk into 13 areas of the Hub
+carpentry	Carpentry	npc:Carpenter@hub	Bring 64 White Wool
+marco_the_artist	Marco the Artist	npc:Marco@hub	Pick 5 Poppies, craft 5 Rose Red
+safety_first	Safety First	npc:Susan@hub	From SkyBlock Level 10
+find_all_fairy_souls	Find all Fairy Souls	npc:Tia The Fairy@hub	Five souls for each exchange
+back_at_the_barnyard	Back at the Barnyard	npc:Farmhand@farming_islands	Show a Wheat Minion I, you keep it
+intermediate_farmer	Intermediate Farmer		From Farming V, in the Mushroom Desert
+shady_jake	Shady Jake	npc:Beth@farming_islands	Then accept Beth's offers in the Garden
+finding_the_engine	Finding the Engine	npc:Baha@hub	Clear the Fishing Outpost chapters first
+one_mans_trash	One Man's Trash	npc:Junker Joel@backwater_bayou	Have Roddy put the sinker on a rod
+hotspotting	Hotspotting	npc:Hattie@backwater_bayou	Fish in the hotspot behind her
+the_redstone_maniac	The Redstone Maniac	npc:Redstone Miner@deep_caverns	Mining Compactor in the Accessory Bag
+the_enchanted_cult	The Enchanted Cult	npc:Elder Paige@deep_caverns	Enchant a pickaxe, then talk again
+we_need_to_go_deeper	We Need to Go Deeper	npc:Gwendolyn@dwarven_mines	From Heart of the Mountain IV
+beyond_the_wall	Beyond the Wall	npc:Dulin@dwarven_mines	From Heart of the Mountain VII
+into_the_woods	Into the Woods	npc:Charlie@the_park	Bring 64 Birch Logs, then talk twice
+a_helping_hand	A Helping Hand	npc:Kelly@the_park	Bring 128 Spruce Logs
+the_campfire_cult	The Campfire Cult	npc:Ryan@the_park	Walk up sneaking, 256 Dark Oak Logs
+the_campfire_trials	The Campfire Trials	npc:Ryan@the_park	Stand in the fire, more tiers later
+the_rebuild	The Rebuild	npc:Worker Xavier@the_park	Bring 512 Acacia Logs, then see Melody
+mole_problems	Mole Problems	npc:Molbert@the_park	512 Jungle Logs, leave and come back
+woods_racing	Woods Racing	npc:Gustave@the_park	No pearls, four times to beat
+heart_of_the_forest	Heart of the Forest	npc:Hina@galatea	Just talk
+swoops_instructions	Swoop's Instructions	npc:Swoop@galatea	Break the berry, cut one Fig Tree
+davids_hunting_lessons	David's Hunting Lessons	npc:David Hunterborough@galatea	Talk to Hina and Swoop first
+talk_to_agatha	Talk to Agatha	npc:Agatha@galatea	Just talk
+the_flint_bros	The Flint Bros	npc:Rick@spiders_den	Bring 2 Iron Ingots
+shaggys_quest	Shaggy's Quest	npc:Shaggy@spiders_den	Help kill an Arachne's Keeper
+arachnes_web	Arachne's Web	npc:Spider Tamer@spiders_den	Talk, help kill Arachne, talk again
+relic_hunting	Relic Hunting	npc:Archaeologist@spiders_den	28 relics, his compass shows the way
+beginning_of_the_end	Beginning of The End	npc:Pearl Dealer@the_end	One End Stone, then see a dragon
+talk_to_lone_adventurer	Talk to Lone Adventurer	npc:Lone Adventurer@the_end	Kill 5 Endermen, then wear Ender Armor
+the_end_race	The End Race	npc:Guber@the_end	There and back, no pearls
+dungeon_hub_racing	Dungeon Hub Racing	npc:Guildford@dungeon_hub	Three races, one rule set is enough
+chicken_racing	Chicken Racing	npc:Gulliver@jerrys_workshop	Talk to Frosty first, four checkpoints
+helpful_farmer	Helpful Farmer		25 Wheat for Sam, in the Garden
+learning_to_compost	Learning to Compost		Fuel from SkyMart, then the Composter
+prepping_the_plot	Prepping the Plot		Buy a plot at the Desk and clear it
+crop_n_profit	Crop 'n Profit		100 Wheat for the stand, 5 Bread for Jerry
+gearing_up	Gearing Up		From Garden IV, show Jeff a farming tool
+rooting_for_you	Rooting for You		From Garden VII, the Carpenter's offer
