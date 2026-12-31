@@ -232,7 +232,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, a guard on keepers (off by default), value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
-| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
+| `items.slot_text` | Pet level (small, none on a maxed pet), dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
@@ -4956,6 +4956,29 @@ No trigger.
 Check whether Hypixel resets the saved preference on join or warp. Check the centred
 layout and side panels with REI, JEI and Skyblocker installed. A resource pack that paints the
 strip under the grid would show that strip twice where the grid was, in the vanilla look only.
+
+## Most used pets (`items.frequent_pets`)
+
+A list beside the Pets menu with the pets you summon most, the most used first (Marc, 2026-12-30). One click on a row summons that
+pet. The pet that is out says **Equipped** and is no button.
+
+| Setting | Default | What |
+| --- | --- | --- |
+| `items.frequent_pets.enabled` | on | The list. The one feature that clicks for you and starts on ([rule 1](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)) |
+| `items.frequent_pets.rows` | 5 (1 to 14) | Pets in the list |
+
+**What counts:** a click on a pet in the menu that the game answers with "You summoned your ...!" within 5 seconds. Autopet does not
+count. A use is worth half after 14 days, so the list follows what you do now. While it is short, your favorites (⭐) fill it. Each
+profile keeps its own list, by the pet itself: two Bees are two rows.
+
+**What a click does:** one left click by the game on that pet's slot, only while the slot still holds that pet. A second click within a
+second is dropped, or it would put the pet away. A pet on another page says **Page 2**: that click turns one page towards it, the next
+one summons it. It is never two clicks for one of yours. With an item on the cursor nothing happens.
+
+On the pets themselves (`items.slot_text`): the level is half the size and a maxed pet has none (level 100, or 200 for the Golden, Jade and Rose Dragon). The two
+letters top left were the held item (GB Green Bandana, MR Minos Relic); they are off by default now: `items.slot_text.pet_item`.
+
+Not tried on the live server yet. The menu text comes from our live recording of all pages of the menu.
 
 ## Turn pages by key (`items.page_keys`)
 

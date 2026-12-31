@@ -269,6 +269,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
                 new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
                 new Section("page_keys", 5, () -> new PageKeysGameTest(context, world, mod, this::check).run()),
+                new Section("frequent_pets", 5, () -> new FrequentPetsGameTest(context, world, mod, this::check).run()),
                 new Section("menu_warnings", 8, () -> new MenuWarningsGameTest(context, world, mod, this::check).run()),
                 new Section("chest_close", 5, () -> new ChestCloseGameTest(context, world, mod, this::check).run()),
                 new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),

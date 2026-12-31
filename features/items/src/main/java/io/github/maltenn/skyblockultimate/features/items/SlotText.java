@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
@@ -30,7 +32,7 @@ import java.util.regex.Matcher;
 @RegisterFeature(id = "items.slot_text")
 public final class SlotText implements Feature {
     public static final Setting<Boolean> STARS = Setting.toggle("items.slot_text.stars", true);
-    public static final Setting<Boolean> PET_ITEM = Setting.toggle("items.slot_text.pet_item", true).more();
+    public static final Setting<Boolean> PET_ITEM = Setting.toggle("items.slot_text.pet_item", false).more();
     public static final Setting<Boolean> POCKET_SACKS = Setting.toggle("items.slot_text.pocket_sacks", true).more();
     public static final Setting<Boolean> PET_LEVEL = Setting.toggle("items.slot_text.pet_level", true);
     public static final Setting<Boolean> BOOK_LEVEL = Setting.toggle("items.slot_text.book_level", true);
@@ -168,8 +170,7 @@ public final class SlotText implements Feature {
         if (item.pet().isPresent() && settings.get(PET_LEVEL)) {
             PetInfo pet = item.pet().get();
             if (pet.level().isPresent()) {
-                int level = pet.level().getAsInt();
-                return Optional.of(SlotDecoration.text(Integer.toString(level), level >= 100 ? GOLD : WHITE));
+                return petLevel(pet.type(), pet.level().getAsInt());
             }
         }
         if (item.id().endsWith("_SACK") && !item.id().endsWith("INK_SACK")
@@ -215,6 +216,13 @@ public final class SlotText implements Feature {
             }
         }
         return SlotLabels.item(item, settings);
+    }
+
+    /** Small, so that the pet stays visible, and nothing on a pet that is done. */
+    static Optional<SlotDecoration> petLevel(String type, int level) {
+        int cap = new PetLeveling(type, Rarity.LEGENDARY).cap();
+        return level < 1 || level >= cap ? Optional.empty()
+                : Optional.of(SlotDecoration.small(Integer.toString(level), WHITE));
     }
 
     /** Skill levels in Your Skills, collection tiers in a collection category, sack fill. */
