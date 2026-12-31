@@ -408,9 +408,6 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
-- **Beside other mods (#1690, Marc 2026-12-30):** `/sbu doubles` lists what SkyHanni, Skyblocker or SBO does too ([how](docs/other-mods.md)). A new, renamed or removed feature that one of them also has
-  changes its row in `core/src/main/resources/skyblockultimate/overlaps.tsv`; check it with `tools/overlap/check.py`. The old item look is left to Detexturify and PackDisabler: do not build it.
-
 - **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
   ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
   experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
