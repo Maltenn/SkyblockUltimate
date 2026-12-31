@@ -24,7 +24,7 @@ final class ChestSearch {
         stale = days * 86_400_000L;
     }
 
-    private boolean matches(String id, String name) {
+    boolean matches(String id, String name) {
         String text = (id + " " + name).toLowerCase(Locale.ROOT);
         for (String word : words) {
             boolean exclude = word.length() > 1 && word.startsWith("-");
