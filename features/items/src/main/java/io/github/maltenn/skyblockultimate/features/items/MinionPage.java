@@ -186,7 +186,8 @@ final class MinionPage implements RankedPage {
         if (plan.cost().isEmpty()) return "No price";
         String coins = Format.shortNumber(plan.cost().getAsDouble());
         if (plan.price().found()) return coins + " + Tier I";
-        return plan.payback().isPresent() ? coins + " · " + MinionDetails.days(plan.payback().getAsDouble()) : coins;
+        // The cost stands in the details: beside it there was no room for the setup.
+        return plan.payback().isPresent() ? "back in " + MinionDetails.days(plan.payback().getAsDouble()) : coins;
     }
 
     private List<Row> skills(List<Plan> all) {

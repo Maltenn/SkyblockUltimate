@@ -97,7 +97,7 @@ final class PayPage implements RankedPage {
             lines.add(Ui.row(goal.name(), "You have the coins"));
             lines.add(Ui.hint(goal.funds()));
         } else {
-            lines.add(Ui.row(goal.name(), Format.shortNumber(goal.left()) + " left"));
+            lines.add(Ui.row("Goal: " + goal.name(), Format.shortNumber(goal.left()) + " left"));
             String ways = PayGoal.ways(goal, now.month(), 3);
             if (!ways.isEmpty()) lines.add(Ui.line(ways));
             lines.add(Ui.hint(goal.funds()));

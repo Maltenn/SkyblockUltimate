@@ -119,7 +119,7 @@ final class CleanPage implements RankedPage {
         var body = new ArrayList<Element>();
         body.add(Ui.header(held.icon(), held.name(), held.count() > 1 ? Ui.value("×" + Format.shortNumber(held.count())) : Element.EMPTY));
         body.add(Ui.line(verdict.group().label));
-        body.add(Ui.hint(verdict.reason()));
+        if (verdict.facts().stream().noneMatch(fact -> fact[0].equals(verdict.reason()))) body.add(Ui.hint(verdict.reason()));
         for (var fact : verdict.facts()) body.add(Ui.row(fact[0], fact[1]));
         AccessoryDetails.section(body, "Where");
         int shown = 0;
