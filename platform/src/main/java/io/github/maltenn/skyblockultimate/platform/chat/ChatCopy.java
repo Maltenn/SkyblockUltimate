@@ -132,7 +132,7 @@ public final class ChatCopy {
             String label = switch (variant) {
                 case MESSAGE -> "Copied message";
                 case LINE -> "Copied line";
-                case FORMATTED -> "Copied with colours";
+                case FORMATTED -> "Copied with colors";
                 case WITH_HOVER -> "Copied with hover";
             };
             int count = Math.min(200, text.codePointCount(0, text.length()));
