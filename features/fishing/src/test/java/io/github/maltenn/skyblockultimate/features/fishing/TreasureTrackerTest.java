@@ -75,6 +75,18 @@ class TreasureTrackerTest {
     }
 
     @Test
+    void aPauseHoldsTheGainsAndNotTheStreak() {
+        reel();
+        chat(COINS);
+        replay.services().trackers().setPaused(true);
+        reel();
+        chat(COINS);
+        assertEquals(133_431, tracker.session("value"));
+        assertEquals(1, tracker.total("great"));
+        assertEquals(2, values.get(BEST_STREAK).orElseThrow());
+    }
+
+    @Test
     void gradesPricesAndRules() {
         replay.kernel().settings().set(STREAK_ALERT, 3L);
         var catches = listen("catch");

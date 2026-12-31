@@ -212,6 +212,16 @@ class CollectionTiersTest {
         assertEquals(14_375L, value("have"));
     }
 
+    @Test void aPauseOfTheTrackersKeepsTheCollectionRight() {
+        look("Sand Collection");
+        run("sand 14.4k");
+        game.services().trackers().setPaused(true);
+        gain("SAND", 40);
+        pass(1);
+        assertEquals(14_415L, value("have"));
+        assertEquals(1, goals.size());
+    }
+
     @Test void goalTellsOnceAndSurvivesAWarp() {
         look("Sand Collection");
         assertTrue(run("sand 14.4k").contains("25 left to 14.4k"), run("sand 14.4k"));

@@ -374,8 +374,8 @@ One key (Controls, unbound) or `/sbu tracker pause` stops every tracker that cou
 goes on. The key answers with one line. The card "Trackers Paused" is off by default (`/sbu hud`). It survives a warp, not a restart of the game.
 Lists of what you own or found (critters, Safari runs, collections) go on, also while hunting coins and shards stand still.
 
-- **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
-  wood, shards and other hunting loot, treasure chest loot, Timite, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
+- **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, Ender Nodes, Trevor's pelts, sack value, trees cut, powder, commissions, gemstones,
+  wood, shards and other hunting loot, treasure chest loot, treasure fishing, Timite, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
 - **It does not stop** what is no gain per hour: kills since the last rare drop, collections, records, levels and goals,
   sea creature and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils) or per trade (Bazaar).
 - `/sbu pause` is something else: it switches the whole mod off for a while.

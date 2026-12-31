@@ -251,10 +251,10 @@ public final class EnderNodes implements Feature {
         removeMined();
         if (!tracking()) return;
         var drop = NodeLoot.read(match);
-        tracker.add("nodes", 1);
+        tracker.count("nodes", 1);
         var coins = drop.value(name -> prices.idForName(name).map(prices::worthOf).orElse(OptionalDouble.empty()));
         if (drop.nest()) {
-            tracker.add("nests", 1);
+            tracker.count("nests", 1);
             if (clock.millis() >= nestUntil) put.clear();
             nestUntil = clock.millis() + NEST_MILLIS;
         } else {
@@ -269,13 +269,13 @@ public final class EnderNodes implements Feature {
 
     private void add(String name, long amount, OptionalDouble coins) {
         String key = counter(name);
-        tracker.add(key, amount);
+        tracker.count(key, amount);
         if (coins.isPresent()) {
-            tracker.add("coins", coins.getAsDouble());
-            tracker.add("value_" + key, coins.getAsDouble());
+            tracker.count("coins", coins.getAsDouble());
+            tracker.count("value_" + key, coins.getAsDouble());
         } else {
-            tracker.add("unpriced", 1);
-            tracker.add("missing_" + key, 1);
+            tracker.count("unpriced", 1);
+            tracker.count("missing_" + key, 1);
         }
     }
 

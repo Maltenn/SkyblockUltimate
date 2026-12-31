@@ -215,6 +215,7 @@ Read the last one before picking up anything the other side started.
 
 - **Small gaps from the paper sessions (PR #1564, #1566, 2026-12-27):** average kills to the next Special Zealot, raise or buy the next Kuudra armor tier, and the taskbar flash for your own timers, invites
   and messages. `Alerts.attention()` is for what the player set or what a person says, never for the game world. Blacksmith coin fees are not in Hypixel's item list: they are in `PrestigeCost`.
+- **What a pause holds (2026-12-31):** all that feeds a sum or a rate per hour is `Tracker.count`; what the player owns (a collection, a record, a streak) is `Tracker.add` and goes on ([list](docs/everyday.md#pause-all-trackers-everydaytracker_pause)).
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
   `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
 
@@ -340,6 +341,8 @@ Read the last one before picking up anything the other side started.
   Neither is tried live.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
+- **Most screens are small (#1703, 2026-12-31):** "Auto" GUI scale leaves 480 x 270 GUI pixels at 1080p and 426 x 240 at 1440p and 4K: look at a new card there (`-Dsbu.scale=4` at 1920 x 1080). The scoreboard goes up
+  for the cards under it (`Dock.foot`, `Dock.lifted`), one the player moved never does. Lite and Classic have no free rows over the health bar: there the cards go to the left. A time on a mark says "in 60m".
 - **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
   player turned on by name (with an icon it is a card; never `notice` for these), `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
   `ReplayHarness.showNotices()`. Kills left until a slayer boss and miniboss return labels are off by default.

@@ -257,7 +257,7 @@ public final class TreeProgress implements Feature {
         completed = new Fell(name, seconds, clock.millis(), how);
         contribution = null;
         awaitingGift = !how.equals("gift");
-        tracker.add("felled", 1);
+        tracker.count("felled", 1);
         publishSession();
         if (seconds != null) {
             last.set(seconds);

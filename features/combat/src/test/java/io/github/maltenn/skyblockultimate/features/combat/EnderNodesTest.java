@@ -108,6 +108,21 @@ class EnderNodesTest {
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
 
     @Test
+    void pausedTrackersCountNoNode() {
+        enter();
+        chat(PEARLS);
+        double coins = tracker.session("coins");
+        assertTrue(coins > 0);
+        game.services().trackers().setPaused(true);
+        chat(PEARLS);
+        assertEquals(1, tracker.session("nodes"));
+        assertEquals(coins, tracker.total("coins"));
+        game.services().trackers().setPaused(false);
+        chat(PEARLS);
+        assertEquals(2 * coins, tracker.session("coins"));
+    }
+
+    @Test
     void previewOffIslandAndFeatureToggle() {
         game.kernel().features().setEverywhere(true);
         assertEquals(0, watches);

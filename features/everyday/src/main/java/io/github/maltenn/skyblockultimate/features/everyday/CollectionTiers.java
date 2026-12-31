@@ -285,7 +285,8 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
     private boolean apply(String id, long delta, PickupBook.Source source, long window, long now) {
         if (delta == 0) return false;
         var entry = book.get(id);
-        long counted = live.basket.apply(counter(id), now, new ProfitBasket.Move(id, entry.name(), delta), source, true, false);
+        long counted = live.basket.apply(counter(id), now, new ProfitBasket.Move(id, entry.name(), delta), source,
+                true, false, true);
         if (counted == 0) return false;
         double part = counted;
         // A sack message covers up to half a minute. What came before the menu was read is in its number already.
