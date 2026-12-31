@@ -249,7 +249,7 @@ public final class QueenAnt implements Feature {
         set(QUEENS, queens, ++session.hits);
         render();
         String text = settings.get(DIRECTION) ? "Queen Ant! · " + values.get(BEARING).orElseThrow() : "Queen Ant!";
-        if (settings.get(TITLE)) alerts.notice("minecraft:spider_eye", text, 2.5);
+        if (settings.get(TITLE)) alerts.asked("minecraft:spider_eye", text, 2.5);
         else alerts.asked(text, 2.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         var fields = new HashMap<String, Object>();

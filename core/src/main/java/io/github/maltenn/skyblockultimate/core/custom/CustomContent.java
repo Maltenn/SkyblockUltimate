@@ -706,8 +706,7 @@ public final class CustomContent {
 
     /** The small notice of a rule shows also while those of the features are off: the player made it. */
     private void picture(String icon, String text, int seconds) {
-        if (alerts instanceof AlertCenter center) center.card(icon, text, seconds);
-        else alerts.notice(icon, text, seconds);
+        alerts.asked(icon, text, seconds);
     }
 
     private void act(Rule rule, Function<String, Object> lookup, Consumer<SoundChoice> sound) {

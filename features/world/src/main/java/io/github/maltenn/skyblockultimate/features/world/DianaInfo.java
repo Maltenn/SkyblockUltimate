@@ -263,7 +263,7 @@ public final class DianaInfo implements Feature {
 
     private void notice(Setting<Boolean> enabled, String message, boolean title) {
         if (!settings.get(enabled)) return;
-        if (title) alerts.notice("ANCESTRAL_SPADE|minecraft:golden_shovel", message, 3);
+        if (title) alerts.asked("ANCESTRAL_SPADE|minecraft:golden_shovel", message, 3);
         else alerts.urgent(message, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }

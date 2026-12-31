@@ -66,6 +66,7 @@ useless". Small notices were off already, but only the cards at the top right li
 - **`Alerts.line` and `Alerts.notice` are news.** Both follow `appearance.notices.show` (off): one gray line in chat, or nothing when chat says
   it already. So never build a feature that needs its line to be seen.
 - **`Alerts.asked`** is the same line for what the player set up or turned on by name: a timer, a goal, a rule, a setting that is off by default.
+  With a picture in front it is the card at the top right: `asked(icon, text, seconds)`. Never use `notice` there, or it is a gray line in chat.
 - **`Alerts.urgent`** stays for danger, countdowns of seconds and answers to a key.
 - **`Alerts.toast`** is the small card at the top right that always shows. It is for the few moments a player waits for: the slayer boss, a
   Special Zealot, the own Vanquisher, a Superior Dragon, a goal reached. These stood as big text in the middle before (Marc: "just be like a small pop up

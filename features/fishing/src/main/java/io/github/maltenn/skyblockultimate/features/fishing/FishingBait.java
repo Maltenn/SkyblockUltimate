@@ -214,7 +214,7 @@ public final class FishingBait implements Feature {
         }
         if (changed) {
             triggers.fire(Id.of("fishing.bait_changed"), Map.of("from", BaitReadings.name(selected), "to", name));
-            if (settings.get(CHANGE)) alerts.notice("COMMON_BAIT|minecraft:cod", "Bait changed · " + name, 2);
+            if (settings.get(CHANGE)) alerts.asked("COMMON_BAIT|minecraft:cod", "Bait changed · " + name, 2);
         }
         selected = id;
         type.set(name);

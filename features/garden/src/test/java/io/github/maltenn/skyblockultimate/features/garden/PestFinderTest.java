@@ -147,6 +147,8 @@ class PestFinderTest {
         tab(0, "");
         assertEquals(2, removed.size());
         assertEquals(List.of(Map.of("plots_cleared", 2L)), clear);
+        // Turned on by name, so it shows though small notices are off.
+        assertTrue(values.get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("Garden clear"));
         assertFalse(game.session().mobs().wanted());
         assertTrue(values.get(INFESTED).isEmpty());
         assertTrue(shapes().isEmpty());

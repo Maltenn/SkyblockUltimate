@@ -111,7 +111,7 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
         var text = new StringJoiner(" · ");
         reached.stream().limit(2).forEach(text::add);
         if (reached.size() > 2) text.add("+" + (reached.size() - 2) + " more");
-        alerts.notice(Ui.COIN, "Price alert · " + text, 6);
+        alerts.asked(Ui.COIN, "Price alert · " + text, 6);
         alerts.sound(Alerts.Sound.PING);
     }
 

@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
@@ -90,7 +91,7 @@ public final class Vanquisher implements Feature {
     }
     private record Offer(String text, String owner, String channel) {}
     private record Shared(String sender, double distance, Vec3 point, long until) {}
-    private record Mark(int id, long x, long y, long z, int color, boolean outline, String label) {}
+    private record Mark(int id, Box box, int color, boolean outline, String label) {}
     private record Row(String name, String value, Tone tone) {}
     private record Display(List<Row> rows) {}
     private static final ValueKey<Display> DISPLAY = ValueKey.of(ID + ".display", Display.class);
@@ -418,23 +419,19 @@ public final class Vanquisher implements Feature {
     private void draw() {
         if (visible.isEmpty() && drawn.isEmpty()) return;
         var marks = new ArrayList<Mark>();
-        var bodies = new ArrayList<Mob>();
         for (Mob mob : visible) {
             Tracked tracked = book.tracked(mob.id());
             if (tracked == null || mob.box().isEmpty()) continue;
             boolean own = tracked.owner() == Owner.YOURS;
             String label = (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip());
-            Vec3 p = mob.position();
-            marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
+            marks.add(new Mark(mob.id(), mob.box().get(),
                     own ? ColorCode.of(settings.get(COLOR), COLOR) : 0xFFBB9AF7, settings.get(OUTLINE), label));
-            bodies.add(mob);
         }
         if (marks.equals(drawn)) return;
         drawn = marks;
         var result = new ArrayList<Shape>();
-        for (int i = 0; i < marks.size(); i++) {
-            Mark mark = marks.get(i);
-            var box = bodies.get(i).box().orElseThrow();
+        for (Mark mark : marks) {
+            var box = mark.box;
             if (mark.outline) result.add(new Shape.Outline(box.grow(0.05), mark.color, false, false));
             Vec3 above = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
             result.add(new Shape.Label(above, mark.label, mark.color, false, false));

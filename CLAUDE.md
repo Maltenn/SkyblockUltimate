@@ -326,10 +326,20 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **Lists on cards (#1703, 2026-12-31):** a list never ends with "+1 more": ask `Ui.shown`. Names on marks further than 32 blocks are small on purpose (Marc). A new season
+  of the holiday edge (`SeasonEdge`) stays above a card's first row. What another player wrote silences only a notice made from that very line (`ToldInChat`).
+- **Said twice (#1703, 2026-12-31):** `SaidTwiceTest` in `bench` compares cards with the scoreboard, island by island. It cannot see what needs a place in the world: look at the `in_play` pictures for that.
+  A made-up scoreboard has at most 15 lines.
+- **Advice and tables of December 31:** `slayer_drops.csv` (`SlayerDrops`) is the one table of slayer drops: change it there and in `docs/game/combat-slayers.md` (#1730). Price divided by XP goal ranks any
+  RNG meter; how the chosen drop adds to Magic Find is unproven. The slayer level of each single drop is not proven either (`DropOdds`); the Minecraft Wiki may not be used for it (#1732).
+  A crop never farmed is guessed only in `CropPace`, the Forge's idle time comes from `ForgeAdvice.idle`, storage chests of a plan from `MinionPlans.bought`.
+- **Upgrade pages (#1731, #1735, 2026-12-31):** `/sbu damage alive` ranks for a `PlayerGoal` (`DamageModel` or `LifeModel`): a new kind of step needs both answers ([how](docs/research/damage-page.md#staying-alive)).
+  `/sbu fishing` searches one set for both caps ([how](docs/prices.md#fishing-caps-itemsfishing_caps)): fishing totals come from `StatReading.fishing`, alternatives that exclude each other stay together in `FishingSteps`.
+  Neither is tried live.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
 - **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
-  player turned on by name, `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
+  player turned on by name (with an icon it is a card; never `notice` for these), `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
   `ReplayHarness.showNotices()`. Kills left until a slayer boss and miniboss return labels are off by default.
   Small stats above the hotbar are left out: [quiet-screen.md](docs/quiet-screen.md#pop-ups).
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number

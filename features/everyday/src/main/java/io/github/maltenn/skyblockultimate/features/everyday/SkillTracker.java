@@ -143,7 +143,7 @@ public final class SkillTracker implements Feature {
             book.removeGoal(name);
             triggers.fire(GOAL_REACHED, Map.of("skill", name, "level", reached));
             if (settings.get(GOAL_NOTICE)) {
-                alerts.notice(ICONS.get(name), book.locked(name) && book.level(name) < reached
+                alerts.asked(ICONS.get(name), book.locked(name) && book.level(name) < reached
                         ? "XP for " + name + " " + reached + " done · Raise the level cap"
                         : name + " " + reached + " · Goal reached", 5);
             }

@@ -95,6 +95,20 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Not seen live: whether the Anvil's preview carries all enchantments, and Ice Fill at speed.
 - Read without a fault: #1734, and before their merge #1733 and #1736 (at 5e9e39be9); Water Board, Boulder, Silverfish, Teleport Maze, Creeper Beams, Quiz; Brewing Stand, both Supercraft helpers.
 
+## Round 8, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `combat` `Vanquisher` | The outline and name jumped a whole block at a time behind a Vanquisher, because its place was rounded to a block | `VanquisherTest.theOutlineFollowsAMobWithinOneBlock` |
+| `Alerts` and 34 features | What the player had set up or turned on by name (own timers, `/sbu remind`, price alerts, watched items, goals, "Small notice when all pests are gone") was one gray line in chat since small notices are off by default. With "Alerts as a small notice" on, a Golden Fish or Queen Ant showed less than with it off | `asked(icon, text, seconds)` in `Alerts`; `RemindersTest`, `TimersTest`, `PestFinderTest` with small notices off |
+| `combat` `TrevorCard` | Inside the zone, with nothing measured yet and no time known, only a title stood there | no card without a row |
+| `platform` `PartyLinkTest` | Nothing in the game. A late answer made the test fail on a busy machine | the test waits for the next try |
+
+- A search over all features found no other mark on a mob that is rounded to blocks. Not seen live.
+- Read without a fault: Golden Fish, bank interest, Dwarven dailies, Arachne, Sweep, quests in the world, farm start, Lootshare, Hotspots,
+  Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists, Honeyhives, the lasso, Kuudra profit, experiment profit,
+  Auctions, Park quests, pest profit, mining breakpoints, Slayer profit, Pest finder's route, Hoppity eggs, the commission route, rare Diana mobs' loot share; before their merge the code of #1738 (at 81d91edc0) and #1740 (at d3b290f26); #1742 after its merge.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
