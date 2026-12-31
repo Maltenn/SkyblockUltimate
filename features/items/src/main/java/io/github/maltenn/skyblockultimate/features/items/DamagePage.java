@@ -103,8 +103,8 @@ final class DamagePage implements RankedPage {
 
     @Override
     public List<Element> summary(int tab) {
-        var plan = tab == ALIVE ? alive() : this.plan;
         work();
+        var plan = tab == ALIVE ? alive() : this.plan;
         var out = new ArrayList<Element>();
         // One thing to do at a time, the one that changes the numbers most.
         var unread = damage.unread(player);
@@ -215,12 +215,17 @@ final class DamagePage implements RankedPage {
         if (player.weapon() == null) return "Hold your weapon once";
         if (tab == ALIVE) return alive().alive() ? "Nothing worth its price" : STATS;
         return switch (tab) {
-            case 2 -> player.attributes().isEmpty() ? damage.attributes() ? "Open the Attribute Menu once" : DamageUpgrades.TURN_ON : "Nothing worth its price";
-            case 3 -> player.accessories().power() <= 0 ? "Open your Accessory Bag once" : "Nothing worth its price";
-            case 4 -> player.pets().out().isEmpty() ? "Open your Pets menu once" : "No pet that brings much more";
+            case 2 -> ask("Attribute", "Nothing worth its price");
+            case 3 -> ask("Accessory Bag", "Nothing worth its price");
+            case 4 -> ask("Pets ", "No pet that brings much more");
             case 5 -> "Open your skills and the essence shops once";
             default -> "Nothing worth its price";
         };
+    }
+
+    /** What is missing for a list, in the words of the line above it. */
+    private String ask(String menu, String otherwise) {
+        return damage.unread(player).stream().filter(line -> line.contains(menu)).findFirst().orElse(otherwise);
     }
 
     private Optional<Step> step(String id) {

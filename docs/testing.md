@@ -63,6 +63,13 @@ Steps 6 and 7 are left out when the test plays on the real clock, as in `bench`.
 - **Damaged labels.** Read numbers with `SavedNumbers`, names with a lookup that may find nothing, and
   start fresh when a saved text makes no sense.
 
+## The profile id last
+
+The live server says the profile id 3.4 seconds after a warp, its name after 0.7. The game takes the id a name had last at once
+(`ProfileState.memory`), and `ReplayHarness` does the same. A test about the time in between calls `game.forgetProfiles(true)` first, as
+the check above does. `ProfileOrderTest` in `bench` plays recorded menus, lists and warps through all features with the id first and last,
+and compares what they publish, show, say and save: [before-the-profile.md](audits/2026-12-31/before-the-profile.md).
+
 ## Leaving a test out
 
 `@NoWarpAfter("why")` on a test method, only when its last scene cannot exist on a real server, such as

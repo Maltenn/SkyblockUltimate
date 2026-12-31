@@ -226,9 +226,9 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         if (weapon == null) out.add("Hold your weapon once");
         if (body.isEmpty() || equipment.isEmpty()) out.add("Open /equipment with nothing in your hand");
         if (attributes.isEmpty() || !attributes.get().complete()) out.add("Open every page of the Attribute Menu");
-        if (accessories.power() <= 0 || accessories.chosen().isEmpty()) out.add("Open your Accessory Bag and Accessory Bag Thaumaturgy");
+        if (accessories.power() <= 0 || accessories.chosen().isEmpty()) out.add("Open your Accessory Bag and its Thaumaturgy");
         if (pets.menu().isEmpty()) out.add("Open every page of your Pets menu");
-        else if (pets.out().isEmpty()) out.add("Take out your pet, open every page of your Pets menu");
+        else if (pets.out().isEmpty()) out.add("Take out your pet, open every Pets page");
         if (!skills.containsKey("combat")) out.add("Open your skills");
         return out;
     }

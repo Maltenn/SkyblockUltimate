@@ -209,7 +209,7 @@ public final class MiningDailies implements Feature {
 
     private void reload() {
         state = DailyState.restore(tracker.label("state").orElse(""));
-        carried = 0;
+        // What is carried stays: the inventory can come before the profile id, and comes no second time.
         gourmandLeft.clear();
         gourmandYours.clear();
         raffleTickets.clear();

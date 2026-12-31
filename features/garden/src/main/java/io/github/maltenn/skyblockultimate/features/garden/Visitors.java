@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Garden visitors (roadmap area 6, feature 1), from the tab list's {@code Visitors: (5)} widget:
@@ -41,6 +43,7 @@ public final class Visitors implements Feature {
 
     public static final ValueKey<Long> FULL_IN = ValueKey.of("garden.visitors_full_in", Long.class);
     public static final ValueKey<Long> BEHIND_IN = ValueKey.of("garden.visitor_behind_in", Long.class);
+    private static final String WIDGET = "Visitors";
     private static final Kept<VisitorClock> CLOCKS = new Kept<>(VisitorClock::new);
 
     private VisitorClock timer;
@@ -68,7 +71,22 @@ public final class Visitors implements Feature {
                     Math.round(tracker.total("places")));
         };
         profile.run();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile.run()));
+        SkyblockState state = context.service(SkyblockState.class);
+        Consumer<TabWidget> queue = w -> {
+            var coming = next(w);
+            long before = timer.interval() * 100 + timer.places();
+            timer.read(count(w, waiting(w)), coming.map(text -> GardenTab.seconds(text).orElse(-1)).orElse(-1L), full(coming),
+                    clock.millis());
+            if (before != timer.interval() * 100 + timer.places() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+                tracker.replace("interval", timer.interval());
+                tracker.replace("places", timer.places());
+            }
+        };
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            profile.run();
+            // The tab list comes before the id of a new profile and does not repeat itself.
+            if (id.isPresent()) state.tabList().widget(WIDGET).ifPresent(queue);
+        }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), PestLootPatterns.LOOT,
                 ignored -> timer.pestKilled()));
         context.scheduler().every(20, () -> {
@@ -82,7 +100,7 @@ public final class Visitors implements Feature {
             }
         });
 
-        GardenTab.watch(context, "Visitors", widget -> {
+        GardenTab.watch(context, WIDGET, widget -> {
             if (widget.isEmpty()) {
                 return;
             }
@@ -90,14 +108,8 @@ public final class Visitors implements Feature {
             List<String> waiting = waiting(w);
             var coming = next(w);
             boolean isFull = full(coming);
-            long n = count(w, waiting);
-            long before = timer.interval() * 100 + timer.places();
             if (isFull && last != null && !last.containsAll(waiting)) timer.replaced(clock.millis());
-            timer.read(n, coming.map(text -> GardenTab.seconds(text).orElse(-1)).orElse(-1L), isFull, clock.millis());
-            if (before != timer.interval() * 100 + timer.places() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
-                tracker.replace("interval", timer.interval());
-                tracker.replace("places", timer.places());
-            }
+            queue.accept(w);
             if (last != null) {
                 for (String name : waiting) {
                     if (!last.contains(name)) {

@@ -347,6 +347,19 @@ class StatCapsTest {
     }
 
     @Test
+    void anotherPetAfterAProfileSwitchChangesTheStatsToo() {
+        var game = game("backwater_bayou");
+        game.kernel().events().post(PetReading.identity("Squid", 100, false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        stats(game, "280", "40");
+        String read = tooltip(game);
+        assertTrue(read.contains("Wet Books") && !read.contains(UpgradeAudit.UNREAD), read);
+        game.kernel().events().post(PetReading.identity("Flying Fish", 100, false));
+        String other = tooltip(game);
+        assertTrue(other.contains(UpgradeAudit.UNREAD), other);
+    }
+
+    @Test
     void theMenuSaysWhatIsLeft() {
         var game = game("backwater_bayou");
         String unread = tooltip(game);

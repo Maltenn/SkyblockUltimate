@@ -190,6 +190,15 @@ class AutopetRulesTest {
     }
 
     @Test
+    void aPetThatIsOutIsNotGone() {
+        pets("Pets", "A to Z", "Bee", "Ghoul");
+        says(rules(4, rule(1, HOOK, "Squid"), rule(2, QUEST, "Ghoul")), "#1 Squid", "Not in your Pets");
+        // Bought and added since.
+        chat("You summoned your Squid!");
+        assertEquals("", rules(4, rule(1, HOOK, "Squid"), rule(2, QUEST, "Ghoul")));
+    }
+
+    @Test
     void aHabitWithoutARule() {
         usually("fishing", "Flying Fish");
         saved().setLabel("mining", "Scatha\nScatha");

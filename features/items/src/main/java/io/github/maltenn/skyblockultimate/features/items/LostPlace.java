@@ -51,6 +51,17 @@ final class LostPlace {
 
     static boolean chest(String place) { return place.startsWith(CHEST); }
 
+    /**
+     * Where an item is that went into one of two places. When a look at the wrong one would call it gone, a place that is
+     * never looked at in full stands for both.
+     */
+    static String either(String one, String two) {
+        if (one.isEmpty() || one.equals(two)) return two;
+        return !proves(one) ? one : !proves(two) ? two : CHEST_UNREAD;
+    }
+
+    private static boolean proves(String place) { return place.startsWith(PAGE) || chest(place); }
+
     static Optional<String> keeps(Menu menu) {
         String kept = KEEPS.get(menu.type());
         return kept != null ? Optional.of(kept) : HuntingTools.place(menu.title()).map(tool -> "hunting");
