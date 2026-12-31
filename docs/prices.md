@@ -478,6 +478,11 @@ read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebui
 `tools/recipes/build_enchants.py`. The top levels there also raise the caps of Enchantment lore. Not checked live: the
 data can lag behind a patch, and Overclocker 3000 is left out because it depends on the tool's level.
 
+**Buying a finished copy instead (looked at for #1714, not built).** The data cannot say it honestly. The lowest BIN file has a price for
+"recombobulated" and "with stars", but not how many are listed, nor which books are on it: on 2026-12-31 in 140 of 175 items with both, that price was the
+same single listing (Hyperion: recombobulated, five stars and both, all 531M). Averages and counts exist for bare copies only. It needs the data
+repository to count listings per upgrade and to say which dear books they carry.
+
 ## Wardrobe and loadouts (#337)
 
 **Two menus, two features (Marc, 2026-12-28).** `/wardrobe` holds armor and equipment sets and belongs to `items.wardrobe`;
@@ -5401,7 +5406,7 @@ A mob's place comes from the picture NEU shows behind it, so for a mob that live
 names one. Not included: chests, gifts and other sources without a drop table.
 
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`, `@profit`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to shopping list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
@@ -5424,10 +5429,35 @@ the Forge makes from what you hold, with the time and the Heart of the Mountain 
 ("First forge 2× Refined Diamond · 8h each"). A part that can be crafted is never sent to the Forge. Free Forge slots
 and parts that cost coins to forge are not counted.
 A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
-"Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs
+"Can make now" stays away while the tier the mod has read is lower. What else opens a recipe, a collection tier or a Slayer level, stands
+there too: "Needs" when you lack it, "Check" while the mod has not seen it. The list is `data/items/craft_needs.tsv`, built by
+`tools/recipes/build_craft_needs.py` from Hypixel's collection list and NotEnoughUpdates-REPO (MIT, notice beside it). **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.
 
-`items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
+<a id="crafts-that-pay"></a>
+**Crafts that pay (#1714).** `/sbu recipe @profit`, or **Crafts that pay** under Can craft now, lists every recipe that earns coins when the materials are
+bought and the item is sold on the Bazaar, best first, after tax. `@profit @forge` or the button does the same for the Forge, by profit
+an hour. Add words to narrow it: `@profit enchanted`. What you cannot make yet stands at the end with what opens it.
+
+| | Buy and sell at once (default) | Buy orders, sell offers |
+| --- | --- | --- |
+| Materials cost | the open offers, one price after the other | the best buy order plus 0.1 |
+| It brings | the open buy orders, one price after the other | the best offer, but no more than its usual price of the last three days |
+| How many | until the next craft no longer pays, at most a tenth of what is sold a day | a tenth of what is bought a day; one order of 71,680 per material |
+
+The second way says "Profit up to": it takes hours and others put in better offers. `RecipeBookProfit` leaves out what would only look good:
+
+- **Whatever sells at auction.** Our data knows what sellers ask there, not what is sold: on 2026-12-31 the top of such a list was
+  items with a single listing. A material may come from an auction when at least four clean copies are listed, at its usual
+  price when that is higher. From an NPC at most 640 a day.
+- An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
+- In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
+
+With NPC prices (Ironman, Stranded, Bingo) the list is empty and says why: of all recipes only three bring more at an NPC than
+materials from an NPC cost, and those by 27 coins at most. Checked by hand against live prices on 2026-12-31: each of the
+first 30 in every list is really traded every day near the prices used.
+
+`items.recipe_book` defaults on, with `price` set to `instant` (also `order`: materials by buy order, and the item sold by your own offer) and `can_make`
 enabled. The local menu works independently of REI and JEI. It sends no container click, and
 no command except that of the recipe page button. The command and key fire `items.recipe_book.open` with `query`. Each detail
 view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,

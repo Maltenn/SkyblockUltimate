@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.Radial;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpPicture;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
@@ -85,6 +86,23 @@ final class CritiquePages {
             new Waypoint("Half box", 9, 150, 1, 0x805BFFB0, Waypoint.Mark.BOX),
             new Waypoint("Beam", -184, 78, 1204, 0xFFFFB05B, Waypoint.Mark.BEAM),
             new Waypoint("Name", 9, 150, 7, 0xFFFFFFFF, Waypoint.Mark.NAME));
+
+    /** For {@link TooltipGameTest#market}, as they stood on 2026-12-31. */
+    private static final String[] CRAFTS = {
+            "SULPHURIC_COAL 7377.8 6424.9 220257 247136", "ENCHANTED_COAL 1335.7 1201.0 1750886 11643930",
+            "ENCHANTED_SULPHUR 8204.8 8201.3 257954 863274", "SILVER_FANG 17999.0 15989.4 56395 26688",
+            "ENCHANTED_GHAST_TEAR 597.6 515.7 174676 599240", "ENCHANTED_HARD_STONE 711.2 560.8 253560 7581690",
+            "HOT_BAIT 299.8 70.1 613141 674464", "BLAZE_ASHES 299.8 4.1 41784 153766",
+            "MAGMA_FISH 93.2 43.5 71851 4817333", "MANGCORE 475532.5 375788.3 10148 5442",
+            "ENCHANTED_MANGROVE_LOG 2876.3 2121.2 225194 992634", "FLAWLESS_JADE_GEM 2881163.4 2803089.5 2417 1468",
+            "FINE_JADE_GEM 34771.0 33457.0 112942 166409", "ENCHANTED_COMPOST 1240201.0 1150000.6 3704 420",
+            "COMPOST 7052.0 6184.0 159564 243179", "REFINED_TUNGSTEN 2736845.8 2707878.8 4892 4442",
+            "ENCHANTED_TUNGSTEN 14389.1 12990.2 307492 2086116", "REFINED_UMBER 2906631.2 2847212.4 4622 4312",
+            "ENCHANTED_UMBER 15996.4 15754.0 290227 1760978", "REFINED_MITHRIL 909999.7 871353.2 23608 17449",
+            "ENCHANTED_MITHRIL 2444.7 2379.7 3356432 5982453", "REFINED_DIAMOND 991149.8 941432.5 12373 6926",
+            "ENCHANTED_DIAMOND_BLOCK 206154.1 203286.3 113196 220228", "GOLDEN_PLATE 2540036.6 2401366.7 5343 3224",
+            "ENCHANTED_GOLD_BLOCK 77840.7 76095.4 110233 132123", "GLACITE_JEWEL 86463.8 82003.4 48407 77117",
+            "FUEL_TANK 449997.8 402505.5 1569 864", "ENCHANTED_COAL_BLOCK 29115.8 26661.4 13765 31731"};
 
     private record Thing(Item item, String id, String name, int count, String... lore) {
         ItemStack stack() {
@@ -166,6 +184,7 @@ final class CritiquePages {
         groups.put("profiles", this::profiles);
         groups.put("recipes", this::recipes);
         groups.put("odds", this::odds);
+        groups.put("crafts", this::crafts);
         groups.put("accessories", this::accessories);
         groups.put("dyes", this::dyes);
         groups.put("earned", this::paid);
@@ -419,6 +438,30 @@ final class CritiquePages {
         shot.accept("odds-log-meter");
         close();
         context.runOnClient(c -> settings().reset(MagicFind.YOURS));
+    }
+
+    /** Crafts that pay: with nothing that does, sold at once, with orders, in the Forge, and one of them opened. */
+    private void crafts() {
+        context.runOnClient(c -> TooltipGameTest.market(mod));
+        page("recipe @profit", "crafts-none");
+        context.runOnClient(c -> TooltipGameTest.market(mod, CRAFTS));
+        page("recipe @profit", "crafts");
+        slot(0, -1);
+        shot.accept("crafts-tip");
+        slot(46, InputConstants.MOUSE_BUTTON_LEFT);
+        slot(0, -1);
+        shot.accept("crafts-orders-tip");
+        page("recipe @profit @forge", "crafts-forge");
+        slot(0, -1);
+        shot.accept("crafts-forge-tip");
+        slot(0, InputConstants.MOUSE_BUTTON_LEFT);
+        slot(40, -1);
+        shot.accept("crafts-item-tip");
+        close();
+        context.runOnClient(c -> {
+            settings().reset(RecipeBook.PRICE);
+            TooltipGameTest.prices(mod);
+        });
     }
 
     /** Every tab of the profile viewer that has something to show. */

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
@@ -172,6 +173,47 @@ class RecipeBookModelTest {
         assertEquals("Use @now without another filter, like /sbu recipe @now minion", RecipeBookCommand.run("@now uses:gem").error());
         assertEquals("Use @now without another filter, like /sbu recipe @now minion", RecipeBookCommand.run("@forge @now").error());
         assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@now bla").contains("@now Blade"));
+    }
+
+    private void trade(String key, double offer, double order) {
+        game.prices().bazaar(key, offer, order).bazaarBook(key, new BazaarBook(List.of(new BazaarBook.Level(order, 1_000_000, 9)),
+                List.of(new BazaarBook.Level(offer, 1_000_000, 9)), 7_000_000, 7_000_000, Instant.EPOCH));
+    }
+
+    @Test void craftsThatPaySwitchBetweenForgeAndOrders() {
+        game.prices().bazaarUpdated(Instant.EPOCH);
+        open("@profit");
+        assertEquals("Nothing pays now", slot(22).name());
+        trade("GEM", 100, 90);
+        trade("ORE", 10, 9);
+        trade("BLADE", 50_000, 40_000);
+        open("@profit");
+        assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
+        assertEquals(1, listed());
+        assertEquals("At the crafting table", slot(48).name());
+        assertEquals("Buy and sell at once", slot(46).name());
+        menu.click(46, 0);
+        assertEquals("order", settings.get(RecipeBook.PRICE));
+        assertEquals("Buy orders, sell offers", slot(46).name());
+        assertTrue(slot(0).lore().getFirst().startsWith("Profit up to "), slot(0).lore().toString());
+        menu.click(48, 0);
+        assertEquals("In the Forge", slot(48).name());
+        assertTrue(slot(0).lore().getFirst().endsWith(" an hour"), slot(0).lore().toString());
+        menu.click(0, 0);
+        assertEquals("Forge", slot(40).name());
+        // The page counts as the list did: one's own offer, after tax.
+        assertTrue(slot(40).lore().contains("Sells for 50k"), slot(40).lore().toString());
+        menu.click(51, 0);
+        assertEquals("In the Forge", slot(48).name());
+        menu.search("nothing like it");
+        assertEquals("Nothing pays now", slot(22).name());
+        menu.click(50, 0);
+        assertEquals("Crafts that pay", slot(50).name());
+        game.prices().valuation(Valuation.NPC);
+        open("@profit");
+        assertEquals("No market on this profile", slot(22).name());
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@profit bla").contains("@profit Blade"));
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@profit @forge bla").contains("@profit @forge Blade"));
     }
 
     @Test void aNewMinionTierGoesFirstAndALockedRecipeIsLeftOut() {

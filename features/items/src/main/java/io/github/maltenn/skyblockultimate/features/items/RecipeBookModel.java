@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -45,7 +46,9 @@ final class RecipeBookModel implements ClientMenus.Model {
     /** The recipe with a button to the game's own page, null without one. */
     private Recipe shown;
     private String typed;
-    private Map<String, RecipeBookNow.Row> now = Map.of();
+    private Map<String, ? extends RecipeBookNow.Listed> now = Map.of();
+    /** What {@link #now} was made for. */
+    private RecipeBookCommand listed;
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
     /** Whether "Can craft now" also lists what needs parts made first. Only a view: it crafts and sends nothing. */
     private RecipeBookNow.Reach reach = RecipeBookNow.Reach.READY;
@@ -68,9 +71,9 @@ final class RecipeBookModel implements ClientMenus.Model {
         this.viewed = viewed;
         this.close = close;
         this.release = release;
-        page = new Page(request, request.now() ? craftable(request) : results.keys(), null, 0, false);
+        page = new Page(request, request.listed() ? craftable(request) : results.keys(), null, 0, false);
         typed = request.query();
-        if (results.exact() != null && !request.now()) select(results.exact(), request);
+        if (results.exact() != null && !request.listed()) select(results.exact(), request);
         render();
     }
 
@@ -122,30 +125,33 @@ final class RecipeBookModel implements ClientMenus.Model {
         boolean results = page.key == null;
         if (!results) push();
         var request = new RecipeBookCommand(text.strip().replaceAll("\\s+", " "), results && old.uses(),
-                results ? old.kind() : null, "", results && old.drops(), results && old.now());
+                results ? old.kind() : null, "", results && old.drops(), results && old.now(), results && old.profit());
         open(request);
     }
 
     private void open(RecipeBookCommand request) {
-        page = new Page(request, request.now() ? craftable(request) : index.find(request).keys(), null, 0, false);
+        page = new Page(request, request.listed() ? craftable(request) : index.find(request).keys(), null, 0, false);
         render();
     }
 
     /** The Forge has recipes of its own, which the crafting filter would leave out. */
     private RecipeBookCommand wide(RecipeBookCommand request) {
-        return reach != RecipeBookNow.Reach.FORGE ? request
-                : new RecipeBookCommand(request.query(), false, null, "", false, true);
+        return !request.now() || reach != RecipeBookNow.Reach.FORGE ? request
+                : new RecipeBookCommand(request.query(), false, null, "", false, true, false);
     }
 
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
     private List<String> craftable(RecipeBookCommand request) {
-        now = RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach);
+        listed = request;
+        now = request.profit()
+                ? RecipeBookProfit.list(index.find(request).keys(), details, request.kind(), settings.get(RecipeBook.PRICE).equals("order"))
+                : RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach);
         return List.copyOf(now.keySet());
     }
 
     /** A list of what can be crafted now may have been made again since, with other rows. */
     private void relist() {
-        if (page.keys.equals(List.copyOf(now.keySet()))) return;
+        if (page.request.equals(listed) && page.keys.equals(List.copyOf(now.keySet()))) return;
         var keys = craftable(page.request);
         page = new Page(page.request, keys, null, Math.min(page.number, Math.max(0, (keys.size() - 1) / PAGE)), false);
     }
@@ -206,10 +212,10 @@ final class RecipeBookModel implements ClientMenus.Model {
             int start = page.number * PAGE;
             for (int i = start; i < Math.min(start + PAGE, page.keys.size()); i++) {
                 String key = page.keys.get(i);
-                if (request.now()) {
+                if (request.listed()) {
                     var row = now.get(key);
                     var opens = wide(request);
-                    item(i - start, key, row.times() * row.recipe().outputs().getFirst().count(), row.lore(), () -> {
+                    item(i - start, key, row.shown(), row.lore(), () -> {
                         select(key, opens);
                         page = page.at(Math.max(0, index.rows(key, false, opens.kind()).indexOf(row.recipe())));
                         render();
@@ -227,7 +233,9 @@ final class RecipeBookModel implements ClientMenus.Model {
                 if (from > 0) lore.add(from + (from == 1 ? " source" : " sources"));
                 item(i - start, key, 1, lore, () -> go(key, request));
             }
-            if (request.now()) {
+            if (request.profit()) {
+                pays(request);
+            } else if (request.now()) {
                 if (page.keys.isEmpty()) items.add(new MenuItem(22, "minecraft:barrier", Optional.empty(), 1,
                         "Nothing to craft now", details.values().get(SackStock.STOCK).isPresent() ? List.of()
                                 : List.of("Open your sacks once to count them")));
@@ -240,11 +248,12 @@ final class RecipeBookModel implements ClientMenus.Model {
                     open(request);
                 });
                 button(47, "hopper", "Show every recipe", () -> filter(false, null, false));
+                button(50, "gold_ingot", "Crafts that pay", () -> open(paying(request, RecipeKind.CRAFTING)));
             } else {
                 if (page.keys.isEmpty()) button(22, "barrier", "No matches", null);
                 button(46, "crafting_table", "Can craft now", () -> {
                     push();
-                    open(new RecipeBookCommand(request.query(), false, RecipeKind.CRAFTING, "", false, true));
+                    open(new RecipeBookCommand(request.query(), false, RecipeKind.CRAFTING, "", false, true, false));
                 });
                 button(47, "hopper", "Kind: " + (request.drops() ? "Drop" : kind(request.kind())), () -> {
                 int next = request.kind() == null ? 0 : request.kind().ordinal() + 1;
@@ -270,7 +279,7 @@ final class RecipeBookModel implements ClientMenus.Model {
                 render();
             });
         }
-        if (clock != null && !CraftChoices.SESSION.of(details.values()).saved(details).isEmpty())
+        if (clock != null && !(page.key == null && request.listed()) && !CraftChoices.SESSION.of(details.values()).saved(details).isEmpty())
             button(50, "chest", "Pinned, shopping list and recent", () -> saved(0));
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
@@ -280,12 +289,38 @@ final class RecipeBookModel implements ClientMenus.Model {
                 page = history.pop();
                 if (page.key == null) {
                     typed = page.request.query();
-                    if (page.request.now()) relist();
+                    if (page.request.listed()) relist();
                 }
                 render();
             } else close.run();
         });
         button(52, "barrier", "Close", close);
+    }
+
+    private static RecipeBookCommand paying(RecipeBookCommand request, RecipeKind kind) {
+        return new RecipeBookCommand(request.query(), false, kind, "", false, false, true);
+    }
+
+    /** The buttons under what pays, or why there is nothing. */
+    private void pays(RecipeBookCommand request) {
+        if (page.keys.isEmpty()) {
+            boolean npc = details.prices().valuation() == Valuation.NPC;
+            boolean market = details.prices().bazaarUpdated().isPresent();
+            items.add(new MenuItem(22, "minecraft:barrier", Optional.empty(), 1,
+                    npc ? "No market on this profile" : market ? "Nothing pays now" : "No Bazaar prices yet",
+                    npc ? List.of("NPCs pay less than the materials cost", "Can craft now counts what you own") : List.of()));
+        }
+        boolean orders = settings.get(RecipeBook.PRICE).equals("order");
+        button(46, "comparator", orders ? "Buy orders, sell offers" : "Buy and sell at once", () -> {
+            settings.set(RecipeBook.PRICE, orders ? "instant" : "order");
+            open(request);
+        });
+        button(47, "hopper", "Show every recipe", () -> filter(false, null, false));
+        boolean forge = request.kind() == RecipeKind.FORGE;
+        button(48, forge ? "anvil" : "crafting_table", forge ? "In the Forge" : "At the crafting table", () ->
+                open(paying(request, forge ? RecipeKind.CRAFTING : RecipeKind.FORGE)));
+        button(50, "chest", "Can craft now", () ->
+                open(new RecipeBookCommand(request.query(), false, RecipeKind.CRAFTING, "", false, true, false)));
     }
 
     private void move(int delta) {

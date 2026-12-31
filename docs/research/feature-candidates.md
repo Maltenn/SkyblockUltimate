@@ -122,6 +122,8 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 
 ### 8. Buy it finished or upgrade it yourself
 
+**Left out (#1714, 2026-12-31):** the price data has no number of listings and no books for upgraded copies ([evidence](../prices.md#missing-upgrades-itemsupgrade_audit)).
+
 - **Evidence:** indirect: nobody was found asking in these words. Marc's decision that copies like yours cost far more than the bare one (2026-12-30) is the same problem from the buying side.
 - **We have:** `ListingPrice`, `Prices.upgradedKey`, `ItemUpgrades` (in `api`), `FairPrice`, `AuctionCompare`, `UpgradeWorth`. No comparison of the two ways.
 - **Build:**
@@ -134,6 +136,8 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 - **Risk:** overlaps "overpriced BIN before buying" in #1694: build it there or right after. Rare combinations have one listing, which is no market.
 
 ### 9. Crafts that pay
+
+**Built (#1714):** [how](../prices.md#crafts-that-pay).
 
 - **Evidence:** [SkyBlock Companion](https://modrinth.com/mod/skyblock-companion) (602 downloads) has a planner for crafts worth unlocking; Coflnet has the same online. Little demand seen in threads.
 - **We have:** `CraftCosts`, `RecipePlan`, and `RecipeBookNow` (`@now`), which ranks only what you can make from what you hold.
