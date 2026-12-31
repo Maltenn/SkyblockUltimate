@@ -138,6 +138,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
 | 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | done: PR #1738 |
 | 115 | odds-meter | Drop chances say what the chosen RNG meter drop already has. api, features/items, features/everyday. Brief: odds-meter.md | #1743 | done: PR #1744 |
+| 116 | food-xp | Permanent foods by coins per SkyBlock XP beside `Tasks ➜ Consumables`; the McGrubber's Burger count reads that menu's real title. features/everyday, features/world. Brief: food-xp.md | #1758 | codex |
 
 ## Milestones
 
@@ -202,6 +203,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-31 12:05: nothing to land. Started food-xp (#1758, Codex): the guide update of PR #1757 showed that prices per SkyBlock XP of permanent foods differ by a factor of thousands, and Marc's recording of 2026-12-14 holds the whole menu, so no table is needed. The same recording shows that our McGrubber reader waits for an old menu title.
 - 2026-12-31 02:50: PR #1744 merged: odds-meter (#1743, Codex) and the fishing page after a profile switch. All GitHub checks green, not checked on Hypixel. Nothing started: no row is both useful and ready.
 - 2026-12-31 02:20: PR #1738 merged: fish-cap-plan (#1735, Codex), `/sbu fishing`. All GitHub checks green, not checked on Hypixel. odds-meter (#1743, Codex) finished and is in PR #1744 with a small fix to the fishing page after a profile switch (found by another session); local gate 16,752 tests green, GitHub CI still running: merge it when green. No worker running, no row ready.
 - 2026-12-31 01:05: nothing to land. Started fish-cap-plan (#1735, Codex): PR #1729 made both fishing totals and the caps per island readable, so the cheapest set of steps to both caps can be worked out. Sources, stored sets and set bonuses stay out: no proven numbers.
