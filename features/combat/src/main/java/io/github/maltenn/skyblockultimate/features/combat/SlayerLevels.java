@@ -106,6 +106,35 @@ enum SlayerLevels {
         return (long) Math.ceil(xpLeft / xpPerBoss);
     }
 
+    /** What only this boss drops, as its picture. */
+    String icon() {
+        return switch (this) {
+            case ZOMBIE -> "REVENANT_FLESH";
+            case SPIDER -> "TARANTULA_WEB";
+            case WOLF -> "WOLF_TOOTH";
+            case ENDERMAN -> "NULL_SPHERE";
+            case BLAZE -> "DERELICT_ASHE";
+            case VAMPIRE -> "COVEN_SEAL";
+        };
+    }
+
+    /** Its picture in Maddox's menu. */
+    String menuIcon() {
+        return switch (this) {
+            case ZOMBIE -> "minecraft:rotten_flesh";
+            case SPIDER -> "minecraft:cobweb";
+            case WOLF -> "minecraft:mutton";
+            case ENDERMAN -> "minecraft:ender_pearl";
+            case BLAZE -> "minecraft:blaze_powder";
+            case VAMPIRE -> "minecraft:redstone";
+        };
+    }
+
+    /** The first word of the boss: Revenant, Sven. */
+    String shortName() {
+        return boss.substring(0, boss.indexOf(' '));
+    }
+
     String unit() {
         return this == VAMPIRE ? "Motes" : "coins";
     }

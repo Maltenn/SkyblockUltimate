@@ -100,6 +100,7 @@ public final class SlayerLevel implements Feature {
     @Override
     public void activate(FeatureContext context) {
         SlayerSidebar.READING.join(context);
+        SlayerKills.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);

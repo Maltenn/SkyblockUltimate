@@ -389,6 +389,9 @@ Read the last one before picking up anything the other side started.
   A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.
   A need nobody has seen is "Check …", never locked or done.
 
+- **More damage (Marc, 2026-12-30, #1658):** `/sbu damage` puts gear, attributes, Accessory Power, pets, essence perks and skills on one scale, percent more damage for the coins
+  ([method and limits](docs/research/damage-page.md)). A new source of damage is a method of `DamagePlan.Builder` that says which stats it adds; `DamageModel` alone turns stats into percent. Pets: `tools/pets`.
+
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
@@ -401,8 +404,9 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
-- **More damage (Marc, 2026-12-30, #1658):** `/sbu damage` puts gear, attributes, Accessory Power, pets, essence perks and skills on one scale, percent more damage for the coins
-  ([method and limits](docs/research/damage-page.md)). A new source of damage is a method of `DamagePlan.Builder` that says which stats it adds; `DamageModel` alone turns stats into percent. Pets: `tools/pets`.
+- **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
+  ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
+  experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
 
 - **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
   A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).

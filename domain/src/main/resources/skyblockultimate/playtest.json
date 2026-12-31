@@ -13491,6 +13491,8 @@
           "judge": [
             "XP, tier cost and rewards against the menu",
             "Boss is highlighted, kill time and profit are logged",
+            "A small card says quest and boss time, green for a best",
+            "Maddox's menu shows your kills per boss and tier",
             "Without a sack, picked-up boss loot adds to the profit"
           ],
           "features": [
