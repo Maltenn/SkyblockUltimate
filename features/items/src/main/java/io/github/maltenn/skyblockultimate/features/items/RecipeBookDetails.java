@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -15,7 +16,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
     private static final ValueKey<Boolean> MOLTEN_FORGE = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
 
     /** Heart of the Mountain, read by the mining features. Unknown holds nothing back. */
-    private static final ValueKey<Long> HOTM = ValueKey.of("mining.hotm_tier", Long.class);
+    static final ValueKey<Long> HOTM = ValueKey.of("mining.hotm_tier", Long.class);
     private static final String NEEDS_HOTM = "Needs HotM ";
 
     RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings, Values values,
@@ -49,6 +50,11 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
             }
         });
         recipe.requirement().ifPresent(lore::add);
+        if (recipe.kind() == RecipeKind.CRAFTING || recipe.kind() == RecipeKind.FORGE) {
+            CraftNeeds.of(recipe, values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE), OptionalLong.empty()).stream()
+                    .filter(need -> !need.text().startsWith("Heart of")).forEach(need -> lore.add("Needs " + need.text()
+                            + (need.state() == AccessoryNeed.State.MISSING && !need.progress().isEmpty() ? " · " + need.progress() : "")));
+        }
         var parts = new LinkedHashMap<String, Long>();
         for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
         double cost = recipe.coins();
@@ -61,14 +67,16 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
             cost += unit * part.getValue();
         }
         boolean npc = prices.valuation() == Valuation.NPC;
-        double value = prices.worthOf(out.key()).orElse(-1) * out.count();
+        // Who waits for buy orders also waits for the sale.
+        var offer = npc || !settings.get(RecipeBook.PRICE).equals("order") ? OptionalDouble.empty() : RecipeBookProfit.offer(prices, out.key());
+        double value = offer.orElse(prices.worthOf(out.key()).orElse(-1)) * out.count();
         if (npc) lore.add("NPC prices");
         if (cost >= 0) fields.put("cost", cost);
         if (value > 0) fields.put("value", value);
         if (cost > 0) lore.add("Cost " + Format.coins(cost));
         if (value > 0) lore.add("Sells for " + Format.coins(value));
         if (cost >= 0 && value > 0) {
-            double net = npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
+            double net = offer.isPresent() ? SaleFees.of(values).afterBazaar(value) : npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
                     ? value : CraftCost.sale(prices, BazaarTax.points(values), AuctionFees.claimRate(values), out.key(), Math.toIntExact(out.count()));
             if (net > 0) {
                 fields.put("profit", net - cost);

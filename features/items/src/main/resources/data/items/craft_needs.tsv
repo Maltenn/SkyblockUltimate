@@ -1,0 +1,1354 @@
+# collection <tab> item <tab> collection <tab> category <tab> tier <tab> amount; slayer <tab> item <tab> boss <tab> level
+# Built by tools/recipes/build_craft_needs.py from Hypixel's public collection list and NotEnoughUpdates-REPO (MIT).
+slayer	AATROX_BADPHONE	Vampire	2
+slayer	AATROX_BATPHONE	Zombie	3
+collection	ABSOLUTE_ENDER_PEARL	Ender Pearl	Combat	7	15000
+collection	ABYSMAL_LASSO	Vinesap	Foraging	1	10
+collection	ABYSSAL_BOOTS	Sea Lumies	Foraging	8	2500
+collection	ABYSSAL_CHESTPLATE	Sea Lumies	Foraging	8	2500
+collection	ABYSSAL_HELMET	Sea Lumies	Foraging	8	2500
+collection	ABYSSAL_LEGGINGS	Sea Lumies	Foraging	8	2500
+collection	ACACIA_BIRDHOUSE	Acacia Log	Foraging	9	25000
+collection	ACACIA_GENERATOR_1	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_10	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_11	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_2	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_3	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_4	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_5	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_6	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_7	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_8	Acacia Log	Foraging	1	50
+collection	ACACIA_GENERATOR_9	Acacia Log	Foraging	1	50
+collection	ACCRETION_ARTIFACT	Ruby Veilshroom	Foraging	7	5000
+collection	ACCRETION_RING	Ruby Veilshroom	Foraging	5	1000
+collection	ACCRETION_TALISMAN	Ruby Veilshroom	Foraging	3	250
+collection	AGARICUS_CAP_BUNCH	Agaricus Cap	Rift	1	20
+collection	AGARICUS_CAP_CAP	Agaricus Cap	Rift	3	100
+collection	AGARICUS_CHUM_CAP	Agaricus Cap	Rift	4	200
+collection	AGARICUS_SOUP	Agaricus Cap	Rift	2	60
+slayer	ALERT_FLARE	Blaze	6
+collection	AMBER_POWER_SCROLL	Gemstone	Mining	7	100000
+collection	AMETHYST_POWER_SCROLL	Gemstone	Mining	7	100000
+collection	ANCIENT_CLOAK	Red Sand	Mining	5	15000
+slayer	ANNIHILATION_CLOAK	Blaze	7
+collection	ANOMALY_DETECTOR	Iron Ingot	Mining	6	5000
+slayer	ANTI_BITE_SCARF	Vampire	1
+slayer	ANTI_BITE_SCARF_2	Vampire	4
+collection	APEX_PRAEDATOR	Vinesap	Foraging	7	600
+collection	ARMOR_OF_YOG_BOOTS	Hard Stone	Mining	5	150000
+collection	ARMOR_OF_YOG_CHESTPLATE	Hard Stone	Mining	5	150000
+collection	ARMOR_OF_YOG_HELMET	Hard Stone	Mining	5	150000
+collection	ARMOR_OF_YOG_LEGGINGS	Hard Stone	Mining	5	150000
+collection	ARTIFACT_POTION_AFFINITY	Nether Wart	Farming	9	50000
+collection	ASPECT_OF_THE_END	Ender Pearl	Combat	8	25000
+slayer	ATOMSPLIT_KATANA	Enderman	6
+collection	AUTOSTEP_TALISMAN	Copper Ingot	Mining	4	1000
+collection	AUTO_SMELTER	Cobblestone	Mining	2	100
+slayer	AXE_OF_THE_SHREDDED	Zombie	8
+collection	BACHELOR_ROSE	Wild Rose	Farming	7	500000
+collection	BAIT_ARTIFACT	Raw Cod	Fishing	9	10000
+collection	BAIT_RING	Raw Cod	Fishing	7	2500
+collection	BAIT_TALISMAN	Raw Cod	Fishing	6	1000
+collection	BASIC_FISHING_NET	Sea Lumies	Foraging	1	25
+collection	BAT;0	Mushroom	Farming	3	250
+collection	BEACON_1	Mithril	Mining	9	1000000
+collection	BEE_SALIVA	Honeycomb	Foraging	8	20000
+collection	BEGINNER_AGRONOMY_SACK	Wheat	Farming	2	100
+collection	BEGINNER_COMBAT_SACK	Rotten Flesh	Combat	2	100
+collection	BEGINNER_FISHING_SACK	Raw Cod	Fishing	1	25
+collection	BEGINNER_FORAGING_SACK	Birch Log	Foraging	2	100
+collection	BEGINNER_HUSBANDRY_SACK	Raw Mutton	Farming	2	100
+collection	BEGINNER_MINING_SACK	Coal	Mining	2	100
+collection	BERBERIS_BLOWGUN	Wilted Berberis	Rift	2	60
+collection	BERBERIS_FUEL_INJECTOR	Wilted Berberis	Rift	4	400
+collection	BERSERKER_BOOTS	Red Sand	Mining	7	50000
+collection	BERSERKER_CHESTPLATE	Red Sand	Mining	7	50000
+collection	BERSERKER_HELMET	Red Sand	Mining	7	50000
+collection	BERSERKER_LEGGINGS	Red Sand	Mining	7	50000
+collection	BIRCH_FOREST_BIOME_STICK	Birch Log	Foraging	6	2000
+collection	BIRCH_GENERATOR_1	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_10	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_11	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_2	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_3	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_4	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_5	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_6	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_7	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_8	Birch Log	Foraging	1	50
+collection	BIRCH_GENERATOR_9	Birch Log	Foraging	1	50
+slayer	BLAZETEKK_HAM_RADIO	Blaze	6
+collection	BLAZE_BELT	Blaze Rod	Combat	4	2500
+collection	BLAZE_BOOTS	Blaze Rod	Combat	7	25000
+collection	BLAZE_CHESTPLATE	Blaze Rod	Combat	7	25000
+collection	BLAZE_GENERATOR_1	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_10	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_11	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_2	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_3	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_4	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_5	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_6	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_7	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_8	Blaze Rod	Combat	1	50
+collection	BLAZE_GENERATOR_9	Blaze Rod	Combat	1	50
+collection	BLAZE_HELMET	Blaze Rod	Combat	7	25000
+collection	BLAZE_LEGGINGS	Blaze Rod	Combat	7	25000
+collection	BLAZE_WAX	Blaze Rod	Combat	6	10000
+collection	BLESSED_BAIT	Prismarine Crystals	Fishing	6	400
+slayer	BLOODBADGE	Vampire	3
+collection	BLOOD_DONOR_ARTIFACT	Hemovibe	Rift	9	100000
+collection	BLOOD_DONOR_RING	Hemovibe	Rift	6	10000
+collection	BLOOD_DONOR_TALISMAN	Hemovibe	Rift	2	250
+slayer	BLOOD_INJECTOR	Wolf	7
+collection	BLUETOOTH_RING	Living Metal Heart	Rift	4	50
+slayer	BOOTS_OF_THE_PACK	Wolf	3
+collection	BOX_OF_FISHING_BAIT_BASIC	Raw Cod	Fishing	4	250
+collection	BOX_OF_FISHING_BAIT_CARROT	Carrot	Farming	4	1750
+collection	BOX_OF_FISHING_BAIT_FISH	Raw Salmon	Fishing	7	2500
+collection	BOX_OF_FISHING_BAIT_ICE	Ice	Mining	4	500
+collection	BOX_OF_FISHING_BAIT_SPOOKY	Pumpkin	Farming	4	1000
+collection	BOX_OF_SEEDS	Seeds	Farming	7	25000
+collection	BRIDGE_EGG	Raw Chicken	Farming	2	100
+collection	BUBBLES_OF_AIR	Sea Lumies	Foraging	3	100
+collection	BUDGET_HOPPER	Gold Ingot	Mining	4	1000
+slayer	BURSTFIRE_DAGGER	Blaze	4
+slayer	BURSTMAW_DAGGER	Blaze	4
+slayer	BURSTSTOPPER_ARTIFACT	Blaze	7
+slayer	BURSTSTOPPER_TALISMAN	Blaze	3
+collection	CACTUS_BOOTS	Cactus	Farming	2	250
+collection	CACTUS_CHESTPLATE	Cactus	Farming	2	250
+collection	CACTUS_GENERATOR_1	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_10	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_11	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_2	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_3	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_4	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_5	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_6	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_7	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_8	Cactus	Farming	1	100
+collection	CACTUS_GENERATOR_9	Cactus	Farming	1	100
+collection	CACTUS_HELMET	Cactus	Farming	2	250
+collection	CACTUS_LEGGINGS	Cactus	Farming	2	250
+collection	CADUCOUS_EXTRACT	Caducous Stem	Rift	3	150
+collection	CADUCOUS_FEEDER	Caducous Stem	Rift	4	500
+collection	CADUCOUS_LEGUME	Caducous Stem	Rift	2	60
+collection	CADUCOUS_STEM_BUNCH	Caducous Stem	Rift	1	20
+collection	CAPSAICIN_EYEDROPS_NO_CHARGES	Chili Pepper	Combat	3	75
+collection	CARROT_BAIT	Carrot	Farming	3	500
+collection	CARROT_GENERATOR_1	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_10	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_11	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_2	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_3	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_4	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_5	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_6	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_7	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_8	Carrot	Farming	1	100
+collection	CARROT_GENERATOR_9	Carrot	Farming	1	100
+collection	CATALYST	End Stone	Mining	9	25000
+collection	CAVESPIDER_GENERATOR_1	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_10	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_11	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_2	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_3	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_4	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_5	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_6	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_7	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_8	Spider Eye	Combat	1	50
+collection	CAVESPIDER_GENERATOR_9	Spider Eye	Combat	1	50
+collection	CHAMP_ROD	Lily Pad	Fishing	6	2500
+slayer	CHESTPLATE_OF_THE_PACK	Wolf	3
+collection	CHICKEN;0	Raw Chicken	Farming	3	250
+collection	CHICKEN_GENERATOR_1	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_10	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_11	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_2	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_3	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_4	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_5	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_6	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_7	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_8	Raw Chicken	Farming	1	50
+collection	CHICKEN_GENERATOR_9	Raw Chicken	Farming	1	50
+collection	CHICKEN_HEAD	Raw Chicken	Farming	3	250
+collection	CHRONO_PICKAXE	Timite	Rift	3	100
+collection	CLAY_BRACELET	Clay Ball	Fishing	4	500
+collection	CLAY_GENERATOR_1	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_10	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_11	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_2	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_3	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_4	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_5	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_6	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_7	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_8	Clay Ball	Fishing	1	25
+collection	CLAY_GENERATOR_9	Clay Ball	Fishing	1	25
+collection	CLOWNFISH_CLOAK	Tropical Fish	Fishing	7	800
+collection	CLOWNFISH_HAT	Tropical Fish	Fishing	1	10
+collection	COAL_GENERATOR_1	Coal	Mining	1	50
+collection	COAL_GENERATOR_10	Coal	Mining	1	50
+collection	COAL_GENERATOR_11	Coal	Mining	1	50
+collection	COAL_GENERATOR_2	Coal	Mining	1	50
+collection	COAL_GENERATOR_3	Coal	Mining	1	50
+collection	COAL_GENERATOR_4	Coal	Mining	1	50
+collection	COAL_GENERATOR_5	Coal	Mining	1	50
+collection	COAL_GENERATOR_6	Coal	Mining	1	50
+collection	COAL_GENERATOR_7	Coal	Mining	1	50
+collection	COAL_GENERATOR_8	Coal	Mining	1	50
+collection	COAL_GENERATOR_9	Coal	Mining	1	50
+collection	COBBLESTONE_GENERATOR_1	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_10	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_11	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_2	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_3	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_4	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_5	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_6	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_7	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_8	Cobblestone	Mining	1	50
+collection	COBBLESTONE_GENERATOR_9	Cobblestone	Mining	1	50
+collection	COCOA_GENERATOR_1	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_10	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_11	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_2	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_3	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_4	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_5	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_6	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_7	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_8	Cocoa Beans	Farming	1	75
+collection	COCOA_GENERATOR_9	Cocoa Beans	Farming	1	75
+collection	COD_GENERATOR_1	Raw Cod	Fishing	1	25
+collection	COD_SINKER	Raw Cod	Fishing	5	500
+collection	COIN_TALISMAN	Emerald	Mining	2	100
+collection	COMMON_HOOK	Lily Pad	Fishing	3	250
+collection	COMPACTED_MOONFLOWER	Moonflower	Farming	4	25000
+collection	COMPACTED_SUNFLOWER	Sunflower	Farming	4	25000
+collection	COMPACTED_WILD_ROSE	Wild Rose	Farming	4	25000
+collection	COMPACTOR	Cobblestone	Mining	5	2500
+collection	CONCENTRATED_STONE	Hard Stone	Mining	6	300000
+collection	CONDENSED_WATER_LILY	Lily Pad	Fishing	9	25000
+collection	COPPER_GENERATOR_1	Copper Ingot	Mining	1	50
+collection	CORRUPTED_BAIT	Magmafish	Fishing	5	5000
+collection	CORRUPT_SOIL	Mycelium	Mining	6	10000
+collection	COW_GENERATOR_1	Leather	Farming	1	50
+collection	COW_GENERATOR_10	Leather	Farming	1	50
+collection	COW_GENERATOR_11	Leather	Farming	1	50
+collection	COW_GENERATOR_2	Leather	Farming	1	50
+collection	COW_GENERATOR_3	Leather	Farming	1	50
+collection	COW_GENERATOR_4	Leather	Farming	1	50
+collection	COW_GENERATOR_5	Leather	Farming	1	50
+collection	COW_GENERATOR_6	Leather	Farming	1	50
+collection	COW_GENERATOR_7	Leather	Farming	1	50
+collection	COW_GENERATOR_8	Leather	Farming	1	50
+collection	COW_GENERATOR_9	Leather	Farming	1	50
+collection	COW_HEAD	Leather	Farming	2	100
+collection	CREEPER_GENERATOR_1	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_10	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_11	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_2	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_3	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_4	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_5	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_6	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_7	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_8	Gunpowder	Combat	1	50
+collection	CREEPER_GENERATOR_9	Gunpowder	Combat	1	50
+collection	CREEPER_HAT	Gunpowder	Combat	2	100
+collection	CREEPER_LEGGINGS	Gunpowder	Combat	8	25000
+collection	CROSSGUARD_POLISH	Diamond	Mining	6	5000
+collection	CROW;0	Moonflower	Farming	3	10000
+slayer	CRYSTALLIZED_HEART	Zombie	3
+collection	CURSUS_FERAE	Vinesap	Foraging	5	200
+collection	DANGER_1_PORTAL	Gravel	Mining	3	250
+collection	DANGER_1_TRAVEL_SCROLL	Gravel	Mining	8	15000
+collection	DANGER_2_PORTAL	Glowstone Dust	Mining	2	100
+collection	DANGER_2_TRAVEL_SCROLL	Glowstone Dust	Mining	4	2500
+collection	DANGER_3_PORTAL	End Stone	Mining	3	250
+collection	DANGER_3_TRAVEL_SCROLL	End Stone	Mining	8	15000
+collection	DARK_OAK_GENERATOR_1	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_10	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_11	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_2	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_3	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_4	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_5	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_6	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_7	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_8	Dark Oak Log	Foraging	1	50
+collection	DARK_OAK_GENERATOR_9	Dark Oak Log	Foraging	1	50
+collection	DAYSWITCH	Sunflower	Farming	3	10000
+collection	DAY_CRYSTAL	Nether Quartz	Mining	8	25000
+collection	DAY_SAVER	Nether Quartz	Mining	3	250
+collection	DEEP_OCEAN_BIOME_STICK	Ink Sac	Fishing	4	200
+slayer	DEMONLORD_GAUNTLET	Blaze	4
+collection	DESERT_BIOME_STICK	Sand	Mining	5	2500
+collection	DESERT_ISLAND	Cactus	Farming	5	2500
+slayer	DESTRUCTION_CLOAK	Blaze	5
+slayer	DEVOUR_RING	Zombie	5
+collection	DIAMOND_FLESH	Diamond	Mining	8	25000
+collection	DIAMOND_GENERATOR_1	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_10	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_11	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_2	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_3	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_4	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_5	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_6	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_7	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_8	Diamond	Mining	1	50
+collection	DIAMOND_GENERATOR_9	Diamond	Mining	1	50
+collection	DIAMOND_SPREADING	Diamond	Mining	3	250
+collection	DIRT_BOTTLE	Sand	Mining	9	50000
+collection	DISCRITE	Timite	Rift	6	750
+collection	DISPLACED_LEECH	Hemovibe	Rift	5	5000
+collection	DIVER_BOOTS	Sea Lumies	Foraging	6	750
+collection	DIVER_CHESTPLATE	Sea Lumies	Foraging	6	750
+collection	DIVER_HELMET	Sea Lumies	Foraging	6	750
+collection	DIVER_LEGGINGS	Sea Lumies	Foraging	6	750
+collection	DWARVEN_COMPACTOR	Mithril	Mining	6	100000
+slayer	EDIBLE_MACE	Wolf	2
+collection	EMERALD_ARMOR_BOOTS	Emerald	Mining	9	50000
+collection	EMERALD_ARMOR_CHESTPLATE	Emerald	Mining	9	50000
+collection	EMERALD_ARMOR_HELMET	Emerald	Mining	9	50000
+collection	EMERALD_ARMOR_LEGGINGS	Emerald	Mining	9	50000
+collection	EMERALD_BLADE	Emerald	Mining	8	25000
+collection	EMERALD_GENERATOR_1	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_10	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_11	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_2	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_3	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_4	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_5	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_6	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_7	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_8	Emerald	Mining	1	50
+collection	EMERALD_GENERATOR_9	Emerald	Mining	1	50
+collection	EMERALD_RING	Emerald	Mining	7	10000
+collection	EMERALD_TALISMAN	Emerald	Mining	5	2500
+collection	ENCHANTED_ACACIA_LOG	Acacia Log	Foraging	3	250
+collection	ENCHANTED_BAKED_POTATO	Potato	Farming	7	25000
+collection	ENCHANTED_BIRCH_LOG	Birch Log	Foraging	5	1000
+collection	ENCHANTED_BLAZE_POWDER	Blaze Rod	Combat	3	1000
+collection	ENCHANTED_BLAZE_ROD	Blaze Rod	Combat	6	10000
+collection	ENCHANTED_BONE	Bone	Combat	5	1000
+collection	ENCHANTED_BONE_BLOCK	Bone	Combat	10	150000
+collection	ENCHANTED_BREAD	Wheat	Farming	5	1000
+collection	ENCHANTED_BROWN_MUSHROOM	Mushroom	Farming	6	5000
+collection	ENCHANTED_CACTUS	Cactus	Farming	8	25000
+collection	ENCHANTED_CACTUS_GREEN	Cactus	Farming	4	1000
+collection	ENCHANTED_CAKE	Raw Chicken	Farming	7	10000
+collection	ENCHANTED_CARROT	Carrot	Farming	4	1750
+collection	ENCHANTED_CARROT_STICK	Carrot	Farming	5	5000
+collection	ENCHANTED_CLAY_BALL	Clay Ball	Fishing	3	250
+collection	ENCHANTED_CLAY_BLOCK	Clay Ball	Fishing	8	10000
+collection	ENCHANTED_CLOWNFISH	Tropical Fish	Fishing	4	100
+collection	ENCHANTED_COAL	Coal	Mining	3	250
+collection	ENCHANTED_COAL_BLOCK	Coal	Mining	7	10000
+collection	ENCHANTED_COBBLESTONE	Cobblestone	Mining	3	250
+collection	ENCHANTED_COCOA	Cocoa Beans	Farming	4	2000
+collection	ENCHANTED_COOKED_FISH	Raw Cod	Fishing	8	5000
+collection	ENCHANTED_COOKED_MUTTON	Raw Mutton	Farming	8	25000
+collection	ENCHANTED_COOKED_PUFFERFISH	Pufferfish	Fishing	7	2400
+collection	ENCHANTED_COOKED_RABBIT	Raw Rabbit	Farming	7	10000
+collection	ENCHANTED_COOKED_SALMON	Raw Salmon	Fishing	8	5000
+collection	ENCHANTED_COOKED_TROPICAL_FISH	Tropical Fish	Fishing	7	800
+collection	ENCHANTED_COOKIE	Cocoa Beans	Farming	6	10000
+collection	ENCHANTED_COPPER_BLOCK	Copper Ingot	Mining	7	10000
+collection	ENCHANTED_COPPER_INGOT	Copper Ingot	Mining	3	250
+collection	ENCHANTED_DARK_OAK_LOG	Dark Oak Log	Foraging	3	250
+collection	ENCHANTED_DIAMOND	Diamond	Mining	3	250
+collection	ENCHANTED_DIAMOND_BLOCK	Diamond	Mining	7	10000
+collection	ENCHANTED_EGG	Raw Chicken	Farming	5	2500
+collection	ENCHANTED_EMERALD	Emerald	Mining	3	250
+collection	ENCHANTED_EMERALD_BLOCK	Emerald	Mining	7	10000
+collection	ENCHANTED_ENDER_PEARL	Ender Pearl	Combat	2	250
+collection	ENCHANTED_ENDSTONE	End Stone	Mining	4	1000
+collection	ENCHANTED_EYE_OF_ENDER	Ender Pearl	Combat	6	10000
+collection	ENCHANTED_FEATHER	Feather	Farming	5	2500
+collection	ENCHANTED_FERMENTED_SPIDER_EYE	Spider Eye	Combat	7	10000
+collection	ENCHANTED_FIG_LOG	Fig Log	Foraging	2	1000
+collection	ENCHANTED_FIREWORK_ROCKET	Gunpowder	Combat	6	5000
+collection	ENCHANTED_FLINT	Gravel	Mining	5	2500
+collection	ENCHANTED_GHAST_TEAR	Ghast Tear	Combat	3	1000
+collection	ENCHANTED_GLACITE	Glacite	Mining	2	1000
+collection	ENCHANTED_GLASS	Sand	Mining	7	10000
+collection	ENCHANTED_GLISTERING_MELON	Melon Slice	Farming	5	15000
+collection	ENCHANTED_GLOWSTONE	Glowstone Dust	Mining	5	5000
+collection	ENCHANTED_GLOWSTONE_DUST	Glowstone Dust	Mining	3	1000
+collection	ENCHANTED_GOLD	Gold Ingot	Mining	3	250
+collection	ENCHANTED_GOLDEN_CARROT	Carrot	Farming	7	25000
+collection	ENCHANTED_GOLD_BLOCK	Gold Ingot	Mining	7	10000
+collection	ENCHANTED_GRILLED_PORK	Raw Porkchop	Farming	7	10000
+collection	ENCHANTED_GUNPOWDER	Gunpowder	Combat	4	1000
+collection	ENCHANTED_HARD_STONE	Hard Stone	Mining	3	5000
+collection	ENCHANTED_HAY_BALE	Wheat	Farming	11	100000
+collection	ENCHANTED_HELIX_LOG	Helix Log	Foraging	2	1000
+collection	ENCHANTED_HONEYCOMB	Honeycomb	Foraging	2	200
+collection	ENCHANTED_HONEYCOMB_BLOCK	Honeycomb	Foraging	6	5000
+collection	ENCHANTED_HOPPER	Gold Ingot	Mining	8	25000
+collection	ENCHANTED_HUGE_MUSHROOM_1	Mushroom	Farming	8	25000
+collection	ENCHANTED_HUGE_MUSHROOM_2	Mushroom	Farming	8	25000
+collection	ENCHANTED_ICE	Ice	Mining	4	500
+collection	ENCHANTED_INK_PUDDLE	Ink Sac	Fishing	7	1500
+collection	ENCHANTED_INK_SACK	Ink Sac	Fishing	3	100
+collection	ENCHANTED_IRON	Iron Ingot	Mining	3	250
+collection	ENCHANTED_IRON_BLOCK	Iron Ingot	Mining	7	10000
+collection	ENCHANTED_JACK_O_LANTERN	Pumpkin	Farming	7	10000
+collection	ENCHANTED_JUNGLE_LOG	Jungle Log	Foraging	3	250
+collection	ENCHANTED_LAPIS_LAZULI	Lapis Lazuli	Mining	2	500
+collection	ENCHANTED_LAPIS_LAZULI_BLOCK	Lapis Lazuli	Mining	7	50000
+collection	ENCHANTED_LAVA_BUCKET	Coal	Mining	7	10000
+collection	ENCHANTED_LEATHER	Leather	Farming	4	500
+collection	ENCHANTED_MAGMA_CREAM	Magma Cream	Combat	3	1000
+collection	ENCHANTED_MANGROVE_LOG	Mangrove Log	Foraging	2	1000
+collection	ENCHANTED_MELON	Melon Slice	Farming	4	5000
+collection	ENCHANTED_MELON_BLOCK	Melon Slice	Farming	6	25000
+collection	ENCHANTED_MITHRIL	Mithril	Mining	2	250
+collection	ENCHANTED_MOONFLOWER	Moonflower	Farming	1	1000
+collection	ENCHANTED_MUTTON	Raw Mutton	Farming	5	2500
+collection	ENCHANTED_MYCELIUM	Mycelium	Mining	3	750
+collection	ENCHANTED_MYCELIUM_CUBE	Mycelium	Mining	7	15000
+collection	ENCHANTED_NETHERRACK	Netherrack	Mining	4	1000
+collection	ENCHANTED_NETHER_STALK	Nether Wart	Farming	4	1000
+collection	ENCHANTED_OAK_LOG	Oak Log	Foraging	3	250
+collection	ENCHANTED_OBSIDIAN	Obsidian	Mining	4	1000
+collection	ENCHANTED_PACKED_ICE	Ice	Mining	7	10000
+collection	ENCHANTED_PAPER	Sugar Cane	Farming	6	5000
+collection	ENCHANTED_PORK	Raw Porkchop	Farming	3	250
+collection	ENCHANTED_POTATO	Potato	Farming	4	1750
+collection	ENCHANTED_PRISMARINE_CRYSTALS	Prismarine Crystals	Fishing	3	75
+collection	ENCHANTED_PRISMARINE_SHARD	Prismarine Shard	Fishing	3	75
+collection	ENCHANTED_PUFFERFISH	Pufferfish	Fishing	3	100
+collection	ENCHANTED_PUMPKIN	Pumpkin	Farming	4	1000
+collection	ENCHANTED_QUARTZ	Nether Quartz	Mining	4	1000
+collection	ENCHANTED_QUARTZ_BLOCK	Nether Quartz	Mining	6	5000
+collection	ENCHANTED_RABBIT	Raw Rabbit	Farming	4	1000
+collection	ENCHANTED_RABBIT_FOOT	Raw Rabbit	Farming	4	1000
+collection	ENCHANTED_RABBIT_HIDE	Raw Rabbit	Farming	6	5000
+collection	ENCHANTED_RAW_BEEF	Leather	Farming	5	1000
+collection	ENCHANTED_RAW_CHICKEN	Raw Chicken	Farming	4	1000
+collection	ENCHANTED_RAW_FISH	Raw Cod	Fishing	4	250
+collection	ENCHANTED_RAW_SALMON	Raw Salmon	Fishing	4	250
+collection	ENCHANTED_REDSTONE	Redstone Dust	Mining	2	250
+collection	ENCHANTED_REDSTONE_BLOCK	Redstone Dust	Mining	5	2500
+collection	ENCHANTED_REDSTONE_LAMP	Glowstone Dust	Mining	6	10000
+collection	ENCHANTED_RED_MUSHROOM	Mushroom	Farming	6	5000
+collection	ENCHANTED_RED_SAND	Red Sand	Mining	2	500
+collection	ENCHANTED_RED_SAND_CUBE	Red Sand	Mining	4	10000
+collection	ENCHANTED_ROTTEN_FLESH	Rotten Flesh	Combat	4	1000
+collection	ENCHANTED_RUBY_VEILSHROOM	Ruby Veilshroom	Foraging	2	100
+collection	ENCHANTED_SAND	Sand	Mining	3	250
+collection	ENCHANTED_SEA_LUMIES	Sea Lumies	Foraging	2	50
+collection	ENCHANTED_SEEDS	Seeds	Farming	3	250
+collection	ENCHANTED_SLIME_BALL	Slimeball	Combat	5	2500
+collection	ENCHANTED_SLIME_BLOCK	Slimeball	Combat	8	25000
+collection	ENCHANTED_SPIDER_EYE	Spider Eye	Combat	3	250
+collection	ENCHANTED_SPONGE	Sponge	Fishing	3	100
+collection	ENCHANTED_SPRUCE_LOG	Spruce Log	Foraging	3	250
+collection	ENCHANTED_STRING	String	Combat	4	1000
+collection	ENCHANTED_SUGAR	Sugar Cane	Farming	3	500
+collection	ENCHANTED_SUGAR_CANE	Sugar Cane	Farming	8	20000
+collection	ENCHANTED_SULPHUR	Sulphur	Mining	2	1000
+collection	ENCHANTED_SULPHUR_CUBE	Sulphur	Mining	6	15000
+collection	ENCHANTED_SUNFLOWER	Sunflower	Farming	1	1000
+collection	ENCHANTED_TENDER_WOOD	Tender Wood	Foraging	4	100
+collection	ENCHANTED_TIME_CLOCK	Gold Ingot	Mining	9	50000
+collection	ENCHANTED_TUNGSTEN	Tungsten	Mining	2	1000
+collection	ENCHANTED_UMBER	Umber	Mining	2	1000
+collection	ENCHANTED_VINESAP	Vinesap	Foraging	4	100
+collection	ENCHANTED_WATER_LILY	Lily Pad	Fishing	4	500
+collection	ENCHANTED_WET_SPONGE	Sponge	Fishing	7	2500
+collection	ENCHANTED_WHEAT	Wheat	Farming	4	500
+collection	ENCHANTED_WILD_ROSE	Wild Rose	Farming	1	1000
+collection	ENCHANTMENT_CAYENNE_4	Chili Pepper	Combat	5	500
+collection	ENCHANTMENT_REPLENISH_1	Cocoa Beans	Farming	8	50000
+collection	ENCHANTMENT_SCUBA_1	Sea Lumies	Foraging	4	250
+collection	ENCHANTMENT_SPIKED_HOOK_6	Pufferfish	Fishing	5	400
+collection	ENCHANTMENT_TABASCO_2	Chili Pepper	Combat	9	10000
+collection	ENCHANTMENT_TRANSYLVANIAN_4	Hemovibe	Rift	4	2500
+collection	ENCHANTMENT_ULTIMATE_CROP_FEVER_1	Moonflower	Farming	7	500000
+collection	ENCHANTMENT_ULTIMATE_HABANERO_TACTICS_4	Chili Pepper	Combat	8	5000
+collection	ENDERMAN_GENERATOR_1	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_10	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_11	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_2	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_3	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_4	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_5	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_6	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_7	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_8	Ender Pearl	Combat	1	50
+collection	ENDERMAN_GENERATOR_9	Ender Pearl	Combat	1	50
+collection	ENDERMITE;0	End Stone	Mining	3	250
+collection	ENDER_BOW	Ender Pearl	Combat	5	5000
+slayer	ENDER_RELIC	Enderman	7
+collection	ENDER_STONE_GENERATOR_1	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_10	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_11	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_2	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_3	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_4	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_5	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_6	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_7	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_8	End Stone	Mining	1	50
+collection	ENDER_STONE_GENERATOR_9	End Stone	Mining	1	50
+collection	ENDLESS_BUSHEL	Gold Ingot	Mining	7	10000
+collection	END_BIOME_STICK	End Stone	Mining	2	100
+collection	END_STONE_SWORD	End Stone	Mining	10	50000
+collection	ENTANGLER_LASSO	Vinesap	Foraging	4	100
+collection	ENTROPY_SUPPRESSOR	Chili Pepper	Combat	4	250
+collection	EON_PICKAXE	Timite	Rift	1	25
+collection	EPIC_HOOK	Lily Pad	Fishing	9	25000
+slayer	ETHERWARP_CONDUIT	Enderman	7
+slayer	ETHOLOGIST_ARTIFACT	Wolf	8
+collection	EVERBURNING_FLAME	Red Sand	Mining	8	100000
+collection	EVERSTRETCH_LASSO	Vinesap	Foraging	6	400
+collection	EXALTED_LUSHLILAC_BONBON	Lushlilac	Foraging	5	500
+collection	EXPERIENCE_ARTIFACT	Lapis Lazuli	Mining	7	50000
+collection	EXPERIENCE_RING	Lapis Lazuli	Mining	5	12500
+collection	EXPLOSIVE_BOW	Gunpowder	Combat	9	50000
+collection	EXPORTABLE_CARROTS	Half-Eaten Carrot	Rift	3	1000
+collection	EXPOSED_POCKET_LIGHTNING_ROD	Copper Ingot	Mining	7	10000
+collection	EXP_BOTTLE	Lapis Lazuli	Mining	2	500
+collection	FAMILY_SIZED_POT_OF_HONEYCOMB	Honeycomb	Foraging	3	500
+collection	FANCY_SWORD	Gold Ingot	Mining	3	250
+collection	FARMER_BOOTS	Pumpkin	Farming	9	50000
+collection	FARMER_ORB	Pumpkin	Farming	2	100
+collection	FARMING_1_PORTAL	Potato	Farming	2	200
+collection	FARMING_1_TRAVEL_SCROLL	Potato	Farming	6	10000
+collection	FARMING_2_PORTAL	Cocoa Beans	Farming	3	500
+collection	FARMING_2_TRAVEL_SCROLL	Cocoa Beans	Farming	5	5000
+collection	FARMING_ISLAND	Wheat	Farming	6	2500
+collection	FARMING_TALISMAN	Wheat	Farming	7	10000
+collection	FARM_ARMOR_BOOTS	Wheat	Farming	6	2500
+collection	FARM_ARMOR_CHESTPLATE	Wheat	Farming	6	2500
+collection	FARM_ARMOR_HELMET	Wheat	Farming	6	2500
+collection	FARM_ARMOR_LEGGINGS	Wheat	Farming	6	2500
+collection	FARM_CRYSTAL	Pumpkin	Farming	8	25000
+collection	FARM_SUIT_BOOTS	Wheat	Farming	2	100
+collection	FARM_SUIT_CHESTPLATE	Wheat	Farming	2	100
+collection	FARM_SUIT_HELMET	Wheat	Farming	2	100
+collection	FARM_SUIT_LEGGINGS	Wheat	Farming	2	100
+collection	FEATHER_ARTIFACT	Feather	Farming	9	50000
+collection	FEATHER_RING	Feather	Farming	7	10000
+collection	FEATHER_TALISMAN	Feather	Farming	4	1000
+collection	FIGSTONE	Fig Log	Foraging	6	25000
+collection	FIGSTONE_AXE	Fig Log	Foraging	6	25000
+collection	FIG_AXE	Fig Log	Foraging	4	5000
+collection	FIG_BOOTS	Fig Log	Foraging	8	100000
+collection	FIG_CHESTPLATE	Fig Log	Foraging	8	100000
+collection	FIG_HELMET	Fig Log	Foraging	8	100000
+collection	FIG_LEGGINGS	Fig Log	Foraging	8	100000
+slayer	FINAL_DESTINATION_BOOTS	Enderman	3
+slayer	FINAL_DESTINATION_CHESTPLATE	Enderman	3
+slayer	FINAL_DESTINATION_HELMET	Enderman	3
+slayer	FINAL_DESTINATION_LEGGINGS	Enderman	3
+collection	FINE_AMBER_GEM	Gemstone	Mining	5	5000
+collection	FINE_AMETHYST_GEM	Gemstone	Mining	5	5000
+collection	FINE_AQUAMARINE_GEM	Gemstone	Mining	5	5000
+collection	FINE_CITRINE_GEM	Gemstone	Mining	5	5000
+collection	FINE_JADE_GEM	Gemstone	Mining	5	5000
+collection	FINE_JASPER_GEM	Gemstone	Mining	5	5000
+collection	FINE_ONYX_GEM	Gemstone	Mining	5	5000
+collection	FINE_OPAL_GEM	Gemstone	Mining	5	5000
+collection	FINE_PERIDOT_GEM	Gemstone	Mining	5	5000
+collection	FINE_RUBY_GEM	Gemstone	Mining	5	5000
+collection	FINE_SAPPHIRE_GEM	Gemstone	Mining	5	5000
+collection	FINE_TOPAZ_GEM	Gemstone	Mining	5	5000
+slayer	FIREDUST_DAGGER	Blaze	2
+collection	FIRE_TALISMAN	Blaze Rod	Combat	4	2500
+collection	FISH_BAIT	Raw Salmon	Fishing	5	500
+collection	FISH_HAT	Raw Cod	Fishing	1	25
+collection	FLAME_BREAKER_BOOTS	Hard Stone	Mining	5	150000
+collection	FLAME_BREAKER_CHESTPLATE	Hard Stone	Mining	5	150000
+collection	FLAME_BREAKER_HELMET	Hard Stone	Mining	5	150000
+collection	FLAME_BREAKER_LEGGINGS	Hard Stone	Mining	5	150000
+collection	FLAWED_AMBER_GEM	Gemstone	Mining	2	250
+collection	FLAWED_AMETHYST_GEM	Gemstone	Mining	2	250
+collection	FLAWED_AQUAMARINE_GEM	Gemstone	Mining	2	250
+collection	FLAWED_CITRINE_GEM	Gemstone	Mining	2	250
+collection	FLAWED_JADE_GEM	Gemstone	Mining	2	250
+collection	FLAWED_JASPER_GEM	Gemstone	Mining	2	250
+collection	FLAWED_ONYX_GEM	Gemstone	Mining	2	250
+collection	FLAWED_OPAL_GEM	Gemstone	Mining	2	250
+collection	FLAWED_PERIDOT_GEM	Gemstone	Mining	2	250
+collection	FLAWED_RUBY_GEM	Gemstone	Mining	2	250
+collection	FLAWED_SAPPHIRE_GEM	Gemstone	Mining	2	250
+collection	FLAWED_TOPAZ_GEM	Gemstone	Mining	2	250
+collection	FLAWLESS_AMBER_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_AMETHYST_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_AQUAMARINE_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_CITRINE_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_JADE_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_JASPER_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_ONYX_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_OPAL_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_PERIDOT_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_RUBY_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_SAPPHIRE_GEM	Gemstone	Mining	9	500000
+collection	FLAWLESS_TOPAZ_GEM	Gemstone	Mining	9	500000
+collection	FLINT_SHOVEL	Gravel	Mining	2	100
+slayer	FLYCATCHER_UPGRADE	Spider	6
+collection	FORAGING_1_PORTAL	Birch Log	Foraging	3	250
+collection	FORAGING_2_PORTAL	Spruce Log	Foraging	3	250
+collection	FORAGING_3_PORTAL	Jungle Log	Foraging	3	250
+collection	FORAGING_4_PORTAL	Acacia Log	Foraging	3	250
+collection	FORAGING_5_PORTAL	Dark Oak Log	Foraging	3	250
+collection	FOREST_BIOME_STICK	Oak Log	Foraging	5	1000
+collection	FRIGID_HUSK	Glacite	Mining	5	25000
+collection	FROGGLES	Lotus	Fishing	1	25
+collection	FROGGLES_DIAMOND	Lotus	Fishing	11	250000
+collection	FROGGLES_GOLD	Lotus	Fishing	7	10000
+collection	FROGGLES_SILVER	Lotus	Fishing	4	1000
+collection	FROZEN_BLAZE_BOOTS	Ice	Mining	9	100000
+collection	FROZEN_BLAZE_CHESTPLATE	Ice	Mining	9	100000
+collection	FROZEN_BLAZE_HELMET	Ice	Mining	9	100000
+collection	FROZEN_BLAZE_LEGGINGS	Ice	Mining	9	100000
+collection	FROZEN_SCYTHE	Ice	Mining	10	250000
+collection	FULL_JAW_FANGING_KIT	Hemovibe	Rift	7	25000
+collection	FUN_SIZED_POT_OF_HONEYCOMB	Honeycomb	Foraging	1	50
+slayer	GARLIC_FLAVORED_GUMMY_BEAR	Vampire	3
+collection	GAUNTLET_OF_CONTAGION	Mycelium	Mining	10	100000
+collection	GEMSTONE_GAUNTLET	Gemstone	Mining	11	2000000
+collection	GHAST_CLOAK	Ghast Tear	Combat	4	2500
+collection	GHAST_GENERATOR_1	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_10	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_11	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_2	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_3	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_4	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_5	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_6	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_7	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_8	Ghast Tear	Combat	1	20
+collection	GHAST_GENERATOR_9	Ghast Tear	Combat	1	20
+collection	GIGANTIC_FISHING_NET	Sea Lumies	Foraging	10	10000
+collection	GLACIAL_ARTIFACT	Ice	Mining	8	50000
+collection	GLACIAL_RING	Ice	Mining	6	5000
+collection	GLACIAL_SCYTHE	Ice	Mining	11	500000
+collection	GLACITE_AMALGAMATION	Glacite	Mining	3	5000
+collection	GLACITE_GOLEM;0	Glacite	Mining	4	10000
+slayer	GLOOMLOCK_GRIMOIRE	Enderman	5
+collection	GLOWSTONE_GAUNTLET	Glowstone Dust	Mining	4	2500
+collection	GLOWSTONE_GENERATOR_1	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_10	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_11	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_2	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_3	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_4	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_5	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_6	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_7	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_8	Glowstone Dust	Mining	1	50
+collection	GLOWSTONE_GENERATOR_9	Glowstone Dust	Mining	1	50
+slayer	GOLDEN_TOOTH	Wolf	2
+collection	GOLD_GENERATOR_1	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_10	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_11	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_2	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_3	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_4	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_5	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_6	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_7	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_8	Gold Ingot	Mining	1	50
+collection	GOLD_GENERATOR_9	Gold Ingot	Mining	1	50
+collection	GOLEM_ARMOR_BOOTS	Iron Ingot	Mining	4	1000
+collection	GOLEM_ARMOR_CHESTPLATE	Iron Ingot	Mining	4	1000
+collection	GOLEM_ARMOR_HELMET	Iron Ingot	Mining	4	1000
+collection	GOLEM_ARMOR_LEGGINGS	Iron Ingot	Mining	4	1000
+collection	GOLEM_SWORD	Iron Ingot	Mining	7	10000
+collection	GRAND_EXP_BOTTLE	Lapis Lazuli	Mining	4	5000
+collection	GRAPPLING_HOOK	String	Combat	4	1000
+collection	GRAVEL_GENERATOR_1	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_10	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_11	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_2	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_3	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_4	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_5	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_6	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_7	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_8	Gravel	Mining	1	50
+collection	GRAVEL_GENERATOR_9	Gravel	Mining	1	50
+collection	GRAVITY_TALISMAN	Obsidian	Mining	3	250
+collection	GREATER_BACKPACK	Leather	Farming	11	100000
+collection	GREAT_CARROT_CANDY	Carrot	Farming	6	10000
+collection	GROWTH_BOOTS	Dark Oak Log	Foraging	6	2000
+collection	GROWTH_CHESTPLATE	Dark Oak Log	Foraging	6	2000
+collection	GROWTH_HELMET	Dark Oak Log	Foraging	6	2000
+collection	GROWTH_LEGGINGS	Dark Oak Log	Foraging	6	2000
+collection	GUARDIAN_CHESTPLATE	Prismarine Crystals	Fishing	5	200
+slayer	GYROKINETIC_WAND	Enderman	6
+collection	HARDENED_DIAMOND_BOOTS	Diamond	Mining	5	2500
+collection	HARDENED_DIAMOND_CHESTPLATE	Diamond	Mining	5	2500
+collection	HARDENED_DIAMOND_HELMET	Diamond	Mining	5	2500
+collection	HARDENED_DIAMOND_LEGGINGS	Diamond	Mining	5	2500
+collection	HARD_GLASS	Sand	Mining	4	1000
+collection	HARD_STONE_GENERATOR_1	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_10	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_11	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_2	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_3	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_4	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_5	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_6	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_7	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_8	Hard Stone	Mining	1	50
+collection	HARD_STONE_GENERATOR_9	Hard Stone	Mining	1	50
+collection	HASTE_ARTIFACT	Cobblestone	Mining	8	25000
+collection	HASTE_BLOCK	End Stone	Mining	6	5000
+collection	HASTE_RING	Cobblestone	Mining	6	5000
+collection	HASTE_TALISMAN	Cobblestone	Mining	4	1000
+slayer	HEALING_RING	Zombie	6
+slayer	HEALING_TALISMAN	Zombie	3
+slayer	HEARTFIRE_DAGGER	Blaze	6
+slayer	HEARTMAW_DAGGER	Blaze	6
+collection	HEAT_BOOTS	Hard Stone	Mining	2	1000
+collection	HEAT_CHESTPLATE	Hard Stone	Mining	2	1000
+collection	HEAT_HELMET	Hard Stone	Mining	2	1000
+collection	HEAT_LEGGINGS	Hard Stone	Mining	2	1000
+collection	HELIXIS	Helix Log	Foraging	6	25000
+collection	HELIX_ARMOR_BOOTS	Helix Log	Foraging	8	100000
+collection	HELIX_ARMOR_CHESTPLATE	Helix Log	Foraging	8	100000
+collection	HELIX_ARMOR_HELMET	Helix Log	Foraging	8	100000
+collection	HELIX_ARMOR_LEGGINGS	Helix Log	Foraging	8	100000
+collection	HELIX_CHOPPER	Helix Log	Foraging	6	25000
+collection	HELLFIRE_ROD	Magmafish	Fishing	12	500000
+slayer	HELMET_OF_THE_PACK	Wolf	3
+collection	HEMOBOMB	Hemovibe	Rift	9	100000
+collection	HEMOGLASS	Hemovibe	Rift	3	1000
+collection	HIGHLITE	Timite	Rift	4	250
+slayer	HOLY_ICE	Vampire	1
+collection	HONEYCOMB_ARTIFACT	Honeycomb	Foraging	5	2000
+collection	HONEYCOMB_NECKLACE	Honeycomb	Foraging	9	50000
+collection	HONEYCOMB_RING	Honeycomb	Foraging	3	500
+collection	HONEYCOMB_TALISMAN	Honeycomb	Foraging	1	50
+collection	HORNS_OF_TORMENT	Raw Mutton	Farming	9	50000
+collection	HORSE;0	Leather	Farming	3	250
+collection	HOTSPOT_ARTIFACT	Clay Ball	Fishing	9	25000
+collection	HOTSPOT_BAIT	Pufferfish	Fishing	8	4800
+collection	HOTSPOT_RING	Clay Ball	Fishing	7	5000
+collection	HOTSPOT_TALISMAN	Clay Ball	Fishing	5	1000
+collection	HOT_BAIT	Magmafish	Fishing	2	100
+collection	HOT_POTATO_BOOK	Potato	Farming	8	50000
+collection	HOT_STUFF	Hard Stone	Mining	4	50000
+collection	HUGE_MUSHROOM_1	Mushroom	Farming	5	2500
+collection	HUGE_MUSHROOM_2	Mushroom	Farming	5	2500
+slayer	HUNTER_RING	Wolf	7
+slayer	HUNTER_TALISMAN	Wolf	6
+collection	HURRICANE_BOW	Bone	Combat	7	10000
+collection	HYPER_FURNACE	Cobblestone	Mining	7	10000
+collection	ICE_BAIT	Ice	Mining	2	100
+collection	ICE_CUBE	Ice	Mining	7	10000
+collection	ICE_GENERATOR_1	Ice	Mining	1	50
+collection	ICE_GENERATOR_10	Ice	Mining	1	50
+collection	ICE_GENERATOR_11	Ice	Mining	1	50
+collection	ICE_GENERATOR_2	Ice	Mining	1	50
+collection	ICE_GENERATOR_3	Ice	Mining	1	50
+collection	ICE_GENERATOR_4	Ice	Mining	1	50
+collection	ICE_GENERATOR_5	Ice	Mining	1	50
+collection	ICE_GENERATOR_6	Ice	Mining	1	50
+collection	ICE_GENERATOR_7	Ice	Mining	1	50
+collection	ICE_GENERATOR_8	Ice	Mining	1	50
+collection	ICE_GENERATOR_9	Ice	Mining	1	50
+collection	IMPLOSION_BELT	Sulphur	Mining	9	100000
+collection	INFERNO_ROD	Magmafish	Fishing	8	50000
+collection	INK_WAND	Ink Sac	Fishing	9	4000
+collection	IRON_GENERATOR_1	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_10	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_11	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_2	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_3	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_4	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_5	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_6	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_7	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_8	Iron Ingot	Mining	1	50
+collection	IRON_GENERATOR_9	Iron Ingot	Mining	1	50
+collection	JALAPENO_BOOK	Chili Pepper	Combat	7	2500
+collection	JASPER_POWER_SCROLL	Gemstone	Mining	7	100000
+slayer	JUICY_HEALING_MELON	Vampire	2
+collection	JUICY_NOZZLE	Melon Slice	Farming	9	250000
+slayer	JUJU_SHORTBOW	Enderman	5
+collection	JUMBO_POT_OF_HONEYCOMB	Honeycomb	Foraging	5	2000
+collection	JUNGLE_AXE	Spruce Log	Foraging	2	100
+collection	JUNGLE_BIOME_STICK	Jungle Log	Foraging	5	1000
+collection	JUNGLE_GENERATOR_1	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_10	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_11	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_2	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_3	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_4	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_5	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_6	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_7	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_8	Jungle Log	Foraging	1	50
+collection	JUNGLE_GENERATOR_9	Jungle Log	Foraging	1	50
+collection	LAPIS_ARMOR_BOOTS	Lapis Lazuli	Mining	3	1250
+collection	LAPIS_ARMOR_CHESTPLATE	Lapis Lazuli	Mining	3	1250
+collection	LAPIS_ARMOR_HELMET	Lapis Lazuli	Mining	3	1250
+collection	LAPIS_ARMOR_LEGGINGS	Lapis Lazuli	Mining	3	1250
+collection	LAPIS_GENERATOR_1	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_10	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_11	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_2	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_3	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_4	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_5	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_6	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_7	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_8	Lapis Lazuli	Mining	1	250
+collection	LAPIS_GENERATOR_9	Lapis Lazuli	Mining	1	250
+collection	LAPIS_PICKAXE	Gold Ingot	Mining	2	100
+collection	LARGE_AGRONOMY_SACK	Wheat	Farming	10	50000
+collection	LARGE_BACKPACK	Leather	Farming	9	25000
+collection	LARGE_BAIT_SACK	Raw Cod	Fishing	6	1000
+collection	LARGE_COMBAT_SACK	Rotten Flesh	Combat	9	50000
+collection	LARGE_DRAGON_SACK	Ender Pearl	Combat	9	50000
+collection	LARGE_ENCHANTED_AGRONOMY_SACK	Wheat	Farming	11	100000
+collection	LARGE_ENCHANTED_CHEST	Oak Log	Foraging	9	25000
+collection	LARGE_ENCHANTED_COMBAT_SACK	Rotten Flesh	Combat	10	100000
+collection	LARGE_ENCHANTED_FISHING_SACK	Lily Pad	Fishing	9	25000
+collection	LARGE_ENCHANTED_FORAGING_SACK	Birch Log	Foraging	9	25000
+collection	LARGE_ENCHANTED_HUSBANDRY_SACK	Raw Mutton	Farming	10	100000
+collection	LARGE_ENCHANTED_MINING_SACK	Coal	Mining	9	50000
+collection	LARGE_FISHING_SACK	Lily Pad	Fishing	8	10000
+collection	LARGE_FISH_BOWL	Tender Wood	Foraging	6	400
+collection	LARGE_FORAGING_SACK	Birch Log	Foraging	8	10000
+collection	LARGE_GEMSTONE_SACK	Gemstone	Mining	6	25000
+collection	LARGE_HUSBANDRY_SACK	Raw Mutton	Farming	9	50000
+collection	LARGE_LAVA_FISHING_SACK	Magmafish	Fishing	11	250000
+collection	LARGE_MINING_SACK	Coal	Mining	8	25000
+collection	LARGE_NETHER_SACK	Sulphur	Mining	8	50000
+collection	LARGE_POCKET_BLACK_HOLE	Ruby Veilshroom	Foraging	8	10000
+collection	LARGE_SCAFFOLDING	Fig Log	Foraging	5	10000
+slayer	LARGE_SLAYER_SACK	Wolf	2
+collection	LAUNCH_PAD	Slimeball	Combat	7	10000
+collection	LAVA_TALISMAN	Magma Cream	Combat	6	10000
+collection	LAZULIAN_BRAIN	Lapis Lazuli	Mining	6	25000
+collection	LEAFLET_BOOTS	Oak Log	Foraging	2	100
+collection	LEAFLET_CHESTPLATE	Oak Log	Foraging	2	100
+collection	LEAFLET_HELMET	Oak Log	Foraging	2	100
+collection	LEAFLET_LEGGINGS	Oak Log	Foraging	2	100
+collection	LEAPING_SWORD	Spider Eye	Combat	9	50000
+collection	LEGEND_ROD	Lily Pad	Fishing	8	10000
+slayer	LEGGINGS_OF_THE_COVEN	Vampire	3
+slayer	LEGGINGS_OF_THE_PACK	Wolf	3
+slayer	LESSER_SOULFLOW_ENGINE	Enderman	2
+collection	LILY_PAD_GENERATOR_1	Lily Pad	Fishing	1	50
+collection	LIQUID_TUNING	Redstone Dust	Mining	9	250000
+slayer	LIVELY_SEPULTURE_CHESTPLATE	Vampire	5
+collection	LIVING_ALLOY	Gold Ingot	Mining	6	5000
+collection	LIVING_METAL_ANVIL	Living Metal Heart	Rift	2	10
+collection	LOTUS_DIAMOND	Lotus	Fishing	10	100000
+collection	LOTUS_GOLD	Lotus	Fishing	6	5000
+collection	LOTUS_SILVER	Lotus	Fishing	3	250
+collection	LOTUS_SINKER	Lotus	Fishing	5	2500
+collection	LUMBERJACK_ARTIFACT	Helix Log	Foraging	8	100000
+collection	LUMBERJACK_RING	Helix Log	Foraging	5	10000
+collection	LUMBERJACK_TALISMAN	Helix Log	Foraging	3	2500
+slayer	LUSCIOUS_HEALING_MELON	Vampire	4
+collection	LUSHLILAC_BONBON	Lushlilac	Foraging	1	25
+collection	MAGICAL_LAVA_BUCKET	Netherrack	Mining	5	5000
+collection	MAGICAL_WATER_BUCKET	Ice	Mining	5	1000
+collection	MAGIC_FOR_PETS	Sugar Cane	Farming	7	10000
+collection	MAGIC_MUSHROOM_SOUP	Mushroom	Farming	4	1000
+collection	MAGMA_CUBE_GENERATOR_1	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_10	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_11	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_2	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_3	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_4	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_5	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_6	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_7	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_8	Magma Cream	Combat	1	50
+collection	MAGMA_CUBE_GENERATOR_9	Magma Cream	Combat	1	50
+collection	MAGMA_FISH_DIAMOND	Magmafish	Fishing	10	100000
+collection	MAGMA_FISH_GOLD	Magmafish	Fishing	7	30000
+collection	MAGMA_FISH_HAT	Magmafish	Fishing	1	20
+collection	MAGMA_FISH_SILVER	Magmafish	Fishing	3	500
+collection	MAGMA_NECKLACE	Magma Cream	Combat	4	2500
+collection	MAGMA_ROD	Magmafish	Fishing	4	1000
+collection	MAGNETIC_TALISMAN	Redstone Dust	Mining	8	100000
+slayer	MANA_FLUX_POWER_ORB	Wolf	4
+collection	MANGCORE	Mangrove Log	Foraging	6	25000
+collection	MANGROVE_GEM	Mangrove Log	Foraging	5	10000
+collection	MANGROVE_GRIPPERS	Mangrove Log	Foraging	8	100000
+collection	MANGROVE_LOCKET	Mangrove Log	Foraging	3	2500
+collection	MANGROVE_VINE	Mangrove Log	Foraging	4	5000
+collection	MARSHROOM	Vinesap	Foraging	8	800
+slayer	MASTIFF_BOOTS	Wolf	5
+slayer	MASTIFF_CHESTPLATE	Wolf	5
+slayer	MASTIFF_HELMET	Wolf	5
+slayer	MASTIFF_LEGGINGS	Wolf	5
+collection	MATCH_STICKS	Sulphur	Mining	1	200
+slayer	MAWDUST_DAGGER	Blaze	2
+collection	MEDIUM_AGRONOMY_SACK	Wheat	Farming	8	15000
+collection	MEDIUM_BACKPACK	Leather	Farming	6	2500
+collection	MEDIUM_BAIT_SACK	Raw Cod	Fishing	5	500
+collection	MEDIUM_COMBAT_SACK	Rotten Flesh	Combat	7	10000
+collection	MEDIUM_DRAGON_SACK	Ender Pearl	Combat	6	10000
+collection	MEDIUM_ENCHANTED_CHEST	Oak Log	Foraging	6	2000
+collection	MEDIUM_FISHING_NET	Sea Lumies	Foraging	5	500
+collection	MEDIUM_FISHING_SACK	Lily Pad	Fishing	6	2500
+collection	MEDIUM_FISH_BOWL	Tender Wood	Foraging	4	100
+collection	MEDIUM_FORAGING_SACK	Birch Log	Foraging	7	5000
+collection	MEDIUM_GEMSTONE_SACK	Gemstone	Mining	3	1000
+collection	MEDIUM_HUSBANDRY_SACK	Raw Mutton	Farming	7	10000
+collection	MEDIUM_LAVA_FISHING_SACK	Magmafish	Fishing	9	75000
+collection	MEDIUM_MINING_SACK	Coal	Mining	6	5000
+collection	MEDIUM_NETHER_SACK	Sulphur	Mining	5	10000
+collection	MEDIUM_SCAFFOLDING	Fig Log	Foraging	3	2500
+slayer	MEDIUM_SLAYER_SACK	Spider	6
+collection	MELON_BOOTS	Potato	Farming	9	100000
+collection	MELON_CHESTPLATE	Potato	Farming	9	100000
+collection	MELON_GENERATOR_1	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_10	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_11	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_2	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_3	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_4	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_5	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_6	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_7	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_8	Melon Slice	Farming	1	250
+collection	MELON_GENERATOR_9	Melon Slice	Farming	1	250
+collection	MELON_HELMET	Potato	Farming	9	100000
+collection	MELON_LEGGINGS	Potato	Farming	9	100000
+collection	MESA_BIOME_STICK	Red Sand	Mining	3	2500
+collection	METEOR_SHARD	Ghast Tear	Combat	6	10000
+collection	MINER_OUTFIT_BOOTS	Iron Ingot	Mining	2	100
+collection	MINER_OUTFIT_CHESTPLATE	Iron Ingot	Mining	2	100
+collection	MINER_OUTFIT_HELMET	Iron Ingot	Mining	2	100
+collection	MINER_OUTFIT_LEGGINGS	Iron Ingot	Mining	2	100
+collection	MINE_TALISMAN	Coal	Mining	3	250
+collection	MINION_EXPANDER	Nether Quartz	Mining	5	2500
+collection	MINNOW_BAIT	Raw Cod	Fishing	2	50
+collection	MITHRIL_COAT	Mithril	Mining	7	250000
+collection	MITHRIL_CRYSTAL	Mithril	Mining	4	10000
+collection	MITHRIL_GENERATOR_1	Mithril	Mining	1	50
+collection	MITHRIL_GOLEM;0	Mithril	Mining	3	2500
+collection	MITHRIL_INFUSION	Mithril	Mining	8	500000
+collection	MOIL_LOG	Birch Log	Foraging	3	250
+collection	MOONLIGHT_CRYSTAL	Moonflower	Farming	8	1000000
+collection	MOONSTONE	Moonflower	Farming	6	250000
+collection	MOOSHROOM_COW;0	Mycelium	Mining	3	750
+slayer	MOSQUITO;0	Spider	7
+slayer	MOSQUITO_BOW	Spider	7
+collection	MURKWATER_TRAVEL_SCROLL	Mangrove Log	Foraging	1	500
+collection	MUSHROOM_BIOME_STICK	Mycelium	Mining	4	1000
+collection	MUSHROOM_BOOTS	Mushroom	Farming	2	100
+collection	MUSHROOM_CHESTPLATE	Mushroom	Farming	2	100
+collection	MUSHROOM_GENERATOR_1	Mushroom	Farming	1	50
+collection	MUSHROOM_HELMET	Mushroom	Farming	2	100
+collection	MUSHROOM_LEGGINGS	Mushroom	Farming	2	100
+collection	MUSIC_PANTS	Sponge	Fishing	7	2500
+collection	MUTANT_NETHER_STALK	Nether Wart	Farming	11	100000
+collection	MYCELIUM_DUST	Mycelium	Mining	5	2500
+collection	MYCELIUM_GENERATOR_1	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_10	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_11	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_2	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_3	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_4	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_5	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_6	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_7	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_8	Mycelium	Mining	1	50
+collection	MYCELIUM_GENERATOR_9	Mycelium	Mining	1	50
+collection	NEARLY_COHERENT_ROD	Half-Eaten Carrot	Rift	4	3500
+collection	NEARLY_WHOLE_CARROT	Half-Eaten Carrot	Rift	1	50
+collection	NETHER_BIOME_STICK	Magma Cream	Combat	3	1000
+collection	NETHER_WARTS_GENERATOR_1	Nether Wart	Farming	1	50
+collection	NETHER_WART_ISLAND	Netherrack	Mining	1	50
+collection	NEX_TITANUM	Vinesap	Foraging	9	1000
+collection	NIGHTSWITCH	Moonflower	Farming	2	5000
+collection	NIGHT_CRYSTAL	Nether Quartz	Mining	7	10000
+collection	NIGHT_SAVER	Nether Quartz	Mining	2	100
+collection	NIGHT_VISION_CHARM	Mushroom	Farming	7	10000
+collection	NOTHING_IN_A_BOTTLE	Living Metal Heart	Rift	3	25
+collection	OAK_GENERATOR_1	Oak Log	Foraging	1	50
+collection	OBSIDIAN_GENERATOR_1	Obsidian	Mining	1	50
+collection	OBSIDIAN_TABLET	Obsidian	Mining	9	50000
+collection	OCEANDY	Lushlilac	Foraging	2	50
+collection	OCELOT;0	Jungle Log	Foraging	3	250
+collection	OMEGA_EGG	Raw Chicken	Farming	10	100000
+collection	OPAL_POWER_SCROLL	Gemstone	Mining	7	100000
+collection	ORANGE_CHESTPLATE	Half-Eaten Carrot	Rift	2	400
+collection	ORE_LASER	Emerald	Mining	3	250
+slayer	OVERFLUX_POWER_ORB	Wolf	6
+collection	OXIDIZED_POCKET_LIGHTNING_ROD	Copper Ingot	Mining	9	50000
+collection	OXIDIZING_SUBSTANCE	Copper Ingot	Mining	5	2500
+collection	PACKED_ICE	Ice	Mining	3	250
+collection	PERFECT_AMBER_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_AMETHYST_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_AQUAMARINE_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_BOOTS_1	Diamond	Mining	9	50000
+collection	PERFECT_CHESTPLATE_1	Diamond	Mining	9	50000
+collection	PERFECT_CITRINE_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_HELMET_1	Diamond	Mining	9	50000
+collection	PERFECT_JADE_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_JASPER_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_LEGGINGS_1	Diamond	Mining	9	50000
+collection	PERFECT_ONYX_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_OPAL_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_PERIDOT_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_RUBY_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_SAPPHIRE_GEM	Gemstone	Mining	10	1000000
+collection	PERFECT_TOPAZ_GEM	Gemstone	Mining	10	1000000
+collection	PERSONAL_BANK_ITEM	Emerald	Mining	6	5000
+collection	PERSONAL_COMPACTOR_COMBAT_4000	Spider Eye	Combat	4	1000
+collection	PERSONAL_COMPACTOR_FARMING_4000	Carrot	Farming	4	1750
+collection	PERSONAL_COMPACTOR_FISHING_4000	Clay Ball	Fishing	4	500
+collection	PERSONAL_COMPACTOR_FORAGING_4000	Spruce Log	Foraging	4	500
+collection	PERSONAL_COMPACTOR_HUSBANDRY_4000	Leather	Farming	4	500
+collection	PERSONAL_COMPACTOR_MINING_4000	Redstone Dust	Mining	2	250
+collection	PERSONAL_DELETOR_4000	Iron Ingot	Mining	3	250
+collection	PERSONAL_DELETOR_5000	Iron Ingot	Mining	5	2500
+collection	PERSONAL_DELETOR_6000	Iron Ingot	Mining	8	25000
+collection	PERSONAL_DELETOR_7000	Iron Ingot	Mining	9	50000
+collection	PET_ITEM_HARDENED_SCALES_UNCOMMON	Diamond	Mining	4	1000
+collection	PET_ITEM_SADDLE	Leather	Farming	8	10000
+collection	PET_ITEM_TEXTBOOK	Lapis Lazuli	Mining	9	250000
+collection	PIGGY_BANK	Raw Porkchop	Farming	5	2500
+collection	PIGMAN;0	Raw Porkchop	Farming	3	250
+collection	PIGMAN_SWORD	Raw Porkchop	Farming	9	50000
+collection	PIG_GENERATOR_1	Raw Porkchop	Farming	1	50
+slayer	PLASMAFLUX_POWER_ORB	Wolf	8
+collection	PLOT_ERASER	Wild Rose	Farming	3	10000
+collection	POCKET_LIGHTNING_ROD	Copper Ingot	Mining	6	5000
+collection	POLARVOID_BOOK	Living Metal Heart	Rift	5	100
+collection	POLISHED_PUMPKIN	Pumpkin	Farming	10	100000
+collection	POND_ISLAND	Ink Sac	Fishing	2	40
+slayer	POOCH_SWORD	Wolf	6
+collection	POTATO_GENERATOR_1	Potato	Farming	1	100
+collection	POTION_AFFINITY_TALISMAN	Nether Wart	Farming	3	250
+collection	POWER_ARTIFACT	Gemstone	Mining	10	1000000
+collection	POWER_RING	Gemstone	Mining	6	25000
+collection	POWER_TALISMAN	Gemstone	Mining	4	2500
+collection	PRESSURE_ARTIFACT	Sea Lumies	Foraging	9	5000
+collection	PRESSURE_RING	Sea Lumies	Foraging	7	1000
+collection	PRESSURE_TALISMAN	Sea Lumies	Foraging	5	500
+collection	PRESUMED_GALLON_OF_RED_PAINT	Hemovibe	Rift	8	50000
+collection	PRICKLY_KISS	Wild Rose	Farming	8	1000000
+collection	PRIME_LUSHLILAC_BONBON	Lushlilac	Foraging	3	100
+collection	PRISMARINE_BLADE	Prismarine Shard	Fishing	2	50
+collection	PRISMARINE_BOW	Prismarine Shard	Fishing	5	200
+collection	PRISMARINE_NECKLACE	Prismarine Shard	Fishing	7	800
+collection	PRISMARINE_SINKER	Prismarine Shard	Fishing	4	100
+collection	PUDDLE_JUMPER_HOOK	Lotus	Fishing	8	25000
+collection	PUFFERFISH_GENERATOR_1	Pufferfish	Fishing	1	20
+collection	PUMPKIN_BOOTS	Carrot	Farming	8	50000
+collection	PUMPKIN_CHESTPLATE	Carrot	Farming	8	50000
+collection	PUMPKIN_GENERATOR_1	Pumpkin	Farming	1	40
+collection	PUMPKIN_HELMET	Carrot	Farming	8	50000
+collection	PUMPKIN_LEGGINGS	Carrot	Farming	8	50000
+collection	QUARTZ_GENERATOR_1	Nether Quartz	Mining	1	50
+collection	RABBIT;0	Raw Rabbit	Farming	3	250
+collection	RABBIT_BOOTS	Raw Rabbit	Farming	2	100
+collection	RABBIT_CHESTPLATE	Raw Rabbit	Farming	2	100
+collection	RABBIT_GENERATOR_1	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_10	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_11	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_2	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_3	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_4	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_5	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_6	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_7	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_8	Raw Rabbit	Farming	1	50
+collection	RABBIT_GENERATOR_9	Raw Rabbit	Farming	1	50
+collection	RABBIT_HELMET	Raw Rabbit	Farming	2	100
+collection	RABBIT_LEGGINGS	Raw Rabbit	Farming	2	100
+slayer	RADIANT_POWER_ORB	Wolf	2
+collection	RANCHERS_BOOTS	Pumpkin	Farming	11	250000
+collection	RARE_HOOK	Lily Pad	Fishing	7	5000
+slayer	REAPER_BOOTS	Zombie	7
+slayer	REAPER_CHESTPLATE	Zombie	7
+slayer	REAPER_LEGGINGS	Zombie	7
+slayer	REAPER_MASK	Zombie	7
+slayer	REAPER_ORB	Zombie	8
+slayer	REAPER_SCYTHE	Zombie	7
+slayer	REAPER_SWORD	Zombie	6
+slayer	RECLUSE_FANG	Spider	2
+collection	REDSTONE_GENERATOR_1	Redstone Dust	Mining	1	100
+collection	REDSTONE_REPULSOR	Redstone Dust	Mining	6	5000
+slayer	RED_CLAW_ARTIFACT	Wolf	5
+slayer	RED_CLAW_RING	Wolf	4
+slayer	RED_CLAW_TALISMAN	Wolf	1
+collection	RED_SAND_GENERATOR_1	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_10	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_11	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_2	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_3	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_4	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_5	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_6	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_7	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_8	Red Sand	Mining	1	50
+collection	RED_SAND_GENERATOR_9	Red Sand	Mining	1	50
+collection	RED_SWEATER	Lotus	Fishing	2	100
+collection	REFINED_TUNGSTEN	Tungsten	Mining	3	5000
+collection	REFINED_UMBER	Umber	Mining	3	5000
+collection	REHEATED_GUMMY_POLAR_BEAR	Chili Pepper	Combat	1	10
+collection	REPELLING_CANDLE	Acacia Log	Foraging	7	5000
+collection	RETIA_BASICA	Tender Wood	Foraging	1	10
+collection	RETIA_FORTA	Tender Wood	Foraging	7	600
+collection	RETIA_MELIORA	Tender Wood	Foraging	3	50
+collection	RETIA_ROBUSTA	Tender Wood	Foraging	5	200
+collection	RETIA_SUPREMA	Tender Wood	Foraging	9	1000
+slayer	REVENANT_BOOTS	Zombie	4
+slayer	REVENANT_CHESTPLATE	Zombie	5
+slayer	REVENANT_GENERATOR_12	Zombie	9
+slayer	REVENANT_LEGGINGS	Zombie	4
+slayer	REVIVED_HEART	Zombie	6
+slayer	RIFT_TROPHY_VAMPIRIC	Vampire	3
+collection	RING_POTION_AFFINITY	Nether Wart	Farming	7	10000
+collection	ROOFED_FOREST_BIOME_STICK	Dark Oak Log	Foraging	5	1000
+collection	ROOFED_FOREST_ISLAND	Dark Oak Log	Foraging	4	500
+collection	ROOKIE_PICKAXE	Copper Ingot	Mining	2	100
+collection	ROSEWATER_FLASK	Wild Rose	Farming	6	250000
+collection	RUBY_POWER_SCROLL	Gemstone	Mining	7	100000
+collection	RUNAANS_BOW	Bone	Combat	9	50000
+collection	SALMON_BOOTS_NEW	Raw Salmon	Fishing	6	1000
+collection	SALMON_CHESTPLATE_NEW	Raw Salmon	Fishing	6	1000
+collection	SALMON_HAT	Raw Salmon	Fishing	1	20
+collection	SALMON_HELMET_NEW	Raw Salmon	Fishing	6	1000
+collection	SALMON_LEGGINGS_NEW	Raw Salmon	Fishing	6	1000
+collection	SAND_GENERATOR_1	Sand	Mining	1	50
+collection	SAPPHIRE_POWER_SCROLL	Gemstone	Mining	7	100000
+collection	SATELITE	Timite	Rift	5	500
+collection	SAVANA_BIOME_STICK	Acacia Log	Foraging	5	1000
+collection	SAVANA_BOW	Acacia Log	Foraging	4	500
+collection	SAVING_GRACE	Ender Pearl	Combat	9	50000
+collection	SCAVENGER_TALISMAN	Gold Ingot	Mining	5	2500
+slayer	SCORPION_BOW	Spider	3
+slayer	SCORPION_FOIL	Spider	6
+collection	SCULPTORS_AXE	Birch Log	Foraging	4	500
+collection	SEARING_STONE	Magma Cream	Combat	6	10000
+collection	SEA_CREATURE_ARTIFACT	Sponge	Fishing	8	5000
+collection	SEA_CREATURE_RING	Sponge	Fishing	6	1000
+collection	SEA_CREATURE_TALISMAN	Sponge	Fishing	4	250
+collection	SEA_LANTERN_HAT	Prismarine Crystals	Fishing	1	25
+slayer	SHAMAN_SWORD	Wolf	4
+collection	SHARD_HAWK	Helix Log	Foraging	7	50000
+collection	SHARD_HONEY_BADGER	Honeycomb	Foraging	4	1000
+collection	SHARD_JUNE_BUG	Ruby Veilshroom	Foraging	4	500
+collection	SHARD_QUEEN_BEE	Honeycomb	Foraging	7	10000
+collection	SHARD_SEAGULL	Mangrove Log	Foraging	7	50000
+collection	SHARD_SPARROW	Fig Log	Foraging	7	50000
+slayer	SHARP_STEAK_STAKE	Vampire	3
+collection	SHEEP;0	Raw Mutton	Farming	3	250
+collection	SHEEP_GENERATOR_1	Raw Mutton	Farming	1	50
+collection	SHIMMERING_LIGHT_HOOD	Mycelium	Mining	9	50000
+collection	SHIMMERING_LIGHT_SLIPPERS	Mycelium	Mining	9	50000
+collection	SHIMMERING_LIGHT_TROUSERS	Mycelium	Mining	9	50000
+collection	SHIMMERING_LIGHT_TUNIC	Mycelium	Mining	9	50000
+collection	SHINY_PRISM	Glowstone Dust	Mining	6	10000
+collection	SILENCE_BLOCK	End Stone	Mining	5	2500
+collection	SILENT_PEARL	Ender Pearl	Combat	1	50
+collection	SILVA_DOMINUS	Vinesap	Foraging	3	50
+collection	SILVERFISH;0	Cobblestone	Mining	3	250
+slayer	SILVERTWIST_KARAMBIT	Vampire	4
+collection	SILVER_FANG	Ghast Tear	Combat	5	5000
+slayer	SILVER_LACED_KARAMBIT	Vampire	1
+collection	SIL_EX	Hard Stone	Mining	7	1000000
+collection	SIMPLE_CARROT_CANDY	Carrot	Farming	2	250
+slayer	SINSEEKER_SCYTHE	Enderman	6
+collection	SKELETON;0	Bone	Combat	3	250
+collection	SKELETON_GENERATOR_1	Bone	Combat	1	50
+collection	SKELETON_HAT	Bone	Combat	4	500
+collection	SKELETON_HELMET	Bone	Combat	8	25000
+slayer	SLAYER_PROMOTION	Wolf	6
+collection	SLIMERALD	Emerald	Mining	4	1000
+collection	SLIME_BOW	Slimeball	Combat	9	50000
+collection	SLIME_GENERATOR_1	Slimeball	Combat	1	50
+collection	SLIME_HAT	Slimeball	Combat	2	100
+collection	SMALL_AGRONOMY_SACK	Wheat	Farming	5	1000
+collection	SMALL_BACKPACK	Leather	Farming	3	250
+collection	SMALL_BAIT_SACK	Raw Cod	Fishing	3	100
+collection	SMALL_COMBAT_SACK	Rotten Flesh	Combat	5	2500
+collection	SMALL_DRAGON_SACK	Ender Pearl	Combat	4	2500
+collection	SMALL_ENCHANTED_CHEST	Oak Log	Foraging	4	500
+collection	SMALL_FISHING_SACK	Lily Pad	Fishing	2	100
+collection	SMALL_FISH_BOWL	Tender Wood	Foraging	2	25
+collection	SMALL_FORAGING_SACK	Birch Log	Foraging	5	1000
+collection	SMALL_GEMSTONE_SACK	Gemstone	Mining	1	100
+collection	SMALL_HUSBANDRY_SACK	Raw Mutton	Farming	5	2500
+collection	SMALL_LAVA_FISHING_SACK	Magmafish	Fishing	6	15000
+collection	SMALL_MINING_SACK	Coal	Mining	4	1000
+collection	SMALL_NETHER_SACK	Sulphur	Mining	3	2500
+slayer	SMALL_SLAYER_SACK	Zombie	5
+collection	SMELTING_TALISMAN	Coal	Mining	1	50
+slayer	SMOLDERING_CHAMBERS_TRAVEL_SCROLL	Blaze	4
+collection	SNAIL;0	Red Sand	Mining	3	2500
+collection	SNAKE_IN_A_BOOT	Living Metal Heart	Rift	1	1
+collection	SOLAR_PANEL	Nether Quartz	Mining	9	50000
+slayer	SOS_FLARE	Blaze	7
+slayer	SOULFLOW_BATTERY	Enderman	5
+slayer	SOULFLOW_ENGINE	Enderman	5
+slayer	SOULFLOW_PILE	Enderman	2
+slayer	SOULFLOW_SUPERCELL	Enderman	7
+collection	SPECKLED_BELT	Diamond	Mining	2	100
+collection	SPECKLED_CLOAK	Diamond	Mining	2	100
+collection	SPECKLED_GAUNTLET	Diamond	Mining	2	100
+collection	SPECKLED_NECKLACE	Diamond	Mining	2	100
+collection	SPEEDSTER_BOOTS	Sugar Cane	Farming	3	500
+collection	SPEEDSTER_CHESTPLATE	Sugar Cane	Farming	3	500
+collection	SPEEDSTER_HELMET	Sugar Cane	Farming	3	500
+collection	SPEEDSTER_LEGGINGS	Sugar Cane	Farming	3	500
+collection	SPEED_ARTIFACT	Sugar Cane	Farming	9	50000
+collection	SPEED_RING	Sugar Cane	Farming	5	2000
+collection	SPEED_TALISMAN	Sugar Cane	Farming	2	250
+collection	SPIDER;0	String	Combat	3	250
+slayer	SPIDER_ARTIFACT	Spider	6
+collection	SPIDER_BOOTS	String	Combat	8	25000
+collection	SPIDER_GENERATOR_1	String	Combat	1	50
+collection	SPIDER_HAT	Spider Eye	Combat	3	250
+slayer	SPIDER_RING	Spider	1
+collection	SPIDER_SWORD	Spider Eye	Combat	2	100
+collection	SPIKED_ATROCITY	Pufferfish	Fishing	9	9000
+collection	SPIKED_BAIT	Pufferfish	Fishing	2	50
+collection	SPIKED_RING	Pufferfish	Fishing	6	800
+collection	SPIKED_TALISMAN	Pufferfish	Fishing	4	150
+collection	SPONGE_BELT	Sponge	Fishing	5	500
+collection	SPONGE_BOOTS	Sponge	Fishing	9	10000
+collection	SPONGE_CHESTPLATE	Sponge	Fishing	9	10000
+collection	SPONGE_GENERATOR_1	Sponge	Fishing	1	25
+collection	SPONGE_HELMET	Sponge	Fishing	9	10000
+collection	SPONGE_LEGGINGS	Sponge	Fishing	9	10000
+collection	SPONGE_SINKER	Sponge	Fishing	2	50
+collection	SPOOKY_BAIT	Pumpkin	Farming	3	250
+collection	SPRUCE_GENERATOR_1	Spruce Log	Foraging	1	50
+collection	SQUID_GENERATOR_1	Ink Sac	Fishing	1	20
+collection	SQUID_HAT	Ink Sac	Fishing	2	40
+collection	STARRED_GLACIAL_SCYTHE	Ice	Mining	11	500000
+slayer	STEAK_STAKE	Vampire	2
+collection	STUFFED_CHILI_PEPPER	Chili Pepper	Combat	6	1000
+collection	SUGAR_CANE_GENERATOR_1	Sugar Cane	Farming	1	100
+collection	SULPHURIC_COAL	Chili Pepper	Combat	2	25
+collection	SULPHUR_BOW	Sulphur	Mining	7	25000
+collection	SUNDIAL	Sunflower	Farming	7	500000
+collection	SUNFLOWER_GENERATOR_1	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_10	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_11	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_2	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_3	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_4	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_5	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_6	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_7	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_8	Sunflower	Farming	2	5000
+collection	SUNFLOWER_GENERATOR_9	Sunflower	Farming	2	5000
+collection	SUNFLOWER_HEAD	Sunflower	Farming	2	5000
+collection	SUNFLOWER_OIL	Sunflower	Farming	5	100000
+collection	SUNSHINE_CRYSTAL	Sunflower	Farming	8	1000000
+collection	SUNSTONE	Sunflower	Farming	6	250000
+collection	SUPERB_CARROT_CANDY	Carrot	Farming	9	100000
+collection	SUPER_COMPACTOR_3000	Cobblestone	Mining	9	50000
+collection	SUPER_EGG	Raw Chicken	Farming	9	50000
+collection	SUPER_MAGIC_MUSHROOM_SOUP	Mushroom	Farming	7	10000
+collection	SUSPICIOUS_STEW	Mycelium	Mining	2	500
+slayer	SVEN_GENERATOR_1	Wolf	4
+slayer	TACTICAL_INSERTION	Blaze	5
+collection	TAIGA_BIOME_STICK	Spruce Log	Foraging	5	1000
+slayer	TARANTULA_BOOTS	Spider	4
+slayer	TARANTULA_CHESTPLATE	Spider	4
+slayer	TARANTULA_HELMET	Spider	4
+slayer	TARANTULA_LEGGINGS	Spider	4
+slayer	TARANTULA_RING	Spider	7
+slayer	TELEPORTER_PILL	Blaze	4
+slayer	TERMINATOR	Enderman	7
+collection	THORNY_VINES	Wild Rose	Farming	2	5000
+collection	TIME_GUN	Timite	Rift	1	25
+collection	TINY_SCAFFOLDING	Fig Log	Foraging	1	500
+collection	TITANIC_EXP_BOTTLE	Lapis Lazuli	Mining	8	125000
+collection	TORRHUS_CANYON_PORTAL	Helix Log	Foraging	4	5000
+collection	TORRHUS_CANYON_TRAVEL_SCROLL	Helix Log	Foraging	1	500
+collection	TORRHUS_SPRINGS_TRAVEL_SCROLL	Ruby Veilshroom	Foraging	1	25
+collection	TOTEM_OF_CORRUPTION	Sulphur	Mining	4	5000
+collection	TRADE_TOKEN	Emerald	Mining	6	5000
+collection	TRAINING_DUMMY	Pumpkin	Farming	5	2500
+collection	TREECAPITATOR_AXE	Jungle Log	Foraging	7	5000
+collection	TROPHY_LINE	Lotus	Fishing	9	50000
+collection	TROPICAL_FISH_GENERATOR_1	Tropical Fish	Fishing	1	10
+collection	TUNGSTEN_KEY	Tungsten	Mining	4	10000
+collection	TUNGSTEN_PLATE	Tungsten	Mining	6	50000
+collection	TURBO_FISHING_NET	Sea Lumies	Foraging	9	5000
+collection	UMBERELLA	Umber	Mining	9	500000
+collection	UMBER_KEY	Umber	Mining	4	10000
+collection	UMBER_PLATE	Umber	Mining	6	50000
+collection	UNCOMMON_HOOK	Lily Pad	Fishing	5	1000
+collection	VACCINE_TALISMAN	Potato	Farming	3	500
+slayer	VAMPIRE_DENTIST_RELIC	Vampire	5
+collection	VAMPIRE_GENERATOR_1	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_10	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_11	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_2	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_3	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_4	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_5	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_6	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_7	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_8	Hemovibe	Rift	1	50
+collection	VAMPIRE_GENERATOR_9	Hemovibe	Rift	1	50
+collection	VANQUISHED_BLAZE_BELT	Blaze Rod	Combat	7	25000
+collection	VANQUISHED_GHAST_CLOAK	Ghast Tear	Combat	7	25000
+collection	VANQUISHED_GLOWSTONE_GAUNTLET	Glowstone Dust	Mining	7	25000
+collection	VANQUISHED_MAGMA_NECKLACE	Magma Cream	Combat	7	25000
+collection	VEILSHROOM_BRACELET	Ruby Veilshroom	Foraging	9	25000
+collection	VEILSHROOM_BUNCH	Ruby Veilshroom	Foraging	6	2500
+collection	VENATOR_GENESIS	Vinesap	Foraging	1	10
+slayer	VENGEFUL_MONARCH_GLOVES	Wolf	8
+collection	VINERIP_LASSO	Vinesap	Foraging	2	25
+slayer	VOIDEDGE_KATANA	Enderman	3
+slayer	VOODOO_DOLL	Zombie	5
+collection	VOODOO_DOLL_WILTED	Wilted Berberis	Rift	3	140
+slayer	VORPAL_KATANA	Enderman	5
+slayer	WAND_OF_ATONEMENT	Zombie	7
+slayer	WAND_OF_HEALING	Zombie	1
+slayer	WAND_OF_MENDING	Zombie	3
+slayer	WAND_OF_RESTORATION	Zombie	6
+slayer	WARDEN_HELMET	Zombie	8
+slayer	WARM_WIZARD_FACE	Vampire	1
+slayer	WARM_WIZARD_FACE_2	Vampire	4
+slayer	WARNING_FLARE	Blaze	3
+collection	WEATHERED_POCKET_LIGHTNING_ROD	Copper Ingot	Mining	8	25000
+collection	WEATHER_NODE	Prismarine Shard	Fishing	6	400
+collection	WEATHER_STICK	Copper Ingot	Mining	3	250
+collection	WEB	String	Combat	2	100
+slayer	WEIRDER_TUBA	Vampire	4
+slayer	WEIRD_TUBA	Wolf	5
+collection	WHEAT_GENERATOR_1	Wheat	Farming	1	50
+collection	WHIPPED_MAGMA_CREAM	Magma Cream	Combat	8	50000
+collection	WILTED_BERBERIS_BUNCH	Wilted Berberis	Rift	1	20
+collection	WITHER_SKELETON;0	Coal	Mining	5	2500
+collection	WOLF;0	Spruce Log	Foraging	3	250
+slayer	WOLFHOUND_BOOTS	Wolf	7
+slayer	WOLFHOUND_CHESTPLATE	Wolf	7
+slayer	WOLFHOUND_HELMET	Wolf	7
+slayer	WOLFHOUND_LEGGINGS	Wolf	7
+slayer	WOLF_REPELLENT	Wolf	6
+collection	WOODCUTTING_CRYSTAL	Spruce Log	Foraging	7	5000
+collection	WOOD_TALISMAN	Oak Log	Foraging	7	5000
+collection	ZOMBIE;0	Rotten Flesh	Combat	3	250
+slayer	ZOMBIE_ARTIFACT	Zombie	7
+collection	ZOMBIE_BOOTS	Rotten Flesh	Combat	8	25000
+collection	ZOMBIE_CHESTPLATE	Rotten Flesh	Combat	8	25000
+collection	ZOMBIE_GENERATOR_1	Rotten Flesh	Combat	1	50
+collection	ZOMBIE_HAT	Rotten Flesh	Combat	5	2500
+collection	ZOMBIE_HEART	Rotten Flesh	Combat	6	5000
+collection	ZOMBIE_LEGGINGS	Rotten Flesh	Combat	8	25000
+collection	ZOMBIE_PICKAXE	Rotten Flesh	Combat	2	100
+slayer	ZOMBIE_RING	Zombie	2
+collection	ZOMBIE_SWORD	Rotten Flesh	Combat	7	10000
