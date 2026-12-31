@@ -85,4 +85,15 @@ class BestiaryPageTest {
         assertEquals(BestiaryPage.Kind.VARIANTS, single.kind());
         assertEquals(1, single.families().size());
     }
+
+    @Test
+    void goalsOfTheSkyBlockGuideAreNoFamilies() {
+        // From a live recording (2026-12-14): the guide's title and goals have the shape of a Bestiary page.
+        assertTrue(page("(1/3) Guide ➜ Professional", item(41, "✖ Inferno Demonlord Tier IV",
+                "Defeat Inferno Demonlord Tier IV.", "", "Total Worth: +100 XP", "", "Progress to Tier IV: 0%",
+                "                    0/4"), item(42, "✖ Dungeon Floors", "2 tasks")).isEmpty());
+        // What was saved from it before goes.
+        assertThrows(IllegalArgumentException.class, () -> BestiaryMemory.decode("inferno_demonlord_tier",
+                "1;5;3;-1;true;4;-1;-1;-1;false;false;Professional;✖ Inferno Demonlord Tier"));
+    }
 }

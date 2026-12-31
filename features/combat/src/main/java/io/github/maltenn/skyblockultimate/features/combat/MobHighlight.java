@@ -95,7 +95,8 @@ public final class MobHighlight implements Feature {
         });
         context.on(MobsUpdated.class, e -> {
             if (need[0] == null) return;
-            known.begin(wanted, SpecialPatterns.CORRUPTED.compiled(), HighlightPatterns.MODIFIER.compiled());
+            known.begin(wanted, SpecialPatterns.CORRUPTED.compiled(), HighlightPatterns.MODIFIER.compiled(),
+                    HighlightPatterns.ATTRIBUTE.compiled());
             int color = ColorCode.of(settings.get(COLOR), COLOR);
             List<Shape> shapes = new ArrayList<>();
             for (Mob mob : e.mobs()) {
@@ -136,8 +137,9 @@ public final class MobHighlight implements Feature {
             }
             if (names.isEmpty()) return false;
             if (names.contains(name)) return true;
-            // A corrupted or empowered mob counts for the same Bestiary family.
-            for (TextPattern pattern : List.of(SpecialPatterns.CORRUPTED, HighlightPatterns.MODIFIER)) {
+            // A corrupted or empowered mob, or a dungeon mob with an attribute, counts for the same Bestiary family.
+            for (TextPattern pattern : List.of(SpecialPatterns.CORRUPTED, HighlightPatterns.MODIFIER,
+                    HighlightPatterns.ATTRIBUTE)) {
                 var match = pattern.compiled().matcher(mob);
                 if (match.matches() && names.contains(HighlightNames.lower(match.group("name")))) return true;
             }

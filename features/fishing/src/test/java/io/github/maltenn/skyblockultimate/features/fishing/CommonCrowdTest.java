@@ -34,6 +34,12 @@ class CommonCrowdTest {
         assertEquals(Set.of(1), crowd.faded(mobs, "uncommon", 1, 0));
     }
 
+    /** The first is the corrupted tag Feesh captured, as MobReader names it. */
+    @Test
+    void corruptedOnesFadeLikeTheOthers() {
+        assertEquals(Set.of(1), faded(List.of(mob(1, "aCorrupted Squida", 10), mob(2, "aCorrupted Sea Emperora", 10)), 0));
+    }
+
     @Test
     void startsWithACrowdAndDoesNotFlicker() {
         var four = List.of(mob(1, "Squid", 10), mob(2, "Squid", 11), mob(3, "Squid", 12), mob(4, "Squid", 13));

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -16,7 +17,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -87,8 +87,8 @@ public final class PriceTooltips implements Feature {
         String key = switch (RewardLine.parse(item.name().strip(), Optional.empty())) {
             case RewardLine.Bottle bottle -> bottle.id();
             case RewardLine.Book book -> ProductNames.book(book.enchant(), book.level());
-            case RewardLine.Pet pet -> Rarity.ofColour(item.nameColor()).map(rarity -> pet.type()
-                    .toUpperCase(Locale.ROOT).replace(' ', '_') + ";" + rarity.ordinal()).orElse("");
+            case RewardLine.Pet pet -> Rarity.ofColour(item.nameColor()).map(rarity -> PetSkills.typeOf(pet.type())
+                    + ";" + rarity.ordinal()).orElse("");
             case RewardLine.Item other -> new RewardPricer(prices).id(other.name());
             case RewardLine.Xp ignored -> "";
             case RewardLine.Clicks ignored -> "";

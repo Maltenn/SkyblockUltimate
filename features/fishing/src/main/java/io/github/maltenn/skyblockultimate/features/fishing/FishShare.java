@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
@@ -116,6 +117,8 @@ public final class FishShare implements Feature {
             offers.clear();
             spots.clear();
         }));
+        // The answer about the party may be older than this start.
+        outsideParty = context.service(SkyblockState.class).party().filter(party -> !party.inParty()).isPresent();
         context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();

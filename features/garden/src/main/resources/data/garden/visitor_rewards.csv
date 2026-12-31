@@ -1,4 +1,5 @@
 # Source: SkyHanni VisitorReward.kt display names; OBSERVED
+# Brass Dye and the Growth Boost are the names since patch 0.28 (NotEnoughUpdates-REPO DYE_COPPER.json, Hypixel item list)
 name,id,default
 Overgrown Grass,OVERGROWN_GRASS,1
 Green Bandana,GREEN_BANDANA,1
@@ -7,8 +8,8 @@ Music Rune,MUSIC_RUNE;1,1
 Space Helmet,DCTR_SPACE_HELM,1
 Cultivating I,CULTIVATING;1,1
 Replenish I,REPLENISH;1,1
-Copper Dye,DYE_COPPER,1
-Farming Exp Boost,PET_ITEM_FARMING_SKILL_BOOST_EPIC,1
+Brass Dye,DYE_COPPER,1
+Epic Farming Growth Boost,PET_ITEM_FARMING_SKILL_BOOST_EPIC,1
 Wild Strawberry Dye,DYE_WILD_STRAWBERRY,1
 Flowering Bouquet,FLOWERING_BOUQUET,0
 Delicate V,DELICATE;5,0

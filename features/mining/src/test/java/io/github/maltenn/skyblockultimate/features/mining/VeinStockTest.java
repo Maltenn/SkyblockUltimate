@@ -165,6 +165,25 @@ class VeinStockTest {
         assertEquals(A, stop(), "seen again with ore");
     }
 
+    /** Two materials lie side by side. The first one stays empty, and used to keep the second from being looked at. */
+    @Test
+    void anEmptyVeinDoesNotHideTheOneBesideIt() {
+        var stock = VeinStock.READING.running(game.session().values()).orElseThrow();
+        Vec3 beside = A.add(3, 0, 0);
+        blocks.clear();
+        commissions(JOB);
+        for (int i = 0; i < 4; i++) {
+            now += 500;
+            stock.check("Umber", A);
+            stock.check("Onyx", beside);
+        }
+        assertTrue(stock.out("Umber", A) && stock.out("Onyx", beside));
+        vein(beside, ONYX, 20);
+        wait(1);
+        assertFalse(stock.out("Onyx", beside), "in full view again");
+        assertTrue(stock.out("Umber", A));
+    }
+
     @Test
     void miningAtAVeinNoListKnowsKeepsTheRouteThere() {
         Vec3 unknown = new Vec3(200.5, 118, 268.5);

@@ -361,7 +361,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shulker colours](foraging.md#shulker-colours-foragingshulker_colors) | Boolean `foraging.shulker_colors_active` (rule applies here) and `foraging.shulker_colors_available` (renderer support) | `foraging.shulker_colors.enabled` defaults off. Under the same prefix, `hideonleaf` and `hideonsun` each take `off` or any vanilla dye and default to `magenta`. |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
-| [Fishing notices](combat-fishing.md#fishing-notices-fishingnotices) | Returned bucket and bait reminders | `fishing.notices.bucket` (on), `.light` (bait, always, off), `.sound` (off) |
+| [Fishing notices](combat-fishing.md#fishing-notices-fishingnotices) | Returned bucket, day and night | `fishing.notices.bucket` (on), `.light` (off, always), `.sound` (off) |
 | Banshee scream | Keep or mute while fishing in Backwater Bayou | `fishing.mute.banshee` (mute when Quieter fishing is enabled) |
 | [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) | Keep, thin or mute each sound group | `fishing.mute.enabled` (off), `.jade`, `.gifts`, `.dolphin`, `.gap_seconds`, `.zones` |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
@@ -400,6 +400,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.hunting_only`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Presents in the lobbies](combat-fishing.md#presents-in-the-lobbies-worldlobby_hunt) | December presents left in this lobby and the way to the next | `world.lobby_hunt` with `.markers`, `.max_markers`, `.beam` and `.line` |
 | [Guides for new players](guides-menu.md) | The step to do now, how far its place is | `world.guides` with `.way` and `.auto` |
+| [Quests and chapters](quests.md) | Next step of a quest or island chapter, how far its place is | `world.quests` with `.way` and `.auto` |
 | [Spider's Den relics](combat-fishing.md#spiders-den-relics-worldrelics) | Relic count, nearest missing relic and finds without a place | `world.relics` with `.markers`, `.max_markers`, `.beam`, `.show_found`, `.find_line` and `.sound` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
 | [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
@@ -2091,6 +2092,7 @@ Presents in the lobbies supply `world.lobby_present_found` (`lobby`, `found`, `t
 Wooden buttons supply `world.button_hit` (`index`, 0 when unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
 Montezuma's soul supplies `world.montezuma_piece` (`index`, 0 without a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
 [Guides](guides-menu.md) supply `world.guides_step_began` (`guide`, `step`, `number`) and `world.guides_finished` (`guide`).
+[Quests and chapters](quests.md) supply `world.quests_step_began` (`quest`, `step`) and `world.quests_finished` (`quest`).
 Spider's Den relics supply `world.relic_found` (`index`, `found`, `total`, `left`, optional `x`, `y`, `z`) and `world.relics_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`) and `world.warp_refused` (`warp`, `island`).

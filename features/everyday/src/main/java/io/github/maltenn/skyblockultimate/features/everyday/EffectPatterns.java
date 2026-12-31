@@ -91,6 +91,13 @@ final class EffectPatterns {
     private static final TextPattern FOOTER_HINT = TextPattern.of("effects.footer_hint",
             "Use \"/effects\" to see (?:them|the effects)!", "Use \"/effects\" to see them!",
             "Use \"/effects\" to see the effects!");
+    /**
+     * The same two facts in one line while no God Potion runs. The number holds effects we do not list, so it stays unread.
+     * Source: live recording 2026-12-29; VERIFIED
+     */
+    private static final TextPattern FOOTER_TOTAL = TextPattern.of("effects.footer_total",
+            "You have \\d{1,4} active effects?\\. Use \"/effects\" to see them!",
+            "You have 7 active effects. Use \"/effects\" to see them!");
     // Also tolerate a different article or stripped + and Wisdom symbols.
     /** Source: Feesh ConsumablesPublishers.kt; OBSERVED */
     static final TextPattern MOBY_DUCK_CONSUMED = TextPattern.anchored("effects.moby_duck_consumed", "Moby-Duck: Collector's Edition",
@@ -110,7 +117,7 @@ final class EffectPatterns {
             "SALT: Your Lushlilac has expired!");
     static final List<TextPattern> ALL = List.of(GOD, GAINED, GUMMY, CLEARED, MIXIN, EXPIRED,
             JYRRE, MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
-            REMAINING, ACTIVE, INFINITE, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT);
+            REMAINING, ACTIVE, INFINITE, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT, FOOTER_TOTAL);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
     /** Source: SkyHanni EffectApi.kt (tab.repellent, Pests widget); OBSERVED */
@@ -262,7 +269,8 @@ final class EffectPatterns {
                     continue;
                 }
                 // The footer's effects follow this line; "Cookie Buff" ends them.
-                if (!widget && FOOTER_HINT.compiled().matcher(line).matches()) continue;
+                if (!widget && (FOOTER_HINT.compiled().matcher(line).matches()
+                        || FOOTER_TOTAL.compiled().matcher(line).matches())) continue;
                 var match = TAB.compiled().matcher(line);
                 if (!match.matches()) active = widget;
                 else times.put(name(match.group("name")), seconds(match.group("time")));

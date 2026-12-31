@@ -26,4 +26,16 @@ class VisitorRewardsTest {
         assertTrue(match("SECRET PRIZE", names).isPresent());
         assertEquals(Optional.of("Music Rune I"), match("◆ Music Rune I", parse("Music Rune, Music Rune I")));
     }
+
+    /** Patch 0.28: a dye and a pet item of the default list have other names now, a saved list has the old ones. */
+    @Test
+    void renamedRewards() {
+        var saved = parse("Copper Dye, Farming Exp Boost");
+        for (var names : List.of(parse(String.join(", ", defaults())), saved)) {
+            assertTrue(match("Brass Dye", names).isPresent());
+            assertTrue(match("Epic Farming Growth Boost", names).isPresent());
+            assertTrue(match("Rare Farming Growth Boost", names).isEmpty());
+        }
+        assertEquals(match("Brass Dye", saved), match("Copper Dye", saved));
+    }
 }

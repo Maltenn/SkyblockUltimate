@@ -309,6 +309,7 @@ public final class CardIcons {
             Map.entry("world.enigma_souls", new Icon("SKYBLOCK_ENIGMA_SOUL", 0xB04FE0)),
             Map.entry("world.shiny_pigs", new Icon("SHINY_ORB|minecraft:porkchop", 0xFF9BD2)),
             Map.entry("world.guides", new Icon("minecraft:book", 0x7AA2F7)),
+            Map.entry("world.quests", new Icon("minecraft:writable_book", 0xE0AF68)),
             Map.entry("world.montezuma", new Icon("minecraft:pink_tulip", 0x8FB6FF)),
             Map.entry("world.relics", new Icon("minecraft:cobweb", 0xFF9F6B)),
             Map.entry("world.lobby_hunt", new Icon("WHITE_GIFT|minecraft:chest", 0xFF7A7A)),

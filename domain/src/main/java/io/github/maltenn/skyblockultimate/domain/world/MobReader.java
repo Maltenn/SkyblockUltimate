@@ -57,7 +57,7 @@ public final class MobReader {
             "(?!﴾ +Livid +7M[❤\\x{e010}] *﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
                     + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s\\x{24b6}-\\x{24e9}]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}\\x{24b6}-\\x{24e9}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
-                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Packmaster Soul|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
+                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Conjoined Brood|Packmaster|Packmaster Soul|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
                     + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
                     + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",

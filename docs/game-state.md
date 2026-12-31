@@ -3223,6 +3223,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `pet.dungeon.phoenix` | unverified | no reference |
 | `sidebar.dungeon.cleared` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
+| `sidebar.dungeon.keys` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
@@ -3859,6 +3860,8 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
 | `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Level-prefixed variant and its name |
 | `mob.combat.name_modifier` | OBSERVED | Skysoft SkyBlockMobNames.kt | Modifier before a mob's name, for whole-name highlights |
+| `mob.combat.dungeon_attribute` | VERIFIED | live recording 2026-12-29 (F5) | Attribute before a dungeon mob's name, for whole-name highlights: `Healthy Crypt Dreadlord` |
+| `mob.fishing.corrupted` | OBSERVED | Feesh EntityUtils.kt (captured tag) | Name of a corrupted creature between its marks: `aCorrupted Squida` |
 | `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
 | `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
 | `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
@@ -4184,7 +4187,7 @@ Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dunge
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
 | `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
-| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`, `☠⓿` and `☠❷` to `☠❾` in the recording of 2026-12-29. |
 | `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
 | `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
 | `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |
@@ -4717,3 +4720,22 @@ SkyHanni `BazaarApi.kt`.
 | `menu.bazaar.section` | observed | `Farming ➜ …` and the five other sections, with or without a page number, and `… ➜ Instant Buy` |
 | `menu.bazaar.button` | observed | `Buy Instantly`, `Sell Instantly`, `Create Buy Order`, `Create Sell Offer` |
 | `menu.bazaar.back` | observed | First line under Go Back: `To Bazaar` or `To Enchantments` |
+
+## Quests and island chapters (#1687)
+
+Read by `world.quests`; how it is used: [quests.md](quests.md).
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.world.chapters` | observed | Our recording of 2026-12-14 · `Chapters` |
+| `menu.world.quest_log` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Quest Log` |
+| `menu.world.chapter` | observed | Our recording of 2026-12-14 · `Chapter IV` on the menu of its island |
+| `lore.world.chapter_count` | observed | Our recording of 2026-12-14 · `28/38` |
+| `lore.world.chapters_closed` | observed | Our recording of 2026-12-14 · `Talk to Golemsmith Gabriel in the` |
+| `lore.world.quest_step` | observed | Our recordings of 2026-12-14 and 2026-12-30 · ` ✖ Kill an Arachne's Keeper.`; the mark decides, a done step can read `(0/512)` |
+| `lore.world.quest_step_more` | observed | Our recordings of 2026-12-14 and 2026-12-30 · the rest of a long step, indented further |
+| `lore.world.quest_started` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Started:` |
+| `chat.world.quest_objective_done` | observed | Our recording of 2026-12-30 · `  OBJECTIVE COMPLETE` |
+| `chat.world.quest_objective_name` | observed | Our recording of 2026-12-30 · `Quest: Smeltin' Time`, first line under the mouse, then the steps |
+| `menu.world.quests_completed` | unverified | no reference; only its button was recorded |
+| `lore.world.chapter_task_done` | unverified | no reference for the page of one chapter; `CLAIMED` from a video of the release day |

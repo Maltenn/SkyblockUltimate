@@ -53,6 +53,8 @@ record FrequentPetsGameTest(ClientGameTestContext context, TestSingleplayerConte
             press(panel(), "Bee");
             check.accept("Nothing is clicked with an item on the cursor", carried().contains("Griffin"));
 
+            // The click above lifted Griffin out of page 1, and a list that reads the menu again then forgets its place.
+            open(1);
             open(2);
             press(panel(), "Griffin");
             check.accept("A pet on another page turns the page " + carried(), carried().equals("Previous Page"));
