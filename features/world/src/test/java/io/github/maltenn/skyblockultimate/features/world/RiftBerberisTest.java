@@ -43,7 +43,7 @@ class RiftBerberisTest {
     @BeforeEach
     void boot(@TempDir Path dir) {
         game = ReplayHarness.withServices(dir, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.services().setParticles(new Particles() {
             public boolean available() { return true; }
             public Subscription watch(Set<String> ids) { return () -> {}; }
@@ -86,6 +86,7 @@ class RiftBerberisTest {
             public Optional<Vec3> feet() { return Optional.of(at); }
         });
         settings = game.kernel().settings();
+        settings.set(RiftBerberis.ORDER_ALERT, true);
         values = game.kernel().services().get(Values.class);
         held = values.publish(SkyblockValues.HELD_ITEM);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));

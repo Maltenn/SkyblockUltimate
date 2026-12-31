@@ -36,6 +36,13 @@ class SummonRosterTest {
     }
 
     @Test
+    void typeIconsBeforeTheOwner() {
+        var live = roster.update(List.of(new NameTag(1, "\uE084 Me's Tank Zombie 1.2M❤", here),
+                new NameTag(2, "[Lv5] \uE084\uE081 Me's Skeleton Master 500k/1M❤", here)), "Me", here, 0).live();
+        assertEquals(List.of("Skeleton Master", "Tank Zombie"), live.stream().map(SummonRoster.Summon::name).toList());
+    }
+
+    @Test
     void disappearanceWindow() {
         roster.update(List.of(new NameTag(1, "Me's Bat 1B❤", here.add(16, 0, 0))), "Me", here, 0);
         assertTrue(roster.update(List.of(), "Me", here, 3000).gone().isEmpty());

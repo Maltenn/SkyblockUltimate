@@ -38,8 +38,9 @@ public interface Alerts {
     }
 
     /**
-     * Local only. Shows a movable line above the action bar for {@code seconds}, falling back to chat. There is room
-     * for one: a line that comes while another has not been there long enough to read is shown after it, and dropped
+     * News in a few words. Local only. While small notices are off, as they are until the player turns them on, it is one
+     * quiet line in chat, like a {@link #notice}, and nothing at all when chat already says it. With them on it is a
+     * movable line above the action bar for {@code seconds}. There is room for one: a line that comes while another has not been there long enough to read is shown after it, and dropped
      * when it had to wait too long.
      */
     @Experimental
@@ -48,7 +49,16 @@ public interface Alerts {
     }
 
     /**
-     * The same line, at once and in place of any other. Only for these: a boss's move or another thing to react to
+     * The same line above the action bar, also while small notices are off. Only for what the player set up or turned on
+     * by name: their own timer, goal or rule, or a setting of its own that is off by default, also in every preset.
+     */
+    @Experimental
+    default void asked(String text, double seconds) {
+        line(text, seconds);
+    }
+
+    /**
+     * The same line, at once and in place of any other, also while small notices are off. Only for these: a boss's move or another thing to react to
      * within seconds, a countdown of seconds, danger to the player, and the answer to a key the player just pressed.
      */
     @Experimental
@@ -83,6 +93,18 @@ public interface Alerts {
     @Experimental
     default void toast(String title, String text, double seconds) {
         chat(title.isEmpty() ? text : title + ": " + text);
+    }
+
+    /**
+     * {@link #toast(String, String, double)} with a picture, for the result of something the player just finished.
+     *
+     * @param itemId the picture, or empty for the feature's own
+     * @param text what happened, one or two short lines with a line break between them
+     * @param best a new best: the card says so in the colour of a gain
+     */
+    @Experimental
+    default void toast(String itemId, String title, String text, boolean best, double seconds) {
+        toast(title, text.replace("\n", ", "), seconds);
     }
 
     /** Plays a sound to the player only. */

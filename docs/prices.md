@@ -72,11 +72,21 @@ lowest BIN per item (per single item for stacks) and replaces the release asset.
 display data only and is not signed; a broken file leaves the last good prices in place, with their age.
 
 **Prices of their own** (Marc, 2026-12-28, #1578): a New Year Cake is priced by its year (`NEW_YEAR_CAKE;441`) and a pet with a
-skin by that skin (`LION;4@LION_WHITE`, with `+100` and `+200` after it for trained ones). `Prices.exactKey(item)` gives that key while one
-like it was listed lately, else the ordinary `priceKey`, and the tooltip then says "Price for any year" or shows the skin as
-not counted. `value`, tooltips, the auction checks, listing prices, trades and the estimate use it. Things counted by kind
-(drops, trackers, the net worth of stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
+skin by that skin (`LION;4@LION_WHITE`). **A pet from level 100 or 200 on is priced by those that reached it**
+(`LION;4+100`, `LION;4@LION_WHITE+100`; since 2026-12-30 in every value, before only in the listing price): the plain key is
+the price of a level 1 pet, and of 149 pets with both prices on 2026-12-30 133 cost over 10% more trained, half of them 2.75 times as
+much. `Prices.copyKey(item)` says what the copy is, always the same for the same item: remember items by it.
+`Prices.exactKey` finds the nearest key that has a price, of all lists the pet belongs to the dearest, and falls back to
+the ordinary `priceKey`; the tooltip then says "Price for any year", "Price for any level" or shows the skin as
+not counted. `value`, tooltips, the auction checks, listing prices, trades, the net worth and the estimate use it. Between level 2 and 99
+the price is still one of any level. Things counted by kind (drops, trackers, stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
 hats, potions, tool levels and shiny items could follow.
+
+**One seller's dream is no value** (2026-12-30). When the last ordinary copy sells, the lowest BIN is what somebody dreams of: a Bait
+Ring at 300M (usually 460k), Hardened Diamond Boots at 36.7M (200k). `Prices.usualBin` is the lowest BIN, or the usual price of the last day and
+three days (the higher median) when the lowest BIN is over twice that; `usualClean` treats the price of a copy without
+upgrades the same way against `usualBin`. `value`, `valueOf`, `worth`, the estimate, craft profits and the net worth use them. The row
+"Lowest BIN" and the listing price still show the real one, with the averages beside it. Without averages nobody can tell.
 
 **Prices of upgraded copies** (Marc, 2026-12-30). The cheapest copy of an item is mostly a bare one. The job also publishes the
 cheapest copy with a Recombobulator (`REAPER_ORB+RECOMB`), with five or ten stars (`HYPERION+5STAR`, `+10STAR`) and with both
@@ -227,12 +237,12 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
-| `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
+| `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap with the level it would be (**Level 137 without the limit**, each level at the cost of the last one, as a Golden Dragon goes on) | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min`, `.sought` |
 | `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, a guard on keepers (off by default), value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
-| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
+| `items.slot_text` | Pet level (small, none on a maxed pet), dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
@@ -244,7 +254,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
-| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, worn mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, last equipped mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
@@ -455,11 +465,15 @@ equipment labels use the top piece in the column. Loadouts show the helmet and p
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
 the wardrobe while the Wardrobe's own list is off.
 
-The worn set is tinted and favorites have gold numbers. Locked and uncustomized slots
-get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the loadout
-number and pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
-These are last-seen readings per profile, retained across restarts. A change outside these
-menus can leave them out of date.
+The Wardrobe tints the worn set. Loadouts tints the last loadout equipped and ticks it in the list. Favorites have gold numbers. Locked and uncustomized slots
+get no number. The card "Armor set and loadout" shows the last known armor number and piece, then the last loadout
+number and saved pet (or its label); each row names its menu. It wakes after slot changes and on the HUD details key.
+These readings persist per profile across restarts. Changing armor by hand leaves the last loadout marked.
+
+In patch 0.28 even the last equipped icon still offers equip. The chat confirmation supplies the number
+even with the menu closed. Its label and pet stay absent until known. A locked or unused icon clears
+its mark. An edit hint without an equip hint remains a fallback if that older layout returns.
+The reopened menu separately shows the active pet (slot 21), current Power Stone (27) and tuning (36).
 
 Type `/wd ` or `/wardrobe ` to see page suggestions, initially 1–3. Each tooltip lists up to
 three labels and a count of remaining sets. The equipped page ranks first, then pages with
@@ -479,7 +493,9 @@ exclude locked sets. Labels and the pet name are text.
 
 Each trigger carries `from`, `to` and `label`. Loadouts also carries `pet`. A rule could show
 a slayer card when `to` is 7. Only a change between two known numbers fires. Learning the
-first number, restoring a profile and the first reading of each menu after a switch are silent.
+first number, restoring a profile and the first menu snapshot after a switch are silent.
+A confirmed swap to a different known number fires once, even before a menu opens. Missing label
+and pet fields in the trigger are empty. Filling them in, repeating the same number or warping stays silent.
 
 ### Settings
 
@@ -504,11 +520,12 @@ ten command keys by replacing 1 with its number. Select the set yourself in the 
 
 - Capture every Armor Sets and Equipment Sets page to confirm selector names, states and
   the four pieces above each selector.
-- All nine icons in our first Loadouts capture offer equip and edit. An edit hint without
-  the equip hint is an **unverified inference** for equipped. Check lore, glint and name.
+- Rename a loadout, left-click its icon and record the exact confirmation. Check the tick after reopening.
+  We assume the message repeats the exact icon name within two seconds of the click. Equipment messages
+  starting with `You equipped a ` or `You equipped an ` never count as a renamed loadout.
 - Capture locked and uncustomized wording, and confirm numbering by name on Loadouts pages 2 and 3.
 - Check `/wd <page>` and `/wardrobe <page>` after the redesign, and whether `/loadouts` or an
-  equipment command takes a page. Watch for a chat line confirming each swap.
+  equipment command takes a page. Check the chat confirmation for equipment sets.
 
 Use `/sbu record`, open `/wd`, visit all three pages, equip a different set and reopen.
 Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages and try
@@ -759,7 +776,10 @@ An overpriced BIN also marks the buy button. Confirm Purchase needs a BIN view w
 60 seconds and a matching item ID and name. A recognised confirmation cost must agree,
 otherwise the comparison is suppressed. Without a cost line it uses the remembered
 price. An overpriced confirmation marks the Confirm button and shows **Check before you
-confirm**. All warnings are local. This feature never sends anything to the server,
+confirm** on the card. From 100,000 coins too much on, the tooltip of the button that buys begins with
+**You pay 12M more than the lowest BIN of 40M**, on both pages: where the player looks before the click.
+There is no question and no big message (Marc, 2026-12-30, few questions, no needless pop-ups; big text
+lies behind an open menu anyway). All warnings are local. This feature never sends anything to the server,
 blocks or delays a purchase, or clicks for you.
 
 ### Values and triggers
@@ -779,9 +799,8 @@ name and positive discount when available. View and confirmation add `items.ah_c
 
 Under `items.ah_compare.`, `slots`, `percent_text`, `tooltip`, `panel`, `classic`, `pets`,
 `upgrades` and `own` default on. `cheap_percent` defaults to 15 (5–90), `over_percent`
-to 25 (5–500) and `max_age_hours` to 12 (1–48). `alert` shows a local title once at
-Confirm Purchase by default; the listing before it only gets its colour and card, and the trigger
-still fires for both. `sound` adds a ping and defaults off.
+to 25 (5–500) and `max_age_hours` to 12 (1–48). `alert` (on) is the line on
+the button. The trigger fires for both pages, also below 100,000 coins. `sound` adds a ping at Confirm Purchase and defaults off.
 
 ### Not verified yet
 
@@ -1519,7 +1538,7 @@ has names alone the card lists them with “Points not shown here”. The hover 
 beside the tooltip. An optional HUD card below Accessory Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
-Loadouts shows the tuning of the worn loadout as `Your tuning:`, which refreshes the split without
+Loadouts shows the current tuning as `Your tuning:`, which refreshes the split without
 a visit to Maxwell. A loadout's own page names its template. Once Stats Tuning and that page have been
 seen, hovering the loadout lists the template's stats (`items.tuning.loadouts`).
 
@@ -2698,7 +2717,7 @@ Using an item, Quick Craft, salvage and trades ask nothing: `items.protect_use`,
 
 The `sell` switch defaults on, `salvage` and `trade` off. NPC sales also warn when the NPC pays
 strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
-`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). Both quotes must be known for this check. For example,
+`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). A lower `min_value` also asks about a sale that loses at least that much. Both quotes must be known for this check. For example,
 selling 250 gems worth 5,000 each at 1,000 each loses exactly 1M coins and triggers a warning.
 
 The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in
@@ -4947,6 +4966,29 @@ No trigger.
 Check whether Hypixel resets the saved preference on join or warp. Check the centred
 layout and side panels with REI, JEI and Skyblocker installed. A resource pack that paints the
 strip under the grid would show that strip twice where the grid was, in the vanilla look only.
+
+## Most used pets (`items.frequent_pets`)
+
+A list beside the Pets menu with the pets you summon most, the most used first (Marc, 2026-12-30). One click on a row summons that
+pet. The pet that is out says **Equipped** and is no button.
+
+| Setting | Default | What |
+| --- | --- | --- |
+| `items.frequent_pets.enabled` | on | The list. The one feature that clicks for you and starts on ([rule 1](research/hypixel-rules.md#5-design-rules-derived-see-architecturemd-10)) |
+| `items.frequent_pets.rows` | 5 (1 to 14) | Pets in the list |
+
+**What counts:** a click on a pet in the menu that the game answers with "You summoned your ...!" within 5 seconds. Autopet does not
+count. A use is worth half after 14 days, so the list follows what you do now. While it is short, your favorites (⭐) fill it. Each
+profile keeps its own list, by the pet itself: two Bees are two rows.
+
+**What a click does:** one left click by the game on that pet's slot, only while the slot still holds that pet. A second click within a
+second is dropped, or it would put the pet away. A pet on another page says **Page 2**: that click turns one page towards it, the next
+one summons it. It is never two clicks for one of yours. With an item on the cursor nothing happens.
+
+On the pets themselves (`items.slot_text`): the level is half the size and a maxed pet has none (level 100, or 200 for the Golden, Jade and Rose Dragon). The two
+letters top left were the held item (GB Green Bandana, MR Minos Relic); they are off by default now: `items.slot_text.pet_item`.
+
+Not tried on the live server yet. The menu text comes from our live recording of all pages of the menu.
 
 ## Turn pages by key (`items.page_keys`)
 

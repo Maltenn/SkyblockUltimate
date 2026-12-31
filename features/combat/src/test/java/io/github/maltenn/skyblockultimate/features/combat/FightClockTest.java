@@ -22,13 +22,13 @@ class FightClockTest {
         arm(REV);
         quest(REV, SlayerTracker.SLAY, 1000);
         assertTrue(clock.running(1000).orElseThrow().clean());
-        assertEquals(312, clock.slain(1312).orElseThrow().millis());
+        assertEquals(300, clock.slain(1312).orElseThrow().millis());
         quest(REV, "2/10 Kills", 1313);
         clock.ownBoss(2, Optional.empty(), 1400);
         quest(REV, SlayerTracker.SLAY, 2400);
         var next = clock.slain(2550).orElseThrow();
         assertTrue(next.clean());
-        assertEquals(1150, next.millis());
+        assertEquals(1200, next.millis());
         assertTrue(clock.slain(2551).isEmpty());
     }
 
@@ -44,7 +44,7 @@ class FightClockTest {
             quest(REV, SlayerTracker.SLAY, 20 + delay);
             var result = clock.slain(3020).orElseThrow();
             assertFalse(result.clean());
-            assertEquals(delay == 2000 ? 3000 : 999, result.millis());
+            assertEquals(delay == 2000 ? 3000 : 1000, result.millis());
         }
     }
 
@@ -76,13 +76,39 @@ class FightClockTest {
             clock.ownBoss(2, Optional.empty(), 400);
             clock.bossDied(2, 500);
             clock.bossDied(3, 600);
-            assertEquals(delay == 3000 ? 400 : 3401, clock.slain(500 + delay).orElseThrow().millis());
+            assertEquals(delay == 3000 ? 400 : 3400, clock.slain(500 + delay).orElseThrow().millis());
         }
         arm(REV);
         clock.ownBoss(1, Optional.empty(), 100);
         clock.bossDied(1, 200);
         clock.ownBoss(2, Optional.empty(), 300);
         assertEquals(300, clock.slain(400).orElseThrow().millis());
+    }
+
+    @Test
+    void countsFromTheBossItselfToItsEmptyNameTag() {
+        // The order of Marc's 178 kills on 2026-12-30: sidebar, body 0.9 s later, tag at 0, message 1.4 s later.
+        arm("Revenant Horror V");
+        quest("Revenant Horror V", SlayerTracker.SLAY, 1000);
+        clock.ownBoss(1, Optional.of("02:59"), 1900);
+        clock.health(1, 10_000_000, 1900);
+        clock.ownBoss(1, Optional.of("02:58"), 2500);
+        clock.health(1, 0, 3800);
+        clock.health(1, 0, 4500);
+        clock.bossDied(1, 4800);
+        var fight = clock.slain(5200).orElseThrow();
+        assertTrue(fight.clean());
+        assertEquals(1900, fight.millis());
+    }
+
+    @Test
+    void healthThatComesBackWasNoDeathAndABossSeenLateKeepsTheSidebarStart() {
+        arm(REV);
+        quest(REV, SlayerTracker.SLAY, 1000);
+        clock.ownBoss(1, Optional.empty(), 3001);
+        clock.health(1, 0, 4000);
+        clock.health(1, 500, 4100);
+        assertEquals(4000, clock.slain(5000).orElseThrow().millis());
     }
 
     @Test
@@ -123,4 +149,24 @@ class FightClockTest {
         assertTrue(clock.slain(30_200).orElseThrow().clean());
     }
 
+    @Test
+    void theTagMovingToAnotherIdAtZeroHealthKeepsTheEnd() {
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 1000);
+        clock.health(1, 0, 2400);
+        clock.ownBoss(2, Optional.empty(), 3000);
+        clock.health(2, 0, 3000);
+        assertEquals(1400, clock.running(3400).orElseThrow().millis());
+        assertEquals(1400, clock.slain(3800).orElseThrow().millis());
+    }
+
+    @Test
+    void aNewBodyWithHealthGoesOnFighting() {
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 1000);
+        clock.health(1, 0, 2400);
+        clock.ownBoss(2, Optional.empty(), 3000);
+        clock.health(2, 500, 3000);
+        assertEquals(2800, clock.slain(3800).orElseThrow().millis());
+    }
 }

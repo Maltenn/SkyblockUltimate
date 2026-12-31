@@ -97,6 +97,10 @@ public final class MomentLayer {
         Map<VanillaElement, Rect> parts = host.places(width, height);
         Rect action = parts.get(VanillaElement.ACTION_BAR);
         float ceiling = Math.min(height - 72, action == null ? height : action.y()) - 3;
+        Rect stats = VanillaMover.moved(VanillaElement.HEALTH_AND_FOOD) ? null : parts.get(VanillaElement.HEALTH_AND_FOOD);
+        if (stats != null) {
+            ceiling = Math.min(ceiling, stats.y() - 36); // a larger bar pushes up what is written over it
+        }
         Rect line = host.runtime().onScreen(LINE) ? host.card(LINE) : null;
         if (line != null && line.y() > height / 2f) {
             ceiling = Math.min(ceiling, line.y() - 3);
@@ -141,8 +145,9 @@ public final class MomentLayer {
             int height) {
         Digits digits = Digits.of(UiFonts.smooth() ? 38 : 27);
         float number = digits.width(moment.after());
-        float size = MomentPlace.hitScale(width, number);
-        float left = MomentPlace.hitLeft(width, number);
+        float own = Sizes.of(Sizes.BEST_HIT);
+        float size = MomentPlace.hitScale(width, number * own) * own;
+        float left = MomentPlace.hitLeft(width, number * own);
         float shown = number * size;
         // The words stand 8 over the middle of the screen, the number on them.
         float words = height / 2f - 8;

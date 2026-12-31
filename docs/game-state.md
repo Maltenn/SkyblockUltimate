@@ -790,6 +790,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.drill_fuel` | observed | SkyblockTweaks ActionBarTransformer.java · `2,345/10k Drill Fuel`. Only to leave it out of the line above the hotbar |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
+| `actionbar.gain` | verified | testkit recordings/live · `+12 Undead Essence`, `+3 Wither Essence`. Left out of the line above the hotbar |
+| `actionbar.bare_stat` | unverified | no reference. A number with only one of Hypixel's icon glyphs behind it, `10` and a glyph (screenshot of 2026-12-30, which may also be `10ᝐ`). Left out of the line above the hotbar |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
 | `cooldowns.lore_mana` | observed | `Mana Cost: 20` · Skyblocker ItemAbility.java, live recording 2026-12-17 |
 | `cooldowns.lore_cooldown` | observed | `Cooldown: 3s`, `Cooldown: 0.5s` · Skyblocker ItemAbility.java |
@@ -1468,7 +1470,9 @@ target the keys after domain catalogue registration. Until then the reader uses 
 | `menu.wardrobe.selector` | verified | SkyHanni AbstractWardrobeApi.kt and `2026-12-17_15-08-49.jsonl` (25376, 25728), `2026-12-17_15-46-38.jsonl` (8214) · `Slot 10: Ready`, `Slot 3: Equipped`. Empty and Locked remain UNVERIFIED (no reference) |
 | `menu.loadout.icon` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, "Loadout 1" to "Loadout 12") (audit 2026-12-21) · `Loadout 7` |
 | `menu.loadout.locked` | observed | SBO LoadoutKeybinds.kt · `Loadout 12 Locked` |
-| `menu.loadout.equip_hint` | observed | SkyHanni LoadoutApi.kt · `Left-click to equip!` |
+| `menu.loadout.equip_hint` | verified | silent recordings 2026-12-30 · `Left-click to equip!` stays on every usable icon |
+| `chat.loadout.equipped` | observed | live recording 2026-12-30 (silent capture, three swaps) · `You equipped Loadout 1!`, `You equipped Loadout 2!`, `You equipped Loadout 3!` |
+| `chat.loadout.renamed` | unverified | no reference · `You equipped Mining!` requires an exact icon name and a left click within two seconds |
 | `menu.loadout.edit_hint` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, every loadout icon) (audit 2026-12-21) · `Right-click to edit` |
 | `menu.loadout.unused` | observed | SkyHanni LoadoutApi.kt · `You must customize this loadout first!`, `This loadout has to be customized first.` |
 
@@ -1480,8 +1484,8 @@ The shared signed stat reader handles `Health: +320 (+40) (+7) (+1,141.56)`,
 `Mining Speed: +290 (+60) (+150)`, `Crit Chance: +15% (+15%) (+22.95%)` and
 `Sea Creature Chance: +2.5%`. Ignore unsigned `Gear Score: 850 (2882)`.
 `wd <page>` is UNVERIFIED (SkyOcean WardrobeItemSource.kt). Both loadout names supply `number`. Helmet and pet come from `loreValue`.
-An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
-demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+Chat gives the last equipped number. An edit hint alone remains a fallback from SkyHanni LoadoutApi.kt.
+Equipment confirmations with `a` or `an` are excluded. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
 
 ## Equipment beside the inventory (#445)
 
@@ -2663,7 +2667,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.essence_menu` | observed | `Your Essence`, `Essence Guide` · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.essence_owned` | observed | `You currently own 2,275` (amount made up) · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.choose_pet` | observed | `Choose Pet`, `(1/3) Choose Pet` · Skyblocker ChoosePetLevelAdder.java |
-| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger`, `[Lvl 200] [122✦] Golden Dragon` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.pet_exception` | observed | `Except if:` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.bingo_card` | observed | `Bingo Card` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
@@ -3219,6 +3223,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `pet.dungeon.phoenix` | unverified | no reference |
 | `sidebar.dungeon.cleared` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
+| `sidebar.dungeon.keys` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
@@ -3459,6 +3464,7 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
 | `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
 | `menu.pets.page` | verified | testkit recordings/live, without a search · `(1/3) Pets`; SkyHanni also has `Pets (1/3)` |
+| `menu.pets.summon` | verified | testkit recordings/live, every pet not equipped · `Left-click to summon!` |
 
 ## Pet leveling (#580)
 
@@ -3854,6 +3860,8 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
 | `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Level-prefixed variant and its name |
 | `mob.combat.name_modifier` | OBSERVED | Skysoft SkyBlockMobNames.kt | Modifier before a mob's name, for whole-name highlights |
+| `mob.combat.dungeon_attribute` | VERIFIED | live recording 2026-12-29 (F5) | Attribute before a dungeon mob's name, for whole-name highlights: `Healthy Crypt Dreadlord` |
+| `mob.fishing.corrupted` | OBSERVED | Feesh EntityUtils.kt (captured tag) | Name of a corrupted creature between its marks: `aCorrupted Squida` |
 | `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
 | `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
 | `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
@@ -4179,7 +4187,7 @@ Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dunge
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
 | `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
-| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`, `☠⓿` and `☠❷` to `☠❾` in the recording of 2026-12-29. |
 | `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
 | `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
 | `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |
@@ -4712,3 +4720,22 @@ SkyHanni `BazaarApi.kt`.
 | `menu.bazaar.section` | observed | `Farming ➜ …` and the five other sections, with or without a page number, and `… ➜ Instant Buy` |
 | `menu.bazaar.button` | observed | `Buy Instantly`, `Sell Instantly`, `Create Buy Order`, `Create Sell Offer` |
 | `menu.bazaar.back` | observed | First line under Go Back: `To Bazaar` or `To Enchantments` |
+
+## Quests and island chapters (#1687)
+
+Read by `world.quests`; how it is used: [quests.md](quests.md).
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.world.chapters` | observed | Our recording of 2026-12-14 · `Chapters` |
+| `menu.world.quest_log` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Quest Log` |
+| `menu.world.chapter` | observed | Our recording of 2026-12-14 · `Chapter IV` on the menu of its island |
+| `lore.world.chapter_count` | observed | Our recording of 2026-12-14 · `28/38` |
+| `lore.world.chapters_closed` | observed | Our recording of 2026-12-14 · `Talk to Golemsmith Gabriel in the` |
+| `lore.world.quest_step` | observed | Our recordings of 2026-12-14 and 2026-12-30 · ` ✖ Kill an Arachne's Keeper.`; the mark decides, a done step can read `(0/512)` |
+| `lore.world.quest_step_more` | observed | Our recordings of 2026-12-14 and 2026-12-30 · the rest of a long step, indented further |
+| `lore.world.quest_started` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Started:` |
+| `chat.world.quest_objective_done` | observed | Our recording of 2026-12-30 · `  OBJECTIVE COMPLETE` |
+| `chat.world.quest_objective_name` | observed | Our recording of 2026-12-30 · `Quest: Smeltin' Time`, first line under the mouse, then the steps |
+| `menu.world.quests_completed` | unverified | no reference; only its button was recorded |
+| `lore.world.chapter_task_done` | unverified | no reference for the page of one chapter; `CLAIMED` from a video of the release day |

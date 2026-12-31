@@ -52,7 +52,7 @@ class QuietDefaultsTest {
     }
 
     @Test
-    void aFirstSlayerQuestHasOneBanner() {
+    void aFirstSlayerQuestHasTwoSmallCards() {
         chat("  SLAYER QUEST STARTED!");
         for (int xp : List.of(0, 50, 100, 140, 150)) {
             now = now.plusSeconds(5);
@@ -63,7 +63,8 @@ class QuietDefaultsTest {
         game.ticks(20);
         chat("  NICE! SLAYER BOSS SLAIN!");
         chat("  LVL UP! ➜ Zombie Slayer LVL 1");
-        assertEquals(List.of("title Boss spawned!", "sound WARNING"), game.alerts());
+        assertEquals(List.of("card Boss spawned: Revenant Horror I", "sound WARNING",
+                "card Revenant I slain: Quest 45s · first time, Boss 20.0s · first time"), game.alerts());
         assertTrue(lines.size() <= 4, lines.toString());
     }
 
@@ -94,7 +95,7 @@ class QuietDefaultsTest {
         lines.clear();
         chat("☬ The Superior Dragon has spawned!");
         game.ticks(20);
-        assertEquals(List.of("sound BELL", "title SUPERIOR DRAGON", "sound MOB"), game.alerts());
+        assertEquals(List.of("sound BELL", "card Superior Dragon: Just spawned", "sound MOB"), game.alerts());
         assertEquals(List.of(), lines);
     }
 

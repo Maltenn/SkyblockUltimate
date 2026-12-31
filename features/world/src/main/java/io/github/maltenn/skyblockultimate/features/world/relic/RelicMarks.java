@@ -17,8 +17,8 @@ final class RelicMarks implements AutoCloseable {
     static final int COLOR = 0xFFFF9F6B;
     private static final int DIM = 0x80A9B1D6;
 
-    /** @param guide whether the player looks for relics: then it is a destination, and may shine through a near wall */
-    record Mark(Relic relic, boolean ticked, boolean guide, boolean near, boolean beam) {}
+    /** @param guide whether the player looks for relics: then it is a destination, and may show through walls */
+    record Mark(Relic relic, boolean ticked, boolean guide, boolean beam) {}
 
     private final WorldShapes.Handle shapes;
     private final Waypoints waypoints;
@@ -29,6 +29,7 @@ final class RelicMarks implements AutoCloseable {
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.style(Relics.MARK);
     }
 
     void show(String island, List<Mark> marks) {
@@ -39,7 +40,7 @@ final class RelicMarks implements AutoCloseable {
         for (Mark mark : marks) {
             Relic r = mark.relic;
             int color = mark.ticked ? DIM : COLOR;
-            boolean through = mark.guide && mark.near;
+            boolean through = mark.guide;
             next.add(new Shape.Outline(Box.block(r.x(), r.y(), r.z()), color, false, through));
             if (mark.ticked) continue;
             next.add(new Shape.Label(r.center().add(0, 1.2, 0), "Relic", color, through, true));

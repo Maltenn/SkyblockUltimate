@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -52,6 +53,7 @@ public final class Montezuma implements Feature {
     private static final String PREFIX = "world.montezuma.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
 
     static final ValueKey<Long> FOUND = ValueKey.of("world.montezuma_found", Long.class);
@@ -63,8 +65,6 @@ public final class Montezuma implements Feature {
     static final String DETECTOR = "DEAD_CAT_DETECTOR";
     static final int COLOR = 0xFF8FB6FF;
     static final long LASTS = Duration.ofMinutes(30).toMillis();
-    /** How far marks shine through walls. */
-    private static final int NEAR = 48;
     /** A detector's count that rose in the hand this shortly before the chat line has that piece already. */
     private static final long SAME_PIECE = 3000;
     /** Until when this profile is looking for pieces. */
@@ -106,6 +106,7 @@ public final class Montezuma implements Feature {
         clock = context.service(InstantSource.class);
         UNTIL.open(context);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Piece::center, Piece::distance, true);
         line = new LeadLine(context);
@@ -236,13 +237,12 @@ public final class Montezuma implements Feature {
         else distance.set(Math.round(next.distance(feet) * 10) / 10.0);
         view.set(new View(book.found(), book.unknown(), next == null ? "" : next.zone(),
                 next == null ? 0 : Math.round(next.distance(feet)), next == null ? "" : next.hint()));
-        draw(next == null || !settings.get(MARKERS) ? List.of() : mark(feet, next));
+        draw(next == null || !settings.get(MARKERS) ? List.of() : mark(next));
     }
 
-    private List<Shape> mark(Vec3 feet, Piece next) {
-        boolean near = next.distance(feet) <= NEAR;
+    private List<Shape> mark(Piece next) {
         var marks = new ArrayList<Shape>();
-        marks.add(new Shape.Outline(Box.block(next.x(), next.y(), next.z()), COLOR, false, near));
+        marks.add(new Shape.Outline(Box.block(next.x(), next.y(), next.z()), COLOR, false, true));
         marks.add(new Shape.Label(next.center().add(0, 1.2, 0), "Montezuma", COLOR, true, true));
         if (settings.get(BEAM)) marks.add(new Shape.Beam(next.center(), COLOR));
         return marks;

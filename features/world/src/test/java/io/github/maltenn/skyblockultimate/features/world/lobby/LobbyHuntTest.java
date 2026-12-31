@@ -42,6 +42,8 @@ class LobbyHuntTest {
     void boot() {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(LobbyHunt.MARK, "both");
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.kernel().services().get(Triggers.class).listen(LobbyHunt.FOUND, finds::add);
@@ -87,6 +89,7 @@ class LobbyHuntTest {
         chat(FOUND);
         assertEquals(new LobbyCard(39, card().orElseThrow().nearest(), "", 0), card().orElseThrow());
         assertEquals(3, all(Shape.Outline.class).size());
+        assertTrue(all(Shape.Outline.class).stream().allMatch(Shape.Outline::throughWalls), "at any distance");
         assertEquals(1, all(Shape.Beam.class).size());
         assertEquals(1, all(Shape.Guide.class).size());
         var place = LobbyPlaces.BUNDLED.in("lobby").get(1);

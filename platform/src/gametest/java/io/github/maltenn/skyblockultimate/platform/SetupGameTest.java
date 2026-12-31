@@ -1,20 +1,25 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.hud.PartSizes;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -146,7 +151,7 @@ final class SetupGameTest {
         point(new Rect(20, 200, 1, 1));
         context.waitTicks(3);
         check.accept("setup: moving away takes it off", "badge".equals(get(Appearance.CARD_LOOK)));
-        click(tour(t -> t.optionRect("Style", "Tiles")));
+        pick("Style", "Tiles");
         check.accept("setup: a click keeps it", "tiles".equals(own(Appearance.CARD_LOOK)));
         hold(tour(t -> t.hitRect("Compare")));
         context.waitTicks(3);
@@ -158,27 +163,27 @@ final class SetupGameTest {
         click(tour(t -> t.hitRect("Reset")));
         check.accept("setup: Reset puts the part back", "badge".equals(own(Appearance.CARD_LOOK)));
 
-        Rect solid = tour(t -> t.optionRect("Opacity", ""));
-        hold(new Rect(solid.x() + solid.width() / 2, solid.y() + 12, 1, 1));
+        Rect solid = reveal("Opacity", "");
+        hold(new Rect(solid.x() + solid.width() / 2, solid.y() + solid.height() / 2, 1, 1));
         release();
         check.accept("setup: the opacity moves", own(Appearance.CARD_OPACITY) != 71L);
-        hold(new Rect(solid.x() + 3 + (solid.width() - 6) * 0.71f, solid.y() + 12, 0, 0));
+        hold(new Rect(solid.x() + 3 + (solid.width() - 6) * 0.71f, solid.y() + solid.height() / 2, 0, 0));
         release();
         check.accept("setup: the look's own opacity can be reached", own(Appearance.CARD_OPACITY) == 71L);
         check.accept("setup: holiday edges are on until switched off", own(Appearance.SEASON));
         point(new Rect(1, 1, 1, 1));
         shot("cards-holiday");
-        click(tour(t -> t.optionRect("Holiday card edges", "")));
+        pick("Holiday card edges", "");
         check.accept("setup: the holiday edges are off", !own(Appearance.SEASON));
         for (String style : List.of("One line", "Ring", "Big number", "Tiles", "No panel")) {
-            click(tour(t -> t.optionRect("Style", style)));
+            pick("Style", style);
             point(new Rect(1, 1, 1, 1));
             shot("cards-docked-" + style.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
         }
         check.accept("setup: without a panel the shadow stands where the opacity was", tour(t -> t.optionRect("Opacity", "")).width() == 0
                 && tour(t -> t.optionRect("Drop shadow", "")).width() > 0);
-        Rect dark = tour(t -> t.optionRect("Drop shadow", ""));
-        hold(new Rect(dark.x() + 1, dark.y() + 12, 1, 1));
+        Rect dark = reveal("Drop shadow", "");
+        hold(new Rect(dark.x() + 1, dark.y() + dark.height() / 2, 1, 1));
         release();
         check.accept("setup: the shadow goes away", own(Appearance.DROP_SHADOW) == 0L);
         point(new Rect(1, 1, 1, 1));
@@ -188,18 +193,18 @@ final class SetupGameTest {
 
         // A design switches on the area it needs, and the game's own switches it off.
         go("tab");
-        click(tour(t -> t.optionRect("Style", "Vanilla")));
+        pick("Style", "Vanilla");
         check.accept("setup: the game's own tab list", !own(VanillaStyle.TAB_LIST));
         shot("tab-game");
-        click(tour(t -> t.optionRect("Style", "Three numbers")));
+        pick("Style", "Three numbers");
         check.accept("setup: a design brings our tab list back", own(VanillaStyle.TAB_LIST)
                 && "numbers".equals(own(VanillaStyle.TAB_DESIGN)));
         shot("tab-numbers");
-        click(tour(t -> t.optionRect("Style", "Side strip")));
+        pick("Style", "Side strip");
         shot("tab-strip");
         click(tour(t -> t.hitRect("Reset")));
         go("text");
-        click(tour(t -> t.optionRect("Color", "Tide")));
+        pick("Color", "Tide");
         point(new Rect(1, 1, 1, 1));
         shot("color-tide");
         go("screens");
@@ -209,16 +214,16 @@ final class SetupGameTest {
         go("text");
         click(tour(t -> t.hitRect("Reset")));
         go("notices");
-        click(tour(t -> t.optionRect("Small notices", "Unroll")));
+        pick("Small notices", "Unroll");
         check.accept("setup: a design switches the notices on", own(AlertCenter.CARDS) && "unroll".equals(own(AlertCenter.DESIGN)));
         context.waitTicks(8);
         shot("notices-unroll");
-        click(tour(t -> t.optionRect("Boss bars", "Inside")));
-        click(tour(t -> t.optionRect("Small notices", "Card")));
+        pick("Boss bars", "Inside");
+        pick("Small notices", "Card");
         context.waitTicks(8);
         shot("notices-card-inside");
         for (String drop : List.of("Party", "Door")) {
-            click(tour(t -> t.optionRect("New drop", drop)));
+            pick("New drop", drop);
             check.accept("setup: a new drop as " + drop, drop.toLowerCase(java.util.Locale.ROOT).equals(own(Looks.NEW_DROP)));
             context.waitTicks(40);
             shot("notices-drop-" + drop.toLowerCase(java.util.Locale.ROOT));
@@ -227,74 +232,75 @@ final class SetupGameTest {
         point(tour(t -> t.optionRect("New drop", "Door")));
         context.getInput().scroll(-20);
         context.waitTicks(3);
-        click(tour(t -> t.optionRect("Best hit", "Off")));
+        pick("Best hit", "Off");
         check.accept("setup: the last row is reached by scrolling", "off".equals(own(Looks.BEST_HIT)));
-        click(tour(t -> t.optionRect("Best hit", "Heavy")));
+        pick("Best hit", "Heavy");
         context.waitTicks(16);
         shot("notices-best-hit");
         click(tour(t -> t.hitRect("Reset")));
         check.accept("setup: Reset takes the notices away", !own(AlertCenter.CARDS));
         go("screens");
         for (String design : List.of("Bottom row", "Only words", "Vanilla")) {
-            click(tour(t -> t.optionRect("Title screen", design)));
+            pick("Title screen", design);
             shot("screens-" + design.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
         }
         check.accept("setup: the game's own title screen", !own(Appearance.VANILLA_MENUS));
-        click(tour(t -> t.optionRect("Settings list", "One block")));
+        pick("Settings list", "One block");
         shot("screens-block");
         click(tour(t -> t.hitRect("Reset")));
         go("way");
         for (String style : List.of("Role strip", "Arrow block", "Card")) {
-            click(tour(t -> t.optionRect("Next step in a dungeon", style)));
+            pick("Next step in a dungeon", style);
             shot("way-" + style.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
         }
-        click(tour(t -> t.optionRect("Guide line", "Line")));
+        pick("Guide line", "Line");
         shot("way-line");
         click(tour(t -> t.hitRect("Reset")));
         go("safe");
-        click(tour(t -> t.optionRect("Colors", "Safe")));
+        pick("Colors", "Safe");
         check.accept("setup: the color-blind colors are on", own(Appearance.SAFE_COLORS));
         point(new Rect(1, 1, 1, 1));
         shot("safe-on");
         click(tour(t -> t.hitRect("Reset")));
 
         go("chat");
-        Rect track = tour(t -> t.optionRect("Width", ""));
-        hold(new Rect(track.x() + track.width() / 2, track.y() + 12, 1, 1));
-        point(new Rect(track.right() + 10, track.y() + 12, 1, 1));
+        Rect track = reveal("Width", "");
+        hold(new Rect(track.x() + track.width() / 2, track.y() + track.height() / 2, 1, 1));
+        point(new Rect(track.right() + 10, track.y() + track.height() / 2, 1, 1));
         release();
         check.accept("setup: a slider drags to its end", own(ChatStyle.WIDTH) == 400L);
         shot("chat-wide");
         click(tour(t -> t.hitRect("Reset")));
-        click(tour(t -> t.optionRect("Show me", "Typing")));
+        pick("Show me", "Typing");
         shot("chat-typing");
         go("inventory");
         check.accept("setup: no inventory on screen until asked", !own(Looks.INVENTORY));
-        click(tour(t -> t.optionRect("On my screen", "")));
+        pick("On my screen", "");
         check.accept("setup: the inventory is on screen", own(Looks.INVENTORY));
         point(new Rect(1, 1, 1, 1));
         shot("inventory-on");
-        click(tour(t -> t.optionRect("Shape", "Tall")));
-        click(tour(t -> t.optionRect("Hotbar too", "")));
-        click(tour(t -> t.optionRect("Rarity colors", "")));
+        pick("Shape", "Tall");
+        pick("Hotbar too", "");
+        pick("Rarity colors", "");
         point(new Rect(1, 1, 1, 1));
         shot("inventory-tall");
         click(tour(t -> t.hitRect("Reset")));
         check.accept("setup: Reset takes the inventory away", !own(Looks.INVENTORY) && "wide".equals(own(Looks.INVENTORY_SHAPE)));
         go("scoreboard");
-        click(tour(t -> t.optionRect("Pictures", "")));
+        pick("Pictures", "");
         check.accept("setup: a switch switches", !own(VanillaStyle.SCOREBOARD_ICONS));
         shot("scoreboard-no-pictures");
-        click(tour(t -> t.optionRect("Our scoreboard", "")));
+        pick("Our scoreboard", "");
         shot("scoreboard-game");
         click(tour(t -> t.hitRect("Reset")));
+        sizes();
         go("sounds");
         context.waitTicks(5);
         for (MenuSounds.Sample sound : MenuSounds.Sample.values()) {
             check.accept("setup: a key to hear " + sound.label, !tour(t -> t.hitRect(sound.label)).equals(Rect.EMPTY));
         }
         check.accept("setup: typing is silent until switched on", !MenuSounds.Sample.TYPE.on());
-        click(tour(t -> t.optionRect("Typing", "")));
+        pick("Typing", "");
         check.accept("setup: the switch turns typing on", MenuSounds.Sample.TYPE.on());
         click(tour(t -> t.hitRect("Type")));
         click(tour(t -> t.hitRect("Reset")));
@@ -505,6 +511,65 @@ final class SetupGameTest {
 
     private <T> T own(Setting<T> setting) {
         return context.computeOnClient(client -> mod.kernel().settings().own(setting));
+    }
+
+    /** Clicks an option, scrolled to first where the panel has no room for all of them. */
+    private void pick(String control, String option) {
+        click(reveal(control, option));
+    }
+
+    private Rect reveal(String control, String option) {
+        for (int i = 0; i < 60; i++) {
+            Rect at = tour(t -> t.optionRect(control, option));
+            Rect area = tour(WelcomeScreen::controls);
+            if (at.y() >= area.y() - 1 && at.bottom() <= area.bottom() + 1) {
+                break;
+            }
+            point(new Rect(area.x() - 2, area.y(), 1, area.height()));
+            context.getInput().scroll(at.y() < area.y() ? 1 : -1);
+            context.waitTicks(1);
+        }
+        return tour(t -> t.optionRect(control, option));
+    }
+
+    /** Every size slider: dragged to its end the sample shows it, the HUD layout has it, and Reset takes it back. */
+    private void sizes() {
+        Map<String, List<String>> sliders = new java.util.LinkedHashMap<>();
+        sliders.put("scoreboard", List.of("Size"));
+        sliders.put("tab", List.of("Size"));
+        sliders.put("cards", List.of("Size"));
+        sliders.put("bars", List.of("Number size", "Bar size", "XP bar size", "Hotbar size"));
+        sliders.put("notices", List.of("Boss bar size", "Notice size", "Level size", "Drop size", "Hit size"));
+        sliders.put("tooltips", List.of("Size"));
+        sliders.put("menus", List.of("Size", "NPC box size"));
+        sliders.put("way", List.of("Size"));
+        sliders.forEach((part, names) -> {
+            go(part);
+            shot("sizes-" + part);
+            if (part.equals("notices")) {
+                pick("Small notices", "Card");
+            }
+            for (String name : names) {
+                Rect track = reveal(name, "");
+                hold(new Rect(track.x() + 3 + (track.width() - 6) * 0.4f, track.y() + track.height() / 2, 0, 0));
+                release();
+                point(new Rect(1, 1, 1, 1));
+                shot("sizes-" + part + "-" + name.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+            }
+        });
+        check.accept("setup: a size set in the tour is the HUD editor's", own(Sizes.HOTBAR) == 110L
+                && Math.abs(context.computeOnClient(c -> PartSizes.of(mod.hud().layout(), VanillaMoves.id(VanillaElement.HOTBAR))) - 1.1f) < 0.001f);
+        check.accept("setup: the tooltip size is kept as a factor", Math.abs(own(Sizes.TOOLTIPS) - 1.1) < 0.001);
+        context.runOnClient(c -> PartSizes.set(mod.hud().layout(), VanillaMoves.id(VanillaElement.SIDEBAR), 0.8f));
+        context.waitTicks(2);
+        check.accept("setup: and the other way round", own(Sizes.SCOREBOARD) == 80L);
+        for (String part : sliders.keySet()) {
+            go(part);
+            click(tour(t -> t.hitRect("Reset")));
+        }
+        check.accept("setup: Reset puts every size back", own(Sizes.HOTBAR) == 100L && own(Sizes.SCOREBOARD) == 100L
+                && own(Appearance.CARD_SIZE) == 100L && own(Sizes.TOOLTIPS) == 1.0
+                && context.computeOnClient(c -> mod.hud().layout().at(null, VanillaMoves.id(VanillaElement.HOTBAR)).isEmpty()));
     }
 
     private void point(Rect at) {

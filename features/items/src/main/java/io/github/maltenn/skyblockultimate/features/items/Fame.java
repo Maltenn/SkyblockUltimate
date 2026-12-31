@@ -160,7 +160,7 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
         }
         if (rates.current() != null) fields.put("multiplier", rates.current());
         triggers.fire(Id.of("items.fame_rank_up"), fields);
-        if (settings.get(LINE)) alerts.line(FameLines.rankUp(data, rates), 3);
+        if (settings.get(LINE)) alerts.asked(FameLines.rankUp(data, rates), 3);
     }
 
     private void update(FameState next) {

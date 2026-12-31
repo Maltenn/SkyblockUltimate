@@ -90,11 +90,16 @@ public final class CollectionLog implements Feature {
     /** How long a run's floor stays the context for its chests. */
     static final long RUN_MS = 10 * 60_000;
 
+    /** By source: how the slayer tracker names the boss in {@code bosses_<word>_<tier>}. */
+    private static final Map<String, String> SLAYER_WORDS = Map.of("revenant", "revenant", "tarantula", "tarantula",
+            "sven", "sven", "voidgloom", "voidgloom", "inferno", "inferno", "bloodfiend", "riftstalker");
+
     /** The slot of an item the item list has no rarity for. */
     private static final int NO_RARITY = 0x9A94FF;
 
     private CollectionCatalog catalog;
     private CollectionBook book;
+    private Trackers trackers;
     private Tracker tracker;
     private Values values;
     private Settings settings;
@@ -151,7 +156,8 @@ public final class CollectionLog implements Feature {
         for (var setting : List.of(BANNER, BANNER_LOOK, SOUND)) settings.get(setting);
         settings.get(SECONDS);
         settings.get(CHAT);
-        tracker = context.service(Trackers.class).tracker(Id.of("collection_log"));
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(Id.of("collection_log"));
         view = context.own(values.publish(CollectionView.VIEW));
         banner = context.own(values.publish(CollectionBanner.VIEW));
         pinned = context.own(values.publish(CollectionPins.VIEW));
@@ -180,6 +186,16 @@ public final class CollectionLog implements Feature {
         drops(context, "garden.fever_drop", "item", "amount");
         drops(context, "garden.visitor_rare_reward", "item", "");
         drops(context, "mining.corpse_valuable", "item", "count");
+        // These tell of common loot too, which is no discovery: only what has a slot counts.
+        context.own(triggers.listen(Id.of("foraging.tree_gift"), f -> {
+            for (String name : String.valueOf(f.getOrDefault("bonus", "")).split(", ")) known(name, "", 1);
+        }));
+        context.own(triggers.listen(Id.of("gifts.reward"), f -> {
+            String item = String.valueOf(f.getOrDefault("item", ""));
+            known(item, item, f.get("amount") instanceof Number n ? n.longValue() : 1);
+        }));
+        context.own(triggers.listen(Id.of("dragon.loot"), f -> known(String.valueOf(f.getOrDefault("item", "")),
+                String.valueOf(f.getOrDefault("id", "")), f.get("count") instanceof Number n ? n.longValue() : 1)));
         context.own(triggers.listen(CakeCounter.SOUL_FOUND, f -> drop("Cake Soul", "", 1, Optional.empty())));
         context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "",
                 f.get("count") instanceof Number n ? n.longValue() : 1, Optional.empty())));
@@ -241,7 +257,41 @@ public final class CollectionLog implements Feature {
             tracker.setLabel("log.damaged", label);
             return new CollectionBook();
         });
+        if (repair()) tracker.setLabel("log", book.save());
         publish();
+    }
+
+    /** What an older version filed wrong: drops whose slot came later, and kill counts of slayers and sea creatures. */
+    private boolean repair() {
+        boolean changed = book.fileDiscovered(catalog);
+        if (!tracker.label("kills").orElse("").isEmpty()) return changed;
+        tracker.setLabel("kills", "2");
+        var slayer = trackers.tracker(Id.of("slayer"));
+        var creatures = trackers.tracker(Id.of("sea_creature_species"));
+        var fishing = new ArrayList<CollectionCatalog.Source>();
+        for (var tab : catalog.tabs()) {
+            for (var source : tab.sources()) {
+                String trigger = source.count().map(CollectionCatalog.Count::trigger).orElse("");
+                if (trigger.equals("fishing.species_caught")) fishing.add(source);
+                if (!trigger.equals("slayer.boss_slain")) continue;
+                // No slayer boss was counted here before: the slayer card's own count knows them.
+                double kills = 0;
+                for (int tier = 1; tier <= 5; tier++) kills += slayer.total("bosses_" + SLAYER_WORDS.get(source.id()) + "_" + tier);
+                changed |= book.raiseKills(source.id(), Math.round(kills));
+            }
+        }
+        // Every catch counted for every water. A larger number than the rest was set by the player and stays.
+        long everywhere = fishing.stream().mapToLong(source -> book.kills(source.id())).min().orElse(0);
+        if (everywhere == 0) return changed;
+        for (var source : fishing) {
+            if (book.kills(source.id()) != everywhere) continue;
+            double caught = 0;
+            for (String species : source.count().orElseThrow().match().orElseThrow().pattern().split("\\|")) {
+                caught += creatures.total("species." + species);
+            }
+            book.correctKills(source.id(), Math.round(caught));
+        }
+        return true;
     }
 
     private void publish() {
@@ -301,10 +351,24 @@ public final class CollectionLog implements Feature {
         for (var source : sources) {
             if (source.count().orElseThrow().counts(fields)) {
                 book.addKill(source.id());
+                if (slayer(source)) slayerCountedAt = clock.millis();
                 changed.add(source);
             }
         }
         if (!changed.isEmpty()) save(changed, false);
+    }
+
+    private static boolean slayer(CollectionCatalog.Source source) {
+        return source.count().map(CollectionCatalog.Count::trigger).orElse("").equals("slayer.boss_slain");
+    }
+
+    /**
+     * A slayer boss drops a moment before "SLAYER QUEST COMPLETE!" counts it (recording of 2026-12-30: 5 ticks), so its
+     * drop belongs to the kill that is still to come. The sidebar is a second late, hence the look at the last count.
+     */
+    private boolean beforeItsBoss(CollectionCatalog.Source source, long now) {
+        return slayer(source) && values.get(InFight.WHAT).filter(InFight.SLAYER::equals).isPresent()
+                && now - slayerCountedAt > SIDEBAR_LATE_MS;
     }
 
     private void gained(ItemGained event) {
@@ -319,8 +383,16 @@ public final class CollectionLog implements Feature {
         drop(event.name(), key, Math.max(1, event.count()), chest ? Optional.ofNullable(currentRun(now)) : Optional.empty());
     }
 
+    private static final long SIDEBAR_LATE_MS = 2000;
+    private long slayerCountedAt = Long.MIN_VALUE / 2;
+
     private String currentRun(long now) {
         return run != null && now - runAt <= RUN_MS ? run : null;
+    }
+
+    /** Logs loot that may be common: only when the log has a slot for it. */
+    private void known(String name, String id, long count) {
+        if (!catalog.find(name, id).isEmpty()) drop(name, id, Math.max(1, count), Optional.empty());
     }
 
     /** Logs one drop; {@code forcedRun} is the floor or tier of the reward chest it came from. */
@@ -356,7 +428,7 @@ public final class CollectionLog implements Feature {
         }
         var slot = choose(slots, context(forcedRun, now), book);
         var source = slot.source();
-        long kc = book.kills(source.id());
+        long kc = book.kills(source.id()) + (beforeItsBoss(source, now) ? 1 : 0);
         var result = book.record(slot.key(), count, now, kc);
         save(List.of(source), true);
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();

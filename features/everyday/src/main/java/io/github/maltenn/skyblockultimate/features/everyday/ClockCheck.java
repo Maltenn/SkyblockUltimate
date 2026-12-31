@@ -10,7 +10,9 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.time.PcClock;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /** Says once per start of the game that the PC clock is wrong, since every event timer counts from it. */
 @RegisterFeature(id = "everyday.clock_check", where = RegisterFeature.Where.HYPIXEL)
@@ -23,11 +25,14 @@ public final class ClockCheck implements Feature {
         var settings = context.service(Settings.class);
         settings.get(SECONDS);
         var told = TOLD.of(values);
-        context.own(values.observe(PcClock.OFF_SECONDS, value -> value.ifPresent(off -> {
+        Consumer<Optional<Long>> check = value -> value.ifPresent(off -> {
             if (Math.abs(off) < settings.get(SECONDS) || told.getAndSet(true)) return;
             context.service(Alerts.class).chat("Your PC clock is "
                     + ReminderWords.length(Duration.ofSeconds(Math.abs(off))) + (off > 0 ? " fast" : " slow")
                     + ", so event timers are wrong. Sync the time in your system settings.");
-        })));
+        });
+        context.own(values.observe(PcClock.OFF_SECONDS, check));
+        // Often known on the title screen already, and then it does not change any more.
+        check.accept(values.get(PcClock.OFF_SECONDS));
     }
 }

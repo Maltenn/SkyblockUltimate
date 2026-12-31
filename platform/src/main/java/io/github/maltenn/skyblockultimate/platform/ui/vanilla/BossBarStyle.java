@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.domain.bossbar.BossBarText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -135,7 +136,7 @@ public final class BossBarStyle {
             BossBarText.Shown shown = shown(StyledText.plain(event.getName().getVisualOrderText()));
             String value = shown.value().isEmpty() ? Math.round(progress * 100) + "%" : shown.value();
             float valueWidth = MEASURE.width(value, TextStyle.MEDIUM);
-            int most = Math.max(WIDTH, graphics.guiWidth() - 16);
+            int most = Math.max(WIDTH, Math.round(graphics.guiWidth() / Sizes.of(Sizes.BOSS_BARS)) - 16);
             String name = shorten(shown.name(), most - 2 * INSET - LABEL_GAP - valueWidth);
             int width = Math.max(WIDTH, (int) Math.ceil(MEASURE.width(name, TextStyle.MEDIUM) + valueWidth + LABEL_GAP
                     + 2 * INSET));

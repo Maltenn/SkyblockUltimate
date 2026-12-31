@@ -32,18 +32,12 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
-import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
-import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
-import io.github.maltenn.skyblockultimate.api.world.Waypoint;
-import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
 import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Goal;
 import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Guide;
 import io.github.maltenn.skyblockultimate.features.world.GuideCatalog.Type;
-import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -77,9 +71,6 @@ public final class Guides implements Feature, ModCommands.Command {
     static final Id TRACKER = Id.of("world_guides");
     private static final String KNOWN = "known";
     static final int COLOR = 0xFF7AA2F7;
-    /** Close enough to count as having been there, and entrances compared by the way to them. */
-    private static final double THERE = 5;
-    private static final int DOORS = 3;
 
     /** Skill levels as the game showed them last. */
     private static final Kept<Map<String, Integer>> SKILLS = new Kept<>(HashMap::new);
@@ -96,15 +87,10 @@ public final class Guides implements Feature, ModCommands.Command {
     private SkyblockState state;
     private Triggers triggers;
     private PlayerPosition player;
-    private Waypoints waypoints;
     private Tracker tracker;
     /** Whoever knows the guides knows them on every profile. */
     private Tracker account;
-    private WalkedPaths paths;
-    private WalkedPaths.Trail trail;
-    private AreaReach reach;
-    private GuideLines.Line ground;
-    private LeadLine line;
+    private StepWay way;
     private GuideProgress progress;
     private GuideHint hint;
     private Map<String, Integer> skills;
@@ -112,11 +98,8 @@ public final class Guides implements Feature, ModCommands.Command {
     private ValuePublisher<String> name, step;
     private ValuePublisher<Long> number, total;
     private ValuePublisher<GuideCard> card;
-    private Subscription timer, marker, screen;
+    private Subscription timer, screen;
     private GuideList list;
-    /** Where the step can be done on this island, and the one the line goes to. */
-    private List<Point> places = List.of();
-    private Point target, marked;
 
     @Override
     public void activate(FeatureContext context) {
@@ -127,8 +110,6 @@ public final class Guides implements Feature, ModCommands.Command {
         state = context.service(SkyblockState.class);
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
-        waypoints = context.service(Waypoints.class);
-        paths = context.service(WalkedPaths.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         account = context.service(Trackers.class).account(TRACKER);
         progress = new GuideProgress(GuideCatalog.bundled(), key -> tracker.label(key).orElse(""), this::save);
@@ -139,8 +120,7 @@ public final class Guides implements Feature, ModCommands.Command {
         number = context.own(values.publish(NUMBER));
         total = context.own(values.publish(TOTAL));
         card = context.own(values.publish(GuideCard.CARD));
-        line = new LeadLine(context);
-        ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::walk));
+        way = new StepWay(context, WAY, COLOR, this::walk);
         context.own(context.service(Hud.class).add(GuideCard.widget(this::open)));
         context.own(context.service(ModCommands.class).add(context.featureId(), "guides", this));
         hint = new GuideHint(context, this::known, () -> {
@@ -185,7 +165,7 @@ public final class Guides implements Feature, ModCommands.Command {
         context.own(settings.onChange(AUTO, ignored -> settle()));
         context.own(() -> {
             closeList();
-            rest();
+            way.rest();
         });
         state.tabList().widget("Skills").ifPresent(this::tab);
         settle();
@@ -294,7 +274,7 @@ public final class Guides implements Feature, ModCommands.Command {
         var now = progress.step();
         // The tracker answers for no profile yet, or none is followed.
         if (guide == null) {
-            rest();
+            way.rest();
             if (timer != null) timer.close();
             timer = null;
             for (var value : List.of(name, step, number, total, card)) value.clear();
@@ -308,8 +288,7 @@ public final class Guides implements Feature, ModCommands.Command {
         step.set(now.title());
         number.set(at);
         total.set((long) guide.steps().size());
-        places = places(now);
-        if (target != null && !places.contains(target)) rest();
+        way.go(now.at() == null ? "" : now.at().name(), places(now));
         if (timer == null) timer = context.scheduler().every(10, this::walk);
         walk();
         if (list != null) list.render();
@@ -318,13 +297,10 @@ public final class Guides implements Feature, ModCommands.Command {
     }
 
     private List<Point> places(GuideCatalog.Step now) {
-        // The Alpha network can have a newer map.
-        if (now.at() == null || !now.at().exact() || !island().equals(now.at().island())
-                || values.get(SkyblockValues.ALPHA).orElse(false)) return List.of();
-        if (now.at().spot() != null) return List.of(now.at().spot());
-        return AreaPlaces.on(now.at().island()).stream()
-                .filter(place -> place.kind() == now.at().kind() && place.name().equals(now.at().name()))
-                .findFirst().map(AreaPlaces.Place::points).orElse(List.of());
+        if (now.at() == null || !now.at().exact()) return List.of();
+        if (now.at().spot() == null) return StepWay.doors(values, island(), now.at().island(), now.at().kind(), now.at().name());
+        return island().equals(now.at().island()) && !values.get(SkyblockValues.ALPHA).orElse(false)
+                ? List.of(now.at().spot()) : List.of();
     }
 
     /** Also while the player stands still: ways load in the background, and another guide can go first. */
@@ -332,9 +308,8 @@ public final class Guides implements Feature, ModCommands.Command {
         var guide = progress.following();
         if (guide == null) return;
         Vec3 feet = player.feet().orElse(null);
-        Double away = feet == null || places.isEmpty() ? null
-                : places.stream().mapToDouble(place -> place.distance(feet)).min().orElseThrow();
-        if (away != null && away <= THERE && !progress.visited()) {
+        Double away = way.away(feet);
+        if (away != null && away <= StepWay.THERE && !progress.visited()) {
             progress.visit();
             if (progress.step().done().type() == Type.NEAR) {
                 settle();
@@ -342,8 +317,8 @@ public final class Guides implements Feature, ModCommands.Command {
             }
         }
         card(guide, away);
-        if (away == null || progress.visited() || !settings.get(WAY)) rest();
-        else lead(feet);
+        if (away == null || progress.visited()) way.rest();
+        else way.lead(feet);
     }
 
     private void card(Guide guide, Double away) {
@@ -352,37 +327,6 @@ public final class Guides implements Feature, ModCommands.Command {
                 : island().equals(now.at().island()) ? "" : AreaList.island(now.at().island());
         card.set(new GuideCard(guide.title(), progress.reached(guide) + 1, guide.steps().size(), now.title(), now.text(),
                 where, away == null ? null : Math.round(away)));
-    }
-
-    private void lead(Vec3 feet) {
-        if (trail == null) {
-            trail = paths.trail();
-            reach = new AreaReach(paths);
-        }
-        boolean waits = ground.waits();
-        if (target == null) target = waits ? AreaReach.near(feet, places).getFirst() : reach.best(feet, places, DOORS).point();
-        else if (!waits && places.size() > 1) {
-            // Ways load late and doors are on all sides: another one can turn out nearer.
-            var best = reach.best(feet, places, DOORS);
-            if (best.beats(reach.to(feet, target))) target = best.point();
-        }
-        if (!target.equals(marked)) {
-            if (marker != null) marker.close();
-            marked = target;
-            marker = waypoints.temporary(values.get(SkyblockValues.ISLAND).orElseThrow(),
-                    new Waypoint(progress.step().at().name(), target.x(), target.y(), target.z(), COLOR));
-        }
-        Route way = waits ? Route.NONE : trail.to(feet, new Vec3(target.x() + .5, target.y() + .5, target.z() + .5));
-        if (!waits) ground.lead(!way.isEmpty());
-        line.show(way, COLOR);
-    }
-
-    private void rest() {
-        if (marker != null) marker.close();
-        marker = null;
-        target = marked = null;
-        line.show(Route.NONE, COLOR);
-        ground.rest();
     }
 
     // Commands and the list.

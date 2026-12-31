@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -315,7 +316,7 @@ public final class SlayerProfit implements Feature {
         long target = settings.get(GOAL);
         if (target > 0 && tracker.session(PROFIT) >= target && tracker.session("profit_goal") == 0) {
             tracker.count("profit_goal", 1);
-            alerts.title("Slayer goal reached", 3);
+            alerts.toast("Slayer goal reached", ShortNumber.of(target) + " coins", 4);
             alerts.sound(Alerts.Sound.LEVEL_UP);
             triggers.fire(Id.of("slayer.profit_goal"), Map.of("profit", Math.round(tracker.session(PROFIT))));
         }

@@ -158,7 +158,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
                     ? 0 : 1, 0, 0, 0, 0));
         }
         var example = new CollectionBanner("SCYTHE_BLADE", "Scythe Blade", "Revenant Horror", 7, 12, "Kills", 1532,
-                Optional.of(500L), true, 1, 112, 542, Row.of(row, "SCYTHE_BLADE", 0xFFAA00), 0xFFAA00, 0);
+                Optional.of(500L), true, 1, 112, 554, Row.of(row, "SCYTHE_BLADE", 0xFFAA00), 0xFFAA00, 0);
         return HudWidget.builder("everyday.collection_banner").name("Collection log banner")
                 .settings("everyday.collection_log").rows(2)
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24))

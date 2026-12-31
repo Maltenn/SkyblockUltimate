@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -55,6 +56,7 @@ public final class RiftButtons implements Feature {
     private static final String PREFIX = "world.rift_buttons.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.BOTH);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
 
@@ -118,6 +120,7 @@ public final class RiftButtons implements Feature {
         clock = context.service(InstantSource.class);
         UNTIL.open(context);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Stand::place, Stand::distance, false);
         line = new LeadLine(context);
@@ -149,7 +152,7 @@ public final class RiftButtons implements Feature {
         context.own(chat.on(context.featureId(), ButtonPatterns.ALL_HIT, m -> all((int) m.number("total"))));
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> soul()));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> soul()));
-        for (var setting : List.of(MARKERS, BEAM)) context.own(settings.onChange(setting, ignored -> refresh()));
+        for (var setting : List.of(MARKERS, BEAM, MARK)) context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(settings.onChange(HUD, ignored -> card()));
         card();
     }
@@ -321,6 +324,9 @@ public final class RiftButtons implements Feature {
             if (stand != next || away <= AT) continue;
             String text = stand.name() + (buttons.isEmpty() ? "" : " · " + buttons.size());
             marks.add(new Shape.Label(stand.place().add(0, 1.5, 0), text, COLOR, true, true));
+            // Without the name, an outline where to stand says where to go.
+            if (!MarkStyle.named(settings.get(MARK)))
+                marks.add(new Shape.Outline(Box.around(stand.place(), 1, 2), COLOR, false, true));
             if (settings.get(BEAM)) marks.add(new Shape.Beam(stand.place(), COLOR));
         }
         return marks;

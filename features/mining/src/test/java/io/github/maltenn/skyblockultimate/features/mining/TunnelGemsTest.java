@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static io.github.maltenn.skyblockultimate.features.mining.TunnelGems.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -52,6 +54,8 @@ class TunnelGemsTest {
                 .findFirst().orElseThrow();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(TunnelGems.MARK, "name");
         settings = game.kernel().settings();
         settings.set(TunnelGems.SHOW, "all");
         disk = new SettingsPersistence(game.kernel().settings(), folder.resolve("settings.json"),
@@ -115,7 +119,7 @@ class TunnelGemsTest {
         assertEquals("Onyx", first());
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         for (boolean walls : List.of(false, true, false)) {
-            if (walls || settings.get(THROUGH_WALLS)) settings.set(THROUGH_WALLS, walls);
+            settings.set(MARK, walls ? "both" : "name");
             assertEquals(2, shapes().size());
             assertEquals(walls, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).throughWalls());
             assertEquals(walls, assertInstanceOf(Shape.Label.class, shapes().getLast()).throughWalls());
@@ -130,6 +134,23 @@ class TunnelGemsTest {
         feet = pos(0);
         game.ticks(10);
         assertEquals(2, arrived);
+    }
+
+    @Test
+    void aGemToFarmNeedsNoFirstOreButOtherVeinsDo() {
+        aim();
+        aim();
+        assertFalse(shapes().isEmpty());
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        game.ticks(10);
+        assertTrue(shapes().isEmpty());
+        settings.set(TunnelGems.GEM, "onyx");
+        assertFalse(shapes().isEmpty());
+        settings.set(TunnelGems.GEM, "none");
+        assertTrue(shapes().isEmpty());
+        doing.did(Activity.MINING, Doing.LIKELY);
+        assertFalse(shapes().isEmpty());
     }
 
     @Test
@@ -331,7 +352,7 @@ class TunnelGemsTest {
         assertTrue(shapes().isEmpty());
         assertEquals("Onyx", card().rows().getFirst().name());
         handle.close();
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         assertEquals(1, shapes().size());
         settings.set(MARKERS, false);
         assertTrue(shapes().isEmpty());

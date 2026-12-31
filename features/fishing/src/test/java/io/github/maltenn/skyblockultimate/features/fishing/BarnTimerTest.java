@@ -174,11 +174,20 @@ class BarnTimerTest {
     }
 
     @Test
+    void learnsAHigherLimitFromTheMessage() {
+        game.kernel().settings().set(BarnTimer.OWN_CAP, 1L);
+        for (int i = 0; i < 2; i++) catchOne();
+        read(2, false);
+        BarnPatterns.CAP.examples().forEach(this::chat);
+        assertEquals(2L, values.get(BarnTimer.CAP).orElseThrow());
+    }
+
+    @Test
     void noticeResetAndDisable() {
         catchOne();
         read(1, false);
         BarnPatterns.CAP.examples().forEach(this::chat);
-        assertEquals(1L, values.get(BarnTimer.CAP).orElseThrow());
+        assertEquals(10L, values.get(BarnTimer.CAP).orElseThrow(), "one in sight is a full lobby, not a limit of one");
         assertEquals(1, alarms.size());
         assertEquals("cap", alarms.getFirst().get("kind"));
         island("dungeon");

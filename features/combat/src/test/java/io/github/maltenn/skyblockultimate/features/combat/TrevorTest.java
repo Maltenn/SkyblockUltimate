@@ -39,7 +39,7 @@ class TrevorTest {
     void setup(@TempDir Path folder) {
         var module = new GeneratedModule().modules().stream().findFirst().orElseThrow();
         var only = module.features().stream().filter(f -> f.id().equals(Id.of("combat.trevor"))).toList();
-        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), only));
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), only)).showNotices();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public boolean blinded() { return blind; }
@@ -47,6 +47,7 @@ class TrevorTest {
         });
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(Trevor.SEEN_LINE, true);
         game.services().triggers().listenAll((id, data) -> {
             if (id.value().startsWith(PREFIX)) {
                 events.add(id.value().substring(PREFIX.length()));

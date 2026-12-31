@@ -51,7 +51,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     /** Chat lines from the mod start with this, so players can tell them from the server's. */
     public static final String CHAT_PREFIX = "[SBU] ";
     /**
-     * Small notices, the cards at the top right. Off, in every look (Marc, round 17): the same news is then one
+     * Small notices: the cards at the top right and the lines of news above the hotbar. Off, in every look (Marc, round 17): the same news is then one
      * quiet line in chat, unless chat has it already. What the player asked a card for by name, such as a rule of
      * their own, shows either way.
      */
@@ -178,10 +178,19 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     static Element notice(ToastStack.Card card) {
         Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
-        Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));
-        Element words = card.text().isEmpty() ? title
-                : new Element.Flow(false, List.of(title, Ui.hint(card.text())), 1, Align.START);
-        return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
+        List<Element> lines = new ArrayList<>(3);
+        lines.add(title(card, card.title() + (card.count() > 1 ? "  ×" + card.count() : "")));
+        if (!card.text().isEmpty()) card.text().lines().map(Ui::hint).forEach(lines::add);
+        Element words = lines.size() == 1 ? lines.getFirst() : new Element.Flow(false, lines, 1, Align.START);
+        return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, tone(card)));
+    }
+
+    static Element title(ToastStack.Card card, String text) {
+        return card.best() ? Ui.value(text, Tone.SUCCESS) : Ui.value(text);
+    }
+
+    static Tone tone(ToastStack.Card card) {
+        return card.best() ? Tone.SUCCESS : Tone.ACCENT;
     }
 
     /** A line stays this long before another takes its place, if that one is not urgent. */
@@ -210,6 +219,17 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     @Override
     public void line(String text, double seconds) {
         thread.check("Alerts.line");
+        if (shows.getAsBoolean()) {
+            line(text, seconds, false);
+            return;
+        }
+        log.add(speaker, "line", limit(text));
+        inChat(limit(text));
+    }
+
+    @Override
+    public void asked(String text, double seconds) {
+        thread.check("Alerts.asked");
         line(text, seconds, false);
     }
 
@@ -313,11 +333,17 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
 
     @Override
     public void toast(String heading, String text, double seconds) {
+        toast("", heading, text, false, seconds);
+    }
+
+    @Override
+    public void toast(String itemId, String heading, String text, boolean best, double seconds) {
         thread.check("Alerts.toast");
-        log.add(speaker, "card", limit(heading + ": " + text));
-        say(heading + ": " + text);
+        String words = heading + ": " + text.replace("\n", ", ");
+        log.add(speaker, "card", limit(words));
+        say(words);
         startExpiry();
-        stack.offer(tick, picture(""), limit(heading), limit(text), duration(seconds));
+        stack.offer(tick, picture(itemId), limit(heading), limit(text), duration(seconds), best);
         publishCards();
     }
 
@@ -681,6 +707,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
             public void chat(String text) { as(id, () -> AlertCenter.this.chat(text)); }
             public void chat(String text, String hover) { as(id, () -> AlertCenter.this.chat(text, hover)); }
             public void line(String text, double seconds) { as(id, () -> AlertCenter.this.line(text, seconds)); }
+            public void asked(String text, double seconds) { as(id, () -> AlertCenter.this.asked(text, seconds)); }
             public void urgent(String text, double seconds) { as(id, () -> AlertCenter.this.urgent(text, seconds)); }
             public boolean hold(String key, String words, boolean sound) {
                 boolean[] kept = {false};
@@ -689,6 +716,9 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
             }
             public void settled(String key) { as(id, () -> AlertCenter.this.settled(key)); }
             public void toast(String title, String text, double seconds) { as(id, () -> AlertCenter.this.toast(title, text, seconds)); }
+            public void toast(String itemId, String title, String text, boolean best, double seconds) {
+                as(id, () -> AlertCenter.this.toast(itemId, title, text, best, seconds));
+            }
             public void notice(String itemId, String text, double seconds) { as(id, () -> AlertCenter.this.notice(itemId, text, seconds)); }
             public void attention() { as(id, AlertCenter.this::attention); }
             public void sound(Sound sound) { play(SoundChoice.of(sound)); }

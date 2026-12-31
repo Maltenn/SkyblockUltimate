@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -20,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -50,6 +53,7 @@ public final class Relics implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 28);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
@@ -63,8 +67,6 @@ public final class Relics implements Feature {
     static final Id RELIC_FOUND = Id.of("world.relic_found");
     static final Id ALL_FOUND = Id.of("world.relics_all_found");
     static final Id TRACKER = Id.of("world_relics");
-    /** How far marks shine through walls, and how close one has to be before the first click. */
-    static final int NEAR = 48;
     static final int PASSING_BY = 24;
     static final long GUIDES = Duration.ofMinutes(30).toMillis();
     /** Until when this profile is looking for relics. */
@@ -86,6 +88,7 @@ public final class Relics implements Feature {
     private Values values;
     private InstantSource clock;
     private AtomicLong until;
+    private Doing doing;
     private boolean guiding;
     private ValuePublisher<Long> found, total, left, unknown;
     private ValuePublisher<Boolean> done;
@@ -102,6 +105,7 @@ public final class Relics implements Feature {
         position = context.service(PlayerPosition.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         UNTIL.open(context);
         // Waypoints are kept under the live name of the island.
         island = values.get(SkyblockValues.ISLAND).orElse("combat_1");
@@ -131,6 +135,8 @@ public final class Relics implements Feature {
             @Override public String run(String input) { return command(input); }
             @Override public List<String> suggest(String typed) { return List.of("all", "none"); }
         }));
+        context.own(doing.onChange(this::picked));
+        picked();
     }
 
     private void load() {
@@ -140,10 +146,20 @@ public final class Relics implements Feature {
         refresh(true);
     }
 
-    /** The player deals with relics now. */
-    private void look() {
+    /** @param clear the player asked, or it is not the first: one relic may be picked up on the way to something else */
+    private void look(boolean clear) {
+        boolean again = clock.millis() < until.get();
         until.set(clock.millis() + GUIDES);
+        doing.did(Activity.SOULS, clear || again ? Doing.SURE : Doing.LIKELY);
         save();
+    }
+
+    private boolean asked() {
+        return doing.picked().filter(Activity.SOULS::equals).isPresent();
+    }
+
+    private void picked() {
+        if (asked() && clock.millis() >= until.get()) look(true);
     }
 
     private void save() {
@@ -161,7 +177,7 @@ public final class Relics implements Feature {
     private void find(long gameFound, long gameTotal) {
         boolean before = book.done();
         Optional<Relic> hit = book.find(position.feet(), gameFound, gameTotal);
-        look();
+        look(false);
         Map<String, Object> fields = new HashMap<>(Map.of("index", hit.map(r -> (long) r.index()).orElse(0L),
                 "found", (long) book.found(), "total", (long) book.total(), "left", (long) book.left()));
         hit.ifPresent(r -> {
@@ -171,7 +187,7 @@ public final class Relics implements Feature {
         });
         context.service(Triggers.class).fire(RELIC_FOUND, Map.copyOf(fields));
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-        if (!complete(before) && settings.get(FIND_LINE)) alerts.line("Relic " + book.found() + "/" + book.total(), 3);
+        if (!complete(before) && settings.get(FIND_LINE)) alerts.asked("Relic " + book.found() + "/" + book.total(), 3);
     }
 
     /** The game says we have this relic, or all of them. That is no news, it only corrects the list. */
@@ -179,14 +195,14 @@ public final class Relics implements Feature {
         boolean before = book.done();
         if (all) book.all();
         else book.tick(position.feet());
-        look();
+        look(false);
         complete(before);
     }
 
     private boolean complete(boolean before) {
         if (before || !book.done()) return false;
         context.service(Triggers.class).fire(ALL_FOUND, Map.of("total", (long) book.total()));
-        if (settings.get(FIND_LINE)) alerts.line("All relics found", 3);
+        if (settings.get(FIND_LINE)) alerts.asked("All relics found", 3);
         return true;
     }
 
@@ -197,7 +213,9 @@ public final class Relics implements Feature {
             case "none" -> book.none();
             default -> throw new IllegalArgumentException("/sbu relics all ticks off every relic, /sbu relics none starts over");
         }
-        look();
+        // What is typed is newer than what was picked before.
+        if (doing.picked().isPresent() && !asked()) doing.pick(Optional.empty());
+        look(true);
         return book.found() + " of " + book.total() + " relics found";
     }
 
@@ -219,7 +237,7 @@ public final class Relics implements Feature {
             }
         }
         boolean guided = guiding;
-        guiding = book.started() && !book.done() && clock.millis() < until.get();
+        guiding = (book.started() || asked()) && !book.done() && clock.millis() < until.get();
         Vec3 feet = book.done() ? null : position.feet().orElse(null);
         if (!force && guided == guiding && Objects.equals(feet, previous)) return;
         previous = feet;
@@ -263,9 +281,9 @@ public final class Relics implements Feature {
         for (Relic relic : ahead) {
             double away = relic.distance(feet);
             if (guiding || away <= PASSING_BY)
-                next.add(new Mark(relic, false, guiding, away <= NEAR, guiding && next.isEmpty() && settings.get(BEAM)));
+                next.add(new Mark(relic, false, guiding, guiding && next.isEmpty() && settings.get(BEAM)));
         }
-        if (settings.get(SHOW_FOUND)) book.known().forEach(r -> next.add(new Mark(r, true, false, false, false)));
+        if (settings.get(SHOW_FOUND)) book.known().forEach(r -> next.add(new Mark(r, true, false, false)));
         return next;
     }
 

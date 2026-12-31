@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -53,6 +54,7 @@ public final class LobbyHunt implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
 
     static final ValueKey<Long> LEFT = ValueKey.of("world.lobby_presents_left", Long.class);
@@ -61,8 +63,6 @@ public final class LobbyHunt implements Feature {
     static final Id TRACKER = Id.of("world_lobby_hunt");
     static final int COLOR = 0xFFFF7A7A;
     static final long GUIDES = Duration.ofMinutes(30).toMillis();
-    /** How far marks shine through walls. */
-    private static final int NEAR = 48;
     /** Close enough to a way in to be led on from there. */
     private static final int INSIDE = 5;
     /** Until when the player is looking for presents. */
@@ -107,6 +107,7 @@ public final class LobbyHunt implements Feature {
         var shapes = context.service(WorldShapes.class);
         marks = context.own(shapes.add(List.of()));
         marks.category(MarkerLook.HELPERS);
+        marks.style(MARK);
         line = context.own(shapes.add(List.of()));
         line.category(MarkerLook.ROUTE);
         ground = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.STARTED, this::step));
@@ -115,7 +116,7 @@ public final class LobbyHunt implements Feature {
         card = context.own(values.publish(LobbyCard.CARD));
         context.own(context.service(Hud.class).add(LobbyCard.widget()));
         context.own(this::stop);
-        for (var setting : List.of(MARKERS, MAX_MARKERS, BEAM, LINE)) context.own(settings.onChange(setting, ignored -> step()));
+        for (var setting : List.of(MARKERS, MAX_MARKERS, MARK, BEAM, LINE)) context.own(settings.onChange(setting, ignored -> step()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), LobbyPatterns.PRESENT, m -> found(m.number("found"), m.number("total"))));
         context.own(chat.on(context.featureId(), LobbyPatterns.PRESENT_AGAIN, m -> again()));
@@ -245,12 +246,15 @@ public final class LobbyHunt implements Feature {
     private List<Shape> marks(Vec3 feet, Place target, Vec3 aim, List<Place> missing) {
         List<Shape> next = new ArrayList<>();
         for (Place place : lead.marked(missing, settings.get(MAX_MARKERS).intValue())) {
-            boolean through = place.distance(feet) <= NEAR;
-            next.add(new Shape.Outline(Box.block(place.x(), place.y(), place.z()), COLOR, false, through));
-            next.add(new Shape.Label(place.center().add(0, 1.2, 0), "Present", COLOR, through, true));
+            next.add(new Shape.Outline(Box.block(place.x(), place.y(), place.z()), COLOR, false, true));
+            next.add(new Shape.Label(place.center().add(0, 1.2, 0), "Present", COLOR, true, true));
         }
         boolean outside = !aim.equals(target.center());
-        if (outside) next.add(new Shape.Label(aim.add(0, 1.7, 0), "Way in", COLOR, aim.distanceTo(feet) <= NEAR, true));
+        // The way in is no present: an outline there stands for the name when names are off.
+        if (outside && !MarkStyle.named(settings.get(MARK))) {
+            next.add(new Shape.Outline(Box.around(aim, 1, 2), COLOR, false, true));
+        }
+        if (outside) next.add(new Shape.Label(aim.add(0, 1.7, 0), "Way in", COLOR, true, true));
         if (settings.get(BEAM)) next.add(new Shape.Beam(aim, COLOR));
         return List.copyOf(next);
     }

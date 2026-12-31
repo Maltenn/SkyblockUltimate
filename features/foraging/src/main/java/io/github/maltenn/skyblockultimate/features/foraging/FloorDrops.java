@@ -38,7 +38,8 @@ public final class FloorDrops implements Feature {
     public static final Setting<Long> MIN_PARTICLES = Setting.wholeNumber(PREFIX + "min_particles", 1, 1, 5);
     /** Only mark sparkles with the three strings of a Floor Drop in them. */
     public static final Setting<Boolean> CONFIRM = Setting.toggle(PREFIX + "confirm", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
+    /** The outline says enough: names only for who wants them (Marc, 2026-12-30). */
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     /** After a pickup on the Safari, lead to places where drops can lie. */
     public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFB454");
@@ -96,9 +97,11 @@ public final class FloorDrops implements Feature {
         color = parseColor(settings.get(COLOR));
         blocks = context.service(VisibleBlocks.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         sign = context.own(context.service(WorldShapes.class).add(List.of()));
+        sign.style(MARK);
         tour = new FloorDropTour(context.service(WalkedPaths.class));
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
                 GuideLines.Rank.STARTED, this::guide));
@@ -140,11 +143,6 @@ public final class FloorDrops implements Feature {
         }));
         context.own(settings.onChange(COLOR, text -> {
             color = parseColor(text);
-            refresh();
-            lead(null, WalkedPaths.Route.NONE);
-            guide();
-        }));
-        context.own(settings.onChange(LABEL, ignored -> {
             refresh();
             lead(null, WalkedPaths.Route.NONE);
             guide();
@@ -280,7 +278,7 @@ public final class FloorDrops implements Feature {
         }
         if (Objects.equals(shown, led)) return;
         led = shown;
-        sign.set(shown == null || !settings.get(LABEL) ? List.of()
+        sign.set(shown == null ? List.of()
                 : List.of(new Shape.Label(shown.add(0, 2, 0), "Look for drops", color, false, true)));
     }
 
@@ -319,7 +317,6 @@ public final class FloorDrops implements Feature {
         double closest = Double.POSITIVE_INFINITY;
         if (feet.isPresent()) {
             long range = settings.get(RANGE);
-            boolean label = settings.get(LABEL);
             for (var spot : live) {
                 Vec3 centre = spot.centre();
                 double d = centre.distanceTo(feet.get());
@@ -328,7 +325,7 @@ public final class FloorDrops implements Feature {
                 closest = Math.min(closest, d);
                 marks.add(new Shape.Outline(Box.block(spot.x(), spot.y(), spot.z()).grow(0.002),
                         0x55000000 | (color & 0xFFFFFF), true, false));
-                if (label) marks.add(new Shape.Label(centre.add(0, 1, 0), "Floor Drop", color, false, true));
+                marks.add(new Shape.Label(centre.add(0, 1, 0), "Floor Drop", color, false, true));
             }
         }
         shapes.set(marks);

@@ -28,7 +28,7 @@ class LeapCountTest {
     @BeforeEach void setup(@TempDir Path folder) {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> Set.of(Id.of("dungeons.leap_count"), Id.of("dungeons.teammates")).contains(f.id())).toList()));
+                module.features().stream().filter(f -> Set.of(Id.of("dungeons.leap_count"), Id.of("dungeons.teammates")).contains(f.id())).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listen(Id.of("dungeon.all_leaped"), all::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

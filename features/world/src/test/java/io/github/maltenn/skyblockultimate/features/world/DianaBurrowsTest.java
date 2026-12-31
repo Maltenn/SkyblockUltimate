@@ -634,6 +634,37 @@ class DianaBurrowsTest {
         assertTrue(game.errors().isEmpty());
     }
 
+    @Test void wordsSayHowFarTheArrowPoints() {
+        beginArrow();
+        assertFalse(shapes().toString().contains("Near"));
+        arrow(SLOPE, GREEN);
+        assertTrue(shapes().toString().contains("Near · up to 117 blocks"));
+        assertEquals("near", values.get(ARROW_RANGE).orElseThrow());
+        settings.set(ARROW_WORDS, false);
+        assertFalse(shapes().toString().contains("Near"));
+        settings.set(ARROW_WORDS, true);
+        assertTrue(shapes().toString().contains("Near"));
+        feet = feet.add(13, 0, 0);
+        game.ticks(4);
+        assertFalse(shapes().toString().contains("Near"), "the player is on the way");
+        assertTrue(values.get(ARROW_RANGE).isEmpty());
+        assertTrue(shapes().toString().contains("Guess"));
+    }
+
+    @Test void wordsGoWithTheArrowItself() {
+        beginArrow();
+        arrow(SLOPE, RED);
+        assertTrue(shapes().toString().contains("Far · over 280 blocks"), "also when no block fits");
+        now += SpadeGuesser.ARROW_SHOWN;
+        game.ticks(4);
+        assertFalse(shapes().toString().contains("Far"));
+        dig();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        assertTrue(shapes().toString().contains("Near"));
+        dig();
+        assertFalse(shapes().toString().contains("Near"), "the next dig draws its own");
+    }
+
     @Test void failedArrowOnlyHints() {
         beginArrow();
         arrow(SLOPE, RED);
@@ -820,7 +851,7 @@ class DianaBurrowsTest {
     @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
         start(true);
         sight();
-        settings.set(THROUGH_WALLS, true);
+        settings.set(MARK, "both");
         settings.set(FILLED, true);
         target = feet.add(3, 0, 0);
         treasure();
@@ -957,7 +988,7 @@ class DianaBurrowsTest {
         assertEquals("treasure", found.getFirst().get("kind"));
         assertTrue(game.alerts().isEmpty());
         assertTrue(hud().contains("Treasure"));
-        settings.set(THROUGH_WALLS, true);
+        settings.set(MARK, "both");
         assertTrue(((Shape.Guide) shapes().getLast()).throughWalls());
         assertTrue(((Shape.Outline) shapes().getFirst()).throughWalls());
         settings.set(BEAMS, false);
@@ -1312,7 +1343,7 @@ class DianaBurrowsTest {
         settings.set(ROUTE, "nearest");
         settings.set(OUTLINE, false);
         settings.set(LINE, false);
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         burrowAt(20.5);
         burrowAt(12.5);
         assertEquals(2, shapes().size());
@@ -1350,10 +1381,10 @@ class DianaBurrowsTest {
         treasure();
         assertTrue(hud().contains("Burrows") && hud().contains("Treasure"), "the details key still shows it");
         assertFalse(game.hud().happening(card));
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         hud();
         assertTrue(game.hud().happening(card), "without labels the card is all there is");
-        settings.set(LABELS, true);
+        settings.set(MARK, "name");
         hud();
         assertFalse(game.hud().happening(card));
     }

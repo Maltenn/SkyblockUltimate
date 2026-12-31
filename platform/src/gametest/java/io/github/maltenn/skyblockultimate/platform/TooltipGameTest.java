@@ -350,12 +350,15 @@ final class TooltipGameTest {
         Map<String, double[]> averages = new HashMap<>();
         averages.put("HYPERION", new double[] {1_031_000_000d, 1_027_500_000d});
         averages.put("GOLDEN_DRAGON;4", new double[] {1_052_000_000d, 1_061_000_000d});
+        averages.put("ASPECT_OF_THE_DRAGON", new double[] {4_000_000d, 4_000_000d});
         moreBazaar.forEach(bazaar::putIfAbsent);
         moreBins.forEach(bins::putIfAbsent);
         Prices service = mod.kernel().services().get(Prices.class);
         install(service, "bazaar", bazaarTable(bazaar));
         install(service, "lowestBin", bins);
         install(service, "averages", averages);
+        // Read before the lowest BIN for what a craft costs, so live prices here would decide the test.
+        install(service, "cleanBin", Map.of());
     }
 
     /** The Bazaar feed holds prices and order books together (since #861) with the time of the last rebuild; the test has prices only. */
@@ -580,7 +583,7 @@ final class TooltipGameTest {
      * Head skins are Hypixel's and are not in the repository: {@code -PsbuHeads=<file>} names a local
      * properties file with texture values, else the head is the game's default one.
      */
-    private static ItemStack head(String key, ItemStack stack) {
+    static ItemStack head(String key, ItemStack stack) {
         String file = System.getProperty("sbu.gametest.heads");
         if (file == null) {
             return stack;

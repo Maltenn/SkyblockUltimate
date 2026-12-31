@@ -34,6 +34,8 @@ class JerryMarkerTest {
         game = ReplayHarness.withServices(folder, () -> now,
                 feature -> enabled && feature.enabledByDefault() && feature.id().value().equals("everyday.jerry_marker"),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(JerryMarker.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -161,7 +163,7 @@ class JerryMarkerTest {
         settings.set(JerryMarker.LINE, false);
         assertInstanceOf(Shape.Label.class, shapes().getFirst());
         assertEquals(1, shapes().size());
-        settings.set(JerryMarker.LABEL, false);
+        settings.set(JerryMarker.MARK, "outline");
         assertTrue(shapes().isEmpty());
         settings.set(JerryMarker.HUD, false);
         assertEquals(Element.EMPTY, JerryMarker.content(values));

@@ -5,10 +5,19 @@ import java.util.Optional;
 
 /** One quest. Only the kill message confirms an end, even if a body dies between phases. */
 final class FightClock {
-    record Fight(Tier tier, long millis, boolean clean) {}
+    /** In tenths of a second, as it is shown: a best is never "1.2s, was 1.2s". */
+    record Fight(Tier tier, long millis, boolean clean) {
+        Fight {
+            millis = Math.round(millis / 100.0) * 100;
+        }
+    }
 
     private Tier tier;
     private boolean armed, clean, checkedTimer;
+    /** The sidebar began the clock: its line comes about a second before the boss itself (178 of Marc's kills, 2026-12-30). */
+    private boolean early;
+    /** The name tag stands at 0 health: the kill message follows only 1.4 seconds later. */
+    private boolean fallen;
     private long start = -1, missing = -1, death = -1;
     private int body = -1;
     private long sighting = -1;
@@ -38,7 +47,8 @@ final class FightClock {
 
     Optional<Fight> running(long now) {
         if (tier(now) == null || start < 0) return Optional.empty();
-        return Optional.of(new Fight(tier, Math.max(0, now - start), clean && now >= start));
+        long end = fallen && now >= death && now - death <= 3000 ? death : now;
+        return Optional.of(new Fight(tier, Math.max(0, end - start), clean && now >= start));
     }
 
     void sidebar(Optional<SlayerTracker.Quest> quest, long now) {
@@ -59,7 +69,7 @@ final class FightClock {
         if (SlayerTracker.fighting(progress)) {
             // A body seen before any progress line can improve the estimate, never earn a record.
             start = sighting >= 0 && now - sighting <= 2000 ? sighting : now;
-            clean = armed && sighting < 0;
+            clean = early = armed && sighting < 0;
         } else if (!progress.isBlank()) {
             armed = true;
         }
@@ -74,10 +84,14 @@ final class FightClock {
                 start = sighting < 0 ? now : sighting;
                 clean = sighting < 0;
             }
+        } else if (early && now - start <= 2000) {
+            start = now;
         }
+        early = false;
         if (body != id) {
             body = id;
-            death = -1;
+            // At 0 health the tag can move to another id; health() takes the end back if this body has some.
+            if (!fallen) death = -1;
         }
         if (clean && !checkedTimer && timerTag.isPresent()) {
             checkedTimer = true;
@@ -94,7 +108,14 @@ final class FightClock {
     }
 
     void bossDied(int id, long now) {
-        if (tier(now) != null && body == id && start >= 0) death = now;
+        if (tier(now) != null && body == id && start >= 0 && !fallen) death = now;
+    }
+
+    /** Health on the boss's own name tag. A boss that gets health back was not dead. */
+    void health(int id, long health, long now) {
+        if (tier(now) == null || body != id || start < 0 || fallen == (health == 0)) return;
+        fallen = health == 0;
+        death = fallen ? now : -1;
     }
 
     Optional<Fight> slain(long now) {
@@ -113,7 +134,7 @@ final class FightClock {
 
     void reset() {
         tier = null;
-        armed = clean = checkedTimer = false;
+        armed = clean = checkedTimer = early = fallen = false;
         start = missing = death = sighting = cocoonedAt = -1;
         body = -1;
     }

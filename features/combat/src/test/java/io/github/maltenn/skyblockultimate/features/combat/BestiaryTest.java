@@ -39,7 +39,7 @@ class BestiaryTest {
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -321,7 +321,7 @@ class BestiaryTest {
     /** Hypixel names the profile seconds after a warp, when the tab list has been read already. */
     @Test
     void theWidgetStaysKnownWhenTheProfileIsNamedLate(@TempDir Path fresh) {
-        game = ReplayHarness.withServices(fresh, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(fresh, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "mining_3", null));

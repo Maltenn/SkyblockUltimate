@@ -27,8 +27,8 @@ final class SetBook {
             label = shorten(label);
         }
 
-        SetInfo ready() {
-            return new SetInfo(number, State.READY, label, iconId, page);
+        SetInfo withState(State next) {
+            return new SetInfo(number, next, label, iconId, page);
         }
     }
     record Change(Kind kind, OptionalInt previousEquipped, OptionalInt nowEquipped) {
@@ -46,6 +46,8 @@ final class SetBook {
     private final Map<Kind, Sets> kinds = new EnumMap<>(Kind.class);
     // Keep the pet separately because a long helmet can truncate it in the display label.
     private final Map<Integer, String> pets = new TreeMap<>();
+    // A confirmation before profile identification must not erase details from the saved book.
+    private final Set<Integer> numberOnly = new TreeSet<>();
     private boolean modified;
 
     boolean modified() {
@@ -122,6 +124,7 @@ final class SetBook {
                 sets.pages = total;
                 modified = true;
             }
+            if (kind == Kind.LOADOUTS) numberOnly.remove(info.number());
             put(kind, info, kind == Kind.LOADOUTS ? petName(item) : "");
         }
         return new Change(kind, before, equipped(kind));
@@ -132,18 +135,44 @@ final class SetBook {
         for (Kind kind : Kind.values()) {
             if (pending.pages(kind) > 0) kinds.get(kind).pages = pending.pages(kind);
             for (var info : pending.known(kind).values()) {
-                put(kind, info, pending.pet(info.number()).orElse(""));
+                if (kind == Kind.LOADOUTS && pending.numberOnly.contains(info.number())) {
+                    if (info.state() == State.EQUIPPED) equipLoadout(info.number());
+                    else if (!known(kind).containsKey(info.number())) put(kind, info, "");
+                } else {
+                    put(kind, info, pending.pet(info.number()).orElse(""));
+                }
             }
         }
     }
 
+    boolean lastLoadout(int number) {
+        var info = kinds.get(Kind.LOADOUTS).entries.get(number);
+        return info != null && info.state() == State.EQUIPPED;
+    }
+
+    Change equipLoadout(int number) {
+        modified = false;
+        var before = equipped(Kind.LOADOUTS);
+        var info = known(Kind.LOADOUTS).get(number);
+        if (info == null || info.state() == State.LOCKED || info.state() == State.UNUSED) {
+            // Chat can arrive before the first menu. Only the number is evidence about its contents.
+            numberOnly.add(number);
+            info = new SetInfo(number, State.EQUIPPED, "", Optional.empty(), (number - 1) / ICON_SLOTS.size() + 1);
+        }
+        put(Kind.LOADOUTS, info.withState(State.EQUIPPED), numberOnly.contains(number) ? "" : pet(number).orElse(""));
+        return new Change(Kind.LOADOUTS, before, OptionalInt.of(number));
+    }
+
     private void put(Kind kind, SetInfo info, String pet) {
         var entries = kinds.get(kind).entries;
+        if (kind == Kind.LOADOUTS && info.state() == State.READY && lastLoadout(info.number())) {
+            info = info.withState(State.EQUIPPED);
+        }
         if (info.equals(entries.get(info.number()))
                 && (kind != Kind.LOADOUTS || pet(info.number()).orElse("").equals(shorten(pet)))) return;
         modified = true;
         if (info.state() == State.EQUIPPED) {
-            entries.replaceAll((n, old) -> old.state() == State.EQUIPPED ? old.ready() : old);
+            entries.replaceAll((n, old) -> old.state() == State.EQUIPPED ? old.withState(State.READY) : old);
         }
         entries.put(info.number(), info);
         if (kind == Kind.LOADOUTS) {
@@ -179,7 +208,7 @@ final class SetBook {
                     if (index < 0 || !hinted) return null;
                     number = (page - 1) * ICON_SLOTS.size() + index + 1;
                 }
-                // SkyHanni LoadoutApi: the equipped loadout lacks both "Left-click to equip!" and the customize hint.
+                // SkyHanni LoadoutApi fallback only. In 0.28 even the last equipped icon offers equip.
                 if (has(item, LoadoutPatterns.UNUSED)) state = State.UNUSED;
                 else if (!has(item, LoadoutPatterns.EQUIP) && hinted) state = State.EQUIPPED;
                 else state = State.READY;
@@ -238,7 +267,7 @@ final class SetBook {
             var label = ItemPatterns.LABEL.compiled().matcher(line.strip());
             if (!label.matches() || !key.equals(label.group("field"))) continue;
             String value = label.group("value").strip();
-            return value.equals("None") ? "" : value;
+            return value.equals("None") || value.equals("Empty") ? "" : value;
         }
         return "";
     }

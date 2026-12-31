@@ -401,6 +401,10 @@ player to tell the party. The guess from all secrets says nothing: the row shows
 Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
 `dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (Mimic 2, Prince 1, one per player with a Bat, at most 5).
 `dungeon.mimic_missing` tracks the warning and fires once per run with elapsed `seconds`.
+**The Mimic's chest** (`mimic_chest`, on) is the only trapped chest of a dungeon. On its four floors it gets a red box and the
+word Mimic until the Mimic is dead or the boss begins, never through a wall: a player who looks sees the red latch too. Odin
+tints the chest the same way.
+
 The `dungeons.special` settings `enabled`, `mimic_alert`, `prince_alert`, `bat_alert` and
 `mimic_hint` default on. Set `mimic_hint_cleared` to change the threshold (0–100).
 Disabling the feature removes the row and special points. Muting alerts keeps tracking active.
@@ -436,8 +440,9 @@ Every five ticks the guide checks nearby blocks in a cube extending 12 blocks fr
 It looks for connected coal (Wither) or red terracotta (Blood) walls 3–5 blocks wide and tall,
 1–3 thick and at least 60% full. It remembers up to 32 doors, keeping the closest. A complete
 nearby scan can remove an opened door even if chat missed it. A Wither opening line removes
-a door immediately only when exactly one Wither door is within eight blocks. Chat supplies
-the team counts, so missed lines can still leave the colours wrong. If block reads fail,
+a door immediately only when exactly one Wither door is within eight blocks. Chat counts the
+team's keys at once, and the sidebar line `Keys: ■ ✗ ■ 1x` (Blood Key, then Wither Keys) sets the count right
+up to two seconds later: after a rejoin, or for a key taken out of hearing. If block reads fail,
 scanned doors disappear and only doors from the map stay. With none, the door values including `dungeon.doors_known` disappear. Pickup tracking,
 floor key marks and the next step still work.
 
@@ -477,8 +482,8 @@ or boss entry. The final score also stops a scan if earlier cues were missed. Co
 
 ### Settings
 
-Under `dungeons.door_keys.`, `enabled`, `doors`, `map`, `keys`, `labels` (door text) and `guide_line`
-default on. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
+Under `dungeons.door_keys.`, `enabled`, `doors`, `map`, `keys` and `guide_line`
+default on, `mark` ([marks](marks.md)) through walls with the name. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
 (`5B8CFF`), `color_locked` (`FFB347`) and `color_key` (`C38CFF`). Invalid colours use their
 defaults. Display changes apply at the next poll.
 
@@ -944,6 +949,15 @@ border, name prefixes and formatting, and whether `skyblock.island` or mode read
 the boss room. Record correct and wrong clicks to check for glint, item replacement, panes or
 other changes. Capture whether the menu closes itself before zero is visible and any completion
 line such as `activated a terminal! (n/7)` for a future terminal HUD.
+
+### Wasted clicks (`dungeons.wasted_clicks`, #1685)
+
+On by default, in all terminals but Melody, also with the helpers off. A slot fades from red for 0.4 seconds when the click on it
+did nothing: the frame, a wrong or finished slot, or a click the server did not take, found as described above. With
+color-blind safe colors it shows ✖ too. Only a picture: no click is held back, changed or repeated, and nothing is counted
+on screen. A slot of a board we cannot read never flashes. With a ping of 400 ms or more, a click that is only late does not flash
+either. In Correct Panes a finished pane does not flash, because that click does something: it turns the pane back.
+**Not checked live:** how soon after opening a terminal takes its first click, which should show as a flash.
 
 ## Order terminal (`dungeons.terminal_order`, #414)
 
@@ -1469,7 +1483,7 @@ chest opens for you, or with the run. A teammate's lever is not told to you, so 
 
 ### Settings and learning
 
-`enabled`, `placed`, `secrets`, `learn`, `hide_taken`, `locked` and `labels` default on.
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `locked` default on, `mark` ([marks](marks.md)) as an outline.
 `range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
 lists the values and triggers. Learning uses the secret chime's decisions independently during
 clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same
@@ -1661,6 +1675,12 @@ automatic callouts to the server.
 
 ## Starred mobs (`dungeons.starred`, #399)
 
+**Icons before the star (2026-12-30).** Tags now begin with the icons of a mob's types: `\uE084 ✯ Zombie Soldier 302.5k❤`. The
+pattern wanted the star first, so no starred mob was known on the live server until Marc's F5 run showed it; that run now counts
+more than 100. The game writes star, name and health over each of them, so our outline comes without a second text, except
+"Last ✯". A miniboss is a figure like a player, and the game says of none that it died: one that stood within 16 blocks and is
+gone while the player is still there counts as killed.
+
 On by default, rated SAFE. The Starred card shows the number of nearby starred mobs,
 the nearest miniboss in range with its current health, and starred and miniboss kills
 this run. A warning colour marks a nearby miniboss. Its first approach gives a local
@@ -1706,7 +1726,7 @@ bat bodies with 100 health, or 200 under Derpy. The bats of a Spirit Sceptre hav
 
 ### Settings
 
-Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `bats`, `last_hint`,
+Under `dungeons.starred.`, `outline`, `minibosses`, `fels`, `bats`, `last_hint`,
 `hud` and `alert_miniboss` start on. The optional notice `sound` starts off.
 `range` defaults to 24 blocks (4–64) for counts, the nearest miniboss, notices and sleeping Fels.
 `danger_names` takes comma-separated exact names ignoring case. `danger_health`
@@ -2436,10 +2456,19 @@ The **unverified** dye table applies to both block families. Plain terracotta is
 | Light gray | Gray |
 | Gray | Gray or dark gray |
 
+**The ceiling is read as it hangs (Marc's F5 run, 2026-12-29).** On his run the real one was red ("Hockey Livid"), and red
+is what hangs there from the start: no block ever changes, so a finder that waits for changes says nothing all fight.
+SkyHanni and Odin start from red for the same reason. One second after several bodies carry names we read the three ceiling
+blocks themselves, and two of them have to agree. In Master mode each later change still counts at once.
+
+**A body's name beats the colour of its tag.** Every tag there reads `\uE07B\uE073 Livid 7M❤` with a yellow icon in front and
+a red `BOSS` line above, the same for all nine. The colour of the tag is therefore taken from the word itself, and only used
+while no body carries a name like "Hockey Livid" yet.
+
 One matching tag identifies the target. Endermen are excluded. Multiple matches keep
 the previous target only if it still matches the same signal. With no matches the last
 target can stay at half opacity briefly while its id is still present. A dye change
-cancels that hold. Unresolved matches show **Not sure** with a count and no body mark.
+cancels that hold. Unresolved matches show **Not sure** with a count and no body mark; a colour nobody in sight has says **Out of sight**.
 Only a reported body gets an outline, a Real Livid label and a distance. Both marks
 respect walls.
 
@@ -2456,7 +2485,7 @@ away what you must not hit, and only when certain. Hits still land on hidden clo
 It uses server heartbeats, so lag does not shorten it. The copilot says `Hit … Livid`
 only afterwards, and no more once he is dead.
 
-Experimental `Mobs.tagColor(id)` reads the first visible character of the top tag line
+Experimental `Mobs.tagColor(id)` reads the first letter of the top tag line, past Hypixel's icons,
 as RGB while mob reads are requested. Old recordings, uncoloured text and unavailable
 capture yield no colour. With no usable body colours, **By name only** compares rendered
 spans against the dye. A single pending position can supply a provisional dye for those
@@ -2474,7 +2503,7 @@ a restart, a profile change or leaving the dungeon clears the watch and values.
 
 ### Settings
 
-Under `dungeons.livid.`, `hud`, `outline`, `label`, `mark_tag`, `hide_wrong`, `hit_timer`
+Under `dungeons.livid.`, `hud`, `outline`, `mark_tag`, `hide_wrong`, `hit_timer`
 and `alert` default on.
 The first confirmed pick and each newly matched dye give a local notice. `sound`
 adds a ping and defaults off, as does `hide_wrong_tags`. `hold_seconds` defaults to 3
@@ -2486,11 +2515,9 @@ The generic mob reader drops a standalone line like `﴾ Livid 7M❤ ﴿` with a
 bracket after the heart. Replay covers this case through By name only. Body marks require
 the reader to report a mob, as it does for `Livid 7M❤`.
 
-Use `/sbu record` for F5 and M5. Check the exact tag, the first visible character's
-colour, boss entry and both kill replies. Check the ceiling material, dye mapping,
-distance, blindness timing and repeated Master changes in game. Confirm the ceiling
-arrives as a block update instead of a chunk load. Block updates themselves are outside
-the recording format. Check that the bodies carry names like "Hockey Livid", whether those
+Body names, tags, boss entry and the kill come from Marc's F5 run, and `RealRunTest` plays it (the ceiling itself is
+not in a recording, so the test hangs it in red). Still to check in game: the ceiling's material in the other colours,
+distance, blindness timing and repeated Master changes, whether the
 names change with the ceiling in M5, that all teammates stay visible, and both countdowns. Look for doubled outlines from `StarredMobs` or
 `combat.boss_highlight`.
 
@@ -2827,7 +2854,8 @@ rates, time-to-kill, ability calls, Rogue counts, party messages or API addition
 On F1–F7 and M1–M7 the first milestone line or boss entry wakes the card. The Entrance
 has no milestones. We read the step from chat, so missing ❶ still lets us recognize ❷.
 A private-use symbol has no known number. Only then do we count a line and show the
-estimate with `~`. The everyday `everyday.chat_filter.dungeon_class` filter can hide
+estimate with `~`. The tab list (`Your Milestone: ☠❺`) raises the step for whoever comes back into a run without having
+seen the lines, so nobody hears “no chest yet” with ❺ done. It never announces a step. The everyday `everyday.chat_filter.dungeon_class` filter can hide
 these lines from chat, but the card still sees them.
 
 Only ❷ and ❸ affect rewards. Boss entry is the only alert, once per run. Below ❷
@@ -2872,8 +2900,7 @@ to `three`. Choose `nine` to stay until ❾ or `never` to skip the success momen
 
 Record each class word for word. Only Mage and Tank have reference chat examples.
 Check Archer, Berserk and Healer, today's ❷, ② or private-use step, the time after
-`so far!`, and whether rejoining replays milestones. Capture Tab's `Your Milestone:`
-after a step, any progress, both team number formats, the EXTRA STATS block including
+`so far!`, and whether rejoining replays milestones. Capture both team number formats, the EXTRA STATS block including
 class XP and any other end-screen milestone text. Check thresholds by floor and in Master Mode.
 
 ### Not in this run

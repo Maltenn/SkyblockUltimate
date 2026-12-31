@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -38,7 +39,7 @@ public final class DoorKeys implements Feature {
     public static final Setting<Boolean> DOORS = Setting.toggle("dungeons.door_keys.doors", true);
     public static final Setting<Boolean> MAP = Setting.toggle("dungeons.door_keys.map", true);
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.door_keys.keys", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.door_keys.labels", true);
+    public static final Setting<String> MARK = MarkStyle.place("dungeons.door_keys.mark", MarkStyle.BOTH);
     public static final Setting<Boolean> GUIDE_LINE = Setting.toggle("dungeons.door_keys.guide_line", true);
     public static final Setting<Long> GUIDE_RANGE = Setting.wholeNumber("dungeons.door_keys.guide_range", 48, 8, 128).onlyIf(GUIDE_LINE);
     public static final Setting<String> COLOR_READY = Setting.color("dungeons.door_keys.color_ready", "5B8CFF");
@@ -99,6 +100,7 @@ public final class DoorKeys implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         handle = context.own(context.service(WorldShapes.class).add(List.of()));
+        handle.style(MARK);
         line = context.own(values.publish(LINE_SHOWN));
         wither = context.own(values.publish(WITHER_KEYS));
         blood = context.own(values.publish(BLOOD_KEY));
@@ -126,13 +128,17 @@ public final class DoorKeys implements Feature {
     }
 
     private void sidebar(Sidebar sidebar) {
-        if (clock.update(DungeonText.lines(sidebar))) reset();
+        var lines = DungeonText.lines(sidebar);
+        if (clock.update(lines)) reset();
         if (!clock.started()) {
             stop();
         } else if (!finished && polling == null) {
             polling = scheduler.every(5, this::poll);
+            ledger.sidebar(lines);
             publishKeys();
             step.set("explore");
+        } else if (polling != null && ledger.sidebar(lines)) {
+            publishKeys();
         }
     }
 
@@ -199,7 +205,7 @@ public final class DoorKeys implements Feature {
     }
 
     private DoorGuide.Options options() {
-        return new DoorGuide.Options(settings.get(DOORS), settings.get(KEYS), settings.get(LABELS),
+        return new DoorGuide.Options(settings.get(DOORS), settings.get(KEYS),
                 settings.get(GUIDE_LINE) && !values.get(SpeedrunRoles.LINE_SHOWN).orElse(false), settings.get(GUIDE_RANGE), settings.get(COLOR_READY),
                 settings.get(COLOR_LOCKED), settings.get(COLOR_KEY));
     }

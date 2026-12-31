@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +47,16 @@ public final class VanillaMoves implements HudParts {
     /** The width the bars at the bottom share; the action bar's box has it whatever its text is. */
     private static final float BAR_WIDTH = 182;
     private static final Size UNKNOWN = new Size(BAR_WIDTH, 10);
+    /** What stands on what over the hotbar, from the bottom, with the height each takes there, its number included. */
+    private static final Map<VanillaElement, Float> STACK = new LinkedHashMap<>();
+
+    static {
+        STACK.put(VanillaElement.HOTBAR, 22f);
+        STACK.put(VanillaElement.EXPERIENCE_BAR, 6f);
+        STACK.put(VanillaElement.HEALTH_AND_FOOD, 15f);
+        STACK.put(VanillaElement.HELD_ITEM_NAME, 9f);
+        STACK.put(VanillaElement.ACTION_BAR, 9f);
+    }
 
     private static final Map<VanillaElement, Id> IDS = new EnumMap<>(Map.of(
             VanillaElement.HOTBAR, Id.of("everyday.vanilla_hud.hotbar"),
@@ -123,11 +134,16 @@ public final class VanillaMoves implements HudParts {
      * @param places each element's rectangle as the game draws it now
      * @param boxes the rectangle a part is moved by: its place, or a steadier one (the action bar's text comes and
      *     goes and changes its width, so its box is as wide as the hotbar). A part without a box stays
+     * @param sidebarMargin how much of the scoreboard's box is air at its right: a larger one keeps that distance
      */
-    public record Parts(Map<VanillaElement, Rect> places, Map<VanillaElement, Rect> boxes) {
+    public record Parts(Map<VanillaElement, Rect> places, Map<VanillaElement, Rect> boxes, float sidebarMargin) {
         public Parts {
             places = Map.copyOf(places);
             boxes = Map.copyOf(boxes);
+        }
+
+        public Parts(Map<VanillaElement, Rect> places, Map<VanillaElement, Rect> boxes) {
+            this(places, boxes, 0);
         }
 
         /** The boxes that follow from the places alone. */
@@ -153,15 +169,25 @@ public final class VanillaMoves implements HudParts {
             } else {
                 next.put(part, box);
             }
-            return new Parts(places, next);
+            return new Parts(places, next, sidebarMargin);
+        }
+
+        public Parts withSidebarMargin(float margin) {
+            return new Parts(places, boxes, margin);
         }
     }
 
     /**
      * How one part is drawn: what the game draws at {@code from} lands at {@code to}, {@code scale} times as large.
      * All in GUI pixels.
+     *
+     * @param inPlace whether it only has another size, or made room for one that has: it still stands where the game puts it
      */
-    public record Move(Rect from, Rect to, float scale) {
+    public record Move(Rect from, Rect to, float scale, boolean inPlace) {
+        public Move(Rect from, Rect to, float scale) {
+            this(from, to, scale, false);
+        }
+
         /** Where something the game draws at {@code place} is now. */
         public Rect apply(Rect place) {
             return new Rect(to.x() + (place.x() - from.x()) * scale, to.y() + (place.y() - from.y()) * scale,
@@ -188,20 +214,24 @@ public final class VanillaMoves implements HudParts {
     public Moved resolve(HudLayout layout, Id context, HudSpace space, Parts parts) {
         Map<VanillaElement, Move> moves = new EnumMap<>(VanillaElement.class);
         Rect screen = space.screen();
+        Parts settled = settled(layout, context, space, parts);
         for (VanillaElement part : PARTS) {
             Rect box = parts.boxes().get(part);
             if (box == null || !offers.containsKey(part)) {
                 continue;
             }
-            Optional<WidgetLayout> row = layout.effective(IDS.get(part), context);
-            if (row.isEmpty() || row.get().hidden()) {
+            WidgetLayout row = layout.effective(IDS.get(part), context).orElse(null);
+            boolean off = row == null || row.hidden();
+            if (off || inPlace(row, part, box, space)) {
+                float scale = off ? 1 : row.placement().scale();
+                Rect stands = settled.boxes().get(part);
+                if (scale != 1 || !stands.equals(box)) {
+                    Move move = new Move(box, sized(part, stands, scale, parts.sidebarMargin(), space.guiHeight()), scale, true);
+                    moves.put(part, part == VanillaElement.ACTION_BAR ? whole(move, parts.places().get(part), space.guiWidth()) : move);
+                }
                 continue;
             }
-            Placement start = start(part, box, space);
-            Placement placed = onScreen(row.get().at(() -> start).placement());
-            if (CardFlow.untouched(placed, start) && placed.scale() == 1) {
-                continue;
-            }
+            Placement placed = onScreen(row.placement());
             Rect at = PlacementResolver.clamp(PlacementResolver.place(placed, layoutSize(box, space), screen), screen);
             float f = space.factor();
             float x = at.x() * f;
@@ -226,6 +256,46 @@ public final class VanillaMoves implements HudParts {
         return new Moved(Map.copyOf(places), Map.copyOf(moves), bottom(w, h, parts, moves));
     }
 
+    /** Whether the player left a part where the game puts it, though perhaps in another size. */
+    private static boolean inPlace(WidgetLayout row, VanillaElement part, Rect box, HudSpace space) {
+        return row.atDefault() || CardFlow.untouched(onScreen(row.placement()), start(part, box, space));
+    }
+
+    /**
+     * The parts as they stand once those left in place have the player's sizes: what stands over a larger one moves up, over a
+     * smaller one down. The boxes keep their own size.
+     */
+    public Parts settled(HudLayout layout, Id context, HudSpace space, Parts parts) {
+        Parts out = parts;
+        float up = 0;
+        for (Map.Entry<VanillaElement, Float> each : STACK.entrySet()) {
+            VanillaElement part = each.getKey();
+            Rect box = parts.boxes().get(part);
+            if (box == null || !offers.containsKey(part)) {
+                continue;
+            }
+            if (Math.round(up) != 0) {
+                out = out.withBox(part, box.translate(0, -Math.round(up)));
+            }
+            WidgetLayout row = layout.effective(IDS.get(part), context).orElse(null);
+            if (row != null && !row.hidden() && inPlace(row, part, box, space)) {
+                up += each.getValue() * (row.placement().scale() - 1);
+            }
+        }
+        return out;
+    }
+
+    /** A part in another size where it stands: the bars grow up from the bottom, the scoreboard to the left. */
+    private static Rect sized(VanillaElement part, Rect box, float scale, float margin, float guiHeight) {
+        float w = box.width() * scale;
+        float h = box.height() * scale;
+        if (part == VanillaElement.SIDEBAR) {
+            float y = Math.max(0, Math.min(box.centerY() - h / 2, guiHeight - h));
+            return new Rect(box.right() - margin - (box.width() - margin) * scale, y, w, h);
+        }
+        return new Rect(box.centerX() - w / 2, box.bottom() - h, w, h);
+    }
+
     /**
      * The action bar's text is often wider than its box: near the side of the screen it steps in, so no word is
      * cut. One wider than the screen stands in its middle, as the game has it.
@@ -241,7 +311,7 @@ public final class VanillaMoves implements HudParts {
             return move;
         }
         int step = (int) (in > 0 ? Math.ceil(in) : Math.floor(in));
-        return new Move(move.from(), move.to().translate(step, 0), move.scale());
+        return new Move(move.from(), move.to().translate(step, 0), move.scale(), move.inPlace());
     }
 
     /** The bars still at the bottom as one zone, which holds whether or not each of them shows; then the moved ones. */
@@ -250,7 +320,8 @@ public final class VanillaMoves implements HudParts {
         Rect zone = null;
         for (VanillaElement part : PARTS) {
             Rect box = parts.boxes().get(part);
-            if (part == VanillaElement.SIDEBAR || box == null || moves.containsKey(part)) {
+            Move move = moves.get(part);
+            if (part == VanillaElement.SIDEBAR || box == null || move != null && !move.inPlace()) {
                 continue;
             }
             if (part == VanillaElement.ACTION_BAR) {
@@ -258,14 +329,16 @@ public final class VanillaMoves implements HudParts {
                 float air = box.y() - VanillaLayout.bottomZone(w, h).y();
                 box = air > 0 ? new Rect(box.x(), box.y() - air, box.width(), box.height() + air) : box;
             }
+            box = move == null ? box : move.apply(box);
             zone = zone == null ? box : zone.union(box);
         }
         if (zone != null) {
             out.add(zone);
         }
         for (VanillaElement part : PARTS) {
-            if (part != VanillaElement.SIDEBAR && moves.containsKey(part)) {
-                out.add(moves.get(part).to());
+            Move move = moves.get(part);
+            if (part != VanillaElement.SIDEBAR && move != null && !move.inPlace()) {
+                out.add(move.to());
             }
         }
         return List.copyOf(out);
@@ -296,7 +369,7 @@ public final class VanillaMoves implements HudParts {
      *
      * @param cards the cards
      * @param space the space being edited
-     * @param parts where the game draws its parts on a screen of that space
+     * @param parts where the game draws its parts on a screen of that space, once {@link #settled}
      * @param theme for the hairline that frames a part on the canvas
      */
     public WidgetCatalog catalog(WidgetCatalog cards, Supplier<HudSpace> space, Function<HudSpace, Parts> parts,

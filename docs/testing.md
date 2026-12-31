@@ -95,12 +95,19 @@ Run the sections you touched here, and leave the full run to the pull request. N
 **A new check** goes into the section it belongs to, or into a new `Section` with a rough time in seconds (it only
 balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
 
+- An item a check needs in the inventory goes in on the server too (`FarmKeysGameTest.give`). One that only the client knows is gone
+  as soon as the server sends the inventory again.
 - **Wait for a state, not for a time.** `waitTicks(5)` is five drawn frames: 80 ms on a PC, over a second on a busy
   runner. Loop until the screen, card or value is there, with an upper limit. For "drawn just now" use `Pace.recent(ms)`,
   which allows for the frame time of this machine.
 - **One step per tick where a player could not be faster:** change the island, let the features settle, then send the command.
 - **Put back what you changed** in `finally`: settings (overrides, not `set`), game mode, items, key bindings.
 - **Try it in another order:** `-Dsbu.gametest.shuffle=<any number>`. A section that fails only there leans on an earlier one.
+
+**No live downloads** (since 2026-12-30): a changed Bazaar price once turned every open pull request red. In a game test the mod
+gets a kept copy of Hypixel's item list and nothing else (`FixedDownloads`), as if the player were offline. A check that
+needs prices sets them with `TooltipGameTest.prices`. New items for a check: download the list again and run
+`python3 tools/gametest/items_fixture.py items.json`.
 
 **Without Minecraft's skin servers** (a cloud container) a drawn skin stands in (`StandInSkins`); the report says how many.
 No failure is expected there any more: a red check is a real one.

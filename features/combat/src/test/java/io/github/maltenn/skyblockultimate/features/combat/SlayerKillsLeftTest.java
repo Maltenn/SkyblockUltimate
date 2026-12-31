@@ -290,6 +290,7 @@ class SlayerKillsLeftTest {
 
     @Test
     void rememberedTargetFeedsSpawnWarningAndExpiresWithoutQuestKill() {
+        harness.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         List<Map<String, Object>> warnings = new ArrayList<>();
         harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
         xp(0);

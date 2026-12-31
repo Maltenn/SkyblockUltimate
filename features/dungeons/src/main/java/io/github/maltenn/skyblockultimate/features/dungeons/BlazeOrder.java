@@ -297,7 +297,7 @@ public final class BlazeOrder implements Feature {
             warning.set("bouncy_arrows");
             if (!bounced && settings.get(WARN_BOW)) {
                 bounced = true;
-                alerts.line("Your arrows can bounce to a wrong Blaze", 4);
+                alerts.urgent("Your arrows can bounce to a wrong Blaze", 4);
             }
         } else {
             warning.clear();

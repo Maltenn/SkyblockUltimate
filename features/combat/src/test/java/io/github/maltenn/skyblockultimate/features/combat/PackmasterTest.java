@@ -39,6 +39,7 @@ class PackmasterTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().getFirst());
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(BossHighlight.BOX, true);
         game.services().triggers().listen(Id.of("slayer.packmaster_possessed"), possessed::add);
         game.services().triggers().listen(Id.of("slayer.packmaster_vulnerable"), open::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

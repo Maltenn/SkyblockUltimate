@@ -225,7 +225,7 @@ public final class Packmaster implements Feature {
         long limit = settings.get(FRENZY_ALERT);
         boolean over = limit > 0 && stacks >= limit;
         if (over && !enraged) {
-            alerts.line("Bloodfrenzy " + stacks, 2);
+            alerts.asked("Bloodfrenzy " + stacks, 2);
             alerts.sound(Alerts.Sound.PING);
         }
         if (over && !enraged || stacks == 0 && enraged) {
@@ -246,7 +246,7 @@ public final class Packmaster implements Feature {
         // Only where the wolf itself can be seen.
         var marks = new ArrayList<Shape>(3);
         if (mark) {
-            marks.add(new Shape.Outline(box, color, false, false));
+            if (settings.get(BossHighlight.BOX)) marks.add(new Shape.Outline(box, color, false, false));
             marks.add(new Shape.Label(target.get().position().add(0, box.max().y() - box.min().y() + .4, 0),
                     "Possessed", color, false, false));
         }

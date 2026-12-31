@@ -103,6 +103,8 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
         context.own(chat.on(context.featureId(), DungeonCallouts.KEY_OBTAINED, m -> key(m.group("key"), m.group("player"))));
         context.own(chat.on(context.featureId(), DungeonCallouts.KEY_PICKED, m -> key(m.group("key"), "")));
+        var game = context.service(SkyblockState.class);
+        context.on(SidebarChanged.class, e -> keys.sidebar(DungeonText.lines(e.sidebar())));
         context.own(chat.on(context.featureId(), DoorPatterns.WITHER_DOOR_OPEN, _ -> keys.doorOpened(DoorScan.Kind.WITHER)));
         // Somebody has that relic, or a dragon is dead already: nothing left to take.
         context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> relicsTaken.add(m.group("colour"))));
@@ -135,6 +137,8 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             thoughtOver = null;
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "role", this));
+        keys.reset();
+        keys.sidebar(DungeonText.lines(game.sidebar()));
         context.scheduler().every(4, this::update);
     }
 

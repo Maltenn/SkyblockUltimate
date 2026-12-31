@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "combat.slayer_minibosses")
 public final class SlayerMinibosses implements Feature {
     private static final String PREFIX = "combat.slayer_minibosses.";
-    public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
+    public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", false);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF55FFFF")
             .onlyIf("combat.slayer_minibosses.others");
     public static final Setting<String> OWN_COLOR = Setting.color(PREFIX + "own_color", "FF5599FF");

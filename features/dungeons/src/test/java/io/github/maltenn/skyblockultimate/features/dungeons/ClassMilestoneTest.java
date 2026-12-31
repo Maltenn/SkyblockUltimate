@@ -31,7 +31,7 @@ class ClassMilestoneTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.class_milestone"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only).showNotices();
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -98,6 +98,25 @@ class ClassMilestoneTest {
         assertEquals(1, warnings.size());
         assertEquals(750000L, warnings.getFirst().get("target"));
         assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test
+    void theTabListKnowsTheStepAfterTheGameWasClosed() {
+        var warnings = listen("short");
+        var reached = listen("reached");
+        game.accept(DungeonsTest.tab("10", 2, 0, 0, " Your Milestone: ☠❺"));
+        game.ticks(10);
+        assertEquals(5L, values.get(STEP).orElseThrow());
+        assertTrue(values.get(CARD).isEmpty(), "nothing was reached just now");
+        game.accept(chat(ENTRY));
+        assertTrue(values.get(LINE).isEmpty(), "no word about a missing chest");
+        assertEquals(List.of(), warnings);
+        assertEquals(List.of(), reached);
+        // The tab list is a moment behind chat.
+        reach("❻");
+        game.accept(DungeonsTest.tab("11", 2, 0, 0, " Your Milestone: ☠❺"));
+        game.ticks(10);
+        assertEquals(6L, values.get(STEP).orElseThrow());
     }
 
     @Test

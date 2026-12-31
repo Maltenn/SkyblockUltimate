@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -49,9 +50,13 @@ public final class PetXp implements Feature {
         PetLeveling.Progress progress = curve.levelAt(pet.exp());
         int level = progress.level();
         if (level == curve.cap()) {
-            String max = progress.overflow() > 0 && settings.get(SHOW_OVERFLOW)
-                    ? "Max +" + xp(progress.overflow()) + " XP" : "Max level " + level;
-            return List.of(new TooltipLine(max, TooltipLine.AQUA));
+            if (progress.overflow() <= 0 || !settings.get(SHOW_OVERFLOW)) {
+                return List.of(new TooltipLine("Max level " + level, TooltipLine.AQUA));
+            }
+            var max = new TooltipLine("Max +" + xp(progress.overflow()) + " XP", TooltipLine.AQUA);
+            int uncapped = curve.uncapped(pet.exp());
+            return uncapped == level ? List.of(max)
+                    : List.of(max, new TooltipLine("Level " + uncapped + " without the limit", TooltipLine.GRAY));
         }
 
         List<TooltipLine> lines = new ArrayList<>();
@@ -62,7 +67,7 @@ public final class PetXp implements Feature {
         String next = "To next: " + xp(remaining) + " XP";
         long rate = values.get(RATE).orElse(0L);
         if (rate > 0 && values.get(LEVEL).orElse(0L) == level
-                && values.get(NAME).orElse("").equalsIgnoreCase(pet.type().replace('_', ' '))
+                && PetSkills.typeOf(values.get(NAME).orElse("")).equals(pet.type())
                 && values.get(RARITY).orElse(pet.tier().name()).equals(pet.tier().name())) {
             long seconds = (long) Math.ceil(remaining * 3600 / rate);
             next += " · " + Format.shortNumber(rate) + " XP/h · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));

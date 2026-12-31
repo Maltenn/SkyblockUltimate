@@ -99,10 +99,12 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
         double value = value(item);
         double npc = action == Action.SELL ? payout(item) : -1;
         // A shop that pays nearly what the item is worth takes nothing away, however much that is.
-        boolean fair = npc >= 0 && value >= 0 && value - npc < settings.get(SELL_MIN_LOSS);
-        boolean loss = npc >= 0 && !fair && npc < value * settings.get(SELL_RATIO);
-        String reason;
+        // Whoever guards cheaper things minds a smaller loss too.
         long minValue = settings.get(MIN_VALUE);
+        long mind = minValue > 0 ? Math.min(minValue, settings.get(SELL_MIN_LOSS)) : settings.get(SELL_MIN_LOSS);
+        boolean fair = npc >= 0 && value >= 0 && value - npc < mind;
+        boolean loss = npc >= 0 && value - npc >= settings.get(SELL_MIN_LOSS) && npc < value * settings.get(SELL_RATIO);
+        String reason;
         if (locked) {
             reason = "locked";
         } else if (loss || !fair && minValue > 0 && value >= minValue) {

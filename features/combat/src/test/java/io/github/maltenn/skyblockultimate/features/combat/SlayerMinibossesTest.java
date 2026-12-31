@@ -43,6 +43,7 @@ class SlayerMinibossesTest {
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
         settings.set(SlayerMinibosses.TITLE, true);
+        settings.set(SlayerMinibosses.BOX, true);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         harness.services().triggers().listen(Id.of("slayer.miniboss"), spawns::add);

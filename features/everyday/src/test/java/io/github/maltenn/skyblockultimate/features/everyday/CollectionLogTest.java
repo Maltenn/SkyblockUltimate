@@ -89,7 +89,7 @@ class CollectionLogTest {
         game.ticks(20);
         assertTrue(values.get(CollectionPins.VIEW).isEmpty(), "no Revenant here");
         try (var boss = values.publish(CollectionLog.SLAYER)) {
-            boss.set("Revenant Horror");
+            boss.set("Revenant Horror V");
             game.ticks(20);
             var pin = values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst();
             assertEquals(340, pin.since());
@@ -133,14 +133,14 @@ class CollectionLogTest {
             }
         }
         assertTrue(ids.containsAll(Set.of("revenant", "f7", "kuudra", "dragons", "pests", "diana")));
-        assertEquals(542, catalog.size(), "the catalogue changed: update docs/collection-log.md");
+        assertEquals(554, catalog.size(), "the catalogue changed: update docs/collection-log.md");
     }
 
     @Test
     void rareDropFillsItsSlotWithKillCountAndBanner() {
         settings.set(CollectionLog.CHAT, true);
-        for (int i = 0; i < 3; i++) fire("slayer.boss_slain", Map.of("boss", "Revenant Horror", "seconds", 30));
-        fire("slayer.boss_slain", Map.of("boss", "Sven Packmaster", "seconds", 30));
+        for (int i = 0; i < 3; i++) fire("slayer.boss_slain", Map.of("boss", "Revenant Horror V", "seconds", 30));
+        fire("slayer.boss_slain", Map.of("boss", "Sven Packmaster IV", "seconds", 30));
         chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
         assertEquals(1, slots.size());
         var slot = slots.getFirst();
@@ -177,7 +177,7 @@ class CollectionLogTest {
         var catalog = CollectionCatalog.bundled();
         var eye = catalog.find("Summoning Eye", "");
         assertTrue(eye.size() >= 2);
-        var fighting = new CollectionLog.Context("the_end", "Voidgloom Seraph", "");
+        var fighting = new CollectionLog.Context("the_end", "Voidgloom Seraph IV", "");
         assertEquals("voidgloom", CollectionLog.choose(eye, fighting, new CollectionBook()).source().id());
         var zealots = new CollectionLog.Context("the_end", "", "");
         assertEquals("the_end", CollectionLog.choose(eye, zealots, new CollectionBook()).source().id());
@@ -200,7 +200,7 @@ class CollectionLogTest {
 
     @Test
     void anUnnamedBookIsResolvedByTheBookThatArrives() {
-        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror", "seconds", 30));
+        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror V", "seconds", 30));
         chat("RARE DROP! Enchanted Book");
         later(400);
         post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_SMITE_6", "Enchanted Book", 1));
@@ -515,5 +515,111 @@ class CollectionLogTest {
             assertEquals(saved, CollectionBook.load(saved).orElseThrow().save());
             assertEquals(CollectionView.of(catalog, book, ids), view, "step " + step);
         }
+    }
+
+    private long kills(String source) {
+        return values.get(CollectionView.VIEW).orElseThrow().tabs().stream().flatMap(t -> t.sources().stream())
+                .filter(s -> s.id().equals(source)).findFirst().orElseThrow().kc();
+    }
+
+    /** Marc's live lines of 2026-12-30: the shard had no slot and stayed under Discovered. */
+    @Test
+    void aShardOfASlayerBossFillsItsSlot() {
+        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror V", "seconds", 30));
+        chat("VERY RARE DROP! (3x Revenant Shard) (+146\uE01A Magic Find)");
+        assertEquals(3, item("revenant", "Revenant Shard").count());
+        assertEquals(1, item("revenant", "Revenant Shard").firstKc());
+        try (var boss = values.publish(CollectionLog.SLAYER)) {
+            boss.set("Sven Packmaster V");
+            chat("CRAZY RARE DROP! (Paragon Shard) (+146\uE01A Magic Find)");
+        }
+        assertEquals(1, item("sven", "Paragon Shard").count());
+        assertEquals(0, item("revenant", "Paragon Shard").count());
+    }
+
+    /** Order and gap of the recording of 2026-12-30: the drop first, the end of the quest five ticks later. */
+    @Test
+    void aSlayerDropBelongsToTheBossItCameFrom() {
+        fight("Slay the boss!");
+        chat("VERY RARE DROP! (3x Revenant Shard) (+146\uE01A Magic Find)");
+        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror V", "seconds", 30));
+        assertEquals(1, kills("revenant"));
+        assertEquals(1, item("revenant", "Revenant Shard").firstKc(), "the first boss, not before it");
+        later(400);
+        chat("RARE DROP! Undead Catalyst"); // the sidebar still says fight, but this boss is counted
+        assertEquals(1, item("revenant", "Undead Catalyst").firstKc());
+    }
+
+    @Test
+    void aLowerCountTakesItsDropsWithIt() {
+        var book = new CollectionBook();
+        book.setKills("water", 3000);
+        book.record("water/A", 1, 500, 100);
+        book.record("water/A", 1, 600, 2900);
+        book.setKills("water", 800);
+        assertEquals(100, book.slot("water/A").orElseThrow().firstKc());
+        assertEquals(800, book.slot("water/A").orElseThrow().lastKc());
+        book.correctKills("water", 700);
+        assertEquals(0, book.slot("water/A").orElseThrow().firstKc());
+        assertEquals(700, book.slot("water/A").orElseThrow().lastKc());
+        assertEquals(book.save(), CollectionBook.load(book.save()).orElseThrow().save());
+    }
+
+    @Test
+    void whatAnOlderVersionFiledWrongIsPutRight() {
+        var saved = new CollectionBook();
+        saved.record("revenant/UNDEAD_CATALYST", 3, 500, 0);
+        saved.discover("Revenant Shard", 9, 600, "hub");
+        saved.discover("Paragon Shard", 1, 600, "hub"); // of which boss is not known
+        for (String water : List.of("water", "lava", "winter", "sharks", "bayou", "galatea")) saved.setKills(water, 7);
+        saved.setKills("spooky", 900);
+        profile("Banana", 2);
+        var trackers = game.services().trackers();
+        var log = trackers.tracker(Id.of("collection_log"));
+        log.setLabel("log", saved.save());
+        log.setLabel("kills", "");
+        trackers.tracker(Id.of("slayer")).add("bosses_revenant_5", 121);
+        trackers.tracker(Id.of("sea_creature_species")).add("species.squid", 5);
+        trackers.tracker(Id.of("sea_creature_species")).add("species.magma_slug", 2);
+        profile("Apple", 1);
+        profile("Banana", 2);
+        var shard = item("revenant", "Revenant Shard");
+        assertEquals(9, shard.count());
+        assertEquals(600, shard.firstMs());
+        var found = values.get(CollectionView.VIEW).orElseThrow().tabs().getLast();
+        assertEquals("Discovered", found.name());
+        assertEquals(1, found.size(), "only what several bosses drop is left there");
+        assertEquals(121, kills("revenant"));
+        assertEquals(121, shard.lastKc(), "the count since the last one starts now");
+        assertEquals(5, kills("water"));
+        assertEquals(2, kills("lava"));
+        assertEquals(0, kills("winter"));
+        assertEquals(900, kills("spooky"), "set by the player");
+        // Once: a number the player lowers afterwards stays.
+        fire(CollectionLog.EDIT.value(), Map.of("action", "kc", "source", "revenant", "value", 50));
+        profile("Apple", 1);
+        profile("Banana", 2);
+        assertEquals(50, kills("revenant"));
+        assertEquals(9, item("revenant", "Revenant Shard").count());
+    }
+
+    @Test
+    void aCatchCountsOnlyInItsOwnWater() {
+        fire("fishing.species_caught", Map.of("species", "squid", "count", 1));
+        assertEquals(1, kills("water"));
+        assertEquals(0, kills("lava"));
+        assertEquals(0, kills("winter"));
+    }
+
+    @Test
+    void giftsAndDragonLootFillTheirSlotsWithoutTheCommonRest() {
+        fire("foraging.tree_gift", Map.of("type", "fig", "bonus", "Hummingbird Shard, Fig Log"));
+        assertEquals(1, item("tree_gifts", "Hummingbird Shard").count());
+        fire("gifts.reward", Map.of("item", "KRAMPUS_HELMET", "amount", 1L));
+        fire("gifts.reward", Map.of("item", "ENCHANTED_POTATO", "amount", 3L));
+        assertEquals(1, item("gifts", "Krampus Helmet").count());
+        fire("dragon.loot", Map.of("item", "Dragon Claw", "id", "DRAGON_CLAW", "count", 1L));
+        assertEquals(1, item("dragons", "Dragon Claw").count());
+        assertNotEquals("Discovered", values.get(CollectionView.VIEW).orElseThrow().tabs().getLast().name());
     }
 }

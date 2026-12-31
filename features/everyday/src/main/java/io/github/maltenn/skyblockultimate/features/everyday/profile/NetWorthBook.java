@@ -21,7 +21,11 @@ final class NetWorthBook {
     private record Reading(Page page, Holding data) {}
     private final Map<Page, Holding> pages = new LinkedHashMap<>();
     private final Prices prices;
+    /** Pages of the Pets menu from before its order was changed, above the number of any real page. */
+    private static final int BEFORE = 1_000;
     private int worn;
+    /** What the Sort button said when the pets were read. */
+    private List<String> petOrder;
     private NetWorthPrices live;
     /** The carried items as last read, by slot: one stack changes at a time, and reading one goes through its lore. */
     private final SkyblockItem[] carried = new SkyblockItem[36];
@@ -30,7 +34,7 @@ final class NetWorthBook {
 
     void pricing(NetWorthPrices pricer) { live = pricer; }
     /** @param baitPages false in older files, where the Bait Bag was saved over the Fishing Bag's pages */
-    private record Saved(int worn, List<Reading> readings, boolean baitPages) {}
+    private record Saved(int worn, List<Reading> readings, boolean baitPages, List<String> petOrder) {}
 
     NetWorthBook(Prices prices) { this.prices = prices; }
 
@@ -40,6 +44,7 @@ final class NetWorthBook {
         try {
             var saved = JSON.fromJson(json, Saved.class);
             book.worn = saved.worn;
+            book.petOrder = saved.petOrder;
             for (var r : saved.readings) {
                 // Nobody can tell which of the two bags this was. Kept, the Bait Bag would soon count twice.
                 if (!saved.baitPages && r.page != null && r.page.category == FISHING_BAG) continue;
@@ -52,11 +57,13 @@ final class NetWorthBook {
     }
 
     void merge(NetWorthBook early) {
+        if (early.petOrder != null) reorder(early.petOrder);
         early.pages.forEach((page, reading) -> pages.merge(page, reading,
                 (saved, recent) -> saved.seen() > recent.seen() || recent.seen() - saved.seen() < REFRESH
                         && recent.items().equals(saved.items()) && Objects.equals(recent.lump(), saved.lump())
                         ? saved : recent));
         if (early.worn > 0) worn = early.worn;
+        settled();
         if (itemized()) pages.remove(STORAGE_SUM);
     }
 
@@ -75,15 +82,17 @@ final class NetWorthBook {
             sheet.parts().stream().filter(part -> part.category() == STORAGE).findFirst().ifPresent(part ->
                     readings.add(new Reading(STORAGE_SUM, new Holding(part.seen(), List.of(), (double) part.value()))));
         }
-        return JSON.toJson(new Saved(worn, readings, true));
+        return JSON.toJson(new Saved(worn, readings, true, petOrder));
     }
 
     Map<Category, Holding> holdings() {
         var items = new EnumMap<Category, List<Stack>>(Category.class);
         var seen = new EnumMap<Category, Long>(Category.class);
         var lumps = new EnumMap<Category, Double>(Category.class);
+        boolean before = pages.keySet().stream().anyMatch(NetWorthBook::before);
         pages.forEach((page, h) -> {
             Category c = page.category;
+            if (before && c == PETS && !before(page)) return;
             if (h.items().isEmpty() && h.lump() == null) return;
             var list = items.computeIfAbsent(c, ignored -> new ArrayList<>());
             if (c != WARDROBE || page.index != worn) list.addAll(h.items());
@@ -106,6 +115,32 @@ final class NetWorthBook {
     /** An Ender Chest page or Backpack whose items are known, in place of the sum of all. */
     private static boolean opened(Page page) { return page.category == STORAGE && page.index > 0; }
 
+    private static boolean before(Page page) { return page.category == PETS && page.index > BEFORE; }
+
+    /**
+     * Another order puts other pets on every page. The pets read before count until as many pages are read again, or pets
+     * worth billions would be missing or count twice.
+     */
+    private void reorder(List<String> order) {
+        if (petOrder != null && !petOrder.equals(order)) {
+            var old = new LinkedHashMap<Page, Holding>();
+            pages.forEach((page, h) -> { if (page.category == PETS && !before(page)) old.put(page, h); });
+            boolean kept = pages.keySet().stream().anyMatch(NetWorthBook::before);
+            old.forEach((page, h) -> {
+                pages.remove(page);
+                if (!kept) pages.put(new Page(PETS, BEFORE + page.index), h);
+            });
+        }
+        petOrder = order;
+    }
+
+    /** Whether the pets of the old order were let go. */
+    private boolean settled() {
+        long read = pages.keySet().stream().filter(page -> page.category == PETS && !before(page)).count();
+        long old = pages.keySet().stream().filter(NetWorthBook::before).count();
+        return old > 0 && read >= old && pages.keySet().removeIf(NetWorthBook::before);
+    }
+
     private boolean itemized() { return pages.keySet().stream().anyMatch(NetWorthBook::opened); }
 
     private boolean storage(StorageStock stock) {
@@ -123,7 +158,7 @@ final class NetWorthBook {
             int index = first + page.number();
             now.add(new Page(STORAGE, index));
             changed |= put(STORAGE, index, page.readMillis(), page.entries().stream().map(entry -> new Stack(
-                    entry.priceKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
+                    entry.copyKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
                     entry.soulbound())).toList(), null);
         }
         changed |= pages.keySet().removeIf(page -> opened(page) && !now.contains(page));
@@ -141,7 +176,7 @@ final class NetWorthBook {
     }
 
     private Stack stack(SkyblockItem item) {
-        String key = prices.priceKey(item);
+        String key = prices.copyKey(item);
         if (live != null) live.observe(key, item);
         return new Stack(key, item.uuid().filter(s -> !s.isBlank()).map(StorageStock::fingerprint)
                 .orElse(null), item.name(), Math.max(1, item.count()), NetWorthPatterns.bound(item));
@@ -270,6 +305,10 @@ final class NetWorthBook {
             page = Integer.parseInt(detail.substring(0, slash));
             count = Integer.parseInt(detail.substring(slash + 1));
         } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) { return false; }
+        List<String> order = c == PETS ? menu.items().stream().filter(item -> item.slot() >= menu.slots() - 9
+                && item.name().equals("Sort")).findFirst().map(item -> item.lore()).orElse(null) : null;
+        // Half loaded: nobody can tell yet in which order these are.
+        if (c == PETS && order == null && petOrder != null) return false;
         if (page < 1 || page > count || count > (c == FISHING_BAG ? BAIT_PAGES : 99)) return false;
         int width = c == WARDROBE ? 9 : 1;
         var columns = new ArrayList<List<Stack>>();
@@ -285,12 +324,14 @@ final class NetWorthBook {
             if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(stack(item));
         }
         if (full.hasNext()) return false;
-        int end = c == FISHING_BAG ? first + BAIT_PAGES : Integer.MAX_VALUE;
+        if (order != null) reorder(order);
+        int end = c == FISHING_BAG ? first + BAIT_PAGES : c == PETS ? BEFORE : Integer.MAX_VALUE;
         boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > first + count * width
                 && p.index <= end);
         for (int i = 0; i < width; i++) {
             changed |= put(c, first + (page - 1) * width + i + 1, now, columns.get(i), null);
         }
+        if (c == PETS) changed |= settled();
         return changed;
     }
 }

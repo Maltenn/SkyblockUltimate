@@ -761,7 +761,7 @@ the field for all crops. No coordinates are shared.
 ### Settings
 
 - `garden.farm_start` is enabled by default. Choose `both` (default), `start` or
-  `last_stop` under `show`. The `beam`, `through_walls` and `hud` switches default on.
+  `last_stop` under `show`. `beam` and `hud` default on, `mark` ([marks](marks.md)) through walls.
   The card starts hidden in the HUD editor. Enable `all_plots` for up to six nearest starts.
 - `min_blocks` defaults to 20 (5–200), `near_blocks` to 4 (2–16) and `keep_hours`
   to 12 (0–72, zero keeps stops indefinitely). Starts never expire.
@@ -1090,8 +1090,8 @@ for the cyan notice and `alert` for all three local alerts.
 
 Edit `rewards` as comma-separated names. Changes apply to offers already read.
 The ten defaults are Overgrown Grass, Green Bandana, Dedication IV, Music Rune,
-Space Helmet, Cultivating I, Replenish I, Copper Dye, Farming Exp Boost and Wild
-Strawberry Dye. Names ignore case. Music Rune includes Music Rune I, while
+Space Helmet, Cultivating I, Replenish I, Brass Dye, Epic Farming Growth Boost and Wild
+Strawberry Dye (a list saved with the names before patch 0.28 still works). Names ignore case. Music Rune includes Music Rune I, while
 Dedication IV excludes III. With `use_value` on, any item line worth at least
 `garden.visitor_value.rare_min` also qualifies. Brass never counts.
 

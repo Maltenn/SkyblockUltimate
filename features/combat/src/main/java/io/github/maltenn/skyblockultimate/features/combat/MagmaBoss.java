@@ -140,7 +140,7 @@ public final class MagmaBoss implements Feature {
             if (participated && next.visible() && before.phase.equals("forming")
                     && (next.phase.equals("boss") || next.phase.equals("soaked") || next.phase.equals("last"))
                     && context.service(Settings.class).get(RETURN_LINE)) {
-                context.service(Alerts.class).line("Magma Boss is back", 3);
+                context.service(Alerts.class).asked("Magma Boss is back", 3);
             }
         }
         if (next.visible() && !next.phase.equals("forming")) participated = true;

@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -21,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
@@ -45,8 +48,7 @@ import java.util.stream.Collectors;
 public final class TunnelGems implements Feature {
     private static final String ID = "mining.tunnel_gems";
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true).onlyIf(MARKERS);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false);
+    public static final Setting<String> MARK = MarkStyle.place(ID + ".mark", MarkStyle.OUTLINE).onlyIf(MARKERS);
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "commission", "all", "commission");
     /** The ten gems of the Tunnels. */
     public static final Setting<String> GEM = Setting.choice(ID + ".gem", "none", "none", "onyx", "aquamarine",
@@ -85,6 +87,7 @@ public final class TunnelGems implements Feature {
     private Waypoints waypoints;
     private WorldShapes.Handle shapes, path;
     private ShortestWalk walk;
+    private Doing doing;
     /** The vein it picked last, or null. */
     private Vec3 onFoot;
     private WalkedPaths.Trail trail, ownTrail, chosenTrail, chosenOwnTrail;
@@ -112,7 +115,10 @@ public final class TunnelGems implements Feature {
         player = context.service(PlayerPosition.class);
         triggers = context.service(Triggers.class);
         waypoints = context.service(Waypoints.class);
+        doing = context.service(Doing.class);
+        context.own(doing.onChange(this::refresh));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.HELPERS);
@@ -140,7 +146,7 @@ public final class TunnelGems implements Feature {
             book.load(text);
             resetVisit();
         }));
-        for (Setting<?> option : List.of(MARKERS, LABELS, THROUGH_WALLS, SHOW, MAX, RANGE, RECENT_SECONDS, HUD, LEARN)) {
+        for (Setting<?> option : List.of(MARKERS, MARK, SHOW, MAX, RANGE, RECENT_SECONDS, HUD, LEARN)) {
             context.own(settings.onChange(option, ignored -> refresh()));
         }
         context.own(settings.onChange(GEM, ignored -> {
@@ -405,10 +411,16 @@ public final class TunnelGems implements Feature {
                 .filter(v -> v.distance(feet) <= range || v.gem() == chosen && v.anchor().equals(goal))
                 .limit(settings.get(MAX)).toList();
         updateNext(picks.isEmpty() ? null : picks.getFirst(), feet);
-        // No mark on a vein that has nothing left, unless there is no other to go to.
-        draw(stock == null ? picks : picks.stream()
-                .filter(v -> v == picks.getFirst() || !stock.out(v.gem().label(), v.anchor())).toList());
-        lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
+        // A gem to farm is the player's own choice. Without one, veins wait for the first ore or commission.
+        if (chosen == null && !doing.begun(Activity.COMMISSIONS) && !doing.begun(Activity.MINING)) {
+            draw(List.of());
+            lead(null, List.of(), Map.of(), feet);
+        } else {
+            // No mark on a vein that has nothing left, unless there is no other to go to.
+            draw(stock == null ? picks : picks.stream()
+                    .filter(v -> v == picks.getFirst() || !stock.out(v.gem().label(), v.anchor())).toList());
+            lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
+        }
         publish(settings.get(HUD) && (!own.isEmpty() || !wanted.isEmpty())
                 ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look(), own.size()) : null);
     }
@@ -446,7 +458,7 @@ public final class TunnelGems implements Feature {
             return;
         }
         List<Shape> marks = new ArrayList<>();
-        boolean walls = settings.get(THROUGH_WALLS);
+        boolean walls = MarkStyle.throughWalls(settings.get(MARK));
         var points = waypoints.on(MiningTab.DWARVEN_MINES);
         for (GemVein v : picks) {
             if (points.stream().anyMatch(w -> v.distance(w.center()) <= 8)) continue;
@@ -455,16 +467,12 @@ public final class TunnelGems implements Feature {
                 // Where to go, not what is there: a faint disc to stand on instead of a vein's outline.
                 color = WalkedPaths.Route.faint(color);
                 marks.add(new Shape.Round(v.anchor().add(0, .05, 0), 1.5, color, false));
-                if (settings.get(LABELS)) {
-                    marks.add(new Shape.Label(v.anchor().add(0, 1.6, 0), v.gem().label() + " spot",
-                            rgb(v.gem()) | 0xaa000000, walls, true));
-                }
+                marks.add(new Shape.Label(v.anchor().add(0, 1.6, 0), v.gem().label() + " spot",
+                        rgb(v.gem()) | 0xaa000000, walls, true));
                 continue;
             }
             marks.add(new Shape.Outline(v.box().grow(.05), color, false, walls));
-            if (settings.get(LABELS)) {
-                marks.add(new Shape.Label(v.anchor().add(0, .6, 0), v.gem().label(), color, walls, true));
-            }
+            marks.add(new Shape.Label(v.anchor().add(0, .6, 0), v.gem().label(), color, walls, true));
         }
         display(marks);
     }
@@ -501,7 +509,7 @@ public final class TunnelGems implements Feature {
             if (to == null) spare.rest();
             else spare.lead(!next.isEmpty());
         }
-        boolean walls = settings.get(THROUGH_WALLS);
+        boolean walls = MarkStyle.throughWalls(settings.get(MARK));
         if (next != way || walls != wayWalls) {
             way = next;
             wayWalls = walls;

@@ -37,7 +37,7 @@ class SeaCreatureFightsTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island("hub");
         values = game.kernel().services().get(Values.class);

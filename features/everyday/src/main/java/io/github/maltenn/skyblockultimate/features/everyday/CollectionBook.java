@@ -70,9 +70,51 @@ final class CollectionBook {
         return kills.merge(source, 1L, Long::sum);
     }
 
+    /** A lower count than before takes the drops with it: none came later than now. */
     void setKills(String source, long value) {
         if (value <= 0) kills.remove(source);
         else kills.put(source, value);
+        long now = kills(source);
+        slots.replaceAll((key, e) -> {
+            if (!key.startsWith(source + "/") || e.firstKc() <= now && e.lastKc() <= now) return e;
+            savedSlots = null;
+            return new Entry(e.count(), e.firstMs(), e.firstKc() > now ? 0 : e.firstKc(), e.lastMs(), Math.min(e.lastKc(), now));
+        });
+    }
+
+    /** A count that was wrong all along: when the drops came is not known, so the count since the last one starts now. */
+    void correctKills(String source, long value) {
+        setKills(source, value);
+        long now = kills(source);
+        savedSlots = null;
+        slots.replaceAll((key, e) -> key.startsWith(source + "/") ? new Entry(e.count(), e.firstMs(), 0, e.lastMs(), now) : e);
+    }
+
+    /**
+     * Kills that happened before they were counted here. When a drop came among them is not known, so for the
+     * drops already there the count since the last one starts now.
+     */
+    boolean raiseKills(String source, long known) {
+        if (known <= kills(source)) return false;
+        kills.put(source, known);
+        savedSlots = null;
+        slots.replaceAll((key, e) -> key.startsWith(source + "/") && e.lastKc() == 0
+                ? new Entry(e.count(), e.firstMs(), e.firstKc(), e.lastMs(), known) : e);
+        return true;
+    }
+
+    /** Moves drops that have a slot by now into it. One that several sources share stays: nobody knows whose it was. */
+    boolean fileDiscovered(CollectionCatalog catalog) {
+        return discovered.values().removeIf(found -> {
+            var places = catalog.find(found.name(), "");
+            if (places.size() != 1) return false;
+            slots.merge(places.getFirst().key(), new Entry(found.count(), found.firstMs(), 0, found.lastMs(), 0),
+                    (now, old) -> new Entry(now.count() + old.count(), Math.min(now.firstMs(), old.firstMs()),
+                            old.firstMs() < now.firstMs() ? 0 : now.firstKc(), Math.max(now.lastMs(), old.lastMs()), now.lastKc()));
+            savedSlots = null;
+            savedFound = null;
+            return true;
+        });
     }
 
     Result record(String key, long amount, long now, long kc) {

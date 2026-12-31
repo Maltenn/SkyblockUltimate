@@ -42,8 +42,19 @@ class MobTypesTest {
                 new ModuleDescriptor(combat.id(), combat.dependsOn(), features));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(MobTypes.TAGS, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
+    }
+
+    /** Marc, 2026-12-30: names keep Hypixel's symbols until the player asks for words. */
+    @Test
+    void namesKeepTheirSymbolsByDefault() {
+        start(false);
+        settings.reset(MobTypes.TAGS);
+        assertTrue(edit(ZOMBIE).isEmpty());
+        read(ZOMBIE);
+        assertEquals("Undead", values.get(MobTypes.TARGET_TYPES).orElseThrow());
     }
 
     @AfterEach
@@ -68,6 +79,16 @@ class MobTypesTest {
             x += 6;
         }
         game.accept(new Facts.Entities("Me", 0, 64, 0, entities));
+    }
+
+    @Test
+    void aSpeechBubbleAboveTheNameKeepsTheTypes() {
+        start(false);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(3, SeenEntity.MOB, null, 3, 64, 0, 0.6, 2),
+                new SeenEntity(103, SeenEntity.NAME_TAG, ZOMBIE, 3, 66, 0, 0, 0),
+                new SeenEntity(104, SeenEntity.NAME_TAG, "What was that?", 3, 66.3, 0, 0, 0))));
+        assertEquals("Undead", values.get(MobTypes.TARGET_TYPES).orElseThrow());
     }
 
     @Test

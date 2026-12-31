@@ -16,13 +16,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /** Correlates chat with fresh bodies, independently of the rendering and alert settings. */
 final class RareCreatures {
-    private static final Map<String, Species> NAMES = SeaCreatureCatalog.all().stream()
-            .collect(Collectors.toUnmodifiableMap(s -> normalize(s.name()), Function.identity()));
     private static final int CLAIM_MS = 1500;
     static final int IMMUNE_MS = 5000;
     /** Another player's creature counts as just spawned only this close, and not in the first reads: those
@@ -121,7 +117,7 @@ final class RareCreatures {
     }
 
     // Cache only catalog identity. Eligibility, claims and positions change independently.
-    private final TextMemo<Species> names = new TextMemo<>(name -> NAMES.get(normalize(name)));
+    private final TextMemo<Species> names = new TextMemo<>(SeaCreatureCatalog::ofMob);
     private final List<Track> tracks = new ArrayList<>();
     private final List<Claim> claims = new ArrayList<>();
     private final List<Fallen> fallen = new ArrayList<>();
@@ -143,14 +139,10 @@ final class RareCreatures {
     }
 
     void configure(String rarity, long minutes) {
-        minimum = SeaCreatureCatalog.RARITIES.indexOf(normalize(rarity));
+        minimum = SeaCreatureCatalog.RARITIES.indexOf(rarity.strip().toLowerCase(Locale.ROOT));
         if (minimum < 0) minimum = SeaCreatureCatalog.RARITIES.indexOf("legendary");
         lifetime = minutes * 60;
         tracks.removeIf(t -> !eligible(t.species));
-    }
-
-    private static String normalize(String name) {
-        return name.strip().toLowerCase(Locale.ROOT);
     }
 
     private boolean eligible(Species species) {

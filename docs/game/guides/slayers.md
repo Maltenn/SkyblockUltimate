@@ -343,7 +343,9 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
   takes 16 fragments, a weapon 18. Magic Find does not help.
 - **Shards that help:** some give more slayer damage, a small discount or a quest that starts partly
   filled. See [hunting.md](hunting.md).
-- Which boss pays best changes with the market. See [making-money.md](making-money.md).
+- Which boss pays best changes with the market. What one boss is worth after its fee, line by line, is in
+  [making-money.md](making-money.md#slayers-what-one-boss-is-worth-ours): Revenant IV and V and Tarantula IV mostly cost coins.
+  178 recorded Revenant V agree.
 
 ## What changed when (keep this current)
 

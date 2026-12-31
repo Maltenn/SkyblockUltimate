@@ -21,14 +21,24 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class OwnChatTest {
+    /** Click events read the game's registries. Whoever touches them first without this breaks every later test. */
+    @BeforeAll
+    static void registries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
     /** The style of the first run with this text. */
     private static Style style(Component line, String text) {
         return line.<Style>visitUnbounded((style, run) -> run.contains(text) ? Optional.of(style) : Optional.empty(), Style.EMPTY)

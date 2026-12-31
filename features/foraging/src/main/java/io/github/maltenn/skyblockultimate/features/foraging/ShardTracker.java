@@ -267,7 +267,7 @@ public final class ShardTracker implements Feature {
         if (threshold > 0 && value >= threshold) {
             // One shard, one line: that it reached the player's goal says more.
             voice.unlessTold(scheduler, OneVoice.shardGoal(id), ShardGoals.TOLD_TICKS, () -> {
-                alerts.line(ShardCard.alert(gain, value), 3);
+                alerts.asked(ShardCard.alert(gain, value), 3);
                 if (settings.get(ALERT_SOUND)) alerts.sound(Alerts.Sound.PING);
             });
         }

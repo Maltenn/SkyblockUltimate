@@ -130,7 +130,7 @@ public final class BarnTimer implements Feature {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BarnPatterns.CAP, match -> {
             if (!allowed() || cycle.own() == 0) return;
-            if (settings.get(LEARN_CAP)) learned = cycle.own();
+            if (settings.get(LEARN_CAP) && cycle.own() >= Math.min(PLAYER_CAP, settings.get(OWN_CAP))) learned = cycle.own();
             publish(clock.instant(), true);
         }));
         context.on(MobsUpdated.class, event -> {
@@ -247,6 +247,8 @@ public final class BarnTimer implements Feature {
     }
 
     private static final long GALATEA_CAP = 30;
+    /** Of every player since patch 0.24.5. Fewer in sight means a full lobby or creatures too far away, not a lower limit. */
+    private static final long PLAYER_CAP = 10;
 
     /** The lobby of Galatea holds 30 sea creatures, half of what the others do (wiki, Sea Creatures). */
     private long totalCap() {
@@ -299,7 +301,7 @@ public final class BarnTimer implements Feature {
         for (var alarm : alarms.check(cycle, limits, notice)) {
             boolean quiet = alarm.kind().equals("near_cap");
             if (!quiet && settings.get(TITLE) && alarms.allowTitle(now)) alerts.notice("minecraft:fishing_rod", alarm.text(), 2);
-            else alerts.line(alarm.text(), 3);
+            else alerts.asked(alarm.text(), 3);
             if (!quiet && settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
             triggers.fire(Id.of("fishing.barn_alarm"), Map.of("kind", alarm.kind(), "own", cycle.own(),
                     "nearby", cycle.total(), "seconds", cycle.since().orElse(-1), "area", area()));

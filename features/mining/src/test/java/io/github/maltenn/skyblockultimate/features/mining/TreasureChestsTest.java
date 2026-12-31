@@ -107,9 +107,9 @@ class TreasureChestsTest {
         assertEquals(Map.of("x", 2L, "y", 70L, "z", 9L, "guessed", false, "lifetime", 60L), found.getFirst());
         assertEquals(2, shapes().size());
         SafeMarks.words(game);
-        settings.set(LABEL, false);
+        settings.set(MARK, "outline");
         SafeMarks.words(game, "60s");
-        settings.set(LABEL, true);
+        settings.set(MARK, "name");
         assertTrue(shapes().stream().noneMatch(this::walls));
         assertEquals(2.0, values.get(NEAREST).orElseThrow());
         advance(50);
@@ -259,7 +259,7 @@ class TreasureChestsTest {
     @Test
     void guessedNeverDrawsThroughWallsAndOffReleasesEverything() {
         discover(1);
-        settings.set(THROUGH_WALLS, true);
+        settings.set(MARK, "both");
         chat(FOUND);
         read(1, 5);
         assertEquals(4, shapes().size());

@@ -32,7 +32,7 @@ final class RoomMarkShapes {
             String shape = target ? "box" : !m.look().shape().isEmpty() ? m.look().shape() : m.warp() ? "flat" : "edges";
             String size = target ? "normal" : !m.look().size().isEmpty() ? m.look().size() : m.warp() ? "small" : "normal";
             if (!shape.equals("name")) result.add(new Shape.Outline(box(block, shape, size, m), color, !shape.equals("edges"), false));
-            if (shape.equals("name") || target || options.labels && !m.warp()) {
+            if (shape.equals("name") || target || !m.warp() && (options.labels || !m.learned() && !m.label().isEmpty())) {
                 String label = m.label().isEmpty() && (!m.kind().equals("mark") || shape.equals("name"))
                         ? RoomMark.kindName(m.kind()) : m.label();
                 if (!label.isEmpty()) result.add(new Shape.Label(centre.add(0, shape.equals("name") ? 0 : target ? 1.1 : .75, 0), label, color, false, target));

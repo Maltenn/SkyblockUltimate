@@ -30,7 +30,8 @@ class GuardianPatternsTest {
         var boss = PROFESSOR.compiled().matcher("\uE011 [Lv120] ﴾ The Professor 950/1.2m\uE010 ﴿");
         assertTrue(boss.matches());
         assertEquals("1.2m", boss.group("max"));
-        assertFalse(PROFESSOR.compiled().matcher("The Professor 3M❤").matches());
+        assertTrue(PROFESSOR.compiled().matcher("The Professor 3M❤").matches());
+        assertFalse(PROFESSOR.compiled().matcher("The Professor").matches());
         assertFalse(PROFESSOR.compiled().matcher("[BOSS] The Professor: ...").matches());
     }
 

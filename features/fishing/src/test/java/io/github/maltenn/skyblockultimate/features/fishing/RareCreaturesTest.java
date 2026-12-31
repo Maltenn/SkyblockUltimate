@@ -38,6 +38,12 @@ class RareCreaturesTest {
     }
 
     @Test
+    void corruptedCreaturesCount() {
+        var found = read(0, mob(1, "aCorrupted Lord Jawbusa", 5, 100)).getFirst();
+        assertEquals(JAWBUS, found.species());
+    }
+
+    @Test
     void immunityCountsOnlyWhenTheSpawnWasSeen() {
         Species thunder = SeaCreatureCatalog.byKey("thunder").orElseThrow();
         // Already here on the first read, so nobody knows how old it is.

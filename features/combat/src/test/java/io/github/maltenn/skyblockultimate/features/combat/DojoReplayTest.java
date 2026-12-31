@@ -35,7 +35,7 @@ class DojoReplayTest {
     private final List<String> alerts = new ArrayList<>();
 
     @BeforeEach void setup(@TempDir Path dir) {
-        game = ReplayHarness.withServices(dir, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(dir, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("combat.dojo_")) events.add(id.value());
