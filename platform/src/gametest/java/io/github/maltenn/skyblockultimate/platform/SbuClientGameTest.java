@@ -315,6 +315,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
                 new Section("sprint", 25, () -> new SprintGameTest(context, world, mod, this::check).run()),
                 new Section("held_item", 12, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
+                new Section("f3", 15, () -> new DebugViewGameTest(context, world, mod, this::check).run()),
                 new Section("tab_out", 1, () -> new TabOutGameTest(context, mod, this::check).run()),
                 new Section("smooth_teleport", 2, () -> new SmoothTeleportGameTest(context, world, mod, this::check).run()),
                 new Section("far_terrain", 84, () -> new FarTerrainGameTest(context, world, mod, this::check, report::add).run()),

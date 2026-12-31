@@ -44,6 +44,8 @@ hotbar style > appearance.game_ui
 tab list design > appearance.game_ui
 three numbers > appearance.game_ui
 boss bar design > appearance.game_ui
+f3 menu > appearance.game_ui
+debug screen > appearance.game_ui
 turn on popups > appearance.style
 small notices > appearance.style
 toast notifications > appearance.style
