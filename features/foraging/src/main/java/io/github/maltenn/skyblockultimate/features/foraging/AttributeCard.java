@@ -102,13 +102,21 @@ final class AttributeCard {
 
     /** @param island where the player is, or null for no word on who drops the shard */
     static Element hover(AttributePlan.Row row, String island) {
+        return hover(row, island, false);
+    }
+
+    /** @param ownMenu beside the attribute's own tooltip, which names kind, rarity and a full level itself */
+    static Element hover(AttributePlan.Row row, String island, boolean ownMenu) {
         var e = row.entry();
         var lines = new ArrayList<Element>();
-        e.category().ifPresent(category -> lines.add(Ui.hint(category)));
-        e.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
+        if (!ownMenu) {
+            e.category().ifPresent(category -> lines.add(Ui.hint(category)));
+            e.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
+        }
         if (!e.syphonable()) lines.add(Ui.hint("Cannot be leveled with shards"));
-        else if (e.maxed()) lines.add(Ui.hint("Maxed"));
-        else {
+        else if (e.maxed()) {
+            if (!ownMenu) lines.add(Ui.hint("Maxed"));
+        } else {
             if (e.need() > 0) {
                 String stock = row.owned() >= 0 ? row.owned() + "/" + e.need() + " in box" : "" + e.need();
                 lines.add(Ui.row("Next", stock + purchase(row.buyNext(), row.costNext()),
@@ -118,9 +126,10 @@ final class AttributeCard {
         }
         if (!e.maxed() && row.hunting() > 0) lines.add(Ui.row("Needs", "Hunting " + row.hunting(), Tone.WARNING));
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
-        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
+        if (row.unit() > 0 && !(ownMenu && e.maxed())) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
         if (off(row)) lines.add(Ui.chip("Switched off", Tone.WARNING));
         if (island != null && !e.maxed()) lines.addAll(ShardCatalog.rows(e.id(), island, 3));
+        if (lines.isEmpty()) return Element.EMPTY;
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

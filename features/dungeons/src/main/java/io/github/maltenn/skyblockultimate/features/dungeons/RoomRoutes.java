@@ -135,7 +135,7 @@ final class RoomRoutes {
         var pending = preview;
         preview = null;
         if (pending == null || time.millis() >= expires) throw new IllegalArgumentException("No active import preview");
-        if (input.endsWith("cancel")) return "Import cancelled";
+        if (input.endsWith("cancel")) return "Import canceled";
         routes.putAll(pending);
         changed.run();
         return "Imported " + pending.size() + " routes";

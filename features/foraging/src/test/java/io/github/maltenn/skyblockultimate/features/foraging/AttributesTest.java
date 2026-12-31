@@ -340,7 +340,7 @@ class AttributesTest {
         assertTrue(panel().contains("1/1 maxed"), panel());
         assertFalse(panel().contains("Levels"));
         assertFalse(panel().contains("Open your Hunting Box to count shards"));
-        assertTrue(draw(2, false).contains("Maxed"));
+        assertEquals("", draw(2, false).strip(), "its own tooltip says all of it");
     }
 
     @Test void aSwitchedOffAttributeIsRed() {

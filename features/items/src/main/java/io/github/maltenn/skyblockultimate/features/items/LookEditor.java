@@ -197,7 +197,7 @@ final class LookEditor implements ClientMenus.Model {
         code(cells, at++, 'o', "minecraft:feather", "Italic");
         code(cells, at++, 'n', "minecraft:rail", "Underlined");
         code(cells, at++, 'm', "minecraft:string", "Struck through");
-        code(cells, at, 'r', "minecraft:paper", "Its own colour again");
+        code(cells, at, 'r', "minecraft:paper", "Its own color again");
         String text = typed.strip();
         if (text.isEmpty()) return;
         commands.put(END - 5, "name " + text);
@@ -233,7 +233,7 @@ final class LookEditor implements ClientMenus.Model {
         }
         String text = typed.strip();
         if (text.matches("#?[0-9a-fA-F]{6}")) {
-            color(cells, END - 9, "minecraft:leather", Integer.parseInt(text.replace("#", ""), 16), "Your colour", dye);
+            color(cells, END - 9, "minecraft:leather", Integer.parseInt(text.replace("#", ""), 16), "Your color", dye);
         }
         if (dye == null || dye.colors().size() < 2) return;
         int place = 0;
