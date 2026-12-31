@@ -84,7 +84,11 @@ final class StatReading {
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
         state = STATES.open(context);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> state = STATES.of(values)));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            state = STATES.of(values);
+            // The hand can be known before the id, and says nothing again until it changes.
+            values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
+        }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> held.filter(StatReading::rod).ifPresent(this::remember)));
         values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
         context.on(WornSnapshot.class, event -> {
