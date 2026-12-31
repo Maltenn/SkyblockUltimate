@@ -10,10 +10,13 @@ The table is docs/audits/2026-12-24/text/unproven.tsv, tab separated:
 `stop` is a stop of the walk, or empty. The stops are the lines that begin with !stop: id, place, minutes, what to do.
 
     python tools/playtest/unproven.py                          build the page
-    python tools/playtest/unproven.py --check                  fail when the page or a step is out of date
+    python tools/playtest/unproven.py --check                  fail when the table names a wrong step or stop, a key twice
     python tools/playtest/unproven.py --add audit/*.tsv        add rows of an audit (the first eight columns, no header)
     python tools/playtest/unproven.py --settled proven.txt     drop proven keys (one per line; # starts a comment)
     python tools/playtest/unproven.py --settle chat.npc.sold   the same for keys typed here
+
+The page is built on main in every review round, never in a feature's pull request: a page that every branch builds
+anew conflicts with every other branch. A pull request changes the table only.
 
 --add leaves out keys the table already has. With --add and --settled together, the proven keys go first, so an added row
 can name what is still open about a key (its Master Mode form, for example). Give each batch once, then set stop by hand.
@@ -94,6 +97,15 @@ def full_step(step, steps):
     return found[0] if len(found) == 1 else "-"
 
 
+def place(rows, row):
+    """Behind the last row of the same feature, so two branches rarely add at the same line."""
+    for wanted in (row["feature"], row["feature"].split(".")[0]):
+        last = [i for i, r in enumerate(rows) if r["feature"] == wanted or r["feature"].startswith(wanted + ".")]
+        if last:
+            return last[-1] + 1
+    return len(rows)
+
+
 def add(rows, files, steps):
     """Adds the audit rows whose keys are new, and returns how many were added."""
     known = {key for row in rows for key in split(row["key"])}
@@ -114,7 +126,7 @@ def add(rows, files, steps):
             row["check"] = re.sub(r",? (with (a )?recording on|while recording)$", "", cells[6].rstrip("."))
             row["step"] = full_step(cells[7], steps)
             known.update(fresh)
-            rows.append(row)
+            rows.insert(place(rows, row), row)
             added += 1
     return added
 
@@ -253,8 +265,7 @@ def main(argv=None):
     text = page(stops, rows, steps, read_names())
     if args.check:
         if not PAGE.exists() or PAGE.read_text(encoding="utf-8") != text:
-            found.append("stale")
-            print(f"{PAGE.name} is out of date: run tools/playtest/unproven.py", file=sys.stderr)
+            print(f"{PAGE.name} is behind its table; the next review round builds it")
     else:
         PAGE.write_text(text, encoding="utf-8", newline="\n")
         print(f"{PAGE.relative_to(ROOT)}: {len(rows)} rows")

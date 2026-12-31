@@ -294,10 +294,10 @@ public final class PriceService implements Prices {
         String key = key(item);
         OptionalDouble price = bazaarSell(key);
         if (price.isEmpty()) {
-            price = lowestBin(exactKey(item));
+            price = usualBin(exactKey(item));
         }
         if (price.isEmpty()) {
-            price = lowestBin(key);
+            price = usualBin(key);
         }
         if (price.isEmpty()) {
             price = npcSell(item.id());

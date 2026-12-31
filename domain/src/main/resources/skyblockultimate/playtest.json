@@ -5556,7 +5556,7 @@
       "steps": [
         {
           "id": "fish_notices",
-          "title": "Bucket and bait reminders",
+          "title": "Bucket, day and night",
           "where": "Any fishing spot",
           "optional": true,
           "todo": [

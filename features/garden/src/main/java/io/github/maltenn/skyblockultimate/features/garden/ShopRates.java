@@ -49,7 +49,9 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         var costs = new ArrayList<Double>();
         for (var material : e.materials()) {
             var id = material.id().or(() -> prices.idForName(material.name()));
-            var cost = id.map(prices::worthOf).orElse(none);
+            // Materials count at what selling them would leave, as the Resale card beside this one does.
+            var cost = id.map(key -> npc ? prices.worthOf(key) : resale(key, 1, prices, mode.equals("offer"), false, tax, claim))
+                    .orElse(none);
             if (cost.isEmpty()) return new Row(e, seen, value, none, material.name());
             costs.add(cost.getAsDouble() * material.amount());
             extras += costs.getLast();

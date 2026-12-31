@@ -147,4 +147,15 @@ class GeorgeSaleTest {
         assertEquals(List.of("George 500"), lines(bee));
         assertTrue(game.session().values().get(GeorgeSale.GAIN).orElse(0L) >= 0);
     }
+
+    @Test
+    void aTrainedPetIsComparedWithTrainedOnes() {
+        panel(menu("Offer Pets", "2000 coins", bee));
+        var trained = pet("BEE", ",\"exp\":30000000,\"skin\":\"SUN\"");
+        assertTrue(lines(trained).getFirst().contains("any level"));
+        game.prices().lowestBin("BEE;0+100", 900_000).lowestBin("BEE;0@SUN+100", 5_000_000);
+        String text = lines(trained).getFirst();
+        assertFalse(text.contains("any level"), text);
+        assertTrue(text.contains("AH after fees 891k"), text);
+    }
 }

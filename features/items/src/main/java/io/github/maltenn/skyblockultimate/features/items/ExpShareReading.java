@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ExpSharePatterns
 
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -11,7 +12,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -42,7 +42,7 @@ record ExpShareReading(List<Pet> pets, long readAt, int taming, boolean kuudra) 
             if (!match.matches()) return Optional.empty();
             String name = match.group("name");
             int level = Integer.parseInt(match.group("level").replace(",", ""));
-            String type = name.toUpperCase(Locale.ROOT).replace(' ', '_');
+            String type = PetSkills.typeOf(name);
             String held = "";
             String skill = "";
             for (String line : cell.lore()) {

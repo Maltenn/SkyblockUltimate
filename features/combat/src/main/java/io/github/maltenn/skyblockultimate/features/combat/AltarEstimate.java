@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
@@ -51,6 +52,9 @@ record AltarEstimate(long essence, OptionalDouble net, OptionalDouble bonus) {
         if (own.isPresent()) essence = Math.round(own.getAsDouble());
         var unit = prices.worthOf("ESSENCE_DRAGON");
         var sale = prices.worth(item);
+        // A recombobulated or starred piece gives the same essence, but its copies cost more than plain ones.
+        var like = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.usualBin(prices.upgradedKey(item));
+        if (like.orElse(0) > sale.orElse(0)) sale = like;
         var net = unit.isPresent() && sale.isPresent()
                 ? OptionalDouble.of(essence * unit.getAsDouble() - sale.getAsDouble()) : OptionalDouble.empty();
         return new AltarEstimate(essence, net, bonus(item.id(), prices));

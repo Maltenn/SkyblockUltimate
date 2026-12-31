@@ -20,9 +20,13 @@ final class MilestonePatterns {
             "Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s",
             "Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s",
             "Healer Milestone ①: You have healed 500 total damage this run!");
-    /** Source: Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java; OBSERVED */
+    /**
+     * The number comes 5 to 20 ticks after the chat line. Source: Skyblocker DungeonsTabPlaceholder.java and
+     * DungeonDeathWidget.java, live recording 2026-12-29; OBSERVED
+     */
     static final TextPattern TAB = TextPattern.of("tab.dungeon.milestone",
-            "^\\s*Your Milestone: +(?<value>\\S.{0,31}?)\\s*$", "Your Milestone: ?", " Your Milestone: ?  ");
+            "^\\s*Your Milestone: +(?<value>\\S.{0,31}?)\\s*$", "Your Milestone: ?", " Your Milestone: ?  ",
+            " Your Milestone: ☠⓿", " Your Milestone: ☠❺");
     /** Source: Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java; OBSERVED */
     static final TextPattern DAMAGE = TextPattern.of("tab.dungeon.team_damage",
             "^\\s*Team Damage Dealt: " + AMOUNT + "❤?\\s*$",

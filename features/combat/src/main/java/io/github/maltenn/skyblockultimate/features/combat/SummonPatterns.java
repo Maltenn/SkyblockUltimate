@@ -23,12 +23,13 @@ final class SummonPatterns {
 
     /**
      * Source: no reference example; shape follows SkyHanni MobFilter.kt filter.summon; UNVERIFIED. Synthetic
-     * examples. The heart is optional because the reference accepts any text after the health number.
+     * examples. Every mob tag in the live run of 2026-12-29 has icons before the name, so they may stand here too. The heart is optional because the reference accepts any text after the health number.
      */
     static final TextPattern TAG = TextPattern.of("mob.combat.summon_tag",
-            "(?:\\[Lv\\d+] )?(?<owner>\\w{1,16})'s (?<name>.+?) (?<health>" + HP
+            "(?:\\[Lv\\d+] )?(?:[^\\p{L}\\p{N}\\s\\[]+ +)*(?<owner>\\w{1,16})'s (?<name>.+?) (?<health>" + HP
                     + ")(?:/(?<max>" + HP + "))?[❤\\p{Co}]?",
             "Player's Tank Zombie 2.1M❤", "Player's Tank Zombie 980k/2.1M❤", "Player's Tank Zombie 980k/2.1M\uE010",
+            "\uE084 Player's Tank Zombie 2.1M❤", "[Lv70] \uE084 Player's Tank Zombie 980k/2.1M❤",
             "_Some_Name12's Master Necromancer 4.5M❤", "Player1's Super Tank Zombie 12,000❤");
 
     static final List<TextPattern> ALL = List.of(SPAWNED, DESPAWNED, RECALLED, TAG);

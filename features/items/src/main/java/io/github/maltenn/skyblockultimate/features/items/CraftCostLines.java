@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.price.CraftQuote;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 final class CraftCostLines {
     private CraftCostLines() {}
@@ -13,7 +14,8 @@ final class CraftCostLines {
         static final View EMPTY = new View(0, 0, 0, List.of(), List.of());
     }
 
-    static View build(CraftQuote quote, int count, double buy, double proceeds, long threshold) {
+    static View build(CraftQuote quote, int count, double buy, double proceeds, long threshold,
+                      UnaryOperator<String> names) {
         double cost = quote.unitCost() * count;
         double saving = buy * count - cost;
         double profit = proceeds - cost;
@@ -35,8 +37,8 @@ final class CraftCostLines {
                 case CRAFT -> "craft";
             };
             double quantity = part.count() * count;
-            detail(lines, (quantity == 1 ? "" : Format.shortNumber(quantity) + "× ")
-                    + name(part.key()) + " · " + route);
+            detail(lines, (quantity == 1 ? "" : (quantity < 0.05 ? "<0.1" : Format.shortNumber(quantity)) + "× ")
+                    + names.apply(part.key()) + " · " + route);
         }
         quote.time().ifPresent(t -> detail(lines, "Forge time " + t.toString().substring(2).toLowerCase(Locale.ROOT)));
         quote.requirement().ifPresent(r -> detail(lines, r));
@@ -45,16 +47,5 @@ final class CraftCostLines {
 
     private static void detail(List<TooltipLine> lines, String text) {
         lines.add(new TooltipLine(text, TooltipLine.GRAY, true));
-    }
-
-    private static String name(String key) {
-        var text = new StringBuilder();
-        boolean first = true;
-        for (int i = 0; i < key.length(); i++) {
-            char c = key.charAt(i);
-            text.append(c == '_' ? ' ' : first ? c : Character.toLowerCase(c));
-            first = c == '_';
-        }
-        return text.toString();
     }
 }

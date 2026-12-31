@@ -50,7 +50,7 @@ final class StorageSearch {
     void repriced() { last = null; }
 
     OptionalDouble worth(Slot slot) {
-        var each = slot.priceKey().map(prices::worthOf).orElse(OptionalDouble.empty());
+        var each = slot.copyKey().map(prices::worthOf).orElse(OptionalDouble.empty());
         return each.isEmpty() ? each : OptionalDouble.of(each.getAsDouble() * slot.count());
     }
 

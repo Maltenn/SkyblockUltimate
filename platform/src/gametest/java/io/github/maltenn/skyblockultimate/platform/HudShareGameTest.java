@@ -188,8 +188,13 @@ record HudShareGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     /** A double click on the card's row turns the list to its page. */
     private void cardPage() {
         for (int i = 0; i < 120 && row() == null; i++) {
-            double scale = context.computeOnClient(c -> (double) c.getWindow().getGuiScale());
-            move(60 * scale, 150 * scale);
+            // Over a row: the list makes way for the card that is selected, so no fixed place is always on it.
+            double[] list = context.computeOnClient(c -> screen(c).chrome().buttons().stream()
+                    .filter(b -> b.action() == Action.SELECT_WIDGET).findFirst()
+                    .map(b -> new double[] {b.rect().centerX() * c.getWindow().getGuiScale(), b.rect().centerY() * c.getWindow().getGuiScale()})
+                    .orElse(null));
+            if (list == null) break;
+            move(list[0], list[1]);
             context.getInput().scroll(-1);
             context.waitTick();
         }

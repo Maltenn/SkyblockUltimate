@@ -70,9 +70,24 @@ final class CollectionBook {
         return kills.merge(source, 1L, Long::sum);
     }
 
+    /** A lower count than before takes the drops with it: none came later than now. */
     void setKills(String source, long value) {
         if (value <= 0) kills.remove(source);
         else kills.put(source, value);
+        long now = kills(source);
+        slots.replaceAll((key, e) -> {
+            if (!key.startsWith(source + "/") || e.firstKc() <= now && e.lastKc() <= now) return e;
+            savedSlots = null;
+            return new Entry(e.count(), e.firstMs(), e.firstKc() > now ? 0 : e.firstKc(), e.lastMs(), Math.min(e.lastKc(), now));
+        });
+    }
+
+    /** A count that was wrong all along: when the drops came is not known, so the count since the last one starts now. */
+    void correctKills(String source, long value) {
+        setKills(source, value);
+        long now = kills(source);
+        savedSlots = null;
+        slots.replaceAll((key, e) -> key.startsWith(source + "/") ? new Entry(e.count(), e.firstMs(), 0, e.lastMs(), now) : e);
     }
 
     /**
