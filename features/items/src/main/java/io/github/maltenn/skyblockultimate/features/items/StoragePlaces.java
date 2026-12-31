@@ -73,9 +73,15 @@ final class StoragePlaces {
      * @param page the menu page it lies on, from 1
      * @param armor in the wardrobe: armor, not equipment
      * @param chest the chest it lies in, else null
+     * @param color as {@link PieceColor} writes it
      */
     record Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
-                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest) {}
+                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest, int color) {
+        private Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
+                String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint) {
+            this(kind, icon, priceKey, name, tip, count, exact, spot, page, armor, seenMillis, fingerprint, null, PieceColor.NONE);
+        }
+    }
 
     /** Equal items in one spot. */
     static final class Match {
@@ -251,7 +257,8 @@ final class StoragePlaces {
             var tip = new ArrayList<>(List.of(item.name()));
             tip.addAll(item.lore());
             things.add(new Thing(Kind.CARRIED, item.iconId(), prices.priceKey(item), item.name(), tip, item.count(), true,
-                    spot, 1, false, NOW, item.uuid().filter(id -> !id.isBlank()).map(StorageStock::fingerprint), null));
+                    spot, 1, false, NOW, item.uuid().filter(id -> !id.isBlank()).map(StorageStock::fingerprint), null,
+                    PieceColor.of(item)));
         }
         if (equipment != null) things.addAll(kept(Kind.CARRIED, equipment.items()));
         return things;
@@ -264,7 +271,7 @@ final class StoragePlaces {
             if (entry.amount() <= 0) continue;
             String id = entry.itemId().or(() -> prices.idForName(entry.name())).orElse("");
             things.add(new Thing(Kind.SACKS, id, id, entry.name(), List.of(entry.name()), entry.amount(), entry.exact(),
-                    entry.sack(), 1, false, entry.readMillis(), Optional.empty(), null));
+                    entry.sack(), 1, false, entry.readMillis(), Optional.empty()));
         }
         return things;
     }
@@ -272,7 +279,7 @@ final class StoragePlaces {
     private static Thing shard(HuntingBoxStock.Entry entry) {
         String name = entry.name() + " Shard";
         return new Thing(Kind.HUNTING_BOX, entry.itemId(), entry.itemId(), name, List.of(name), entry.amount(), entry.exact(),
-                "Hunting Box", 1, false, entry.readMillis(), Optional.empty(), null);
+                "Hunting Box", 1, false, entry.readMillis(), Optional.empty());
     }
 
     private List<Thing> wardrobe(Dressed clothes) {
@@ -285,7 +292,7 @@ final class StoragePlaces {
         return items.stream().map(item -> {
             String name = item.name().isEmpty() ? ShoppingListBook.name(prices, item.id()) : item.name();
             return new Thing(kind, item.id(), item.id(), name, item.tip().isEmpty() ? List.of(name) : item.tip(), 1, true,
-                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null);
+                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null, item.color());
         }).toList();
     }
 
@@ -295,7 +302,7 @@ final class StoragePlaces {
         for (var chest : stock.chests()) {
             for (var entry : chest.entries()) {
                 things.add(new Thing(Kind.CHESTS, entry.id(), entry.id(), entry.name(), List.of(entry.name()),
-                        entry.count(), true, "", 1, false, chest.seenMillis(), Optional.empty(), chest));
+                        entry.count(), true, "", 1, false, chest.seenMillis(), Optional.empty(), chest, entry.color()));
             }
         }
         return things;

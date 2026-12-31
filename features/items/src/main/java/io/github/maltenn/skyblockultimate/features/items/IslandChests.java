@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Chest;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
@@ -86,6 +87,8 @@ public final class IslandChests implements Feature {
     private BlockUsed pending;
     private BlockUsed open;
     private Menu latest;
+    /** The open chest's items with all that the game knows about them. */
+    private List<SkyblockItem> full = List.of();
     private Mobs mobs;
     private Prices prices;
     private ItemUpgrades upgrades;
@@ -110,7 +113,10 @@ public final class IslandChests implements Feature {
         scheduler = context.scheduler();
         panels = context.service(MenuPanels.class);
         checks = new ChestChecks(mobs);
-        context.own(panels.add(context.featureId(), contents -> look == null ? Element.EMPTY : look.card(clock.millis())));
+        context.own(panels.add(context.featureId(), contents -> {
+            if (open != null && contents.menu().isPresent()) full = contents.items();
+            return look == null ? Element.EMPTY : look.card(clock.millis());
+        }));
         context.own(ChestMarks.of(values).serve(this::mark));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
@@ -226,7 +232,7 @@ public final class IslandChests implements Feature {
             boolean all = visit != null && visit.whole();
             leave();
             if (open != null && latest != null) {
-                Chest chest = ChestBook.snapshot(open, latest, clock.millis());
+                Chest chest = ChestBook.snapshot(open, latest, clock.millis(), full);
                 if (chest != null && book.put(chest)) {
                     save();
                     remember(chest, all);
@@ -236,6 +242,7 @@ public final class IslandChests implements Feature {
             }
             open = null;
             latest = null;
+            full = List.of();
             return;
         }
         Menu menu = change.menu().orElseThrow();
@@ -250,6 +257,7 @@ public final class IslandChests implements Feature {
             }
             if (!"storage_chest".equals(menu.type()) || menu.slots() != (use.otherHalf().isPresent() ? 54 : 27)) return;
             open = use;
+            full = List.of();
             visit = new ChestVisit(mobs, before(use));
             if (marks.removeIf(hit -> hit.chest().includes(use.position()))) draw();
         } else if (open != null) {
