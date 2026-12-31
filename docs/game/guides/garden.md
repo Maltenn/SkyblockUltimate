@@ -1,7 +1,7 @@
 # How to level the Garden: levels, visitors, milestones and pests
 
 > **Topic:** Garden: first quests, levels, plots, crop milestones, visitors, pests, Composter · **Area file:** [farming-garden.md](../farming-garden.md) (brought up to 0.28 on 2026-12-25; it keeps the rules and the game text a mod reads) · Related guides: [greenhouse.md](greenhouse.md) (Greenhouse, chips, Sowdust), [jacobs-contests.md](jacobs-contests.md), [skills.md](skills.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-26 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The Garden currency is called **Brass** since 0.28; older guides and videos say Copper.
+> **Checked:** 2026-12-26 (crop factors of visitor requests 12-31) · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The Garden currency is called **Brass** since 0.28; older guides and videos say Copper.
 > **Fact-checked:** 2026-12-25, second reader; compared with its neighbour guides and the area file on 2026-12-25. Open questions looked at again on 2026-12-26 (pest coins, Brass, live menus).
 > **Sources:**
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/The_Garden) (MCW), whole pages with History, by revision: The Garden 893226, Visitors 895018, Better Advertising 866779, Crop Milestones 699259, Pest 902200, Bonus Pest Chance 880075, Pesthunter Phillip 898061, Pesthunter Pamela 892111, SkyMart 896431, Vacuums 897063, Sprayonator 898455, Juicy Sprayonator 898456, Salty Sprayonator 895011, Tater Armor 893594, Pest Vest 893902, Pest Trap 898047, Composter 901047, Garden Chips 891870, Farming Tools 869448, Farming Fortune 895012, Green Thumb 899458, Bachelor's Rose 891576, Farming quests 897896, SkyBlock Level tasks 891108.
@@ -197,14 +197,28 @@ Base Garden XP an offer by level: 2 at I, 3 at II and III, 4, 5, 6, 8, 10, 12 at
 accessories (5,000 Brass for the Talisman) raise the chance of Rare and better by 4% to 12%, Mayor Finnegan by 20%.
 
 **What they ask.** A random base amount for your Garden level (500 to 1,000 at I, 10,000 to 20,000 at V, 70,000 to 140,000 at
-X, 95,000 to 190,000 at XV), times a factor for the crop (Wheat 1, Cactus 1.5, Potato and Nether Wart 3, Melon 4), times the
-rarity. The game turns it into enchanted forms. Requests grow much faster than your Garden XP from them, so the early levels are the
+X, 95,000 to 190,000 at XV), times a factor for the crop, times the rarity. The factors, all from a developer (quoted on the Minecraft Wiki, revision 907052):
+Pumpkin 0.85, both mushrooms 0.95, Wheat 1, Cactus 1.5, Cocoa Beans, Sugar Cane, Sunflower, Moonflower and Wild Rose 2, Potato and Nether Wart 3, Carrot 3.5, Melon 4. The game turns it into enchanted forms. Requests grow much faster than your Garden XP from them, so the early levels are the
 cheap time to meet many different visitors *(ours)*. Keep a few stacks of each enchanted crop in your sacks.
 
 **How much Brass.** The wiki's formula divides the crops asked for by the crop's own factor, so an expensive crop pays no more Brass. Then the rarity counts
 once more: 1 for Uncommon, 5 for Legendary and Special (Mythic also 5, unconfirmed). For Rare the sources disagree: 1 (MCW's Brass page, Fandom) or 2.4 (MCW's visitor text). With the request sizes above, a Legendary offer asks for three times the crops of an
 Uncommon one and pays **15 times the Brass**, so five times as much for each crop you give *(ours, from the two tables)*. So serve Legendary
 visitors even when the request looks big, and decline the costly Uncommon ones first.
+
+**Which requests are cheap** *(ours: factor times the price of one enchanted crop bought at once, Bazaar 2026-12-31 07:52 UTC)*. Coins for each 160 of the base amount:
+
+| Crop asked for | Coins |
+| --- | --- |
+| Melon | 336 |
+| Wheat, Cactus, Pumpkin, Cocoa Beans | 447, 456, 527, 578 |
+| Red Mushroom, Wild Rose, Sunflower, Sugar Cane | 668 to 728 |
+| Moonflower, Nether Wart | 825, 906 |
+| Carrot, Brown Mushroom | 1,011, 1,089 |
+| Potato | 1,632 (unusually dear that day) |
+
+The wikis' formula can be read in two ways: the crop leaves the Brass alone, or a crop with a high factor even pays **less**. Either way **Wheat, Pumpkin, Cactus and Red Mushroom are the good requests**, and
+Potato, Carrot and Nether Wart are the ones not to buy for an Uncommon visitor. Melon is only cheap in the first reading.
 
 **What they give:** Farming XP, Garden XP, at least 2 Brass, 5 Bits (times your Bits multiplier) and sometimes an extra:
 
@@ -379,7 +393,8 @@ Only the game can answer these, and none changes the order above.
    stops one menu too early. Desk, Garden Upgrades, Visitor Upgrades, then a click on each of the two shows it.
 2. The request factors of Cocoa, Mushroom and the flowers are unconfirmed on the wiki. **Carrot is most likely 3**, like Potato *(ours)*: in March 2023 a player got 17 Copper for 5 Enchanted Golden
    Carrots (102,400 carrots), and another 12 for 3 Enchanted Baked Potatoes (76,800 potatoes). Crops / 2,000 / 3 gives 17.1 and 12.8. Copper had no 1.3 bonus in that sum yet.
-3. The Brass factor of a Rare offer (1 or 2.4), and the Brass of an offer in all. The only long count (1,000 visitors, January 2025) does not name its Garden level, so it cannot test the
+3. Whether the crop changes the Brass: the wikis divide the *base amount* by the crop's factor, which taken literally gives Melon a quarter of Wheat's Brass. One offer that asks for Melon, Carrot or Potato, with its Brass and your Garden level, settles it.
+   Also the Brass factor of a Rare offer (1 or 2.4), and the Brass of an offer in all. The only long count (1,000 visitors, January 2025) does not name its Garden level, so it cannot test the
    formula. One Uncommon and one Rare offer for the same crop, noted with their amounts, would settle it.
 
 **For the area file** ([farming-garden.md](../farming-garden.md)): its pest line still says 10,000 coins for a Field Mouse, 10 vanilla XP, and calls the coins of a normal pest disputed. All

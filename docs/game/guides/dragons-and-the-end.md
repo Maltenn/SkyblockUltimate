@@ -203,7 +203,7 @@ Place eyes when:
 - you want an Ender Dragon pet for yourself and can lose the money. That is a lottery ticket: 1 in 800 per eye for the Epic, and Kat asks 400M coins (less with pet levels) and 8 more eyes to make it Legendary. Put on Magic Find before the dragon dies;
 - you play Ironman and need the armor.
 
-**Superior by force.** Each recombobulated eye among the eight raises the Superior chance: 12.5% with one, then 12.5% more for each, up to 100% with eight. A Recombobulator costs about 10M, many times the price of an eye, so nobody does this for profit. Two things recombobulate dropped eyes for free: Dragon Piper (5%) and the Special Upgrades attribute (0.5% to 5%). An Auto Recombobulator works on eyes too. Keep such eyes apart and use them together *(ours)*.
+**Superior by force.** Each recombobulated eye among the eight raises the Superior chance: 12.5% with one, then 12.5% more for each, up to 100% with eight. A Recombobulator costs about 10M, many times the price of an eye, so nobody does this for profit. Two things recombobulate dropped eyes for free: Dragon Piper (5%) and the Special Upgrades attribute (0.5% to 5%). An Auto Recombobulator adds a separate 1%, for eyes from Special Zealots, Voidling Fanatics and Extremists and the altar (a developer, quoted on the Minecraft Wiki 2026-12-30; about 10.9% with all three). Keep such eyes apart and use them together *(ours)*.
 
 **Dragon armor** needs 240 fragments of one kind per set: 50 helmet, 80 chestplate, 70 leggings, 40 boots. Combat XVI, Superior Combat XX. Which set to wear: [gear-progression.md](gear-progression.md).
 
