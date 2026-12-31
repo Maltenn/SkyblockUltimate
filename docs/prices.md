@@ -527,6 +527,37 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 same single listing (Hyperion: recombobulated, five stars and both, all 531M). Averages and counts exist for bare copies only. It needs the data
 repository to count listings per upgrade and to say which dear books they carry.
 
+## Fishing caps (`items.fishing_caps`)
+
+Hold your rod, open `/equipment`, then run `/sbu fishing`. The island button starts at the last place you fished
+(the current island until then). Changing it here lasts for this page only. The top shows Fishing Speed against
+that island's limit and Sea Creature Chance against 100%. Both numbers are **as your stats menu showed it**.
+Whether bait, weather and hotspots were included is untested. Switching islands changes the target only.
+
+The page uses the actual totals in `StatReading` from Stats & Equipment or Your Stats Breakdown, before the audit's
+temporary bonus allowance. It remembers the last rod through a warp. A different rod, armor, equipment, known pet
+change, profile change or expired reading means opening the menu again. No totals are inferred. Only the rod and
+known worn pieces are considered for upgrades. Stored sets, wardrobe, pets, attributes and set bonuses are outside
+the search.
+
+**How the plan is chosen.** `FishingPlan` runs a deterministic sparse dynamic program on opening or an input change.
+For each group it can skip or take one option. It keeps the cheapest path to each pair of remaining gaps, rounded
+to thousandths of a stat point. Surplus stays available up to what later replacements can lose. A path costing at
+least as much with no better stat can be dropped at the same rarity. The search is exact at that precision for
+the listed options. If both caps cannot be met, it minimizes the sum of the two positive shortfalls (one speed
+point and one percentage point count equally), then the cost. The selected steps come first, cheapest first
+subject to prerequisites. Other rows are alternatives to the original gear.
+
+- The same upgrade data as Missing upgrades supplies the changes. Each stone replaces the old reforge. A stone
+  followed by a Recombobulator grows the new reforge. The search remembers the raised rarity through the piece's
+  Aquamarine slots. Each slot admits one gem and includes its unlock cost if locked.
+- Wet Books can be bought individually. Angler and Piscary use one target level each, including earlier levels
+  when required. The Enchanting Table costs XP. Expertise grows through play. Normal stars include all earlier
+  stars. Potato books add neither fishing stat.
+- Prices use instant buy or lowest BIN and known fees. Missing prices and known trade restrictions keep an option
+  out of the plan. With NPC valuation the page shows stat changes only. Live prices and menu readings still need
+  an in-game check.
+
 ## More damage (`items.damage`)
 
 `/sbu damage` (also `dps`, `dmg`) opens one page with every upgrade that raises your damage as a whole: gear, enchantments, another weapon or set,

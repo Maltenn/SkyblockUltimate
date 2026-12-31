@@ -71,7 +71,7 @@ Questions players still answer with websites and forum threads. First pass 2026-
 ### 17. Fishing: the way to both caps
 
 - **Evidence:** [July 2026](https://hypixel.net/threads/fishing-leveling.6128231/): how to reach 300 Fishing Speed and 100 Sea Creature Chance in reasonable time (replies could not be read). In a [thread of 30 December](https://hypixel.net/threads/anything-i-can-be-reccomended-to-do-pretty-lost.6187632/) the advice is to cap both first, for about 350M (their number). Thin, but both caps are the first goal in every fishing guide.
-- **We have:** a tip when Fishing Speed is over the cap (`SpeedCap`), rod parts, and gain per coin for each piece in Missing upgrades (`UpgradeWorth`), which does not know the caps: speed past the cap still counts as gain. The Garden has the full answer for its stat (`garden.fortune`); fishing has nothing like it.
+- **We have:** a tip when Fishing Speed is over the cap (`SpeedCap`), rod parts, and gain per coin for each piece in Missing upgrades (`UpgradeWorth`), which now stops counting gains past a cap. The Garden also breaks down its stat by source (`garden.fortune`).
 - **Build:**
   1. Both stats against the cap of this island, by source: skill, rod, parts, armor, pet, bait, accessories, shards.
   2. What you wear against what the best set in your wardrobe and storage would give.
@@ -80,8 +80,8 @@ Questions players still answer with websites and forum threads. First pass 2026-
   5. Fix Missing upgrades on the way: no gain past the cap.
 - **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
 - **Built (2026-12-31, #1728):** step 5, for every capped stat ([how](upgrade-value.md#how-it-is-worked-out)). Correction to **Text** above: Stats & Equipment does show Sea Creature Chance (`27.8%`), so both
-  totals are proven; only its own page with the sources is not. Steps 1 to 4 are left: there is no proven list by source, the stats of a stored set without its set bonus would be a guess, and a set of steps
-  to a cap needs one search over all pieces. The tip of `SpeedCap` covers step 4 in one line.
+  totals are proven; only its own page with the sources is not. Steps 1 and 2 still lack proven sources and stored set bonuses. The tip of `SpeedCap` covers part of step 4.
+- **Built (2026-12-31)** step 3 in [Fishing caps](../prices.md#fishing-caps-itemsfishing_caps). One search covers both stats across the rod and worn pieces, including signed reforge changes.
 - **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
 
 ### 6. Cheapest next SkyBlock Levels

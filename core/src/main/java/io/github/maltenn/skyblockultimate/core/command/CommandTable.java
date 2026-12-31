@@ -236,6 +236,9 @@ public final class CommandTable {
                     .form("stop", "No more marks in menus")
                     .form("rename <kit> to <name>", "Another name", "rename fishing to lava fishing")
                     .form("delete <kit>", "Delete it", "delete fishing"),
+            cmd("fishing", Group.FIND, "Cheapest upgrades for both fishing caps")
+                    .needs("items.fishing_caps", SKYBLOCK)
+                    .form("", "Fishing Speed and Sea Creature Chance by island"),
             cmd("damage", Group.FIND, "What would raise your damage most").also("dps", "dmg")
                     .needs("items.damage", SKYBLOCK)
                     .form("", "Every upgrade, the most for your coins first")
