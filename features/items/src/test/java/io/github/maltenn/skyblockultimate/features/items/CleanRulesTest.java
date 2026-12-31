@@ -255,6 +255,68 @@ class CleanRulesTest {
     }
 
     @Test
+    void theMuseumNeverTakesWhatNobodyPrices() {
+        var entry = new MuseumEntry("ASPECT_OF_THE_END", "WEAPONS", "NOVICE", 5, Optional.empty(), Optional.empty(), List.of(), false, false);
+        needs = new MuseumNeeds(Set.of("ASPECT_OF_THE_END"), new MuseumChains(List.of(entry)));
+        // Prices still load, or nobody sells one: donating makes it soulbound for good.
+        is(CHECK, "Museum misses it, price not known", judge(plain("ASPECT_OF_THE_END", "SWORD")));
+        prices.valuation(Valuation.NPC);
+        assertEquals(DONATE, judge(plain("ASPECT_OF_THE_END", "SWORD")).group(), "an Ironman sells it to nobody");
+    }
+
+    @Test
+    void theMuseumTakesOneOfTwo() {
+        var entry = new MuseumEntry("ASPECT_OF_THE_END", "WEAPONS", "NOVICE", 5, Optional.empty(), Optional.empty(), List.of(), false, false);
+        needs = new MuseumNeeds(Set.of("ASPECT_OF_THE_END"), new MuseumChains(List.of(entry)));
+        firm("ASPECT_OF_THE_END", 200_000);
+        var sword = item("ASPECT_OF_THE_END", "SWORD", 0, false, Map.of());
+        var one = gear(sword, "a");
+        var two = gear(sword, "b");
+        assertEquals(DONATE, judge(one, two).group());
+        assertEquals(LIST, rules(List.of(one, two)).judge(two).group());
+        var bound = new Held("own:c", two.key(), two.icon(), Optional.of("c"), sword, Optional.of(sword), true, two.spots());
+        var both = rules(List.of(one, bound));
+        assertEquals(DONATE, both.judge(bound).group(), "the one nobody can sell goes there");
+        assertEquals(LIST, both.judge(one).group());
+    }
+
+    @Test
+    void aSetIsAsDearAsAllItsPieces() {
+        var pieces = List.of("FARM_HELMET", "FARM_BOOTS");
+        needs = new MuseumNeeds(Set.copyOf(pieces), new MuseumChains(pieces.stream().map(id ->
+                new MuseumEntry(id, "FARMING", "NOVICE", 3, Optional.of("FARM"), Optional.empty(), List.of(), false, false)).toList()));
+        pieces.forEach(id -> firm(id, 600_000));
+        assertEquals(LIST, judge(plain("FARM_HELMET", "HELMET"), plain("FARM_BOOTS", "BOOTS")).group(), "1.2M together");
+        pieces.forEach(id -> firm(id, 50_000));
+        var rare = gear(item("FARM_BOOTS", "BOOTS", 0, false, Map.of("dyed_color", 0x00FF00)), "FARM_BOOTS");
+        assertNotEquals(DONATE, judge(plain("FARM_HELMET", "HELMET"), rare).group(), "its boots have a color somebody collects");
+    }
+
+    @Test
+    void anIronmanKeepsADropThatOthersPayFor() {
+        prices.valuation(Valuation.NPC);
+        salvageable.add("SHADOW_ASSASSIN_CHESTPLATE");
+        var drop = gear(item("SHADOW_ASSASSIN_CHESTPLATE", "DUNGEON CHESTPLATE", 0, false, Map.of("baseStatBoostPercentage", 31)), "a");
+        assertNotEquals(SALVAGE, judge(drop).group(), "nobody knows how rare it is");
+        firm("SHADOW_ASSASSIN_CHESTPLATE", 9_000_000);
+        assertNotEquals(SALVAGE, judge(drop).group(), "the Salvage menu does not call it safe either");
+        firm("SHADOW_ASSASSIN_CHESTPLATE", 20_000);
+        is(SALVAGE, "Not used in 20 days of playing", judge(drop));
+        played = 1;
+        is(CHECK, "A plain drop, no use seen yet", judge(drop));
+    }
+
+    @Test
+    void whatIsUsedUpStaysAlsoWhereOnlyItsNameIsKnown() {
+        for (String id : List.of("BOOSTER_COOKIE", "WHALE_BAIT", "TOXIC_ARROW_POISON", "ENDER_PEARL")) {
+            prices.bazaar(id, 1_010_000, 1_000_000);
+            var sack = new Held("all:" + id, id, id, Optional.empty(), ItemFacts.plain(id, id, List.of(id), 1), Optional.empty(), false,
+                    List.of(in(Kind.CHESTS, "", 64)));
+            is(KEEP, "You use it up", judge(sack));
+        }
+    }
+
+    @Test
     void dungeonDropsAreSalvagedUnlessSpecial() {
         salvageable.add("SKELETON_GRUNT_HELMET");
         firm("SKELETON_GRUNT_HELMET", 9_000);

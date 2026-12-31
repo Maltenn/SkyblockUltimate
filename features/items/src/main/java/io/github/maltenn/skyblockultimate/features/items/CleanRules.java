@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.features.items.CleanStock.Held;
 import io.github.maltenn.skyblockultimate.features.items.CleanStock.Spot;
 import io.github.maltenn.skyblockultimate.features.items.StoragePlaces.Kind;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -113,7 +114,7 @@ final class CleanRules {
         if (!keep.isEmpty()) return keep(held, keep);
         if (held.bound() || known.upgrades().soulbound(held.id()).isPresent()) {
             // Donating a bound piece costs nothing. Selling it is not possible.
-            return museum(held, 0).filter(verdict -> spare || !worked(held) && doubt(held).isEmpty()).orElseGet(() -> keep(held, "Soulbound"));
+            return museum(held).filter(verdict -> spare || !worked(held) && doubt(held).isEmpty()).orElseGet(() -> keep(held, "Soulbound"));
         }
         if (held.id().equals(Kit.PET)) return pet(held, spare);
         String doubt = spare ? "" : doubt(held);
@@ -192,7 +193,7 @@ final class CleanRules {
         if (!spare && doubt.isEmpty()) doubt = personal(held, item);
         boolean two = twice(held, item);
         if (!doubt.isEmpty()) return sale.to(npc ? Group.KEEP : Group.CHECK, doubt);
-        var museum = museum(held, npc ? 0 : MuseumTooltip.resale(item, known.prices(), known.upgrades()));
+        var museum = museum(held);
         if (museum.isPresent()) return museum.get();
         long watched = known.age().apply(held).watched();
         String why = spare ? "You don't need it" : two ? "You have another one"
@@ -314,37 +315,73 @@ final class CleanRules {
 
     private Optional<Verdict> salvage(SkyblockItem item, double coins, String why) {
         if (!known.upgrades().salvageable(item.id())) return Optional.empty();
-        // A drop without a price is no cheap drop.
-        var value = coins > 0 ? OptionalDouble.of(coins) : npc ? OptionalDouble.of(0) : OptionalDouble.empty();
+        // A drop without a price is no cheap drop. Without a market of their own, what others pay still tells a rare one.
+        var value = coins > 0 && !npc ? OptionalDouble.of(coins) : npc ? known.prices().value(item) : OptionalDouble.empty();
         boolean drop = item.attribute("baseStatBoostPercentage").isPresent();
         if (!drop && why.isEmpty()) return Optional.empty();
         return SalvageVerdict.judge(item, value, known.salvage()).filter(verdict -> verdict.kind() == SalvageVerdict.Kind.SAFE)
-                .map(verdict -> new Verdict(Group.SALVAGE, why.isEmpty() ? "A plain drop" : why, 0, coins > 0 && !npc
+                .map(verdict -> npc && why.isEmpty() ? new Verdict(Group.CHECK, "A plain drop, no use seen yet", 0, List.of())
+                        : new Verdict(Group.SALVAGE, why.isEmpty() ? "A plain drop" : why, 0, coins > 0 && !npc
                         ? List.<String[]>of(fact("Sold you keep", coins)) : List.of()));
     }
 
-    /** @param resale what donating gives up: it makes the piece soulbound */
-    private Optional<Verdict> museum(Held held, double resale) {
-        if (known.needs() == null || held.item().isEmpty() || !known.needs().wants(held.item().get())
-                || known.museumLimit() > 0 && resale >= known.museumLimit()) return Optional.empty();
+    /** Donating makes a piece soulbound, so what it would sell for is given up. */
+    private Optional<Verdict> museum(Held held) {
+        if (known.needs() == null || held.item().isEmpty() || !known.needs().wants(held.item().get())) return Optional.empty();
         var chains = known.needs().chains();
         String base = chains.base(held.id());
+        // It takes one: another copy that can go there as well does.
+        var one = pieces.getOrDefault(base, List.of()).stream().filter(this::spareCopy).min(Comparator.comparing((Held copy) -> !bound(copy)));
+        if (one.isPresent() && one.get() != held) return Optional.empty();
         for (String key : chains.keys(held.id())) {
             var entry = chains.entries.get(key);
+            if (entry.special() || entry.xp() <= 0 || !known.needs().pieces().contains(base)) continue;
             // A set goes in as a whole.
-            if (entry.special() || entry.xp() <= 0 || !known.needs().pieces().contains(base) || !entry.pieces().stream().allMatch(piece -> piece.equals(base) || free(piece))) continue;
+            var set = new ArrayList<Held>();
+            for (String piece : entry.pieces()) (piece.equals(base) ? Optional.of(held) : free(piece)).ifPresent(set::add);
+            if (set.size() < entry.pieces().size()) continue;
+            boolean whole = set.size() > 1;
+            double resale = 0;
+            boolean priced = true;
+            for (var piece : set) {
+                double each = resale(piece);
+                priced &= each >= 0;
+                resale += Math.max(0, each);
+            }
+            if (known.museumLimit() > 0 && resale >= known.museumLimit()) continue;
             var facts = new ArrayList<String[]>();
-            facts.add(new String[] {"Museum", "+" + entry.xp() + " XP" + (entry.pieces().size() > 1 ? " for the set" : "")});
-            if (resale > 0) facts.add(fact("Sold you get", resale));
+            facts.add(new String[] {"Museum", "+" + entry.xp() + " XP" + (whole ? " for the set" : "")});
+            if (!priced) return Optional.of(new Verdict(Group.CHECK, "Museum misses it, price not known", 0, facts));
+            if (resale > 0) facts.add(fact(whole ? "The set sold" : "Sold you get", resale));
             return Optional.of(new Verdict(Group.DONATE, "Missing in your Museum", 0, facts));
         }
         return Optional.empty();
     }
 
-    /** Whether a piece of a set is there to give away with the others. */
-    private boolean free(String piece) {
-        return pieces.getOrDefault(piece, List.of()).stream().anyMatch(held -> held.item().isPresent() && !worked(held)
-                && inUse(held, false).isEmpty() && known.said().apply(held).filter(Said.KEEP::equals).isEmpty());
+    private boolean bound(Held held) { return held.bound() || known.upgrades().soulbound(held.id()).isPresent(); }
+
+    /** What a piece would sell for, 0 when nobody can buy it, below 0 when it could be sold but has no price. */
+    private double resale(Held held) {
+        if (npc || bound(held) || !known.upgrades().auctionable(held.id()).orElse(true)) return 0;
+        double coins = MuseumTooltip.resale(held.item().orElseThrow(), known.prices(), known.upgrades());
+        return coins > 0 ? coins : -1;
+    }
+
+    /** Not in use, not kept, nothing put into it and nothing special about it. */
+    private boolean idle(Held held) {
+        boolean spare = known.said().apply(held).filter(Said.SPARE::equals).isPresent();
+        return held.item().isPresent() && (spare || !worked(held) && doubt(held).isEmpty()) && inUse(held, spare).isEmpty()
+                && known.said().apply(held).filter(Said.KEEP::equals).isEmpty();
+    }
+
+    /** Whether {@link #judge} comes as far as the Museum with it. */
+    private boolean spareCopy(Held held) {
+        return idle(held) && (bound(held) || known.said().apply(held).isPresent() || personal(held, held.item().orElseThrow()).isEmpty());
+    }
+
+    /** A piece of a set that is there to give away with the others, a bound one first. */
+    private Optional<Held> free(String piece) {
+        return pieces.getOrDefault(piece, List.of()).stream().filter(this::idle).min(Comparator.comparing((Held copy) -> !bound(copy)));
     }
 
     // Stacks: materials, books, consumables.
