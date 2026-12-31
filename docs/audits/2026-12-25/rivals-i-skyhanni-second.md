@@ -26,7 +26,7 @@ was read next to theirs, not that it was seen live.
 | ece94cd8 | 2026-07-11 | Fix: Update Farming Fortune icon in Personal Best regex (#6059) | had it already: `ContestRewardPatterns` takes the old and new icon. |
 | abff7033 | 2026-07-11 | Fix: DungeonChatFilter (#6053) | does not apply: we have no filter for these blessing lines. |
 | fc264637 | 2026-07-11 | Fix: Mayhem perk regex (#6055) | does not apply: `ScrapPatterns` reads the scrap buff only. |
-| a80a37af | 2026-07-10 | Fix: skymall & lottery (#6048) | Sky Mall and lottery: had it already (`SkyMallBuff`, `LotteryPatterns`). Blue Cheese Goblin Omelette: **fixed here**, `HotmCosts` took the lent level as paid, so spent and to max were one level off and the card said "Not the price we know"; a last level that was only lent was marked as maxed. |
+| a80a37af | 2026-07-10 | Fix: skymall & lottery (#6048) | Sky Mall and lottery: had it already (`SkyMallBuff`, `LotteryPatterns`). Blue Cheese Goblin Omelette: **fixed here**, `HotmCosts` took the lent level as paid, so spent and to max were one level off and the card said "The game asks another price"; a last level that was only lent was marked as maxed. |
 | 64a07e79 | 2026-07-10 | Fix: Not displaying pet names correctly in trackers (#6046) | does not apply: a placeholder in their item names. |
 | 2c50a309 | 2026-07-10 | Fix: wardrobe not working after pressing button (#6036) | had it already: `MenuTypes` knows both menus; the button is their own code. |
 | b30190e0 | 2026-07-09 | Fix: Ghost tracker + Pest profit tracker (#6034) | had it already: `GhostPatterns.DROP`, `PestLootPatterns.RARE` take the new icons. |

@@ -305,7 +305,7 @@ public final class AuctionBrowser implements Feature {
             var where = new ArrayList<String>();
             if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
             if (entry.page() != state.page()) where.add("page " + entry.page());
-            rows.add(Ui.row(String.join(" · ", where), (rated.verdict().uncertain() ? "~" : "")
+            rows.add(Ui.row(String.join(" · ", where), (rated.verdict().uncertain() ? "about " : "")
                     + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"));
         }
         rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
