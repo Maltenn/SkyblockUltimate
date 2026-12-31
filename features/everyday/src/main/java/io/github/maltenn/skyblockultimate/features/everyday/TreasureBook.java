@@ -53,10 +53,16 @@ final class TreasureBook {
         return previous != null && now - previous < ECHO;
     }
 
-    boolean find(String line, String id, String item, Long amount, long now) {
+    /** Whether this line is new, for a find that a pause keeps out of the counts. */
+    boolean fresh(String line, long now) {
         if (echo(line, now)) return false;
         recent.values().removeIf(time -> now - time >= ECHO);
         recent.put(line, now);
+        return true;
+    }
+
+    boolean find(String line, String id, String item, Long amount, long now) {
+        if (!fresh(line, now)) return false;
         lastItem = item;
         lastActivity = lastFind = now;
         finds++;

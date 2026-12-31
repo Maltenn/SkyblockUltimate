@@ -204,8 +204,8 @@ public final class BeachBall implements Feature {
         long bounces = match.number("bounces");
         long treats = match.number("treats");
         if (up && giant == big) stop();
-        tracker.add("balls", 1);
-        tracker.add("treats", treats);
+        tracker.count("balls", 1);
+        tracker.count("treats", treats);
         // A giant ball's bounces are everybody's.
         if (!big && bounces > tracker.total("best")) tracker.replace("best", bounces);
         resultUntil = clock.millis() + RESULT_MS;

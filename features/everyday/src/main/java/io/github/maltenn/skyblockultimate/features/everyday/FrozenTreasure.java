@@ -94,6 +94,7 @@ public final class FrozenTreasure implements Feature {
     private Output<TreasureCard.Breakdown> breakdown;
     private Settings settings;
     private Values values;
+    private Trackers trackers;
     private Tracker tracker;
     private InstantSource clock;
     private Prices prices;
@@ -111,7 +112,8 @@ public final class FrozenTreasure implements Feature {
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(context.featureId());
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
@@ -181,7 +183,9 @@ public final class FrozenTreasure implements Feature {
     }
 
     private void add(String key, long delta) {
-        if (identified) tracker.add(key, delta);
+        // A pause keeps finds out before this. What still comes is the amount of a find from before it.
+        if (identified && trackers.paused()) tracker.add(key, delta);
+        else if (identified) tracker.count(key, delta);
         else deferred.merge(key, delta, Long::sum);
     }
 
@@ -256,6 +260,12 @@ public final class FrozenTreasure implements Feature {
         String item = match.group("item");
         String id = idFor(item);
         Long amount = match.group("amount") == null ? null : match.number("amount");
+        if (trackers.paused()) {
+            if (!book.fresh(match.text(), clock.millis())) return;
+            var held = book.entries.get(id);
+            announce(item, id, amount, held == null ? 0 : held.finds);
+            return;
+        }
         if (!book.find(match.text(), id, item, amount, clock.millis())) return;
         add("finds", 1);
         add("find." + id, 1);
@@ -263,6 +273,10 @@ public final class FrozenTreasure implements Feature {
         long session = book.entries.get(id).finds;
         if (amount != null) recordAmount(id, amount);
         refresh();
+        announce(item, id, amount, session);
+    }
+
+    private void announce(String item, String id, Long amount, long session) {
         triggers.fire(Id.of("frozen_treasure.found"), Map.of("item", item, "id", id,
                 "session", session, "finds", book.finds));
         if (amount != null) measured(item, amount);
@@ -283,6 +297,7 @@ public final class FrozenTreasure implements Feature {
     }
 
     private void proc(TextMatch match) {
+        if (trackers.paused()) return;
         checkReset();
         book.proc(clock.millis());
         add("compact", 1);
@@ -323,8 +338,8 @@ public final class FrozenTreasure implements Feature {
         var entry = book.entries.get(idFor(item));
         long count = entry == null ? 0 : entry.finds;
         // Display filtering may precede dispatch of the queued chat fact.
-        if (!book.echo(line, clock.millis())) count++;
-        return Decision.replace("Frozen Treasure: " + item + " · " + count);
+        if (!trackers.paused() && !book.echo(line, clock.millis())) count++;
+        return Decision.replace("Frozen Treasure: " + item + (count == 0 ? "" : " · " + count));
     }
 
     private void tick() {

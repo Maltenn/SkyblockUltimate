@@ -94,6 +94,34 @@ class DianaLootTest {
         return values.get(ValueKey.of("world.diana_loot_" + key, Long.class)).orElse(0L);
     }
 
+    /** The pause holds coins, drops, burrows and time. What dropped is still told. */
+    @Test
+    void aPauseOfTheTrackersHoldsTheProfit() {
+        dig();
+        pickup();
+        now += 10_000;
+        game.ticks(20);
+        long profit = value("profit"), burrows = value("burrows"), hourly = value("per_hour");
+        assertEquals(500, profit);
+        game.services().trackers().setPaused(true);
+        now += 10_000;
+        dig();
+        pickup();
+        now += 30_000;
+        game.ticks(20);
+        assertEquals(List.of(profit, burrows), List.of(value("profit"), value("burrows")));
+        assertTrue(hourly > 0);
+        assertEquals(hourly, value("per_hour"));
+        assertEquals(2, drops.size());
+        game.services().trackers().setPaused(false);
+        now += 5_000;
+        dig();
+        pickup();
+        game.ticks(20);
+        assertEquals(1000, value("profit"));
+        assertEquals(burrows + 1, value("burrows"));
+    }
+
     /** Hypixel keeps today's Looting VII as looting_new; the old id has no orders. */
     @Test
     void aLootingBookCountsUnderItsNewId() {

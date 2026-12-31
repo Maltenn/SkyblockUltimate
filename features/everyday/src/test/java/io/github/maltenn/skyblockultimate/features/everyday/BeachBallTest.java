@@ -99,6 +99,15 @@ class BeachBallTest {
     }
 
     @Test
+    void aPauseOfTheTrackersHoldsTheTreatsAndNotTheResult() {
+        game.services().trackers().setPaused(true);
+        chat(GIANT_END);
+        assertEquals(1, done.size());
+        assertEquals(0L, done.getFirst().get("session"));
+        assertEquals(0L, values.get(BeachBall.TREATS).orElse(0L));
+    }
+
+    @Test
     void countsYourBallAndMarksTheSpot() {
         chat(START);
         // An older ball flies closer by, a new one of somebody else farther off.

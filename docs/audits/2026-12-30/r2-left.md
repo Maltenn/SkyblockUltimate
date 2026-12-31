@@ -156,6 +156,15 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Read without a fault: Dwarven dailies, Kat, the clean-out list, NPC shop profit, essence, Earnings, slayer levels, faction quests, Tunnels gems, the
   Blood room, tree timers, auction comparison, the to-do list, lootshare range, pinned sack items, wood rates, the best crop.
 
+## Round 13, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `world` `DianaLoot`; `everyday` `FrozenTreasure`, `BeachBall`; `mining` `TreasureChests` | "Pause all trackers" did not hold them: burrows, coins, drops, treasure, treats, chests and powder went on counting, and so did their hours | `DianaLootTest.aPauseOfTheTrackersHoldsTheProfit`, `FrozenTreasureTest.aPauseHoldsTheFindsAndStillTellsThem`, `TreasureChestsTest.aPauseOfTheTrackersCountsNoChest`, `BeachBallTest.aPauseOfTheTrackersHoldsTheTreatsAndNotTheResult` |
+
+- Marks, timers, news and best results go on during a pause. What counts per run (Kuudra, Nucleus, dragon fights, experiments) goes on as before; [everyday.md](../../everyday.md#pause-all-trackers-everydaytracker_pause) lists it.
+- Read without a fault: Sweep, M7 dragons, island chests, "Waiting for you", my profit lists; #1757 to #1760 after their merge.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
