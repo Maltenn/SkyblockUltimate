@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.ui.CardEffect;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.domain.item.LoreLayout;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.text.DecimalFormat;
@@ -98,6 +100,8 @@ final class ItemCard {
     private final Function<TextPattern, Pattern> patterns;
     private final boolean compact;
     private final int line;
+    /** Whether the lore is drawn in the player's language; it is laid out by the English words. */
+    private final boolean translate;
     private final int rarity;
     /** The rarity's place among all rarities, 0 for common or none. */
     private final int tier;
@@ -116,6 +120,7 @@ final class ItemCard {
         this.input = input;
         this.patterns = patterns;
         this.compact = compact;
+        translate = !input.compare() && GlossaryHook.tooltips();
         smooth = UiFonts.smooth();
         classic = TooltipStyle.game();
         pixel = classic || Surfaces.pixel(theme);
@@ -246,7 +251,7 @@ final class ItemCard {
                 List<FormattedCharSequence> text = new ArrayList<>();
                 for (int i = 1; i < lines.size(); i++) {
                     if (!section.costs().contains(section.from() + i)) {
-                        text.add(lore(lines.get(i)));
+                        text.add(lines.get(i));
                     }
                 }
                 Style titleStyle = StyledText.firstStyle(lines.getFirst());
@@ -254,15 +259,21 @@ final class ItemCard {
                 int slash = section.side().indexOf('/');
                 float worn = slash == 1 && section.side().endsWith("worn")
                         ? (section.side().charAt(0) - '0') / (float) Math.max(1, section.side().charAt(2) - '0') : -1;
-                blocks.add(new Panel(text(section.title(), TextStyle.MEDIUM, server(color)), section.side(), worn,
-                        paragraphs(text)));
+                blocks.add(new Panel(text(section.title(), TextStyle.MEDIUM, server(color)),
+                        translate ? GlossaryHook.word("button", section.side()) : section.side(), worn, prose(text)));
             }
             case PROGRESS -> {
                 gap(blocks);
                 blocks.add(new Progress(section, lines));
             }
-            default -> blocks.add(new Text(paragraphs(lines.stream().map(this::lore).toList()), true));
+            default -> blocks.add(new Text(prose(lines), true));
         }
+    }
+
+    /** Lore as paragraphs in our font. */
+    private List<FormattedCharSequence> prose(List<FormattedCharSequence> lines) {
+        return translate ? paragraphs(lines).stream().map(text -> lore(StyledText.translated(text, Glossary.Place.LINES))).toList()
+                : paragraphs(lines.stream().map(this::lore).toList());
     }
 
     private void gap(List<Block> blocks) {
@@ -410,7 +421,8 @@ final class ItemCard {
                 if (code >= 0) {
                     value = flat(value, null, server(ServerColors.vanilla(code)));
                 }
-                FormattedCharSequence label = text(name, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY));
+                FormattedCharSequence label = text(translate ? GlossaryHook.word("stat", name) : name, TextStyle.BODY,
+                        theme.color(ThemeTokens.TEXT_SECONDARY));
                 // The bonuses (reforge, potato books, gems) wait for Ctrl, so the totals stand in two columns.
                 FormattedCharSequence bonus = !classic && !input.ctrl() || valueTo >= plain.codePointCount(0, plain.length()) ? null
                         : look(StyledText.stripLeading(StyledText.slice(text, valueTo, Integer.MAX_VALUE)), TextStyle.CAPTION);
@@ -822,7 +834,7 @@ final class ItemCard {
             fuel = lines.size() == 1 && patterns.apply(LorePatterns.FUEL).matcher(plain.strip()).matches();
             fraction = (float) section.fraction();
             if (lines.size() > 1) {
-                left = lore(first);
+                left = lore(translate ? StyledText.translated(first, Glossary.Place.LINES) : first);
                 // Our meter stands in for the game's bar.
                 right = lore(StyledText.stripLeading(lines.get(1)));
             } else if (colon > 0) {
@@ -939,6 +951,9 @@ final class ItemCard {
             int to = read.stars() == 0 ? Integer.MAX_VALUE : full.codePointCount(0, full.indexOf(read.text()))
                     + read.text().codePointCount(0, read.text().length());
             FormattedCharSequence cut = StyledText.stripLeading(StyledText.slice(input.name(), from, to));
+            if (translate && input.item() == null) {
+                cut = StyledText.translated(cut, Glossary.Place.NAMES);
+            }
             FormattedCharSequence large = named(cut, TextStyle.TITLE);
             int room = maxInner - (well == 0 ? 0 : well + 6);
             name = !compact && font.width(large) <= room ? large : named(cut, TextStyle.CARD_TITLE);
@@ -952,8 +967,14 @@ final class ItemCard {
             } else if (input.item() != null && input.item().pet().isPresent()) {
                 words = input.item().pet().get().tier().name();
             }
+            if (!level.isEmpty() && !words.isEmpty()) {
+                words += " PET";
+            }
+            if (translate) {
+                words = GlossaryHook.plain(Glossary.Place.LINES, words);
+            }
             if (!level.isEmpty()) {
-                words = words.isEmpty() ? level : words + " PET · " + level;
+                words = words.isEmpty() ? level : words + " · " + level;
             }
             int color = rarity == 0 ? theme.color(ThemeTokens.TEXT_MUTED) : rarity;
             kind = words.isEmpty() ? null : text(words, TextStyle.CHIP,

@@ -207,6 +207,9 @@ class DyesTest {
         open();
         assertEquals("", row(DyesPage.CLOSEST, "DYE_MATCHA").price());
         assertFalse(details("DYE_MATCHA").contains("Lowest BIN"));
+        assertEquals("No price", row(DyesPage.PRICE, "DYE_MATCHA").group());
+        var names = page.rows(DyesPage.PRICE).stream().map(Row::name).toList();
+        assertEquals(names.stream().sorted().toList(), names, "never sorted by a price that is not shown");
         assertTrue(page.actions("DYE_JADE").stream().noneMatch(action -> action.label().equals("Auctions")));
     }
 

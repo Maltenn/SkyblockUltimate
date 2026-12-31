@@ -356,12 +356,41 @@ Wither glitches use another set's default for the same slot. Black requires an a
 date on or after 20 November 2020 UTC to count as glitched. This is a hover-only comparison
 with no values, triggers, alerts, history or price estimate.
 
+The line says more only when that is new: on Seymour's pieces the nearest named color with its distance, and on a
+Crystal, Fairy or Spook color "you have none", once every storage page there is was opened.
+
+### The list (`/sbu colors`, #1720)
+
+A page to look things up; no card and no alert. Three tabs:
+
+- **Rare:** the player's pieces by kind (Glitched, Crystal, Fairy, Spook, Exotic), each drawn in its own color, with the
+  hex, the place and the nearest named color. Pieces with a dye on them are left out.
+- **Seymour:** Velvet Top Hats, Cashmere Jackets, Satin Trousers and Oxford Shoes, the closest to a named color first.
+  Two pieces of one kind with the very same hex are "Duplicate". The details list the player's other pieces in a like color.
+- **To collect:** all 16 Crystal, 24 Fairy and 25 Spook colors from dark to light, owned or missing. The three armors
+  themselves do not count, because these colors are normal on them. Exotic and Seymour colors have no end, so they have no
+  such list.
+
+**Distance** is CIEDE2000, worked out in `ColorDistance` and tested against the reference pairs of Sharma, Wu and Dalal.
+Under 1 two pieces look the same, up to 6 is close, from 12 on it is another color and none is named. The plain difference
+of two hexes misleads: the eye sees less of a step in blue or in bright green than in gray.
+
+**Named colors** are the six full ones ("True red"), all dyes (`dye_colors.tsv`, NotEnoughUpdates-REPO, MIT, written by
+`tools/dyes/build_dyes.py`) and the usual color of all leather armor in Hypixel's item list. The Crystal, Fairy and Spook
+hexes are those of `ColorTables` (Skyblocker, LGPL-3.0-or-later). NotEnoughUpdates-REPO has no such list to compare with.
+
+**What it knows** is what the player opened: inventory, worn armor, storage pages, wardrobe and island chests. Only the
+item itself has its color, so the memory keeps it now: storage pages did already, the wardrobe and island chests note it
+from the next time they are opened (`PieceColor`: the hex, whether a dye made it, and whether black Wither armor is new
+enough to be Glitched). Saves from before still load, without colors. The Museum shows no colors to us and is not in the list.
+No prices: what an exotic color sells for is in none of our price data.
+
 ### Not verified yet
 
 Recordings omit stack components. Check live which pieces send a colour, whether dyed items
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
-advanced tooltips enabled.
+advanced tooltips enabled. For the list: whether pieces in the wardrobe and in chests carry their own color.
 
 ## Hide duplicate enchants
 
@@ -2697,7 +2726,8 @@ inventory, wardrobe and bags. Each place says when it was last seen. Rift Storag
 **Verdicts reuse what the mod already says elsewhere**: `ListingPrice` and `SaleFees` for the Auction House, `SellQuote` (with
 `items.bulk_sell.min_gain_percent`) for the Bazaar or an NPC, `SalvageVerdict` with the salvage settings, and what the Museum menu
 showed as missing. The Museum comes before a sale below `items.museum.resale_min`; an armor set only counts when all of
-its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
+its pieces are free, and what all of them bring together is compared with that limit. Only one copy goes to the Museum, a
+soulbound one first. A donated item can never be sold again, so a piece without a known price is *Your call*. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
 
 | Stays in Keep | Your call |
 | --- | --- |
@@ -2706,8 +2736,12 @@ its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesT
 | On the shopping list, or a material any craft on it needs | Three or more pieces of one armor |
 | Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
 | Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
-| Held or worn in the last 30 days of playing, gear in your inventory, consumables | A price that rests on fewer than 3 listings, or 1.5x over the usual one |
+| Held or worn in the last 30 days of playing, gear in your inventory, consumables (also bait, arrow poison and Booster Cookies in sacks and chests) | A price that rests on fewer than 3 listings, or 1.5x over or under the usual one |
 | Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
+
+Salvage goes by what other players pay, on Ironman too, just like the marks in the Salvage menu: a drop that is dear or has no
+price is never called a plain one. One seller's far too low price does not count, the usual price does. The top of the page says when
+prices are missing or an hour old or more.
 
 Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
 wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
@@ -4178,6 +4212,30 @@ The Forge is only one route: buying the finished item wins when it costs less.
 **In storage.** Under a missing item, `64 in Backpack 3 · 10 elsewhere` says where storage pages you opened held some.
 It is not counted as in hand, since neither a craft nor Supercraft reaches it.
 
+### Where to get it (`/sbu buy sources`, #1719)
+
+A page with the materials you still miss and where each comes from. On Ironman, Stranded and Bingo the card names the place instead
+of `Gather`, and the panel beside a recipe has a **Where to get it** button. With a market the page says what buying costs, and the sources
+stand in the details of a row. It never buys, crafts or walks: a button shows the way (`/sbu area`) or warps, one command a press.
+
+| Way | From | Time |
+| --- | --- | --- |
+| Gather | `data/items/gather.tsv`: mine, chop, farm, fish, dungeon fragments and more, each row with its source | Your saved crops an hour, or logs and gems of this session once 640 of that kind came in and little else |
+| NPC shop | The recipe catalogue; an NPC sells about 640 of an item a day | Only where it costs at most a tenth of your purse |
+| Mob, sea creature | The drop tables of the recipe book with your Magic Find; mobs you already killed come first, then the best chance | Your kills an hour of that mob this session |
+| Minion | One minion: the highest tier of it you crafted, else your usual tier, else Tier V. Emptied as often as the [minion planner](#minion-planner-sbu-minions) says, with a compactor when yours is unlocked and the list crafts the compacted item | Always, also beside a trip |
+| Villager | Emerald trades, on Stranded only | None |
+
+**One trip for several.** Materials of one island stand under one heading, `Hub · 2 in one trip`. Where your own rates give times, the
+fastest way counts, and a minion wins only if it is no slower. Where they do not, the island is taken that most of the list can come from.
+Then nothing is called fastest: the details list the ways under **No time known**. Mobs lead a trip only where there is no
+shop and no place to gather. A way that is locked, or costs more than you have, stands under **Not yet**.
+
+On Stranded only your island, the Garden and fishing count, and an NPC only if it lives on your island.
+
+**Not checked live.** Places and drop chances come from the sources named in the files. More than 100 rare materials have no source we may
+use, and those say so. No ore has a time: nothing in the mod counts ores an hour.
+
 **Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
 favourites, so their recipe screens get no button.
 
@@ -5529,6 +5587,7 @@ The second way says "Profit up to": it takes hours and others put in better offe
 - An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
 - In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
 
+When the Bazaar prices are an hour old or more, the list is empty and says how old they are.
 With NPC prices (Ironman, Stranded, Bingo) the list is empty and says why: of all recipes only three bring more at an NPC than
 materials from an NPC cost, and those by 27 coins at most. Checked by hand against live prices on 2026-12-31: each of the
 first 30 in every list is really traded every day near the prices used.

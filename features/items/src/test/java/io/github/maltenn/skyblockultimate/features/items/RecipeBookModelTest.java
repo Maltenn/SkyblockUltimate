@@ -207,6 +207,11 @@ class RecipeBookModelTest {
         assertEquals("In the Forge", slot(48).name());
         menu.search("nothing like it");
         assertEquals("Nothing pays now", slot(22).name());
+        game.prices().bazaarUpdated(Instant.EPOCH.minusSeconds(7200));
+        open("@profit");
+        assertEquals("Bazaar prices 2h old", slot(22).name(), "a margin of two hours ago is none");
+        game.prices().bazaarUpdated(Instant.EPOCH);
+        open("@profit");
         menu.click(50, 0);
         assertEquals("Crafts that pay", slot(50).name());
         game.prices().valuation(Valuation.NPC);

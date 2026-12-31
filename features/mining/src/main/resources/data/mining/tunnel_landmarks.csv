@@ -1,9 +1,12 @@
-# MCW values from docs/game/guides/glacite-tunnels.md; UNVERIFIED (no reference mod reads them), see playtest step tunnels-map
+# NotEnoughUpdates-REPO, https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, items/*_NPC.json, commit ac01500ee3e51691b5de136768edfd2aa11437b4,
+# MIT, Copyright (c) 2020 Moulberry; the Fossil Excavator: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,
+# constants/island_graphs/GLACITE_TUNNELS.json, commit 0ef140b4d96d80c5a61759e56622d483d2de324a, MIT, Copyright (c) 2022 hannibal2
+# (tunnel_landmarks.LICENSE.txt). Changed: our own format, the middle of the block. UNVERIFIED live, see playtest step tunnels-map.
 island,place,x,y,z,source,note
-mining_3,Dulin,15.5,128,206.5,MCW,UNVERIFIED
-mining_3,Emissary Lissandra,2.5,121,237.5,MCW,UNVERIFIED
-mining_3,Dr. Stone,28,120,238.5,MCW,UNVERIFIED
-mining_3,Fossil Excavator,19,120,227,MCW,UNVERIFIED
-mining_3,Researcher Beryl,35.5,128,236,MCW,UNVERIFIED
-mining_3,Grandpa Wolf,-55.5,125,331.5,MCW,UNVERIFIED
-mining_3,Fossil Muncher,-26.5,125,299.5,MCW,UNVERIFIED
+mining_3,Dulin,15.5,128,206.5,NotEnoughUpdates-REPO,UNVERIFIED
+mining_3,Emissary Lissandra,2.5,121,237.5,NotEnoughUpdates-REPO,UNVERIFIED
+mining_3,Dr. Stone,28.5,120,238.5,NotEnoughUpdates-REPO,UNVERIFIED
+mining_3,Fossil Excavator,19.5,120,228.5,SkyHanni-REPO,UNVERIFIED
+mining_3,Researcher Beryl,35.5,128,236.5,NotEnoughUpdates-REPO,UNVERIFIED
+mining_3,Grandpa Wolf,-55.5,125,331.5,NotEnoughUpdates-REPO,UNVERIFIED
+mining_3,Fossil Muncher,-26.5,125,299.5,NotEnoughUpdates-REPO,UNVERIFIED

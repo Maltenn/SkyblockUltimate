@@ -136,7 +136,14 @@ public sealed interface Element {
          * While the slot is empty it is the item after the bar.
          */
         public static final String SLOT = "slot:";
+        /** {@code dye:1f0030:FAIRY_BOOTS}: a leather piece in a color of its own ({@link #dyed}). */
+        public static final String DYE = "dye:";
         private static final String LANDING = "land:";
+
+        /** The id that draws this leather piece in {@code rgb} instead of its usual color. */
+        public static String dyed(String itemId, int rgb) {
+            return String.format(java.util.Locale.ROOT, "%s%06x:%s", DYE, rgb & 0xFFFFFF, itemId);
+        }
 
         /**
          * An item that has just come into its slot. On the HUD it falls in from above the first time the card shows it,

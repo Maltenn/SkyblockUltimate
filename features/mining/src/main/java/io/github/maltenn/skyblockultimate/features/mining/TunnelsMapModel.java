@@ -18,7 +18,7 @@ import java.util.List;
 
 record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String heading, String level,
                        Hint camp, List<Hint> gems, Hint landmark, int count, int ground, boolean full, boolean portal) {
-    // Gold-white identifies fixed wiki landmarks across themes.
+    // Gold-white identifies fixed landmarks across themes.
     static final ColorRef LANDMARK = ColorRef.rgb(0xffefac);
     static final ColorRef UNKNOWN = ColorRef.argb(0);
     // Without the hue of any area, and weaker than walked ground of another level.

@@ -254,6 +254,9 @@ public final class CommandTable {
             cmd("dyes", Group.FIND, "Every dye, its odds and what is left").also("dye", "vincent")
                     .needs("everyday.dyes", SKYBLOCK)
                     .form("", "Every dye, the closest first"),
+            cmd("colors", Group.FIND, "Rare armor colors you have, and those you miss").also("exotic", "exotics", "seymour", "hex")
+                    .needs("items.armor_color", SKYBLOCK)
+                    .form("", "Your exotic, Crystal, Fairy, Spook and Seymour pieces"),
             cmd("minions", Group.FIND, "Which minion earns you most, and what it costs").also("minion")
                     .needs("items.minion_planner", SKYBLOCK)
                     .form("", "Every minion, most coins a day first")
@@ -460,6 +463,7 @@ public final class CommandTable {
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
                     .form("<item> <amount>", "How many you need", "Enchanted Iron 128")
+                    .form("sources", "Where to get it, trip by trip")
                     .form("copy", "Copy what is left").form("clear", "Empty the list"),
             cmd("corpses", Group.TRACK, "What your Mineshaft corpses gave").also("corpse")
                     .needs("mining.corpse_profit", "in the Dwarven Mines")
@@ -586,6 +590,12 @@ public final class CommandTable {
                     .form("where <rule number> <places>", "Chat, sidebar, tab, tooltip, nametag or all",
                             "where 1 chat,tooltip")
                     .form("test <text>", "See what becomes of it", "test red apple"),
+            cmd("language", Group.LISTS, "SkyBlock's short texts in your language").also("lang", "translate", "translation")
+                    .needs("everyday.game_language", SKYBLOCK)
+                    .form("", "What is translated, and where your file is")
+                    .form("add <English> = <your words>", "Translate one more text", "add Click to view! = Klick: ansehen")
+                    .form("remove <English>", "Take one of yours away", "remove Click to view!")
+                    .form("reload", "Read your file again"),
             cmd("pack", Group.LISTS, "Share your whole setup, or take a friend's").also("packs", "setup", "backup")
                     .form("", "Choose what goes in").form("import", "Look at the code you copied")
                     .form("featured", "Setups to try").form("<name>", "Look at a featured one", "farming_day"),

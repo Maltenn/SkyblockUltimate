@@ -70,6 +70,11 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     }
 
     @Override
+    public Map<String, Integer> defaultColors() {
+        return catalog.get().colors();
+    }
+
+    @Override
     public List<List<UpgradeCost>> starCosts(String id) {
         return catalog.get().stars.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());
     }

@@ -1,9 +1,9 @@
 # Bestiary families, the bracket of kill goals each uses and its last tier.
 # NotEnoughUpdates-REPO, https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, constants/bestiary.json,
-# commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b, MIT, Copyright (c) 2020 Moulberry
+# commit ac01500ee3e51691b5de136768edfd2aa11437b4, MIT, Copyright (c) 2020 Moulberry
 # (bestiary.LICENSE.txt). Built by tools/combat/build_bestiary.py. Not checked live by us, and not all of them:
-# the game counts 20 tiers more. Changed: our own format, places as the menu names them, and six families
-# corrected from the mob pages of the Minecraft Wiki (FIXES in the tool).
+# the game counts 20 tiers more. Changed: our own format, places as the menu names them, and four families
+# brought up to date by hand: single facts, named with their source at FIXES in the tool.
 # event: only there at times. rare: few kills, but each is a rare find.
 # Lines with = are brackets, total kills for each tier. c: critters.
 =1,20,40,60,100,200,400,800,1400,2000,3000,6000,12000,20000,30000,40000,50000,60000,72000,86000,100000,200000,400000,600000,800000,1000000

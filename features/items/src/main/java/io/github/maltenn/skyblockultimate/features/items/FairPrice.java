@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -44,8 +45,17 @@ final class FairPrice {
 
     /** What to say about the age of auction prices: nothing while they are under an hour old. */
     static Optional<String> ageNote(Prices prices, Instant now) {
-        return prices.lowestBinUpdated().map(made -> Duration.between(made, now).toHours())
-                .filter(hours -> hours > 0).map(hours -> "Auction prices " + hours + "h old");
+        return ageNote("Auction prices", prices.lowestBinUpdated(), now);
+    }
+
+    /** The same for Bazaar prices, which are made every few minutes. Nothing where no market is used. */
+    static Optional<String> bazaarNote(Prices prices, Instant now) {
+        return prices.valuation() == Valuation.NPC ? Optional.empty() : ageNote("Bazaar prices", prices.bazaarUpdated(), now);
+    }
+
+    private static Optional<String> ageNote(String what, Optional<Instant> updated, Instant now) {
+        return updated.map(made -> Duration.between(made, now).toHours()).filter(hours -> hours > 0)
+                .map(hours -> what + " " + (hours < 48 ? hours + "h" : hours / 24 + "d") + " old");
     }
 
     static long staleHours(Prices prices, Instant now, long limit) {

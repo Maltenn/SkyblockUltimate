@@ -74,7 +74,7 @@ PLACES = {
 }
 # Names the graphs spell wrong. Scott: Marc's recording of the Abiphone, his own wiki page and NotEnoughUpdates-REPO.
 NAMES = {"Feast Baker Scolt": "Feast Baker Scott"}
-# Not in the graphs: he is there for one hour a year. His place in the new Hub (patch 0.24.2) is from his Minecraft Wiki page, rev 894985;
+# Not in the graphs: he is there for one hour a year. His place in the new Hub (patch 0.24.2) is one single fact from his Minecraft Wiki page, rev 894985;
 # NotEnoughUpdates-REPO still has the old one. And two events under the name a player would type, at the NPC to talk to.
 EXTRA = {"hub": [("npc", "Baker", (-37, 69, 16)), ("place", "New Year Celebration", "Baker"),
                  ("place", "Spooky Festival", "Fear Mongerer")]}
@@ -213,9 +213,9 @@ def main(folder, commit):
             "one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "Baker is our own row, from the Minecraft Wiki; New Year Celebration and Spooky Festival are our names for the places",
+            "Baker is our own row: one position, read on the Minecraft Wiki. New Year Celebration and Spooky Festival are our names for the places",
             "of Baker and Fear Mongerer.",
-            "The Bartender at the Combat Settlement is from the wiki.",
+            "The Bartender at the Combat Settlement is one more position read there.",
             "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
             "the same in every lobby, not the structures."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",

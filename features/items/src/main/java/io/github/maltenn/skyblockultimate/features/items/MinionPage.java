@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.ui.RankedPage;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.MinionPlans.Plan;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,6 +41,7 @@ final class MinionPage implements RankedPage {
         long slots();
         Prices prices();
         Settings settings();
+        Instant now();
         void wiki(String name);
     }
 
@@ -123,8 +125,9 @@ final class MinionPage implements RankedPage {
     public List<Element> summary() {
         read();
         // A plan without prices would call every minion worthless.
-        return !plans.npc && source.prices().bazaarSell("ENCHANTED_COBBLESTONE").isEmpty()
-                ? List.of(Ui.hint("No Bazaar prices yet")) : List.of();
+        if (plans.npc) return List.of();
+        if (source.prices().bazaarSell("ENCHANTED_COBBLESTONE").isEmpty()) return List.of(Ui.hint("No Bazaar prices yet"));
+        return FairPrice.bazaarNote(source.prices(), source.now()).map(note -> List.of(Ui.hint(note))).orElse(List.of());
     }
 
     @Override public List<String> tabs() { return List.of("Coins", "Payback", "Skill XP", "Next slot"); }

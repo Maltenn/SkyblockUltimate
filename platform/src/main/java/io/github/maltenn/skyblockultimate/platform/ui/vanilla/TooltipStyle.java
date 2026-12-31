@@ -7,12 +7,14 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.item.PanelSpot;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.mixin.ClientTextTooltipAccessor;
@@ -225,6 +227,7 @@ public final class TooltipStyle {
             Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
             ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, kept, graphics.guiHeight()) : null;
             if (found == null && game) {
+                translate(lines, texts, item);
                 return false;
             }
             if (found != null) {
@@ -253,7 +256,7 @@ public final class TooltipStyle {
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : kept != null ? kept : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, compare, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key((fingerprint(texts, stack) * 31 + GlossaryHook.revision()) * 2 + (ctrl ? 1 : 0), shift, compare, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -384,6 +387,28 @@ public final class TooltipStyle {
 
     // ---- everything else ----
 
+    /** The lines in the player's language, or {@code texts} itself. */
+    private static List<FormattedCharSequence> translated(List<FormattedCharSequence> texts, boolean item) {
+        if (!item || !GlossaryHook.tooltips()) return texts;
+        boolean named = details != null && details.item() != null && details.name().equals(StyledText.plain(texts.getFirst()));
+        List<FormattedCharSequence> shown = new ArrayList<>(texts);
+        for (int i = named ? 1 : 0; i < shown.size(); i++) {
+            FormattedCharSequence text = shown.get(i);
+            if (text != null && !is(text, TRAY)) {
+                shown.set(i, StyledText.translated(text, i == 0 ? Glossary.Place.NAMES : Glossary.Place.LINES));
+            }
+        }
+        return shown;
+    }
+
+    /** The same for a tooltip that the game draws itself, in the list it draws from. */
+    private static void translate(List<ClientTooltipComponent> lines, List<FormattedCharSequence> texts, boolean item) {
+        List<FormattedCharSequence> shown = translated(texts, item);
+        for (int i = 0; i < shown.size(); i++) {
+            if (shown.get(i) != texts.get(i)) lines.set(i, ClientTooltipComponent.create(shown.get(i)));
+        }
+    }
+
     private static void drawLines(GuiGraphicsExtractor graphics, Font font, Theme theme, List<ClientTooltipComponent> lines,
             List<FormattedCharSequence> texts, boolean item, boolean pointer, SlotWidget slot, int mouseX, int mouseY,
             ClientTooltipPositioner positioner) {
@@ -393,6 +418,7 @@ public final class TooltipStyle {
                 item ? -1 : theme.color(ThemeTokens.TEXT_SECONDARY) & 0xFFFFFF);
         StyledText.Look name = new StyledText.Look(ServerColors.Where.TOOLTIP, smooth ? TextStyle.CARD_TITLE : null, -1);
         List<Row> rows = new ArrayList<>();
+        texts = translated(texts, item);
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence text = texts.get(i);
             if (text == null) {

@@ -88,11 +88,11 @@ class XpRatesTest {
                 Map.entry("INK_SACK:4", 0.1), Map.entry("DOUBLE_PLANT:5", 0.2), Map.entry("INK_SACK:3", 0.2),
                 Map.entry("ENCHANTED_COCOA", 32.0), Map.entry("CLAY_BALL", 0.1), Map.entry("CLAY", 0.4),
                 Map.entry("CARROT_ITEM", 0.1), Map.entry("ENCHANTED_BROWN_MUSHROOM", 48.0), Map.entry("GLASS", 0.0),
-                // Corrected in the build script: the wiki's minion pages, 2026-12-28.
+                // Worked out from our recipes in the build script; the Sunflower is a single fact of its own there.
                 Map.entry("ENCHANTED_ENDER_PEARL", 6.0), Map.entry("ABSOLUTE_ENDER_PEARL", 480.0),
                 Map.entry("ENCHANTED_NETHER_STALK", 32.0), Map.entry("MUTANT_NETHER_STALK", 5120.0),
                 Map.entry("DOUBLE_PLANT", 0.3),
-                // The recipe decides where the wiki's pages disagree: 9 mushrooms, 160 Rabbit Hide, 160 Sponge.
+                // The recipe decides: 9 mushrooms, 160 Rabbit Hide, 160 Sponge.
                 Map.entry("HUGE_MUSHROOM_1", 2.7), Map.entry("HUGE_MUSHROOM_2", 2.7),
                 Map.entry("ENCHANTED_RABBIT_HIDE", 32.0), Map.entry("ENCHANTED_SPONGE", 80.0),
                 Map.entry("ENCHANTED_WET_SPONGE", 12800.0));

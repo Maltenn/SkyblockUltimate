@@ -23,9 +23,11 @@ import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.core.ui.page.RankedListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.dungeons.DungeonRooms;
 import io.github.maltenn.skyblockultimate.features.dungeons.RoomFrame;
@@ -37,8 +39,10 @@ import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpPicture;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
+import io.github.maltenn.skyblockultimate.features.items.ShoppingList;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
@@ -60,15 +64,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * The pages a command or a button opens, empty, filled, searched and with something chosen, for
@@ -187,8 +194,10 @@ final class CritiquePages {
         groups.put("crafts", this::crafts);
         groups.put("accessories", this::accessories);
         groups.put("dyes", this::dyes);
+        groups.put("colors", this::colors);
         groups.put("earned", this::paid);
         groups.put("minions", () -> { page("minions", "minions"); close(); });
+        groups.put("sources", this::sources);
         groups.put("skills", () -> {
             page("skill alchemy 50", "skill-alchemy");
             page("skill carpentry 30", "skill-carpentry");
@@ -202,6 +211,7 @@ final class CritiquePages {
         groups.put("lists", this::lists);
         groups.put("studio", this::studio);
         groups.put("sounds", this::sounds);
+        groups.put("language", this::language);
         groups.put("look", this::itemLook);
         groups.put("auctions", this::auctions);
         groups.put("more", this::more);
@@ -387,6 +397,32 @@ final class CritiquePages {
         close();
     }
 
+    /** Rare colors of each kind, Seymour's pieces with a duplicate, and what the three palettes lack. */
+    private void colors() {
+        island("dynamic", "Private Island");
+        var page = new SimpleContainer(54);
+        Object[][] pieces = {{Items.LEATHER_BOOTS, "REAPER_BOOTS", "Reaper Boots", 0x1F0030}, {Items.LEATHER_LEGGINGS, "REAPER_LEGGINGS", "Reaper Leggings", 0xA875BD},
+                {Items.LEATHER_CHESTPLATE, "STRONG_DRAGON_CHESTPLATE", "Strong Dragon Chestplate", 0xFF66B2},
+                {Items.LEATHER_CHESTPLATE, "FAIRY_CHESTPLATE", "Fairy's Polo", 0x45004D}, {Items.LEATHER_BOOTS, "SHARK_SCALE_BOOTS", "Shark Scale Boots", 0xFFDC51},
+                {Items.LEATHER_CHESTPLATE, "WISE_DRAGON_CHESTPLATE", "Wise Dragon Chestplate", 0x3D6B1F}, {Items.LEATHER_BOOTS, "YOUNG_DRAGON_BOOTS", "Young Dragon Boots", 0x7FFFD6},
+                {Items.LEATHER_HELMET, "VELVET_TOP_HAT", "Velvet Top Hat", 0x9A6A20}, {Items.LEATHER_HELMET, "VELVET_TOP_HAT", "Velvet Top Hat", 0x9A6A20},
+                {Items.LEATHER_CHESTPLATE, "CASHMERE_JACKET", "Cashmere Jacket", 0xE8403D}, {Items.LEATHER_LEGGINGS, "SATIN_TROUSERS", "Satin Trousers", 0x9B6B24},
+                {Items.LEATHER_BOOTS, "OXFORD_SHOES", "Oxford Shoes", 0x30C8A0}};
+        for (int i = 0; i < pieces.length; i++) {
+            var stack = SbuClientGameTest.skyblockItem((Item) pieces[i][0], (String) pieces[i][1], "§6" + pieces[i][2], "§6§lLEGENDARY");
+            stack.set(DataComponents.DYED_COLOR, new DyedItemColor((int) pieces[i][3]));
+            page.setItem(9 + i, stack);
+        }
+        menu("Ender Chest (9/9)", page);
+        context.waitTicks(25);
+        page("colors", "colors");
+        tab(1);
+        shot.accept("colors-seymour");
+        tab(2);
+        shot.accept("colors-collect");
+        close();
+    }
+
     /** What pays best, with a goal, a lucky find, something too short and coins without an hour. */
     private void paid() {
         context.runOnClient(c -> {
@@ -427,6 +463,29 @@ final class CritiquePages {
         shot.accept("recipe-item-tip");
         page("recipe summoning eye", "recipe-sources");
         close();
+    }
+
+    /** An Ironman's shopping list: trips, a rate of their own, a minion. Then the same page for a player who can buy. */
+    private void sources() {
+        context.runOnClient(c -> {
+            settings().set(ValuationPolicy.SETTING, "npc");
+            settings().set(ShoppingList.ITEMS, "ENCHANTED_COAL_BLOCK:2,SUPER_COMPACTOR_3000,ASPECT_OF_THE_END,ENCHANTED_BREAD:64,"
+                    + "ENCHANTED_LAPIS_LAZULI:32,TITANIUM_DRILL_1");
+            var crops = mod.services().trackers().tracker(Id.of("garden.milestones"));
+            if (crops.total("Wheat.rate") == 0) crops.add("Wheat.rate", 900_000);
+        });
+        context.waitTicks(45); // the list is worked out once a second
+        page("buy sources", "sources");
+        close();
+        context.runOnClient(c -> settings().set(ValuationPolicy.SETTING, "market"));
+        context.waitTicks(45);
+        page("buy sources", "sources-market");
+        close();
+        context.runOnClient(c -> {
+            settings().reset(ValuationPolicy.SETTING);
+            settings().reset(ShoppingList.ITEMS);
+        });
+        context.waitTicks(45);
     }
 
     /** The chance of a drop with a Magic Find of 156, in the recipe book and in the collection log. */
@@ -623,6 +682,47 @@ final class CritiquePages {
             LISTS.forEach(settings()::reset);
             mod.services().textRewrites().save(List.of());
         });
+    }
+
+    /** SkyBlock in another language: an item's card, a menu button, both in English again, and the chat. */
+    private void language() {
+        var on = Setting.toggle("everyday.game_language.enabled", false);
+        var chest = new SimpleContainer(54);
+        chest.setItem(11, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "§dWithered Hyperion", "§7Damage: §c+295",
+                "§7Strength: §c+150", "§7Crit Damage: §c+70%", "§7Intelligence: §a+392", "", "§7Deals more damage to",
+                "§7withers.", "", "§8This item can be reforged!", "§d§lMYTHIC DUNGEON SWORD"));
+        chest.setItem(13, SbuClientGameTest.skyblockItem(Items.DIAMOND, "", "§aDiamond", "§7Buy price: §61,234.5 coins",
+                "§7Sell price: §61,200.1 coins", "", "§eClick to view details!", "§eRight-Click for stack!"));
+        chest.setItem(48, SbuClientGameTest.skyblockItem(Items.ARROW, "", "§aGo Back", "§7To SkyBlock Menu"));
+        try {
+            context.runOnClient(c -> {
+                settings().set(on, true);
+                mod.kernel().features().refresh();
+            });
+            for (String code : List.of("de", "es", "fr")) {
+                context.runOnClient(c -> {
+                    c.options.languageCode = code + "_" + code;
+                    for (String line : List.of("§cThis ability is on cooldown for 3s.", "§cThere are blocks in the way!",
+                            "§e[NPC] §bMort§f: You should find it useful if you get lost.")) {
+                        c.gui.hud.getChat().addServerSystemMessage(net.minecraft.network.chat.Component.literal(line));
+                    }
+                });
+                context.waitTicks(5);
+                shot.accept("language-" + code + "-chat");
+                menu("Bazaar", chest);
+                for (int slot : new int[] {11, 13, 48}) {
+                    hoverSlot(slot);
+                    shot.accept("language-" + code + "-" + slot);
+                }
+                close();
+            }
+        } finally {
+            context.runOnClient(c -> {
+                c.options.languageCode = "en_us";
+                settings().reset(on);
+                mod.kernel().features().refresh();
+            });
+        }
     }
 
     private void rooms() {
@@ -888,6 +988,21 @@ final class CritiquePages {
                 .filter(c -> c.label().equals(label)).findFirst().orElse(null) : null;
     }
 
+    /** Clicks a tab of a ranked page. */
+    private void tab(int index) {
+        context.runOnClient(c -> {
+            var tabs = ((PageScreen<?>) c.gui.screen()).page().uiRoot().focusOrder().stream().filter(TabRow.class::isInstance)
+                    .map(TabRow.class::cast).findFirst().orElseThrow();
+            var name = tabs.tab(index);
+            var at = new PointerEvent(name.centerX(), name.centerY(), PointerEvent.LEFT, 0);
+            var root = tabs.uiRoot();
+            root.pointerDown(at);
+            root.pointerUp(at);
+            if (tabs.open() != index) throw new AssertionError("Tab " + index + " did not open");
+        });
+        context.waitTicks(4);
+    }
+
     private void press(String label) {
         context.runOnClient(c -> {
             var button = find(c, label);
@@ -932,6 +1047,13 @@ final class CritiquePages {
         double scale = client(c -> (double) c.getWindow().getGuiScale());
         context.getInput().setCursorPos((at.x() + at.width() / 2) * scale, (at.y() + at.height() / 2) * scale);
         context.waitTicks(4);
+    }
+
+    private void hoverSlot(int slot) {
+        point(client(c -> SlotWidgets.of((AbstractContainerScreen<?>) c.gui.screen()).stream()
+                .filter(w -> !(w.slot().container instanceof Inventory) && w.slot().getContainerSlot() == slot)
+                .map(w -> new Rect(w.getX(), w.getY(), 16, 16)).findFirst().orElseThrow()));
+        context.waitTicks(6);
     }
 
     private void type(String letters) {

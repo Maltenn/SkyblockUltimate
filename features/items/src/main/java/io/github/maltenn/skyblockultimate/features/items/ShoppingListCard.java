@@ -124,7 +124,7 @@ record ShoppingListCard(Element normal, Element details) {
             double cost = showCost ? leaf.total(plan.orders()) : -1;
             if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "~" : "") + Format.coins(cost);
             var shop = leaf.price().shop();
-            String chip = shop.isPresent() ? shop.get().text(leaf.units()) : switch (leaf.price().route()) {
+            String chip = shop.isPresent() ? shop.get().text(leaf.units()) : !leaf.place().isEmpty() ? leaf.place() : switch (leaf.price().route()) {
                 case AUCTION -> "AH";
                 case FORGE -> "Forge";
                 case GATHER -> "Gather";

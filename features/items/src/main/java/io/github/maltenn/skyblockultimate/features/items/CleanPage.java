@@ -59,6 +59,7 @@ final class CleanPage implements RankedPage {
     @Override
     public List<Element> summary() {
         var all = new ArrayList<Element>();
+        clean.priceNotes().forEach(note -> all.add(Ui.hint(note)));
         double coins = 0;
         int small = 0, slots = 0;
         for (var line : clean.lines()) {

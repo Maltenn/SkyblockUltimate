@@ -4,7 +4,7 @@ import java.util.List;
 
 /** The sidebar's areas, top to bottom, since patch 0.28. Places inside a layer (Piglin's Den, Slimehold) leave it as it is. */
 final class DescentLayers {
-    // SkyHanni-REPO island_graphs/DEEP_CAVERNS.json (area nodes) and the Minecraft Wiki's Deep Caverns page.
+    // SkyHanni-REPO (MIT), constants/island_graphs/DEEP_CAVERNS.json, area nodes by height, commit 0ef140b4.
     static final List<String> NAMES = List.of("Lapis Quarry", "Redstone Caverns", "Slimehill", "Diamond Reserve");
     private int index;
 

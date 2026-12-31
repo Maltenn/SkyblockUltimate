@@ -11,14 +11,26 @@ enum ColorVerdict {
     ORIGINAL("Color"), UNKNOWN("Color"), DYED("Dyed"),
     GLITCHED("Glitched"), CRYSTAL("Crystal"), FAIRY("Fairy"), SPOOK("Spook"), EXOTIC("Exotic");
 
-    private static final Set<String> VARIABLE = Set.of("GHOST_BOOTS", "VELVET_TOP_HAT", "CASHMERE_JACKET",
-            "SATIN_TROUSERS", "OXFORD_SHOES");
+    /** Seymour's Special Armor, by slot: each piece comes in a color of its own. */
+    static final List<String> SEYMOUR = List.of("VELVET_TOP_HAT", "CASHMERE_JACKET", "SATIN_TROUSERS", "OXFORD_SHOES");
     private static final List<String> WITHER = List.of("", "POWER_", "TANK_", "WISE_", "SPEED_");
-    private static final LocalDate BLACK_SINCE = LocalDate.of(2020, 11, 20);
+    static final LocalDate BLACK_SINCE = LocalDate.of(2020, 11, 20);
     final String label;
 
     ColorVerdict(String label) {
         this.label = label;
+    }
+
+    /** Whether its colors are a short known list, so that a player can have them all. */
+    boolean collectible() { return this == CRYSTAL || this == FAIRY || this == SPOOK; }
+
+    Set<Integer> palette() {
+        return switch (this) {
+            case CRYSTAL -> ColorTables.CRYSTAL;
+            case FAIRY -> ColorTables.FAIRY;
+            case SPOOK -> ColorTables.SPOOK;
+            default -> Set.of();
+        };
     }
 
     boolean unusual() {
@@ -39,7 +51,7 @@ enum ColorVerdict {
     }
 
     private static boolean normal(String id, int rgb) {
-        if (VARIABLE.contains(id) || id.startsWith("LEATHER")) return true;
+        if (SEYMOUR.contains(id) || id.equals("GHOST_BOOTS") || id.startsWith("LEATHER")) return true;
         if (id.startsWith("RANCHER")) return ColorTables.RANCHER.contains(rgb);
         if (id.startsWith("ADAPTIVE_CHESTPLATE")) return ColorTables.ADAPTIVE_CHEST.contains(rgb);
         if (id.startsWith("ADAPTIVE")) return ColorTables.ADAPTIVE.contains(rgb);

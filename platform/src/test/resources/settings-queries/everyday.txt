@@ -369,3 +369,6 @@ confetti drop > everyday.collection_log
 door opens drop > everyday.collection_log
 what am i doing > everyday.activity
 hide other activities > everyday.activity
+translate the game > everyday.game_language
+skyblock in german > everyday.game_language
+my language > everyday.game_language

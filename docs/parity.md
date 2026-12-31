@@ -510,7 +510,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | done | PR #592 (#576). #576, started 2026-12-17 21:18. Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
 | drops-collection-log | Collection log of every rare drop with kill counts and unlock banners | RDT (Rare Drops Tracker) | missing | high | L | marc | Built by hand for Marc (2026-12-19, docs/collection-log.md): 554 slots in 39 sources from the NEU drop tables, kill counts from our triggers, reward-chest loot, a Discovered tab for everything else, banner, `/sbu log` screen. Needs a live recording. |
-| chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
+| chat-translate | SkyBlock text in the player's language | SH | done | low | M | done | PR #TBD (#1721). `everyday.game_language`, `/sbu language`: fixed phrases in German, Spanish and French from files on the PC ([languages.md](languages.md)). Free chat is not translated: that needs an online service. |
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | done | #627, PR #628; needs recording. Persistent checklists with reusable task templates. |
@@ -557,6 +557,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-compare | Compare a hovered item with worn or pinned gear | SS | missing | high | M | done | PR #1708 (#1698). `items.compare`. Hold V, Shift+V pins. Skysoft has it for Ravengard only; also beats the Item Compare mod. Needs a live check. |
 | item-obtained | Obtained date and item age | SB | done | low | S | done | PR #1039 (#1029). `items.details`; adds `candyUsed` to api `PetInfo`. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | done | #1066, PR #1062. `items.armor_color`, adds `Tooltips.rewriteColored`. Live check pending. |
+| item-color-list | Collector's list of exotic, palette and Seymour colors | own | missing | low | M | done | PR #TBD (#1720), `/sbu colors` in `items.armor_color`, no card. Live check pending. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | done | #615, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:13. Promoted 2026-12-17 21:00 to keep 10 queued. Show remaining actions and expected completion. |
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
@@ -657,6 +658,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | done | PR #670 (#656). `items.bazaar_reorder`. Needs recording. |
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | done | PR #742 (issue #732), merged 2026-12-21: `items.bazaar_limit`. Needs recording. #732, worker started 2026-12-21 14:15. Issue #732 open (unclaimed); waits for farm-visitor-stock, which also edits features/items. Promoted 2026-12-17 21:00 to keep 10 queued. Track observed spending and reset time. Brief ready (G:\sbu-manager\briefs\bz-limit.md). |
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | done | PR #979 (#966), merged 2026-12-22 11:42 (`items.shopping_list`; sign input checks pass in the game test). |
+| bz-material-sources | Where each missing material comes from, sorted into trips, for players without a market | own | missing | med | M | done | PR #TBD (#1719). `/sbu buy sources` in `items.shopping_list`, places in `data/items/gather.tsv`. Live check pending. |
 | bz-refresh | Bazaar price refresh countdown | SH | done | low | S | done | PR #1023 (#1020). In `items.bazaar_graph`; adds the experimental `Prices.bazaarRefresh`. |
 | bz-flip-tax | Flip after tax on the product page | own | missing | med | S | done | #1490, in `items.bazaar_graph`. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | done | PR #998 (#981), merged 2026-12-22 as `items.ah_browser` (cross-page ranking, seller/tier/BIN dim filters, Shift-hover market comparison; reads only). Needs recording: bids, filters, buy cooldown. |

@@ -40,6 +40,8 @@ which books can i combine > items.anvil
 exotic armor > items.armor_color
 hex code of my dyed armor > items.armor_color
 fairy armor colour > items.armor_color
+seymour armor color > items.armor_color
+which crystal colors am i missing > items.armor_color
 how long until my buy order fills > items.bazaar_fill
 order queue > items.bazaar_fill
 bazaar flipping profit > items.bazaar_flip

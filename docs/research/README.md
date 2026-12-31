@@ -15,6 +15,7 @@ source are marked in each report.
 | [commercial-clients.md](commercial-clients.md) | Lunar, Badlion, Feather (now Dawn), LabyMod 4, Essential, OptiFine: performance claims, UX, cosmetics, Hypixel limits |
 | [ui-frameworks.md](ui-frameworks.md) | YACL, owo-lib, MidnightLib, Cloth Config, Mod Menu, MoulConfig, Elementa, LibGui, Fzzy Config, ResourcefulConfig, vanilla 26.x GUI |
 | [hud-and-overlays.md](hud-and-overlays.md) | HUD editors and world overlays in SkyHanni, Skyblocker, SBO, NEU, Skytils, Odin, Firmament, SBA, Lunar, MiniHUD, JourneyMap, Xaero |
+| [data-sources.md](data-sources.md) | Where each data table in the jar comes from, its licence, and which wiki may not be used (2026-12-31) |
 | [player-wishes.md](player-wishes.md) | What players on the forums wish a mod could do, and which of it we have (2026-12-30) |
 | [upgrade-value.md](upgrade-value.md) | What an upgrade is worth: gain for its job by coins, what experienced players say, the order for twelve pieces (2026-12-30) |
 | [dungeon-speedrun-roles.md](dungeon-speedrun-roles.md) | Who does what in a fast dungeon run, by role, class and floor (2026-12-24) |

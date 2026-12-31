@@ -45,6 +45,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
@@ -457,7 +458,7 @@ public final class ItemHooks {
             }
         }
         boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
-        if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
+        if ((!rewrite && !GlossaryHook.enabled() && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;
         }
         try {
@@ -525,6 +526,8 @@ public final class ItemHooks {
                 TextRewriteHook.tooltip(lines, beforeEdits, menu);
             }
             boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
+            // Our card is laid out by the English words and translates what it draws.
+            if (!styled) GlossaryHook.tooltip(lines, item.isPresent());
             PriceCard price = styled ? item.flatMap(tooltips::priceCard).orElse(null) : null;
             ItemStack display = ItemLookHook.tooltip(stack, lines);
             if (styled) TooltipStyle.describe(display, item.orElse(null), price, shift, patterns);

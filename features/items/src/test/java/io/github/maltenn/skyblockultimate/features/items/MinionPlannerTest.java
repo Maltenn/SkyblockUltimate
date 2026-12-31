@@ -65,6 +65,14 @@ class MinionPlannerTest {
                 .orElseThrow(() -> new AssertionError(page.rows(tab).toString()));
     }
 
+    @Test
+    void saysWhenPricesAreOld() {
+        run("minions");
+        assertTrue(page.summary().isEmpty());
+        game.prices().bazaarUpdated(Instant.EPOCH.minusSeconds(5 * 3600));
+        assertTrue(page.summary().toString().contains("Bazaar prices 5h old"), page.summary().toString());
+    }
+
     private void setup(String fuel, String upgrades) {
         game.kernel().settings().set(MinionPlanner.FUEL, fuel);
         game.kernel().settings().set(MinionPlanner.UPGRADES, upgrades);

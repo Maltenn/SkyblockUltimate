@@ -22,8 +22,15 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
         long left() { return goal.amount() - plan.reserved().getOrDefault(goal.key(), 0L); }
     }
 
-    /** @param stored where a storage page last held some of it, empty when none did. It is not counted as in hand. */
-    record Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price, String stored) {
+    /**
+     * @param stored where a storage page last held some of it, empty when none did. It is not counted as in hand.
+     * @param place where it comes from without a market, empty when unknown or not asked
+     */
+    record Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price, String stored, String place) {
+        Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price, String stored) {
+            this(key, name, units, stock, price, stored, "");
+        }
+
         Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price) {
             this(key, name, units, stock, price, "");
         }
@@ -32,6 +39,12 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
             double value = units * price.unit(orders);
             return value > 0 && Double.isFinite(value) ? value : -1;
         }
+    }
+
+    /** The same list, each material with the place this says. */
+    ShoppingListPlan withPlaces(Function<String, String> place) {
+        return new ShoppingListPlan(targets, leaves.stream().map(leaf -> new Leaf(leaf.key(), leaf.name(), leaf.units(), leaf.stock(),
+                leaf.price(), leaf.stored(), place.apply(leaf.key()))).toList(), errors, units, progress, instant, order, orders, npc);
     }
 
     double cost() { return orders ? order : instant; }

@@ -1,98 +1,113 @@
 # Feature candidates
 
-Research of 2026-12-30: questions players still answer with websites. **Built:** 1 (#1710), 2 (#1711) and 3 (#1709). Take the next from the top; mark it here when it is done.
+Questions players still answer with websites and forum threads. First pass 2026-12-30, second pass 2026-12-31. Take the next from the top of the open list; mark it here when it is done.
 
 **How to read this**
-- Order: (players helped x how much) against effort. S = up to a day, M = a few days, L = a week or more (rough size, not measured).
-- **The forum evidence is small.** Most threads have 3 to 6 people in them. They show that a question exists and that people send each other to websites, not how many players want it. The only larger numbers are the scam poll (119 voters) and Modrinth downloads, which modpacks inflate.
-- "Not in our code" means: searched in `features/`, `core/`, `api/` and the docs. Paths without a folder are in `features/items/src/main/java/.../features/items/`.
-- "Proven" means the text is in our recordings. "Computed" means the feature needs no game text beyond what we already read.
-- Common thread: the mod is strong at "what about the thing in front of me" and weak at "which of all my options". Numbers 1 to 5 are all of that kind, and they are what players still open websites for.
+- Order: (players helped x how much) against effort. S = up to a day, M = a few days (rough size, not measured).
+- **The forum evidence is small.** Most threads have 1 to 12 people in them. They show that a question exists, not how many players want the answer. What a thread says is that player's claim.
+- "Not in our code" means: searched by word in `features/`, `core/`, `api/` and the docs, not read line by line. "No other mod" means: not in our notes on SkyHanni, Skyblocker, SBO, Skysoft and Feesh ([mods](../mods/), [better-than.md](../better-than.md)); look at their current version before building.
+- "Proven" means the text is in our recordings.
 
-## The list
+## Open list
 
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
-| 1 | Minion planner | nearly everybody, from day one | M | none needed for the first version |
-| 2 | Clean out: best use of everything you own | returning, mid, late | M | none |
-| 3 | What pays you best: your own coins per hour | everybody who earns coins | S to M | none |
-| 4 | Buy a skill: Alchemy and Carpentry | mid game, level hunters | M | little, Brewing Stand open |
-| 5 | Your real drop chances | everybody who grinds a drop | M | **built** (PR #TBD), [drop-chances.md](../drop-chances.md) |
-| 6 | Cheapest next SkyBlock Levels | everybody | M | none |
-| 7 | What changed while you were away | returning players | S to M, plus upkeep | none |
-| 8 | Buy it finished or upgrade it yourself | mid, late | M | none |
-| 9 | Crafts that pay | traders | S to M | none |
-| 10 | How an Ironman gets what is missing | Ironman, Stranded | M | none |
-| 11 | Trade warnings for common scams | few cases, high loss | S to M | chat wording is by players |
-| 12 | 0.28 leftovers: Slayer Fragments, Hidden Caverns | Slayer players | S | yes, not proven |
+| 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
+| 14 | Autopet rule check | everybody who bought rules | S to M | one page proven, exceptions not |
+| 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
+| 16 | Two mods, one card | everybody who tries us beside SkyHanni or Skyblocker | S to M | none |
+| 17 | Fishing: the way to both caps | fishers from the first good rod on | M | one stat page proven, one not |
+| 18 | What happened to my item | few cases, high loss | M | little, sources mostly read already |
+| 6 | Cheapest next SkyBlock Levels | everybody | M | none; **waits for Lucas** |
+| 12 | 0.28 leftovers | Slayer players | S | yes, not proven |
+| 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
+| 7 | What changed while you were away | returning players | S to M, plus upkeep | none; weak |
+
+13 to 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 and 18 have thinner evidence.
+
+**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
 
-### 1. Minion planner
+### 13. HotM tree for the job
 
-- **Evidence:** in [this thread](https://hypixel.net/threads/what-to-do-next-in-account-also-what-minions-are-currently-best.6044782/) (Jan 2026) four people give different answers to "which minions are best" and point to three outside calculators. Again in [Nov 2026](https://hypixel.net/threads/skyblock-minions-money-making.6172634/) (5 repliers) and [Apr 2026](https://hypixel.net/threads/snow-minion-setup-question.6091453/). The wiki keeps a [profit table](https://hypixelskyblock.minecraft.wiki/w/Calculator:MinionFullProfitTable). Our own `docs/game/guides/minions.md` found that the wiki and SkyCofl differ by up to four times, so a list on a website is a poor answer.
-- **We have:** `MinionTable` and `data/items/minions.tsv` (speed, storage and harvest of every minion), `MinionCosts`, `MinionPayback`, `MinionStorage`, `CraftedMinions`, `InfernoMinion`, `minion_xp.tsv`. All of it answers only for the minion that is open. docs/parity.md (2026-12-27) left "the best next minion" waiting because second drops are missing.
+- **Evidence:** the same question three times in 2026: [May](https://hypixel.net/threads/hotm-help.6103931/) (two repliers; one gives an order by perk color, the other says it depends on what you do), [August](https://hypixel.net/threads/best-hotm-tree-for-gemstone-powder-grinding.6145538/) (the answer points to a Pastebin sheet for sharing out the powder), [September](https://hypixel.net/threads/i-dont-know-what-to-do-for-my-hotm-tree.6149140/) (three repliers, what to pick after a reset). A search shows at least four older ones. Resets are free, so the choice comes back with every new job.
+- **We have:** levels, prices, what a reset gives back, the five cheapest next levels and one goal per powder (`Hotm`, `HotmCosts`, `PerkGoals`, `/sbu perk`). All of it is about price. Nothing says which perks belong to which job, and a goal does not check the path or the tokens. Our notes know of tree levels and powder reminders in other mods, not of a plan.
 - **Build:**
-  1. A `RankedPage`, `/sbu minions`: every minion by coins a day after tax, NPC prices on Ironman.
-  2. Inputs: free slots, budget, how often you empty them, home or away. The tier is the best one the budget pays for.
-  3. Each row: cost, days to pay back, when it is full, how much of the market it would fill ("split it" on thin items).
-  4. Details: fuel, Super Compactor, Diamond Spreading, hopper or chest, each with its own payback.
-  5. A second sort: next minion slot, skill XP, collection.
-- **Text:** none for the ranking. Crafted Minions menus are recorded. The open minion's `Time Between Actions` and `Max Storage` are **not** in our recordings, so "my current minions against the best" is a second step.
-- **Risk:** second drops and compactor math need a data table with a source for each row; without it mob minions rank wrong, so leave those out or mark them, never guess. New items (fish) crash in price: use sales volume.
+  1. Beside `/hotm`, pick a job: Mithril Powder, Gemstone Powder, Glacite commissions, gemstones for coins, mineshafts.
+  2. Mark the perks that job needs on the tree, within the tokens of your tier, and say which ones to take out.
+  3. Name the next three levels to buy with the powder you hold, in the order of the plan, each with its price.
+  4. "Reset pays": when the refund would buy the plan now and the present tree does not.
+  5. One line when the activity you are doing and the job of the tree do not fit, only while the menu is open.
+- **Text:** nothing new, but no HotM page is in our recordings: tokens, tier and prices follow other mods and sit in [unproven-text.md](../unproven-text.md). One walk through every page comes first.
+- **Risk:** rules: none, nothing is clicked. Advice: our guide has the grid, the neighbour rule and one checked token plan ([guide](../game/guides/heart-of-the-mountain.md)); plans per job need a source each, or the formulas behind them. Say "a good order", never "the best". Ask Marc whether a plan at the tree counts as guidance or as progression.
+- **Later:** the same for the Heart of the Forest.
 
-### 2. Clean out: best use of everything you own
+### 14. Autopet rule check
 
-- **Evidence:** returning players are told to sell what they no longer need and to share their profile so others can look ([Feb 2026](https://hypixel.net/threads/returning-skyblock-player-need-some-tips.6066623/), [Jul 2026](https://hypixel.net/threads/how-to-progress-now-just-came-back-to-skyblock.6117468/)). ["Sell or keep"](https://hypixel.net/threads/sell-or-keep.6147225/) is a thin thread. This one rests more on our reasoning than on requests.
-- **We have the parts:** `StorageStore`, `StoragePlaces`, `StorageBrowser`, `IslandChests`, `ListingPrice`, `MuseumRanking`, `SalvageVerdict`, `BulkSell`, plus `NetWorth` in `features/everyday/.../profile`. Nothing puts them into one list.
+- **Evidence:** [August 2026](https://hypixel.net/threads/is-autopet-rule-even-useful-now-with-loadouts-pest-farming.6142631/): eight repliers, the asker bought rules before knowing how little they fit, a replier warns that rules conflict. [August 2025](https://hypixel.net/threads/how-do-yall-handle-pest-autopet-rules.5965763/): one rule keeps undoing another. [October 2025](https://hypixel.net/threads/fishing-pet-rule-help.5997927/): four repliers on a fishing rule. A search lists seven more threads of this kind since 2022. Two rules cost 21,000 Bits.
+- **We have:** the level and pet on each rule in the menu (`SlotLabels`), a check of the Griffin rules for Diana only (`DianaPetRules`), and a line when the wrong pet stays out (`PetCheck`), which waits for Autopet but knows no rules. No other mod checks rules in general.
 - **Build:**
-  1. `/sbu clean`, a `RankedPage`: every remembered stack by value, with where it lies.
-  2. One verdict each: list it (price), sell to Bazaar or NPC, donate first (Museum), salvage, or keep, with a reason in a few words.
-  3. Keep: in a loadout or wardrobe set, on a goal or shopping list, locked, soulbound, or worth more as a part of a listed goal.
-  4. Totals on top: "38M in 41 items you do not use", and how many slots that frees.
-  5. A click shows the item in the storage browser. Nothing is sold or moved for the player.
-- **Text:** none, everything is already read.
-- **Risk:** a wrong "sell" costs a player gear, so unsure means "keep", and never the word "useless". Contents are as old as the last visit: say so. In a co-op, say it may belong to a partner.
+  1. Read the rules from the Autopet page: trigger, pet, held item, exceptions, disabled or not. Keep them per profile.
+  2. Beside that page, name only what is certain: a disabled rule, a pet you no longer own, two rules with the same trigger and different pets, exceptions that cancel each other out.
+  3. Name gaps from your own habits (`PetHabits` already learns them): "You fish with a Flying Fish, no rule equips it".
+  4. On the pet card's details: which rule swapped last, and "2 rules swapped 14 times in 5 minutes" when two of them fight.
+  5. The wrong-pet line names the rule that should have done it.
+- **Text:** the page with four rules is proven (hook thrown, area entered, slayer quest started, boss spawned, and the disabled line). Other triggers and the exceptions are not. An unknown trigger is shown as it is and never judged.
+- **Risk:** rules: none; it must never edit a rule or swap a pet. Nobody has shown which rule wins when two fire at once: say that they clash, not who wins.
 
-### 3. What pays you best
+### 15. Harp practice
 
-- **Evidence:** ["best way to make money"](https://hypixel.net/threads/best-way-to-make-a-lot-of-money-in-hypixel-skyblock.6136573/) (Aug 2026, 5 repliers): estimates run from 30M to 110M an hour. Same question in [Jan](https://hypixel.net/threads/early-mid-game-money-making-method.6052782/) and [Mar 2026](https://hypixel.net/threads/best-money-making-method-in-2026.6075147/). [Coflnet's guide](https://sky.coflnet.com/guides/money-making-methods-by-stage) says your own tracked rate is what decides. An [Ironman thread](https://hypixel.net/threads/coin-gain-on-ironman-doesnt-need-to-be-wildly-buffed-but-it-does-need-change.6143052/) (12 users) works out hours to a goal by hand. Mod: [ironman-profit-tracker](https://modrinth.com/mod/ironman-profit-tracker) (323 downloads).
-- **We have:** `features/everyday/.../Earnings.java` adds up 23 counters by day, week, month and mayor, but never divides by time. `Tracker.activeTime(period)` is there and kept per period (`core/.../TrackerStore.java`). Many features show their own rate on their own card.
+- **Evidence:** two threads in the last two weeks: [stuck on the last four songs](https://hypixel.net/threads/the-last-4-harp-songs-for-very-early-game-are-so-hard-to-do-what-to-do-if-i-cant-do-them.6183685/) (ten repliers: other keys, more practice, better ping, or give up) and [worst SkyBlock XP in the game](https://hypixel.net/threads/the-harp-probably-the-worst-sbxp-in-the-game.6187243/) (twelve repliers, 19 agree, 4 disagree). Nobody named a mod or a practice site. The songs hold 236 SkyBlock XP and lasting Intelligence, and only one player at a time can use the harp.
+- **We have:** numbers on the seven lanes (`items.harp`), and an offline practice for the F7 terminals with ping, attempts and best times (`TermPractice`, `PracticePing`) that can carry this. No other mod we studied has a practice.
 - **Build:**
-  1. In Earnings: coins per active hour for each activity, best first, for the chosen period.
-  2. Show the hours behind each rate; under about 30 minutes it says "too short to compare".
-  3. Costs counted where we know them (Kuudra keys, bait, sprays), otherwise "before costs".
-  4. A savings goal: "Hyperion: about 14 h of fishing, 22 h of mining at your own rate".
-  5. No figures from guides for things you never did.
+  1. Remember the notes of a song as they fall while the player plays it, also in a failed try. Nothing to download, and no song is shipped with the mod.
+  2. `/sbu practice harp <song>`: our own screen with the same layout, away from the server, as often as you like.
+  3. Slower speed (50 to 100%), a chosen part in a loop, and a delay as large as your ping.
+  4. After each round: share hit, and whether the misses were early, late or in the wrong lane.
+  5. A key check before the start, because the usual cause is a click that picks the note up.
+- **Text:** the title and size of one song are proven. How the notes move, their materials and the lines for hit and miss are **not**: one recorded song settles it, so record before building.
+- **Risk:** rules: it stays on our own screen. In the real menu no timing aid, no key that plays, no hint when to click. A lagging try gives gaps: mark a part as "not seen yet" until a later try fills it.
+
+### 16. Two mods, one card
+
+- **Evidence:** about five people in [December 2024](https://hypixel.net/threads/5812361/), and in [October 2026](https://hypixel.net/threads/6166799/) a player with two visitor lists who could not tell whose the second was. Most people who try us will already run SkyHanni or Skyblocker.
+- **We have:** diagnostics list the installed mods (`DiagnosticsGather`), key conflicts are known (`AddonKeys`), and `/sbu settings` finds features under other mods' words. Nothing compares what is shown.
+- **Build:**
+  1. A table of ours: our feature, their mod, the name of their setting, and whether both draw or both hide.
+  2. One chat line the first time such a mod is found, never again: "SkyHanni also shows 14 things we show. /sbu overlap".
+  3. That page lists them; each row has **Ours**, **Both** and where to turn theirs off.
+  4. "Turn ours off for all of these" in one press, with Undo.
+  5. A short mark in the HUD editor on cards that have a twin.
 - **Text:** none.
-- **Risk:** the smallest build of the first five, but only as good as each tracker's active time; check first that all 23 counters are trackers with a sensible active time. It cannot help on day one. A lucky drop skews a rate: show the median day once there are enough days.
+- **Risk:** whether their feature is on is only known if we read their settings file; without that say "can also show". Never change another mod's settings. The table needs a look at each of their releases, so keep it to the 20 to 30 visible ones, in the live data.
 
-### 4. Buy a skill: Alchemy and Carpentry
+### 17. Fishing: the way to both caps
 
-- **Evidence:** ["best way to level up Alchemy"](https://hypixel.net/threads/what-is-the-best-way-to-level-up-alchemy-skill.6134391/) (Aug 2026): four repliers, different answers. Outside pages for exactly this: [skykings.net/guides/alchemy](https://skykings.net/guides/alchemy), [Carpentry calculator](https://skyblocktools.dev/carpentry-xp-calculator). Carpentry also comes up in the minion thread of number 1.
-- **We have:** both skills only as progress (`SkillTracker`, `ProfilePatterns`). `docs/game/guides/skills.md` has checked numbers: 1,227 Enchanted Sugar Cane (3,681 bottles) to Alchemy 50, about 26M coins net on 2026-12-24, 17.3M of it back as level rewards. Carpentry gives 3% of the ingredients' NPC value.
+- **Evidence:** [July 2026](https://hypixel.net/threads/fishing-leveling.6128231/): how to reach 300 Fishing Speed and 100 Sea Creature Chance in reasonable time (replies could not be read). In a [thread of 30 December](https://hypixel.net/threads/anything-i-can-be-reccomended-to-do-pretty-lost.6187632/) the advice is to cap both first, for about 350M (their number). Thin, but both caps are the first goal in every fishing guide.
+- **We have:** a tip when Fishing Speed is over the cap (`SpeedCap`), rod parts, and gain per coin for each piece in Missing upgrades (`UpgradeWorth`), which does not know the caps: speed past the cap still counts as gain. The Garden has the full answer for its stat (`garden.fortune`); fishing has nothing like it.
 - **Build:**
-  1. `/sbu skill alchemy 50`: bottles, ingredients, coins, minus potion sales and level rewards.
-  2. Ranks the brews by coins per XP at live prices, with your Wisdom.
-  3. `/sbu skill carpentry <level>`: recipes by coins lost per XP (buy, craft, sell again).
-  4. "Add to shopping list" for the materials.
-  5. Later: the next ingredient at the Brewing Stand, with the trap of using the block before the lamp.
-- **Text:** Carpentry and the Alchemy skill menu are recorded. The Brewing Stand is **not**, so step 5 waits for a recording.
-- **Built** as `items.skill_buyer` (#1713), without step 5: [prices.md](../prices.md#buying-skill-levels-sbu-skill-alchemy-50).
-- **Risk:** the NPC price of Adrenaline brewed from an Enchanted Cookie is unconfirmed. Thin sales on Carpentry crafts: limit by volume. A one-time job for each player, which is why it is not higher.
+  1. Both stats against the cap of this island, by source: skill, rod, parts, armor, pet, bait, accessories, shards.
+  2. What you wear against what the best set in your wardrobe and storage would give.
+  3. The cheapest steps to each cap through `UpgradeWorth`, as a set and not one by one.
+  4. Where speed is over the cap: what to trade for Sea Creature Chance.
+  5. Fix Missing upgrades on the way: no gain past the cap.
+- **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
+- **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
 
-### 5. Your real drop chances
+### 18. What happened to my item
 
-- **Evidence:** patch 0.27.3 (2026-11-17) changed Magic Find: it now touches all drops, caps at 500, and overflow can double. Calculators for it: [skykings](https://skykings.net/tools/drop-chance), [pixelstats](https://www.pixelstats.net/calculators/drop-chance), and since November one on the wiki's drop tables.
-- **We have:** chances for 516 mobs in `sources.tsv` through `ItemSources`, shown in `RecipeBookDetails` before Magic Find. Only Diana applies it (`DianaMagicCard`, `DianaRateMath`).
+- **Evidence:** the question comes back every year ([an older one](https://hypixel.net/threads/item-disappeared.5101608/) seen by title only, [2023](https://hypixel.net/threads/any-quick-way-to-find-lost-items.5431259/), [April 2026](https://hypixel.net/threads/stuff-missing.6092131/), where the player first said everything was gone and later named four things). [Hypixel restores nothing](https://support.hypixel.net/hc/en-us/articles/360019584000-Lost-SkyBlock-Items), but the last ten items sold to an NPC can be bought back for an hour. Nobody asked for this in these words.
+- **We have:** where every item lies now (`StoragePlaces`, `/sbu find`), the last NPC trades (`NpcHistory`), pickups of the session (`PickupLog`) and a memory by the item's own id (`CleanDays`). Every one of them forgets an item once it is gone.
 - **Build:**
-  1. In the recipe book: "1 in 640 with your 156 Magic Find (base 1 in 1,639)" (made-up example).
-  2. Kills for a 50% and a 90% chance, and hours at your own kill rate if we have one.
-  3. The same line for Slayer bosses, with coins per kill.
-  4. In the collection log: "412 kills, 48% would have it by now".
-  5. A small what-if: +25 Magic Find saves how many kills.
-- **Text:** the words Magic Find are in our recordings, but which line gives the **live total** still has to be settled; without it, ask the player for the number.
-- **Risk:** Magic Find against one mob type (Bestiary, Shark accessories) is not in the total. Pet Luck and Slayer RNG meters follow other rules. Leave those out rather than give a wrong exact number.
+  1. For gear with an id of its own and stacks of value, keep the last place and time, also after it is gone.
+  2. Give the reason where the game said it: sold to an NPC, traded, listed, donated, salvaged, dropped. Otherwise "not seen since, last in Backpack 3".
+  3. `/sbu find` also finds what is gone, in its own group below.
+  4. A dear item sold to an NPC: one line with the time left to buy it back.
+  5. In a co-op: "a partner may have moved it".
+- **Text:** sales, trades and listings are read already; the menu that buys back is only partly proven.
+- **Risk:** a wrong "gone" frightens people: only after the last place was opened again and the item was not in it. Stays on the PC and never names a person as a thief.
 
 ### 6. Cheapest next SkyBlock Levels
 
@@ -135,24 +150,6 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 - **Text:** none.
 - **Risk:** overlaps "overpriced BIN before buying" in #1694: build it there or right after. Rare combinations have one listing, which is no market.
 
-### 9. Crafts that pay
-
-**Built (#1714):** [how](../prices.md#crafts-that-pay).
-
-- **Evidence:** [SkyBlock Companion](https://modrinth.com/mod/skyblock-companion) (602 downloads) has a planner for crafts worth unlocking; Coflnet has the same online. Little demand seen in threads.
-- **We have:** `CraftCosts`, `RecipePlan`, and `RecipeBookNow` (`@now`), which ranks only what you can make from what you hold.
-- **Build:** a filter `@profit` in the recipe book: all recipes by profit after tax; limited by sales a day; coins needed; locked ones with the collection tier that opens them; Forge crafts by profit an hour.
-- **Text:** none.
-- **Risk:** every trader sees the same list, so margins vanish and listed ones are often wrong prices. Require several sales a day and prices from more than one day.
-
-### 10. How an Ironman gets what is missing
-
-- **Evidence:** ["what next" on Ironman](https://hypixel.net/threads/ironman-progression.6065577/) (Feb 2026) and the [2026 guide](https://hypixel.net/threads/in-depth-ironman-guide-2026-wip.6100868/), which sends readers to three wikis and several videos.
-- **We have:** the shopping list (`items.shopping_list`, with Forge steps) and `ItemSources`. The list says how many are missing, not where they come from.
-- **Build:** on Ironman and Stranded, each missing material gets its best source: minion, mob (kills), gathering or NPC shop; hours at your own rate where known; steps sorted so that one trip covers several; "a minion would have it in 3 days"; the way there through `/sbu area`.
-- **Text:** none.
-- **Risk:** a smaller group. "Best source" needs number 5's chances and number 3's rates, so it comes after them.
-
 ### 11. Trade warnings for common scams
 
 - **Evidence:** a [forum poll](https://hypixel.net/threads/were-you-a-scam-victim.5901854/) (Apr 2025): 75 of 119 voters were scammed at least once; voters pick themselves. [ScamScreener](https://modrinth.com/mod/scamscreener) has 1.15M downloads, probably mostly through modpacks.
@@ -183,9 +180,22 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 - **Travel scroll, Abiphone and unmet visitor checklists:** real gaps, but small. They fit as rows of number 6.
 - **Bank risk, Cookie value, sound per island, Kat, accessories, Museum:** built already.
 - **Golemforge:** its feedback thread asks for nothing that a mod can do.
+- **Keep, sell or fuse a shard** ([asked in October 2026](https://hypixel.net/threads/website-skyfuse-%E2%80%94-shard-fusions-market-depth-profile-planning.6164535/)) and **cheapest attribute upgrades** ([October 2025](https://hypixel.net/threads/is-there-a-tool-to-find-your-cheapest-attribute-upgrades.5997724/)): the Hunting Box, Attribute levels, Shard goals and Shard fusion answer both.
+- **Damage calculator:** [a site for it](https://hypixel.net/threads/how-to-do-more-damage-skydamage.6140647/) got 13 replies in August 2026, but the page about raising damage is another piece of work already.
+- **Dead Man's Journal, riddle 6:** [two](https://hypixel.net/threads/dead-man-hunt-6-solved-spoiler-ahead.6187204/) [threads](https://hypixel.net/threads/option-to-disable-salts-for-dead-man-s-journal.6187166/) this week. A riddle hunt for few players, close to the quest tracker. One small thing could be folded in elsewhere: a word before drinking milk clears long salts and mixins.
+- **Fastest skill XP at your own rate:** the skill card and skill goals have rate and time; no thread asked for a comparison.
+- **Shen's auction in real time** ([thread](https://hypixel.net/threads/shens-sucks.6187782/)): the menu does not update by itself, and a mod may not refresh it.
+- **More items in sacks, stackable effects, pet rules in loadouts, equipment wardrobe:** the largest group in the 2026 wish lists ([1](https://hypixel.net/threads/tons-of-qols-and-actual-new-ideas.6140571/), [2](https://hypixel.net/threads/every-simple-feature-that-should-be-in-skyblock-v1.6094534/), [3](https://hypixel.net/threads/qol-ideas.6087297/)), and all of it is Hypixel's to build.
+- **Backup against a wiped profile:** repliers in [the thread](https://hypixel.net/threads/my-profile-is-wiped-and-i-dont-know-why.6165709/) think of a stolen account. A record brings nothing back.
+- **Gambling helmet ledger:** `HelmetLedger` has it.
+
+## Worth knowing
+
+A [thread of 22 December](https://hypixel.net/threads/can-we-finally-get-a-clear-ruleset-for-what-skyblock-mods-are-allowed-to-do.6185305/) (13 repliers, no staff answer) asks for clear mod rules. Named as doubtful: marking the hidden wolf of Sven Tier V, starred mobs through walls, spawn alerts for rare sea creatures behind walls. Our rule is that marks on mobs stay behind walls; this pass did not check each feature against the thread.
 
 ## Not checked
 
-- Four threads could not be opened (6127931, 5645990, 6015295, 6098433). The last 15,000 characters of the 2026 beginner guide were not read.
-- About 31 pages of hypixel.net were read. Reddit and Discord were not used, so their wishes are missing here.
-- Prices and rates quoted from threads and guides are their claims, not measured by us.
+- Second pass: 45 pages opened, 41 readable, through a tool that summarizes. Lists of threads were stored copies of October and of the last days of December. A search result counts as "a thread exists", not as read.
+- Not readable: the 0.28 patch thread (our guides have the patch), 6172525 (shards on Ironman), 6139763 (Hunting XP), the forum for suggestions, and the replies of 6128231. From the first pass: 6127931, 5645990, 6015295, 6098433.
+- Not opened: 5958578, 6114630, 5523101, 6020611 (fishing help), 5954141 (shard wishes), 6175912 (sea creatures). Read now with no new wish: 6142300, 6152197, 6128157, 6125908.
+- Reddit and Discord were not used.

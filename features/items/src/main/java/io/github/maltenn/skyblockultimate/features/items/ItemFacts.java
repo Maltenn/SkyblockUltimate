@@ -36,9 +36,9 @@ final class ItemFacts {
         return keys;
     }
 
-    /** Empty for a stack and for a pet: their price key says it all. */
+    /** Empty for a stack and for a pet: their price key says it all. Old armor can have a color and no id of its own. */
     static String of(SkyblockItem item) {
-        if (item.uuid().filter(id -> !id.isBlank()).isEmpty() || item.pet().isPresent()) return "";
+        if (item.uuid().filter(id -> !id.isBlank()).isEmpty() && item.number(PieceColor.FIELD).isEmpty() || item.pet().isPresent()) return "";
         var out = new JsonObject();
         // A long tooltip is kept without its last line, which says these two.
         if (!item.type().isEmpty()) out.addProperty("type", item.type());

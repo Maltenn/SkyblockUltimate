@@ -143,10 +143,15 @@ final class RecipeBookModel implements ClientMenus.Model {
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
     private List<String> craftable(RecipeBookCommand request) {
         listed = request;
-        now = request.profit()
+        // With margins of a few percent, prices of an hour ago say nothing about what pays now.
+        now = request.profit() && oldPrices().isPresent() ? Map.of() : request.profit()
                 ? RecipeBookProfit.list(index.find(request).keys(), details, request.kind(), settings.get(RecipeBook.PRICE).equals("order"))
                 : RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach);
         return List.copyOf(now.keySet());
+    }
+
+    private Optional<String> oldPrices() {
+        return clock == null ? Optional.empty() : FairPrice.bazaarNote(details.prices(), clock.instant());
     }
 
     /** A list of what can be crafted now may have been made again since, with other rows. */
@@ -307,7 +312,7 @@ final class RecipeBookModel implements ClientMenus.Model {
             boolean npc = details.prices().valuation() == Valuation.NPC;
             boolean market = details.prices().bazaarUpdated().isPresent();
             items.add(new MenuItem(22, "minecraft:barrier", Optional.empty(), 1,
-                    npc ? "No market on this profile" : market ? "Nothing pays now" : "No Bazaar prices yet",
+                    npc ? "No market on this profile" : market ? oldPrices().orElse("Nothing pays now") : "No Bazaar prices yet",
                     npc ? List.of("NPCs pay less than the materials cost", "Can craft now counts what you own") : List.of()));
         }
         boolean orders = settings.get(RecipeBook.PRICE).equals("order");

@@ -570,6 +570,14 @@ public final class MinecraftPainter implements Painter {
             }
             return stack;
         }
+        if (itemId.startsWith(Element.ItemIcon.DYE)) {
+            int from = Element.ItemIcon.DYE.length();
+            ItemStack stack = lookup(itemId.substring(from + 7));
+            if (!stack.isEmpty()) {
+                stack.set(DataComponents.DYED_COLOR, new DyedItemColor(Integer.parseInt(itemId.substring(from, from + 6), 16)));
+            }
+            return stack;
+        }
         int other = itemId.indexOf('|');
         if (other >= 0) {
             ItemStack known = lookup(itemId.substring(0, other));
