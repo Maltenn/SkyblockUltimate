@@ -2958,6 +2958,13 @@ told of it has only the quest time. It uses `Alerts.toast(itemId, title, text, b
 the trackers are paused. A slain boss and its later claim line are one kill, also with a warp or a restart between. The count begins with what
 slayer profit and the fight records had seen before it. Hypixel shows no such number, so kills from before the mod are not in it.
 Maddox's menu shows all bosses by tier, and a boss's own menu its tiers with the best boss and quest time.
+**Profit** shows this profile's average net per tracked boss, including the fee actually paid. A loss is red.
+We show **–** until ten tracked bosses so one lucky drop carries at most a tenth of its value into the average.
+Luck still matters. Of this month and this mayor's term, we try the one that began later first, then the other,
+then all time. Each tier uses the first period with ten bosses and divides its net by that period's tracked bosses.
+Kills keep counting during a pause. Saved results remain visible with profit tracking off. **~** means some loot
+in that period lacked a price, possibly on another tier. **NPC prices** indicates the current valuation setting.
+Saved amounts keep their original prices. Bloodfiend costs Motes, so it has no Profit column.
 
 Quest progress arms the clock. Timing starts when your own boss appears and ends when its name tag shows 0 health.
 In Marc's recording of 2026-12-30 (178 Revenant Horror V) the sidebar's `Slay the boss!` came 0.9 s before the boss and the kill message
