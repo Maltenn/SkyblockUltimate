@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -183,11 +184,11 @@ public final class RareRewards implements Feature {
                 && !worthKnowing(m.group("item"));
     }
 
-    /** Somebody else's drop that is news to everyone. Without a price only the best known ones are. */
+    /** Somebody else's drop that is news to everyone. Without a market price only the best known ones are. */
     private boolean worthKnowing(String item) {
         if (settings.get(OTHERS).equals("none")) return false;
         String id = itemId(item);
-        OptionalDouble worth = id.isEmpty() ? OptionalDouble.empty() : prices.worthOf(id);
+        OptionalDouble worth = id.isEmpty() || prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.worthOf(id);
         return worth.isPresent() ? worth.getAsDouble() >= settings.get(OTHERS_VALUE) : RareRewardList.GREAT.rare(item, worth, 0);
     }
 

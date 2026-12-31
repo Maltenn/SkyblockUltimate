@@ -28,7 +28,7 @@ import java.util.Set;
 @RegisterFeature(id = "fishing.notices")
 public final class FishingNotices implements Feature {
     public static final Setting<Boolean> BUCKET = Setting.toggle("fishing.notices.bucket", true);
-    public static final Setting<String> LIGHT = Setting.choice("fishing.notices.light", "bait", "bait", "always", "off");
+    public static final Setting<String> LIGHT = Setting.choice("fishing.notices.light", "off", "off", "always");
     public static final Setting<Boolean> KILLED = Setting.toggle("fishing.notices.killed", true);
     public static final Setting<Boolean> WORM = Setting.toggle("fishing.notices.worm", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("fishing.notices.sound", false);
@@ -145,14 +145,7 @@ public final class FishingNotices implements Feature {
 
         String phase = dark ? "Night" : "Day";
         triggers.fire(Id.of("fishing.light_changed"), Map.of("phase", phase));
-        String mode = settings.get(LIGHT);
-        if (mode.equals("off")) return;
-        String bait = values.get(FishingBait.TYPE).orElse("");
-        if (bait.equals(dark ? "Light Bait" : "Dark Bait")) {
-            line(phase + " · switch to " + (dark ? "Dark Bait" : "Light Bait"));
-        } else if (mode.equals("always")) {
-            line(phase + " started");
-        }
+        if (settings.get(LIGHT).equals("always")) line(phase + " started");
     }
 
     private void line(String text) {

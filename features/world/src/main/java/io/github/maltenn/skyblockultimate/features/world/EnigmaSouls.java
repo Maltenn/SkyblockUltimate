@@ -16,6 +16,8 @@ import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -122,6 +124,7 @@ public final class EnigmaSouls implements Feature {
     private GuideLines.Line hunting, always;
     private InstantSource clock;
     private AtomicLong until;
+    private Doing doing;
     private boolean hunts;
     /** Whether the guide leads now, and so draws the way to the next one. */
     private boolean leads;
@@ -162,6 +165,7 @@ public final class EnigmaSouls implements Feature {
         always = context.own(lines.join(context.featureId(), GuideLines.Rank.COLLECTIBLE, this::refresh));
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         UNTIL.open(context);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -200,10 +204,22 @@ public final class EnigmaSouls implements Feature {
         context.on(InventorySnapshot.class, e -> inventory = e);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::read));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
+        context.own(doing.onChange(this::picked));
+        picked();
     }
 
-    /** The player deals with souls now. */
-    private void look() { until.set(clock.millis() + LASTS); }
+    /** @param clear the player asked, or it is not the first: one soul may be picked up on the way to something else */
+    private void look(boolean clear) {
+        boolean again = clock.millis() < until.get();
+        until.set(clock.millis() + LASTS);
+        doing.did(Activity.SOULS, clear || again ? Doing.SURE : Doing.LIKELY);
+    }
+
+    private void picked() {
+        if (doing.picked().filter(Activity.SOULS::equals).isEmpty() || clock.millis() < until.get()) return;
+        look(true);
+        refresh();
+    }
 
     private static SoulBook saved(Tracker tracker, Settings settings) {
         Map<String, String> labels = new HashMap<>();
@@ -237,7 +253,7 @@ public final class EnigmaSouls implements Feature {
         if (text.isEmpty()) return;
         var result = SoulCatalog.imports(text);
         book.merge(result.souls());
-        if (!result.souls().isEmpty()) look();
+        if (!result.souls().isEmpty()) look(true);
         save();
         settings.reset(IMPORT);
         alerts.chat(result.souls().isEmpty() ? "No soul in that text. Write them as name=x,y,z"
@@ -263,7 +279,7 @@ public final class EnigmaSouls implements Feature {
     private void find(boolean already) {
         boolean complete = book.missing() == 0;
         var hit = book.find(context.service(PlayerPosition.class).feet(), area(), already);
-        look();
+        look(false);
         save();
         if (!hit.fresh()) return;
         String name = hit.soul().map(Soul::name).orElse("");
@@ -343,7 +359,7 @@ public final class EnigmaSouls implements Feature {
         pageZone = zone;
         if (page.isEmpty()) return;
         book.page(zone, page);
-        look();
+        look(true);
         save();
         updateWidget();
     }

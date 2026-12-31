@@ -11,6 +11,9 @@ final class VisitorRewards {
     record Reward(String name, String id, boolean enabled) {}
 
     static final List<Reward> ALL = load();
+    /** Names before patch 0.28, which a saved list still holds. */
+    private static final Map<String, String> RENAMED = Map.of("copper dye", "Brass Dye",
+            "farming exp boost", "Epic Farming Growth Boost");
 
     private VisitorRewards() {}
 
@@ -33,12 +36,17 @@ final class VisitorRewards {
     static Set<String> parse(String text) {
         Set<String> names = new LinkedHashSet<>();
         for (String part : text.split(",")) {
-            if (!part.isBlank()) names.add(part.strip());
+            if (!part.isBlank()) names.add(now(part.strip()));
         }
         return names;
     }
 
+    private static String now(String name) {
+        return RENAMED.getOrDefault(name.toLowerCase(Locale.ROOT), name);
+    }
+
     static Optional<String> match(String reward, Set<String> wanted) {
+        reward = now(reward);
         var exact = named(reward, wanted);
         if (exact.isPresent()) return exact;
         var rune = VisitorWorldPatterns.RUNE.compiled().matcher(reward);

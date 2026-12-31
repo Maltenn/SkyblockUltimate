@@ -101,6 +101,25 @@ class ClassMilestoneTest {
     }
 
     @Test
+    void theTabListKnowsTheStepAfterTheGameWasClosed() {
+        var warnings = listen("short");
+        var reached = listen("reached");
+        game.accept(DungeonsTest.tab("10", 2, 0, 0, " Your Milestone: ☠❺"));
+        game.ticks(10);
+        assertEquals(5L, values.get(STEP).orElseThrow());
+        assertTrue(values.get(CARD).isEmpty(), "nothing was reached just now");
+        game.accept(chat(ENTRY));
+        assertTrue(values.get(LINE).isEmpty(), "no word about a missing chest");
+        assertEquals(List.of(), warnings);
+        assertEquals(List.of(), reached);
+        // The tab list is a moment behind chat.
+        reach("❻");
+        game.accept(DungeonsTest.tab("11", 2, 0, 0, " Your Milestone: ☠❺"));
+        game.ticks(10);
+        assertEquals(6L, values.get(STEP).orElseThrow());
+    }
+
+    @Test
     void xpWarning() {
         side("F3");
         settings.set(SOUND, true);

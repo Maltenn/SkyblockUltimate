@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.List;
@@ -53,7 +54,7 @@ final class DropNames {
             return priced(prices, KEY + enchant, KEY + "ULTIMATE_" + enchant);
         }
         if (line.pet() && line.petRarity().isPresent()) {
-            var pet = priced(prices, id(line.petName()) + ";" + line.petRarity().get().ordinal());
+            var pet = priced(prices, PetSkills.typeOf(line.petName()) + ";" + line.petRarity().get().ordinal());
             if (pet.isPresent()) return pet;
         }
         return prices.idForName(line.item());
@@ -61,7 +62,7 @@ final class DropNames {
 
     /** What the drop looks like: an id for the item pictures. */
     static String picture(DropLine line, Optional<String> priceKey) {
-        if (line.pet()) return "PET:" + id(line.petName());
+        if (line.pet()) return "PET:" + PetSkills.typeOf(line.petName());
         if (line.item().startsWith(BOOK) || bookTitle(line.item()).isPresent()) return "minecraft:enchanted_book";
         return priceKey.orElseGet(() -> id(line.item()));
     }

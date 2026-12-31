@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -35,6 +36,7 @@ class CommissionRouteTest {
     private Values values;
     private long now;
     private Vec3 feet = new Vec3(10, 100, 0);
+    private int asked;
     private final List<String> events = new ArrayList<>();
 
     @BeforeEach
@@ -46,7 +48,10 @@ class CommissionRouteTest {
         waypoints = harness.services().waypoints();
         harness.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
-            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+            @Override public Optional<Vec3> feet() {
+                asked++;
+                return Optional.of(feet);
+            }
         });
         for (String event : List.of("learned", "changed", "arrived")) {
             harness.services().triggers().listen(Id.of("mining.commission_route_" + event), data -> events.add(event));
@@ -215,6 +220,25 @@ class CommissionRouteTest {
         harness.ticks(10);
         assertEquals(List.of("arrived", "changed"), events);
         assertEquals("Lava Springs", values.get(NEXT).orElseThrow());
+    }
+
+    /** Another guide led once: the route is looked at again when it rests, not every half second from then on. */
+    @Test
+    void theRouteRestsAfterAnotherGuide() {
+        tab("Royal Mines Mithril: 1%", "Lava Springs Titanium: 1%");
+        harness.ticks(20);
+        int quiet = asked;
+        harness.ticks(200);
+        quiet = asked - quiet;
+        var other = harness.kernel().services().get(GuideLines.class).join(Id.of("test.guide"), GuideLines.Rank.ESCAPE, () -> { });
+        assertTrue(other.lead(true));
+        tab("Royal Mines Mithril: 2%", "Lava Springs Titanium: 1%");
+        harness.ticks(20);
+        other.close();
+        harness.ticks(20);
+        int after = asked;
+        harness.ticks(200);
+        assertEquals(quiet, asked - after);
     }
 
     private boolean line() {

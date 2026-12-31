@@ -9,7 +9,8 @@ show you only what you need without showing you too much".
 1. **Everything** is the default preset and turns helpers, marks and lines on the ground on. It adds no cards: `everything.cards` stays empty
    (`PresetsTest`).
 2. A card is there by default only when the player must act on it now, or came for it (a dungeon run, a slayer quest, Kuudra supplies). Counters,
-   rates, prices and progress are `.hiddenByDefault()` and wait in `/sbu hud`.
+   rates, prices and progress are `.hiddenByDefault()` and wait in `/sbu hud`. One exception, because Marc asked for it on 2026-12-30 ("a tiny profit tracker"): the one line
+   with coins per hour of [what you are doing](everyday.md#what-you-are-doing-everydayactivity).
 3. Nothing twice: what the scoreboard, hotbar, tab list or a line on the ground already says gets no card.
 4. No card stands over the crosshair (`CardFlow.sight`), except the dungeon arrow, which belongs there, and alerts.
 5. A card the player added or moved is an entry of their own layout. It stays, whatever the preset says.

@@ -63,8 +63,6 @@ public final class LobbyHunt implements Feature {
     static final Id TRACKER = Id.of("world_lobby_hunt");
     static final int COLOR = 0xFFFF7A7A;
     static final long GUIDES = Duration.ofMinutes(30).toMillis();
-    /** How far marks shine through walls. */
-    private static final int NEAR = 48;
     /** Close enough to a way in to be led on from there. */
     private static final int INSIDE = 5;
     /** Until when the player is looking for presents. */
@@ -248,16 +246,15 @@ public final class LobbyHunt implements Feature {
     private List<Shape> marks(Vec3 feet, Place target, Vec3 aim, List<Place> missing) {
         List<Shape> next = new ArrayList<>();
         for (Place place : lead.marked(missing, settings.get(MAX_MARKERS).intValue())) {
-            boolean through = place.distance(feet) <= NEAR;
-            next.add(new Shape.Outline(Box.block(place.x(), place.y(), place.z()), COLOR, false, through));
-            next.add(new Shape.Label(place.center().add(0, 1.2, 0), "Present", COLOR, through, true));
+            next.add(new Shape.Outline(Box.block(place.x(), place.y(), place.z()), COLOR, false, true));
+            next.add(new Shape.Label(place.center().add(0, 1.2, 0), "Present", COLOR, true, true));
         }
         boolean outside = !aim.equals(target.center());
         // The way in is no present: an outline there stands for the name when names are off.
         if (outside && !MarkStyle.named(settings.get(MARK))) {
-            next.add(new Shape.Outline(Box.around(aim, 1, 2), COLOR, false, aim.distanceTo(feet) <= NEAR));
+            next.add(new Shape.Outline(Box.around(aim, 1, 2), COLOR, false, true));
         }
-        if (outside) next.add(new Shape.Label(aim.add(0, 1.7, 0), "Way in", COLOR, aim.distanceTo(feet) <= NEAR, true));
+        if (outside) next.add(new Shape.Label(aim.add(0, 1.7, 0), "Way in", COLOR, true, true));
         if (settings.get(BEAM)) next.add(new Shape.Beam(aim, COLOR));
         return List.copyOf(next);
     }

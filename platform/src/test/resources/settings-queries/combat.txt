@@ -139,6 +139,8 @@ bosses per hour > combat.slayer
 slayer tracker > combat.slayer
 slayer personal best time > combat.slayer_best
 slayer kill time > combat.slayer_best
+how many slayer bosses killed > combat.slayer_best
+slayer kill count > combat.slayer_best
 mute enderman sounds > combat.slayer_cleanup
 annoying slayer sounds > combat.slayer_cleanup
 slayer particles > combat.slayer_cleanup

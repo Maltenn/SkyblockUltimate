@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -46,7 +47,7 @@ final class TamingCap {
 
     record Wanted(String name, Rarity tier) {
         String type() {
-            return Part.petType(name);
+            return PetSkills.typeOf(name);
         }
 
         String label() {

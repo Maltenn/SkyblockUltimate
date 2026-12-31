@@ -27,20 +27,23 @@ final class AccessoryDetails {
     private final Map<String, Long> held;
     private final Function<String, OptionalLong> balance;
     private final OptionalLong power;
+    private final long coins;
 
     /**
      * @param held what lies in the sacks and the inventory
      * @param balance of a currency that is no item, by its id
      * @param power Accessory Power now, empty when it was not seen
+     * @param coins the player can spend, any number while nobody knows
      */
     AccessoryDetails(AccessorySteps steps, Prices prices, ItemUpgrades items, Map<String, Long> held,
-                     Function<String, OptionalLong> balance, OptionalLong power) {
+                     Function<String, OptionalLong> balance, OptionalLong power, long coins) {
         this.steps = steps;
         this.prices = prices;
         this.items = items;
         this.held = held;
         this.balance = balance;
         this.power = power;
+        this.coins = coins;
     }
 
     /** One step, with the recombobulator that follows it, or several recombobulators. */
@@ -213,8 +216,9 @@ final class AccessoryDetails {
         }
         for (var part : parts.subList(0, Math.min(MATERIALS, parts.size()))) material(body, part.getKey(), part.getValue());
         if (parts.size() > MATERIALS) body.add(Ui.hint("+" + (parts.size() - MATERIALS) + " more"));
-        long fee = craft.steps().stream().filter(made -> made.kind() == RecipeKind.NPC_SHOP).mapToLong(Recipe::coins).sum();
-        if (fee > 0) body.add(Ui.row("Coins", Format.shortNumber(fee)));
+        long fee = fee(craft);
+        if (fee > 0) body.add(Ui.row("Coins", coins < fee ? Format.shortNumber(coins) + " of " + Format.shortNumber(fee)
+                : Format.shortNumber(fee), coins < fee ? Tone.WARNING : Tone.NEUTRAL));
         if (held > 0 && held == parts.size()) body.add(Ui.row("Still to buy", "Nothing", Tone.SUCCESS));
         else if (priced && left < cost(parts) && !steps.routes.npc) body.add(Ui.row("Still to buy", Format.coins(left)));
         if (craft.steps().size() > 1) {
@@ -252,8 +256,19 @@ final class AccessoryDetails {
         return id.startsWith("SKYBLOCK_") ? balance.apply(id).orElse(0) : held.getOrDefault(id, 0L);
     }
 
-    boolean ready(Craft craft) {
-        return craft != null && !craft.parts().isEmpty()
+    /** Coins a shop takes beside the materials. */
+    static long fee(Craft craft) {
+        return craft.steps().stream().filter(made -> made.kind() == RecipeKind.NPC_SHOP).mapToLong(Recipe::coins).sum();
+    }
+
+    /** Whether nothing is missing, the coins of a shop included. */
+    boolean ready(Craft craft) { return materials(craft) && fee(craft) <= coins; }
+
+    /** Everything is there but the coins. */
+    boolean coinsShort(Craft craft) { return materials(craft) && fee(craft) > coins; }
+
+    private boolean materials(Craft craft) {
+        return craft != null && (!craft.parts().isEmpty() || fee(craft) > 0)
                 && craft.parts().entrySet().stream().allMatch(part -> have(part.getKey()) >= part.getValue());
     }
 

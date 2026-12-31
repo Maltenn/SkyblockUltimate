@@ -125,7 +125,8 @@ and sellable portion. Nothing is uploaded or requested.
   The ≈ sign reflects rounding of k, M and B balances.
 - Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
   that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
-  active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
+  active pet only counts through the pets menu. Another order in the Pets menu (Sort) puts other pets on every page:
+  the pets read before count until as many pages are read again. Rift snapshots leave armor and inventory alone.
 - Sacks use known quantities and the oldest entry time. Ender Chest pages and
   backpacks count item by item once you have opened them (from the
   [storage preview](prices.md#backpack-and-ender-chest-previews-379), which keeps them), with your
@@ -1562,7 +1563,7 @@ The God Potion stands for its bundled effects. `/effects` lists them one by one 
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
 The Cookie Buff stays with [Bits](#bits). Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
-unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
+unpaged menu replaces the list. The footer count prompts you to open it if entries are missing. Without a God Potion the footer has another line ("You have 7 active effects. …"); the effects under it are read too.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
 cannot cut a menu timer by more than a minute below an hour or an hour above it.
@@ -4173,7 +4174,7 @@ never presses the key or changes movement, and never switches sprint back on by 
 
 | Setting | What |
 | --- | --- |
-| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option on Hold |
+| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option back to what it was before the feature first set it, or to what you last chose in Controls |
 | `icon` | `always` (default) or `on`, only while sprint is on |
 | `color` | Color of the running figure, else the accent color |
 
@@ -4684,3 +4685,60 @@ can run before queued rabbit facts arrive, so a duplicate number there could nam
 ### Smoldering Polarization
 
 Each Re-heated Gummy Polar Bear adds one hour. `effects.smoldering_seconds_left` reports seconds remaining, zero after expiry, clearing or a complete /effects menu without it. The value is absent when unknown, in Dungeons and in the Rift. Missing tab and footer entries leave it unchanged.
+
+## What you are doing (`everyday.activity`)
+
+Marks, guide lines and beams that belong to something else than what the player does now rest ([#1660](https://github.com/Maltenn/SkyblockUltimate/issues/1660)).
+On by default. Nothing is sent, clicked or moved.
+
+**By itself.** The mod goes by what you do, never by the island alone. Standing in the Dwarven Mines is no sign of anything.
+
+| Activity | Signs |
+| --- | --- |
+| Commissions | One of yours moves on or is done, the Commissions menu. Not when a finished one lies unclaimed for 20 minutes |
+| Mining | Mining XP. It takes over from commissions after 6 minutes in which none moved on |
+| Trees | Logs cut, Foraging XP |
+| Honeyhives | A hive clicked or looted |
+| Critters | One caught, Hunting XP |
+| Farming | Farming XP, and Combat XP on the Garden (pests) |
+| Fishing | A line in the water, a Hotspot Radar, Fishing XP, a little for a rod in hand |
+| Combat | Combat XP, but only once the other activity rested for 2 minutes: a mob on the way ends nothing |
+| Diana | A spade used in the Hub |
+| Souls | The guide opened, or a second soul or relic found within half an hour. The first counts only while nothing else goes on |
+| Quests | A Park quest that is refused or moves on |
+| Dungeons | Being in a run |
+
+Each sign adds to a score that halves every 45 seconds, so one log is no sign and four are. A clear one, such as a hive looted, takes
+over at once. An activity ends 5 minutes after its last sign, honeyhives and souls after 30. Another island ends it too, except souls
+and commissions. Cutting and breaking on your own island is building.
+
+**By your pick.** Press **B** (Controls, "What are you doing?") or type `/sbu doing`, and click one. What belongs to the island you are on comes first.
+A pick starts a guide by itself: Honeyhives leads to the nearest hive, Souls opens the hunt, Trees leads to the nearest tree on Galatea and Torrhus Canyon.
+Is it done on another island, the Help key offers the warp. A pick wins over the signs and outlives warps and fights. It ends with **Auto**, after
+2 minutes of clearly doing something else, or after 45 minutes without any sign of it. `/sbu doing trees` and `/sbu doing auto` do the same in words.
+
+**What rests.** The table is `core/doing/ActivityTable`, with two kinds:
+
+- **Needs its activity** (routes, which lead from place to place): commission route and target, honeyhives, the next tree, Park
+  quests, fishing hotspots, trophy spots and wormholes. They show nothing until the first real action or your pick. Glacite gem veins wait
+  too, but a **Gem to farm** you chose shows at once.
+- **Rests while you do something else** (marks of places): critter spots, gem veins and locations on the Hollows, monoliths, Fairy and Enigma
+  Souls, relics, Glowing Mushrooms, area minibosses and a few more.
+
+Everything that is not in the table always shows: dangers, your own waypoints and lines, events, dungeons, rescue missions. Floor Drops too, since they only
+mark what is in sight. Cards are not touched, they have their own rules.
+
+**The profit card.** After a minute one small line shows the activity and its coins per hour, from the same counters as [Earnings](#earnings), and with
+the details key held the sum and the time. It stays away where nothing is counted
+or costs are ahead. Commissions and the mining between them count as one stretch.
+
+**Settings** under `everyday.activity.`, all on: `detect` (off: only your pick counts), `rest` (off: everything shows as before), `profit`.
+Values for widgets and rules: `player.doing` (`trees`, `hives`, ...) and `player.doing_picked`.
+
+**For developers.** The experimental `api.skyblock.Doing`: say `did(activity, proof)` for a sign only your feature hears, ask `begun(activity)` before a
+round starts by itself, and listen with `onChange`. A new feature that leads from place to place gets a line in `ActivityTable`.
+
+### Not verified yet
+
+How fast the signs add up is tuned on paper and in tests, not in a long live session. Playtest step `activity`.
+
