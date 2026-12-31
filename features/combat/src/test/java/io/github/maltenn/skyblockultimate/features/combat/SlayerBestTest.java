@@ -160,7 +160,7 @@ class SlayerBestTest {
         assertEquals(41.2, ends.getFirst().get("seconds"));
         assertEquals(false, ends.getFirst().get("record"));
         assertTrue(records.isEmpty());
-        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        assertTrue(withoutPopups().isEmpty(), withoutPopups().toString());
         assertEquals("Revenant IV slain: Quest 1m 1s · first time, Boss 41.2s · first time", popup());
 
         fight(34500);
@@ -168,13 +168,13 @@ class SlayerBestTest {
         assertEquals(-6.7, values.get(SlayerBest.FIGHT_DELTA).orElseThrow());
         assertEquals(41.2, records.getFirst().get("previous"));
         assertEquals("New best! Revenant IV: Quest 54s · was 1m 1s, Boss 34.5s · was 41.2s", popup());
-        assertTrue(game.alerts().contains("sound LEVEL_UP"));
-        assertTrue(game.alerts().stream().anyMatch(a -> a.endsWith("Revenant Horror IV 34.5s, new best (−6.7s)")));
+        assertTrue(withoutPopups().contains("sound LEVEL_UP"));
+        assertTrue(withoutPopups().stream().anyMatch(a -> a.endsWith("Revenant Horror IV 34.5s, new best (−6.7s)")));
         assertTrue(game.hovers().getFirst().contains("41.2s · 2026-12-14"));
-        int alerts = game.alerts().size();
+        int alerts = withoutPopups().size();
         fight(44100);
         assertEquals("Revenant IV slain: Quest 1m 4s · best 54s, Boss 44.1s · best 34.5s", popup());
-        assertEquals(alerts, game.alerts().size());
+        assertEquals(alerts, withoutPopups().size());
         assertEquals(false, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(1, records.size());
         assertEquals(3, starts.size());
@@ -243,20 +243,20 @@ class SlayerBestTest {
         var settings = game.kernel().settings();
         settings.set(SlayerBest.ANNOUNCE_FIRST, true);
         fight(5000);
-        assertEquals(1, game.alerts().size());
-        assertTrue(game.alerts().getFirst().endsWith("Revenant Horror IV 5.0s, first fight"));
+        assertEquals(1, withoutPopups().size());
+        assertTrue(withoutPopups().getFirst().endsWith("Revenant Horror IV 5.0s, first fight"));
         settings.set(SlayerBest.ANNOUNCE, false);
         String shown = popup();
         settings.set(SlayerBest.POPUP, false);
         fight(4000);
         fight(6000);
-        assertEquals(1, game.alerts().size());
+        assertEquals(1, withoutPopups().size());
         assertEquals(shown, popup());
         settings.set(SlayerBest.ANNOUNCE, true);
         settings.set(SlayerBest.SOUND, false);
         fight(3000);
-        assertTrue(game.alerts().getLast().contains("Revenant Horror IV 3.0s, new best"));
-        assertFalse(game.alerts().contains("sound LEVEL_UP"));
+        assertTrue(withoutPopups().getLast().contains("Revenant Horror IV 3.0s, new best"));
+        assertFalse(withoutPopups().contains("sound LEVEL_UP"));
         sidebar(PROGRESS);
         boss("Me", "02:10");
         assertFalse(values.get(SlayerBest.FIGHT_CLEAN).orElseThrow());
@@ -369,6 +369,11 @@ class SlayerBestTest {
 
     private io.github.maltenn.skyblockultimate.api.track.Tracker tracker() {
         return game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(SlayerTracker.TRACKER);
+    }
+
+    /** Every alert but the pop-ups, which {@link #popup()} reads. */
+    private List<String> withoutPopups() {
+        return game.alerts().stream().filter(alert -> !alert.startsWith("card ")).toList();
     }
 
     /** The words of the newest pop-up, as the log has them. */

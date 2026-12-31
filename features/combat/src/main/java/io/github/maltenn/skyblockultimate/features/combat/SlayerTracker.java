@@ -212,7 +212,8 @@ public final class SlayerTracker implements Feature {
             if (up && !bossUp && beforeBoss) {
                 triggers.fire(Id.of("slayer.boss_spawned"), Map.of("boss", quest.get().boss()));
                 if (settings.get(SPAWN_ALERT)) {
-                    alerts.toast("Boss spawned", quest.get().boss(), 3);
+                    var line = SlayerLevels.fromBoss(quest.get().boss());
+                    alerts.toast(line == null ? "" : line.icon(), "Boss spawned", quest.get().boss(), false, 3);
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }
