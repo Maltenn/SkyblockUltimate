@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.dungeons.DungeonRooms;
 import io.github.maltenn.skyblockultimate.features.dungeons.RoomFrame;
@@ -37,6 +38,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpPicture;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
+import io.github.maltenn.skyblockultimate.features.items.ShoppingList;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
@@ -189,6 +191,7 @@ final class CritiquePages {
         groups.put("dyes", this::dyes);
         groups.put("earned", this::paid);
         groups.put("minions", () -> { page("minions", "minions"); close(); });
+        groups.put("sources", this::sources);
         groups.put("skills", () -> {
             page("skill alchemy 50", "skill-alchemy");
             page("skill carpentry 30", "skill-carpentry");
@@ -427,6 +430,29 @@ final class CritiquePages {
         shot.accept("recipe-item-tip");
         page("recipe summoning eye", "recipe-sources");
         close();
+    }
+
+    /** An Ironman's shopping list: trips, a rate of their own, a minion. Then the same page for a player who can buy. */
+    private void sources() {
+        context.runOnClient(c -> {
+            settings().set(ValuationPolicy.SETTING, "npc");
+            settings().set(ShoppingList.ITEMS, "ENCHANTED_COAL_BLOCK:2,SUPER_COMPACTOR_3000,ASPECT_OF_THE_END,ENCHANTED_BREAD:64,"
+                    + "ENCHANTED_LAPIS_LAZULI:32,TITANIUM_DRILL_1");
+            var crops = mod.services().trackers().tracker(Id.of("garden.milestones"));
+            if (crops.total("Wheat.rate") == 0) crops.add("Wheat.rate", 900_000);
+        });
+        context.waitTicks(45); // the list is worked out once a second
+        page("buy sources", "sources");
+        close();
+        context.runOnClient(c -> settings().set(ValuationPolicy.SETTING, "market"));
+        context.waitTicks(45);
+        page("buy sources", "sources-market");
+        close();
+        context.runOnClient(c -> {
+            settings().reset(ValuationPolicy.SETTING);
+            settings().reset(ShoppingList.ITEMS);
+        });
+        context.waitTicks(45);
     }
 
     /** The chance of a drop with a Magic Find of 156, in the recipe book and in the collection log. */

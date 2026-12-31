@@ -4150,6 +4150,30 @@ The Forge is only one route: buying the finished item wins when it costs less.
 **In storage.** Under a missing item, `64 in Backpack 3 · 10 elsewhere` says where storage pages you opened held some.
 It is not counted as in hand, since neither a craft nor Supercraft reaches it.
 
+### Where to get it (`/sbu buy sources`, #1719)
+
+A page with the materials you still miss and where each comes from. On Ironman, Stranded and Bingo the card names the place instead
+of `Gather`, and the panel beside a recipe has a **Where to get it** button. With a market the page says what buying costs, and the sources
+stand in the details of a row. It never buys, crafts or walks: a button shows the way (`/sbu area`) or warps, one command a press.
+
+| Way | From | Time |
+| --- | --- | --- |
+| Gather | `data/items/gather.tsv`: mine, chop, farm, fish, dungeon fragments and more, each row with its source | Your saved crops an hour, or logs and gems of this session once 640 of that kind came in and little else |
+| NPC shop | The recipe catalogue; an NPC sells about 640 of an item a day | Only where it costs at most a tenth of your purse |
+| Mob, sea creature | The drop tables of the recipe book with your Magic Find; mobs you already killed come first, then the best chance | Your kills an hour of that mob this session |
+| Minion | One minion: the highest tier of it you crafted, else your usual tier, else Tier V. Emptied as often as the [minion planner](#minion-planner-sbu-minions) says, with a compactor when yours is unlocked and the list crafts the compacted item | Always, also beside a trip |
+| Villager | Emerald trades, on Stranded only | None |
+
+**One trip for several.** Materials of one island stand under one heading, `Hub · 2 in one trip`. Where your own rates give times, the
+fastest way counts, and a minion wins only if it is no slower. Where they do not, the island is taken that most of the list can come from.
+Then nothing is called fastest: the details list the ways under **No time known**. Mobs lead a trip only where there is no
+shop and no place to gather. A way that is locked, or costs more than you have, stands under **Not yet**.
+
+On Stranded only your island, the Garden and fishing count, and an NPC only if it lives on your island.
+
+**Not checked live.** Places and drop chances come from the sources named in the files. More than 100 rare materials have no source we may
+use, and those say so. No ore has a time: nothing in the mod counts ores an hour.
+
 **Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
 favourites, so their recipe screens get no button.
 

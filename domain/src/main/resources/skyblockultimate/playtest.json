@@ -13355,6 +13355,30 @@
             "items.sack_contents"
           ],
           "optional": true
+        },
+        {
+          "id": "material_sources",
+          "title": "Where to get it",
+          "where": "Any island, best on an Ironman profile",
+          "todo": [
+            "Type /sbu buy Enchanted Coal Block, then /sbu buy sources",
+            "Open /craftedminions once and look at the page again",
+            "Pick two rows, press Warp, then Show the way"
+          ],
+          "judge": [
+            "Rows of one island stand under one heading",
+            "The minion has the tier you crafted",
+            "The warp lands on that island and the way ends at the place",
+            "The shop sells it at that price and says what is left today"
+          ],
+          "features": [
+            "bz-material-sources"
+          ],
+          "enable": [
+            "items.shopping_list",
+            "items.sack_contents"
+          ],
+          "optional": true
         }
       ]
     },
