@@ -138,7 +138,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
 | 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | done: PR #1738 |
 | 115 | odds-meter | Drop chances say what the chosen RNG meter drop already has. api, features/items, features/everyday. Brief: odds-meter.md | #1743 | done: PR #1744 |
-| 116 | food-xp | Permanent foods by coins per SkyBlock XP beside `Tasks ➜ Consumables`; the McGrubber's Burger count reads that menu's real title. features/everyday, features/world. Brief: food-xp.md | #1758 | review: PR #1760 |
+| 116 | food-xp | Permanent foods by coins per SkyBlock XP beside `Tasks ➜ Consumables`; the McGrubber's Burger count reads that menu's real title. features/everyday, features/world. Brief: food-xp.md | #1758 | done: PR #1760 |
 
 ## Milestones
 
@@ -203,6 +203,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-31 13:10: PR #1760 merged: food-xp (#1758), foods by coins per SkyBlock XP and the McGrubber menu title; build and all game test parts green on GitHub. Page two of the food menu still needs a recording. Nothing started: the three open medium and high rows (mine-event-network, dungeon-secret-sync, qol-cloud) need the online service, whose address is still in open PR #1761.
 - 2026-12-31 12:55: PR #1759 merged: Codex workers get their brief as UTF-8 (symbols in game text arrived garbled). food-xp (#1758, Codex) is in PR #1760 with two test repairs: `ProfileOrderTest` never passed on Windows because of backslashes in file names, and the recording check now reads the SkyBlock XP task menus. Local gate 16,812 tests green; game test parts 4 and 5 were still running on GitHub, so the next run merges it when they are green. Page two of the food menu was never recorded. Nothing else started.
 - 2026-12-31 12:05: nothing to land. Started food-xp (#1758, Codex): the guide update of PR #1757 showed that prices per SkyBlock XP of permanent foods differ by a factor of thousands, and Marc's recording of 2026-12-14 holds the whole menu, so no table is needed. The same recording shows that our McGrubber reader waits for an old menu title.
 - 2026-12-31 02:50: PR #1744 merged: odds-meter (#1743, Codex) and the fishing page after a profile switch. All GitHub checks green, not checked on Hypixel. Nothing started: no row is both useful and ready.
