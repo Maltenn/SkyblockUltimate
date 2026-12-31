@@ -32,7 +32,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 4 | nav-line | Guide line to typed coordinates | #800 | done: PR #818 |
 | 5 | qol-warp-alias | Short warp commands such as /garden | #798 | done: PR #832 |
 | 6 | nav-relics | Spider's Den relic checklist | #1283 | done: PR #1285 |
-| 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 7 | mine-fossil | Fossil Excavator probability solver | #418 | done: `mining.fossil_solver` |
 | 9 | dungeon-secret-chime | Secret discovery sound | #810 | done: PR #822 |
 | 10 | qol-resource-pack | Keep the SkyBlock resource pack between servers |  | skip: left out by Marc, 2026-12-28 |
 | 23 | dungeon-shadow | Shadow Assassin jump warning | #790 | done: PR #818 |
