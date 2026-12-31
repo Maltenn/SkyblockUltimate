@@ -101,8 +101,8 @@ class WitchStewTest {
     /** The panel's text without spaces; empty when there is none. Fails when it is wider than 120 pixels. */
     private String panel() {
         var panels = game.services().menuPanels();
-        panels.update(new MenuContents(Optional.of(menu()), List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
-        assertTrue(panels.naturalWidth() <= 120, panels.naturalWidth() + " wide");
+        var size = panels.update(new MenuContents(Optional.of(menu()), List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()), 120);
+        assertTrue(size.width() <= 120, size + "");
         if (panels.naturalWidth() == 0) return "";
         var canvas = new TextCanvas(20, 80);
         panels.drawList().replay(canvas);

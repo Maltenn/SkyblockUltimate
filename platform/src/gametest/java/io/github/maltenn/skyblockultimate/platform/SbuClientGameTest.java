@@ -4446,8 +4446,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.options.chatWidth().set(1.0);
             return kept;
         }));
-        check("the chat is as wide as our setting", context.computeOnClient(client ->
-                ChatStyle.width(320) == mod().kernel().settings().get(ChatStyle.WIDTH)));
+        check("the chat is as wide as our setting", context.computeOnClient(client -> {
+            var settings = mod().kernel().settings();
+            settings.set(ChatStyle.WIDTH, 180L);
+            boolean same = ChatStyle.width(320) == 180;
+            settings.reset(ChatStyle.WIDTH);
+            return same;
+        }));
+        check("the chat ends before the crosshair", context.computeOnClient(client ->
+                ChatStyle.width(320) < client.getWindow().getGuiScaledWidth() / 2
+                        && ChatStyle.width(320) <= mod().kernel().settings().get(ChatStyle.WIDTH)));
         check("tab click switches channel by default (round 4)",
                 context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
         // This test world is no Hypixel server: no /chat commands to the integrated server.

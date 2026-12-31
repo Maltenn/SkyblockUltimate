@@ -34,10 +34,10 @@ final class AccessoryCards {
             var c = ranked.get(i);
             if (advice.waits(c) && (i == listing.start() || !advice.waits(ranked.get(i - 1)))) body.add(Ui.hint("Needs a slot"));
             var row = Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
-                    "+" + c.gain() + " AP" + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : ""));
+                    "+" + c.gain() + " AP" + (c.coins().isPresent() ? rate(c.coins().getAsDouble(), c.rate()) : ""));
             body.add(row);
             listing.parts().put(row, c);
-            if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
+            if (advice.npc && !c.hint().isEmpty()) body.add(Ui.hint(c.hint()));
         }
         if (ranked.size() > rows) {
             var more = Ui.hint((listing.start() + 1) + "–" + end + " of " + ranked.size() + " · more");
@@ -92,15 +92,9 @@ final class AccessoryCards {
         return Ui.card(Ui.header("Not enriched"), body);
     }
 
-    // Ui.hint is a single line. Keep the original wording within a chest-side card.
-    private static void hint(List<Element> body, String text) {
-        while (text.length() > 34) {
-            int split = text.lastIndexOf(' ', 34);
-            if (split <= 0) break;
-            body.add(Ui.hint(text.substring(0, split)));
-            text = text.substring(split + 1);
-        }
-        body.add(Ui.hint(text));
+    /** " · 42.7/AP", or that it costs no coins at all. */
+    private static String rate(double coins, double rate) {
+        return coins <= 0 ? " · free" : " · " + Format.shortNumber(rate) + "/AP";
     }
 
     static Element hover(List<Candidate> choices, Optional<Long> total) {
@@ -109,10 +103,11 @@ final class AccessoryCards {
         for (var c : choices) {
             if (c.gain() <= 0) continue;
             body.add(Ui.row(c.label(), "+" + c.gain() + " AP" + (c.coins().isPresent()
-                    ? " · " + Format.shortNumber(c.coins().getAsDouble()) + " · " + Format.shortNumber(c.rate()) + "/AP" : "")));
+                    ? (c.coins().getAsDouble() <= 0 ? "" : " · " + Format.shortNumber(c.coins().getAsDouble()))
+                    + rate(c.coins().getAsDouble(), c.rate()) : "")));
         }
         String hint = choices.getFirst().hint();
-        if (!hint.isEmpty()) hint(body, hint);
+        if (!hint.isEmpty()) body.add(Ui.hint(hint));
         if (body.isEmpty()) return Element.EMPTY;
         return Ui.card(total.isPresent() ? Ui.header("Accessories", Ui.value(total.get() + " AP"))
                 : Ui.header("Accessories"), body);
@@ -160,7 +155,7 @@ final class AccessoryCards {
 
     private static List<TooltipLine> status(AccessoryAdvice advice, String id, int gain, String label) {
         var price = advice.buy(id);
-        String rate = price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() / gain) + "/AP" : "";
+        String rate = price.isPresent() ? rate(price.getAsDouble(), price.getAsDouble() / gain) : "";
         return List.of(new TooltipLine(label + " · +" + gain + " AP" + rate, TooltipLine.AQUA));
     }
 }
