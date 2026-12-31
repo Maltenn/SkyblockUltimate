@@ -59,6 +59,8 @@ final class StorageStore {
     private final NavigableMap<PageId, StoragePage> pages = new TreeMap<>();
     private final NavigableSet<PageId> unseen = new TreeSet<>();
     private final Map<PageId, Long> visits = new HashMap<>();
+    /** Everyone who opened it, each with a panel provider of its own. The first one reads for all of them. */
+    private final List<Object> readers = new ArrayList<>();
     /** Who uses the services below. The last one to stop lets go of them: what is kept must hold no service. */
     private final Set<Id> users = new HashSet<>();
     private Tracker tracker;
@@ -92,7 +94,11 @@ final class StorageStore {
             if (event.previous().isPresent()) store.hide();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(store::identify, store::hide)));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), store::details));
+        var reader = new Object();
+        store.readers.add(reader);
+        context.own(() -> store.readers.remove(reader));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
+                store.readers.getFirst() == reader ? store.details(contents) : Element.EMPTY));
         context.on(MenuChanged.class, event -> event.menu().ifPresentOrElse(store::read, store::closed));
         store.game.menu().ifPresent(store::read);
         return store;
