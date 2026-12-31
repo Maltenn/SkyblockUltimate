@@ -90,6 +90,11 @@ final class InPlayGameTest {
         scenes.put("mineshaft", this::mineshaft);
         scenes.put("goldor", this::goldor);
         scenes.put("blaze", this::blaze);
+        scenes.put("lava", this::lava);
+        scenes.put("festival", this::festival);
+        scenes.put("workshop", this::workshop);
+        scenes.put("safari", this::safari);
+        scenes.put("atoll", this::atoll);
         scenes.put("typing", this::typing);
         String only = System.getProperty("sbu.scene");
         if ("trees".equals(only)) scenes.put("trees", this::trees);
@@ -309,6 +314,73 @@ final class InPlayGameTest {
         mob("husk", "§8[§7Lv200§8] §9⚓ §cAlligator §a4M§f/§a4M§c❤", 0, 8, 2.4);
         settle(60);
         look("bayou", 2, 2);
+    }
+
+    private void lava() {
+        go("crimson_isle", "Crimson Isle", -511, 84, -540, "netherrack", 0, 8);
+        run("fill -521 83 -535 -501 83 -512 lava");
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§cBurning Desert", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Crimson Isle", " Server: mini74K", " Volcano: INACTIVE", "", profile(), "", "Skills: Fishing 50: 40%", "", "Trophy Fish:");
+        chat("§6§lTROPHY FISH! §bYou caught a §fSulphur Skitter §8§lBRONZE§b!", "§aYou hear a faint Moo from the lava... A Moogma appears.",
+                "§e§lIt's a §r§aDouble Hook§r§e! Woot woot!", "§aTaurus and his steed emerge.");
+        for (int i = 0; i < 4; i++) mob("husk", "§8[§7Lv210§8] §4♨ §cMoogma §a750k§f/§a750k§c❤", i * 4 - 6, 7, 1.6);
+        mob("wither_skeleton", "§8[§7Lv375§8] §4♨ §cTaurus §a3M§f/§a3M§c❤", 1, 11, 2.6);
+        settle(80);
+        look("lava", 2, 2);
+    }
+
+    private void workshop() {
+        go("winter", "Jerry's Workshop", -4, 77, 20, "snow_block", 0, 8);
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§cJerry's Workshop", "§fPurse: §612,480,221", "  ", "§fWave §b3", "§fNext Wave: §a0:32", "§fYour Total Damage: §c13,804 §7(#12)",
+                "§fYour Cube Damage: §c303", "§fMagma Cubes Left: §c41");
+        tab("Area: Jerry's Workshop", " Server: mini13DV", " Island closes in: 28m", "", profile(), "", "Skills: Fishing 50: 40%");
+        for (int i = 0; i < 6; i++) mob("magma_cube", "§8[§7Lv15§8] §cMagma Cube §a2,000§f/§a2,000§c❤", i % 3 * 4 - 4, 7 + i / 3 * 4, 1.4);
+        chat("§c§lWOAH! §7[§aVIP§7] §aStranger §7summoned a §cReindrake §7from the depths!", "§aA snowman pops out of the water. He looks harmless.");
+        settle(80);
+        look("workshop", 1, 2);
+    }
+
+    private void safari() {
+        go("safari", "Safari", -74, 66, -60, "snow_block", 0, 8);
+        hold("lead", "ABYSMAL_LASSO", "Abysmal Lasso", "COMMON LASSO");
+        board("§bIcy Biome", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fCaptured Mobs: §a3");
+        tab("Area: Safari", " Server: mini2B", "", profile(), "", "Skills: Hunting 20: 12%");
+        mob("polar_bear", "§a\uE087 §aStrongarm", -4, 7, 1.6);
+        mob("rabbit", "§a\uE087 §aWumpa", 0, 9, .8);
+        mob("fox", "§a\uE087 §aTroodon", 5, 8, .9);
+        mob("fox", "§a\uE087 §6§lSPARKLING §aNozzlenose", 3, 13, .9);
+        chat("§a§lCAPTURE! §7You caught a §aStrongarm §7and gained a §aStrongarm Shard§7!", "§e[MOB] Hideyho§f: No peeking!");
+        settle(80);
+        look("safari", 2, 2);
+    }
+
+    private void atoll() {
+        go("lotus_atoll", "Lotus Atoll", -20, 66, 20, "sandstone", 0, 8);
+        run("fill -34 65 26 -6 65 44 water");
+        hold("fishing_rod", "HELLFIRE_ROD", "Pitchin' Hellfire Rod", "MYTHIC FISHING ROD");
+        board("§bLotus Atoll", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Lotus Atoll", " Server: mini2C", "", profile(), "", "Skills: Fishing 50: 40%");
+        for (int i = 0; i < 3; i++) {
+            run("setblock " + (x - 4 + i * 4) + " " + y + " " + (z + 8) + " lily_pad");
+            mob("frog", "§8[§7Lv10§8] §aLotum", i * 4 - 4, 8, .7);
+        }
+        chat("§6§lGREAT CATCH! §r§bYou caught a §r§aGiant Rod§r§b!");
+        settle(80);
+        look("atoll", 2, 2);
+    }
+
+    private void festival() {
+        go("hub", "Hub", -40, 70, -10, "grass_block", 0, 5);
+        hold("diamond_sword", "HYPERION", "Heroic Hyperion", "LEGENDARY DUNGEON SWORD");
+        board("§bVillage", "§fPurse: §612,480,221", "§fBits: §b1,200", "  ", "§6Spooky Festival§f 50:54", "§7Your Candy: ", "§a12 Green§7, §53 Purple §7(§627 §7pts.)");
+        tab("Area: Hub", " Server: mini13DV", "", profile(), "", "Skills: Combat 60: MAX", "", "Event: Spooky Festival", " Ends In: 50m");
+        for (int i = 0; i < 6; i++) mob("husk", "§8[§7Lv50§8] §cTrick or Treater §a1,000§f/§a1,000§c❤", i % 3 * 4 - 4, 7 + i / 3 * 4, 2.2);
+        run("setblock " + (x + 3) + " " + y + " " + (z + 5) + " chest");
+        chat("§6§lSPOOKY! §7A §6Trick or Treat Chest §7has appeared!", "§a§lPARTY! §7A §aParty Chest §7has appeared!");
+        settle(80);
+        look("festival", 2, 2);
     }
 
     private void isle() {

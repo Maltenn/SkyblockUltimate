@@ -10988,7 +10988,7 @@
           "title": "Magma Boss phases",
           "optional": true,
           "todo": [
-            "Turn on Boss return alert and enter the Magma Chamber",
+            "Show the Magma Boss card in /sbu hud", "Turn on Boss return alert and enter the Magma Chamber",
             "Record a split, reforming and the last phase, then leave"
           ],
           "judge": [

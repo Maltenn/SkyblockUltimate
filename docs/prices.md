@@ -4678,7 +4678,7 @@ blocks trades or reads a server limit message. The separate NPC sell limit is ou
 ## Dark Auction (items.dark_auction)
 
 On the Dark Auction island, the card takes the event clock's place when the first item
-appears. Sirius supplies the name and starting bid. If you missed the announcement, the
+appears and we know a price or a bid for it: the item itself stands on the scoreboard. Sirius supplies the name and starting bid. If you missed the announcement, the
 line below Current Item supplies just the name. A stale sidebar cannot reopen the same
 lot. Hold details for this auction's results, newest first, with your wins highlighted and
 a Spent row when you won something. The card clears three minutes after the last result

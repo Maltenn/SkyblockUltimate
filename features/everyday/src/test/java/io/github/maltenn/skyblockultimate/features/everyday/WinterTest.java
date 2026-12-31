@@ -149,6 +149,8 @@ class WinterTest {
         assertFalse(visible());
         sidebar("Wave 3", "Next Wave: 0:32", "Your Total Damage: 13,804 (#12)", "Your Cube Damage: 303",
                 "Magma Cubes Left: 3");
+        assertFalse(visible(), "the scoreboard says all of it");
+        game.kernel().settings().set(Winter.DEFENSE_CARD, true);
         assertTrue(visible());
         assertTrue(values.get(Winter.EVENT_START).isEmpty());
         String rows = WinterCard.content(values).toString();

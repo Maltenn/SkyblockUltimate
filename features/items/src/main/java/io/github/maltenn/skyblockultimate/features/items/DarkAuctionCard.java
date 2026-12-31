@@ -18,7 +18,6 @@ record DarkAuctionCard(String item, Long start, Long usual, Long value, List<Res
 
     Element draw(boolean details) {
         var rows = new ArrayList<Element>();
-        if (item != null) rows.add(Ui.line(item));
         if (start != null) rows.add(Ui.row("Starting bid", coins(start)));
         if (usual != null) rows.add(Ui.row("Usual bid", coins(usual)));
         if (value != null) rows.add(Ui.row("Market value", coins(value)));
@@ -32,6 +31,7 @@ record DarkAuctionCard(String item, Long start, Long usual, Long value, List<Res
             }
             if (spent > 0) rows.add(Ui.row("Spent", coins(spent)));
         }
-        return Ui.card(Ui.header("Dark Auction"), rows);
+        // The scoreboard names the item. Without a price there is nothing to add.
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Dark Auction"), rows);
     }
 }
