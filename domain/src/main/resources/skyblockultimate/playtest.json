@@ -4670,6 +4670,7 @@
           "todo": [
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
+            "Read Worth choosing beside it, choose its first drop",
             "Reset the RNG drop and close Maddox, then pick one",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest",
@@ -4679,6 +4680,7 @@
           "judge": [
             "Slayer level/XP = Maddox menu",
             "RNG card = RNG Meter %",
+            "Worth choosing: XP goals and the chosen drop fit the page",
             "Meter says no drop is picked: one line after a boss",
             "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
