@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.features.everyday.DyeTable.Dye;
 import io.github.maltenn.skyblockultimate.features.everyday.DyeTable.Factor;
 import io.github.maltenn.skyblockultimate.features.everyday.DyeTable.Source;
@@ -18,8 +19,6 @@ import java.util.function.ToDoubleFunction;
  * @param hadOne the chance that what was done so far had brought one, without the dye's years
  */
 record DyePlan(Source best, double chance, double tries, double hours, double coins, double hadOne, long done) {
-    /** Magic Find on a drop stops counting there. */
-    static final double MAGIC_FIND_CAP = 500;
     /** From here on the player's own mix is used in place of the usual one. */
     static final long OWN_MIX = 200;
     /** A source counts as open to the player after this many. */
@@ -71,8 +70,8 @@ record DyePlan(Source best, double chance, double tries, double hours, double co
 
     static double chance(Dye dye, Source source, Bonus bonus) {
         double find = dye.factor() == Factor.MAGIC_FIND && !source.own().equals("none")
-                ? Math.clamp(bonus.magicFind(), 0, MAGIC_FIND_CAP) : 0;
-        return Math.min(1, bonus.times() * (1 + find / 100) * (1 + (dye.extra() ? bonus.extra() : 0) / 100) / source.oneIn());
+                ? DropOdds.factor(bonus.magicFind()) : 1;
+        return Math.min(1, bonus.times() * find * (1 + (dye.extra() ? bonus.extra() : 0) / 100) / source.oneIn());
     }
 
     /** Tries on average with the dye picked in its meter: the chance grows up to three times, and a full meter gives it. */

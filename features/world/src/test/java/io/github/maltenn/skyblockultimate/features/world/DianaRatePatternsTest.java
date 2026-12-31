@@ -16,9 +16,9 @@ class DianaRatePatternsTest {
                     "  Tracking 1,20", " Magic Find: 1,23.5"))
                 assertTrue(read(pattern, line).isEmpty(), line);
         }
-        assertEquals(1204.5, read(MENU_MF, "  Magic Find 1,204.5").orElseThrow());
+        assertEquals(1204.5, read(io.github.maltenn.skyblockultimate.api.skyblock.MagicFind.MENU, "  Magic Find 1,204.5").orElseThrow());
         assertEquals(17.5, read(MENU_TRACKING, " \uE077 Tracking 17.5").orElseThrow());
-        assertEquals(68.9, read(TAB_MF, " Magic Find: \uE01A68.9").orElseThrow());
+        assertEquals(68.9, read(io.github.maltenn.skyblockultimate.api.skyblock.MagicFind.TAB, " Magic Find: \uE01A68.9").orElseThrow());
         assertEquals(17.5, read(TAB_TRACKING, "Tracking: 17.5 Elusive").orElseThrow());
         assertTrue(read(MENU_TRACKING, "Tracking: 17.5 Elusive").isEmpty());
     }

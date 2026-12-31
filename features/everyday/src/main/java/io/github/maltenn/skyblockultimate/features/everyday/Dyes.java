@@ -6,8 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.setting.*;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
@@ -24,8 +23,6 @@ import java.util.*;
  */
 @RegisterFeature(id = "everyday.dyes")
 public final class Dyes implements Feature {
-    /** Below 0: the one the mod has read. */
-    public static final Setting<Double> MAGIC_FIND = Setting.number("everyday.dyes.magic_find", -1, -1, 1000);
     private static final String WIKI = "https://hypixelskyblock.minecraft.wiki/w/";
 
     private Tracker tracker;
@@ -34,12 +31,13 @@ public final class Dyes implements Feature {
     public void activate(FeatureContext context) {
         var trackers = context.service(Trackers.class);
         var clock = context.service(InstantSource.class);
-        var book = new DyeBook(trackers, context.service(Values.class), context.service(Settings.class), context.service(Prices.class),
+        var book = new DyeBook(trackers, context.service(Values.class), context.service(Prices.class),
                 context.service(InventoryQuery.class), clock);
         tracker = trackers.tracker(DyeBook.TRACKER);
         count(context);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(book::menu));
         RareDrops.READING.join(context);
+        MagicFind.READING.join(context);
 
         var links = context.service(Links.class);
         var pages = context.service(RankedPages.class);

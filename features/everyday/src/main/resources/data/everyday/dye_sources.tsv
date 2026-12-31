@@ -14,15 +14,15 @@ DYE_COPPER	Rare	50000	31	0		total garden_visitors rarity.rare
 DYE_COPPER	Legendary	25000	9.7	0		total garden_visitors rarity.legendary
 DYE_COPPER	Mythic	5000	1	0		total garden_visitors rarity.mythic
 DYE_COPPER	Special	500	0.3	0		total garden_visitors rarity.special
-DYE_BRICK_RED	Tarantula Broodfather I	2500000	90	5		total slayer bosses_spider_1
-DYE_BRICK_RED	Tarantula Broodfather II	1000000	80	25		total slayer bosses_spider_2
-DYE_BRICK_RED	Tarantula Broodfather III	500000	70	100		total slayer bosses_spider_3
-DYE_BRICK_RED	Tarantula Broodfather IV	250000	50	500		total slayer bosses_spider_4
-DYE_BRICK_RED	Tarantula Broodfather V	100000	25	1500		total slayer bosses_spider_5
-DYE_BYZANTIUM	Voidgloom Seraph I	2500000	60	5		total slayer bosses_enderman_1
-DYE_BYZANTIUM	Voidgloom Seraph II	1000000	45	25		total slayer bosses_enderman_2
-DYE_BYZANTIUM	Voidgloom Seraph III	500000	35	100		total slayer bosses_enderman_3
-DYE_BYZANTIUM	Voidgloom Seraph IV	250000	22	500		total slayer bosses_enderman_4
+DYE_BRICK_RED	Tarantula Broodfather I	2500000	90	5		total slayer bosses_tarantula_1
+DYE_BRICK_RED	Tarantula Broodfather II	1000000	80	25		total slayer bosses_tarantula_2
+DYE_BRICK_RED	Tarantula Broodfather III	500000	70	100		total slayer bosses_tarantula_3
+DYE_BRICK_RED	Tarantula Broodfather IV	250000	50	500		total slayer bosses_tarantula_4
+DYE_BRICK_RED	Tarantula Broodfather V	100000	25	1500		total slayer bosses_tarantula_5
+DYE_BYZANTIUM	Voidgloom Seraph I	2500000	60	5		total slayer bosses_voidgloom_1
+DYE_BYZANTIUM	Voidgloom Seraph II	1000000	45	25		total slayer bosses_voidgloom_2
+DYE_BYZANTIUM	Voidgloom Seraph III	500000	35	100		total slayer bosses_voidgloom_3
+DYE_BYZANTIUM	Voidgloom Seraph IV	250000	22	500		total slayer bosses_voidgloom_4
 DYE_CARMINE	Common	10000000	10	0		total sea_creature_species fried_chicken
 DYE_CARMINE	Uncommon	5000000	40	0		total sea_creature_species magma_slug+moogma+volcanic_snail
 DYE_CARMINE	Rare	2500000	38	0		total sea_creature_species fire_eel+fireproof_witch+flaming_worm+lava_flame+lava_leech+pyroclastic_worm+stridersurfer
@@ -34,11 +34,11 @@ DYE_CELADON	Leech Supreme	2500	6	0		kill Leech Supreme
 DYE_CELADON	Leech Alpha	5000	6	0		kill Leech Alpha
 DYE_CELADON	Blobbercyst	10000	60	0		kill Blobbercyst
 DYE_CELADON	Leech Swarm	25000	60	0		kill Leech Swarm
-DYE_CELESTE	Sven Packmaster I	2500000	90	5		total slayer bosses_wolf_1
-DYE_CELESTE	Sven Packmaster II	1000000	80	25		total slayer bosses_wolf_2
-DYE_CELESTE	Sven Packmaster III	500000	70	100		total slayer bosses_wolf_3
-DYE_CELESTE	Sven Packmaster IV	250000	50	500		total slayer bosses_wolf_4
-DYE_CELESTE	Sven Packmaster V	100000	25	1500		total slayer bosses_wolf_5
+DYE_CELESTE	Sven Packmaster I	2500000	90	5		total slayer bosses_sven_1
+DYE_CELESTE	Sven Packmaster II	1000000	80	25		total slayer bosses_sven_2
+DYE_CELESTE	Sven Packmaster III	500000	70	100		total slayer bosses_sven_3
+DYE_CELESTE	Sven Packmaster IV	250000	50	500		total slayer bosses_sven_4
+DYE_CELESTE	Sven Packmaster V	100000	25	1500		total slayer bosses_sven_5
 DYE_CYCLAMEN	Miniboss or Vanquisher	125000	40	0	none	kill Ashfang;Barbarian Duke X;Bladesoul;Hellwisp;Mage Outlaw;Magma Boss;Matcho;Vanquisher
 DYE_CYCLAMEN	Stronger mobs	1250000	1000	0		kill Ashfang Acolyte;Ashfang Follower;Ashfang Underling;Ghast;Magma Glare;Millennia-Aged Blaze;Smoldering Blaze;Unstable Magma;Wither Guard
 DYE_CYCLAMEN	Common mobs	5000000	3000	0		kill Blaze;Flaming Spider;Flare;Kada Knight;Magma Cube;Magma Cube Rider;Mushroom Bull;Wither Skeleton;Wither Spectre
@@ -50,10 +50,10 @@ DYE_EMERALD	Uncommon	250000	30	0		-
 DYE_EMERALD	Rare	100000	16	0		-
 DYE_EMERALD	Epic	50000	7	0		-
 DYE_EMERALD	Legendary	25000	2	0		-
-DYE_FLAME	Inferno Demonlord I	2500000	45	5		total slayer bosses_blaze_1
-DYE_FLAME	Inferno Demonlord II	1000000	35	25		total slayer bosses_blaze_2
-DYE_FLAME	Inferno Demonlord III	500000	25	100		total slayer bosses_blaze_3
-DYE_FLAME	Inferno Demonlord IV	250000	16	500		total slayer bosses_blaze_4
+DYE_FLAME	Inferno Demonlord I	2500000	45	5		total slayer bosses_inferno_1
+DYE_FLAME	Inferno Demonlord II	1000000	35	25		total slayer bosses_inferno_2
+DYE_FLAME	Inferno Demonlord III	500000	25	100		total slayer bosses_inferno_3
+DYE_FLAME	Inferno Demonlord IV	250000	16	500		total slayer bosses_inferno_4
 DYE_FOSSIL	Excavation	250000	60	0		total mining_fossil_profit excavations
 DYE_FROSTBITTEN	Lapis	250000	50	0		total mining_corpse corpses.lapis
 DYE_FROSTBITTEN	Umber, Tungsten	25000	48	0		total mining_corpse corpses.umber+corpses.tungsten
@@ -70,11 +70,11 @@ DYE_LIVID	Master Mode Floor V	5000	10	300		total dungeons runs_M5
 DYE_MANGO	Fig	1000000	40	0		total foraging.tree_gifts gifts:fig
 DYE_MANGO	Mangrove	500000	30	0		total foraging.tree_gifts gifts:mangrove
 DYE_MANGO	Helix	100000	15	0		total foraging.tree_gifts gifts:helix
-DYE_MATCHA	Revenant Horror I	2500000	90	5		total slayer bosses_zombie_1
-DYE_MATCHA	Revenant Horror II	1000000	80	25		total slayer bosses_zombie_2
-DYE_MATCHA	Revenant Horror III	500000	70	100		total slayer bosses_zombie_3
-DYE_MATCHA	Revenant Horror IV	250000	50	500		total slayer bosses_zombie_4
-DYE_MATCHA	Revenant Horror V	100000	35	1500		total slayer bosses_zombie_5
+DYE_MATCHA	Revenant Horror I	2500000	90	5		total slayer bosses_revenant_1
+DYE_MATCHA	Revenant Horror II	1000000	80	25		total slayer bosses_revenant_2
+DYE_MATCHA	Revenant Horror III	500000	70	100		total slayer bosses_revenant_3
+DYE_MATCHA	Revenant Horror IV	250000	50	500		total slayer bosses_revenant_4
+DYE_MATCHA	Revenant Horror V	100000	35	1500		total slayer bosses_revenant_5
 DYE_MIDNIGHT	Horseman, Bat Piñata	10000	3	0		kill Headless Horseman;Bat Piñata
 DYE_MIDNIGHT	Grim Reaper	10000	1	0		total sea_creature_species grim_reaper
 DYE_MIDNIGHT	Phantom Fisher	50000	3	0		total sea_creature_species phantom_fisher
@@ -113,11 +113,11 @@ DYE_PERIWINKLE	Level 150 to 199	50000	5	0		on combat.special_killed runic=150
 DYE_PERIWINKLE	Level 100 to 149	100000	6	0		on combat.special_killed runic=100
 DYE_PERIWINKLE	Level 50 to 99	200000	15	0		on combat.special_killed runic=50
 DYE_PERIWINKLE	Level 1 to 49	400000	15	0		on combat.special_killed runic=1
-DYE_SANGRIA	Riftstalker Bloodfiend I	25000	35	10		total slayer bosses_vampire_1
-DYE_SANGRIA	Riftstalker Bloodfiend II	20000	30	25		total slayer bosses_vampire_2
-DYE_SANGRIA	Riftstalker Bloodfiend III	15000	28	60		total slayer bosses_vampire_3
-DYE_SANGRIA	Riftstalker Bloodfiend IV	10000	25	120		total slayer bosses_vampire_4
-DYE_SANGRIA	Riftstalker Bloodfiend V	5000	22	150		total slayer bosses_vampire_5
+DYE_SANGRIA	Riftstalker Bloodfiend I	25000	35	10		total slayer bosses_riftstalker_1
+DYE_SANGRIA	Riftstalker Bloodfiend II	20000	30	25		total slayer bosses_riftstalker_2
+DYE_SANGRIA	Riftstalker Bloodfiend III	15000	28	60		total slayer bosses_riftstalker_3
+DYE_SANGRIA	Riftstalker Bloodfiend IV	10000	25	120		total slayer bosses_riftstalker_4
+DYE_SANGRIA	Riftstalker Bloodfiend V	5000	22	150		total slayer bosses_riftstalker_5
 DYE_SECRET	Secret	250000	120	0		total dungeons.secrets secrets
 TENTACLE_DYE	Infernal	10000	12	0		on kuudra.run_done tier=5
 TENTACLE_DYE	Fiery	20000	14	0		on kuudra.run_done tier=4

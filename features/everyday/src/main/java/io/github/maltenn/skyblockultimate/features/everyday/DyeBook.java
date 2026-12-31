@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
-import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.*;
@@ -45,18 +44,16 @@ final class DyeBook {
     private final Trackers trackers;
     private final Tracker own;
     private final Values values;
-    private final Settings settings;
     private final Prices prices;
     private final InventoryQuery inventory;
     private final InstantSource clock;
     private String logText = "";
     private Map<String, Long> logged = Map.of();
 
-    DyeBook(Trackers trackers, Values values, Settings settings, Prices prices, InventoryQuery inventory, InstantSource clock) {
+    DyeBook(Trackers trackers, Values values, Prices prices, InventoryQuery inventory, InstantSource clock) {
         this.trackers = trackers;
         this.own = trackers.tracker(TRACKER);
         this.values = values;
-        this.settings = settings;
         this.prices = prices;
         this.inventory = inventory;
         this.clock = clock;
@@ -174,16 +171,8 @@ final class DyeBook {
     }
 
     private OptionalDouble magicFind() {
-        double typed = settings.get(Dyes.MAGIC_FIND);
-        if (typed >= 0) return OptionalDouble.of(typed);
-        // The rates of Diana's mobs keep what the stats menu says.
-        try {
-            var label = trackers.tracker(Id.of("diana_rates")).label("menu_magic_find");
-            double found = label.isEmpty() ? -1 : Double.parseDouble(label.get());
-            return found >= 0 && Double.isFinite(found) ? OptionalDouble.of(found) : OptionalDouble.empty();
-        } catch (NumberFormatException e) {
-            return OptionalDouble.empty();
-        }
+        var total = values.get(MagicFind.TOTAL);
+        return total.isPresent() ? OptionalDouble.of(total.get()) : OptionalDouble.empty();
     }
 
     private double miracle() {

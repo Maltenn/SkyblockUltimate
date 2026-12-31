@@ -2,7 +2,10 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.world.DianaRateInputs.Reading;
@@ -53,12 +56,14 @@ final class DianaRateBook {
 
     /** Whether these lines said something new. */
     boolean read(List<String> lines, boolean tab, long now) {
+        // The Rift has stats of its own.
+        if (values.get(SkyblockValues.ISLAND).map(Islands::id).filter("the_rift"::equals).isPresent()) return false;
         var previous = tracking;
         var oldFind = general;
         for (String line : lines) {
             var stat = DianaRatePatterns.read(tab ? DianaRatePatterns.TAB_TRACKING : DianaRatePatterns.MENU_TRACKING, line);
             if (stat.isPresent()) tracking = tracking.update(stat.getAsDouble(), now, tab ? "tab" : "menu");
-            var mf = DianaRatePatterns.read(tab ? DianaRatePatterns.TAB_MF : DianaRatePatterns.MENU_MF, line);
+            var mf = DianaRatePatterns.read(tab ? MagicFind.TAB : MagicFind.MENU, line);
             if (mf.isPresent()) general = general.update(mf.getAsDouble(), now, "menu");
         }
         if (previous == tracking && oldFind == general) return false;

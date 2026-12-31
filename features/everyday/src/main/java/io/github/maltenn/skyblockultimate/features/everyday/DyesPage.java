@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -229,7 +230,7 @@ final class DyesPage implements RankedPage {
         }
         if (dye.factor() == Factor.MAGIC_FIND) {
             body.add(Ui.row("Magic Find", facts.magicFind().isEmpty() ? "Open your stats"
-                    : "+" + Format.coins(Math.min(bonus.magicFind(), DyePlan.MAGIC_FIND_CAP)) + "%"));
+                    : "+" + Format.coins(Math.min(bonus.magicFind(), DropOdds.MAGIC_FIND_CAP)) + "%"));
             if (dye.sources().stream().anyMatch(s -> s.own().equals("none"))) note(body, "Not for every source.");
         }
         if (dye.factor() == Factor.OVERBLOOM) note(body, "Overbloom helps too, but is not counted here.");

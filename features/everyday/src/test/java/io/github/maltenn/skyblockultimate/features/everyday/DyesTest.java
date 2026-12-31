@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.time.*;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -102,7 +103,7 @@ class DyesTest {
     }
 
     @Test void whatThePlayerDoesComesFirst() {
-        tracker("slayer").add("bosses_zombie_3", 900);
+        tracker("slayer").add("bosses_revenant_3", 900);
         open();
         var first = page.rows(DyesPage.CLOSEST).getFirst();
         assertEquals("DYE_MATCHA", first.id());
@@ -119,7 +120,7 @@ class DyesTest {
         long version = page.version();
         tracker("rng.slayer.zombie").add("xp", 20_000_000);
         tracker("rng.slayer.zombie").setLabel("drop", "Matcha Dye");
-        tracker("diana_rates").setLabel("menu_magic_find", "200");
+        game.kernel().services().get(Settings.class).set(MagicFind.YOURS, 200.);
         for (int i = 0; i < 50; i++) page.version();
         assertTrue(page.version() > version);
         text = details("DYE_MATCHA");
@@ -127,7 +128,7 @@ class DyesTest {
         assertTrue(text.contains("Filled : 20M of 25M"), text);
         assertTrue(text.contains("Picked."), text);
         assertTrue(text.contains("Magic Find : +200%"), text);
-        game.kernel().services().get(Settings.class).set(Dyes.MAGIC_FIND, 500.);
+        game.kernel().services().get(Settings.class).set(MagicFind.YOURS, 500.);
         open();
         assertTrue(details("DYE_MATCHA").contains("Revenant Horror III : 27,778"));
     }
