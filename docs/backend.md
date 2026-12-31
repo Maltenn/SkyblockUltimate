@@ -42,8 +42,8 @@ it (architecture §10: the backend is an optional extra, never required to play)
                                                       ├─ KV / Cache API: board snapshots,
                                                       │       cosmetics lookups (cached)
                                                       ├─ R2 + CDN: cosmetic assets (hashed URLs)
-                                                      ├─ Durable Objects: party lobbies
-                                                      │       (one per activity, WebSocket,
+                                                      ├─ Durable Object: party lobby
+                                                      │       (one for all, WebSocket,
                                                       │        hibernation, alarm expiry)
                                                       └─ Cron: board snapshots, cleanup,
                                                               voice-pool release
@@ -54,7 +54,7 @@ it (architecture §10: the backend is an optional extra, never required to play)
 - One new Worker (`tools/backend/` or a repo of its own, decided at build time), same Node
   toolchain and `wrangler` deploy as `tools/discord`. Marc deploys with his own tokens, as now.
 - In the mod: the backend is reached only from `platform` through one `BackendClient` service;
-  features see values and events (`mod.level`, `party.listings`, `cosmetics.equipped(uuid)`), never
+  features see values and events (`mod.level`, `party.board`, `cosmetics.equipped(uuid)`), never
   HTTP. Off-thread, cached, and turned off by a setting or the data repository's kill switch.
 - Versioned API (`/v1/...`). The mod tolerates the backend being down: queue progress locally
   (crash-safe storage already exists) and sync later.
@@ -184,7 +184,8 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
   "Invite", which sends `/party invite <name>`. **Every party command comes from one click.** No
   auto-invite, auto-accept, auto-kick or auto-warp (BetterPF-style auto-kick is a rules risk).
   Requirements shown are what each player's own mod reports: a hint, not a guarantee.
-- **Live updates:** one Durable Object per activity (split if one gets hot) holds listings in its
+- **Live updates:** one Durable Object for all activities (since 2026-12-30, so that one screen can show everything over
+  one connection; it holds 1,000 listings, 200 per activity) holds listings in its
   SQLite storage, expires them with an alarm, and pushes changes over WebSocket with hibernation
   (outgoing messages are free, no charge while idle). The mod connects only while the finder screen
   is open or it has a listing; one HTTP snapshot on open is also the fallback. Polling instead
@@ -342,9 +343,9 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
   unlocks are per account and carry over between profiles; equip checks the slot and the unlock;
   batched lookup of up to 100 UUIDs, hiding banned and shadow-flagged players. Nothing a client
   reports unlocks anything; grants come only from the admin API for now.
-- **Party finder:** one `PartyLobby` Durable Object per activity with SQLite storage, 30-minute
+- **Party finder:** one `PartyLobby` Durable Object for all activities with SQLite storage, 30-minute
   listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
-  `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
+  `listing.remove`, `join.request` and `join.withdrawn` to the leader only), "Ask to join" requests, preset tags,
   filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
   (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
 - **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;
@@ -398,16 +399,33 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
   account; `leaderboard [on|off]`. They need online features on, as nothing is sent while they are off.
 - **For features:** `Cosmetics.equipped(uuid)` and `Cosmetics.watch()` (players in view are looked up only while a
   feature watches, on SkyBlock, never invisible players or NPCs, and not with "See others' cosmetics" off), and
-  `PartyFinder.load(activity)` with the value `party.listings` (one snapshot; live updates come with #100).
+  `PartyFinder` with the value `party.board` (below).
 
 - **Waiting and deleting (2026-12-24):** a `Retry-After` may be seconds or a date, counts for an hour at most, and also stops
   commands already queued. After a delete that was not confirmed, nothing is sent by itself until it is, or until the player
   switches online features off.
 
+### Party finder, live (2026-12-30, issue #100)
+
+- **One connection for everything** (`PartyLink` in `platform/net`): `/v1/party/all/ws` is open while somebody called
+  `PartyFinder.open()` (and a minute longer), or the player has a listing or waits for a leader. Otherwise nothing is sent.
+- **Eleven activities:** slayer, diana, fishing, mining, garden, foraging, combat (dragons and bosses), rift, events,
+  carries, other. `all` works for reading only. A listing belongs to one activity and every change names it.
+- **When it breaks:** at once again after the server's hourly reconnect, a minute later when another game of the same player
+  took over, otherwise after 5 seconds, doubling up to 5 minutes with some chance in it. Where sockets are blocked, the
+  list is fetched every 30 seconds.
+- **A leader who leaves** takes the listing along: 3 minutes after the last connection of a leader ends, it closes. A game that
+  crashed comes back in time.
+- **A refusal of the server is an answer, not a failure**: it becomes one sentence (`PartyLink.refusal`) and does not make
+  other requests wait.
+- The mod sends no game command for any of this. The screen is part of our client and not in this repository.
+- Tested with the Worker's own tests and `PartyLinkTest` (real HTTP and WebSocket on one PC). Not deployed; needs
+  `npm run db:migrate` and `npm run deploy`. Listings open at that moment are lost, nothing else.
+
 To turn it on: deploy (tools/backend/README.md), the privacy notice and #102, then put the address in
 `BackendAddress.ADDRESS` (all of this is Marc's decision) and take "Not open yet: nothing is sent" out of the feature's description.
 
-Not built yet (follow-up issues): the cosmetics renderer, the finder screen with its WebSocket (#100),
+Not built yet (follow-up issues): the cosmetics renderer, 
 progress sync from the mod, unlocking
 cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, the
 store and its connection to the purchase records, and the finished privacy notice.

@@ -99,7 +99,7 @@ class SettingsWordsTest {
                 new NpcDialogueHost(() -> null, () -> false, Optional::empty, () -> null).feature()));
         out.add(ChatCopy.module());
         out.add(CursorKeeper.module());
-        out.add(OnlineFeatures.module(() -> null));
+        out.add(OnlineFeatures.module(() -> null, () -> null));
         out.add(UpdateNotifier.module(() -> null, new UpdateNotifier.Environment("1.0.0", "26.4", false)));
         return out;
     }

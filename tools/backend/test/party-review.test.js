@@ -2,6 +2,7 @@
 // a step that fails halfway, what a shadow-flagged player could notice, and what a report gives away.
 import { runInDurableObject } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOBBY } from '../src/activities.js';
 import { moderateEverywhere } from '../src/party.js';
 import { exportReports } from '../src/reports.js';
 import { admin, call, env, player, setDiscord, signIn } from './helpers.js';
@@ -85,15 +86,15 @@ describe('a step that fails halfway', () => {
     expect((await drop('mining', p.token)).body).toEqual({ removed: made.body.listing.id });
   });
 
-  it('one lobby that does not answer does not keep a ban from the others', async () => {
+  it('a lobby that does not answer says so, and the ban goes through on the next try', async () => {
     const [bad, other] = [await someone(), await someone()];
     await post('other', bad.token);
-    wrapLobbies((activity, _method, run) => {
-      if (activity === 'slayer') throw new Error('no answer');
-      return run();
+    wrapLobbies(() => {
+      throw new Error('no answer');
     });
     await expect(moderateEverywhere(env, bad.uuid, { banned: true })).rejects.toThrow();
     Object.assign(env, real);
+    await moderateEverywhere(env, bad.uuid, { banned: true });
     expect((await call('GET', base('other'), { token: other.token })).body.listings).toEqual([]);
   });
 });
@@ -207,7 +208,7 @@ describe('what a report keeps', () => {
   it('a bad note cannot be pushed out with quick edits', async () => {
     const [bad, kid] = [await someone(), await someone()];
     const { id } = (await post('carries', bad.token, { note: 'the bad one' })).body.listing;
-    const stub = env.LOBBIES.get(env.LOBBIES.idFromName('carries'));
+    const stub = env.LOBBIES.get(env.LOBBIES.idFromName(LOBBY));
     for (let i = 0; i < 9; i++) {
       // Two minutes of edits, back and forth: the limit is five a minute.
       await patch('carries', bad.token, { note: i % 2 ? 'chill' : `run ${i}` });

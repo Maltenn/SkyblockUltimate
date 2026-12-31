@@ -46,6 +46,8 @@ final class FakeBackend implements AutoCloseable {
     volatile String session = "";
     volatile long sessionMillis = 12 * 3600_000L;
     volatile long stallMillis;
+    /** One request per connection, for {@link FakeSocketServer}, which looks at the first one only. */
+    volatile boolean hangsUp;
 
     FakeBackend(InstantSource clock) throws IOException {
         this.clock = clock;
@@ -112,6 +114,9 @@ final class FakeBackend implements AutoCloseable {
         Answer answer = respond(line, body, exchange.getRequestHeaders().getFirst("Authorization"));
         if (answer.retryAfter != null) {
             exchange.getResponseHeaders().add("Retry-After", answer.retryAfter);
+        }
+        if (hangsUp) {
+            exchange.getResponseHeaders().add("Connection", "close");
         }
         byte[] bytes = answer.body.getBytes(StandardCharsets.UTF_8);
         exchange.sendResponseHeaders(answer.status, bytes.length == 0 ? -1 : bytes.length);

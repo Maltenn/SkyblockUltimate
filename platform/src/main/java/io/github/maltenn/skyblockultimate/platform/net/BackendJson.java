@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Listing;
+import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Request;
 import io.github.maltenn.skyblockultimate.platform.net.BackendClient.Kept;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -18,7 +19,9 @@ import java.util.UUID;
 
 /** Reads the backend's answers. A part that is not what it should be is left out, never passed on. */
 final class BackendJson {
-    private static final int MOST_LISTINGS = 500;
+    private static final int MOST_LISTINGS = 1000;
+    private static final String ID = "[0-9a-f]{1,32}";
+    private static final int MOST_REQUESTS = 100;
     private static final int MOST_PARTS = 16;
     private static final int LARGEST_PARTY = 100;
     /** The largest whole number JSON carries exactly. */
@@ -96,8 +99,57 @@ final class BackendJson {
         return out;
     }
 
-    private static Optional<Listing> listing(JsonObject from) {
-        String id = text(from, "id", "[0-9a-f]{1,32}");
+    /** Who asks to join, from the list of them or from one message. The name ends up in a party command. */
+    static Optional<Request> request(JsonObject from) {
+        var player = uuid(text(from, "uuid", "[0-9a-f]{32}"));
+        String name = text(from, "name", "[A-Za-z0-9_]{1,16}");
+        return player.isEmpty() || name.isEmpty() ? Optional.empty() : Optional.of(new Request(player.get(), name,
+                Instant.ofEpochMilli(number(from, "at")), text(from, "accepted", "true").equals("true")));
+    }
+
+    static List<Request> requests(JsonObject answer) {
+        var out = new ArrayList<Request>();
+        if (answer.get("requests") instanceof JsonArray all) {
+            for (JsonElement each : all) {
+                if (each instanceof JsonObject one && out.size() < MOST_REQUESTS) {
+                    request(one).ifPresent(out::add);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The invite in a listing's or a message's {@code voice}. */
+    static Optional<String> invite(JsonObject from) {
+        return Optional.of(from.get("voice") instanceof JsonObject voice
+                ? text(voice, "invite", "https://discord\\.(gg|com/invite)/[A-Za-z0-9-]{1,64}") : "")
+                .filter(link -> !link.isEmpty());
+    }
+
+    /**
+     * One message of the live connection.
+     *
+     * @param id the listing it is about, empty when it is about a list
+     * @param invite the Discord invite that came with it, or empty
+     */
+    record Event(String type, String id, List<Listing> listings, List<Request> requests, String invite) {
+    }
+
+    /** Runs on the network's thread, because the first message carries the whole list. */
+    static Optional<Event> event(String message) {
+        JsonObject from = BackendHttp.json(message);
+        String type = from == null ? "" : text(from, "type", "[a-z.]{1,24}");
+        if (type.isEmpty()) {
+            return Optional.empty();
+        }
+        String id = text(from, "listingId", ID);
+        return Optional.of(new Event(type, id.isEmpty() ? text(from, "id", ID) : id,
+                from.get("listing") instanceof JsonObject one ? listing(one).stream().toList() : listings(from),
+                type.startsWith("join.") ? request(from).stream().toList() : List.of(), invite(from).orElse("")));
+    }
+
+    static Optional<Listing> listing(JsonObject from) {
+        String id = text(from, "id", ID);
         var leader = uuid(text(from, "leaderUuid", "[0-9a-f]{32}"));
         // The name ends up in a party command, so it must be a Minecraft name and nothing else.
         String name = text(from, "leaderName", "[A-Za-z0-9_]{1,16}");
@@ -127,11 +179,14 @@ final class BackendJson {
                 }
             }
         }
-        String invite = from.get("voice") instanceof JsonObject voice
-                ? text(voice, "invite", "https://discord\\.(gg|com/invite)/[A-Za-z0-9-]{1,64}") : "";
-        return Optional.of(new Listing(id, leader.get(), name, text(from, "tier", "[A-Za-z0-9_ .-]{1,24}"),
+        // The leader sees the channel, everybody else only that there is one.
+        boolean voice = from.get("voice") instanceof JsonObject channel && (channel.has("enabled") || channel.has("channelId"));
+        // One of a newer server is kept as it is: every request about the listing has to name it.
+        String activity = text(from, "activity", "[a-z]{1,24}");
+        activity = activity.isEmpty() ? "other" : activity;
+        return Optional.of(new Listing(id, activity, leader.get(), name, text(from, "tier", "[A-Za-z0-9_ .-]{1,24}"),
                 (int) max, (int) filled, tags, needs,
-                text(from, "note", "[^\\p{Cc}\u00a7]{0,80}"), Optional.of(invite).filter(link -> !link.isEmpty()),
+                text(from, "note", "[^\\p{Cc}\u00a7]{0,80}"), voice, invite(from),
                 Instant.ofEpochMilli(number(from, "created")), Instant.ofEpochMilli(number(from, "expires"))));
     }
 }

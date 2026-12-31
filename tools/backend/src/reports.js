@@ -20,7 +20,7 @@ export async function report(request, env, activity, listingId) {
     throw new HttpError(400, 'bad_reason', `one of: ${Object.keys(REPORT_REASONS).join(', ')}`);
   }
   if (!/^[0-9a-f]{16}$/.test(listingId)) throw new HttpError(404, 'no_listing');
-  const { status, body: l } = await lobby(env, activity).snapshot(listingId);
+  const { status, body: l } = await lobby(env).snapshot(listingId, activity);
   if (status !== 200) return json(l, status);
   if (l.leaderUuid === me.uuid) throw new HttpError(400, 'own_listing');
   const t = Date.now();
