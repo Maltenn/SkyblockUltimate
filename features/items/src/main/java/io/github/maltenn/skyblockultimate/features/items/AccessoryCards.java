@@ -57,7 +57,7 @@ final class AccessoryCards {
             listing.parts().put(row, Part.PLAIN);
         }
         if (!book.complete()) {
-            body.add(Ui.hint("Open pages " + unread(book) + " to see all"));
+            body.add(Ui.hint("Open " + unread(book) + " to see all"));
         }
         if (advice.npc) body.add(Ui.hint("No market on this profile"));
         var page = Ui.chip("What to get next", Tone.ACCENT);
@@ -67,16 +67,18 @@ final class AccessoryCards {
                 : Ui.header("Accessories"), body);
     }
 
-    /** The pages of the bag that nobody opened yet, {@code 2–4, 6}. */
+    /** The pages of the bag that nobody opened yet, {@code pages 2–4, 6}. */
     static String unread(AccessoryBook book) {
+        int missing = 0;
         var ranges = new StringJoiner(", ");
         for (int n = 1; n <= book.count; n++) {
             if (book.pages.containsKey(n)) continue;
             int start = n;
             while (n < book.count && !book.pages.containsKey(n + 1)) n++;
+            missing += n - start + 1;
             ranges.add(start == n ? Integer.toString(n) : start + "–" + n);
         }
-        return ranges.toString();
+        return (missing == 1 ? "page " : "pages ") + ranges;
     }
 
     /** Which accessories take an enrichment and have none. */

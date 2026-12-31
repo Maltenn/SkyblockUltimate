@@ -289,7 +289,7 @@ final class AccessoryPage implements RankedPage {
         var book = store.book();
         if (steps == null) return lines;
         if (!book.complete()) {
-            lines.add(Ui.hint("Open pages " + AccessoryCards.unread(book) + " of your Accessory Bag to count all"));
+            lines.add(Ui.hint("Open " + AccessoryCards.unread(book) + " of your Accessory Bag to count all"));
         }
         var unread = unread();
         if (!unread.isEmpty()) lines.add(Ui.hint("Open " + unread + " to check what you unlocked"));
