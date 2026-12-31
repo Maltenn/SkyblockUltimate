@@ -167,12 +167,13 @@ public final class BestCrop implements Feature {
         var saved = CropMilestones.read(tracker);
         String mode = settings.get(MODE);
         String average = average(saved.counts());
+        var pace = CropPace.of(values, saved.rates());
         var earned = mode.equals("coins") ? CropCoins.rank(saved.rates(), income, prices,
-                values.get(FarmingRate.SOURCE).orElse("insta_sell"), settings.get(INCLUDE_ESTIMATED)) : List.<CropCoins.Row>of();
+                values.get(FarmingRate.SOURCE).orElse("insta_sell"), settings.get(INCLUDE_ESTIMATED), pace) : List.<CropCoins.Row>of();
         // Without a single price the order by tier stands in for the one by coins.
         var picks = !earned.isEmpty() ? List.<CropRanking.Pick>of() : CropRanking.rank(saved.counts(), saved.rates(),
                 mode.equals("coins") ? "next_tier" : mode, settings.get(LOOKAHEAD).intValue(),
-                settings.get(INCLUDE_ESTIMATED));
+                settings.get(INCLUDE_ESTIMATED), pace);
         if (!earned.isEmpty()) {
             eta.clear();
             xp.clear();

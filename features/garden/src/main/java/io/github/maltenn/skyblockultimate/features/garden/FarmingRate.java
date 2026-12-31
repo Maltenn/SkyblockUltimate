@@ -180,7 +180,7 @@ public final class FarmingRate implements Feature {
         Instant[] counted = {Instant.EPOCH};
         Runnable publish = () -> {
             Instant now = clock.instant();
-            String hint = milestones.best();
+            String hint = milestones.best(CropPace.of(values, milestones.rates()));
             if (hint.isEmpty()) {
                 best.clear();
             } else {
