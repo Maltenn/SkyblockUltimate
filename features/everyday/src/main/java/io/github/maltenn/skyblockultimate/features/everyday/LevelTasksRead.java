@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
-import static io.github.maltenn.skyblockultimate.features.everyday.LevelTasksPatterns.*;
+import static io.github.maltenn.skyblockultimate.api.skyblock.LevelTasksPatterns.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -50,6 +50,39 @@ record LevelTasksRead(List<Task> tasks, long have, long need) {
         }
         tasks.sort(Comparator.comparingLong(Task::left).reversed().thenComparing(Task::name));
         return new LevelTasksRead(List.copyOf(tasks), have, need);
+    }
+
+    record Food(String id, Task task, long gain) {
+        long count() {
+            return Math.ceilDiv(task.left(), gain);
+        }
+    }
+
+    static List<Food> foods(Menu menu) {
+        var foods = new ArrayList<Food>();
+        for (MenuItem item : menu.items()) {
+            if (item.skyblockId().isEmpty()) continue;
+            long gain = 0;
+            for (String line : item.lore()) {
+                if (gain == 0) {
+                    var match = GAIN.compiled().matcher(line.strip());
+                    if (match.matches()) gain = number(match.group("gain"));
+                } else {
+                    var xp = COUNT.compiled().matcher(line);
+                    if (!xp.matches()) continue;
+                    var task = new Task(item.name(), number(xp.group("have")), number(xp.group("need")));
+                    foods.add(new Food(item.skyblockId().orElseThrow(), task, gain));
+                    break;
+                }
+            }
+        }
+        return foods;
+    }
+
+    static LevelTasksRead fromFoods(List<Food> foods) {
+        var tasks = foods.stream().map(Food::task).filter(task -> task.left() > 0)
+                .sorted(Comparator.comparingLong(Task::left).reversed().thenComparing(Task::name)).toList();
+        return new LevelTasksRead(tasks, 0, tasks.stream().mapToLong(Task::left).sum());
     }
 
     private static long number(String text) {

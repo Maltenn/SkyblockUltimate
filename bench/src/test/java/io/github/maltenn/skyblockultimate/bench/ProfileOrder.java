@@ -315,7 +315,7 @@ final class ProfileOrder {
     private static void files(Path folder, Map<String, Object> out) {
         try (Stream<Path> all = Files.walk(folder)) {
             for (Path file : all.filter(Files::isRegularFile).filter(f -> !f.toString().endsWith(".bak")).toList()) {
-                String name = folder.relativize(file).toString();
+                String name = folder.relativize(file).toString().replace('\\', '/');
                 String text = Files.readString(file);
                 try {
                     flat(name, JsonParser.parseString(text), out);

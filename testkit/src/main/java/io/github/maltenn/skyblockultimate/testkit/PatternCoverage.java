@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.LevelTasksPatterns;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -42,11 +43,14 @@ public final class PatternCoverage {
         Set<String> factoryNames = new LinkedHashSet<>();
         Set<String> factoryLore = new LinkedHashSet<>();
         Set<String> progressLore = new LinkedHashSet<>();
+        Set<String> taskNames = new LinkedHashSet<>();
+        Set<String> taskLore = new LinkedHashSet<>();
         Set<String> chat = new LinkedHashSet<>();
         Set<String> actionBar = new LinkedHashSet<>();
         for (Recording recording : recordings) {
             int factory = -1;
             int progress = -1;
+            int tasks = -1;
             for (TimedFact timed : recording.facts()) {
                 switch (timed.fact()) {
                     case Facts.Scoreboard board -> {
@@ -68,11 +72,19 @@ public final class PatternCoverage {
                                 ? opened.containerId() : -1;
                         progress = MenuTypes.recognise(catalog, title)
                                 .filter(m -> ProgressState.TYPES.contains(m.type())).isPresent() ? opened.containerId() : -1;
+                        tasks = catalog.compiled(LevelTasksPatterns.TITLE).matcher(title).matches()
+                                ? opened.containerId() : -1;
                     }
                     case Facts.MenuClosed ignored -> factory = -1;
                     case Facts.MenuContents contents -> {
                         if (contents.containerId() == progress) {
                             for (var item : contents.items()) item.lore().forEach(line -> progressLore.add(clean(line)));
+                        }
+                        if (contents.containerId() == tasks) {
+                            for (var item : contents.items()) {
+                                taskNames.add(clean(item.name()));
+                                item.lore().forEach(line -> taskLore.add(clean(line)));
+                            }
                         }
                         if (contents.containerId() != factory) continue;
                         for (var item : contents.items()) {
@@ -104,6 +116,8 @@ public final class PatternCoverage {
                     : key.startsWith("menu.chocolate_factory.") ? factoryNames
                     : key.startsWith("lore.chocolate_factory.") ? factoryLore
                     : key.startsWith("lore.progress.") ? progressLore
+                    : key.equals("menu.everyday.food_summary") || key.equals("menu.everyday.food_next") ? taskNames
+                    : key.startsWith("lore.everyday.level_") || key.equals("lore.everyday.food_xp") ? taskLore
                     : key.startsWith("menu.") ? menus
                     : key.startsWith("chat.") ? chat
                     : key.startsWith("actionbar.") ? actionBar

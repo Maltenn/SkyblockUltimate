@@ -8,6 +8,17 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 
 class McGrubberTest extends VerminReplay {
     @Test
+    void recordedConsumablesPage() {
+        profile(1);
+        location("hub");
+        menu("Tasks ➜ Consumables", "MCGRUBBER_BURGER", "XP Task", "", "Gain +5 XP by eating a McGrubber's",
+                "Burger!", "(Caps at 5 burgers!)", "", "Total Progress: 0%", "                          0/25 XP", "",
+                "This task is worth 0% of your Total", "SkyBlock XP!", "", "This task can be completed 5 times!");
+        assertEquals(0L, get(McGrubber.STACKS));
+        assertEquals(5L, get(McGrubber.LEFT));
+    }
+
+    @Test
     void menuInHubAndProfileSwitch() {
         profile(1);
         location("hub");

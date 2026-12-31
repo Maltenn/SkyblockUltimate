@@ -25,10 +25,10 @@ public final class VerminPatterns {
             "(?:[^:]*? |(?:\\[NPC] )?(?:Motes |Mc)Grubber: )?You have (?<stacks>[0-5]) Grubber Stacks?(?:[!.,:;]? .*|[!.])?",
             "You have 3 Grubber Stacks", "You have 5 Grubber Stacks", "You have 1 Grubber Stack");
 
-    /** Source: Skyblocker McGrubberUpdater.java; OBSERVED */
+    /** Source: Skyblocker McGrubberUpdater.java; OBSERVED. Tasks ➜ Consumables: recording 2026-12-14; VERIFIED */
     public static final TextPattern CONSUMABLES = TextPattern.of("menu.rift.consumable_items",
-            "Miscellaneous\\s*(?:->|[➜➤→»›>:–-])\\s*Consumable Items",
-            "Miscellaneous ➜ Consumable Items", "Miscellaneous > Consumable Items");
+            "Miscellaneous\\s*(?:->|[➜➤→»›>:–-])\\s*Consumable Items|Tasks ➜ Consumables",
+            "Tasks ➜ Consumables", "Miscellaneous ➜ Consumable Items", "Miscellaneous > Consumable Items");
 
     /** Source: Skyblocker McGrubberUpdater.java; OBSERVED */
     public static final TextPattern PROGRESS = TextPattern.of("lore.rift.burger_progress",

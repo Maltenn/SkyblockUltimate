@@ -3817,7 +3817,7 @@ The larva head texture is unverified. It is learned or configured outside the te
 | `menu.rift.vermin_bin` | observed | SkyHanni VerminTracker.kt — `Vermin Bin`. |
 | `lore.rift.vermin_bin_line` | observed | SkyHanni VerminTracker.kt — `Vermin Bin: 27 Silverfishes` and `Vermin Bin: 19 Flies` give count and kind. |
 | `chat.rift.grubber_stacks` | observed | SkyHanni ShowMotesNpcSellPrice.kt — `You have 3 Grubber Stacks`. |
-| `menu.rift.consumable_items` | observed | Skyblocker McGrubberUpdater.java — `Miscellaneous ➜ Consumable Items`, allowing other arrows or `>`. |
+| `menu.rift.consumable_items` | observed / verified | Skyblocker McGrubberUpdater.java — `Miscellaneous ➜ Consumable Items`, allowing other arrows or `>`. Recording 2026-12-14 — `Tasks ➜ Consumables` with `MCGRUBBER_BURGER` at 0%. |
 | `menu.rift.guide_tick` | observed | SkyHanni EnigmaSoulWaypoints.kt ("✔ Enigma: Woods Flower Pot") · `✔ Visit the Wizard` (new 2026-12-21) |
 | `lore.rift.burger_progress` | observed | Skyblocker McGrubberUpdater.java — `Total Progress: 60%` on `MCGRUBBER_BURGER`. |
 
@@ -4709,6 +4709,10 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.everyday.collection_member` | verified | recording 2026-12-14 · `[MVP+] Player15: 1.4M` |
 | `lore.everyday.collection_rewards` | verified | recording 2026-12-14 · `Sand VIII Rewards:` |
 | `menu.everyday.level_tasks` | verified | recording 2026-12-14 · `Tasks ➜ Core` |
+| `menu.everyday.food_tasks` | verified | recording 2026-12-14 · `Tasks ➜ Consumables` (page one) |
+| `menu.everyday.food_summary` | verified | recording 2026-12-14 · `Consumables Tasks` in slot 4 |
+| `menu.everyday.food_next` | verified | recording 2026-12-14 · `Next Page` in slot 44 |
+| `lore.everyday.food_xp` | verified | recording 2026-12-14 · `Gain +10 XP by eating a Reaper`, `Gain +5 XP per Brain Food consumed.`, `Gain +2 XP for consuming the Very` |
 | `lore.everyday.level_task` | verified | recording 2026-12-14 · `▶ Skill Level Up` |
 | `lore.everyday.level_task_xp` | verified | recording 2026-12-14 · `7,580/8,710 XP` |
 | `lore.everyday.level_category` | verified | recording 2026-12-14 · `Progress to Complete Category: 76.7%` |

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.CoralFishPatterns;
 import io.github.maltenn.skyblockultimate.api.item.IslandNpcPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.LevelTasksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StewPatterns;
@@ -282,6 +283,9 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
+        for (var pattern : LevelTasksPatterns.ALL) {
+            catalog.add(pattern, Confidence.VERIFIED, "live recording 2026-12-14-menus.jsonl.gz (Ways to Level Up and Tasks)");
+        }
         catalog.observed("SkyHanni CityProjectFeatures.kt", CityProjectPatterns.PROJECT, CityProjectPatterns.OPEN,
                 CityProjectPatterns.READY, CityProjectPatterns.COMPLETE, CityProjectPatterns.AGAIN,
                 CityProjectPatterns.SOON, CityProjectPatterns.TIME, CityProjectPatterns.BITS);
