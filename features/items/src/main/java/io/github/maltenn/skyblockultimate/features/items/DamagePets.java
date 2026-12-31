@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-/** What the pets that matter for damage give. The table and its limits: docs/research/damage-page.md. */
+/** What the pets that matter for damage or effective health give. The table and its limits: docs/research/damage-page.md. */
 final class DamagePets {
     /** One pet of the player's. An empty type stands for no pet at all. */
     record Pet(String type, Rarity tier, int level) {
@@ -56,9 +56,10 @@ final class DamagePets {
      * @param stats what the stats menu counts
      * @param perks what it says in words
      * @param bound nobody can buy it
-     * @param open what it may add on top, which nobody counts here, or empty
+     * @param open what it may add to the damage, which nobody counts here, or empty
+     * @param alive the same for staying alive
      */
-    private record Row(Map<String, Double> stats, Map<String, Double> perks, boolean bound, String open) {
+    private record Row(Map<String, Double> stats, Map<String, Double> perks, boolean bound, String open, String alive) {
     }
 
     private static final class Data {
@@ -68,7 +69,7 @@ final class DamagePets {
             for (String line : UpgradeTable.resource("damage_pets.tsv")) {
                 String[] c = line.split("\t", -1);
                 ROWS.put(new Pet(c[0], Rarity.valueOf(c[1]), 0), new Row(numbers(c[2]), numbers(c[3]),
-                        c[4].equals("bound"), c[5].equals("-") ? "" : c[5]));
+                        c[4].equals("bound"), c[5].equals("-") ? "" : c[5], c[6].equals("-") ? "" : c[6]));
             }
         }
 
@@ -96,11 +97,11 @@ final class DamagePets {
     }
 
     /** What a pet may do on top of the numbers here, empty when all of it is counted. */
-    static String open(Pet pet) {
-        return row(pet).map(Row::open).orElse("");
+    static String open(Pet pet, boolean alive) {
+        return row(pet).map(alive ? Row::alive : Row::open).orElse("");
     }
 
-    /** Whether any rarity of it does something for damage. */
+    /** Whether any rarity of it does something for damage or effective health. */
     static boolean matters(String type) {
         return Data.ROWS.keySet().stream().anyMatch(pet -> pet.type().equals(type));
     }
@@ -123,7 +124,7 @@ final class DamagePets {
         return out;
     }
 
-    /** What its perks do, in the words of {@link DamageModel}. */
+    /** What its perks do, in the words of {@link DamageModel} and {@link LifeModel}. */
     static Map<String, Double> perks(Pet pet, DamageInput player) {
         var out = new HashMap<String, Double>();
         double grown = grown(pet);

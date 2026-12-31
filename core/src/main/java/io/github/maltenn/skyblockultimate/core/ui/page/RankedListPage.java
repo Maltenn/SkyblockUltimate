@@ -89,7 +89,7 @@ public final class RankedListPage extends Component implements CloseButton.Host 
 
     private void read() {
         version = model.version();
-        summary = List.copyOf(model.summary());
+        summary = List.copyOf(model.summary(tab));
         if (tabs != null && !tabs.tabs().equals(model.tabs()) && model.tabs().size() == tabs.tabs().size()) tabs.tabs(model.tabs());
         options();
         rows = List.copyOf(model.rows(tab));
@@ -162,6 +162,8 @@ public final class RankedListPage extends Component implements CloseButton.Host 
 
     private void open(int index) {
         tab = index;
+        summary = List.copyOf(model.summary(tab));
+        measured = null;
         rows = List.copyOf(model.rows(tab));
         picked = "";
         fill();

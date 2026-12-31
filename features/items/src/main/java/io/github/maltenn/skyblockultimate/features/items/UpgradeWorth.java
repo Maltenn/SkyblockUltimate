@@ -57,13 +57,13 @@ final class UpgradeWorth {
     }
 
     /**
-     * Judges by one player's own stats in place of a finished player's, for one kind of damage and one target.
+     * Judges by one player's own stats in place of a finished player's, for one goal and one target.
      *
      * @param shares how often an enchantment counts there, where that is not what the table says
      * @param dungeon whether it is about the Catacombs, where stars and the Catacombs level do more
      * @param catacombs the player's level, 0 when unknown
      */
-    record Frame(DamageModel model, Map<String, Double> shares, boolean dungeon, int catacombs) {
+    record Frame(PlayerGoal goal, Map<String, Double> shares, boolean dungeon, int catacombs) {
         Frame {
             shares = Map.copyOf(shares);
         }
@@ -119,7 +119,7 @@ final class UpgradeWorth {
     private final SkyblockItem item;
     private final String job;
     private final Map<String, Use> uses;
-    /** Whose damage it is, {@code null} for a finished player's of the tables. */
+    /** Who it is for, {@code null} for a finished player's of the tables. */
     private final Frame frame;
     /** Its own stats, read from the lore once somebody asks. */
     private Map<String, Double> own;
@@ -209,8 +209,8 @@ final class UpgradeWorth {
 
     /** Exact for this player, caps and all. */
     private Gain own(Map<String, Double> more) {
-        double percent = frame.model().gain(more);
-        return percent <= 0 ? Gain.NONE : new Gain(percent, percent, DAMAGE, Map.copyOf(more));
+        double percent = frame.goal().gain(more);
+        return percent <= 0 ? Gain.NONE : new Gain(percent, percent, frame.goal().word(), Map.copyOf(more));
     }
 
     /** Adds up what several stats do, by what they are of. This runs for every line of a tooltip: no maps. */
