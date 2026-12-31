@@ -13,7 +13,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
 | 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
-| 14 | Autopet rule check | everybody who bought rules | S to M | one page proven, exceptions not |
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
 | 16 | Two mods, one card | everybody who tries us beside SkyHanni or Skyblocker | S to M | none |
 | 17 | Fishing: the way to both caps | fishers from the first good rod on | M | one stat page proven, one not |
@@ -23,9 +22,9 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
 | 7 | What changed while you were away | returning players | S to M, plus upkeep | none; weak |
 
-13 to 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 and 18 have thinner evidence.
+13 and 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 and 18 have thinner evidence.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
@@ -43,19 +42,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
 - **Text:** nothing new, but no HotM page is in our recordings: tokens, tier and prices follow other mods and sit in [unproven-text.md](../unproven-text.md). One walk through every page comes first.
 - **Risk:** rules: none, nothing is clicked. Advice: our guide has the grid, the neighbour rule and one checked token plan ([guide](../game/guides/heart-of-the-mountain.md)); plans per job need a source each, or the formulas behind them. Say "a good order", never "the best". Ask Marc whether a plan at the tree counts as guidance or as progression.
 - **Later:** the same for the Heart of the Forest.
-
-### 14. Autopet rule check
-
-- **Evidence:** [August 2026](https://hypixel.net/threads/is-autopet-rule-even-useful-now-with-loadouts-pest-farming.6142631/): eight repliers, the asker bought rules before knowing how little they fit, a replier warns that rules conflict. [August 2025](https://hypixel.net/threads/how-do-yall-handle-pest-autopet-rules.5965763/): one rule keeps undoing another. [October 2025](https://hypixel.net/threads/fishing-pet-rule-help.5997927/): four repliers on a fishing rule. A search lists seven more threads of this kind since 2022. Two rules cost 21,000 Bits.
-- **We have:** the level and pet on each rule in the menu (`SlotLabels`), a check of the Griffin rules for Diana only (`DianaPetRules`), and a line when the wrong pet stays out (`PetCheck`), which waits for Autopet but knows no rules. No other mod checks rules in general.
-- **Build:**
-  1. Read the rules from the Autopet page: trigger, pet, held item, exceptions, disabled or not. Keep them per profile.
-  2. Beside that page, name only what is certain: a disabled rule, a pet you no longer own, two rules with the same trigger and different pets, exceptions that cancel each other out.
-  3. Name gaps from your own habits (`PetHabits` already learns them): "You fish with a Flying Fish, no rule equips it".
-  4. On the pet card's details: which rule swapped last, and "2 rules swapped 14 times in 5 minutes" when two of them fight.
-  5. The wrong-pet line names the rule that should have done it.
-- **Text:** the page with four rules is proven (hook thrown, area entered, slayer quest started, boss spawned, and the disabled line). Other triggers and the exceptions are not. An unknown trigger is shown as it is and never judged.
-- **Risk:** rules: none; it must never edit a rule or swap a pet. Nobody has shown which rule wins when two fire at once: say that they clash, not who wins.
 
 ### 15. Harp practice
 

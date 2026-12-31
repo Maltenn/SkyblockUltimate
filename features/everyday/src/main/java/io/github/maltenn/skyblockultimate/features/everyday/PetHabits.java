@@ -36,6 +36,11 @@ final class PetHabits {
         return pets.stream().anyMatch(pet::equalsIgnoreCase);
     }
 
+    /** The usual pet, once it was out in that many of the noted rounds. */
+    Optional<String> usual(int rounds) {
+        return usual().filter(name -> pets.stream().filter(name::equals).count() >= rounds);
+    }
+
     /** The pet used most there. Of two, the one used last. */
     Optional<String> usual() {
         var counts = new HashMap<String, Integer>();
