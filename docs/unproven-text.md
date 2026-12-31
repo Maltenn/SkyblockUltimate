@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 381 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 390 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 91 texts, 48 of them among the 72 that most players meet.
+14 stops, about 67 minutes. It can settle 93 texts, 50 of them among the 75 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -148,7 +148,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (58, 1 off by default)
+### Most active players, every week (61, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -166,6 +166,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
 | Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
+| Lost items | Icons in Create BIN Auction and Manage Auctions carry the id of the item itself | Put an item in Create BIN Auction, close it and run /sbu find with its name (`hub.lost_items`) | A listed item says last seen with you |
+| Lost items | The sale line names an item just as its tooltip does, with reforge and stars | Sell one reforged item to an NPC, run /sbu find with its name, buy it back (`hub.lost_items`) | The item says last seen, not sold to an NPC |
 | Wardrobe | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
 | Sack key | Materials of a recipe page as F7 takes them (no recipe page is recorded) | In a recipe page, hover a material and press F7 (`hub.sack_craft`) | F7 on a material asks for the wrong amount or does nothing |
 | Supercraft loss guard | The Supercraft button of a recipe page and its amount (reference mods only, no recipe page with it is recorded) | Open a recipe page with a Supercraft button and hover it while recording (`hub.sack_craft`) | No loss line and no stopped click on a losing craft |
@@ -175,6 +177,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
 | Shopping list | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
+| Wrong pet still out | Every Autopet trigger but a fishing hook, an area entered, a slayer quest and a slayer boss (skill XP, combat, a kill, a dungeon floor) | Hover every rule on the Autopet page while recording (`hub.autopet`) | Two rules with the same such trigger are not named |
 | Shorter chat messages | View Stash as a menu title | Type /viewstash with something in your stash (`hub.stash_summary`) | The stash reminder does not clear |
 | Reforge advice | 5,000 Coins on the reforge button | Put a sword into the Blacksmith and hover the button (`hub.reforge`) | No reforge cost |
 | Reforge advice | Stats of the 32 new reforges | Hover an item with one of them and compare the numbers (`hub.reforge`) | Wrong advice between two reforges |
@@ -211,12 +214,13 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (224, 10 off by default)
+### Regulars of one activity (230, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Shiny Pigs | A Shiny Pig lives 90 seconds (wiki) | Let one pig run out alone and compare the countdown (`hub.shiny_pigs`) | The countdown is off for your first pig |
 | Enchanted Clock | Greenhouse, and the longer names (Fann, Kat, The Forge) | Open the Enchanted Clock with the Greenhouse unlocked (`hub.enchanted_clock`) | The Greenhouse boost gets no own name on the card |
+| Your drop chances | The name a mob dies with is its name in the drop table, such as Ghost | Kill ten Ghosts and hover Sorrow in /sbu log (`hub.drop_odds`) | The collection log says nothing about your kills |
 | Tia's 9f relays | 9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done! | Do one relay job for Tia (`hub.tia_relays`) | No relay card and no chip order |
 | Profile viewer | Fishing Bag as the menu title, and page numbers such as (1/2) on Fishing and Potion Bag | Open the Fishing Bag and every page of the Potion Bag, then compare the net worth (`hub.profile_networth`) | The items of that bag are missing from your net worth |
 | Clock and events | Year of the Seal in year 534, Year of the Witch in year 536, each again after 12 years | Compare with the in-game calendar in those years (`hub.hud`) | The year event is announced in the wrong year |
@@ -234,6 +238,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Bazaar order check | The sell side only: title Confirm Sell Offer, button Sell Offer, line Selling: 64x Coal (BtrBz; the buy side is recorded) | Set up a sell offer at a tenth of the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped sell offer (never a wrong one) |
 | Cheaper enchanted books | The first lore line of Buy Instantly on a book page is its name and level, "Legion V" (only seen on other products) | Open an ultimate book in the Bazaar and hover Buy Instantly while recording (`hub.bulk_sell`) | No "Combine books" card beside a book |
+| Lost items | Confirm Donation and Salvage Items show the item itself, which is then gone from the inventory | Donate or salvage one item, then run /sbu find with its name (`hub.lost_items`) | The item says last seen, not donated or salvaged |
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
 | Storage search | Personal Vault with nothing in it stays without any item for a second | Empty the vault, close it, then search its last item (`hub.storage-search`) | An emptied vault keeps its old items in storage search |
 | Storage search | Title of the Huntaxe's own menu; only the word Huntaxe is known, from SkyOcean | Open your Huntaxe's own menu while recording, then search for the absorbed weapon (`hub.hunting-tools`) | The weapon absorbed by the Huntaxe is not found in /sbu storage |
@@ -251,9 +256,13 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
+| Minion planner | What a harvest brings: Sven and Copper (no source, not ranked), Cod, Salmon, Tropical Fish, Pufferfish, Squid, Sponge, Sunflower, Slime and Magma Cube | Empty one, come back after a day and compare with /sbu minions (`hub.minion_planner`) | Wrong coins a day for these minions |
+| Buy Alchemy and Carpentry | Crafting a Flawless gemstone gives Carpentry XP by the common rule, 3% of what an NPC pays for its ingredients | Craft one Flawless gemstone at a Crafting Table and look at the XP (`hub.skill_buyer`) | The crafts under Craft one first give no XP, or stand there although they do |
+| Buy Alchemy and Carpentry | Enchanted Cookie is not ranked: no usable source for its Alchemy XP and what an NPC pays for Adrenaline VI. Absorption VI, Rabbit III and Healing III have one source for the price | Brew three with an Enchanted Cookie and Glowstone Dust while recording, take them out and sell them to an NPC (`hub.skill_buyer`) | A brew that may be the cheapest is missing |
 | Inferno Minion | Rates of Chili, Vertex, Reaper Pepper and Apex, taken from the wiki | Collect a minion with Hypergolic fuel after a day and compare (`hub.inferno_minion`) | Wrong estimate |
 | Experiment profit | Superpairs (...), Chronomatron (...), Experimentation Table, You claimed the ... rewards! | Play one round of each experiment (`hub.experiment_profit`) | No experiment profit and no board marks |
 | Exp Sharing | Exp Sharing pet menu and its slots | Open Exp Sharing in the Pets menu with a pet in a slot (`hub.exp_share`) | The shared XP line is missing |
+| Wrong pet still out | You are not in the Garden. (the wiki names the exceptions, nobody has shown a line of them in the menu) | Give an Autopet rule two exceptions, not in two different islands, and hover it on the Autopet page (`hub.autopet`) | A rule whose exceptions cancel each other out is not named |
 | Wasted pet items | All Skills Growth Boost, All Skills Growth Super-Boost, Cretan Urn or Hephaestus Urn behind "Held Item:" | Hover a level 100 pet that holds an All Skills boost or an urn in /pets (`hub.kat_upgrade`) | No note that the item does nothing on a maxed pet |
 | Pet leveling profit | EXP Per Day, Will take, coins and bits on the confirm button | Open Fann's Training Slot menu (`hub.fann`) | No Fann card |
 | Stats Tuning | Strength: 34 in a template's lore (another menu writes +334 Intelligence) | Open Stats Tuning and hover a Load button (`hub.tuning`) | Templates show no points |
@@ -416,7 +425,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana's burrows | A spade cast shows no particles at all at a low /pq setting | Turn the particle setting down with /pq, cast the spade a few times far from any burrow, then set /pq extreme and cast again (`events.diana_spade`) | The hint to raise the particle setting does not come, or comes without a reason |
 | Diana's burrows | You dug out a Griffin Burrow! (1/4), Poof! You have cleared your griffin burrows!, ☠ You were killed by Minos Hunter. | Dig one chain, clear the burrows and die once (`events.diana_chains`) | Burrow marks and chains stay or vanish wrongly |
 | Diana odds | Chances of the creatures, taken from the wiki | Not shown in the game: compare many burrows (`events.diana_rates`) | Wrong odds |
-| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
+| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds and your drop chances ask for the stats menu |
 | Diana gear advice | Equip: [Lvl 100] Griffin, Held Item: Four-Eyed Fish, a rule with Griffin Burrow or Mythological Mob | Open the Autopet menu with a Griffin rule (`events.diana_gear`) | The Griffin rule is reported as missing |
 | Diana gear advice | Names on the Tracking page: Brain Food, Voidgloom Seraph, Beastslayer's Codex, Future Calories Talisman, Diana's Bookshelf; on Magic Find: Four-leaf Clover, Necron's Ladder, Diana's Bookshelf | Open Tracking, Flat Bonuses in your stats and compare the card (`events.diana_sources`) | A source you have is listed as still missing |
 | Diana profit | Wow! You dug out 1,000 coins! | Dig treasure burrows (`events.diana_loot`) | Coins are missing in Diana profit |
