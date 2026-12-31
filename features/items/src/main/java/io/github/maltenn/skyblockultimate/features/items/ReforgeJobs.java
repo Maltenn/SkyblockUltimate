@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
 import java.util.*;
 
-/** What reforge guides give each kind of piece, and what a stone does beyond its stats. Tables with their sources. */
+/** Which reforge suits each kind of piece, and what a stone does beyond its stats. Our own tables, with reasons. */
 final class ReforgeJobs {
     private static final List<String> TIERS = List.of("HOT_", "BURNING_", "FIERY_", "INFERNAL_");
 

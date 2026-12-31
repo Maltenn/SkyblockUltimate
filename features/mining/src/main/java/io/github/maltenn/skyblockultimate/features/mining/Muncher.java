@@ -56,7 +56,7 @@ public final class Muncher implements Feature {
     static final ValueKey<Boolean> SHOW = ValueKey.of(PREFIX + "show", Boolean.class);
     static final ValueKey<Long> FED_TOTAL = ValueKey.of(PREFIX + "fed_total", Long.class);
 
-    // Fossil Muncher wiki coordinates near the Onyx. Needs recording.
+    // Beside the Onyx: FOSSIL_MUNCHER_NPC in NotEnoughUpdates-REPO (MIT), commit ac01500e. Needs recording.
     private static final Vec3 NPC = new Vec3(-26.5, 125, 299.5);
     private static final List<Shape> LABEL = List.of(new Shape.Label(NPC, "Fossil Muncher", 0xff55aaff, true, true));
     private ValuePublisher<String> fossil, key, source, next;

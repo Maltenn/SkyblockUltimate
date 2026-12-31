@@ -32,19 +32,16 @@ The picture is loaded by the game's own skin manager from Minecraft's skin host,
 the game's own cache, as for any player or player head. The mod never asks the wiki for anything.
 
 **Sources and credit.**
-- The list of NPCs, where they live and which of them share a look: the
-  [Hypixel SkyBlock Wiki's list of NPCs](https://hypixelskyblock.minecraft.wiki/w/NPCs) (CC BY-NC-SA, link
-  from Marc). We take names only. The wiki shows 3D renders, not skin files. It does note skin ids on
-  its `File:` pages, but its robots.txt closes those pages and `api.php` to automated clients, so we do not
-  collect them. Its pictures were used to check the table by eye (every matched NPC, side by side).
-- The skin ids: the [NotEnoughUpdates item data repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
-  (MIT, notice in `npc-skins.LICENSE.txt` next to the table), commit `a8b83fa2`.
+- Names and skin ids: the [NotEnoughUpdates item data repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
+  (MIT, notice in `npc-skins.LICENSE.txt` next to the table), commit `ac01500e`.
+- 51 names of our own (`LOOKS` in the script): 20 are the source's NPCs under another title, 13 are vanilla villagers and
+  witches, 18 look like somebody the source has. The 18, and which NPCs have a new look (`OUTDATED`), were seen on pictures of the
+  [Hypixel SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki/w/NPCs) (CC BY-NC-SA): single facts. Until 2026-12-31 the list of
+  names was the wiki's; since then the script no longer reads it, and the table kept every NPC.
 - The skins are Hypixel's. No picture of any of these is in our repositories or our jar.
 
-**Coverage: 534 of the wiki's 665 names**, plus 45 the wiki's list does not have (Dante, Joyful Viking, ...).
-Of the 534, 471 are matched by name, 18 share the look of a matched NPC (the wiki draws them with the
-same picture), and 45 are vanilla villagers or witches, which wear no player skin: they get Hypixel's own
-villager and witch skins. **Not covered: 131.**
+**Not covered, as counted on 2026-12-19: 131 NPCs.** Vanilla villagers and witches wear no player skin: they get Hypixel's own
+villager and witch skins.
 - 16 have a new look since the data repository recorded theirs (Salesman, Karl, the four gem miners, Einary, ...;
   `OUTDATED` in the script).
 - About 30 are animals, other mobs or objects (piglins, golems, cats, Shania, Button, Plate): no player skin.

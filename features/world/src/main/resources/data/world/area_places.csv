@@ -5,9 +5,9 @@
 # one row for each name.
 # Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at
 # foot height: beside an NPC, just inside an area.
-# Baker is our own row, from the Minecraft Wiki; New Year Celebration and Spooky Festival are our names for the places
+# Baker is our own row: one position, read on the Minecraft Wiki. New Year Celebration and Spooky Festival are our names for the places
 # of Baker and Fear Mongerer.
-# The Bartender at the Combat Settlement is from the wiki.
+# The Bartender at the Combat Settlement is one more position read there.
 # The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is
 # the same in every lobby, not the structures.
 island,kind,name,places

@@ -3,21 +3,13 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import java.util.OptionalLong;
 
 /**
- * UNVERIFIED wiki data (docs/game/dungeons.md), not checked live. The wiki's isolated Mage F2
- * milestone 3 entry says 1M. Use the table's shared 20x damage threshold (2M).
+ * UNVERIFIED numbers of the Fandom wiki (Class Milestones, revision 486981; docs/game/dungeons.md), not checked live, worked
+ * out from the damage of each floor. The page's Mage F2 milestone 3 says 1M, against its own pattern: ours is 2M.
  */
 final class MilestoneTargets {
     private static final long[] DAMAGE = {60_000, 100_000, 150_000, 250_000, 350_000, 500_000, 750_000};
-    // Class milestones table in docs/game/dungeons.md, Healer columns 1, 2, 3 and 9.
-    private static final long[][] HEALER = {
-            {300, 1_200, 4_800, 36_000},
-            {500, 2_000, 8_000, 60_000},
-            {750, 3_000, 12_000, 90_000},
-            {1_250, 5_000, 20_000, 150_000},
-            {1_750, 7_000, 28_000, 210_000},
-            {2_500, 10_000, 40_000, 300_000},
-            {3_750, 15_000, 60_000, 450_000}
-    };
+    /** What a Healer heals for milestones 1, 2, 3 and 9: a 200th of the floor's damage, times these. */
+    private static final int[] HEALER = {1, 4, 16, 120};
 
     /** Tank and Healer on Master floors: rounded wiki numbers, the even floors halfway between, none of it checked live. */
     static boolean estimated(String floor, DungeonClass cls) {
@@ -34,7 +26,7 @@ final class MilestoneTargets {
             if (master) return step == 1 || step == 2 ? OptionalLong.of((17_000L + i * 2_000) * (step == 1 ? 1 : 4))
                     : OptionalLong.empty();
             if (step < 0 || step > 2 && step != 8) return OptionalLong.empty();
-            return OptionalLong.of(HEALER[i][step == 8 ? 3 : step]);
+            return OptionalLong.of(DAMAGE[i] / 200 * HEALER[step == 8 ? 3 : step]);
         }
         long base = master ? 850_000 + i * 100_000 : DAMAGE[i];
         if (cls == DungeonClass.TANK) {
