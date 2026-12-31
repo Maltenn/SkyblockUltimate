@@ -289,17 +289,29 @@ public final class CoordShare implements Feature {
                 .onClick(this::keep).build();
     }
 
+    /** A longer note would make the scoreboard above as wide as the note. */
+    private static final int NOTE = 20;
+
+    static String cut(String note) {
+        if (note.length() <= NOTE) return note;
+        // At a word, so that no half word stands there.
+        int word = note.lastIndexOf(' ', NOTE - 1);
+        return note.substring(0, word >= NOTE / 2 ? word : NOTE - 1).stripTrailing() + "…";
+    }
+
     private record Card(int count, List<Row> rows, boolean keep) {
         Element render(boolean hovered) {
             List<Element> body = new ArrayList<>();
             for (Row row : rows) {
+                // What and which way. Who shared it stands in chat and at the mark in the world.
                 String bearing = row.bearing();
-                body.add(Ui.columns(row.sender(), Ui.value(row.note()), Ui.value(bearing.isEmpty() ? "" : bearing.substring(3)),
-                        Ui.value(TimeText.clock(row.seconds()) + " left" + (row.kept() ? " · kept" : ""),
-                                row.kept() ? Tone.SUCCESS : row.seconds() <= 10 ? Tone.WARNING : Tone.NEUTRAL)));
+                body.add(Ui.row(row.note().isBlank() ? row.sender() : cut(row.note()),
+                        row.kept() ? "Kept" : bearing.isEmpty() ? TimeText.clock(row.seconds()) + " left" : bearing.substring(3),
+                        row.kept() ? Tone.SUCCESS : Tone.NEUTRAL));
             }
+            if (count > rows.size()) body.add(Ui.hint("+" + (count - rows.size()) + " more"));
             if (hovered && keep) body.add(Ui.hint("Click: keep newest as a waypoint"));
-            return Ui.card(Ui.header("Shared spots", TimeText.more(count - rows.size())), body);
+            return Ui.card(Element.EMPTY, body);
         }
     }
 }

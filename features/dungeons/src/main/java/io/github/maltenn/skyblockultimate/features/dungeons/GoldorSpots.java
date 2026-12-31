@@ -81,7 +81,8 @@ final class GoldorSpots {
         for (var spot : spots) {
             var kind = spot.mark.kind;
             shapes.add(new Shape.Outline(Box.around(spot.position, 1, 1), kind.color, false, false));
-            shapes.add(new Shape.Label(spot.position.add(0, 0.6, 0), spot.mark.name(section), kind.color, false, true));
+            // Which one it is helps to share them out; "Terminal" alone the game's own tag says already.
+            if (spot.mark.place != null) shapes.add(new Shape.Label(spot.position.add(0, 0.6, 0), spot.mark.name(section), kind.color, false, true));
         }
         return shapes;
     }

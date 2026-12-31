@@ -2444,7 +2444,7 @@ becomes the baseline. Only increases above it show as a bonus.
 
 Under `combat.stacks.`, `stacks` and `ferocity` show their respective rows by default.
 `full_alert` (off) announces reaching max once until a drop, with a ping if `sound`
-(on) is enabled. `dropping_alert` (on) warns once at max with `warn_seconds` left
+(on) is enabled. `dropping_alert` (off, since it came 38 times in three hours of slayers) warns once at max with `warn_seconds` left
 (default 1.5, range 0.5–4). `lost_alert` (off) announces a drop from at least three
 to zero. `baseline_seconds` defaults to 30 and accepts 5–300.
 
@@ -2472,7 +2472,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 
 - HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
   progress are on the sidebar, so the card leaves them out. It is quiet until something matters: the boss within 5 kills (or your
-  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit show after the quest.
+  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit wait for the details key.
   The rest (boss health, average time from quest start to kill, profit per hour, last drop, RNG meter, slayer level)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
@@ -3425,15 +3425,16 @@ survives warps. Extra Stats can show the measured time. No game text, equipment 
 - On by default while fishing, and stays active while creatures are tracked. Skips Dungeons
   and Kuudra. Every species marked rare in the catch catalog qualifies. Lower `min_rarity`
   from `legendary` to include more species. Raising it never excludes a marked rare.
-- Each visible body gets a box with its name, health and estimated time left. Yours stand
-  out at full brightness. Others have half opacity and an “· other” label. Neither boxes nor
+- Each visible body gets an outline; its own name tag says name and health. Immune, shield and the last minute are written over it
+  with every mark style, the name only with "Outline and name". Yours stand
+  out at full brightness. Others have half opacity. Neither boxes nor
   labels show through walls. The **Rare** card lists up to four, yours first, then nearest. It, the Golden Fish, the
   Slugfish and the Totem cards take turns in the fishing tracker’s place, in that order.
 - Ownership is an estimate. After your catch line, the nearest new matching creature within
   12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
   this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
   alerts still come from `fishing.sea_creatures`.
-- `immune 4s` in front of the health, `Immune 4s` on the card: this boss takes no damage yet, so save the big hit. Fourteen species
+- `Immune 4s` over the creature and on the card: this boss takes no damage yet, so save the big hit. Fourteen species
   have it for five seconds after they appear: Blue Ringed Octopus, Wiki Tiki, Great White Shark, Yeti, Phantom Fisher,
   Grim Reaper, Fiery Scuttler, Thunder, Abyssal Miner, Nessie, Loch Emperor, Frog Prince, Silkbreeze and Giant Isopod
   (Feesh `SeaCreatures.kt`, which calls it not fully exact). It shows only when the spawn was seen: your own catch, or
@@ -3942,7 +3943,7 @@ TODO for platform after #267 — add `hud.fishing.species` (“Species”) to th
 The Crimson Isle fishing card shows the next Odger rank, the easiest missing fish by base
 chance (special conditions last), and the nearest guarantee among fish already caught. Green
 letters mark caught tiers and the warning colour marks the tier to aim for. The card appears
-while fishing is active or the bobber is in lava. The full 18 × 4 grid beside Trophy Fish
+while fishing is active or the bobber is in lava. The panel beside Trophy Fish names the six likeliest fish that still count for the next rank and
 also works through the Abiphone. The panel appears on menus with a Fillet Trophy Fish button too.
 
 Slot marks and the panel share one menu check until a new snapshot arrives or the title or
@@ -6412,7 +6413,7 @@ inside the Hub changes server. There is no terrain penalty map.
 
 Under `world.diana_burrows.`, `outline`, `beams`, `numbers` and
 `hud` start on, `mark` ([marks](marks.md)) with the name. `line` and `filled` start off. Beams appear beyond
-`beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
+`beam_distance` (8 blocks, 0–64). Only the next burrow has a beam; `beams_all` (off) gives every one its own. `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
 `alert` enables a local notice once per find, at most every two seconds.

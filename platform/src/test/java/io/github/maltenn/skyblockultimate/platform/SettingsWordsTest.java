@@ -212,8 +212,8 @@ class SettingsWordsTest {
     void onlyWhatMattersStartsWithAName() {
         List<String> named = rows(SettingsCatalog.Kind.OPTION).stream().map(SettingsCatalog.Row::setting)
                 .filter(s -> MarkStyle.is(s) && MarkStyle.named((String) s.defaultValue())).map(s -> s.id().value()).sorted().toList();
-        assertEquals(List.of("combat.trevor.mark", "combat.vanquisher.mark", "dungeons.door_keys.mark", "dungeons.livid.mark",
-                "dungeons.secret_tracker.mark", "fishing.rare_highlight.mark", "foraging.queen_ant.mark", "mining.compass.mark",
+        assertEquals(List.of("combat.trevor.mark", "dungeons.door_keys.mark", "dungeons.livid.mark",
+                "dungeons.secret_tracker.mark", "foraging.queen_ant.mark", "mining.compass.mark",
                 "mining.goblins.mark", "mining.metal.mark", "mining.mineshaft_marks.mark", "mining.puzzler.mark",
                 "mining.treasure_chests.mark", "world.diana_burrows.mark", "world.diana_rare.mark", "world.enigma_souls.mark",
                 "world.hoppity_eggs.guess_mark", "world.rift_buttons.mark"), named);

@@ -229,9 +229,12 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         Tier best = best(line);
         boolean half = values.get(SlayerLevel.SLASHED).orElse(false);
         boolean cheaper = cheaper();
-        for (int i = 1; i <= line.maxTier(); i++) {
+        // Nobody goes for a level with thousands of the lowest bosses: the two highest open tiers and the best one.
+        int shown = 0;
+        for (int i = line.maxTier(); i >= 1; i--) {
             Tier tier = new Tier(line, i);
-            if (locked.contains(tier)) continue;
+            if (locked.contains(tier) || shown >= 2 && !tier.equals(best)) continue;
+            shown++;
             long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
             long cost = count * tier.cost() * (half ? 50 : 100) * (cheaper ? 96 : 100) / 10_000;
             long time = feature.seconds(count);

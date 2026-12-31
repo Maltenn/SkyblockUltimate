@@ -199,8 +199,8 @@ class SlayerRewardsTest {
         advance(3);
         assertTrue(gaps.isEmpty());
         advance(1);
-        assertEquals(List.of("No slayer quest · visit Maddox · claim Wolf levels"),
-                alerts.stream().filter(s -> s.startsWith("No slayer quest")).toList());
+        assertEquals(List.of("Talk to Maddox · no slayer quest · claim Wolf levels"),
+                alerts.stream().filter(s -> s.startsWith("Talk to Maddox")).toList());
         advance(6);
         assertEquals(List.of(Map.of("boss", "Sven Packmaster IV", "island", "hub",
                 "reason", "slain", "rewards", true)), gaps);
@@ -260,11 +260,11 @@ class SlayerRewardsTest {
         chat("There is no reception in here!");
         chat("SLAYER QUEST CANCELLED!");
         advance(4);
-        assertEquals("No slayer quest · visit Maddox", alerts.getLast());
+        assertEquals("Talk to Maddox · no slayer quest", alerts.getLast());
         island("combat_1");
         chat("SLAYER QUEST FAILED!");
         advance(4);
-        assertEquals("No slayer quest · visit Maddox", alerts.getLast(), "The offer in chat is the only line");
+        assertEquals("Talk to Maddox · no slayer quest", alerts.getLast(), "The offer in chat is the only line");
         assertEquals("button [SBU] No slayer quest [Call Maddox]", harness.alerts().getLast());
         assertTrue(SlayerRewards.content(values).toString().contains(Ui.row("Phone", "Ready", Tone.SUCCESS).toString()));
         settings.set(SlayerRewards.HUD, false);
@@ -280,7 +280,7 @@ class SlayerRewardsTest {
         chat("SLAYER QUEST FAILED!");
         assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add), "Not before the quest is missed");
         advance(4);
-        assertTrue(alerts.stream().noneMatch(line -> line.startsWith("No slayer quest")), alerts.toString());
+        assertTrue(alerts.stream().noneMatch(line -> line.contains("slayer quest")), alerts.toString());
         advance(1);
         assertEquals(HelpRegistry.Result.SENT, help.press(sent::add));
         assertEquals(HelpRegistry.Result.NOTHING, help.press(sent::add));

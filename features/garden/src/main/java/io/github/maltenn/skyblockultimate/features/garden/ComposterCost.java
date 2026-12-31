@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -82,7 +83,10 @@ public final class ComposterCost implements Feature {
     private final ComposterLevels levels = new ComposterLevels();
     private Values values;
     private Prices prices;
+    private static final Setting<Boolean> GARDEN_CARD = Setting.toggle("garden.hud.enabled", true);
+
     private Settings settings;
+    private Hud hud;
     private Alerts alerts;
     private Triggers triggers;
     private Element panel = Element.EMPTY;
@@ -110,6 +114,7 @@ public final class ComposterCost implements Feature {
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
+        hud = context.service(Hud.class);
         triggers = context.service(Triggers.class);
         cheapestMatter = context.own(values.publish(CHEAPEST_MATTER));
         cheapestFuel = context.own(values.publish(CHEAPEST_FUEL));
@@ -325,7 +330,9 @@ public final class ComposterCost implements Feature {
         } else if (warning && !sent.low) {
             lowSent(true);
             triggers.fire(Id.of("garden.composter_running_low"), Map.of("minutes", seconds / 60, "limit", run.limit()));
-            alert("Composter low on " + run.limit());
+            // The Garden card says it from now on until it is filled: the same in chat is once too often.
+            if (settings.get(GARDEN_CARD) && hud.switchedOn(Id.of("garden.hud"))) alerts.sound(Alerts.Sound.BELL);
+            else alert("Composter low on " + run.limit());
         }
     }
 

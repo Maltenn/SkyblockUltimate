@@ -104,7 +104,7 @@ final class KuudraOverviewCard {
         } else {
             r.get(KuudraPriority.PICKUP).map(CrateSpot::parse).ifPresent(s -> rows.add(Ui.row("Next crate", s.label)));
             nearest(r, rows, "Nearest crate");
-            if (rows.isEmpty()) rows.add(Ui.line(objective));
+            if (rows.isEmpty() && fact(r, "supplies").isEmpty()) rows.add(Ui.line(objective));
         }
         positive(r, rows, KuudraSupplies.PILES, "Piles", "");
     }

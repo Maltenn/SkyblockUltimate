@@ -115,6 +115,8 @@ class VanquisherTest {
         assertEquals(1, spawned.size());
         assertEquals("yours", spawned.getFirst().get("owner"));
         assertTrue(game.alerts().contains("card Vanquisher: You spawned it"));
+        assertEquals(1, shapes().size(), "its own name tag stands over it");
+        game.kernel().settings().set(Vanquisher.MARK, "name");
         assertEquals(2, shapes().size());
         var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         var label = assertInstanceOf(Shape.Label.class, shapes().getLast());

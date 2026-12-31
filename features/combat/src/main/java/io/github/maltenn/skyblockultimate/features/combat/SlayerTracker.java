@@ -464,8 +464,8 @@ public final class SlayerTracker implements Feature {
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }
         SlayerWrong.rows(rows, values);
-        // During a quest only what to do now: the counts wait for its end or for the details key.
-        boolean counts = details || boss.isEmpty();
+        // Only what to do now. The counts wait for the details key: after a quest they followed the player to other islands.
+        boolean counts = details;
         if (counts && (session > 0 || rate > 0)) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
                 Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
         String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";

@@ -16,11 +16,12 @@ final class PartyFinderPanel {
             ValueReader values) {
         var rows = new ArrayList<Element>();
         long minimum = settings.get(PartyFinder.MIN_LEVEL);
+        // The game's own tooltip beside this names everybody: only who is too low or known gets a line here.
         for (var member : party.members()) {
             var role = member.role();
-            rows.add(Ui.row(member.player(), Span.of(role.display, ColorRef.rgb(role.tint & 0xFFFFFF)),
-                    Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
             String known = PlayedBefore.known(values, member.player());
+            if (member.level() < minimum || !known.isEmpty()) rows.add(Ui.row(member.player(), Span.of(role.display, ColorRef.rgb(role.tint & 0xFFFFFF)),
+                    Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
             if (!known.isEmpty()) rows.add(Ui.line(known));
         }
         if (verdict.copies() > 0) {
@@ -45,7 +46,6 @@ final class PartyFinderPanel {
         if (!missing.isEmpty()) rows.add(Ui.line(missing));
         String gear = settings.get(NextFloor.GEAR) ? values.get(GearNotes.KEY).map(notes -> notes.of(party.floor())).orElse("") : "";
         if (!gear.isEmpty()) rows.add(Ui.chip(gear, Tone.WARNING));
-        if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
         if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Fixed group", Tone.NEUTRAL));
         // The leader is one of the rows, so the title is the floor; a listing without its members keeps the name.

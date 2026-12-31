@@ -32,7 +32,7 @@ public final class TickTimers implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
     public static final Setting<Boolean> CYCLE_SOUND = Setting.toggle(ID + ".cycle_sound", false).more();
     public static final Setting<Boolean> GOLDOR_WARN_SOUND = Setting.toggle(ID + ".goldor_warn_sound", false).more();
-    public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "both", "ticks", "seconds", "both");
+    public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "seconds", "ticks", "seconds", "both");
     public static final Setting<Long> WARN_TICKS = Setting.wholeNumber(ID + ".warn_ticks", 0, 0, 40);
     public static final Setting<Long> STORM_CYCLE = Setting.wholeNumber(ID + ".storm_cycle_ticks", 20, 5, 100);
     public static final Setting<Long> LIGHTNING_TICKS = Setting.wholeNumber(ID + ".lightning_ticks", 520, 20, 1200);
@@ -363,16 +363,18 @@ public final class TickTimers implements Feature {
             boolean last = card.crushes == 2;
             body.add(Ui.row("Crushed", card.crushes + (last ? " · last pillar" : ""), last ? Tone.WARNING : Tone.NEUTRAL));
         }
-        lagRow(body, "Server lag", card.lag, details);
-        if (card.summarized) lagRow(body, "Run lag", card.run, details);
-        // An exact count needs no word; an estimate says so beside its "~".
-        if (card.source != Source.EXACT) body.add(Ui.hint("Estimated"));
+        // Nobody can act on lag in a fight, and the end of the run names what it cost.
+        if (details) {
+            lagRow(body, "Server lag", card.lag);
+            if (card.summarized) lagRow(body, "Run lag", card.run);
+        }
+        // An estimate has its "~"; the details say what that means.
+        if (details && card.source != Source.EXACT) body.add(Ui.hint("Estimated"));
         return Ui.card(Ui.header(label, Ui.value(text, soon ? Tone.WARNING : Tone.NEUTRAL)), body);
     }
 
-    /** Under a second of lag moves no timing the player could feel. */
-    private static void lagRow(List<Element> body, String label, Double value, boolean details) {
-        if (value == null || !details && value < 1) return;
+    private static void lagRow(List<Element> body, String label, Double value) {
+        if (value == null) return;
         body.add(Ui.row(label, SplitTime.signed(Math.round(value * 10) * 100, false, "−") + "s",
                 value >= 1 ? Tone.DANGER : value >= .3 ? Tone.WARNING : Tone.NEUTRAL));
     }

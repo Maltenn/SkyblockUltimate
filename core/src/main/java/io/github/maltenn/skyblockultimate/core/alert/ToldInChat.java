@@ -16,6 +16,8 @@ final class ToldInChat {
     private static final Pattern NOT_LETTERS = Pattern.compile("[^\\p{L}]+");
     /** News comes from a line at once, or a few ticks later. */
     private static final long JUST_NOW = 1_500_000_000L;
+    /** A line that said all of it still stands at the bottom of the chat, also for a reminder that waited a little. */
+    private static final long STILL_THERE = 6_000_000_000L;
     /** The same news again, such as the count of a stack that goes on falling. */
     private static final long AGAIN = 5_000_000_000L;
     private static final int LINES = 12;
@@ -63,7 +65,8 @@ final class ToldInChat {
                 case NEWS -> age < AGAIN && line.feature().equals(feature) && words(line.text()).equals(words(text));
                 // A line of the feature itself: one word in common is enough to know it is about the same thing.
                 case OWN -> age < JUST_NOW && line.feature().equals(feature) && shared(about, line) > 0;
-                case SERVER -> age < JUST_NOW && !about.isEmpty() && shared(about, line) * 2 > about.size();
+                case SERVER -> age < STILL_THERE && !about.isEmpty()
+                        && (age < JUST_NOW ? shared(about, line) * 2 > about.size() : shared(about, line) == about.size());
             };
             if (said) {
                 return false;

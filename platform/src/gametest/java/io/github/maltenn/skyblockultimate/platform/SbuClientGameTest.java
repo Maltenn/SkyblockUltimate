@@ -372,6 +372,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("item_card_parts", 12, () -> new ItemCardPartsGameTest(context, world, mod, this::check).run()),
                 new Section("notices_privacy", 45, () -> new NoticesGameTest(context, world, mod, this::check).run()),
                 new Section("quiet_screen", 40, () -> new QuietScreenGameTest(context, world, mod, this::check).run()),
+                new Section("in_play", 200, () -> new InPlayGameTest(context, world, mod, this::check).run()),
                 new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()),
                 new Section("warp_wipe", 40, () -> new WarpWipeGameTest(context, world, mod, this::check, report::add).run()));
     }

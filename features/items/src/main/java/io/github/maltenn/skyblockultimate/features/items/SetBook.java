@@ -278,8 +278,11 @@ final class SetBook {
         return match.matches() ? match.group("pet") : pet;
     }
 
+    /** Room for a whole piece with its reforge, stars and pet: the panel leaves the stars out and wraps the rest. */
+    private static final int LABEL = 64;
+
     static String shorten(String text) {
-        return text.codePointCount(0, text.length()) <= 40 ? text : text.substring(0, text.offsetByCodePoints(0, 39)) + "…";
+        return text.codePointCount(0, text.length()) <= LABEL ? text : text.substring(0, text.offsetByCodePoints(0, LABEL - 1)) + "…";
     }
 
     // v1;KIND,pages,favourite:favourite;number,state,page,label,icon,pet;... (text is URL-escaped).

@@ -15,7 +15,16 @@ class ToldInChatTest {
         assertFalse(told.news("items.cookie_bits", "Booster Cookie · ends in 6 hours"));
         assertTrue(told.news("mining.forge", "Forge ready · Cookie"), "one word of the detail is not the news");
         now += 2_000_000_000L;
-        assertTrue(told.news("items.cookie_bits", "Booster Cookie · ends in 6 hours"), "that line is long gone");
+        assertTrue(told.news("items.cookie_bits", "Booster Cookie low · ends in 6 hours"), "after a moment one word more is news");
+    }
+
+    @Test
+    void aReminderThatWaitedIsNotSaidUnderTheSameWords() {
+        told.server("   » Talk to Maddox to claim your Zombie Slayer XP!");
+        now += 4_000_000_000L;
+        assertFalse(told.news("combat.slayer_rewards", "Talk to Maddox · no slayer quest"));
+        now += 3_000_000_000L;
+        assertTrue(told.news("combat.slayer_rewards", "Talk to Maddox · no slayer quest"), "that line is long gone");
     }
 
     @Test

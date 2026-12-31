@@ -83,7 +83,6 @@ public final class Bestiary implements Feature {
     private Subscription timer;
     private List<String> lastLines;
     private boolean identified;
-    private boolean widgetSeen;
     private Menu menu;
     private BestiaryPage page;
     private Element panel;
@@ -169,7 +168,6 @@ public final class Bestiary implements Feature {
 
     private void resetSession() {
         pace = new PaceBook();
-        widgetSeen = false;
         lastLines = null;
         menu = null;
         page = null;
@@ -246,7 +244,6 @@ public final class Bestiary implements Feature {
             pace.missing();
         } else {
             if (lines.equals(lastLines)) return;
-            widgetSeen = true;
             lastLines = List.copyOf(lines);
             long now = clock.millis();
             for (var line : BestiaryTab.read(lines)) {
@@ -303,7 +300,7 @@ public final class Bestiary implements Feature {
         var ranked = BestiaryRank.first(settings.get(ROWS).intValue(), memory.all(), settings.get(SORT), rates,
                 settings.get(HIDE_LOCKED));
         panel = new BestiaryPanel(page, plan, ranked, Map.copyOf(rates),
-                memory.milestone(), memory.all().isEmpty(), widgetSeen, now, picks.names()).render();
+                memory.milestone(), memory.all().isEmpty(), now, picks.names()).render();
         panelSecond = now / 1000;
         panelHasPace = !rates.isEmpty() || pace.focus(now).isPresent();
     }

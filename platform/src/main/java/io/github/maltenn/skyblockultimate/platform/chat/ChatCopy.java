@@ -23,9 +23,10 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -140,7 +141,7 @@ public final class ChatCopy {
         }
     }
 
-    /** Use the game's transformed glyph bounds, accepting plain glyphs as well as clickable styles. */
+    /** The line under the pointer, wherever on it: clickable or plain. */
     private static final class Hit extends ActiveTextCollector.ClickableStyleFinder {
         private final Font font;
         private final float mouseX;
@@ -157,9 +158,11 @@ public final class ChatCopy {
         @Override
         public void accept(TextAlignment alignment, int x, int y, Parameters params, FormattedCharSequence text) {
             if (sequence != null) return;
+            // The whole line counts, not only its letters: a click between two of them copied nothing.
+            if (params.scissor() != null && !params.scissor().containsPoint((int) mouseX, (int) mouseY)) return;
             int left = alignment.calculateLeft(x, font, text);
-            var state = new GuiTextRenderState(font, text, params.pose(), left, y, -1, 0, true, true, params.scissor());
-            ActiveTextCollector.findElementUnderCursor(state, mouseX, mouseY, style -> sequence = text);
+            var at = params.pose().invert(new Matrix3x2f()).transformPosition(mouseX, mouseY, new Vector2f());
+            if (at.x >= left && at.x < left + font.width(text) && at.y >= y && at.y < y + font.lineHeight) sequence = text;
         }
     }
 }

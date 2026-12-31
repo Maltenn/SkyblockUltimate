@@ -23,6 +23,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -133,7 +135,9 @@ public final class Loadouts implements Feature {
             if (book.favourite(LOADOUTS, info.number())) number += " ★";
             Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS : Tone.NEUTRAL;
             String text = info.number() == last && info.label().isEmpty() ? "Last equipped" : SetShelf.label(info);
-            rows.add(Ui.row(number, text, tone));
+            // From the left: a long name then goes on below its own start, also beside a wide menu.
+            rows.add(Ui.flat(Span.of(number + "  ", ThemeTokens.HUD_LABEL),
+                    Span.of(brief(text), info.state() == State.EQUIPPED ? tone.color() : ThemeTokens.TEXT)));
         }
         if (entries.size() > limit) rows.add(Ui.hint("+" + (entries.size() - limit) + " more"));
         if (book.pages(LOADOUTS) > 1 && entries.stream().map(SetInfo::page).distinct().count() == 1) {
@@ -141,6 +145,13 @@ public final class Loadouts implements Feature {
         }
         return Ui.card(Ui.header(last == 0 ? "Loadouts" : "Loadouts · ✓ Last equipped"), rows);
     }
+
+    /** "Ancient Burning Crimson Helmet ✪✪✪✪✪ · Scatha" without the word every line has and the stars. */
+    static String brief(String label) {
+        return NOISE.matcher(label).replaceAll("");
+    }
+
+    private static final java.util.regex.Pattern NOISE = java.util.regex.Pattern.compile(" Helmet\\b|(?: ?[✪✦➊-➓⚚\\p{Co}])+(?= ·|$)");
 
     static Element content(ValueReader values) {
         var armor = values.get(Wardrobe.SLOT);
