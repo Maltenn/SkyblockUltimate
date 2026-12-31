@@ -316,6 +316,23 @@ class CleanRulesTest {
         }
     }
 
+    /** One seller's typing error is no reason to give an item away. */
+    @Test
+    void aLowestBinFarBelowTheUsualOneDecidesNothing() {
+        prices.lowestBin("ASPECT_OF_THE_END", 50_000).averageBin("ASPECT_OF_THE_END", 40e6, 40e6).cleanBin("ASPECT_OF_THE_END", 50_000, 12);
+        is(CHECK, "Price far below usual", judge(plain("ASPECT_OF_THE_END", "SWORD")));
+        var entry = new MuseumEntry("ASPECT_OF_THE_END", "WEAPONS", "NOVICE", 5, Optional.empty(), Optional.empty(), List.of(), false, false);
+        needs = new MuseumNeeds(Set.of("ASPECT_OF_THE_END"), new MuseumChains(List.of(entry)));
+        is(CHECK, "Price far below usual", judge(plain("ASPECT_OF_THE_END", "SWORD")));
+        needs = null;
+        salvageable.add("SKELETON_LORD_HELMET");
+        prices.lowestBin("SKELETON_LORD_HELMET", 5_000).averageBin("SKELETON_LORD_HELMET", 3e6, 3e6).cleanBin("SKELETON_LORD_HELMET", 5_000, 12);
+        var drop = gear(item("SKELETON_LORD_HELMET", "DUNGEON HELMET", 0, false, Map.of("baseStatBoostPercentage", 31)), "a");
+        is(CHECK, "Price far below usual", judge(drop));
+        prices.valuation(Valuation.NPC);
+        assertNotEquals(SALVAGE, judge(drop).group());
+    }
+
     @Test
     void dungeonDropsAreSalvagedUnlessSpecial() {
         salvageable.add("SKELETON_GRUNT_HELMET");

@@ -198,7 +198,7 @@ final class CleanRules {
         long watched = known.age().apply(held).watched();
         String why = spare ? "You don't need it" : two ? "You have another one"
                 : watched >= WATCHED ? "Not used in " + watched + " days of playing" : "";
-        var salvage = salvage(item, sale.coins(), why);
+        var salvage = salvage(item, npc || sale.coins() <= 0 ? sale.coins() : Math.max(sale.coins(), usual(item)), sale.coins(), why);
         if (salvage.isPresent()) return salvage.get();
         if (npc) return sale.to(Group.KEEP, "Can't be bought back");
         if (sale.coins() <= 0) return sale;
@@ -241,7 +241,7 @@ final class CleanRules {
         int listed = known.prices().cleanBin(plain).map(Prices.CleanBin::listings).orElse(0);
         String weak = usual.isEmpty() && listed < LISTINGS ? "Hardly any for sale"
                 : usual(price.key()).filter(coins -> ask > coins * JUMP && price.basis() == ListingPrice.Basis.LOWEST).isPresent()
-                        ? "Price far above usual" : "";
+                        ? "Price far above usual" : usual.filter(coins -> coins > ask * JUMP).isPresent() ? "Price far below usual" : "";
         return new Verdict(weak.isEmpty() ? Group.LIST : Group.CHECK, weak, left * held.count(), List.copyOf(facts));
     }
 
@@ -249,6 +249,11 @@ final class CleanRules {
         var usual = known.prices().averageBin(key, 3);
         if (usual.isEmpty()) usual = known.prices().averageBin(key, 1);
         return usual.isPresent() && usual.getAsDouble() > 0 ? Optional.of(usual.getAsDouble()) : Optional.empty();
+    }
+
+    /** What copies like it mostly cost, 0 when nobody knows. */
+    private double usual(SkyblockItem item) {
+        return usual(known.prices().upgradedKey(item)).or(() -> usual(known.prices().exactKey(item))).orElse(0.0);
     }
 
     /** What speaks for a use nobody has seen: upgrades, a job, a set. */
@@ -313,13 +318,15 @@ final class CleanRules {
         return false;
     }
 
-    private Optional<Verdict> salvage(SkyblockItem item, double coins, String why) {
+    /** @param value what it is worth when nobody asks an odd price, {@code coins} what a sale leaves now */
+    private Optional<Verdict> salvage(SkyblockItem item, double value, double coins, String why) {
         if (!known.upgrades().salvageable(item.id())) return Optional.empty();
         // A drop without a price is no cheap drop. Without a market of their own, what others pay still tells a rare one.
-        var value = coins > 0 && !npc ? OptionalDouble.of(coins) : npc ? known.prices().value(item) : OptionalDouble.empty();
+        var worth = npc ? known.prices().value(item) : value > 0 ? OptionalDouble.of(value) : OptionalDouble.empty();
+        if (npc && worth.isPresent()) worth = OptionalDouble.of(Math.max(worth.getAsDouble(), usual(item)));
         boolean drop = item.attribute("baseStatBoostPercentage").isPresent();
         if (!drop && why.isEmpty()) return Optional.empty();
-        return SalvageVerdict.judge(item, value, known.salvage()).filter(verdict -> verdict.kind() == SalvageVerdict.Kind.SAFE)
+        return SalvageVerdict.judge(item, worth, known.salvage()).filter(verdict -> verdict.kind() == SalvageVerdict.Kind.SAFE)
                 .map(verdict -> npc && why.isEmpty() ? new Verdict(Group.CHECK, "A plain drop, no use seen yet", 0, List.of())
                         : new Verdict(Group.SALVAGE, why.isEmpty() ? "A plain drop" : why, 0, coins > 0 && !npc
                         ? List.<String[]>of(fact("Sold you keep", coins)) : List.of()));
@@ -363,8 +370,9 @@ final class CleanRules {
     /** What a piece would sell for, 0 when nobody can buy it, below 0 when it could be sold but has no price. */
     private double resale(Held held) {
         if (npc || bound(held) || !known.upgrades().auctionable(held.id()).orElse(true)) return 0;
-        double coins = MuseumTooltip.resale(held.item().orElseThrow(), known.prices(), known.upgrades());
-        return coins > 0 ? coins : -1;
+        var item = held.item().orElseThrow();
+        double coins = MuseumTooltip.resale(item, known.prices(), known.upgrades());
+        return coins > 0 ? Math.max(coins, usual(item)) : -1;
     }
 
     /** Not in use, not kept, nothing put into it and nothing special about it. */
