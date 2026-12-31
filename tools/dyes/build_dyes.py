@@ -5,10 +5,12 @@
     python3 -I tools/dyes/build_dyes.py <path to NotEnoughUpdates-REPO> --check  fail when they are out of date
 
 Written: features/everyday/src/main/resources/data/everyday/dyes.tsv and dye_sources.tsv. Edit the tables below, not
-the files. docs/dyes.md says where the numbers come from and what the columns mean; dyes.LICENSE.txt holds the notice
-for NotEnoughUpdates-REPO (MIT), from which only the list of sea creatures that drop a dye is taken.
+the files. docs/dyes.md says what the columns mean, and SAID below where every chance comes from; dyes.LICENSE.txt holds
+the notices for NotEnoughUpdates-REPO (MIT) and DyeAddons (Apache-2.0). hypixelskyblock.minecraft.wiki is no source: its
+licence forbids commercial use. A chance without a usable source is left out, never guessed.
 
-Every id, name and color is compared with NotEnoughUpdates-REPO, and a dye that is new there stops the build.
+Every id, name and color is compared with NotEnoughUpdates-REPO, a dye that is new there stops the build, and so does a
+chance that is said to come from its mob files and is not there.
 """
 import csv
 import json
@@ -82,8 +84,8 @@ DYE_PASTEL_SKY|Pastel Sky|FB87FF|sale||||||-|Fire Sale||
 DYE_PORTAL|Portal|5909C1|sale||||||-|Fire Sale||
 DYE_ROSE|Rose|F06766|sale||||||-|Fire Sale||
 DYE_WARDEN|Warden|034150|sale||||||-|Fire Sale||
-DYE_BEACH|Beach|43ECC6|bundle||||||-|Taylor, Summer 2026|Taylor|
-DYE_CHARCOAL|Charcoal|21262A|bundle||||||-|Taylor, Summer 2026|Taylor|
+DYE_BEACH|Beach|43ECC6|bundle||||||-|Taylor, for a season|Taylor|
+DYE_CHARCOAL|Charcoal|21262A|bundle||||||-|Taylor, for a season|Taylor|
 DYE_BLACK_ICE|Black Ice|0B2031|bundle||||||-|Taylor, Winter 2024|Taylor|
 DYE_SNOWFLAKE|Snowflake|ACE5FF|bundle||||||-|Taylor, Winter 2024|Taylor|
 DYE_DUSK|Dusk|4F238A|bundle||||||-|Taylor, Spring 2026|Taylor|
@@ -96,9 +98,9 @@ DYE_OASIS|Oasis|BAFF81|bundle||||||-|Taylor, Spring 2025|Taylor|
 DYE_SUNSET|Sunset|FFCC00|bundle||||||-|Taylor, Spring 2025|Taylor|
 DYE_RED_TULIP|Red Tulip|8C0014|bundle||||||-|Taylor, Summer 2025|Taylor|
 DYE_SUNFLOWER|Sunflower|FFE507|bundle||||||-|Taylor, Summer 2025|Taylor|
-DYE_SLUDGE|Sludge|72D159|bundle||||||-|Taylor, Fall 2026|Taylor|
-DYE_SPIRIT|Spirit|00AFB9|bundle||||||-|Taylor, Fall 2026|Taylor|
-DYE_TWILIGHT|Twilight|1B1F6C|bundle||||||-|Taylor, Winter 2026|Taylor|
+DYE_SLUDGE|Sludge|72D159|bundle||||||-|Taylor, for a season|Taylor|
+DYE_SPIRIT|Spirit|00AFB9|bundle||||||-|Taylor, for a season|Taylor|
+DYE_TWILIGHT|Twilight|1B1F6C|bundle||||||-|Taylor, for a season|Taylor|
 """
 
 # What a buy costs: amount and the value it is paid with
@@ -128,7 +130,7 @@ T2_ISLE = ("Ashfang Acolyte;Ashfang Follower;Ashfang Underling;Ghast;Magma Glare
            "Unstable Magma;Wither Guard")
 T3_ISLE = "Ashfang;Barbarian Duke X;Bladesoul;Hellwisp;Mage Outlaw;Magma Boss;Matcho;Vanquisher"
 
-# label, 1 in, what counts it, units an hour (pick) or usual share in percent (mix), meter XP of one, own factor
+# label, 1 in, what counts it, units an hour (pick) or usual share in percent (mix, OUR OWN ROUGH GUESS), meter XP of one, own factor
 #   what counts it: "total <tracker> <counter>[+...]", "on <trigger> [field=value[,value]]", "kill <name;name>" or -
 #   own factor: "none" when Magic Find does nothing for this source alone, else empty; "coins:<n>" or
 #   "item:<id>" is the cost of each, "once:<n>" the least it costs in the end
@@ -139,11 +141,11 @@ SOURCES = {
                   "Wither Skeleton;Wither Spectre;Wither Guard;Bladesoul;Sea Archer;Wither Gourd;Skeleton Grunt;"
                   "Skeleton Master;Skeleton Soldier;Skeleton Lord;Super Archer;Sniper;Withermancer;Wither Miner;"
                   "Wither Husk;Skeletor;Scared Skeleton", 3000, 0, "")],
-    "DYE_COPPER": [("Uncommon", 100_000, "total garden_visitors rarity.uncommon", 58, 0, ""),
-                   ("Rare", 50_000, "total garden_visitors rarity.rare", 31, 0, ""),
-                   ("Legendary", 25_000, "total garden_visitors rarity.legendary", 9.7, 0, ""),
-                   ("Mythic", 5_000, "total garden_visitors rarity.mythic", 1, 0, ""),
-                   ("Special", 500, "total garden_visitors rarity.special", 0.3, 0, "")],
+    "DYE_COPPER": [("Uncommon", 100_000, "total garden_visitors rarity.uncommon", 60, 0, ""),
+                   ("Rare", 50_000, "total garden_visitors rarity.rare", 30, 0, ""),
+                   ("Legendary", 25_000, "total garden_visitors rarity.legendary", 9, 0, ""),
+                   ("Mythic", 5_000, "total garden_visitors rarity.mythic", 0.8, 0, ""),
+                   ("Special", 500, "total garden_visitors rarity.special", 0.2, 0, "")],
     "DYE_MATCHA": slayer("Revenant Horror", "revenant", FIVE, SLAYER_XP, CHEAP + [35]),
     "DYE_BRICK_RED": slayer("Tarantula Broodfather", "tarantula", FIVE, SLAYER_XP, CHEAP + [25]),
     "DYE_CELESTE": slayer("Sven Packmaster", "sven", FIVE, SLAYER_XP, CHEAP + [25]),
@@ -193,17 +195,17 @@ SOURCES = {
     "DYE_MYTHOLOGICAL": [
         ("Hunter, Lynxes, Nymph, Bull", 1_000_000, "total diana_mobs creature.minos_hunter+creature.siamese_lynxes+"
          "creature.stranded_nymph+creature.cretan_bull", 60, 0, ""),
-        ("Harpy, Gaia Construct", 500_000, "total diana_mobs creature.harpy+creature.gaia_construct", 23, 0, ""),
-        ("Minotaur, Champion", 250_000, "total diana_mobs creature.minotaur+creature.minos_champion", 14.5, 0, ""),
-        ("Inquisitor, Sphinx", 50_000, "total diana_mobs creature.minos_inquisitor+creature.sphinx", 2, 0, ""),
+        ("Harpy, Gaia Construct", 500_000, "total diana_mobs creature.harpy+creature.gaia_construct", 22, 0, ""),
+        ("Minotaur, Champion", 250_000, "total diana_mobs creature.minotaur+creature.minos_champion", 15, 0, ""),
+        ("Inquisitor, Sphinx", 50_000, "total diana_mobs creature.minos_inquisitor+creature.sphinx", 2.5, 0, ""),
         ("Manticore, King Minos", 10_000, "total diana_mobs creature.manticore+creature.king_minos", 0.5, 0, "")],
     "DYE_NADESHIKO": [("Metaphysical", 10_000, "total experiments attempts.metaphysical", 0, 0, ""),
                       ("Transcendent", 20_000, "total experiments attempts.transcendent", 0, 0, ""),
                       ("Supreme", 30_000, "total experiments attempts.supreme", 0, 0, "")],
     "DYE_NYANZA": [("Commission", 100_000, "total commissions done", 30, 0, "")],
     "DYE_PELT": [("Trackable", 50_000, "total combat.trevor trackable", 40, 0, ""),
-                 ("Untrackable", 25_000, "total combat.trevor untrackable", 28, 0, ""),
-                 ("Undetected", 10_000, "total combat.trevor undetected", 19, 0, ""),
+                 ("Untrackable", 25_000, "total combat.trevor untrackable", 30, 0, ""),
+                 ("Undetected", 10_000, "total combat.trevor undetected", 17, 0, ""),
                  ("Endangered", 5_000, "total combat.trevor endangered", 10, 0, ""),
                  ("Elusive", 2_500, "total combat.trevor elusive", 3, 0, "")],
     "DYE_PERIWINKLE": [("Level 200 and up", 25_000, "on combat.special_killed runic=200", 4, 0, ""),
@@ -217,8 +219,8 @@ SOURCES = {
                      ("Burning", 30_000, "on kuudra.run_done tier=3", 16, 0, ""),
                      ("Hot", 40_000, "on kuudra.run_done tier=2", 17, 0, ""),
                      ("Basic", 50_000, "on kuudra.run_done tier=1", 18, 0, "")],
-    "DYE_TREASURE": [("Good Catch", 1_000_000, "total fishing_treasure good", 88, 0, ""),
-                     ("Great Catch", 100_000, "total fishing_treasure great", 11, 0, ""),
+    "DYE_TREASURE": [("Good Catch", 1_000_000, "total fishing_treasure good", 90, 0, ""),
+                     ("Great Catch", 100_000, "total fishing_treasure great", 9, 0, ""),
                      ("Outstanding Catch", 10_000, "total fishing_treasure outstanding", 1, 0, "")],
     "DYE_WILD_STRAWBERRY": [("Crop", 150_000_000, "-", 72_000, 0, "")],
     "DYE_MIDNIGHT": [("Horseman, Bat Piñata", 10_000, "kill Headless Horseman;Bat Piñata", 3, 0, ""),
@@ -232,9 +234,30 @@ SOURCES = {
 
 # Sea creatures: which drop the dye comes from NotEnoughUpdates-REPO, the chance from their rarity.
 FISHED = {
-    "DYE_AQUAMARINE": ([10_000_000, 5_000_000, 2_500_000, 500_000, 50_000, 25_000], [35, 32, 21, 9.4, 2.2, 0.4]),
-    "DYE_CARMINE": ([10_000_000, 5_000_000, 2_500_000, 500_000, 50_000, 25_000], [10, 40, 38, 10, 1.6, 0.4]),
-    "DYE_ICEBERG": ([2_500_000, 1_000_000, 500_000, 100_000, 25_000, 10_000], [45, 33, 13, 6, 2.6, 0.4]),
+    "DYE_AQUAMARINE": ([10_000_000, 5_000_000, 2_500_000, 500_000, 50_000, 25_000], [35, 30, 22, 10, 2.5, 0.5]),
+    "DYE_CARMINE": ([10_000_000, 5_000_000, 2_500_000, 500_000, 50_000, 25_000], [10, 40, 35, 12.5, 2, 0.5]),
+    "DYE_ICEBERG": ([2_500_000, 1_000_000, 500_000, 100_000, 25_000, 10_000], [45, 30, 15, 7, 2.5, 0.5]),
+}
+
+# Where every chance comes from: by dye, or by dye and label where its rows differ. "NEU" ones are looked up there.
+NOTES = "Hypixel, patch notes 0.27.3"
+SAID = {
+    "DYE_AQUAMARINE": "NEU", "DYE_CARMINE": "NEU", "DYE_ICEBERG": "NEU", "DYE_BONE": "NEU", "DYE_CYCLAMEN": "NEU",
+    "DYE_DUNG": "NEU", "DYE_HOLLY": "NEU", "DYE_MANGO": "NEU", "DYE_MYTHOLOGICAL": "NEU", "DYE_NECRON": "NEU",
+    "DYE_BRICK_RED": NOTES, "DYE_BYZANTIUM": NOTES, "DYE_CELADON": NOTES, "DYE_FLAME": NOTES, "DYE_FOSSIL": NOTES,
+    "DYE_JADE": NOTES, "DYE_MATCHA": NOTES, "DYE_NADESHIKO": NOTES, "DYE_NYANZA": NOTES, "DYE_PELT": NOTES,
+    "DYE_PERIWINKLE": NOTES, "DYE_SANGRIA": NOTES, "DYE_SECRET": NOTES, "TENTACLE_DYE": NOTES,
+    "DYE_CELESTE": NOTES, ("DYE_CELESTE", "Sven Packmaster V"): "NEU",
+    "DYE_MIDNIGHT": NOTES, ("DYE_MIDNIGHT", "Phantom Fisher"): "NEU",
+    ("DYE_MIDNIGHT", "Other spooky sea creatures"): "DyeAddons 5014574, guide",
+    "DYE_PEARLESCENT": "Fandom, Pearlescent Dye, doubled in Hypixel's patch notes 0.28",
+    ("DYE_PEARLESCENT", "Superior Dragon"): NOTES + ", doubled in 0.28",
+    "DYE_FROSTBITTEN": "Fandom, Frostbitten Dye 570662", ("DYE_FROSTBITTEN", "Umber, Tungsten"): NOTES,
+    "DYE_EMERALD": "DyeAddons 5014574, guide",
+    "DYE_ARCHFIEND": "Fandom, Archfiend Dye 624418", "DYE_COPPER": "Fandom, Copper Dye 570654",
+    "DYE_DARK_PURPLE": "Fandom, Dark Purple Dye 624424", "DYE_LIVID": "Fandom, Livid Dye 570670",
+    "DYE_MOCHA": "Fandom, Mocha Dye 568987", "DYE_TREASURE": "Fandom, Treasure Dye 575097",
+    "DYE_WILD_STRAWBERRY": "Fandom, Wild Strawberry Dye 613631",
 }
 RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"]
 
@@ -252,6 +275,15 @@ def main():
     for path in list((neu / "items").glob("DYE_*.json")) + [neu / "items/TENTACLE_DYE.json"]:
         item = json.loads(path.read_text(encoding="utf-8"))
         known[item["internalname"]] = re.sub("§.", "", item["displayname"])
+    chances = {}
+    for path in (neu / "items").glob("*.json"):
+        text = path.read_text(encoding="utf-8")
+        if "DYE" not in text:
+            continue
+        for recipe in json.loads(text).get("recipes", []):
+            for drop in recipe.get("drops", []):
+                if re.fullmatch(r"[\d.]+%", drop.get("chance") or "") and float(drop["chance"][:-1]) > 0:
+                    chances.setdefault(drop["id"].split(":")[0], set()).add(100 / float(drop["chance"][:-1]))
     drops = {}
     for path in (neu / "items").glob("*_SC.json"):
         item = json.loads(path.read_text(encoding="utf-8"))
@@ -289,12 +321,12 @@ def main():
         dyes.append([id, cells[1], cells[2], way, unit, roll, pace, factor, extra, meter, source, lead, cost, note])
         rows = SOURCES.get(id, [])
         if id in FISHED:
-            chances, shares = FISHED[id]
+            odds, shares = FISHED[id]
             rows = []
             for i, rarity in enumerate(RARITIES):
                 keys = sorted(key for name, (key, of) in creatures.items() if of == rarity
                               and re.sub("^(Small|Medium|Large|Bloated) (?=Mithril)", "", name) in drops[id])
-                rows.append((rarity.capitalize(), chances[i],
+                rows.append((rarity.capitalize(), odds[i],
                              "total sea_creature_species " + "+".join(keys) if keys else "-", shares[i], 0, ""))
         if way in ("play", "coins") and not rows:
             fail(f"{id} has no source")
@@ -303,12 +335,17 @@ def main():
         for label, one, count, per, xp, own in rows:
             if count.startswith("@"):
                 count = "total sea_creature_species " + count[1:]
-            sources.append([id, label, str(one), f"{per:g}", str(xp), own, count])
+            said = SAID.get((id, label), SAID.get(id)) or fail(f"{id}, {label}: no source")
+            if said == "NEU":
+                if not any(abs(there / one - 1) < .02 for there in chances.get(id, ())):
+                    fail(f"{id}, {label}: 1 in {one} is not in NotEnoughUpdates-REPO")
+                said = "NotEnoughUpdates-REPO ac01500e"
+            sources.append([id, label, str(one), f"{per:g}", str(xp), own, count, said])
     missing = set(known) - seen
     if missing:
         fail(f"not in the table: {sorted(missing)}")
     write("dyes.tsv", "id name color way unit roll per_hour factor extra meter from lead cost note", dyes)
-    write("dye_sources.tsv", "dye label one_in per_hour_or_share meter_xp own count", sources)
+    write("dye_sources.tsv", "dye label one_in per_hour_or_share meter_xp own count source", sources)
     print(f"{len(dyes)} dyes, {len(sources)} sources")
 
 

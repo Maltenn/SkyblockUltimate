@@ -137,13 +137,13 @@ final class DyesPage implements RankedPage {
     @Override
     public List<Element> summary() {
         read();
-        if (facts.boosts().isEmpty()) return List.of();
+        if (facts.boosts().isEmpty()) return List.of(Ui.hint("Open Vincent's Dyes to see this year's more common ones"));
         var three = names(3);
         var two = names(2);
         var text = new StringJoiner(" · ");
         if (!three.isEmpty()) text.add("3× " + three);
         if (!two.isEmpty()) text.add("2× " + two);
-        return List.of(Ui.row("Year " + facts.year() + (facts.seen() ? "" : ", worked out"), text.toString()));
+        return List.of(Ui.row("Year " + facts.year(), text.toString()));
     }
 
     private String names(int times) {
@@ -222,12 +222,7 @@ final class DyesPage implements RankedPage {
 
     private void bonuses(List<Element> body, Dye dye, DyePlan.Bonus bonus) {
         section(body, "What raises the odds");
-        if (bonus.times() > 1) {
-            body.add(Ui.row("This year", bonus.times() + "× · " + left(facts.year() + 1, false) + " left"));
-        } else if (facts.rotation()) {
-            DyeYears.next(dye.name(), facts.year()).ifPresent(next ->
-                    body.add(Ui.row("Year " + next.year(), next.times() + "× in " + left(next.year(), true))));
-        }
+        if (bonus.times() > 1) body.add(Ui.row("This year", bonus.times() + "× · " + yearLeft() + " left"));
         if (dye.factor() == Factor.MAGIC_FIND) {
             body.add(Ui.row("Magic Find", facts.magicFind().isEmpty() ? "Open your stats"
                     : "+" + Format.coins(Math.min(bonus.magicFind(), DropOdds.MAGIC_FIND_CAP)) + "%"));
@@ -276,10 +271,10 @@ final class DyesPage implements RankedPage {
 
     // --- words ---
 
-    private String left(int year, boolean rough) {
-        long seconds = SkyblockCalendar.startOf(year, new SkyblockDate(SkyblockDate.Season.EARLY_SPRING, 1)).getEpochSecond()
+    private String yearLeft() {
+        long seconds = SkyblockCalendar.startOf(facts.year() + 1, new SkyblockDate(SkyblockDate.Season.EARLY_SPRING, 1)).getEpochSecond()
                 - clock.instant().getEpochSecond();
-        return rough ? SkyblockCalendar.rough(seconds) : SkyblockCalendar.countdown(seconds);
+        return SkyblockCalendar.countdown(seconds);
     }
 
     private static String oneIn(double value) {

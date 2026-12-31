@@ -75,6 +75,14 @@ class DyesTest {
         };
     }
 
+    /** Vincent's shop in the first days of Year 535. */
+    private void vincent(int id) {
+        game.menuInTwoParts(id, "Dyes", List.of(
+                dye(10, "Matcha Dye", "Combinable in Anvil", "", "This dye is 3x as common during", "SkyBlock Year 535!"),
+                dye(11, "Celeste Dye", "This dye is 2x as common during", "SkyBlock Year 535!"),
+                dye(12, "Jade Dye", "This dye is 2x as common during", "SkyBlock Year 534!")));
+    }
+
     private void kill(String name) {
         game.kernel().events().post(new KillCredited(new MobDied(1, name, OptionalLong.empty(), List.of(), true), KillCredited.Proof.HIT));
     }
@@ -104,6 +112,7 @@ class DyesTest {
 
     @Test void whatThePlayerDoesComesFirst() {
         tracker("slayer").add("bosses_revenant_3", 900);
+        vincent(1);
         open();
         var first = page.rows(DyesPage.CLOSEST).getFirst();
         assertEquals("DYE_MATCHA", first.id());
@@ -162,22 +171,20 @@ class DyesTest {
 
     @Test void vincentsMenusAreBelieved() {
         open();
-        assertEquals("Year 535, worked out : 3× Matcha · 2× Aquamarine, Celeste", text(page.summary().getFirst()));
-        assertTrue(details("DYE_ARCHFIEND").contains("Year 536 : 3× in 5d"), details("DYE_ARCHFIEND"));
-        game.menuInTwoParts(1, "Dyes", List.of(
-                dye(10, "Matcha Dye", "Combinable in Anvil", "", "This dye is 3x as common during", "SkyBlock Year 535!"),
-                dye(11, "Celeste Dye", "This dye is 2x as common during", "SkyBlock Year 535!"),
-                dye(12, "Jade Dye", "This dye is 2x as common during", "SkyBlock Year 534!")));
+        // Nobody guesses the year: until he is asked every dye has its plain chance.
+        assertTrue(text(page.summary().getFirst()).startsWith("Open Vincent's Dyes"), text(page.summary().getFirst()));
+        assertTrue(details("DYE_MATCHA").contains("Revenant Horror III : 1 in 500k"), details("DYE_MATCHA"));
+        vincent(1);
         open();
-        assertEquals("Year 535 : 3× Matcha · 2× Aquamarine, Celeste", text(page.summary().getFirst()));
-        // He says something else: only he counts, and nothing is worked out any more.
+        assertEquals("Year 535 : 3× Matcha · 2× Celeste", text(page.summary().getFirst()));
+        assertTrue(details("DYE_MATCHA").contains("This year : 3×"), details("DYE_MATCHA"));
+        // Another page of his shop adds to it.
         game.menuInTwoParts(2, "Dyes", List.of(dye(10, "Jade Dye", "This dye is 2x as common during", "SkyBlock Year 535!")));
         open();
         assertEquals("Year 535 : 3× Matcha · 2× Celeste, Jade", text(page.summary().getFirst()));
-        assertFalse(details("DYE_ARCHFIEND").contains("Year 536"));
         now = now.plusSeconds(SkyblockCalendar.YEAR_SECONDS);
         open();
-        assertEquals("Year 536, worked out : 3× Archfiend · 2× Wild Strawberry, Pelt", text(page.summary().getFirst()));
+        assertTrue(text(page.summary().getFirst()).startsWith("Open Vincent's Dyes"), "a new year has new ones");
     }
 
     @Test void theGuideAndOwnDropsAreNotCountedTwice() {

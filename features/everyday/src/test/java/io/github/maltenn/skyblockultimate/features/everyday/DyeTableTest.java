@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.features.everyday.DyeTable.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -28,23 +29,13 @@ class DyeTableTest {
         }
     }
 
-    @Test void vincentsDyesAreInTheTable() {
-        for (int year = DyeYears.FIRST; year < DyeYears.FIRST + 80; year++) {
-            for (String name : DyeYears.of(year).keySet()) assertTrue(DyeTable.byName(name + " Dye").isPresent(), name);
+    @Test void everyChanceNamesAUsableSource() throws Exception {
+        try (var in = DyeTable.class.getResourceAsStream("/data/everyday/dye_sources.tsv")) {
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.startsWith("#")).toList()) {
+                String source = line.split("\t", -1)[7];
+                assertTrue(source.startsWith("NotEnoughUpdates-REPO ") || source.startsWith("Hypixel, patch notes ")
+                        || source.startsWith("DyeAddons ") || source.startsWith("Fandom, "), line);
+            }
         }
-    }
-
-    /** What his menu said in these years: 2×, 2×, 3×. */
-    @Test void theRotationMatchesTheYearsOnRecord() {
-        var seen = Map.of(518, "Treasure, Periwinkle, Pearlescent", 519, "Dark Purple, Flame, Nyanza", 520, "Sangria, Necron, Brick Red",
-                526, "Emerald, Pelt, Pearlescent", 531, "Mango, Mythological, Cyclamen", 532, "Treasure, Fossil, Frostbitten",
-                533, "Midnight, Cyclamen, Celadon", 534, "Brass, Emerald, Frostbitten", 535, "Aquamarine, Celeste, Matcha");
-        seen.forEach((year, names) -> {
-            assertEquals(names, String.join(", ", DyeYears.of(year).keySet()), "Year " + year);
-            assertEquals(List.of(2, 2, 3), List.copyOf(DyeYears.of(year).values()));
-        });
-        assertEquals(Map.of(), DyeYears.of(300));
-        assertEquals(new DyeYears.Next(536, 3), DyeYears.next("Archfiend", 535).orElseThrow());
-        assertTrue(DyeYears.next("Pure Black", 535).isEmpty());
     }
 }

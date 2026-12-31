@@ -27,13 +27,11 @@ final class DyeBook {
      * @param had how many of a dye the player got, by id
      * @param held where one lies now, by id
      * @param balance what is there of the currency of a bought one, by the currency
-     * @param boosts by id, 2 or 3
-     * @param seen Vincent said so himself
-     * @param rotation the worked out rotation has not been proven wrong
+     * @param boosts by id, 2 or 3, as Vincent said it this year. Empty until his menu was opened
      */
     record Facts(Map<String, Long> done, Map<String, Long> had, Map<String, String> held, Map<String, MeterState> meters,
                  Map<String, Long> balance, OptionalDouble magicFind, double extra, int year, Map<String, Integer> boosts,
-                 boolean seen, boolean rotation, boolean guide, boolean market, Map<String, Double> prices, Map<String, Double> usual) {
+                 boolean guide, boolean market, Map<String, Double> prices, Map<String, Double> usual) {
         DyePlan.Bonus bonus(Dye dye) {
             return new DyePlan.Bonus(magicFind.orElse(0), extra, boosts.getOrDefault(dye.id(), 1));
         }
@@ -108,10 +106,6 @@ final class DyeBook {
 
     Facts read() {
         int year = year();
-        var seen = boosts(year);
-        var worked = new LinkedHashMap<String, Integer>();
-        DyeYears.of(year).forEach((name, times) -> DyeTable.byName(name + " Dye").ifPresent(dye -> worked.put(dye.id(), times)));
-        boolean rotation = worked.entrySet().containsAll(seen.entrySet());
         var done = new HashMap<String, Long>();
         var meters = new HashMap<String, MeterState>();
         var now = new HashMap<String, Double>();
@@ -133,8 +127,8 @@ final class DyeBook {
         var balance = new HashMap<String, Long>();
         values.get(SkyblockValues.BITS).ifPresent(bits -> balance.put("Bits", bits));
         values.get(CHOCOLATE).ifPresent(chocolate -> balance.put("Chocolate", chocolate));
-        return new Facts(done, had, held(), meters, balance, magicFind(), miracle(), year, rotation ? worked : seen, !seen.isEmpty(),
-                rotation, !guide.isEmpty(), prices.valuation() != Valuation.NPC, now, usual);
+        return new Facts(done, had, held(), meters, balance, magicFind(), miracle(), year, boosts(year),
+                !guide.isEmpty(), prices.valuation() != Valuation.NPC, now, usual);
     }
 
     private void price(String id, Map<String, Double> now, Map<String, Double> usual) {

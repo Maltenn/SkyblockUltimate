@@ -66,7 +66,7 @@ class DyePlanTest {
     @Test void theOwnMixReplacesTheUsualOne() {
         var usual = plan("DYE_PELT", NONE, 0, 10);
         assertNull(usual.best());
-        assertEquals(.4 / 5e4 + .28 / 25e3 + .19 / 1e4 + .1 / 5e3 + .03 / 2500, usual.chance(), 1e-9);
+        assertEquals(.4 / 5e4 + .3 / 25e3 + .17 / 1e4 + .1 / 5e3 + .03 / 2500, usual.chance(), 1e-9);
         assertEquals(1 / 2500., plan("DYE_PELT", NONE, 0, 0, 0, 0, 0, 200).chance(), 1e-9);
     }
 

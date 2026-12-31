@@ -20,10 +20,8 @@ not bring it closer; the page says so and shows the chance to have had one by no
 `chance = year × (1 + Magic Find) × (1 + Miracle Chance) ÷ one in`
 
 - **Year:** two dyes are twice and one is three times as common in each SkyBlock year. Vincent's menu "Dyes" says which,
-  and the page believes it. Before anybody opened it, `DyeYears` works them out: the dyes of odd and even places in a fixed
-  list take turns, and the year is the seed of the shuffle. That gives 45 of the 47 years on record (489 to 535), the last
-  18 without a gap. When the menu contradicts it, only the menu counts and no later year is shown. Until
-  the menu was opened the page says "worked out" beside the year.
+  and only that counts. Until it was opened in this year, every dye has its plain chance and the page asks to open it. No
+  year is predicted: the only list for that is on a wiki whose licence we cannot use.
 - **Magic Find:** what the stats menu said ([your drop chances](drop-chances.md)), up to 500, only for sources where it
   counts. The setting **Your Magic Find** of Your drop chances replaces it.
 - **Miracle Chance:** from the Attribute menu, 0.1% per level.
@@ -32,8 +30,8 @@ not bring it closer; the page says so and shows the chance to have had one by no
   one gives it. The average is worked out over the rest of the meter. Slayer XP stays when another drop is picked.
 - **Sources that come together** (sea creatures, visitors, pests, corpses): the player's own mix from 200 on, before that the
   usual one. Where the player picks (a slayer tier, a Kuudra tier), it is the best of those done at least three times.
-- **Hours** use a usual pace per hour. Those numbers are our own rough guess, are only there to put dyes in an order, and
-  always stand behind a `~`. Superpairs have none: they are limited per day.
+- **Hours** use a usual pace per hour. Those numbers and the usual shares of a mix are our own rough guess. They are only
+  there to put dyes in an order, and hours always stand behind a `~`. Superpairs have none: they are limited per day.
 
 ## What is counted
 
@@ -62,12 +60,22 @@ The tool compares every id, name and color with NotEnoughUpdates-REPO (MIT, comm
 | `per_hour_or_share` | How many a player does in an hour of it; for a mix its share in percent |
 | `meter_xp` | What one adds to the RNG meter |
 | `own` | `none`: Magic Find does not count here. `coins:n`, `item:ID`: what one costs. `once:n`: the least it costs in the end |
+| `source` | Who says the chance |
 | `count` | `total <tracker> <counters>`, `on <trigger> field=value`, `kill <names>`, or `-` |
 
-The odds are facts from the Fandom wiki and hypixelskyblock.minecraft.wiki, compared with each other, with the patch notes and
-with what [DyeAddons](https://github.com/AlexanderMartens/DyeAddons) (Apache-2.0) uses. Where they disagreed the newest patch note
-won: Secret (1 in 250,000) and Tentacle (50,000 down to 10,000) since patch 0.27.3, Cyclamen, Pearlescent and the top tier of
-Celeste since 0.28. The mob files of NotEnoughUpdates-REPO still have older odds, so none are taken from there.
+**Where the odds come from.** Each row names its source, and `SAID` in the tool lists them. The order in which they are asked:
+
+| Source | Dyes |
+| --- | --- |
+| Hypixel's patch notes 0.27.3 (the newest word on them) | Brick Red, Byzantium, Celadon, Celeste, Flame, Fossil, Jade, Matcha, Midnight, Nadeshiko, Nyanza, Pelt, Periwinkle, Sangria, Secret, Tentacle, Frostbitten from Umber and Tungsten, and the slayer meters |
+| Mob and item files of NotEnoughUpdates-REPO (MIT); the tool looks every one up | Aquamarine, Carmine, Iceberg, Bone, Cyclamen, Dung, Holly, Mango, Mythological, Necron, Celeste from Tier V, the Phantom Fisher's Midnight |
+| Guides of [DyeAddons](https://github.com/AlexanderMartens/DyeAddons) (Apache-2.0) | Emerald, the common Midnight sea creatures, the M5 and M7 meters, the charmed visitor |
+| Single facts of the Fandom wiki, page and revision in the row | Archfiend, Brass, Dark Purple, Livid, Mocha, Treasure, Wild Strawberry, Frostbitten from Lapis and Vanguard, Pearlescent (doubled in patch notes 0.28), the prices in shops and the seasons of Taylor's bundles |
+
+The files of NotEnoughUpdates-REPO are behind the patch notes for Bacte, the slayers and Pearlescent, so those are not taken from
+there. The patch notes were read in a copy, because hypixel.net could not be reached. The Minecraft Wiki
+(hypixelskyblock.minecraft.wiki, CC BY-NC-SA) is **no source**: its licence forbids commercial use. The season of five newer
+bundles (Beach, Charcoal, Sludge, Spirit, Twilight) stood only there, so the page says "Taylor, for a season".
 
 The text of Vincent's two menus is known from DyeAddons, which reads it live. **Not checked live by us:** both menus (playtest
 step `dyes`).
