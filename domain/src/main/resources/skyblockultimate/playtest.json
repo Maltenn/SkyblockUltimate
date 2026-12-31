@@ -3126,6 +3126,31 @@
           "optional": true
         },
         {
+          "id": "autopet",
+          "title": "Autopet rules",
+          "where": "Anywhere, /pets",
+          "todo": [
+            "Start /sbu record, then turn every page of /pets",
+            "Open Autopet",
+            "Hover every rule, best one that starts with a skill's XP",
+            "Give one rule two exceptions: not in two different islands",
+            "Turn one rule off, then start what it is for"
+          ],
+          "judge": [
+            "No panel while every rule is fine",
+            "The rule with two exceptions says Exceptions cancel it",
+            "No pet you own is called missing",
+            "The line about the wrong pet names the rule that is off"
+          ],
+          "features": [
+            "autopet-rules"
+          ],
+          "enable": [
+            "everyday.pet_check"
+          ],
+          "optional": true
+        },
+        {
           "id": "pet_leveling",
           "title": "Pet leveling profit",
           "where": "Anywhere, /pets",

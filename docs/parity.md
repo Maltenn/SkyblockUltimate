@@ -468,6 +468,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | done | #565, PR #572 (batch; experimental party api from the Mod API packet). Needs recording. Since #1577 only while someone needs help. |
 | party-full | Notice when the Party Finder group is complete | own | missing | med | S | done | 2026-12-26, `everyday.party_full`. Needs a live check. |
 | pet-check | Gathering pet still out in a run, Slayer or another skill | own | missing | med | S | done | 2026-12-26, `everyday.pet_check`. Needs a live check. |
+| autopet-rules | Autopet rules that cannot work, beside their menu | own | missing | med | S | done | PR #TBD (#1726), `everyday.pet_check.rules`. Needs a recording of more triggers and of exceptions. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
 | qol-activity | Know what the player is doing, by itself or by one key, and rest the rest | Marc | done | high | L | done | #1660. `everyday.activity`; adds the experimental api `Doing`, `Activity` and `ActivityMenu`. |

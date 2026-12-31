@@ -5,17 +5,25 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetSkills;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -23,10 +31,16 @@ import java.util.Set;
 /**
  * One line when a pet for gathering is still out from before: at the start of a dungeon, Kuudra or Slayer quests, and
  * after a minute of another gathering skill. It learns from the player's own rounds, so it needs one to compare with.
+ * Beside the Autopet page it says which rules cannot work. It never changes a rule or a pet.
  */
 @RegisterFeature(id = "everyday.pet_check")
 public final class PetCheck implements Feature {
     static final Set<String> GATHERING = Set.of("Farming", "Mining", "Foraging", "Fishing");
+    private static final List<String> ACTIVITIES = List.of("Farming", "Mining", "Foraging", "Fishing", "Slayer", "dungeon", "Kuudra");
+    public static final Setting<Boolean> RULES = Setting.toggle("everyday.pet_check.rules", true);
+    private static final String SAVED = "autopet";
+    /** Rounds with the same pet before it counts as a habit that deserves a rule. */
+    static final int HABIT = 3;
     private static final String SHARE = "Exp Share";
     /** Autopet and the player's own swap come first. */
     static final long WAIT_MILLIS = 8_000;
@@ -56,6 +70,8 @@ public final class PetCheck implements Feature {
         final Map<String, Round> rounds = new HashMap<>();
         final Map<String, Steady> skills = new HashMap<>();
         String now = "";
+        final OwnedPets owned = new OwnedPets();
+        final PetSwaps swaps = new PetSwaps();
     }
 
     private static final Kept<State> STATE = new Kept<>(State::new);
@@ -63,6 +79,7 @@ public final class PetCheck implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private Alerts alerts;
+    private Settings settings;
 
     @Override
     public void activate(FeatureContext context) {
@@ -74,6 +91,12 @@ public final class PetCheck implements Feature {
         STATE.open(context);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SlayerQuestPatterns.STARTED,
                 line -> begin("Slayer", "")));
+        settings = context.service(Settings.class);
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), PetPatterns.AUTOPET,
+                line -> STATE.of(values).swaps.swapped(line.group("name"), clock.millis())));
+        var panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), this::panel));
+        context.own(settings.onChange(RULES, ignored -> panels.refresh()));
         context.on(SkillXpGained.class, gain -> trained(gain.skill()));
         context.scheduler().every(20, this::look);
     }
@@ -164,7 +187,33 @@ public final class PetCheck implements Feature {
             String own = PetSkills.of(usual).orElse("");
             return own.equals(activity) || !GATHERING.contains(own);
         }).ifPresent(usual ->
-                alerts.line(pet + " is still out · your usual " + activity + " pet: " + usual, 6));
+                alerts.line(pet + " is still out · your usual " + activity + " pet: " + usual + rule(activity, usual), 6));
+    }
+
+    /** Why no rule did it, as far as that is certain. The rules are those of the last look at their page. */
+    private String rule(String activity, String usual) {
+        if (!settings.get(RULES)) return "";
+        var rules = tracker.label(SAVED).flatMap(AutopetRules::decode).map(AutopetRules::rules).orElse(List.of()).stream()
+                .filter(rule -> rule.pet().equalsIgnoreCase(usual)).toList();
+        if (rules.isEmpty()) return "";
+        if (rules.stream().allMatch(AutopetRules.Rule::off)) return " · Autopet rule #" + rules.getFirst().number() + " is off";
+        return rules.stream().filter(rule -> !rule.off() && rule.startsWith(activity)).findFirst()
+                .map(rule -> " · Autopet rule #" + rule.number() + (rule.open() ? " has exceptions" : " did not swap")).orElse("");
+    }
+
+    private Element panel(MenuContents contents) {
+        var menu = contents.menu().orElse(null);
+        if (menu == null || !settings.get(RULES)) return Element.EMPTY;
+        var state = STATE.of(values);
+        long now = clock.millis();
+        state.owned.read(menu, now);
+        var read = AutopetRules.read(menu).orElse(null);
+        // Without the profile nothing may be saved, and the habits are not known.
+        if (read == null || values.get(SkyblockValues.PROFILE_ID).isEmpty()) return Element.EMPTY;
+        if (read.rules().size() == read.used()) tracker.setLabel(SAVED, read.encode());
+        Map<String, String> usual = new LinkedHashMap<>();
+        for (String activity : ACTIVITIES) habits(activity).usual(HABIT).ifPresent(pet -> usual.put(activity, pet));
+        return AutopetCard.of(read, usual, pet -> state.owned.lacks(pet, now), state.swaps.fight(now));
     }
 
     private void learn(String activity) {

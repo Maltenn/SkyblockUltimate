@@ -627,6 +627,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.exp_share.auto`, `.only`, `.isle`, `.button`, `.gain`, `.deployed` | observed | Marc’s Pets recordings · Kuudra and Exp Sharing button |
 | `menu.pets` | verified | testkit recordings/live · `Pets` |
 | `chat.pet.autopet` | observed | Skyblocker AutopetFilterTest.java · `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
+| `menu.autopet.title`, `.used`, `.number`, `.off`, `.when`, `.equip`, `.held`, `.edit` | verified | testkit recordings/live, 2026-12-14-menus · `Autopet`, `Rules used: 4/4`, `Autopet Rule #1`, `RULE IS DISABLED!`, `When:`, `Equip: [Lvl 100] Scatha ✦` |
+| `menu.autopet.on_hook`, `.on_enter`, `.on_quest`, `.on_boss` | verified | testkit recordings/live, 2026-12-14-menus · `You throw a fishing hook.`, `You enter Glacite Tunnels.`, `You start a slayer quest.`, `Any Slayer Boss spawns.` |
+| `menu.autopet.except` | observed | Skyblocker ChoosePetLevelAdder.java · `Except if:` |
+| `menu.autopet.except_place` | unverified | no reference; the wiki names "Except if in" and "Except if NOT in" an island |
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
 | `chat.pet.despawn` | observed | SBO PetReader.kt · `You despawned your Rabbit!` |
 | `chat.pet.item_given` | observed | SkyHanni PetStoragePatterns.kt · `Your pet is now holding Burnt Texts.` |
