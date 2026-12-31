@@ -74,7 +74,6 @@ class ItemsTest {
         SkyblockItem pet = pet("RABBIT", "COMMON", 62);
         var registry = harness.services().tooltips();
         var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA).asDetail(),
-                new TooltipLine("To next: 38 XP", TooltipLine.GRAY),
                 new TooltipLine("To max: 5.6M XP", TooltipLine.GRAY));
         var cost = new TooltipLine("Craft cost 4k", TooltipLine.AQUA, true);
         var withCost = new java.util.ArrayList<>(expected);
@@ -116,10 +115,11 @@ class ItemsTest {
         values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
         values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
         values.publish(ValueKey.of("pet.rarity", String.class)).set("COMMON");
-        assertEquals("To next: 38 XP · 3.6k XP/h · 38s", tooltip(pet("BLUE_WHALE", "COMMON", 62)).get(2));
-        assertEquals("To next: 38 XP", tooltip(pet("RABBIT", "COMMON", 62)).get(2));
-        assertEquals("To next: 113 XP", tooltip(pet("BLUE_WHALE", "UNCOMMON", 62)).get(2));
-        assertEquals("To next: 110 XP", tooltip(pet("BLUE_WHALE", "COMMON", 100)).get(2));
+        assertEquals("Next level: 38s · 3.6k XP/h", tooltip(pet("BLUE_WHALE", "COMMON", 62)).get(2));
+        // Another pet, another rarity, another level: the game's bar already says what is left.
+        for (var other : List.of(pet("RABBIT", "COMMON", 62), pet("BLUE_WHALE", "UNCOMMON", 62), pet("BLUE_WHALE", "COMMON", 100))) {
+            assertTrue(tooltip(other).stream().noneMatch(line -> line.startsWith("Next level")), tooltip(other).toString());
+        }
     }
 
     private Optional<String> slotText(SkyblockItem item) {

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.features.fishing.TrophyCollection.Rank
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;
 
 class TrophyMenusTest {
@@ -21,6 +22,18 @@ class TrophyMenusTest {
     void caughtTiersHaveACheckNotOnlyAColor() {
         String row = TrophyMenus.row("Moldfin", 0b0101, TrophyCollection.Rank.NONE).toString();
         assertTrue(row.contains("text=B✓") && row.contains("text= S,") && row.contains("text= G✓") && row.contains("text= D,"), row);
+    }
+
+    /** The menu shows every fish and frog already: the panel names the ones that count next (docs/quiet-screen.md). */
+    @Test
+    void thePanelsNameOnlyWhatCountsNext() {
+        var none = new TrophyInventory.Totals(0, 0, 0, 0, OptionalDouble.empty(), Map.of());
+        String fish = TrophyMenus.panel(new TrophyCollection(), none, 3, null).toString();
+        assertEquals(6, fish.split("text=B,", -1).length - 1, fish);
+        assertTrue(fish.contains("+12 more") && !fish.contains("Missing"), fish);
+        String frogs = FrogMenus.panel(new FrogBook()).toString();
+        assertEquals(6, frogs.split("text=B,", -1).length - 1, frogs);
+        assertTrue(frogs.contains("+6 more"), frogs);
     }
 
     @Test

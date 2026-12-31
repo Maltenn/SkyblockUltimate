@@ -80,9 +80,13 @@ final class InPlayGameTest {
         scenes.put("mineshaft", this::mineshaft);
         scenes.put("goldor", this::goldor);
         scenes.put("blaze", this::blaze);
+        scenes.put("typing", this::typing);
         String only = System.getProperty("sbu.scene");
         // Pictures of SkyBlock's menus with what a new install adds to them, asked for by name: -Dsbu.scene=menus.
-        if ("menus".equals(only)) scenes.put("menus", () -> new CritiquePanels(context, mod, world, "overhaul", context::takeScreenshot).run());
+        if ("menus".equals(only)) scenes.put("menus", () -> {
+            run("gamemode survival @a");
+            new CritiquePanels(context, mod, world, "overhaul", context::takeScreenshot).run();
+        });
         try {
             WorldShapeRenderer.drawAnywhere = true;
             context.runOnClient(c -> {
@@ -458,6 +462,18 @@ final class InPlayGameTest {
         for (int i = 0; i < 6; i++) mob("blaze", "§8[§7Lv95§8] §c♨ §cSmoldering Blaze §a5.5M§f/§a5.5M§c❤", i % 3 * 5 - 5, 10 + i / 3 * 3, 2.4);
         settle(60);
         look("blaze", 2, 2);
+    }
+
+    /** The open chat over a busy moment: a full slayer fight, with more lines than fit. */
+    private void typing() {
+        revenant();
+        chat("§9Party §8> §b[MVP] Ash§f: next one is t5", "§2Guild > §a[VIP] Wren§f: gz!", "§dFrom §r§b[MVP] Bay§7: can you carry later",
+                "§7[§a88§7] §7Melon: lf1m f7 mage", "§eThe §r§9Bank §r§eis open", "§6[Bazaar] §r§7Bought §r§a64§r§7x §r§9Enchanted Diamond§r§7 for §r§689,204 coins§r§7!");
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        settle(20);
+        look("typing", 2, 2);
+        context.setScreen(() -> null);
+        context.waitTicks(3);
     }
 
     // --- how a scene is set up --------------------------------------------------------------------------------------

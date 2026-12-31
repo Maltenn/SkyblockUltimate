@@ -63,15 +63,15 @@ public final class PetXp implements Feature {
         lines.add(new TooltipLine("Level " + level + " → " + (level + 1) + "  " + percent + "%  "
                 + xp(progress.xpInto()) + "/" + xp(progress.xpForNext()) + " XP", TooltipLine.AQUA).asDetail());
         double remaining = progress.xpForNext() - progress.xpInto();
-        String next = "To next: " + xp(remaining) + " XP";
         long rate = values.get(RATE).orElse(0L);
         if (rate > 0 && values.get(LEVEL).orElse(0L) == level
                 && values.get(NAME).orElse("").equalsIgnoreCase(pet.type().replace('_', ' '))
                 && values.get(RARITY).orElse(pet.tier().name()).equals(pet.tier().name())) {
             long seconds = (long) Math.ceil(remaining * 3600 / rate);
-            next += " · " + Format.shortNumber(rate) + " XP/h · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+            // The game's own bar says how much is left, so only the time is news.
+            lines.add(new TooltipLine("Next level: " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " · "
+                    + Format.shortNumber(rate) + " XP/h", TooltipLine.GRAY));
         }
-        lines.add(new TooltipLine(next, TooltipLine.GRAY));
         String target = "To max: " + xp(progress.xpToMax()) + " XP";
         if (curve.cap() == 200) {
             String hatch = level < 100 ? "To 100: " + xp(curve.totalFor(100) - pet.exp()) + " · " : "";
