@@ -1,12 +1,13 @@
 # How to level every skill the cheapest way
 
 > **Topic:** all thirteen skills from 0 to their caps: what pays XP, what multiplies it, the order to do them in · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (full XP table, level rewards) · Skills with a guide of their own: [foraging.md](foraging.md), [hunting.md](hunting.md), [enchanting.md](enchanting.md), [fishing.md](fishing.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes change no skill XP. Mob XP is from **0.27.2** (2026-10-06).
-> **Fact-checked:** 2026-12-25, second reader; the start of Combat was redone on 2026-12-28
+> **Checked:** 2026-12-31 (prices of Carpentry, Alchemy, pets and George's list; the rest 2026-12-25) · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes change no skill XP. Mob XP is from **0.27.2** (2026-10-06).
+> **Fact-checked:** 2026-12-25, second reader; the start of Combat was redone on 2026-12-28. The prices and the Carpentry plan of 2026-12-31 have had one reader only
 > **Sources:**
 > - Patch notes on the Minecraft Wiki, searched for skill terms: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524).
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Skills) (MCW), page and revision: Skills 901947, Wisdom 841844, Farming 894984, Mining 897198, Combat 885883, Foraging 896995, Fishing 900592, Enchanting 886176, Alchemy 878221, Alchemy Guide 814358, Carpentry 832387, Taming 900591, Dungeoneering 903301, Runecrafting 841796, Social 844639, Combat Wisdom 902806, Mining Wisdom 901204, Fishing Wisdom 881260, Farming Wisdom 881158, Alchemy Wisdom 899800, Carpentry Wisdom 880257, Taming Wisdom 884073, Booster Cookie 880088, George 881445, Pets 903953, Visitors 895018, The Garden 893226, Minions 901212, Lazulian Brain 904811, Ghost 904532, Shaman Sword 898580, Flaming Spider 900468, Revenant Horror 892174, Moby-Duck: Collector's Edition 894205, Anita 897535.
 > - [Fandom](https://hypixel-skyblock.fandom.com/wiki/Skills), older: Skills 625100, Skill XP Calculation 402009 (2023), Farming 625256, The Garden 625344, Alchemy 623292, Carpentry 562697, Taming 570846, Pets 624575.
+> - Prices of 2026-12-31, 08:20 UTC: Hypixel's [Bazaar](https://api.hypixel.net/v2/skyblock/bazaar), [items](https://api.hypixel.net/v2/resources/skyblock/items) and all 46 auction pages; recipes from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Our recording of the skill menu of 2026-12-14.
 > - Numbers from neighbour guides are linked where they stand. No video transcript could be read. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
@@ -16,10 +17,11 @@
 2. **Start the slow daily things now:** the [Experimentation Table](enchanting.md) from Enchanting X, Garden visitors, five dungeon runs with the daily bonus.
 3. **Always have a pet out that fits the skill.** It gives Wisdom, levels itself and earns all your Taming XP.
 4. **Before a long session, stack Wisdom** (each point is 1% more skill XP): Booster Cookie +25, God Potion +20, the skill's pet +30. Together that is 75% more XP.
-5. **Buy Alchemy.** It needs only coins and about two hours. The level rewards alone are 17.3M coins.
+5. **Buy Alchemy and Carpentry.** Alchemy 50 costs about 27M coins and two hours. Carpentry 50 costs about 40M over two weeks, perhaps far less with gemstones, but you need
+   about 150M in hand. The levels of each pay 17.3M back.
 6. **Then follow the gates:** Combat XII, Foraging XII, Fishing X, Combat XV, Hunting XV, Combat XXII (table below).
 7. **Plan the caps early.** Farming needs Gold medals, Foraging needs collections and contest prizes, Taming needs ten pets.
-8. **Leave Carpentry and the last ten levels for the end.** They cost the most and open the least.
+8. **Leave the last ten levels (51 to 60) for the end.** They cost as much XP as the first fifty and open the least.
 
 ## How much XP it takes
 
@@ -78,8 +80,19 @@ opens the Dwarven Mines. The level table on MCW's Mining page still shows the ol
 
 **George's ten pets:** Epic Rift Ferret, Slug, Spirit, Giraffe, Jellyfish, Bal and Baby Yeti, Legendary Black Cat, Rare Frost Wisp, Mythic Enderman.
 A higher rarity also counts. He talks about it from Taming 50. You do not get the pets back, so give him level 1 ones.
-The Rift Ferret also takes Rift goods (3,000 Motes and 12 Riftwart Roots). Since 0.28 Enderman pets drop as Common only, so the Mythic one means
-paying Kat or buying it ([pets.md](pets.md)).
+Since 0.28 Enderman pets drop as Common only, so the Mythic one means paying Kat or buying it ([pets.md](pets.md)).
+
+| Pet | Lowest offer 2026-12-31 | Pet | Lowest offer |
+| --- | --- | --- | --- |
+| Rift Ferret | not for sale: 3,000 Motes and 12 Riftwart Roots at Neuroscientist Kat in the Rift, after 20 flies, 10 spiders and 20 silverfish in the Vermin Bin | Baby Yeti | 9.8M |
+| Slug | 3.0M | Frost Wisp | 12.0M |
+| Spirit | 3.5M | Enderman | 15.8M |
+| Giraffe | 5.3M | Black Cat | 28.0M |
+| Bal | 7.5M | Jellyfish | 85.0M |
+
+- **All ten: about 170M coins. Eight of them: 57M** *(ours)*. The Jellyfish alone is half the bill, so it comes last. It comes from the [Dark Auction](trading.md), where bids start at 10M.
+- **What a pet brings:** one level (30 SkyBlock XP and 1M coins, once you have the XP) and 10 SkyBlock XP for the raise itself.
+- **XP is not lost at the cap.** Our recording shows a player at Taming 51 whose bar stands at 6,429% of the next level. So hand in the pets whenever they are cheap: no hurry before 50.
 
 ## Wisdom: the multiplier
 
@@ -97,6 +110,9 @@ paying Kat or buying it ([pets.md](pets.md)).
 | Alchemy | Witch +5 | Spider Slayer VIII +5, Witch's Artifact +1.5 |
 | Carpentry | none | Paint Drying Simulator +3.5 for good, Celestial Mason Jar +3 |
 | Taming | Owl +5, also when it is not out | Pet Wisdom (Condor Shard) up to +5 |
+
+**What the pet costs** (lowest offers of 2026-12-31, Legendary, level 1 / level 100): Guardian 0.5M / 5.8M, Ocelot 4.2M / 19M, Wolf 4.3M / 21M, Silverfish 4.5M / 7.8M,
+Rabbit 5.2M / 9M, Squid 12M / 26.5M. For the Silverfish and the Rabbit the finished pet costs only about 4M more. Buy those two at 100 and the Wolf and Ocelot young *(ours)*.
 
 - **God Potion or a level III Skill XP Boost: +20** for Farming, Mining, Combat, Foraging, Fishing, Enchanting and Alchemy; the God Potion gives +30 for Combat. Not for Carpentry, Taming or Hunting.
 - **The +38 from slayers** is permanent: +1 for the first kill of each Tier I to III and +2 for each Tier IV and V, over all six bosses.
@@ -253,29 +269,59 @@ Glowstone adds no XP, but one Glowstone Dust makes level VI, which an NPC pays m
 | Enchanted Fermented Spider Eye, **Water Bottle** | Weakness | 15,000 | 1,227 | 846 |
 | Enchanted Gold Block, Awkward | Absorption | 15,000 | 1,227 | 846 |
 
-- **Cheapest on 2026-12-24:** Sugar Cane, about 26M coins after selling the potions. Cookies cost 14M to 29M, depending on a sell price nobody has confirmed: test it with three
-  bottles first. You must pay up to 41M before you sell. Table with prices:
+- **Cheapest on 2026-12-31:** Sugar Cane, about 27M coins after selling the potions (26M a week earlier). Cookies cost 13M to 28M, depending on a sell price nobody has confirmed: test it with three
+  bottles first. You must pay up to 42M before you sell, less if you brew in rounds and sell between them. Table with prices:
   [cookies-bits-potions.md](cookies-bits-potions.md#alchemy-50-the-cheapest-quick-way).
 - **Fastest:** Spider Eyes, because Water Bottles need no Nether Wart round.
 - **What you need:** ten or more Brewing Stands, bottles, Nether Wart, and the ingredients split by three. Drink the potion and eat the cookie **before you take potions out**.
 - **Ironman:** farm Sugar Cane or mine Pure Gold, and use a Sugar Cane or Gold Minion. Enchanted Gold (300 XP) is the short way to 20 on Bingo.
 
-### Carpentry
+### Carpentry: buy it too
 
 - **Unlock:** bring the Carpenter 64 wool.
-- **XP is 3% of what an NPC would pay for the ingredients.** Only the 3x3 grid counts, and most vanilla recipes give nothing.
+- **XP is 3% of what an NPC would pay for the ingredients.** Only the 3x3 grid counts, and most vanilla recipes give nothing. Personal Compactors give none.
 - **What that means** *(ours, without Wisdom)*: level 3 takes ingredients worth 12,500 coins, level 20 about 17.4M, level 25 about 100.7M, level 50 about **1.84 billion** (1.47 with a cookie).
-  You do not lose that money: you keep the crafted item, and only the gap between buying and selling is the cost.
-- **Best crafts:** items that are used again for the next tier, such as Perfect Armor or Griffin Upgrade Stones, because the same value counts again at each step.
-  Sapphire Power Scrolls (48 Enchanted Paper, 16 Fine Sapphire) sell on the Auction House. A forum member's
-  [calculator](https://skyblocktools.dev/carpentry-xp-calculator) looks for Bazaar crafts (linked by both wikis, not tested by us).
-- **Order** *(ours)*: go to 3 at once for Quick Crafting. Then keep a cookie on when you craft something big anyway. Push to 20 for The Hex, and further only when you have coins to spare.
+- **You do not pay that sum.** You buy the ingredients, craft, sell the result and buy again. Only the gap between the two prices and the tax are lost, and for some crafts the gap is almost nothing.
+
+**The best crafts** *(ours; instant buy and instant sell on 2026-12-31 after 1.25% tax, one day's amount at a tenth of what the Bazaar trades)*:
+
+| Craft | From | Recipe needs | XP each | Money tied up each | Lost per XP | Good for a day |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Condensed Fermento** | 9 Fermento | none named | 67,500 | 2.2M | 0.0 | 5 |
+| **Sil-Ex** | 9 Concentrated Stone | Hard Stone VII | 89,580 | 3.1M | 0.2 | 7 |
+| Enchanted Lava Bucket | 3 Enchanted Iron, 2 Enchanted Blocks of Coal | Coal VII | 1,579 | 60,000 | 0.4 | 55 |
+| **Condensed Helianthus** | 9 Helianthus | none named | 135,000 | 4.6M | 0.5 | 4 |
+| Figstone | 160 Enchanted Fig Log | Fig Log VI | 6,144 | 390,000 | 1.9 | 139 |
+| Enchanted Diamond Block | 160 Enchanted Diamond | Diamond VII | 6,144 | 220,000 | 2.3 | 145 |
+| *Flawless gemstones: Peridot, Citrine, Aquamarine, Onyx, Topaz* | 80 Fine | Gemstone IX | 76,800 to 92,160 | 2.6M to 3.1M | -0.1 to 0.7 | 9 to 19 of each |
+
+**Test one gemstone first.** By the rule a Flawless gem pays well, but no source we found shows a player's XP for it. Craft a single one and look at the skill bar.
+
+**What the way costs** *(ours, with a cookie's +25 Wisdom, before the 17.3M coins the levels pay)*:
+
+| To | How | Lost | Goes through your purse |
+| --- | --- | --- | --- |
+| 20, for The Hex (no cookie) | 8 Condensed Fermento over two days | under 1M | 18M, half of it at a time |
+| 25 | the same, then Sil-Ex and Helianthus, two days | about 1M | 90M, 50M at a time |
+| 50 in two weeks, no gems | 15 kinds of craft, about 4,700 crafts | about 42M | 2.1B, up to 150M a day |
+| 50 in one week, no gems | 22 kinds, about 10,000 crafts | about 90M | 2.2B, up to 310M a day |
+| 50 in one week, only gems, **if they count** | six gems, about 510 crafts | about 17M | 1.5B, about 215M a day |
+
+- **Buy orders and sell offers** turn most of these into a small gain, but take longer. Our `/sbu skill carpentry 50` ranks the crafts at live prices ([prices.md](../../prices.md#buying-skill-levels-sbu-skill-alchemy-50)).
+- **Do not push the price yourself.** Selling forty Sil-Ex at once walks down the orders. Several kinds a day beat a lot of one.
+- **Look before you craft.** These gaps are thin and move every day. If the result sells for clearly less than the ingredients, skip that craft today.
+- **Order** *(ours)*: go to 3 at once for Quick Crafting, then to 20 and 25 for The Hex as soon as you can spare about 10M and 50M for a day. Go on to 50 when 150M can lie around for two weeks: 500 more SkyBlock XP
+  for perhaps 25M after the level coins is cheap next to most other sources. Keep a cookie on, and wait for Derpy (+50%) if he is close.
+- Older advice, still true: things you craft again into the next tier (Perfect Armor, Griffin Upgrade Stones) count the same value at each step. Sapphire Power Scrolls (48 Enchanted Paper, 16 Fine Sapphire) sell on the
+  Auction House. A forum member's [calculator](https://skyblocktools.dev/carpentry-xp-calculator) looks for Bazaar crafts with the same 3% rule.
 
 ### Taming
 
 - **You get it only with a pet out,** from the XP you earn in other skills. A pet of the wrong type earns about a third. Carpentry, Dungeoneering, Runecrafting and Social give nothing.
 - **A level 100 pet still earns Taming XP.** So you can keep the best Wisdom pet out.
 - Each level gives +1 Pet Growth (Pet Luck before 0.28) and +0.2% Exp Share. At 60 that is +60 and 12%.
+- **How much:** over a whole account about **0.4 Taming XP for each XP** in the skills that feed pets *(ours, one endgame player in our recording: 355M Taming against 919M in the eight skills)*.
+  At that rate Taming 50 comes with about 140M XP elsewhere, for example three skills at 50 *(ours)*. With the right pet always out it should be faster.
 - **Do not grind it.** Level the other skills with the right pet, and it follows. An [Autopet](pets.md) rule per activity stops you from forgetting.
 
 ### Hunting
@@ -329,13 +375,14 @@ What Social opens is in [private-island.md](private-island.md#social-skill).
 - **Cap list:** the ten George pets, the ten Gold crops and the seven Foraging raises with what is still open. Show it from level 45.
 - **Combat XP estimate:** the 0.27.2 formula gives the XP of a mob from health and damage. Round the level down first, then the XP:
   that matches Zealot, Bruiser, Fanatic and Extremist exactly *(ours)*. Hand-set mobs need a list.
-- **Alchemy calculator:** coins per XP from live prices with the NPC value of level VI taken off. Same idea for Carpentry with 3% of NPC value.
+- **Alchemy calculator:** coins per XP from live prices with the NPC value of level VI taken off. Same idea for Carpentry with 3% of NPC value. Built: `/sbu skill alchemy 50` and `/sbu skill carpentry 50`.
 - **"Empty your minions now":** when cookie, potion and Derpy are active together.
 - **Quests (Lucas):** Mining V, Enchanting X, Fishing X, Combat XII, Foraging XII, Combat XV, Hunting XV and Combat XXII are natural steps.
 
 ## Open questions
 
-1. How many Taming points one point of skill XP gives. MCW says only that it depends on skill and pet type; the Skills page says "a quarter" for pets, the Pets page says otherwise.
-   A recording of the skill menu before and after a session can answer it.
+1. The exact Taming XP per point of skill XP. "A quarter", as MCW's Skills page says for pets, is too low as a general rule: even with 35 Taming Wisdom and 5% from Pet Wisdom it would give the recorded player
+   at most 320M, and they have 355M. The rest depends on pet types nobody noted down. A recording of the skill menu before and after one session with one pet would settle it.
 2. Real XP per hour after 0.27.2 for Combat and after 0.28 for Fishing below the Crimson Isle. No source we could read has measured it; for the Crimson Isle there is
    [one counted session](fishing.md#fishing-xp-per-creature): 2.72M an hour before Wisdom, by an endgame player.
+3. Whether crafting a Flawless gemstone pays Carpentry XP by the 3% rule. One craft with the skill bar in view answers it. It also decides whether Carpentry 50 costs about 17M in a week or 42M in two.
