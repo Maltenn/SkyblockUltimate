@@ -3668,8 +3668,8 @@ refreshes, joins, kicks, sends chat or looks up stats.
 The corner shows E, F1–F7 or M1–M7; the panel says how many of five are in. Hypixel's lock
 message takes priority and dims the slot. Green means your selected class is missing,
 there is space and all listed minimums are satisfied. Amber means your class is taken.
-Other parties stay neutral. Hover to see the roster, missing classes, how many of your
-class there would be with you, requirements, lock reason and note. A tick or cross
+Other parties stay neutral. Hover to see missing classes, how many of your
+class there would be with you, requirements, lock reason, and members who are below your minimum or whom you have played with. A tick or cross
 compares the class minimum with your last observed level. Unknowns have no check.
 Your own Catacombs level comes from the Dungeoneering menu (Skills), with all class levels.
 The dungeon tab list and the level kept by [Next floor](#next-floor-dungeonsnext_floor), which grows with every run, name it too.
