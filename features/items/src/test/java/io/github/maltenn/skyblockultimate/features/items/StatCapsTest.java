@@ -214,6 +214,20 @@ class StatCapsTest {
     }
 
     @Test
+    void aRodHeldThroughAProfileSwitchCountsOnTheNewProfile() {
+        var game = game("hub");
+        stats(game, "99", "100");
+        open(game);
+        assertEquals(List.of("Wet Book"), chosen());
+        // The hand is known before the id of the new profile, and does not change after it.
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        assertTrue(page.summary().isEmpty(), "numbers of the other profile");
+        stats(game, "99", "100");
+        assertEquals(List.of("Wet Book"), chosen());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
     void noSellPricesAndNoMarketPlanOnIronman() {
         var game = game("hub");
         stats(game, "99", "100");
