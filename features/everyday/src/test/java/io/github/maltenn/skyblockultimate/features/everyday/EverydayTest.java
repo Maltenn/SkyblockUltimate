@@ -535,7 +535,7 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[sbu:coin] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
+        assertEquals("[sbu:coin] Purse/h 8M\nPurse gain +200k", plain(CoinTracker.content(values)));
     }
 
     @Test

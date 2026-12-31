@@ -89,6 +89,27 @@ class BankTest {
         assertEquals(10_233_100L, value("coins.session"), "one line covers one change");
     }
 
+    /** Marc, 2026-12-31: a purchase at the Bazaar took 30M off what looked like the slayer profit. */
+    @Test
+    void whatWasBoughtIsNoLossWhicheverSideComesFirst() {
+        purse("60,000,000");
+        chat("[Bazaar] Bought 64x Enchanted Diamond Block for 30,000,000.4 coins!");
+        purse("30,000,000");
+        assertEquals(0L, value("coins.session"));
+        purse("30,250,000");
+        assertEquals(250_000L, value("coins.session"));
+        purse("28,250,000");
+        chat("You purchased New Year Cake (Year 143) for 2,000,000 coins!");
+        assertEquals(250_000L, value("coins.session"));
+        chat("[Bazaar] Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.");
+        purse("28,223,915");
+        chat("[Bazaar] Cancelled! Refunded 26,085 coins from cancelling Buy Order!");
+        purse("28,250,000");
+        assertEquals(250_000L, value("coins.session"), "a refund is no income");
+        settings.set(CoinTracker.PURCHASES, true);
+        assertEquals(-31_750_000L, value("coins.session"));
+    }
+
     @Test
     void lateOrDifferentAmountsStayIncome() {
         purse("1,000,000");

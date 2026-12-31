@@ -2895,7 +2895,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
 - Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
   Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command
-  (its `-` row) is taken off again, and items you threw down and picked up within 15 seconds are no loot.
+  (its `-` row) is taken off again, what you craft out of the sacks (Revenant Viscera from flesh and string) is no loot, and items you threw down and picked up within 15 seconds are no loot.
 - Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
   Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
   Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned

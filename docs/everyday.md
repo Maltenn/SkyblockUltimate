@@ -426,6 +426,11 @@ the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the
 
 Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
 same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
+What you pay at the Bazaar (instant buy or buy order) and the Auction House is left out the same way, because those coins
+turned into items, and a refunded order is no income. **Count what I buy** (`everyday.coin_tracker.purchases`, off) puts it
+back in for flippers. The card says "Purse/h" and "Purse gain": it is no profit, drops you still hold are not in it.
+[Slayer profit](combat-fishing.md#slayer-profit-338) and [Earnings](#earnings) count those at their selling price.
+The Purse row of Earnings stays the plain purse change. The Auction House line is known from one item only.
 
 Settings under `everyday.bank_interest.`: `remind` (on), `remind_minutes` (60), `min_gain`, `min_purse`, `death`, `min_loss`,
 `menu_lines`. Values: `bank.interest_seconds`, `interest_expected`, `interest_last`, `interest_total`, `deposit`,

@@ -846,7 +846,7 @@
   "skyblockultimate.feature.everyday.chat_channel": "Chat channel",
   "skyblockultimate.feature.everyday.chat_channel.desc": "Shows who will read what you type: party, guild, co-op or everyone.",
   "skyblockultimate.feature.everyday.coin_tracker": "Coins per hour",
-  "skyblockultimate.feature.everyday.coin_tracker.desc": "How much your purse grew, per hour and this session. Bank transfers do not count.",
+  "skyblockultimate.feature.everyday.coin_tracker.desc": "How much your purse grew. Bank transfers, purchases and drops you still hold do not count.",
   "skyblockultimate.feature.everyday.away": "Time away",
   "skyblockultimate.feature.everyday.away.desc": "Tells you how long you were in Limbo or kicked, once you are back.",
   "skyblockultimate.setting.everyday.away.line": "Say how long I was away",
