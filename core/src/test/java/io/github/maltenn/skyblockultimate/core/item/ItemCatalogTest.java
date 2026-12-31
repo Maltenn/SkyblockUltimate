@@ -73,6 +73,8 @@ class ItemCatalogTest {
         assertTrue(upgrades.facts("RED_SHIRT").isEmpty());
         assertEquals(OptionalInt.of(0xFF0080), upgrades.defaultColor("Red_Shirt"));
         assertTrue(upgrades.defaultColor("missing").isEmpty());
+        assertEquals(0xFF0080, upgrades.defaultColors().get("RED_SHIRT"));
+        assertFalse(upgrades.defaultColors().containsKey("missing"));
     }
 
     /** The shape of Hypixel's answer, trimmed to a few entries. Skin values are made up. */

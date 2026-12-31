@@ -34,7 +34,16 @@ public record IslandChestStock(List<Chest> chests) {
         }
     }
 
-    /** Total across stacks with the same SkyBlock id (vanilla id if absent) and display name. */
+    /**
+     * Total across stacks with the same SkyBlock id (vanilla id if absent), display name and color.
+     *
+     * @param color of a leather piece: the low 24 bits are 0xRRGGBB, the others are the reader's own notes. -1 for
+     *     anything else, and for a chest that was not opened since colors are noted
+     */
     @Experimental
-    public record Entry(String id, String name, int count) {}
+    public record Entry(String id, String name, int count, int color) {
+        public Entry(String id, String name, int count) {
+            this(id, name, count, -1);
+        }
+    }
 }
