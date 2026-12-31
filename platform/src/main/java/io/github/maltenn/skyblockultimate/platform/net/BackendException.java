@@ -28,9 +28,16 @@ final class BackendException extends Exception {
     }
 
     final Kind kind;
+    /** The server's own word for a refusal, such as {@code already_listed}; empty without one. */
+    final String code;
 
     BackendException(Kind kind) {
+        this(kind, "");
+    }
+
+    BackendException(Kind kind, String code) {
         super(kind.text);
         this.kind = kind;
+        this.code = code;
     }
 }

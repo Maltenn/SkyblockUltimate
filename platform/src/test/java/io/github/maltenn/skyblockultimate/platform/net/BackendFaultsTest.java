@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import io.github.maltenn.skyblockultimate.api.online.PartyFinder;
 import io.github.maltenn.skyblockultimate.platform.net.BackendException.Kind;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -33,7 +32,7 @@ class BackendFaultsTest {
     @TempDir Path dir;
     private final FakeBackend.Clock clock = new FakeBackend.Clock();
     private final List<String> said = new ArrayList<>();
-    private final List<PartyFinder.Listings> loaded = new ArrayList<>();
+    private final List<BackendClient.Listings> loaded = new ArrayList<>();
     private UUID player = FakeBackend.PLAYER;
     private FakeBackend fake;
     private BackendClient client;

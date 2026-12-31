@@ -54,12 +54,13 @@ class BackendClientTest {
     private final FakeBackend.Clock clock = new FakeBackend.Clock();
     private final List<String> log = new ArrayList<>();
     private final List<String> said = new ArrayList<>();
-    private final List<PartyFinder.Listings> loaded = new ArrayList<>();
+    private final List<BackendClient.Listings> loaded = new ArrayList<>();
     private List<UUID> inView = List.of();
     private String accessToken = FakeBackend.ACCESS_TOKEN;
     private FakeBackend fake;
     private BackendClient client;
     private PrivacyDesk desk;
+    private PartyLink parties;
     private Subscription on;
 
     @BeforeEach
@@ -67,6 +68,7 @@ class BackendClientTest {
         fake = new FakeBackend(clock);
         client = client(Optional.of(fake.address()), Duration.ofSeconds(5));
         desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> on.close());
+        parties = new PartyLink(client, clock, () -> { });
     }
 
     @AfterEach
@@ -157,7 +159,7 @@ class BackendClientTest {
         said.clear();
         desk.remind();
         desk.remind();
-        assertEquals(3, said.size(), "once: " + said);
+        assertEquals(4, said.size(), "once: " + said);
         assertTrue(said.getFirst().contains(fake.address().toString()) && said.getFirst().contains("account id"),
                 said::toString);
         assertEquals(List.of(), fake.lines());
@@ -207,7 +209,7 @@ class BackendClientTest {
 
     @Test
     void theKillSwitchAndTheSettingTurnItOff() {
-        var kernel = new Kernel(List.of(OnlineFeatures.module(() -> client)), (owner, during, error) -> {
+        var kernel = new Kernel(List.of(OnlineFeatures.module(() -> client, () -> parties)), (owner, during, error) -> {
             throw new AssertionError(during, error);
         });
         var values = new ValueRegistry(kernel.clientThread());
@@ -222,9 +224,8 @@ class BackendClientTest {
         assertFalse(client.load("diana"));
         kernel.settings().set(OnlineFeatures.AGREED, fake.address().toString());
         assertEquals("on", client.status());
-        fake.answer("GET /v1/party/diana/listings", 200, "{\"listings\":[]}");
-        assertTrue(client.load("diana"));
-        until(() -> values.get(PartyFinder.LISTINGS).isPresent());
+        parties.tick();
+        assertEquals(PartyFinder.Link.IDLE, values.get(PartyFinder.BOARD).orElseThrow().link());
 
         var kill = new RemoteDirectives(List.of(new KillSwitchEntry(Id.of("online"), KillSwitchEntry.Kind.FEATURE,
                 "online.account", VersionRange.ALL, "test", LocalDate.EPOCH)), List.of(), Map.of(), List.of());
@@ -232,7 +233,7 @@ class BackendClientTest {
         KillSwitchApplier.apply(kill, all, new SettingsFeatureToggles(kernel.settings()));
         kernel.features().refresh();
         assertEquals("off", client.status());
-        assertTrue(values.get(PartyFinder.LISTINGS).isEmpty());
+        assertTrue(values.get(PartyFinder.BOARD).isEmpty());
         int before = fake.requests.size();
         clock.pass(Duration.ofMinutes(1));
         everythingAtOnce();
@@ -405,6 +406,7 @@ class BackendClientTest {
         client.shutdown();
         client = client(Optional.of(fake.address()), Duration.ofMillis(300));
         desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> on.close());
+        parties = new PartyLink(client, clock, () -> { });
         switchOn();
         client.watch();
         inView = List.of(OTHER);
@@ -559,7 +561,7 @@ class BackendClientTest {
     }
 
     private Kernel online() {
-        var kernel = new Kernel(List.of(OnlineFeatures.module(() -> client)), (owner, during, error) -> {
+        var kernel = new Kernel(List.of(OnlineFeatures.module(() -> client, () -> parties)), (owner, during, error) -> {
             throw new AssertionError(during, error);
         });
         kernel.services().register(Values.class, new ValueRegistry(kernel.clientThread()));
