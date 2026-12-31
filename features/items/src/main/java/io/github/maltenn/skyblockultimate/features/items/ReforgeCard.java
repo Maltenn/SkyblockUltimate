@@ -92,7 +92,7 @@ final class ReforgeCard {
     static Element panel(SkyblockItem item, ReforgeVerdict verdict, String focus, List<Option> listed,
                          boolean blacksmith, boolean stones, boolean aim, Optional<Reforge> target, OptionalDouble expected,
                          long rollCost, long rolls, double spent, Optional<String> warning,
-                         boolean picked, Map<Element, Reforge> parts, StoneSource source) {
+                         boolean picked, Map<Element, Reforge> parts, StoneSource source, ReforgeAdvice.Body body) {
         var rows = new ArrayList<Element>();
         warning.ifPresent(text -> rows.add(Ui.value(text, Tone.DANGER)));
         rows.add(Ui.row(item.name(), verdict.current().map(Reforge::name).orElse("")));
@@ -102,6 +102,7 @@ final class ReforgeCard {
             target.ifPresent(row -> rows.add(Ui.keyRow("You want", row.name())));
         }
         if (!aim) return Ui.card(Ui.header("Reforge"), rows);
+        if (focus.equals("ehp")) rows.add(Ui.hint(weighed(body)));
         if (!picked) rows.add(Ui.hint("Click one to aim for it"));
         if (expected.isPresent()) {
             double count = expected.getAsDouble();
@@ -117,6 +118,12 @@ final class ReforgeCard {
             best(rows, stoned, true, one, parts, source);
         }
         return Ui.card(Ui.header("Reforge", Ui.chip(title(focus), Tone.ACCENT)), rows);
+    }
+
+    /** How Health and Defense were put on one scale. */
+    static String weighed(ReforgeAdvice.Body body) {
+        return body.known() ? "For you 1 Defense is worth " + UpgradeWorth.percent(body.defenseWorth()) + " Health"
+                : "Your stats are not known: Defense counts like Health";
     }
 
     /** The best few; a reforge with the stats the item already has is no choice. */

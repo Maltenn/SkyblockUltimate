@@ -86,4 +86,26 @@ class ReforgeAdviceTest {
         for (var excluded : List.of(pet(), item("X", "", ""), item("A", "", "RARE ACCESSORY")))
             assertTrue(ReforgeAdvice.rank(excluded, "auto", prices, false, false).isEmpty());
     }
+
+    @Test void defenseCountsForWhatItIsWorthToThePlayer() {
+        var body = new ReforgeAdvice.Body(1000, 500);
+        assertEquals(10 * 1000 / 600.0, body.worth(0, 10), 1e-9);
+        assertEquals("For you 1 Defense is worth 1.7 Health", ReforgeCard.weighed(body));
+        assertEquals(10, ReforgeAdvice.Body.UNKNOWN.worth(0, 10), 1e-9);
+        assertTrue(ReforgeCard.weighed(ReforgeAdvice.Body.UNKNOWN).startsWith("Your stats are not known"));
+        var chest = item("TEST_CHESTPLATE", "titanic", "LEGENDARY CHESTPLATE");
+        // Much Health and little Defense wants Defense, and the other way round.
+        var soft = best(chest, new ReforgeAdvice.Body(6000, 100));
+        var hard = best(chest, new ReforgeAdvice.Body(500, 2000));
+        assertTrue(soft.getOrDefault("defense", 0.0) > hard.getOrDefault("defense", 0.0), soft + " " + hard);
+        assertTrue(soft.getOrDefault("health", 0.0) < hard.getOrDefault("health", 0.0), soft + " " + hard);
+        // One stat alone stays as it was.
+        assertEquals(ReforgeAdvice.rank(chest, "defense", prices, OptionalLong.empty(), OptionalInt.empty()),
+                ReforgeAdvice.rank(chest, "defense", prices, OptionalLong.empty(), OptionalInt.empty(), body));
+    }
+
+    private java.util.Map<String, Double> best(SkyblockItem chest, ReforgeAdvice.Body body) {
+        var best = ReforgeAdvice.rank(chest, "ehp", prices, OptionalLong.empty(), OptionalInt.empty(), body).getFirst().reforge();
+        return ReforgeTable.stats(best, Rarity.LEGENDARY).orElseThrow();
+    }
 }

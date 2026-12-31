@@ -35,7 +35,7 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
      * @param cata the player's Catacombs level; unknown keeps advice that needs it away
      */
     static ReforgeVerdict of(SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata) {
-        return of(item, prices, mining, cata, false);
+        return of(item, prices, mining, cata, false, ReforgeAdvice.Body.UNKNOWN);
     }
 
     /** The options of one item, worked out when somebody asks for them. */
@@ -46,7 +46,8 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         }
     }
 
-    private static ReforgeVerdict of(SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata, boolean card) {
+    private static ReforgeVerdict of(SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata, boolean card,
+                                     ReforgeAdvice.Body body) {
         var valid = ReforgeTable.valid(item);
         if (valid.isEmpty()) return unsure(Optional.empty(), Optional.empty());
         var current = ReforgeAdvice.current(item);
@@ -55,7 +56,7 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
         if (row.isEmpty() && current.flatMap(Reforge::stone).isEmpty() && valid.size() > 1) {
             return unsure(current, Optional.empty());
         }
-        var options = new Options(valid, new ReforgeAdvice.Scale(item, ReforgeAdvice.focusOf(job, item), prices, mining, cata),
+        var options = new Options(valid, new ReforgeAdvice.Scale(item, ReforgeAdvice.focusOf(job, item), prices, mining, cata, body),
                 new IdentityHashMap<>());
         if (valid.size() == 1) {
             if (current.isPresent()) return new ReforgeVerdict(State.FITS, "", current, List.of(), List.of(), Optional.empty(), Optional.empty());
@@ -94,19 +95,20 @@ record ReforgeVerdict(State state, String job, Optional<Reforge> current, List<O
     }
 
     static ReforgeVerdict by(String stat, SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata) {
-        return by(stat, item, prices, mining, cata, false);
+        return by(stat, item, prices, mining, cata, false, ReforgeAdvice.Body.UNKNOWN);
     }
 
     /**
      * Judges by one stat the player picked, or by what the piece is for with {@code auto}.
      *
      * @param card whether to fill {@link #listed}
+     * @param body the player's Health and Defense, for a piece that is to keep them alive
      */
     static ReforgeVerdict by(String stat, SkyblockItem item, Prices prices, OptionalLong mining, OptionalInt cata,
-                             boolean card) {
-        if (stat.equals("auto")) return of(item, prices, mining, cata, card);
+                             boolean card, ReforgeAdvice.Body body) {
+        if (stat.equals("auto")) return of(item, prices, mining, cata, card, body);
         var current = ReforgeAdvice.current(item);
-        var options = ReforgeAdvice.rank(item, stat, prices, mining, cata);
+        var options = ReforgeAdvice.rank(item, stat, prices, mining, cata, body);
         var now = options.stream().filter(o -> current.filter(o.reforge()::equals).isPresent()).findFirst();
         var usable = options.stream().filter(Option::allowed).toList();
         if (usable.isEmpty()) return unsure(current, options.stream().findFirst());
