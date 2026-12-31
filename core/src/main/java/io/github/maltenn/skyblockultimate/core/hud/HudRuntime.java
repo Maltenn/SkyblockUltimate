@@ -1351,7 +1351,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
             if (focus != null || !places().containsKey(slot.place())) {
-                seats.add(slot.seat.of(slot.widget.id(), slot.entry));
+                seats.add(slot.seat.of(slot.widget.id(), onSmallScreen(slot, space)));
                 continue;
             }
             Id place = slot.place();
@@ -1581,6 +1581,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.seat.joins = false;
         }
         seats.clear();
+    }
+
+    /** A drop's door at its shared size takes at most a quarter of the screen's height, in whole pixels of the window. */
+    private static WidgetLayout onSmallScreen(Slot slot, HudSpace space) {
+        float size = slot.entry.placement().scale();
+        float pixels = space.guiScale() * space.factor(); // of the window, for one of the door's
+        if (!(slot.content instanceof Element.Reveal) || pixels <= 0) {
+            return slot.entry;
+        }
+        float most = space.screen().height() / 4 / Element.Reveal.HEIGHT;
+        return size <= most ? slot.entry : slot.entry.sharing(Math.min(size, Math.max(1, (float) Math.floor(most * pixels)) / pixels));
     }
 
     /** Finds the cards of the docked columns and how wide the columns are. */
