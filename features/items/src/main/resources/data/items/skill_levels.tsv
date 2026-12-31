@@ -1,0 +1,83 @@
+# What buying Alchemy and Carpentry levels rests on. Facts only, one source per row: MC is the Minecraft Wiki with the
+# revision of the page, Fandom the older wiki, own our recordings.
+# xp	level	XP for that level	coins it pays	source
+# brew	potion	ingredient	added to	XP a bottle	first level	an NPC pays for three of that level and the next, - unknown	levels whose price two wikis give	source
+#   One ingredient serves three bottles. Glowstone raises the level and adds no XP.
+# glow	levels it adds	item	source
+# rule	name	value	source
+xp	1	50	100	MC Skills 901947
+xp	2	125	250	MC Skills 901947
+xp	3	200	500	MC Skills 901947
+xp	4	300	750	MC Skills 901947
+xp	5	500	1000	MC Skills 901947
+xp	6	750	2000	MC Skills 901947
+xp	7	1000	3000	MC Skills 901947
+xp	8	1500	4000	MC Skills 901947
+xp	9	2000	5000	MC Skills 901947
+xp	10	3500	7500	MC Skills 901947
+xp	11	5000	10000	MC Skills 901947
+xp	12	7500	15000	MC Skills 901947
+xp	13	10000	20000	MC Skills 901947
+xp	14	15000	25000	MC Skills 901947
+xp	15	20000	30000	MC Skills 901947
+xp	16	30000	40000	MC Skills 901947
+xp	17	50000	50000	MC Skills 901947
+xp	18	75000	65000	MC Skills 901947
+xp	19	100000	80000	MC Skills 901947
+xp	20	200000	100000	MC Skills 901947
+xp	21	300000	125000	MC Skills 901947
+xp	22	400000	150000	MC Skills 901947
+xp	23	500000	175000	MC Skills 901947
+xp	24	600000	200000	MC Skills 901947
+xp	25	700000	225000	MC Skills 901947
+xp	26	800000	250000	MC Skills 901947
+xp	27	900000	275000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	28	1000000	300000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	29	1100000	325000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	30	1200000	350000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	31	1300000	375000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	32	1400000	400000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	33	1500000	425000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	34	1600000	450000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	35	1700000	475000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	36	1800000	500000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	37	1900000	550000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	38	2000000	600000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	39	2100000	650000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	40	2200000	700000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	41	2300000	750000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	42	2400000	800000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	43	2500000	850000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	44	2600000	900000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	45	2750000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	46	2900000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	47	3100000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	48	3400000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	49	3700000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+xp	50	4000000	1000000	MC Skills 901947; own, Carpentry menu 2026-12-14
+brew	Speed	ENCHANTED_SUGAR	Awkward Potion	300	3	117,120	-	MC Alchemy Experience 899916
+brew	Speed	ENCHANTED_SUGAR_CANE	Awkward Potion	15000	5	501,17499,17799,86001	5,6,7,8	MC Alchemy Experience 899916; Fandom Alchemy Experience 458749
+brew	Rabbit	ENCHANTED_RABBIT_FOOT	Awkward Potion	600	3	279,285,561,68700	-	MC Alchemy Experience 899916
+brew	Healing	ENCHANTED_MELON	Awkward Potion	250	3	66,69	-	MC Alchemy Experience 899916
+brew	Healing	ENCHANTED_GLISTERING_MELON	Awkward Potion	500	5	111,114,399,68499	-	MC Alchemy Experience 899916
+brew	Water Breathing	ENCHANTED_PUFFERFISH	Awkward Potion	600	3	549,555,819,68901	-	MC Alchemy Experience 899916
+brew	Regeneration	ENCHANTED_GHAST_TEAR	Awkward Potion	120	5	99,108,114,14760	5,6	MC Alchemy Experience 899916; Fandom Alchemy Experience 458749
+brew	Strength	ENCHANTED_BLAZE_POWDER	Awkward Potion	500	3	63,354	-	MC Alchemy Experience 899916
+brew	Strength	ENCHANTED_BLAZE_ROD	Awkward Potion	23000	5	900,53355,53649,121701	-	MC Alchemy Experience 899916
+brew	Weakness	ENCHANTED_SPIDER_EYE	Water Bottle	500	3	609,615	-	MC Alchemy Experience 899916; Fandom says 0 XP
+brew	Weakness	ENCHANTED_FERMENTED_SPIDER_EYE	Water Bottle	15000	5	1500,38700,39000,107100	5,6,7	MC Alchemy Experience 899916; Fandom Alchemy Experience 458749
+brew	Absorption	ENCHANTED_GOLD	Awkward Potion	300	3	171,174	-	MC Alchemy Experience 899916
+brew	Absorption	ENCHANTED_GOLD_BLOCK	Awkward Potion	15000	5	1500,26001,26301,94500	5,6	MC Alchemy Experience 899916; Fandom Alchemy Experience 458749
+brew	Resistance	ENCHANTED_CACTUS_GREEN	Awkward Potion	250	3	114,120	-	MC Alchemy Experience 899916
+brew	Resistance	ENCHANTED_CACTUS	Awkward Potion	500	5	501,17001,17301,85500	-	MC Alchemy Experience 899916
+brew	Mana	ENCHANTED_MUTTON	Awkward Potion	300	3	114,120	-	MC Alchemy Experience 899916; Fandom says 0 XP
+brew	Mana	ENCHANTED_COOKED_MUTTON	Awkward Potion	15000	5	1500,17001,17301,85500	-	MC Alchemy Experience 899916; Fandom says 0 XP
+brew	Agility	ENCHANTED_CAKE	Awkward Potion	400	1	12,15,285,68499	-	MC Alchemy Experience 899916
+brew	Adrenaline	ENCHANTED_COCOA	Awkward Potion	300	3	114,120	-	MC Alchemy Experience 899916
+brew	Adrenaline	ENCHANTED_COOKIE	Awkward Potion	12000	5	339,14001,14301,82500	-	MC Alchemy Experience 899916
+glow	1	GLOWSTONE_DUST	docs/game/guides/cookies-bits-potions.md, Brewing
+glow	2	ENCHANTED_GLOWSTONE_DUST	docs/game/guides/cookies-bits-potions.md, Brewing
+glow	3	ENCHANTED_GLOWSTONE	docs/game/guides/cookies-bits-potions.md, Brewing
+rule	step_seconds	20	docs/game/guides/cookies-bits-potions.md: one step of three bottles
+rule	carpentry_percent	3	MC Carpentry 832387 and Fandom Carpentry 562697: of what an NPC pays for the ingredients
+rule	cookie_wisdom	25	MC Alchemy Wisdom 899800 and Carpentry Wisdom 880257
