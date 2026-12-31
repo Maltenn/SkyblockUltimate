@@ -40,7 +40,8 @@ public final class Winter implements Feature {
     public static final Setting<Boolean> OWN_ALERT = Setting.toggle(ID + ".reindrake_own", false).onlyIf(REINDRAKE_ALERT);
     public static final Setting<Long> REINDRAKE_SECONDS = Setting.wholeNumber(ID + ".reindrake_seconds", 90, 15, 600);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Boolean> DEFENSE_CARD = Setting.toggle(ID + ".defense_card", true);
+    /** Off: the scoreboard says all of it already. */
+    public static final Setting<Boolean> DEFENSE_CARD = Setting.toggle(ID + ".defense_card", false);
     public static final Setting<Boolean> WAVE_ALERT = Setting.toggle(ID + ".wave_alert", false);
 
     static final ValueKey<Long> WORKSHOP_CLOSES_IN = ValueKey.of("winter.workshop_closes_in", Long.class);
