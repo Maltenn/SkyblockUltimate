@@ -16,7 +16,7 @@ class DoorGuideTest {
     private final Door coal = new Door(WITHER, Box.block(5, 64, 0));
     private final Door far = new Door(WITHER, Box.block(12, 64, 0));
     private final List<KeyStand> drops = List.of(new KeyStand(WITHER, feet), new KeyStand(BLOOD, feet));
-    private final Options defaults = new Options(true, true, true, true, 48, "5B8CFF", "FFB347", "C38CFF");
+    private final Options defaults = new Options(true, true, true, 48, "5B8CFF", "FFB347", "C38CFF");
 
     @Test
     void depthAndColours() {
@@ -38,7 +38,7 @@ class DoorGuideTest {
 
     @Test
     void lineSkipsWrongKindAndDistantDoors() {
-        var line = new Options(false, false, false, true, 8, "abcdef", "", "");
+        var line = new Options(false, false, true, 8, "abcdef", "", "");
         var guide = new DoorGuide(List.of(red, far, coal), List.of(), drops, 1, false, feet, line, false);
         assertEquals(List.of(new Shape.Line(feet.add(0, 1, 0), coal.box().center(), 0xffabcdef, true)),
                 guide.shapes());
@@ -49,10 +49,11 @@ class DoorGuideTest {
     }
 
     @Test
-    void noLabelsOrLineAndBadColours() {
-        var options = new Options(true, true, false, false, 48, "+12345", "x", "zzzzzz");
-        var shapes = new DoorGuide(List.of(red, coal), List.of(), drops, 0, true, feet, options, false).shapes();
-        assertEquals(8, shapes.size());
+    void noLineAndBadColours() {
+        var options = new Options(true, true, false, 48, "+12345", "x", "zzzzzz");
+        var shapes = new DoorGuide(List.of(red, coal), List.of(), drops, 0, true, feet, options, false).shapes()
+                .stream().filter(Shape.Outline.class::isInstance).toList();
+        assertEquals(6, shapes.size());
         assertEquals(0xff5b8cff, assertInstanceOf(Shape.Outline.class, shapes.get(1)).argb());
         assertEquals(0xffffb347, assertInstanceOf(Shape.Outline.class, shapes.get(3)).argb());
         assertEquals(0xffc38cff, assertInstanceOf(Shape.Outline.class, shapes.get(4)).argb());

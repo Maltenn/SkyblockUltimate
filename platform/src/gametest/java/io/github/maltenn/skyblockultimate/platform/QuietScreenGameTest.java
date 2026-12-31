@@ -107,7 +107,7 @@ final class QuietScreenGameTest {
         for (int i = 1; i <= 3; i++) {
             world.getServer().runCommand("tellraw @a \"Example line " + i + " of a chat that is as long as its room beside the hotbar\"");
         }
-        world.getServer().runCommand("title @a actionbar \"§c1,234/1,234❤     §3+18.2 Mining (40.2%)     §b300/300✎ Mana     §22,345/10k Drill Fuel\"");
+        world.getServer().runCommand("title @a actionbar \"§c1,234/1,234❤     §3+18.2 Mining (40.2%)     §b300/300✎ Mana     §22,345/10k Drill Fuel     §610\u1750     §b-20 Mana (Wither Impact)\"");
         context.waitTicks(6);
         String where = context.computeOnClient(c -> {
             Rect lines = ChatBacking.lines();
@@ -123,8 +123,8 @@ final class QuietScreenGameTest {
         });
         check.accept("the inventory card is there and not on the chat at GUI scale " + scale + " " + covered, covered.isEmpty());
         String bar = context.computeOnClient(c -> ActionBarStyle.lastText());
-        check.accept("Skill XP and drill fuel stay off the line above the hotbar (" + bar + ")",
-                !bar.contains("Mining") && !bar.contains("Drill Fuel"));
+        check.accept("Skill XP, drill fuel, armor stacks and ability costs stay off the line above the hotbar (" + bar + ")",
+                !bar.contains("Mining") && !bar.contains("Drill Fuel") && !bar.contains("10") && !bar.contains("-20"));
         context.takeScreenshot("quiet-chat-scale" + scale);
     }
 

@@ -790,6 +790,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.drill_fuel` | observed | SkyblockTweaks ActionBarTransformer.java · `2,345/10k Drill Fuel`. Only to leave it out of the line above the hotbar |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
+| `actionbar.gain` | verified | testkit recordings/live · `+12 Undead Essence`, `+3 Wither Essence`. Left out of the line above the hotbar |
+| `actionbar.bare_stat` | unverified | no reference. A number with only one of Hypixel's icon glyphs behind it, `10` and a glyph (screenshot of 2026-12-30, which may also be `10ᝐ`). Left out of the line above the hotbar |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
 | `cooldowns.lore_mana` | observed | `Mana Cost: 20` · Skyblocker ItemAbility.java, live recording 2026-12-17 |
 | `cooldowns.lore_cooldown` | observed | `Cooldown: 3s`, `Cooldown: 0.5s` · Skyblocker ItemAbility.java |
@@ -1468,7 +1470,9 @@ target the keys after domain catalogue registration. Until then the reader uses 
 | `menu.wardrobe.selector` | verified | SkyHanni AbstractWardrobeApi.kt and `2026-12-17_15-08-49.jsonl` (25376, 25728), `2026-12-17_15-46-38.jsonl` (8214) · `Slot 10: Ready`, `Slot 3: Equipped`. Empty and Locked remain UNVERIFIED (no reference) |
 | `menu.loadout.icon` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, "Loadout 1" to "Loadout 12") (audit 2026-12-21) · `Loadout 7` |
 | `menu.loadout.locked` | observed | SBO LoadoutKeybinds.kt · `Loadout 12 Locked` |
-| `menu.loadout.equip_hint` | observed | SkyHanni LoadoutApi.kt · `Left-click to equip!` |
+| `menu.loadout.equip_hint` | verified | silent recordings 2026-12-30 · `Left-click to equip!` stays on every usable icon |
+| `chat.loadout.equipped` | observed | live recording 2026-12-30 (silent capture, three swaps) · `You equipped Loadout 1!`, `You equipped Loadout 2!`, `You equipped Loadout 3!` |
+| `chat.loadout.renamed` | unverified | no reference · `You equipped Mining!` requires an exact icon name and a left click within two seconds |
 | `menu.loadout.edit_hint` | verified | 2026-12-14-menus.jsonl.gz (tick 12364, every loadout icon) (audit 2026-12-21) · `Right-click to edit` |
 | `menu.loadout.unused` | observed | SkyHanni LoadoutApi.kt · `You must customize this loadout first!`, `This loadout has to be customized first.` |
 
@@ -1480,8 +1484,8 @@ The shared signed stat reader handles `Health: +320 (+40) (+7) (+1,141.56)`,
 `Mining Speed: +290 (+60) (+150)`, `Crit Chance: +15% (+15%) (+22.95%)` and
 `Sea Creature Chance: +2.5%`. Ignore unsigned `Gear Score: 850 (2882)`.
 `wd <page>` is UNVERIFIED (SkyOcean WardrobeItemSource.kt). Both loadout names supply `number`. Helmet and pet come from `loreValue`.
-An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
-demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+Chat gives the last equipped number. An edit hint alone remains a fallback from SkyHanni LoadoutApi.kt.
+Equipment confirmations with `a` or `an` are excluded. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
 
 ## Equipment beside the inventory (#445)
 
@@ -2663,7 +2667,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.essence_menu` | observed | `Your Essence`, `Essence Guide` · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.essence_owned` | observed | `You currently own 2,275` (amount made up) · Skyblocker YourEssenceAdder.java |
 | `menu.slot_label.choose_pet` | observed | `Choose Pet`, `(1/3) Choose Pet` · Skyblocker ChoosePetLevelAdder.java |
-| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger`, `[Lvl 200] [122✦] Golden Dragon` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.pet_exception` | observed | `Except if:` · Skyblocker ChoosePetLevelAdder.java |
 | `menu.slot_label.bingo_card` | observed | `Bingo Card` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
@@ -3459,6 +3463,7 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
 | `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
 | `menu.pets.page` | verified | testkit recordings/live, without a search · `(1/3) Pets`; SkyHanni also has `Pets (1/3)` |
+| `menu.pets.summon` | verified | testkit recordings/live, every pet not equipped · `Left-click to summon!` |
 
 ## Pet leveling (#580)
 

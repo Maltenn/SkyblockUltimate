@@ -44,7 +44,7 @@ class DailyChecksTest {
         var features = module.features().stream().filter(f -> List.of("items.guardian_check",
                 "items.npc_limit").contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> now,
-                new ModuleDescriptor(module.id(), module.dependsOn(), features));
+                new ModuleDescriptor(module.id(), module.dependsOn(), features)).showNotices();
         values = game.session().values();
         game.services().triggers().listen(Id.of("items.guardian_needed"), hints::add);
         game.services().triggers().listen(Id.of("items.npc_limit_near"), crossings::add);

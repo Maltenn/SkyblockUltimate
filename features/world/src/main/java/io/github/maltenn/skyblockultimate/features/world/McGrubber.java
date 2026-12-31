@@ -150,7 +150,7 @@ public final class McGrubber implements Feature {
         if (previous == current) return;
         context.service(Triggers.class).fire(Id.of("world.mcgrubber_changed"),
                 Map.of("stacks", current, "previous", previous, "source", book.source().name()));
-        if (settings.get(ALERT)) context.service(Alerts.class).line("McGrubber " + current + "/5", 3);
+        if (settings.get(ALERT)) context.service(Alerts.class).asked("McGrubber " + current + "/5", 3);
     }
 
     private void hud() {

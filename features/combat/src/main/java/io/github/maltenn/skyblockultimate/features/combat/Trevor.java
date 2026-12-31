@@ -30,10 +30,11 @@ public final class Trevor implements Feature {
     static final ValueKey<TrevorCard> CARD = ValueKey.of(ID + "_card", TrevorCard.class);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME).onlyIf(OUTLINE);
     public static final Setting<Boolean> ZONE = Setting.toggle(ID + ".zone", true);
     public static final Setting<Boolean> RINGS = Setting.toggle(ID + ".rings", true).more();
     public static final Setting<Boolean> SPOT = Setting.toggle(ID + ".spot", true).more();
-    public static final Setting<Boolean> SEEN_LINE = Setting.toggle(ID + ".seen_line", true).more();
+    public static final Setting<Boolean> SEEN_LINE = Setting.toggle(ID + ".seen_line", false).more();
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
     public static final Setting<Boolean> NPC = Setting.toggle(ID + ".npc", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
@@ -94,6 +95,7 @@ public final class Trevor implements Feature {
         var shapes = context.service(WorldShapes.class);
         guide = context.own(shapes.add(List.of()));
         outline = context.own(shapes.add(List.of()));
+        outline.style(MARK);
         context.own(this::release);
         last = LAST.of(values);
         post = new TrevorPost(mobs, context.own(shapes.add(List.of())));
@@ -407,7 +409,7 @@ public final class Trevor implements Feature {
             seen = true;
             redraw();
             String name = hunt.rarity + " " + target.species();
-            if (settings.get(SEEN_LINE)) alerts.line(name + " in sight", 2);
+            if (settings.get(SEEN_LINE)) alerts.asked(name + " in sight", 2);
             var fields = new HashMap<String, Object>();
             fields.put("rarity", hunt.rarity);
             fields.put("animal", target.species());

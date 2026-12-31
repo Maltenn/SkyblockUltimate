@@ -366,7 +366,7 @@ public final class Todos implements Feature {
         triggers.fire(Id.of("todos.done"), Map.of("id", task.id(), "label", task.label(), "source", source,
                 "progress", (long) progress, "count", (long) task.count(), "finished", finished, "open", remaining));
         if (settings.get(ALERT) && !source.equals("manual")) {
-            alerts.line(task.label() + (finished ? " done" : " " + progress + "/" + task.count()), 3);
+            alerts.asked(task.label() + (finished ? " done" : " " + progress + "/" + task.count()), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         if (finished && remaining == 0 && visible(task)) {

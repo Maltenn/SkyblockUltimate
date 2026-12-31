@@ -205,7 +205,7 @@ public final class RiftTime implements Feature {
         }
         if (jump != 0) triggers.fire(CHANGE, Map.of("seconds", jump, "left", left));
         warn(left, real, mode);
-        if (settings.get(GATES)) player.feet().flatMap(feet -> gates.approach(feet, left)).ifPresent(text -> alerts.line(text, 4));
+        if (settings.get(GATES)) player.feet().flatMap(feet -> gates.approach(feet, left)).ifPresent(text -> alerts.urgent(text, 4));
     }
 
     private long storedMax() {

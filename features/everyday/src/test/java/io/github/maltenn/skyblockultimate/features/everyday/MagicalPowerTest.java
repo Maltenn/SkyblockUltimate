@@ -295,6 +295,18 @@ class MagicalPowerTest {
         assertEquals(1, fired("magical_power_changed"));
     }
 
+    @Test
+    void reopenedLoadoutsReplacesTheCurrentStone() {
+        menu("(1/3) Loadouts", button(27, "Power Stone", "Current: Hurtful"));
+        assertEquals("Hurtful", values.get(POWER).orElseThrow());
+        game.accept(new Facts.MenuClosed(window));
+        game.accept(new Facts.MenuOpened(++window, GameText.of("(1/3) Loadouts"), 54));
+        chat("You equipped Loadout 2!");
+        game.accept(new Facts.MenuContents(window, List.of(button(14, "Loadout 1", "Power Stone: Hurtful"),
+                button(27, "Power Stone", "Current: Strong"))));
+        assertEquals("Strong", values.get(POWER).orElseThrow());
+    }
+
     /** Lines from the live recording of 2026-12-14, "(1/3) Loadouts". */
     @Test
     void aLoadoutBringsItsOwnPower() {

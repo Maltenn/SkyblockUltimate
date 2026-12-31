@@ -39,7 +39,7 @@ class MineshaftMarksTest {
     @BeforeEach
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
@@ -290,7 +290,7 @@ class MineshaftMarksTest {
         assertTrue(labels().contains("1 of 2 corpses not found"));
         game.kernel().settings().set(EXIT, false);
         assertFalse(labels().contains("Exit"));
-        game.kernel().settings().set(WALLS, false);
+        game.kernel().settings().set(MARK, "name");
         assertTrue(game.services().worldShapes().shapes().stream()
                 .anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Lapis corpse") && !l.throughWalls()));
         game.kernel().settings().set(LINE, false);

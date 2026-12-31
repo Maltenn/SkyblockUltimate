@@ -37,7 +37,7 @@ class DianaCrownTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("world.diana_crown"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only).showNotices();
         game.showEveryCard();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();

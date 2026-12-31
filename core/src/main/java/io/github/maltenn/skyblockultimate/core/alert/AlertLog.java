@@ -43,7 +43,7 @@ public final class AlertLog {
 
     /** Tells tests of every single call, also when the same words are said again. */
     public void listen(Consumer<Entry> next) {
-        listener = next;
+        listener = listener.andThen(next);
     }
 
     /** The entries at or after a time, newest first. */

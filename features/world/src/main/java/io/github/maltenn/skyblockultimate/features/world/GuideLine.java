@@ -38,7 +38,7 @@ public final class GuideLine implements Feature {
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF7AA2F7");
-    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", true);
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> FOLLOW = Setting.toggle(PREFIX + "follow_chat", false);
 
@@ -260,7 +260,7 @@ public final class GuideLine implements Feature {
     private void checkArrival(Target target, double d, long radius) {
         var arrived = track;
         if (track.reached(d, radius)) {
-            if (settings.get(NOTIFY) && !silent) alerts.line("Arrived · " + target.label(), 2);
+            if (settings.get(NOTIFY) && !silent) alerts.asked("Arrived · " + target.label(), 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(REACHED, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
                     "name", target.name(), "seconds", Math.max(0, clock.millis() - track.started) / 1000));

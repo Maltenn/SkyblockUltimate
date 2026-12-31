@@ -271,7 +271,7 @@ public final class Bestiary implements Feature {
         if (old.tier().isPresent() && tier > old.tier().getAsInt() && tiers.add(f.key() + ":" + tier)) {
             triggers.fire(Id.of("bestiary.tier_up"), Map.of("family", f.name(), "from", (long) old.tier().getAsInt(),
                     "to", (long) tier, "kills", f.kills(), "complete", f.complete()));
-            if (tab && settings.get(TIER_LINE)) alerts.line(f.name() + " reached tier " + tier, 3);
+            if (tab && settings.get(TIER_LINE)) alerts.asked(f.name() + " reached tier " + tier, 3);
         }
         long threshold = settings.get(NEAR);
         long left = f.toNext();

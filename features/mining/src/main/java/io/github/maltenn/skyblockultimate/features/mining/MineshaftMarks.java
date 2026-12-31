@@ -23,7 +23,7 @@ public final class MineshaftMarks implements Feature {
     public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true).onlyIf(CORPSES);
     /** The Organ Donor accessories. Muted or not, the notes narrow the search down. */
     public static final Setting<Boolean> DING = Setting.toggle(PREFIX + "ding", false);
-    public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.BOTH);
     public static final Setting<Boolean> EXIT = Setting.toggle(PREFIX + "exit", true);
     public static final Setting<Boolean> LADDER = Setting.toggle(PREFIX + "ladder", true);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "all_found_line", true);
@@ -107,6 +107,7 @@ public final class MineshaftMarks implements Feature {
             if (!on) offers.clear();
         }));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         found = context.own(values.publish(FOUND));
         looted = context.own(values.publish(LOOT_COUNT));
@@ -137,7 +138,7 @@ public final class MineshaftMarks implements Feature {
         context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, code -> layout(code.orElse(""))));
         context.own(sounds.watch(Set.of(NOTE)));
         context.on(SoundHeard.class, this::heard);
-        for (var setting : List.of(CORPSES, PLACES, LOOTED, WALLS, EXIT, LADDER)) {
+        for (var setting : List.of(CORPSES, PLACES, LOOTED, MARK, EXIT, LADDER)) {
             context.own(settings.onChange(setting, ignored -> draw()));
         }
     }
@@ -393,6 +394,8 @@ public final class MineshaftMarks implements Feature {
             }
         }
         if (ladderVisible && settings.get(LADDER)) {
+            // Its name is enough. Without names an outline has to say where it is.
+            if (!MarkStyle.named(settings.get(MARK))) marks.add(new Shape.Outline(Box.around(ladder.position(), 1, 1), 0xffffff55, false, true));
             marks.add(new Shape.Label(ladder.position(), ladder.confirmed() ? "Ladder" : "Ladder, about here",
                     0xffffff55, true, true));
         }
@@ -406,15 +409,16 @@ public final class MineshaftMarks implements Feature {
     }
 
     private void search(List<Shape> marks) {
-        boolean walls = settings.get(WALLS);
         if (target != null) {
-            if (target.known()) marks.add(new Shape.Outline(corpseBox(target.feet()), FOUND_COLOR, false, walls));
+            if (target.known() || !MarkStyle.named(settings.get(MARK))) marks.add(new Shape.Outline(corpseBox(target.feet()), FOUND_COLOR, false, true));
             marks.add(new Shape.Label(target.feet().add(0, LABEL, 0), target.known() ? "Corpse here" : "Corpse, about here",
-                    FOUND_COLOR, walls, true));
+                    FOUND_COLOR, true, true));
         }
         for (var place : openPlaces) {
             if (target == null || !place.equals(target.feet())) {
-                marks.add(new Shape.Label(place.add(0, LABEL, 0), "Corpse?", 0xffaaaaaa, walls, true));
+                // The name alone is quieter; without it something has to say where to look.
+                if (!MarkStyle.named(settings.get(MARK))) marks.add(new Shape.Outline(corpseBox(place), 0xffaaaaaa, false, true));
+                marks.add(new Shape.Label(place.add(0, LABEL, 0), "Corpse?", 0xffaaaaaa, true, true));
             }
         }
     }
@@ -430,6 +434,9 @@ public final class MineshaftMarks implements Feature {
         if (row.looted()) {
             if (settings.get(LOOTED).equals("hide")) return;
             if (settings.get(LOOTED).equals("dim")) {
+                if (!MarkStyle.named(settings.get(MARK))) {
+                    marks.add(new Shape.Outline(corpseBox(spot.feet()), 0xff777777, false, false));
+                }
                 marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), type.label() + " · looted", 0xffaaaaaa, false, true));
                 return;
             }
@@ -440,9 +447,8 @@ public final class MineshaftMarks implements Feature {
             case TUNGSTEN, UNKNOWN -> 0xffaaaaaa;
             case VANGUARD -> 0xff55ffff;
         };
-        boolean walls = settings.get(WALLS);
         String text = type.label() + " corpse" + (type.key().isPresent() ? " · needs a key" : "") + (row.looted() ? " · looted" : "");
-        marks.add(new Shape.Outline(corpseBox(spot.feet()), color, false, walls));
-        marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), text, color, walls, true));
+        marks.add(new Shape.Outline(corpseBox(spot.feet()), color, false, true));
+        marks.add(new Shape.Label(spot.feet().add(0, LABEL, 0), text, color, true, true));
     }
 }

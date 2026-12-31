@@ -592,7 +592,7 @@ A local line announces a new sighting at most once per kind every ten seconds. A
 becomes new again after 30 seconds out of the read.
 
 Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` independently.
-`range` starts at 32 blocks (8–48). A label over a critter with a name tag gives only the distance. `labels` start on, `alert` and `sound` off. For custom
+`range` starts at 32 blocks (8–48). A critter gets an outline while in sight; `mark` ([marks](marks.md)) adds its name. `alert` and `sound` start off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
 ### Local species
@@ -676,7 +676,7 @@ Other sparkles join a trail within 1.5 blocks of its tip. A depth-tested filled 
 the latest point after three sparkles in two seconds and disappears after 1.5 seconds
 without another point. At most 12 trails and 200 particle checks per second are kept.
 
-Under `foraging.invisibug.`, adjust `min_particles` (1–10), `labels` (on), `alert` and
+Under `foraging.invisibug.`, adjust `min_particles` (1–10), `mark` (outline, [marks](marks.md)), `alert` and
 `sound` (off) or `color` (RRGGBB). Confirmed trails add a distance to the Critters card.
 
 ### Values and rules
@@ -1069,7 +1069,7 @@ the hive, since it hangs on a tree. It says nothing about dangers on the way. Ou
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
-“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “Not checked” at any time.
+“Look at” with distance and direction. Its look is `mark` ([marks](marks.md)), `beam` applies. `show_unknown` marks those within `range` with “Not checked” at any time.
 A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
 at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
 
@@ -1168,7 +1168,7 @@ Under `foraging.queen_ant.`, set `search_seconds` (1–10) and `range` (4–24 b
 `title`, `sound` and `direction` default on. A find gives one small notice with
 distance and arrow, and one sound. Turning off the title uses a line
 instead. Enable `missed_line` for “No Queen Ant” on timeout (off by default).
-`outline`, `label` (health when shown and distance) and `line` default on.
+`outline` and `line` default on, and `mark` ([marks](marks.md)) starts with the name, health when shown and distance.
 All three respect depth. The line moves with each mob read.
 
 Tracking ends on death, two seconds without a sighting, or beyond three times
@@ -1263,8 +1263,8 @@ so each is where the mapper stood near a drop, not the block of the drop. There 
 
 Under `foraging.floor_drops.`, `range` defaults to 32 blocks (8–48), `linger_seconds`
 to 20 (5–120) and `min_particles` to 1 (1–5 within five seconds). Raise the threshold
-if unrelated sparkles cause boxes. Changing it clears existing spots. `label` defaults
-on, and so do `confirm` and `places` (the line on the Safari). Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
+if unrelated sparkles cause boxes. Changing it clears existing spots. `mark` ([marks](marks.md))
+starts as an outline without a name. `confirm` and `places` (the line on the Safari) default on. Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
 
 Under `foraging.`, `floor_drops_nearby` counts confirmed spots in range and
 `floor_drop_distance` gives the nearest distance to one decimal. Both clear when none
@@ -1317,7 +1317,7 @@ sets the distance (2 blocks from the camera, 0.5–6). A Masterful capsule is on
 
 ### Settings
 
-Under `foraging.capsule.`, `marker`, `label`, `skip_sure` and `result_card` default on.
+Under `foraging.capsule.`, `marker`, `skip_sure` and `result_card` default on. `mark` ([marks](marks.md)) can add the name.
 A blank `color` uses the critter's shard rarity, or blue with `rarity_colors` off or for an
 unknown critter. RRGGBB overrides both. `crosshair_line` (off) draws a line from the crosshair to
 the capture spot. Five catches
@@ -1401,7 +1401,7 @@ Under `foraging.plants.`, `lushlilac`, `sea_lumies`, `veilshroom` and `card` sta
 Changing a kind or `sea_lumies_min` (3, range 1–4) updates marks immediately.
 `range` (32, 12–32) sets horizontal scan reach. `memory_range` (64, 16–128)
 limits retained spots. `far_range` (96, 0–160, 0 turns it off) sets the search in plain sight.
-`labels` (3, 0–10) names the nearest marks, except Lushlilacs. `beam` (off)
+`mark` ([marks](marks.md)) starts as an outline. With the name chosen, `labels` (3, 0–10) names the nearest marks, except Lushlilacs. `beam` (off)
 adds one narrow depth-tested column at the nearest mark.
 `lushlilac_color`, `sea_lumies_color` and `veilshroom_color` accept RGB or ARGB hex.
 Blank or invalid input restores FF55FF, 55FFFF and AA00AA respectively.
@@ -1654,8 +1654,8 @@ local timer as `timeout`.
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
 `sparkling`, `hideyho`, `hud`, `checklist`, `signs`, `encounters`, `scrappy_food`, `trades` and `ticket` default on, `sound` off. `spot_markers` (5, 0–10)
-limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
-places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
+limits marked places. `spot_mark` ([marks](marks.md)) starts through walls; any other choice
+removes the beams. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
 ### Not verified yet
 

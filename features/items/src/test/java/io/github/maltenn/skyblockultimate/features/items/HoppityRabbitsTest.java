@@ -38,7 +38,7 @@ class HoppityRabbitsTest {
         var module = new GeneratedModule().modules().iterator().next();
         var features = module.features().stream().filter(f -> List.of("items.chocolate_shop", "items.hoppity_rabbits")
                 .contains(f.id().value())).toList();
-        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features));
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features)).showNotices();
         settings = game.kernel().settings();
         values = game.session().values();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
