@@ -46,6 +46,14 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 - Read without a fault: Great Spook, Cakes, Cake Counter, Dark Auction, wormholes, creature routes, Slugfish, Diana spade guesses.
 - Barn timer: "not enough space" from a full lobby taught it a limit of, say, 3, and it warned at every third creature. Fewer than 10 is no longer learned.
 
+## Round 4, 2026-12-31
+
+- Slayer kills are told by `SlayerKills`, not by the Slayer card (`SlayerTrackerOffTest.theKillIsStillTold`).
+- Chat channel: with its alert on, every island change said "Check chat channel" again for a channel that was only remembered
+  (`ChatChannelTest.aWarpIsNoNews`).
+- Read again after their merge: the repairs of #1673, #1679, #1681, #1683 and #1695. All findings are solved.
+- Read without a fault: active effects, contest calendar, Beacon tuner, the Sprint key's host, card places and the dock.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
