@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -51,6 +52,7 @@ public final class Goblins implements Feature {
     public static final Setting<String> GOBLIN_COLOR = Setting.color(ID + ".goblin_color", "FF4CAF50").onlyIf(OWN_GOBLIN);
     public static final Setting<String> DIAMOND_COLOR = Setting.color(ID + ".diamond_color", "FF4DD0E1").onlyIf(OWN_GOBLIN);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME);
     public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(ID + ".despawn_seconds", 30, 10, 120);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
 
@@ -120,6 +122,7 @@ public final class Goblins implements Feature {
         position = context.service(PlayerPosition.class);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         context.own((Subscription) this::release);
         raidActive = context.own(values.publish(RAID_ACTIVE));
         raidShow = context.own(values.publish(RAID_SHOW));

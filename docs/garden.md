@@ -761,7 +761,7 @@ the field for all crops. No coordinates are shared.
 ### Settings
 
 - `garden.farm_start` is enabled by default. Choose `both` (default), `start` or
-  `last_stop` under `show`. The `beam`, `through_walls` and `hud` switches default on.
+  `last_stop` under `show`. `beam` and `hud` default on, `mark` ([marks](marks.md)) through walls.
   The card starts hidden in the HUD editor. Enable `all_plots` for up to six nearest starts.
 - `min_blocks` defaults to 20 (5–200), `near_blocks` to 4 (2–16) and `keep_hours`
   to 12 (0–72, zero keeps stops indefinitely). Starts never expire.

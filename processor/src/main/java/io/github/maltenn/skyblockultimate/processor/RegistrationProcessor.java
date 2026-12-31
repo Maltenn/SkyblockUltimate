@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterModule;
-import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import java.io.IOException;
 import java.io.Writer;
@@ -134,7 +133,7 @@ public final class RegistrationProcessor extends AbstractProcessor {
         if (!constructor) {
             ok = error(type, "a @RegisterFeature class needs a public constructor without parameters");
         }
-        if (info.rating() == RulesRating.GREY && info.enabledByDefault()) {
+        if (info.enabledByDefault() && !info.rating().mayStartOn(info.id())) {
             ok = error(type, "a GREY feature must set enabledByDefault = false");
         }
         if (info.ownOnly() && info.islands().length == 0) {

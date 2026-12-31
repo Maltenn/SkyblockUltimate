@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.EncasedItem;
 import io.github.maltenn.skyblockultimate.api.world.GroundItems;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -14,6 +16,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.items.WandPreview;
 import io.github.maltenn.skyblockultimate.features.mining.AreaWalls;
 import io.github.maltenn.skyblockultimate.features.mining.HollowsMap;
+import io.github.maltenn.skyblockultimate.features.mining.TunnelGems;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -49,6 +52,7 @@ final class WorldMarksGameTest {
         run("time set noon");
         int failures = WorldShapeRenderer.failures();
         try {
+            choices();
             treasure();
             drops();
             special();
@@ -70,6 +74,41 @@ final class WorldMarksGameTest {
                 }
             });
             island("hub", "Village");
+        }
+    }
+
+    /** One thing in the open and one behind a wall, in each of the four ways a mark can be drawn. */
+    private void choices() {
+        run("tp @a 0.5 150 0.5 -90 5");
+        island("mining_3", "Glacite Tunnels");
+        run("setblock 7 150 -3 purple_stained_glass");
+        run("setblock 7 150 3 purple_stained_glass");
+        run("fill 5 150 1 5 152 5 stone_bricks");
+        context.waitTicks(20);
+        Setting<String> mark = TunnelGems.MARK;
+        var handle = client(() -> {
+            var made = mod.services().worldShapes().add(java.util.stream.Stream.of(-3, 3).<Shape>mapMulti((z, out) -> {
+                out.accept(new Shape.Outline(Box.block(7, 150, z).grow(0.02), 0xFFAA55FF, false, true));
+                out.accept(new Shape.Label(new Vec3(7.5, 151.6, z + 0.5), "Amethyst", 0xFFAA55FF, true, true));
+            }).toList());
+            made.style(mark);
+            return made;
+        });
+        try {
+            for (String style : mark.choices()) {
+                context.runOnClient(c -> mod.kernel().settings().set(mark, style));
+                context.waitTicks(3);
+                int shapes = client(() -> (int) mod.services().worldShapes().tagged().stream()
+                        .filter(t -> t.owner() == handle).mapToLong(t -> t.shapes().size()).sum());
+                check.accept("a mark follows the choice " + style, shapes == (MarkStyle.named(style) ? 4 : 2));
+                SbuClientGameTest.frameShot(context, "sbu-mark-" + style);
+            }
+        } finally {
+            context.runOnClient(c -> {
+                handle.close();
+                mod.kernel().settings().reset(mark);
+            });
+            run("fill 5 150 -3 7 152 5 air");
         }
     }
 

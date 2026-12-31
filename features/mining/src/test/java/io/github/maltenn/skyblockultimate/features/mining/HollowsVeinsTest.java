@@ -36,6 +36,8 @@ class HollowsVeinsTest {
         assertFalse(feature.enabledByDefault());
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(HollowsVeins.MARK, "name");
         settings = game.kernel().settings();
         game.services().setParty(new Party() {
             @Override public Optional<String> localName() { return Optional.of(name); }
@@ -79,6 +81,11 @@ class HollowsVeinsTest {
         return game.services().worldShapes().shapes();
     }
 
+    /** One for each vein. */
+    private List<Shape.Label> names() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast).toList();
+    }
+
     private String command(String input) { return game.services().modCommands().run("veins " + input).text(); }
 
     @AfterEach void quiet() {
@@ -101,11 +108,11 @@ class HollowsVeinsTest {
         assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));
         assertTrue(shapes().isEmpty());
         settings.set(SINGLES, true);
-        assertEquals("Ruby ?", ((Shape.Label) shapes().getFirst()).text());
+        assertEquals("Ruby ?", names().getFirst().text());
         enter("mini2A");
         mine(RED, 0);
         assertEquals("1 vein remembered, 1 mined in more than one lobby", command("count"));
-        Shape.Label mark = (Shape.Label) shapes().getFirst();
+        Shape.Label mark = names().getFirst();
         assertFalse(mark.throughWalls());
         assertEquals("Ruby", mark.text());
         name = "Other";
@@ -161,19 +168,19 @@ class HollowsVeinsTest {
         settings.set(SINGLES, true);
         for (int i = 0; i < 60; i += 8) mine(RED, i);
         mine("minecraft:lime_stained_glass_pane", 4);
-        var marks = shapes();
+        var marks = names();
         assertEquals(5, marks.size());
-        assertTrue((((Shape.Label) marks.getFirst()).argb() >>> 24) > (((Shape.Label) marks.getLast()).argb() >>> 24));
+        assertTrue((marks.getFirst().argb() >>> 24) > (marks.getLast().argb() >>> 24));
         settings.set(FILTER, "jade");
-        settings.set(WALLS, true);
-        assertTrue(((Shape.Label) shapes().getFirst()).throughWalls());
+        settings.set(MARK, "both");
+        assertTrue(names().getFirst().throughWalls());
         settings.set(FILTER, "commission");
         assertTrue(shapes().isEmpty());
         var lines = List.of("               Info", "Area: Crystal Hollows", "Commissions:", " Jade Gemstone Collector: 40%",
                 " Ruby Gemstone Collector: DONE");
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
-        assertEquals(1, shapes().size());
-        assertEquals("Jade ?", ((Shape.Label) shapes().getFirst()).text());
+        assertEquals(1, names().size());
+        assertEquals("Jade ?", names().getFirst().text());
     }
 
     @Test void placesToLookAtUntilSeenEmptyOrMined() {
@@ -243,21 +250,21 @@ class HollowsVeinsTest {
         });
         mine(RED, 0);
         settings.set(SINGLES, true);
-        assertEquals(1, shapes().size());
+        assertEquals(1, names().size());
         var ids = new ArrayList<>(Collections.nCopies(27, "minecraft:air"));
         ids.set(14, RED + "_pane");
         Vec3 min = P.add(-1, -1, -1);
         game.accept(new Facts.Entities(name, 297, 100, 300, List.of(AreaFact.encode(new BlockArea(min, 3, 3, 3, ids)))));
-        assertEquals(1, shapes().size());
+        assertEquals(1, names().size());
         blocked = true;
         ids.set(14, "minecraft:air");
         var box = new BlockArea(min, 3, 3, 3, ids);
         game.accept(new Facts.Entities(name, 297, 100, 300, List.of(AreaFact.encode(box))));
-        assertEquals(1, shapes().size());
+        assertEquals(1, names().size());
         blocked = false;
         assertTrue(shapes().isEmpty());
         enter("mini2A");
-        assertEquals(1, shapes().size());
+        assertEquals(1, names().size());
         enter("mini1A");
         assertTrue(shapes().isEmpty());
         assertEquals("1 vein remembered, 0 mined in more than one lobby", command("count"));

@@ -35,6 +35,9 @@ class SafariHelperTest {
                 m.features().stream().filter(f -> Set.of(Id.of("foraging.safari"), Id.of("foraging.shards"))
                         .contains(f.id())).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(SafariHelper.THING_MARK, "name");
+        game.kernel().settings().set(SafariHelper.SPOT_MARK, "both");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
         game.services().triggers().listen(Id.of("foraging.hideyho_found"), ends::add);
@@ -209,7 +212,7 @@ class SafariHelperTest {
         chat(HIDE);
         assertEquals(Map.of("places_known", 2L), starts.getLast());
         assertTrue(marks().stream().anyMatch(Shape.Beam.class::isInstance));
-        settings.set(SPOTS_THROUGH_WALLS, false);
+        settings.set(SPOT_MARK, "outline");
         assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
         now = 80000;
         game.ticks(6);

@@ -42,8 +42,19 @@ class MobTypesTest {
                 new ModuleDescriptor(combat.id(), combat.dependsOn(), features));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(MobTypes.TAGS, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
+    }
+
+    /** Marc, 2026-12-30: names keep Hypixel's symbols until the player asks for words. */
+    @Test
+    void namesKeepTheirSymbolsByDefault() {
+        start(false);
+        settings.reset(MobTypes.TAGS);
+        assertTrue(edit(ZOMBIE).isEmpty());
+        read(ZOMBIE);
+        assertEquals("Undead", values.get(MobTypes.TARGET_TYPES).orElseThrow());
     }
 
     @AfterEach

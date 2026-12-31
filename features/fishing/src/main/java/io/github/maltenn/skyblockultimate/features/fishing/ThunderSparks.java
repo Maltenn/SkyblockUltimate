@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -39,8 +40,8 @@ public final class ThunderSparks implements Feature {
     private static final String THUNDER = SeaCreatureCatalog.byKey("thunder").orElseThrow().name();
     private static final String PREFIX = "fishing.thunder_sparks.";
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFE36E");
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48).onlyIf(LABELS);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
+    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48).onlyIf(MARK, MarkStyle.NAME);
     public static final Setting<Long> PICKUP_RANGE = Setting.wholeNumber(PREFIX + "pickup_range", 3, 1, 6);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
@@ -108,7 +109,7 @@ public final class ThunderSparks implements Feature {
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
-        for (var setting : List.of(COLOR, LABELS, LABEL_RANGE, PICKUP_RANGE, ALERT, SOUND)) settings.get(setting);
+        for (var setting : List.of(COLOR, MARK, LABEL_RANGE, PICKUP_RANGE, ALERT, SOUND)) settings.get(setting);
         textures = SparkTextures.of(settings.get(TEXTURES));
         context.own(settings.onChange(TEXTURES, extra -> {
             textures = SparkTextures.of(extra);
@@ -120,6 +121,7 @@ public final class ThunderSparks implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         var values = context.service(Values.class);
         nearby = context.own(values.publish(NEARBY));
         nearest = context.own(values.publish(NEAREST));
@@ -245,7 +247,7 @@ public final class ThunderSparks implements Feature {
 
     private void draw(List<SparkWatch.Spark> live) {
         int color = ColorCode.of(settings.get(COLOR), COLOR) & 0xffffff;
-        long range = settings.get(LABELS) ? settings.get(LABEL_RANGE) : -1;
+        long range = settings.get(LABEL_RANGE);
         List<Shape> result = new ArrayList<>();
         for (var spark : live) {
             var box = Box.around(spark.position().add(0, BOX_LIFT, 0), .5, .5);

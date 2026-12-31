@@ -107,7 +107,7 @@ final class AccessoryPowerGameTest {
         return client.gui.screen() instanceof PageScreen<?> screen && screen.page() instanceof RankedListPage list ? list : null;
     }
 
-    /** The lowest part of the card that does something here. */
+    /** The lowest part that does something, near the left: on a wide card the button ends before the middle. */
     private double[] button() {
         return context.computeOnClient(c -> {
             var card = mod.menuExtras().panelBounds().orElse(null);

@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -25,7 +26,7 @@ public final class TrophySpots implements Feature {
     public static final Setting<Boolean> SULPHUR = Setting.toggle(PREFIX + "sulphur", true);
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "sulphur_box", true).onlyIf(SULPHUR);
     public static final Setting<Boolean> GEYSER = Setting.toggle(PREFIX + "geyser", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
 
     public static final Setting<Boolean> HIDE_SMOKE = Setting.toggle(PREFIX + "hide_smoke", true);
 
@@ -84,6 +85,9 @@ public final class TrophySpots implements Feature {
             particles = null;
         }
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
+        shapes.meaning(0x7BE87B, Tone.SUCCESS);
+        shapes.meaning(0x7AA2F7, Tone.INFO);
         shapes.category(MarkerLook.HELPERS);
         smoke = new MarkParticles(ctx);
         inRange = ctx.own(values.publish(IN_RANGE));
@@ -94,7 +98,7 @@ public final class TrophySpots implements Feature {
             stopOre();
             stopClouds();
         });
-        for (var setting : List.of(SULPHUR, BOX, GEYSER, LABELS, HIDE_SMOKE))
+        for (var setting : List.of(SULPHUR, BOX, GEYSER, HIDE_SMOKE))
             ctx.own(settings.onChange(setting, ignored -> configure()));
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.HELD_ITEM,
                 SkyblockValues.BOBBER_LIQUID, SkyblockValues.AREA))
@@ -250,7 +254,7 @@ public final class TrophySpots implements Feature {
     }
 
     private void label(List<Shape> next, Vec3 center, String name, String status, boolean inside) {
-        if (settings.get(LABELS)) next.add(new Shape.Label(center.add(0, 1.5, 0),
+        next.add(new Shape.Label(center.add(0, 1.5, 0),
                 inside ? name + " · " + status : name, inside ? GREEN : BLUE, false, !inside));
     }
 

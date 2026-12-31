@@ -22,7 +22,7 @@ public final class Tarantula implements Feature {
     private static final int SAC_COLOR = 0xFFFF9E64;
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", false);
     public static final Setting<Boolean> EGG_SACS = Setting.toggle(PREFIX + "egg_sacs", true);
     public static final Setting<Boolean> SAC_ALERT = Setting.toggle(PREFIX + "sac_alert", true);
     public static final Setting<Long> SAC_RANGE = Setting.wholeNumber(PREFIX + "sac_range", 16, 6, 32);

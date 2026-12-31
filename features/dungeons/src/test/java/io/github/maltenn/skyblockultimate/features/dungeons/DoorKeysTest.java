@@ -180,7 +180,7 @@ class DoorKeysTest {
         scan(0, true, false);
         scan(40, false, false);
         assertEquals(1L, values.get(DOORS_KNOWN).orElseThrow());
-        settings.set(LABELS, false);
+        settings.set(MARK, "outline");
         settings.set(GUIDE_LINE, false);
         game.ticks(5);
         assertEquals(2, shapes().size());

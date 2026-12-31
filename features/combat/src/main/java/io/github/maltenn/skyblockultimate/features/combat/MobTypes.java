@@ -45,7 +45,8 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "combat.mob_types")
 public final class MobTypes implements Feature {
     private static final String PREFIX = "combat.mob_types.";
-    public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", true);
+    /** Off (Marc, 2026-12-30): the names keep Hypixel's own symbols. */
+    public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", false);
     public static final Setting<String> NAMES = Setting.choice(PREFIX + "names", "long", "long", "short").onlyIf(TAGS);
     public static final Setting<Boolean> KEEP_ICON = Setting.toggle(PREFIX + "keep_icon", false).onlyIf(TAGS);
     public static final Setting<String> COLORS = Setting.text(PREFIX + "colors", "").more();

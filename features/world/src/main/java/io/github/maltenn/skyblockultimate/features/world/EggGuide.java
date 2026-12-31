@@ -74,6 +74,7 @@ final class EggGuide {
         mobs = context.service(Mobs.class);
         marks = context.own(context.service(WorldShapes.class).add(List.of()));
         marks.category(MarkerLook.HELPERS);
+        marks.style(HoppityEggs.GUESS_MARK);
         line = new LeadLine(context);
         trail = context.service(WalkedPaths.class).trail();
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
