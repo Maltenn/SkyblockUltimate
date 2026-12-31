@@ -438,7 +438,7 @@ Read the last one before picking up anything the other side started.
 - **Triggers come from readings (2026-12-31):** `slayer.boss_slain` is fired by `SlayerKills`, so it is heard while any slayer card is on. A trigger that another feature needs
   is fired by a `SharedReading`, never by a card. For new unproven game text add a row to `unproven.tsv` and leave `docs/unproven-text.md` to the review rounds.
 
-- **Party finder (#100, Marc 2026-12-30):** server and live connection (`tools/backend`, `PartyLink`, experimental `api.online.PartyFinder`) are here, not deployed; the screen is closed client
+- **Party finder (#100, Marc 2026-12-30):** server and live connection (`tools/backend`, `PartyLink`, experimental `api.online.PartyFinder`) are here, deployed 2026-12-31; the screen is closed client
   code and never enters this repository. One key press of the leader sends one `/party invite`, nothing invites, accepts or kicks by itself ([backend.md](docs/backend.md#party-finder-live-2026-12-30-issue-100)).
   A new activity also goes into `tools/discord/src/backend-admin.js`.
 
@@ -600,8 +600,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
   Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
-  privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README. The mod side (#99) is
-  `BackendClient` in `platform/net`, off by default and without an address: features use `api.online`, never HTTP.
+  privacy; `npm test` there). Deployed by Marc on 2026-12-31; updating it: its README. The mod side (#99) is
+  `BackendClient` in `platform/net`, off by default: features use `api.online`, never HTTP.
 - **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
   (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
   Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.

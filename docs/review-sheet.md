@@ -36,12 +36,9 @@ hands-on steps.** The page has each one with its commands.
 ## Before the closed beta
 
 - [ ] **Website, not yet:** you decided on 2026-12-30 that it goes online after new screenshots. Once they are in, put it on Cloudflare Pages ([#81](https://github.com/Maltenn/SkyblockUltimate/issues/81), steps in [website/README.md](../website/README.md)).
-- [ ] **Update the running backend** (30 min, [#101](https://github.com/Maltenn/SkyblockUltimate/issues/101)). `git pull --rebase`; in `tools\backend`: `npm ci`, `npm run db:migrate`, **then**
-  `npm run deploy`, then `<address>/v1/health` must say `"ok":true` and `"limits":true`. For party voice the server needs an AFK
-  channel and the bot **Manage Channels**, **Create Invite** and **Move Members** ([README, step 7](../tools/backend/README.md)); that can wait for the
-  new server. Admin commands: [discord.md](discord.md#backend-admin-commands).
-  This also brings the live party finder ([#100](https://github.com/Maltenn/SkyblockUltimate/issues/100)). Then send the address to your assistant: it goes into
-  `BackendAddress.ADDRESS`, and "Not open yet" leaves the text of the setting. Until then the mod sends nothing.
+- [ ] **Party voice** (20 min, can wait for the new server, [#101](https://github.com/Maltenn/SkyblockUltimate/issues/101)): the server needs an AFK
+  channel and the bot **Manage Channels**, **Create Invite** and **Move Members** ([README, step 7](../tools/backend/README.md)).
+  Admin commands: [discord.md](discord.md#backend-admin-commands). The backend itself runs since 2026-12-31.
 - [ ] **Limit the Discord to-do commands to Developers** (2 min): in `tools\discord`, `npm run deploy`. Nothing to set in Discord.
 - [ ] **Privacy** (20 min, [#102](https://github.com/Maltenn/SkyblockUltimate/issues/102)). Accept Cloudflare's Data Processing Addendum ([marc-steps §5](guides/marc-steps.md)). Read the privacy page once: it must
   name the 18 months without a sign-in, purchase records after a deletion, the admin log (two years), reports (a year at most), Discord voice, that

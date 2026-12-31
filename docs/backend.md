@@ -356,8 +356,8 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
 
 ### Hardened (2026-12-24, issues #101, #102, #700)
 
-Nine review and build passes, then an independent second review; every fault was first shown by a failing test. **Not deployed:**
-Marc migrates and deploys (README, "Updating a running backend").
+Nine review and build passes, then an independent second review; every fault was first shown by a failing test. Deployed on
+2026-12-31 (to update it: README, "Updating a running backend").
 
 - **Rate limits**: sign-in per IP address, everything else per account, through Cloudflare's rate limiting bindings.
   Approximate, per Cloudflare location. The address is only a counter key, never stored.
@@ -379,7 +379,7 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
 
 - **Off by default** (`online.account`, "Online features"). The setting, `/sbu pause` and the data repository's kill
   switch (target `online.account`) all stop it, also in the middle of a sign-in. Off, or without an address, it
-  makes no request and starts no thread. The address is a constant in `BackendAddress`, empty for now: remote data
+  makes no request and starts no thread. The address is a constant in `BackendAddress`: remote data
   may never add a host. For a test server start the game with `-Dsbu.backend.address=http://localhost:8787`
   (HTTPS only, except to this PC).
 - **Never in the way:** one background thread for all requests, 10 seconds at most for each, no redirects. After an
@@ -419,11 +419,11 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
 - **A refusal of the server is an answer, not a failure**: it becomes one sentence (`PartyLink.refusal`) and does not make
   other requests wait.
 - The mod sends no game command for any of this. The screen is part of our client and not in this repository.
-- Tested with the Worker's own tests and `PartyLinkTest` (real HTTP and WebSocket on one PC). Not deployed; needs
-  `npm run db:migrate` and `npm run deploy`. Listings open at that moment are lost, nothing else.
+- Tested with the Worker's own tests and `PartyLinkTest` (real HTTP and WebSocket on one PC). Deployed by Marc on 2026-12-31. An update needs
+  `npm run db:migrate`, then `npm run deploy`. Listings open at that moment are lost, nothing else.
 
-To turn it on: deploy (tools/backend/README.md), the privacy notice and #102, then put the address in
-`BackendAddress.ADDRESS` (all of this is Marc's decision) and take "Not open yet: nothing is sent" out of the feature's description.
+Marc deployed on 2026-12-31 and gave the address, which is now in `BackendAddress.ADDRESS`. Online features stay off until a player turns
+them on and agrees. A client game test has no address unless it names one. Before the public beta: the privacy notice and #102.
 
 Not built yet (follow-up issues): the cosmetics renderer, 
 progress sync from the mod, unlocking
