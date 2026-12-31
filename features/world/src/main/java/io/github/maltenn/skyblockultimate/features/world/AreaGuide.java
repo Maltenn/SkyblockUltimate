@@ -753,7 +753,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     }
 
     /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */
-    private static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
+    static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
         LandingBook.Landing best = null;
         double least = 0;
         // The first is the island's own, which everybody who has been there has.
