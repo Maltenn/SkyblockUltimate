@@ -123,7 +123,8 @@ class DungeonCardTest {
         assertTrue(card().contains("Blood done"));
         values.put(DungeonCard.STAGE, "boss");
         String card = card();
-        assertFalse(card.contains("Secrets") || card.contains("Crypts") || card.contains("Puzzles"));
-        assertTrue(card.contains("118 C") && card.contains("Blood done"));
+        assertFalse(card.contains("Secrets") || card.contains("Crypts") || card.contains("Puzzles")
+                || card.contains("Blood done"));
+        assertTrue(card.contains("118 C"));
     }
 }
