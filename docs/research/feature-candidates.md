@@ -16,7 +16,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
 | 16 | Two mods, one card | everybody who tries us beside SkyHanni or Skyblocker | S to M | none |
 | 17 | Fishing: the way to both caps | fishers from the first good rod on | M | one stat page proven, one not |
-| 18 | What happened to my item | few cases, high loss | M | little, sources mostly read already |
 | 6 | Cheapest next SkyBlock Levels | everybody | M | none; **waits for Lucas** |
 | 12 | 0.28 leftovers | Slayer players | S | yes, not proven |
 | 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
@@ -80,20 +79,10 @@ Questions players still answer with websites and forum threads. First pass 2026-
   4. Where speed is over the cap: what to trade for Sea Creature Chance.
   5. Fix Missing upgrades on the way: no gain past the cap.
 - **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
+- **Built (2026-12-31, #1728):** step 5, for every capped stat ([how](upgrade-value.md#how-it-is-worked-out)). Correction to **Text** above: Stats & Equipment does show Sea Creature Chance (`27.8%`), so both
+  totals are proven; only its own page with the sources is not. Steps 1 to 4 are left: there is no proven list by source, the stats of a stored set without its set bonus would be a guess, and a set of steps
+  to a cap needs one search over all pieces. The tip of `SpeedCap` covers step 4 in one line.
 - **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
-
-### 18. What happened to my item
-
-- **Evidence:** the question comes back every year ([an older one](https://hypixel.net/threads/item-disappeared.5101608/) seen by title only, [2023](https://hypixel.net/threads/any-quick-way-to-find-lost-items.5431259/), [April 2026](https://hypixel.net/threads/stuff-missing.6092131/), where the player first said everything was gone and later named four things). [Hypixel restores nothing](https://support.hypixel.net/hc/en-us/articles/360019584000-Lost-SkyBlock-Items), but the last ten items sold to an NPC can be bought back for an hour. Nobody asked for this in these words.
-- **We have:** where every item lies now (`StoragePlaces`, `/sbu find`), the last NPC trades (`NpcHistory`), pickups of the session (`PickupLog`) and a memory by the item's own id (`CleanDays`). Every one of them forgets an item once it is gone.
-- **Build:**
-  1. For gear with an id of its own and stacks of value, keep the last place and time, also after it is gone.
-  2. Give the reason where the game said it: sold to an NPC, traded, listed, donated, salvaged, dropped. Otherwise "not seen since, last in Backpack 3".
-  3. `/sbu find` also finds what is gone, in its own group below.
-  4. A dear item sold to an NPC: one line with the time left to buy it back.
-  5. In a co-op: "a partner may have moved it".
-- **Text:** sales, trades and listings are read already; the menu that buys back is only partly proven.
-- **Risk:** a wrong "gone" frightens people: only after the last place was opened again and the item was not in it. Stays on the PC and never names a person as a thief.
 
 ### 6. Cheapest next SkyBlock Levels
 

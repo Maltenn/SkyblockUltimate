@@ -21,12 +21,16 @@ final class CrosshairLine {
     }
 
     void add(List<Shape> shapes, Box mob, int color) {
+        if (inSight(mob)) shapes.add(new Shape.Lead(mob.center(), color));
+    }
+
+    /** Whether no block stands between the player's eyes and the middle or the head of a mob. */
+    boolean inSight(Box mob) {
         var feet = mobs.player().orElse(null);
-        if (feet == null) return;
+        if (feet == null) return false;
         var middle = mob.center();
         // The head counts too: over a fence or a slab it is all there is to see.
         double head = Math.max(0, (mob.max().y() - mob.min().y()) / 2 - .2);
-        if (blocks.clearTo(feet, middle) || blocks.clearTo(feet, middle.add(0, head, 0)))
-            shapes.add(new Shape.Lead(middle, color));
+        return blocks.clearTo(feet, middle) || blocks.clearTo(feet, middle.add(0, head, 0));
     }
 }

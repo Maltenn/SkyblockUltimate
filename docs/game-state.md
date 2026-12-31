@@ -593,6 +593,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.stat_total` | verified | live recording 2026-12-14 (Stats & Equipment, Your Stats Breakdown) · `Crit Damage 1,205.89%` |
+| `menu.items.capped_stat` | verified | live recording 2026-12-14 (Stats & Equipment, Your Stats Breakdown) · `Fishing Speed 76`, `Sea Creature Chance 27.8%`, `Magic Find 68.9` |
 | `menu.items.stats_breakdown` | verified | live recording 2026-12-14 · `Your Stats Breakdown` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `menu.items.sack_opens` | verified | live recording 2026-12-14 (every sack in the Sack of Sacks) · `Right Click to open!` |

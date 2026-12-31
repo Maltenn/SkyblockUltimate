@@ -14,11 +14,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Which of the four Alpha Chiefs a Packmaster Soul sits in (patch 0.28, tier V). While it possesses one, its own
  * body is gone and only its name tag floats on. The tag over a wolf, soul particles at it and attacks that only
- * a possessed wolf makes add up to a guess. A short overlap of two wolves never moves the mark at once.
+ * a possessed wolf makes add up to a guess. Only a wolf in the player's sight counts and is named: nothing is learned
+ * from behind a wall. A short overlap of two wolves never moves the mark at once.
  */
 final class PackFight {
     static final String SOUL = "Packmaster Soul";
@@ -31,6 +33,8 @@ final class PackFight {
     /** The body has to be gone this long before sounds can tell anything. */
     private static final long SETTLED_MS = 400;
     private static final long MISSING_MS = 3000, SPITS_MS = 2000;
+    /** A wolf that runs behind a tree keeps its name this long. */
+    private static final long SIGHT_MS = 1000;
     private static final double SOUND_REACH = 24;
 
     enum State { SEEN, POSSESSING, VULNERABLE }
@@ -49,6 +53,10 @@ final class PackFight {
         }
     }
 
+    private final Predicate<Box> sight;
+    /** When each wolf was last in sight, while the boss is out of its body. */
+    private final Map<Integer, Long> seen = new HashMap<>();
+    private long readAt;
     private final Map<Integer, Double> evidence = new HashMap<>();
     private final Set<Integer> ruledOut = new HashSet<>();
     private final Deque<Long> spits = new ArrayDeque<>();
@@ -57,6 +65,11 @@ final class PackFight {
     private int guess = -1;
     private boolean teleported;
     private View last;
+
+    /** @param sight whether the player can see a body */
+    PackFight(Predicate<Box> sight) {
+        this.sight = sight;
+    }
 
     /** The fight now, or empty without a Packmaster Soul of your own. */
     Optional<View> read(List<Mob> mobs, long now) {
@@ -97,11 +110,14 @@ final class PackFight {
             return Optional.of(last);
         }
         if (hiddenSince < 0) hiddenSince = now;
+        readAt = now;
+        for (Chief wolf : chiefs) if (sight.test(wolf.box())) seen.put(wolf.id(), now);
         evidence.replaceAll((id, score) -> score * KEEP);
         var over = soul.position();
         nearest(TAG_REACH, wolf -> Math.hypot(wolf.position().x() - over.x(), wolf.position().z() - over.z()))
-                .ifPresent(wolf -> evidence.merge(wolf.id(), TAG, Double::sum));
-        last = new View(State.POSSESSING, choose(), tag, percent);
+                .ifPresent(wolf -> clue(wolf, TAG));
+        var target = choose().filter(wolf -> now - seen.getOrDefault(wolf.id(), now - SIGHT_MS - 1) <= SIGHT_MS);
+        last = new View(State.POSSESSING, target, tag, percent);
         return Optional.of(last);
     }
 
@@ -112,8 +128,17 @@ final class PackFight {
     /** Two soul particles in one packet trail the spirit. */
     void souls(Vec3 at, int count) {
         if (hidden() && count == 2) {
-            nearest(2, wolf -> wolf.middle().distanceTo(at)).ifPresent(wolf -> evidence.merge(wolf.id(), SOULS, Double::sum));
+            nearest(2, wolf -> wolf.middle().distanceTo(at)).ifPresent(wolf -> clue(wolf, SOULS));
         }
+    }
+
+    /** What happens at a wolf nobody can see right now tells nothing, and never speaks for another one. */
+    private void clue(Chief wolf, double weight) {
+        if (inSight(wolf)) evidence.merge(wolf.id(), weight, Double::sum);
+    }
+
+    private boolean inSight(Chief wolf) {
+        return seen.getOrDefault(wolf.id(), -1L) == readAt;
     }
 
     void sound(String id, Vec3 at, long now) {
@@ -132,7 +157,7 @@ final class PackFight {
             }
             case "minecraft:entity.generic.explode" -> {
                 // An ordinary Explosive Wolf blows up where it stands.
-                if (!teleported) of("Explosive").filter(wolf -> wolf.position().distanceTo(at) < 4).ifPresent(wolf -> {
+                if (!teleported) of("Explosive").filter(wolf -> inSight(wolf) && wolf.position().distanceTo(at) < 4).ifPresent(wolf -> {
                     ruledOut.add(wolf.id());
                     evidence.remove(wolf.id());
                 });
@@ -150,6 +175,7 @@ final class PackFight {
 
     private void forget() {
         evidence.clear();
+        seen.clear();
         ruledOut.clear();
         spits.clear();
         teleported = false;
@@ -158,7 +184,7 @@ final class PackFight {
     }
 
     private void acted(String type, Vec3 at) {
-        of(type).filter(wolf -> !wolf.stunned() && !ruledOut.contains(wolf.id())
+        of(type).filter(wolf -> inSight(wolf) && !wolf.stunned() && !ruledOut.contains(wolf.id())
                 && wolf.position().distanceTo(at) <= SOUND_REACH)
                 .ifPresent(wolf -> evidence.merge(wolf.id(), ACTED, (old, more) -> Math.min(old + more, 2 * ACTED)));
     }

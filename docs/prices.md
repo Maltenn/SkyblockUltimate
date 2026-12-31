@@ -500,6 +500,10 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
 - Four Transmission Tuners on an Aspect of the End or Void, Divan Powder Coating on a drill. What teleports is judged by range and mana alone.
 - **Last**, one line outside the sum: what nobody can judge from 20M on. Master stars are only named once begun.
 
+**Stats with a cap** (#1728): what goes past a cap is no gain and drops out of the list, such as Wet Books at 300 Fishing Speed. One line names the cap
+(`Fishing Speed counts to 200`), which is that of the island where you last fished. The numbers come from `/equipment`; until it was open, a fishing piece says
+`Open /equipment to count the stat caps` and everything counts. [Which stats and how](research/upgrade-value.md#how-it-is-worked-out).
+
 On Ironman, Stranded and Bingo there are no market prices and no ways to compare, only the parts. Switch the
 enchantments off with `upgrade_audit.enchants`. Without a market the largest gain comes first.
 

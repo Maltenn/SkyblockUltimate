@@ -27,7 +27,7 @@ class ItemPatternAuditTest {
         patterns.addAll(FannPatterns.ALL);
         patterns.addAll(List.of(SackPatterns.SUMMARY, SackPatterns.HEADER, SackPatterns.ROW, SackPatterns.MORE));
         for (Class<?> holder : List.of(
-                ItemDetailPatterns.class, DamageStats.class,
+                ItemDetailPatterns.class, DamageStats.class, StatReading.class,
                 AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, BulkSalePatterns.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, BazaarPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,

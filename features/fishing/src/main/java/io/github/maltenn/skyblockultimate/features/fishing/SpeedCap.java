@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.FishingCaps;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -18,9 +19,6 @@ final class SpeedCap {
     static final long MENU_AGE = 600_000;
     static final long GEAR_SETTLES = 5_000;
     private static final String ELSE = "else";
-    // Live recording 2026-12-14, Your Stats Breakdown. The menu replaces them when Hypixel changes one.
-    private static final Map<String, Long> CAPS = Map.of("hub", 100L, "backwater_bayou", 200L,
-            "lotus_atoll", 250L, "crimson_isle", 350L, ELSE, 300L);
 
     record Tip(long speed, long cap) {
         long over() { return speed - cap; }
@@ -71,17 +69,13 @@ final class SpeedCap {
         for (var item : menu.items()) {
             var named = value(SpeedPatterns.TOTAL, item.name());
             speed = Math.max(speed, named.orElse(-1));
-            var caps = new TreeMap<String, Long>();
             for (String line : item.lore()) {
                 speed = Math.max(speed, value(SpeedPatterns.TOTAL, line).orElse(-1));
                 if (named.isEmpty()) continue;
                 // The sum before any cap, should the shown total ever stop at it.
                 speed = Math.max(speed, value(SpeedPatterns.FLAT, line).orElse(-1));
-                value(SpeedPatterns.CAP_ELSE, line).ifPresent(cap -> caps.put(ELSE, cap));
-                var place = SpeedPatterns.CAP.compiled().matcher(line);
-                if (place.matches()) caps.put(key(place.group("place").strip().replace(' ', '_')), number(place.group("value")));
             }
-            if (caps.containsKey(ELSE) && caps.values().stream().allMatch(cap -> cap > 0)) save(caps);
+            if (named.isPresent()) FishingCaps.read(item.lore()).ifPresent(caps -> save(caps.caps()));
         }
         if (speed >= 0) store.set("speed_read", speed + "|" + now + "|" + rod + "|" + armor);
     }
@@ -103,8 +97,7 @@ final class SpeedCap {
     }
 
     long cap(String island) {
-        var caps = saved();
-        return caps.getOrDefault(key(island), caps.get(ELSE));
+        return saved().on(island);
     }
 
     private OptionalLong speed(long now) {
@@ -121,18 +114,18 @@ final class SpeedCap {
 
     private void save(Map<String, Long> caps) {
         var text = new StringBuilder();
-        caps.forEach((place, cap) -> text.append(text.isEmpty() ? "" : ",").append(place).append('=').append(cap));
+        new TreeMap<>(caps).forEach((place, cap) -> text.append(text.isEmpty() ? "" : ",").append(place).append('=').append(cap));
         if (!store.get("speed_caps").equals(Optional.of(text.toString()))) store.set("speed_caps", text.toString());
     }
 
-    private Map<String, Long> saved() {
+    private FishingCaps saved() {
         var caps = new TreeMap<String, Long>();
         for (String entry : store.get("speed_caps").orElse("").split(",")) {
             int equals = entry.indexOf('=');
             if (equals > 0) SavedNumbers.whole(entry.substring(equals + 1))
                     .ifPresent(cap -> caps.put(entry.substring(0, equals), cap));
         }
-        return caps.containsKey(ELSE) ? caps : CAPS;
+        return caps.containsKey(ELSE) ? new FishingCaps(caps) : FishingCaps.KNOWN;
     }
 
     /** The menu says "The Hub", our id is {@code hub}; ours is {@code the_park}, the menu might drop the word. */

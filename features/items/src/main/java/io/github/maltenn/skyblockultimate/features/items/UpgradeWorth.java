@@ -14,14 +14,15 @@ import java.util.Set;
 
 /**
  * How much better an upgrade makes a piece at what it is for, in percent of the outcome of a player who has nearly
- * everything: more damage, more crops, more ore. That percent by price is the order of Missing upgrades. The tables
- * are {@code upgrade_jobs.tsv} and {@code enchant_worth.tsv}, the reasons docs/research/upgrade-value.md.
+ * everything: more damage, more crops, more ore. That percent by price is the order of Missing upgrades. What goes
+ * past a cap is no gain, where the player's own number is known ({@link StatCaps}). The tables are
+ * {@code upgrade_jobs.tsv} and {@code enchant_worth.tsv}, the reasons docs/research/upgrade-value.md.
  */
 final class UpgradeWorth {
     /**
      * @param percent the gain, weighted by how much it counts for the job: only for comparing
      * @param shown the largest part of it, without that weight
-     * @param stats what it adds, only when judged for one player
+     * @param stats what it adds, only when judged for one player or against their caps
      * @param outcome what that part is of, such as {@code damage}; empty when it does nothing
      */
     record Gain(double percent, double shown, String outcome, Map<String, Double> stats) {
@@ -122,8 +123,13 @@ final class UpgradeWorth {
     private final Frame frame;
     /** Its own stats, read from the lore once somebody asks. */
     private Map<String, Double> own;
+    private final StatCaps caps;
+    /** The capped stats of which something was left out, and whether one was asked for that nobody has read. */
+    private final Set<String> past = new java.util.TreeSet<>();
+    private boolean asked;
 
-    private UpgradeWorth(SkyblockItem item, String job, Map<String, Use> uses, Frame frame) {
+    private UpgradeWorth(SkyblockItem item, String job, Map<String, Use> uses, Frame frame, StatCaps caps) {
+        this.caps = caps;
         this.item = item;
         this.job = job;
         this.uses = uses;
@@ -131,14 +137,19 @@ final class UpgradeWorth {
     }
 
     static UpgradeWorth of(SkyblockItem item, String type) {
+        return of(item, type, StatCaps.NONE);
+    }
+
+    /** The same, without what goes past a cap. For the piece in the hand or on the player. */
+    static UpgradeWorth of(SkyblockItem item, String type, StatCaps caps) {
         String job = job(item, type);
-        return new UpgradeWorth(item, job, Data.JOBS.getOrDefault(job, Map.of()), null);
+        return new UpgradeWorth(item, job, Data.JOBS.getOrDefault(job, Map.of()), null, caps);
     }
 
     /** The same for one player. Knows nothing about a piece that is not for fighting. */
     static UpgradeWorth of(SkyblockItem item, String type, Frame frame) {
         String job = job(item, type);
-        return new UpgradeWorth(item, job, Map.of(), fights(job) ? frame : null);
+        return new UpgradeWorth(item, job, Map.of(), fights(job) ? frame : null, StatCaps.NONE);
     }
 
     static boolean fights(String job) {
@@ -193,7 +204,7 @@ final class UpgradeWorth {
         if (frame != null) return own(more);
         var sum = new Sum();
         for (var stat : more.entrySet()) sum.add(stat.getKey(), stat.getValue());
-        return sum.gain();
+        return sum.gain(more);
     }
 
     /** Exact for this player, caps and all. */
@@ -218,7 +229,16 @@ final class UpgradeWorth {
                 return;
             }
             Use use = uses.get(stat);
-            if (use != null && amount != 0) add(use, amount);
+            if (use == null || amount == 0) return;
+            var room = caps.rooms().get(stat);
+            if (room == null) {
+                asked |= caps.unread() && (stat.equals("fishing_speed") || stat.equals("sea_creature_chance"));
+                add(use, amount);
+                return;
+            }
+            double counts = room.counts(amount);
+            if (counts < amount) past.add(stat);
+            if (counts != 0) add(use, counts);
         }
 
         private void add(Use use, double amount) {
@@ -238,13 +258,14 @@ final class UpgradeWorth {
             }
         }
 
-        Gain gain() {
+        /** @param more what was added, to work out several of the same. Only kept where a cap makes that no plain sum */
+        Gain gain(Map<String, Double> more) {
             if (percent <= 0) return Gain.NONE;
             int best = 0;
             for (int i = 1; i < outcomes.length; i++) {
                 if (outcomes[i] != null && weighted[i] > weighted[best]) best = i;
             }
-            return new Gain(percent, raw[best], outcomes[best]);
+            return new Gain(percent, raw[best], outcomes[best], caps.rooms().isEmpty() ? Map.of() : Map.copyOf(more));
         }
     }
 
@@ -273,6 +294,25 @@ final class UpgradeWorth {
         return raw.entrySet().stream().filter(entry -> Math.abs(entry.getValue()) >= 0.05)
                 .sorted(java.util.Comparator.comparingDouble(entry -> -Math.abs(weighted.get(entry.getKey()))))
                 .map(entry -> new Change(entry.getValue(), entry.getKey())).toList();
+    }
+
+    /** The stats that stopped at their cap, with the cap, such as {@code Fishing Speed counts to 200}. */
+    List<String> capped() {
+        return past.stream().map(stat -> name(stat) + " counts to " + Math.round(caps.rooms().get(stat).cap())).toList();
+    }
+
+    /** Whether a look at the stats menu would say how much of a fishing stat still counts. */
+    boolean unread() {
+        return asked;
+    }
+
+    private static String name(String stat) {
+        var words = new StringBuilder();
+        for (String word : stat.split("_")) {
+            if (!words.isEmpty()) words.append(' ');
+            words.append(Character.toUpperCase(word.charAt(0))).append(word, 1, word.length());
+        }
+        return words.toString();
     }
 
     boolean counts(String stat) {
@@ -305,6 +345,11 @@ final class UpgradeWorth {
             one.stats().forEach((stat, amount) -> more.put(stat, amount * count));
             return own(more);
         }
+        if (!one.stats().isEmpty()) {
+            var more = new HashMap<String, Double>();
+            one.stats().forEach((stat, amount) -> more.put(stat, amount * count));
+            return stats(more);
+        }
         return new Gain(one.percent() * count, one.shown() * count, one.outcome());
     }
 
@@ -317,7 +362,7 @@ final class UpgradeWorth {
         if (frame != null) return own(Map.of(stat, amount));
         var sum = new Sum();
         sum.add(stat, amount);
-        return sum.gain();
+        return sum.gain(caps.rooms().isEmpty() ? Map.of() : Map.of(stat, amount));
     }
 
     /** What the levels from one to another add. Empty for a book the table does not know yet. */
@@ -336,7 +381,7 @@ final class UpgradeWorth {
         }
         var sum = new Sum();
         for (Effect effect : effects) sum.add(effect.stat(), effect.at(to) - effect.at(from));
-        return Optional.of(sum.gain());
+        return Optional.of(sum.gain(Map.of()));
     }
 
     /** What a level gives where a target says how often it counts. */
