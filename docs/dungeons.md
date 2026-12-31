@@ -1902,7 +1902,8 @@ of travel. With just one floor, approach the middle of the entry edge to give
 the solver the best indication of which way to go.
 
 Follow the brighter steps and the outline on the next tile. Slow down at
-`turn` labels so a corner doesn't register as a diagonal. The route covers
+`turn` labels so a corner doesn't register as a diagonal. Positions are read every
+4 ticks: tiles you ran over in between count as taken, until the ice shows another way. The route covers
 each open tile once and ends at the opposite middle tile. The solver checks
 chessboard colours and connectivity and stops after 200,000 search steps.
 With a way found it looks on for one with fewer turns.

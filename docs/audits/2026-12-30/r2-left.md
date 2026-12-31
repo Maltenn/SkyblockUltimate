@@ -85,6 +85,16 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
   Chronomatron, Ultrasequencer, Superpairs, Harp; the terminals' boards and answers, Simon Says' sequence and grid.
 - Next: Water Board, Boulder, Ice Fill, Silverfish, Teleport Maze and Creeper Beams; Quiz; the anvil, Brewing Stand and Supercraft helpers.
 
+## Round 7, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `items` `AnvilPlan` | With both items in, the card follows the game's own preview, and then said "Legion I added" in green while it replaced Ultimate Wise V. The same for conflicting enchantments and for books the item did not take | `AnvilPlanTest.previewStillWarnsOfWhatIsLost`, `previewNamesWhatTheBookDidNotAdd` |
+| `dungeons` `IceFill` | "New route" while running along the line: positions come every 4 ticks, so a runner skips tiles, and that counted as leaving the route | `IceFillTest.runningOverSeveralTilesBetweenTwoReadsKeepsTheRoute`, `anotherWayAroundACornerIsNoticed` |
+
+- Not seen live: whether the Anvil's preview carries all enchantments, and Ice Fill at speed.
+- Read without a fault: #1734; Water Board, Boulder, Silverfish, Teleport Maze, Creeper Beams, Quiz; Brewing Stand, both Supercraft helpers.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

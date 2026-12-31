@@ -438,6 +438,8 @@ Read the last one before picking up anything the other side started.
   - No table in the jar comes from hypixelskyblock.minecraft.wiki ([data-sources.md](docs/research/data-sources.md)); an unproven value is an `unknown` row.
   - `everyday.game_language`: translate at the last step through `GlossaryHook`, match and search the English text ([languages.md](docs/languages.md)).
   - `mayor.perk.*.active` has no value while nobody knows the mayor: `orElse(true)` keeps a feature running.
+  - A shared store that reads menus reads once for all its users (`StorageStore`), and a panel provider first asks `contents.items().isEmpty()`: terminals sit at the cost limit.
+  - Mobs, blocks and `Mobs.player()` are read every 4 ticks: a runner is several blocks further each time. Judge a route by where they are on it, never by the next step alone.
   - A name tag stays about a second at 0 health after its body, with an id of its own: no new mob. A clue about a special mob counts only at one in the player's sight.
   - Say it once ([quiet-screen.md](docs/quiet-screen.md#say-it-once-1703)): no card with sample numbers (`Element.EMPTY`, samples in `.preview`), no chat line for what a card on screen says (`Hud.switchedOn`), a grind's notices once (`ChatAlerts.routine`), one beam at a time.
   - Tests: a new activity gets a scene in the game test section `in_play`; pictures of boxes and beams use `SbuClientGameTest.frameShot`; a test that moves the player puts them back; work in `bench` needs an entry in `Budget`; a new reader of `SackCounts` or `EquipmentReading` is named in the reader lists of their tests.
