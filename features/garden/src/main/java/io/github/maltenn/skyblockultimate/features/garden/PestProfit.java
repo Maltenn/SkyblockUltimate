@@ -332,12 +332,12 @@ public final class PestProfit implements Feature {
         if (drop.npc) {
             if (!drop.pet) price = prices.worthOf(id);
         } else if (drop.pet) {
-            price = IntStream.rangeClosed(0, 5).mapToObj(tier -> prices.lowestBin(id + ";" + tier))
+            price = IntStream.rangeClosed(0, 5).mapToObj(tier -> prices.usualBin(id + ";" + tier))
                     .flatMapToDouble(OptionalDouble::stream).min();
         } else if (id.startsWith("SHARD_") || prices.idForName(drop.name).isPresent()) {
             price = FarmingRate.price(prices, id, FarmingRate.source(settings, prices));
             if (price.isEmpty() || (prices.bazaarSell(id).isEmpty() && prices.bazaarBuy(id).isEmpty())) {
-                price = prices.lowestBin(id);
+                price = prices.usualBin(id);
                 if (price.isEmpty()) price = prices.npcSell(id);
             }
         }
@@ -448,7 +448,7 @@ public final class PestProfit implements Feature {
         if (key.startsWith("ENCHANTMENT_") && ledger.recentKill(now)) {
             var drop = new Drop(key, prices.nameForId(key).orElseGet(() -> bookName(event)), event.count(), now, false);
             drop.npc = FarmingRate.npcOnly(settings, prices);
-            var price = drop.npc ? prices.worthOf(key) : prices.lowestBin(key);
+            var price = drop.npc ? prices.worthOf(key) : prices.usualBin(key);
             if (price.isEmpty() && !drop.npc) price = prices.valueOf(key);
             drop.price(price);
             book(drop, pest, true);
@@ -461,7 +461,7 @@ public final class PestProfit implements Feature {
         while (iterator.hasNext()) {
             Drop drop = iterator.next();
             if (drop.npc || now - drop.time > PET_MS || !key.startsWith(drop.id + ";")) continue;
-            var exact = prices.lowestBin(key);
+            var exact = prices.usualBin(key);
             if (exact.isEmpty()) return;
             iterator.remove();
             long previous = drop.value;

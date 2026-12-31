@@ -150,7 +150,7 @@ final class GiftLoot {
         if (key.isEmpty()) return 0;
         if (source.equals("npc")) return prices.npcSell(key).orElse(0);
         var market = source.equals("sell_order") ? prices.bazaarBuy(key) : prices.bazaarSell(key);
-        if (market.isEmpty()) market = prices.lowestBin(key);
+        if (market.isEmpty()) market = prices.usualBin(key);
         return market.isPresent() ? market.getAsDouble() : prices.npcSell(key).orElse(0);
     }
 }

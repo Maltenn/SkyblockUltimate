@@ -178,7 +178,7 @@ public final class CropFever implements Feature {
         var price = FarmingRate.price(prices, id, source);
         if (!source.equals("npc") && (price.isEmpty()
                 || (prices.bazaarSell(id).isEmpty() && prices.bazaarBuy(id).isEmpty()))) {
-            var bin = prices.lowestBin(id);
+            var bin = prices.usualBin(id);
             if (bin.isPresent()) return bin;
         }
         return price;
