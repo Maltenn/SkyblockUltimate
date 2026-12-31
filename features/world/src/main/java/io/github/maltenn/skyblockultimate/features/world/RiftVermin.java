@@ -181,7 +181,7 @@ public final class RiftVermin implements Feature {
         if (goalAnnounced || book.goal() == 0 || book.leftTotal() > 0) return;
         goalAnnounced = true;
         context.service(Triggers.class).fire(Id.of("world.vermin_goal_reached"), Map.of("goal", book.goal()));
-        if (settings.get(ALERT)) context.service(Alerts.class).line("Vermin goal reached · " + book.goal(), 3);
+        if (settings.get(ALERT)) context.service(Alerts.class).asked("Vermin goal reached · " + book.goal(), 3);
         if (settings.get(SOUND)) context.service(Alerts.class).sound(Alerts.Sound.PING);
     }
 

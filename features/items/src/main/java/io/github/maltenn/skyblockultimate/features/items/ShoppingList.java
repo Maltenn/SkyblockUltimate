@@ -423,7 +423,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                 // CraftSteps counts the same item to the same end.
                 String news = OneVoice.crafted(target.name());
                 if (settings.get(LINE) && !(target.done() && voice.told(news))) {
-                    alerts.line(target.name() + (target.done() ? " done" : " ready to craft"), 3);
+                    alerts.asked(target.name() + (target.done() ? " done" : " ready to craft"), 3);
                     if (target.done()) voice.tell(news);
                 }
             }

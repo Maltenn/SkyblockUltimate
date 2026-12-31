@@ -80,7 +80,7 @@ public final class BazaarWatch implements Feature {
     private record Pending(TextMatch match, long at) {}
 
     /** @param held the words for the card after a fight, where nothing can be done about it before */
-    private record News(String key, String held, String line) {}
+    private record News(String key, String held, String line, boolean asked) {}
 
     private static final List<String> KINDS = List.of("ready", "filled", "outbid", "stale", "expiry");
 
@@ -181,7 +181,7 @@ public final class BazaarWatch implements Feature {
         long ready = book.totals(now, settings.get(STALE_HOURS)).claimable();
         if (joined.add(id) && ready > 0 && settings.get(REMIND_ON_JOIN)) {
             String text = ready + (ready == 1 ? " Bazaar order" : " Bazaar orders") + " ready to claim";
-            session.unlessCarried(scheduler, SessionCard.BAZAAR, () -> alert(List.of(new News("ready", text, text))));
+            session.unlessCarried(scheduler, SessionCard.BAZAAR, () -> alert(List.of(new News("ready", text, text, false))));
         }
         for (Pending event : pending) {
             if (now - event.at() <= 120000) apply(event.match(), event.at());
@@ -265,7 +265,7 @@ public final class BazaarWatch implements Feature {
                 "amount", o.amount, "price", Double.isFinite(o.price) ? o.price : "?"));
         if (settings.get(ALERT_FILLED)) {
             alert(List.of(new News("filled/" + key(o), o.product + " filled",
-                    (o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount)));
+                    (o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount, true)));
         }
     }
 
@@ -280,7 +280,7 @@ public final class BazaarWatch implements Feature {
                     || now - o.beatenAlertAt >= settings.get(OUTBID_COOLDOWN) * 60000)) {
                 o.beatenAlertAt = now;
                 messages.add(new News("outbid/" + key(o), (o.buy ? "Outbid on " : "Undercut on ") + o.product,
-                        (o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best)));
+                        (o.buy ? "Outbid" : "Undercut") + " · " + o.product + " · best price now " + Format.coins(o.best), false));
             }
         }
         for (Tracked o : book.orders) if (o.rank == OrderBook.Rank.TOP || o.rank == OrderBook.Rank.TIED) alerts.settled("outbid/" + key(o));
@@ -300,7 +300,7 @@ public final class BazaarWatch implements Feature {
                 triggers.fire(Id.of("items.bazaar_order_stale"), Map.of("side", o.side(), "item", o.product,
                         "hours", hours));
                 if (settings.get(ALERT_STALE)) messages.add(new News("stale/" + key(o),
-                        "No progress on " + o.product, "No progress for " + hours + "h · " + o.product));
+                        "No progress on " + o.product, "No progress for " + hours + "h · " + o.product, true));
             }
             if (!o.alertedExpiry && o.expiring(now, settings.get(EXPIRE_WARN_HOURS))) {
                 o.alertedExpiry = true;
@@ -310,7 +310,7 @@ public final class BazaarWatch implements Feature {
                 String order = o.product + (o.buy ? " buy order" : " sell offer");
                 messages.add(new News("expiry/" + key(o), order + (left == 0 ? " expired" : " expires soon"),
                         order + (left == 0 ? o.estimated ? " probably expired" : " expired"
-                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left))));
+                        : (o.estimated ? " expires in about " : " expires in ") + OrderCard.age(left)), false));
             }
         }
         alert(messages);
@@ -323,7 +323,9 @@ public final class BazaarWatch implements Feature {
         recentUntil = clock.millis() + 60000;
         var now = messages.stream().filter(n -> !alerts.hold(n.key(), n.held(), settings.get(SOUND))).toList();
         if (now.isEmpty()) return;
-        alerts.line(now.getFirst().line() + (now.size() > 1 ? " · +" + (now.size() - 1) + " more" : ""), 3);
+        String text = now.getFirst().line() + (now.size() > 1 ? " · +" + (now.size() - 1) + " more" : "");
+        if (now.stream().anyMatch(News::asked)) alerts.asked(text, 3);
+        else alerts.line(text, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

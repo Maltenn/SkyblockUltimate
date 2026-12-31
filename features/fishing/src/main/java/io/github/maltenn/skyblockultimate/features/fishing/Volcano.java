@@ -147,7 +147,7 @@ public final class Volcano implements Feature {
     }
 
     private void alert(String text) {
-        alerts.line(text, 3);
+        alerts.asked(text, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

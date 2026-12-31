@@ -152,6 +152,7 @@ class FishingNoticesTest {
         time("6:50pm");
         time("7:00pm");
         assertEquals(List.of("Night started"), lines());
+        assertEquals(List.of(), game.newsInChat(), "turned on by name, so it shows");
     }
 
     @Test

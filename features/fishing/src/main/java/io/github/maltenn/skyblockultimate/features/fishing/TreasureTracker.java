@@ -210,7 +210,8 @@ public final class TreasureTracker implements Feature {
                 "count", count, "value", amount, "streak", result.streak(), "dry_before", result.dryBefore()));
         if (result.streak() > 0 && result.streak() == settings.get(STREAK_ALERT) && result.streak() > before) {
             triggers.fire(Id.of("fishing.treasure_streak"), Map.of("streak", result.streak(), "best", log.bestProfile()));
-            alert("Treasure streak · " + result.streak());
+            alerts.asked("minecraft:chest", "Treasure streak · " + result.streak(), 3);
+            alerts.sound(Alerts.Sound.LEVEL_UP);
         }
         if (grade == TreasureGrade.OUTSTANDING && settings.get(ALERT_OUTSTANDING)) alert("Outstanding catch!");
     }

@@ -170,7 +170,7 @@ public final class ContestWatch implements Feature {
         String prepare = values.get(ContestPrep.MISSING).orElse("");
         String detail = prepare.isEmpty() ? FarmStart.contestFarm(context, own) : prepare;
         Alerts alerts = context.service(Alerts.class);
-        alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
+        alerts.asked("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
                 + (list.isEmpty() ? "" : " · " + list)
                 + (detail.isEmpty() ? "" : " · " + detail), prepare.isEmpty() ? 3 : 5);
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);

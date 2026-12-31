@@ -145,7 +145,9 @@ public final class FishingNotices implements Feature {
 
         String phase = dark ? "Night" : "Day";
         triggers.fire(Id.of("fishing.light_changed"), Map.of("phase", phase));
-        if (settings.get(LIGHT).equals("always")) line(phase + " started");
+        if (!settings.get(LIGHT).equals("always")) return;
+        alerts.asked(phase + " started", 3);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
     private void line(String text) {

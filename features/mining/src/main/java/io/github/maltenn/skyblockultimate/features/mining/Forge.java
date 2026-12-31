@@ -256,7 +256,7 @@ public final class Forge implements Feature {
                     alerts.sound(Alerts.Sound.BELL);
                 });
             } else if (!left.isEmpty()) {
-                alerts.notice("minecraft:furnace", "Still in the Forge: " + items(left) + go, 5);
+                alerts.asked("minecraft:furnace", "Still in the Forge: " + items(left) + go, 5);
             }
             if (changed) {
                 save.run();

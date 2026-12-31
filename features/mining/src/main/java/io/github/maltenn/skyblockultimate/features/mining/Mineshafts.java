@@ -279,7 +279,7 @@ public final class Mineshafts implements Feature {
         boolean wanted = Arrays.stream(settings.get(KIND_ALERT).split(",")).map(String::strip)
                 .anyMatch(word -> !word.isEmpty() && name.regionMatches(true, 0, word, 0, word.length()));
         if (wanted) {
-            alerts.notice("minecraft:iron_pickaxe", name + " shaft", 3);
+            alerts.asked("minecraft:iron_pickaxe", name + " shaft", 3);
             alerts.sound(Alerts.Sound.RARE);
         }
         offerEnd = clock.millis() + settings.get(CAVE_IN_SECONDS) * 1000;

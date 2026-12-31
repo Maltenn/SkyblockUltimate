@@ -427,7 +427,7 @@ public final class PestProfit implements Feature {
         long threshold = settings.get(ALERT_VALUE);
         if (!drop.alerted && threshold > 0 && drop.value >= threshold) {
             drop.alerted = true;
-            Runnable notice = () -> alerts.notice(GardenHud.PEST_ICON, drop.label(), 3);
+            Runnable notice = () -> alerts.asked(GardenHud.PEST_ICON, drop.label(), 3);
             // Nothing can wait any more while the feature stops.
             if (closing) notice.run();
             else voice.unlessTold(scheduler, OneVoice.drop(drop.name), notice);

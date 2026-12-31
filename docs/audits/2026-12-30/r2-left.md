@@ -144,6 +144,18 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Read without a fault: contest rewards, Ghosts, Kuudra records, Nucleus profit, slayer rewards and best times, Goldor tasks, the Livid finder, rare
   Diana mobs, carries, the Minion helper, Hoppity rabbits, auction search, sea creature kinds, F7 tick timers, races; #1754 after its merge.
 
+## Round 12, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `garden` `ContestWatch`, `PestProfit`; `mining` `Mineshafts`, `Forge`; `items` `BazaarWatch`, `ShoppingList` | A reminder the player had turned on by name (a contest, a chosen kind of mineshaft, a finished item still in the Forge, a filled Bazaar order, a target that is done) was one gray line in chat | `ContestCalendarTest`, `MineshaftsTest`, `BazaarWatchTest.whatWasTurnedOnShowsWithoutSmallNotices`; the others call `Alerts.asked` too |
+| `fishing` `TreasureTracker`, `SeaCreatureFights`, `Volcano`, `FishingNotices`, `Hotspots`; `world` `RiftVermin`, `AreaGuide` | The same for a dry streak, a sea creature fight, the volcano, day and night, a new hotspot, the Vermin goal and the next step of a way asked for with `/sbu area` | `FishingNoticesTest`; the others by reading |
+
+- Rounds 8 and 9 missed these because the call sits in a helper method, away from its setting. Every `line` and `notice` beside a setting that is off by
+  default was looked at again.
+- Read without a fault: Dwarven dailies, Kat, the clean-out list, NPC shop profit, essence, Earnings, slayer levels, faction quests, Tunnels gems, the
+  Blood room, tree timers, auction comparison, the to-do list, lootshare range, pinned sack items, wood rates, the best crop.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

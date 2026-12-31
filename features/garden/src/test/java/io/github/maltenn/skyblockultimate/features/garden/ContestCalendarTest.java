@@ -142,6 +142,7 @@ class ContestCalendarTest {
         assertEquals("Sugar Cane, Potato, Sunflower", soon.getFirst().get("crops"));
         assertTrue(game.alerts().contains("title Jacob's contest in 1m · Sugar Cane, Potato, Sunflower · Potato on Plot 7"),
                 game.alerts().toString());
+        assertEquals(List.of(), game.newsInChat(), "asked for, so it shows");
         game.warp("mini2", "garden", "Apple", PROFILE);
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("Info", "Area: Garden", "Jacob's Contest:", " Starts In: 1m", " ○ Sugar Cane", " ○ Potato", "  Sunflower")
                 .stream().map(GameText::of).toList()));
