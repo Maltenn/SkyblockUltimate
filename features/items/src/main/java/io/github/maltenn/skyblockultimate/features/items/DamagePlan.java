@@ -318,7 +318,7 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
                 more.add(one.piece().name());
             }
             if (market && first.coins().isPresent()) more.add(Format.coins(first.coins().getAsDouble()) + " each");
-            add(Source.GEAR, "gear/all/" + first.name(), first.piece().iconId(), first.name(), "On " + same.size() + " pieces", stats,
+            add(Source.GEAR, "gear/all/" + first.name() + "/" + String.join(",", same.stream().map(one -> one.piece().id()).toList()), first.piece().iconId(), first.name(), "On " + same.size() + " pieces", stats,
                     first.coins().isPresent() ? OptionalDouble.of(first.coins().getAsDouble() * same.size()) : first.coins(), parts, more, false, once(same));
         }
 

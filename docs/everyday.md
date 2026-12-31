@@ -2744,7 +2744,7 @@ Beside the Autopet page (Pets → Autopet) stands a small panel, only when somet
 | Row | When |
 | --- | --- |
 | `#1 Flying Fish` · Off | The page says `RULE IS DISABLED!`. Marked when it is your usual pet somewhere |
-| `#1 Squid` · Not in your Pets | Every page of the Pets menu was read in the last 10 minutes, in one order and without a search, and none has a pet of that name |
+| `#1 Squid` · Not in your Pets | Every page of the Pets menu was read in the last 10 minutes, in one order and without a search, none has a pet of that name, and it was not out since |
 | `#1, #3` · Same trigger | Two rules that are on, with the same trigger and different pets: both swap, one right after the other. Only without exceptions, because those can make them take turns |
 | `#1 Squid` · Exceptions cancel it | "Not in" two islands on one rule (each must be true, says the wiki), or "in" and "not in" the same one. Not for the Glacite Tunnels, which lie inside the Dwarven Mines |
 | `Fishing: Flying Fish` · No rule | Your usual pet in at least three of the last ten noted rounds, and no rule has it. Only when you use different pets, and there is room for a rule or one above to replace |

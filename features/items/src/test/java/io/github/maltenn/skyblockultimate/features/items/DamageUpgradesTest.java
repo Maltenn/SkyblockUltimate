@@ -99,6 +99,90 @@ class DamageUpgradesTest {
     }
 
     @Test
+    void thePetSeenBeforeTheProfileIsKnownCounts() {
+        carry(SWORD, CHEST);
+        game.accept(new Facts.Chat(GameText.of("Autopet equipped your [Lvl 85] Tiger! VIEW RULE"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of("items.damage")).setLabel("pets", "TIGER;EPIC;85");
+        type("damage");
+        assertTrue(page.rows(4).stream().anyMatch(row -> row.name().equals("Tiger to level 100")), page.rows(4).toString());
+    }
+
+    @Test
+    void theFirstLookAtThePageIsUpToDate() {
+        carry(SWORD, CHEST);
+        type("damage");
+        assertTrue(page.summary(0).toString().contains("With your purse"), page.summary(0).toString());
+    }
+
+    private void statsMenu(String health) {
+        game.accept(new Facts.MenuOpened(7, GameText.of("Stats & Equipment"), 54));
+        var lore = java.util.stream.Stream.of("Health " + health, "Defense 400", "Strength 300", "Crit Chance 50%", "Crit Damage 200%").map(GameText::of).toList();
+        game.accept(new Facts.MenuContents(7, List.of(new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(20, "minecraft:diamond_sword",
+                null, 1, GameText.of("Combat Stats"), lore))));
+        game.accept(new Facts.MenuClosed(7));
+    }
+
+    @Test
+    void aWarpInFarmingArmorDoesNotChangeItEither() {
+        carry(SWORD, CHEST);
+        type("damage");
+        var before = page.rows(1).stream().map(RankedPage.Row::id).toList();
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        carry(SWORD, FARM);
+        type("damage");
+        assertEquals(before, page.rows(1).stream().map(RankedPage.Row::id).toList());
+    }
+
+    /** The list and the line above it ask for the same thing. */
+    @Test
+    void anEmptyListAsksForWhatIsReallyMissing() {
+        carry(SWORD, CHEST);
+        game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of("items.damage")).setLabel("pets", "WOLF;EPIC;40");
+        type("damage");
+        assertEquals(List.of(), page.rows(4));
+        assertEquals("Take out your pet, open every Pets page", page.nothing(4));
+        assertEquals("Open every page of the Attribute Menu", page.nothing(2));
+    }
+
+    @Test
+    void somebodyWithoutArmorHasHealthToo() {
+        game.kernel().events().post(new WornSnapshot(Map.of()));
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, SWORD)));
+        statsMenu("1,000");
+        type("damage alive");
+        int alive = page.tabs().size() - 1;
+        assertTrue(page.summary(alive).toString().contains("1,000 Health"), page.summary(alive).toString());
+    }
+
+    @Test
+    void theStatsOfTheNextProfileDoNotGoToTheLastOne() {
+        carry(SWORD, CHEST);
+        statsMenu("1,000");
+        game.warp("mini3C", "hub", "Apple", null);
+        carry(SWORD, CHEST);
+        statsMenu("5,000");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        game.warp("mini4D", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        carry(SWORD, CHEST);
+        type("damage alive");
+        int alive = page.tabs().size() - 1;
+        assertTrue(page.summary(alive).toString().contains("1,000 Health"), page.summary(alive).toString());
+    }
+
+    @Test
+    void theRiftHasStatsOfItsOwn() {
+        carry(SWORD, CHEST);
+        statsMenu("1,000");
+        game.warp("mini3C", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        carry(SWORD, CHEST);
+        statsMenu("20");
+        type("damage alive");
+        int alive = page.tabs().size() - 1;
+        assertTrue(page.summary(alive).toString().contains("1,000 Health"), page.summary(alive).toString());
+    }
+
+    @Test
     void farmingInBetweenDoesNotChangeIt() {
         carry(SWORD, CHEST);
         type("damage");

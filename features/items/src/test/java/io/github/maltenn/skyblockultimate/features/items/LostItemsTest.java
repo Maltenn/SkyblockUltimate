@@ -179,6 +179,68 @@ class LostItemsTest {
         assertEquals(List.of(), gone("hyperion"), "it went into a set nobody saw");
     }
 
+    @Test void aWarpRightAfterAMenuThatKeepsItemsChangesNothing() {
+        for (String title : List.of("Loadouts", "Jumbo Backpack (Slot #3)")) {
+            hold(SWORD);
+            open(title, 54);
+            close();
+            slots(STAR);
+            game.ticks(2);
+            warp("hub", ONE);
+            hold();
+            assertEquals(List.of(), gone("hyperion"), title);
+        }
+        // Another profile has menus of its own.
+        hold(SWORD);
+        open("Loadouts", 54);
+        close();
+        slots(STAR);
+        warp("hub", TWO);
+        hold(BOW);
+        hold();
+        assertEquals(List.of("Terminator · last seen just now with you"), gone("terminator"));
+    }
+
+    @Test void aMenuBeforeTheProfileIsKnownCountsToo() {
+        hold(SWORD);
+        game.warp("mini" + ++server, "hub", "Apple", null);
+        slots(SWORD, STAR);
+        open("Jumbo Backpack (Slot #3)", 54);
+        show(9, SWORD);
+        close();
+        slots(STAR);
+        chat("Profile ID: " + ONE);
+        hold();
+        assertEquals(List.of(), gone("hyperion"));
+    }
+
+    @Test void ofTwoMenusNobodyKnowsWhichOneTookIt() {
+        for (String other : List.of("Loadouts", "Ender Chest (1/9)")) {
+            hold(SWORD);
+            for (String title : List.of(other, "Jumbo Backpack (Slot #3)")) {
+                open(title, 54);
+                close();
+            }
+            hold();
+            look("Jumbo Backpack (Slot #3)", BOW);
+            hold();
+            assertEquals(List.of(), gone("hyperion"), "it may be in " + other);
+        }
+    }
+
+    @Test void aSaleBeforeTheProfileIsKnownIsNotLost() {
+        hold(SWORD);
+        open("Create BIN Auction", 54);
+        show(13, SWORD);
+        close();
+        hold();
+        game.warp("mini" + ++server, "hub", "Apple", null);
+        chat("[Auction] [VIP+] Alex bought Heroic Hyperion for 850,000,000 coins CLICK");
+        chat("Profile ID: " + ONE);
+        hold();
+        assertEquals(List.of("Heroic Hyperion · sold in the Auction House for 850M, just now"), gone("heroic"));
+    }
+
     @Test void theOldInventoryAfterAMenuProvesNothing() {
         hold(SWORD);
         look("Jumbo Backpack (Slot #3)", SWORD);

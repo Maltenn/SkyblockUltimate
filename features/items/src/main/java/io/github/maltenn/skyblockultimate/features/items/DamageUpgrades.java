@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
@@ -96,7 +97,10 @@ public final class DamageUpgrades implements Feature {
     private Tracker stones;
     private Gear gear;
     private final Map<String, Boolean> weapons = new HashMap<>();
-    private Map<Integer, SkyblockItem> worn = Map.of();
+    /** {@code null} until it was seen: nothing worn is an answer too. */
+    private Map<Integer, SkyblockItem> worn;
+    /** The last pet anybody named since the warp. */
+    private PetReading named;
     private Map<Integer, SkyblockItem> inventory = Map.of();
     private long version;
 
@@ -125,9 +129,11 @@ public final class DamageUpgrades implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             gear = GEAR.of(values);
             version++;
-            // What is worn and held can come before the profile is known, and comes no second time.
+            // What is worn, held and out can come before the profile is known, and comes no second time.
             armor();
+            if (named != null) pet(named);
             values.get(SkyblockValues.HELD_ITEM).ifPresent(this::held);
+            game.menu().ifPresent(this::read);
         }));
         context.on(MenuChanged.class, event -> {
             if (event.contentsArrived()) event.menu().ifPresent(this::read);
@@ -202,6 +208,7 @@ public final class DamageUpgrades implements Feature {
     }
 
     private void armor() {
+        if (worn == null) return;
         var pieces = new ArrayList<SkyblockItem>();
         for (int slot = 39; slot >= 36; slot--) {
             var piece = worn.get(slot);
@@ -214,6 +221,7 @@ public final class DamageUpgrades implements Feature {
     }
 
     private void pet(PetReading seen) {
+        named = seen;
         if (!seen.dismissed() && seen.level() <= 0) return;
         var tier = seen.rarity();
         // Chat and the Pets menu name a pet without its rarity, the tab list with it.
@@ -243,7 +251,8 @@ public final class DamageUpgrades implements Feature {
     private void pets(MenuContents contents) {
         var menu = contents.menu().orElse(null);
         // A search shows any pets on any page.
-        if (menu == null || menu == gear.read || !menu.type().equals("pets") || menu.title().contains("\"")) return;
+        if (menu == null || menu == gear.read || !menu.type().equals("pets") || menu.title().contains("\"")
+                || values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         gear.read = menu;
         gear.pets.read(menu, contents.items());
         var best = new TreeMap<String, Pet>();
@@ -287,6 +296,8 @@ public final class DamageUpgrades implements Feature {
     }
 
     private void read(Menu menu) {
+        // It would be saved for the profile of before.
+        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         powers(menu);
         if (menu.type().equals("equipment_and_stats") || DamageStats.BREAKDOWN.compiled().matcher(menu.title()).matches()) {
             totals(menu);
@@ -298,11 +309,11 @@ public final class DamageUpgrades implements Feature {
     /** The stats menu says what gear, pet, skills, powers and all the rest come to. */
     private void totals(Menu menu) {
         var held = values.get(SkyblockValues.HELD_ITEM);
-        // Dungeons raise every stat, and a Terminator divides the Crit Chance.
-        if (InFight.dungeon(values)
+        // Dungeons raise every stat, the Rift has its own, and a Terminator divides the Crit Chance.
+        if (InFight.dungeon(values) || values.get(SkyblockValues.ISLAND).map(Islands::id).filter("the_rift"::equals).isPresent()
                 || held.filter(item -> DamageGear.plain(item.id()).equals("TERMINATOR")).isPresent()) return;
         var totals = DamageStats.read(menu);
-        if (totals.isEmpty() || worn.isEmpty()) return;
+        if (totals.isEmpty() || worn == null) return;
         var pieces = new ArrayList<SkyblockItem>();
         for (int slot = 36; slot <= 39; slot++) if (worn.get(slot) != null) pieces.add(worn.get(slot));
         held.ifPresent(pieces::add);
