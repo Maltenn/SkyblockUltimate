@@ -3388,13 +3388,15 @@
             "Hold your weapon, type /sbu damage",
             "Compare Counted with to your stats",
             "Click the fight at the top, pick another",
-            "Click three lines and read the side"
+            "Click three lines and read the side",
+            "Click Stay alive at the top and read it too"
           ],
           "judge": [
             "Counted with is close to your own stats",
             "The first lines are what you would buy next",
             "Nothing you own already is in the list",
-            "The fight changes the order"
+            "The fight changes the order",
+            "Stay alive counts with your own Health and Defense"
           ],
           "features": [
             "item-modified-mark"
