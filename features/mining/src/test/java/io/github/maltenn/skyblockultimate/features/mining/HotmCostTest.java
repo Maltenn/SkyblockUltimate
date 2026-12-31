@@ -128,7 +128,7 @@ class HotmCostTest {
         assertFalse(MiningTest.plain(HotmCost.hover(plan, Map.of("Mithril Powder", 63L), 2)).contains("afford"));
         var dearer = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Level 2/5", "Cost: 70 Mithril Powder")));
         card = MiningTest.plain(HotmCost.hover(dearer, Map.of(), 2));
-        assertTrue(card.contains("Next level 70 Mithril") && card.contains("Not the price we know"), card);
+        assertTrue(card.contains("Next level 70 Mithril") && card.contains("The game asks another price"), card);
         var maxed = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Level 5/5")));
         card = MiningTest.plain(HotmCost.hover(maxed, Map.of(), 2));
         assertTrue(card.contains("5/5") && card.contains("100%") && !card.contains("Next"), card);
