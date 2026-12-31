@@ -57,6 +57,7 @@ public final class ParkQuests implements Feature {
     private Triggers triggers;
     private InstantSource clock;
     private Mobs mobs;
+    private Doing doing;
     private Subscription demand;
     private List<NameTag> tags = List.of();
     private WorldShapes.Handle shapes;
@@ -107,6 +108,7 @@ public final class ParkQuests implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         mobs = context.service(Mobs.class);
+        doing = context.service(Doing.class);
         blocks = context.service(VisibleBlocks.class);
         context.own(() -> { if (demand != null) demand.close(); });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
@@ -239,6 +241,7 @@ public final class ParkQuests implements Feature {
 
     private void gate(ParkQuestChain q, String source) {
         if (demand == null || book.done(q)) return;
+        doing.did(Activity.QUESTS, Doing.SURE);
         var old = book.open();
         if (book.gate(q)) {
             save();
@@ -271,6 +274,7 @@ public final class ParkQuests implements Feature {
         if (!changed) return;
         save();
         if (!live) return;
+        doing.did(Activity.QUESTS, Doing.SURE);
         if (old == book.open()) {
             if (old != null) {
                 publishDone();

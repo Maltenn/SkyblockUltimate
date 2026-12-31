@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -86,6 +88,7 @@ public final class Relics implements Feature {
     private Values values;
     private InstantSource clock;
     private AtomicLong until;
+    private Doing doing;
     private boolean guiding;
     private ValuePublisher<Long> found, total, left, unknown;
     private ValuePublisher<Boolean> done;
@@ -102,6 +105,7 @@ public final class Relics implements Feature {
         position = context.service(PlayerPosition.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         UNTIL.open(context);
         // Waypoints are kept under the live name of the island.
         island = values.get(SkyblockValues.ISLAND).orElse("combat_1");
@@ -131,6 +135,8 @@ public final class Relics implements Feature {
             @Override public String run(String input) { return command(input); }
             @Override public List<String> suggest(String typed) { return List.of("all", "none"); }
         }));
+        context.own(doing.onChange(this::picked));
+        picked();
     }
 
     private void load() {
@@ -140,10 +146,20 @@ public final class Relics implements Feature {
         refresh(true);
     }
 
-    /** The player deals with relics now. */
-    private void look() {
+    /** @param clear the player asked, or it is not the first: one relic may be picked up on the way to something else */
+    private void look(boolean clear) {
+        boolean again = clock.millis() < until.get();
         until.set(clock.millis() + GUIDES);
+        doing.did(Activity.SOULS, clear || again ? Doing.SURE : Doing.LIKELY);
         save();
+    }
+
+    private boolean asked() {
+        return doing.picked().filter(Activity.SOULS::equals).isPresent();
+    }
+
+    private void picked() {
+        if (asked() && clock.millis() >= until.get()) look(true);
     }
 
     private void save() {
@@ -161,7 +177,7 @@ public final class Relics implements Feature {
     private void find(long gameFound, long gameTotal) {
         boolean before = book.done();
         Optional<Relic> hit = book.find(position.feet(), gameFound, gameTotal);
-        look();
+        look(false);
         Map<String, Object> fields = new HashMap<>(Map.of("index", hit.map(r -> (long) r.index()).orElse(0L),
                 "found", (long) book.found(), "total", (long) book.total(), "left", (long) book.left()));
         hit.ifPresent(r -> {
@@ -179,7 +195,7 @@ public final class Relics implements Feature {
         boolean before = book.done();
         if (all) book.all();
         else book.tick(position.feet());
-        look();
+        look(false);
         complete(before);
     }
 
@@ -197,7 +213,9 @@ public final class Relics implements Feature {
             case "none" -> book.none();
             default -> throw new IllegalArgumentException("/sbu relics all ticks off every relic, /sbu relics none starts over");
         }
-        look();
+        // What is typed is newer than what was picked before.
+        if (doing.picked().isPresent() && !asked()) doing.pick(Optional.empty());
+        look(true);
         return book.found() + " of " + book.total() + " relics found";
     }
 
@@ -219,7 +237,7 @@ public final class Relics implements Feature {
             }
         }
         boolean guided = guiding;
-        guiding = book.started() && !book.done() && clock.millis() < until.get();
+        guiding = (book.started() || asked()) && !book.done() && clock.millis() < until.get();
         Vec3 feet = book.done() ? null : position.feet().orElse(null);
         if (!force && guided == guiding && Objects.equals(feet, previous)) return;
         previous = feet;

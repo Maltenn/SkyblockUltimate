@@ -354,6 +354,10 @@ Read the last one before picking up anything the other side started.
   the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
   is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
 
+- **What the player is doing (Marc, 2026-12-30, #1660):** `everyday.activity` works it out from actions, never from the island alone; key **B** or `/sbu doing` picks it
+  ([how](docs/everyday.md#what-you-are-doing-everydayactivity)). **A route shows nothing before the first real action or the player's pick** (Marc: "it shouldn't give me that until I click on my first
+  hive"). Every new feature that leads from place to place, or marks places, gets a line in `core/doing/ActivityTable`; a sign only it hears goes through the experimental `api.skyblock.Doing`.
+
 - **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
   icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
   from the start is read once as it is and never only from its changes, and a tag feature is proven in `RealRunTest`, not with a made-up tag.
@@ -400,6 +404,10 @@ Read the last one before picking up anything the other side started.
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
+
+- **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
+  ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
+  experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
 
 - **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
   A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).
@@ -454,7 +462,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 500 steps in 13 areas, 65 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 501 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
