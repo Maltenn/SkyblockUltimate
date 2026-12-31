@@ -133,7 +133,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
-| 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | codex, 2026-12-30 16:06 |
+| 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
 
 ## Milestones
 
@@ -198,6 +198,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 19:45: landed loadout-worn (#1669) in PR #1684; local gate 16,161 tests, CI and all game test parts green on GitHub. The Accessory Power check now asks for 15 rows, since its fixed prices give 17 (same line as in PRs #1673 and #1679). The chat line of a renamed loadout is not checked live. Nothing started, no row ready.
+- 2026-12-30 18:45: loadout-worn (#1669) reviewed, PR #1684 open, not merged. Local gate green after merging main (16,141 tests). In its last CI run game test part 1 failed on one check of the Accessory Power page (`the button opens the page`, from PR #1682: more than 20 rows). PR #1662 failed on the same check, and the picture shows the page open, so it is not the loadout change; its first CI run, before main was merged in, was fully green. PRs #1673 and #1679 already carry a fix for that check. Next run: once it is on main, merge main into the branch, wait for green CI, merge. Nothing started: no row is ready.
 - 2026-12-30 16:06: nothing to land. Started loadout-worn (#1669, Codex): in the live game no loadout icon loses `Left-click to equip!`, so ours (and SkyHanni's rule) never sees the worn one; three swaps in Marc's silent recordings show the chat line that says it.
 - 2026-12-30 12:30: PR #1645 merged: pet-real-price (#1644, Codex): Kat with items or buy the finished pet, the cheapest set of steps to the next Pet Score reward, and the level 100 offer beside Fann. Local gate (16,062 tests), GitHub CI and its full client game test green; not checked on Hypixel. Nothing started: no row is ready, and what is left of the pets guide's ideas waits for a recording or George's menu. 620 parity features merged.
 - 2026-12-30 11:47: nothing to land. Started pet-real-price (#1644, Codex): the pets guide of PR #1643 shows that Kat's materials often cost more than the finished pet, and that the next Pet Score reward is far cheaper as a set of crafts and short Kat steps than one step at a time.
@@ -1344,6 +1346,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-hud-fixes | Vanilla HUD fixes for hearts and crosshair | SS | done | low | S | done | PR #1138 (#1116). `performance.hud_fixes`, off by default. Live check pending. |
 | qol-hide-recipe | Hide recipe book and 2x2 crafting grid on SkyBlock | SS | done | low | S | done | PR #1079 (#1073). `items.inventory_tidy`, off by default, adds api `InventoryParts`. The 2x2 crafting grid since 2026-12-28 (#1577): `items.inventory_tidy.crafting_grid`, off, shown while anything lies in it. |
 | item-page-keys | Turn menu pages with the arrow keys | own | done | med | S | done | #1577 (Marc, 2026-12-28). `items.page_keys`, off, one press is one click, adds the experimental `MenuKeys`. Live check pending. |
+| pet-most-used | Most used pets beside the Pets menu, one click to summon | own | done | med | S | done | Marc, 2026-12-30. `items.frequent_pets`, on, one press is one click, adds the experimental `PanelPart.press` and `SlotDecoration.small`. Live check pending. |
 | qol-screenshots | Screenshot manager and clipboard copy | SS | done | low | M | done | PR #1109 (#1097). `everyday.screenshots`, off by default; adds api `Screenshots`. Gallery and editor absent. Pasting needs a check on each OS. |
 | qol-dropped-scale | Dropped item size by rarity | SS | done | low | S | done | PR #1079 (#1072). `performance.drop_size`, off by default; adds api `DropSizes`. Needs a live check (which drops carry a rarity). |
 | qol-block-overlay | Custom targeted block outline | SS | done | low | S | done | PR #1098 (#1089). `world.block_outline`, off by default; adds api `BlockOutlines`. |

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.HelmetPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.LoadoutChatPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MinionChatPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PiggyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
@@ -266,6 +267,8 @@ public final class ChatPatterns {
         catalog.add(NpcSalePatterns.SOLD, Confidence.OBSERVED, "live recording 2026-12-17, SkyHanni NpcDayLimitTracker.kt");
         catalog.observed("Feesh InventoryItemPickupPublisher.kt", NpcSalePatterns.BUYBACK);
         catalog.unverified(AuctionPatterns.BID_PLACED, TRADE_REQUEST, WARNING);
+        catalog.add(LoadoutChatPatterns.EQUIPPED, Confidence.OBSERVED, "live recording 2026-12-30, silent capture, three swaps");
+        catalog.unverified(LoadoutChatPatterns.RENAMED);
         catalog.add(SACKS, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)");
     }
 }

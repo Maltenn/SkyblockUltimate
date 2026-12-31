@@ -188,8 +188,8 @@ final class SlotLabelPatterns {
     /** Source: Skyblocker ChoosePetLevelAdder.java (name, or the rule's "Equip: " line); OBSERVED */
     static final TextPattern PET_LEVEL = TextPattern.anchored(
             "menu.slot_label.pet_level", "[Lvl ",
-            "(?<rule>Equip: )?\u2B50? ?\\[Lvl (?<level>[0-9]{1,3})\\].*",
-            "[Lvl 87] Black Cat", "\u2B50 [Lvl 100] Bee", "Equip: [Lvl 42] Tiger", "Equip: \u2B50 [Lvl 200] Golden Dragon");
+            "(?<rule>Equip: )?\u2B50? ?\\[Lvl (?<level>[0-9]{1,3})\\] (?:\\[[0-9]+✦\\] )?(?<name>[^✦]*).*",
+            "[Lvl 87] Black Cat", "[Lvl 200] [122✦] Golden Dragon", "\u2B50 [Lvl 100] Bee", "Equip: [Lvl 42] Tiger", "Equip: \u2B50 [Lvl 200] Golden Dragon");
     /** Source: Skyblocker ChoosePetLevelAdder.java (the "Equip: " line is then another pet's); OBSERVED */
     static final TextPattern PET_EXCEPTION = TextPattern.of(
             "menu.slot_label.pet_exception", "Except if:.*", "Except if:", "Except if: ");

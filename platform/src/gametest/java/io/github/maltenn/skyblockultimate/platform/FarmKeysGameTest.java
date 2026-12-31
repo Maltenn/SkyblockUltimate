@@ -37,13 +37,12 @@ record FarmKeysGameTest(ClientGameTestContext context, TestSingleplayerContext w
         boolean saved = context.computeOnClient(c -> settings.own(ENABLED));
         Map<KeyMapping, InputConstants.Key> bound = new HashMap<>();
         try {
+            give(slot, SbuClientGameTest.skyblockItem(Items.DIAMOND_AXE, "MELON_DICER", "Melon Dicer", "LEGENDARY AXE"));
+            give(other, new ItemStack(Items.STICK));
             context.runOnClient(c -> {
                 for (KeyMapping mapping : c.options.keyMappings) bound.put(mapping, KeyMappingHelper.getBoundKeyOf(mapping));
                 mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
                 settings.set(ENABLED, false);
-                c.player.getInventory().setItem(slot, SbuClientGameTest.skyblockItem(Items.DIAMOND_AXE, "MELON_DICER",
-                        "Melon Dicer", "LEGENDARY AXE"));
-                c.player.getInventory().setItem(other, new ItemStack(Items.STICK));
                 c.player.getInventory().setSelectedSlot(slot);
                 // Free the two letters, then give J to the game's jump.
                 for (KeyMapping mapping : c.options.keyMappings) {
@@ -85,6 +84,10 @@ record FarmKeysGameTest(ClientGameTestContext context, TestSingleplayerContext w
             check.accept("The tool back in hand needs a new press", still());
             context.getInput().releaseKey(LEFT);
             context.waitTicks(1);
+
+            // The server may send the inventory at any time. That must not take the tool out of the hand.
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().inventoryMenu.sendAllDataToRemote());
+            context.waitTicks(3);
 
             for (var screen : List.of("inventory", "chat")) {
                 hold("held before the " + screen + " opens");
@@ -134,11 +137,11 @@ record FarmKeysGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.runOnClient(c -> {
                 bound.forEach(KeyMapping::setKey);
                 KeyMapping.resetMapping();
-                c.player.getInventory().setItem(slot, items.get(0));
-                c.player.getInventory().setItem(other, items.get(1));
                 c.player.getInventory().setSelectedSlot(slot);
                 mod.session().accept(location);
             });
+            give(slot, items.get(0));
+            give(other, items.get(1));
             context.waitTicks(3);
             context.runOnClient(c -> {
                 settings.set(ENABLED, saved);
@@ -146,6 +149,13 @@ record FarmKeysGameTest(ClientGameTestContext context, TestSingleplayerContext w
             });
             context.waitTicks(1);
         }
+    }
+
+    /** On both sides: an item only the client knows is gone as soon as the server sends the inventory. */
+    private void give(int slot, ItemStack stack) {
+        world.getServer().runOnServer(server ->
+                server.getPlayerList().getPlayers().getFirst().getInventory().setItem(slot, stack.copy()));
+        context.runOnClient(c -> c.player.getInventory().setItem(slot, stack.copy()));
     }
 
     /** The break key swings once for one press and is the attack key while it is held. */
