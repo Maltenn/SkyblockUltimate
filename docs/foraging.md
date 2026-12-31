@@ -1623,7 +1623,7 @@ anything that clicks, picks an item or holds back a throw.
 
 Every visit with at least one catch is kept: how long it took, the kinds you caught, the kinds your group caught and what
 the shards were worth. One small line sums it up when you are back out ("Safari: 21 kinds (12 yours) in 12m 4s, shards
-worth 340k"). `/sbu safari` lists the last five visits, how many kinds you get on average, and the kinds nobody caught in
+worth 340k"), unless you left within a minute. `/sbu safari` lists the last five visits, how many kinds you get on average, and the kinds nobody caught in
 the visits kept (30 per profile, on this computer only). The hidden "Safari visit" card counts along, with one row per biome.
 
 - A kind counts once for everybody in the group, because each different critter gives the whole group its Hunting XP.
