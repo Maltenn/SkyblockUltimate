@@ -234,7 +234,7 @@ public final class Fusion implements Feature {
             if (book.learn(current)) book.encode().forEach(tracker::setLabel);
         } else clearPreview();
         menu = next;
-        open.set(kind.name().toLowerCase(Locale.ROOT));
+        open.set(kind.word);
         publish();
         if (current != null && current.output().isPresent()) {
             var p = model().preview(current);
