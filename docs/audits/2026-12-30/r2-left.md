@@ -100,7 +100,7 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 | File | What the player saw | Proof |
 | --- | --- | --- |
 | `combat` `Vanquisher` | The outline and name jumped a whole block at a time behind a Vanquisher, because its place was rounded to a block | `VanquisherTest.theOutlineFollowsAMobWithinOneBlock` |
-| `Alerts` and 33 features | What the player had set up or turned on by name (own timers, `/sbu remind`, price alerts, watched items, goals, "Small notice when all pests are gone") was one gray line in chat since small notices are off by default. With "Alerts as a small notice" on, a Golden Fish or Queen Ant showed less than with it off | `asked(icon, text, seconds)` in `Alerts`; `RemindersTest`, `TimersTest`, `PestFinderTest` with small notices off |
+| `Alerts` and 34 features | What the player had set up or turned on by name (own timers, `/sbu remind`, price alerts, watched items, goals, "Small notice when all pests are gone") was one gray line in chat since small notices are off by default. With "Alerts as a small notice" on, a Golden Fish or Queen Ant showed less than with it off | `asked(icon, text, seconds)` in `Alerts`; `RemindersTest`, `TimersTest`, `PestFinderTest` with small notices off |
 | `platform` `PartyLinkTest` | Nothing in the game. A late answer made the test fail on a busy machine | the test waits for the next try |
 
 - A search over all features found no other mark on a mob that is rounded to blocks. Not seen live.
