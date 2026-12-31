@@ -44,7 +44,7 @@ class PetNamesTest {
             assertEquals(pet.getFirst(), values.get(ValueKey.of("pet.name", String.class)).orElseThrow());
             assertTrue(values.get(ValueKey.of("pet.xp_per_hour", Long.class)).orElse(0L) > 0, pet.getFirst());
             var lines = game.services().tooltips().lines(item(pet.getLast())).stream().map(TooltipLine::text).toList();
-            assertTrue(lines.stream().anyMatch(line -> line.startsWith("To next: ") && line.contains(" XP/h · ")),
+            assertTrue(lines.stream().anyMatch(line -> line.startsWith("Next level: ") && line.endsWith(" XP/h")),
                     pet.getFirst() + " " + lines);
         }
         assertEquals(List.of(), game.errors());
