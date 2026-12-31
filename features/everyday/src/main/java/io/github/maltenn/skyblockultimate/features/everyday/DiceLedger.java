@@ -178,7 +178,7 @@ public final class DiceLedger implements Feature {
     /** What a sale leaves: the auction house takes a listing fee and a part of a claim above 1M. */
     private OptionalDouble sell(String id) {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(id);
-        var bin = known(prices.lowestBin(id));
+        var bin = known(prices.usualBin(id));
         if (bin.isEmpty()) return bin;
         return OptionalDouble.of(AuctionFees.afterBin(bin.getAsDouble(), AuctionFees.claimRate(values)));
     }

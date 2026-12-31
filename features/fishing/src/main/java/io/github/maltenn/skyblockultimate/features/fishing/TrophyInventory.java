@@ -110,7 +110,7 @@ final class TrophyInventory {
         var keep = book.keep(fish.key());
         var coins = coins(magma);
         // Without the Auction House there is nothing to sell the fish for.
-        double bin = npcOnly() ? 0 : prices.lowestBin(prices.priceKey(item)).orElse(0);
+        double bin = npcOnly() ? 0 : prices.usualBin(prices.priceKey(item)).orElse(0);
         boolean sell = keep.isEmpty() && coins.isPresent() && bin * 100 > coins.getAsDouble() * (100 + margin);
         return new Advice(variant, magma, coins, keep, sell ? bin : 0);
     }

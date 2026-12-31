@@ -407,6 +407,14 @@ class TrophyCollectionFeatureTest {
     }
 
     @Test
+    void oneAbsurdListingIsNoReasonToSell() {
+        game.prices().bazaar("MAGMA_FISH", 11, 10).lowestBin("MOLDFIN_SILVER", 90e6).averageBin("MOLDFIN_SILVER", 400, 400);
+        game.kernel().events().post(new InventorySnapshot(Map.of(1, dear)));
+        assertEquals(0L, values.get(SELL_HELD).orElse(0L));
+        assertEquals(4L, values.get(DUPLICATES_HELD).orElseThrow());
+    }
+
+    @Test
     void hudShowsNextStepsOnlyWhileFishingOnCrimson() {
         assertEquals(Element.EMPTY, content(values));
         chat(LINE);

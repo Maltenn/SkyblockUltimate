@@ -326,6 +326,8 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **Panels and small screens (#1703, 2026-12-31):** never break a line by hand in a menu panel, `Ui.row`, `Ui.line` and `Ui.hint` wrap by the real room; test such a panel with `update(...)` and a width of 120.
+  Rows that are kept are broken again when the font changes. "Show card" is only the name of a card's own switch. How to play the pictures at a laptop's size: [quiet-screen.md](docs/quiet-screen.md#small-screens).
 - **Lists on cards (#1703, 2026-12-31):** a list never ends with "+1 more": ask `Ui.shown`. Names on marks further than 32 blocks are small on purpose (Marc). A new season
   of the holiday edge (`SeasonEdge`) stays above a card's first row. What another player wrote silences only a notice made from that very line (`ToldInChat`).
 - **Said twice (#1703, 2026-12-31):** `SaidTwiceTest` in `bench` compares cards with the scoreboard, island by island. It cannot see what needs a place in the world: look at the `in_play` pictures for that.
@@ -394,6 +396,8 @@ Read the last one before picking up anything the other side started.
 - **Review rounds (Marc, 2026-12-30):** existing features checked again and again against real recordings; pages in [docs/audits/2026-12-30/](docs/audits/2026-12-30/). Rules from round 1: an `observe`
   only hears changes, so read the value once at the start too; `Mob.lines()` starts with whatever floats on top (`BOSS`, a speech bubble), and a dungeon attribute ("Healthy ") or a corrupted mark stays in
   `Mob.name()`; remember an item by the experimental `Prices.copyKey` and value it with `valueOf` or `usualBin`, never a raw `lowestBin` (one absurd listing); a pet's type comes from `PetSkills.typeOf`.
+  Before the profile id (PR #1740, [measured](docs/audits/2026-12-31/before-the-profile.md)): a known profile has its id 0.7 s after a warp, a new one after 3.4 s. Tab list, sidebar, worn, held and pet come
+  before that and only once: keep the last one and use it again when `PROFILE_ID` comes; start with `null`, not with an empty map. What a menu left open to doubt lives in `Kept`. `ProfileOrderTest` in `bench` plays both orders.
 
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.

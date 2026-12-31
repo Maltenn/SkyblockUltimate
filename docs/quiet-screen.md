@@ -183,3 +183,9 @@ Recorded real play (there is no recording of mining, a dungeon run or Kuudra):
 | Jerry's Workshop | 40 s | 0.0 | 0.0 | 0 |
 
 The game test section `quiet_screen` looks at every default card at once at GUI scales 1 to 4, the chat and the line above the hotbar.
+
+## Small screens
+
+A 1366 x 768 window at GUI scale 3 has 455 x 256 GUI pixels, what "Auto" picks on such a laptop. To play the `in_play` pictures there, replace 1920 and
+1080 in `platform/build/gametest-launch.args` and pass `-Dsbu.scale=3 -Dsbu.gametest.only=in_play`. The defaults stay clear of the chat and the bars there. With many
+extra cards switched on such a screen is simply full: "Size of all" at 80 % in the HUD editor makes room.

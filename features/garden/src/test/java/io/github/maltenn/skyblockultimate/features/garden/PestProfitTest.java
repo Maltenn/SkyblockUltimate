@@ -139,6 +139,15 @@ class PestProfitTest {
         assertEquals(1, valuable.size());
     }
 
+    @Test void oneAbsurdListingIsNoIncome() {
+        game.prices().lowestBin("SLUG;3", 300e6).averageBin("SLUG;3", 1e6, 1e6).lowestBin("SLUG;4", 400e6).averageBin("SLUG;4", 5e6, 5e6);
+        chat(LOOT);
+        chat("PET DROP! Slug (+78)");
+        assertEquals("Slug ~1M", values.get(LAST_DROP).orElseThrow());
+        game.kernel().events().post(new ItemGained("PET", "SLUG;4", "Slug", 1));
+        assertEquals(5004480, tracker.session("profit_locust"));
+    }
+
     @Test void silentBook() {
         String key = "ENCHANTMENT_PESTERMINATOR_1";
         game.prices().lowestBin(key, 3100000).name(key, "Pesterminator I");

@@ -213,7 +213,7 @@ public final class TreasureTracker implements Feature {
         checkReset();
         log.dye(at, source, count).ifPresent(drop -> {
             long amount = count * Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
-                    : prices.lowestBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
+                    : prices.usualBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
             if (FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
             log.credit(amount);
             publish();
