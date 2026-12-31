@@ -326,6 +326,8 @@ Read the last one before picking up anything the other side started.
 
 - **Quiet screen (#1597, 2026-12-28):** read [docs/quiet-screen.md](docs/quiet-screen.md) before adding a card. The preset Everything adds no cards; a counter, rate, price or
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
+- **Lists on cards (#1703, 2026-12-31):** a list never ends with "+1 more": ask `Ui.shown`. Names on marks further than 32 blocks are small on purpose (Marc). A new season
+  of the holiday edge (`SeasonEdge`) stays above a card's first row. What another player wrote silences only a notice made from that very line (`ToldInChat`).
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
 - **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the

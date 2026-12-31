@@ -103,8 +103,8 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 
 - A search over all features found no other mark on a mob that is rounded to blocks. Not seen live.
 - Read without a fault: Golden Fish, bank interest, Dwarven dailies, Arachne, Sweep, quests in the world, farm start, Lootshare, Hotspots,
-  Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists, Honeyhives, the lasso, Kuudra profit, experiment profit.
-- Read in part only, no fault so far: Auctions, Park quests, pest profit, timers, mining breakpoints. Start the next round with the rest of these.
+  Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists, Honeyhives, the lasso, Kuudra profit, experiment profit,
+  Auctions, Park quests, pest profit, timers, mining breakpoints; before their merge the code of #1738 (at 81d91edc0) and #1740 (at d3b290f26).
 
 ## Game test
 
