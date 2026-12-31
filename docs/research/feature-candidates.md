@@ -13,7 +13,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
 | 19 | RNG meter: which drop to choose | every slayer player from Tier III on | S to M | none for slayers |
-| 20 | Staying alive: what makes you survive more | mid game, Blaze and Voidgloom | M | none |
 | 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
 | 21 | Greenhouse: what to grow | Garden players with a Greenhouse | M to L | partly, not recorded |
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
@@ -23,9 +22,9 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
 | 7 | What changed while you were away | returning players | S to M, plus upkeep | none; weak |
 
-19 and 20 are the two worth starting today. 13, 15 and 21 wait for a recording. The [weak spots](#weak-spots-in-what-we-have) below are small and may be worth more than anything from 13 on.
+19 is the one worth starting today. 13, 15 and 21 wait for a recording. The [weak spots](#weak-spots-in-what-we-have) below are small and may be worth more than anything from 13 on.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728), 20 staying alive (#1731, [how](damage-page.md#staying-alive)). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
@@ -42,17 +41,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
   5. Later: Experimentation Table, Crystal Nucleus and Frozen Corpses. The Catacombs meter belongs to dungeons.
 - **Text:** the slayer page is proven (title, `Slayer XP: x/y`, `Click to select!`, `SELECTED`), the title of the experiments page is seen in another mod, the pages for Nucleus and corpses are not recorded. The page is read as it stands, so drops it does not offer are never named.
 - **Risk:** rules: none, it shows and the player clicks. How Magic Find and the meter work together is marked unsure in our guide: rank without it. The Wolf meter was off after 0.28 and is very likely back.
-
-### 20. Staying alive
-
-- **Evidence:** three threads in December 2026: [Voidgloom IV dies in 40 seconds, but Blaze IV is too risky](https://hypixel.net/threads/blaze-voidgloom-help-request.6185560/) with 250M to spend, [survivability and damage for Blaze](https://hypixel.net/threads/can-someone-hmo-with-survivability-and-dmg-on-blaze-im-trying-to-use-it-as-my-main-mmm-i-have-a-3-4b-budget-ignore-my-current-bank-and-purse.6184862/) (no reply), [mobs that kill them although they spent a lot](https://hypixel.net/threads/should-i-quit.6187155/). The answers are single items without a number.
-- **We have:** the same question for damage (`/sbu damage`: `DamagePlan`, `DamageModel`). `DamageStats` already reads Health and Defense. `UpgradeWorth` gives them no value, so Missing upgrades never says what keeps you alive.
-- **Build:**
-  1. A second view on that page: the same steps, sorted by effective health per coin. Effective health is Health x (1 + Defense / 100).
-  2. Each row also says what it costs in damage.
-  3. Fix the "Health + Defense" focus of the reforge advice with the same formula (see weak spots).
-- **Text:** Health and Defense in Stats & Equipment are proven.
-- **Risk:** rules: none. True damage (Blaze pillars) ignores Defense, and healing is not counted: the page has to say both. Kuudra gear stays with the Crimson Isle thread.
 
 ### 21. Greenhouse: what to grow
 
@@ -164,7 +152,6 @@ Found by reading the code on 2026-12-31, none of it played or tested.
 | --- | --- |
 | `MinionPlans.search` (items) | Always plans without a storage chest (`new Setup(tier, "", upgrades, 0)`), though `MinionYield` can count one. With `/sbu minions 7d` full minions look worse than they need to, and nobody hears that a chest would pay. Leaving minions for a week or more was asked [this month](https://hypixel.net/threads/offline-help-v2.6187629/) |
 | The same planner | The Inferno Minion is left out and the page does not say so. In that thread it is the first answer for large budgets |
-| `ReforgeAdvice`, `ReforgeCard` (items) | The tank focus adds Health and Defense. At 1,000 Health and 500 Defense, 10 Defense are worth about 17 Health, not 10 |
 | `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
 | The same odds | Drops that need a slayer level carry no such note: the catalogue has no field for it. A new player may be told a chance they do not have. Not checked on screen |
 | `CropRanking.defaultRate` (garden) | Crops never farmed get a flat pace, also in the coin order, whatever your Farming Fortune is. They are marked `~`, but they can stand first |
