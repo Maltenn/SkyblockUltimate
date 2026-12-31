@@ -187,6 +187,18 @@ class ChatChannelTest {
     }
 
     @Test
+    void aWarpIsNoNews() {
+        game.warp("mini1A", "hub", "Apple", "11111111-1111-1111-1111-111111111111");
+        game.kernel().settings().set(TITLE, true);
+        select("OFFICER");
+        assertEquals(1, game.alerts().size());
+        game.warp("mini2B", "hub", "Apple", "11111111-1111-1111-1111-111111111111");
+        game.ticks(40);
+        assertEquals("officer", get(CURRENT));
+        assertEquals(1, game.alerts().size(), game.alerts().toString());
+    }
+
+    @Test
     void profilesRestoreOnlyPublicDestinationsUntilConfirmed() {
         chat(APPLE);
         select("GUILD");

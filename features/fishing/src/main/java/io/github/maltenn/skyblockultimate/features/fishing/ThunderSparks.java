@@ -149,7 +149,7 @@ public final class ThunderSparks implements Feature {
         demand(values);
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.on(MobDied.class, event -> {
-            if (!THUNDER.equals(event.name())) return;
+            if (!THUNDER.equals(SeaCreatureCatalog.plain(event.name()))) return;
             death = thunders.get(event.id());
             deadline = clock.millis() + 5000;
             candidate.clear();
@@ -198,7 +198,7 @@ public final class ThunderSparks implements Feature {
         }
         thunders.clear();
         for (var mob : event.mobs()) {
-            if (THUNDER.equals(mob.name())) thunders.put(mob.id(), mob.position());
+            if (THUNDER.equals(SeaCreatureCatalog.plain(mob.name()))) thunders.put(mob.id(), mob.position());
         }
         long now = clock.millis();
         if (now >= deadline) death = null;

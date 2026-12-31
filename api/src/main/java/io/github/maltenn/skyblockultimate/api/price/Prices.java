@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.price;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.time.Duration;
 import java.time.Instant;
@@ -97,18 +98,87 @@ public interface Prices {
     String priceKey(SkyblockItem item);
 
     /**
-     * The key for the auction price of copies just like this one, where the price job tells them apart: a New Year Cake by
-     * its year ({@code NEW_YEAR_CAKE;441}) and a pet by its skin ({@code LION;4@LION_WHITE}). While none like it was
-     * listed lately, and for everything else, this is {@link #priceKey}: then the price is of any year or skin.
+     * What this copy is, as far as the price job tells copies apart: a New Year Cake with its year
+     * ({@code NEW_YEAR_CAKE;441}), a pet with its skin and with having reached level 100 or 200
+     * ({@code LION;4@LION_WHITE+100}). Always the same for the same item, listed or not, so it is the key to remember an
+     * item by: {@link #valueOf} and {@link #exactKey(String)} find the nearest copies that have a price. For everything
+     * else this is {@link #priceKey}.
+     */
+    @Experimental
+    default String copyKey(SkyblockItem item) {
+        String key = priceKey(item);
+        if (item.pet().isEmpty()) {
+            return key.equals("NEW_YEAR_CAKE")
+                    ? item.number("new_years_cake").map(year -> key + ";" + year.intValue()).orElse(key) : key;
+        }
+        var pet = item.pet().get();
+        int level = pet.level().orElse(1);
+        if (Double.isFinite(pet.exp()) && pet.exp() > 0) {
+            level = Math.max(level, new PetLeveling(pet.type(), pet.tier()).levelAt(pet.exp()).level());
+        }
+        return key + pet.skin().filter(skin -> !skin.isBlank()).map(skin -> "@" + skin.toUpperCase(Locale.ROOT)).orElse("")
+                + (level >= 200 ? "+200" : level >= 100 ? "+100" : "");
+    }
+
+    /**
+     * The key for the auction price of copies just like this one ({@link #copyKey}), or of the nearest ones while none like
+     * it was listed lately: then the price is of any year, skin or level.
      */
     @Experimental
     default String exactKey(SkyblockItem item) {
-        String key = priceKey(item);
-        String exact = item.pet().isPresent()
-                ? item.pet().get().skin().map(skin -> key + "@" + skin.toUpperCase(Locale.ROOT)).orElse(key)
-                : key.equals("NEW_YEAR_CAKE")
-                        ? item.number("new_years_cake").map(year -> key + ";" + year.intValue()).orElse(key) : key;
-        return exact.equals(key) || lowestBin(exact).isPresent() || averageBin(exact, 3).isPresent() ? exact : key;
+        return exactKey(copyKey(item));
+    }
+
+    /** {@link #exactKey(SkyblockItem)} for a remembered {@link #copyKey}; any other key comes back as it is. */
+    @Experimental
+    default String exactKey(String copyKey) {
+        if (copyKey.startsWith("NEW_YEAR_CAKE;")) return known(copyKey) ? copyKey : "NEW_YEAR_CAKE";
+        int skin = copyKey.indexOf('@');
+        int step = copyKey.lastIndexOf('+');
+        if (copyKey.indexOf(';') < 0 || skin < 0 && step < 0) return copyKey;
+        String like = step < 0 ? copyKey : copyKey.substring(0, step);
+        String plain = skin < 0 ? like : copyKey.substring(0, skin);
+        if (step < 0) return known(like) ? like : plain;
+        String best = "";
+        double price = 0;
+        for (String key : List.of(copyKey, like + "+100", plain + copyKey.substring(step), plain + "+100", like, plain)) {
+            double each = usualBin(key).orElse(0);
+            // This pet would be among the copies of every one of these lists, so the highest of them is the closest.
+            if (each > price) {
+                best = key;
+                price = each;
+            }
+        }
+        return !best.isEmpty() ? best : known(copyKey) ? copyKey : plain;
+    }
+
+    private boolean known(String key) {
+        return lowestBin(key).isPresent() || averageBin(key, 3).isPresent();
+    }
+
+    /**
+     * What one is worth at the Auction House: the lowest BIN, or the usual price of the last days when the lowest BIN is
+     * more than twice that. When the last ordinary copy sells, the lowest BIN is what one seller dreams of: a Bait Ring
+     * stood at 300M on 2026-12-30, usually 460k.
+     */
+    @Experimental
+    default OptionalDouble usualBin(String priceKey) {
+        OptionalDouble lowest = lowestBin(priceKey);
+        if (lowest.isEmpty()) return lowest;
+        double usual = Math.max(averageBin(priceKey, 1).orElse(0), averageBin(priceKey, 3).orElse(0));
+        return usual > 0 && lowest.getAsDouble() > 2 * usual ? OptionalDouble.of(usual) : lowest;
+    }
+
+    /**
+     * What one without upgrades is worth at the Auction House: {@link #cleanBin}, unless that is more than twice
+     * {@link #usualBin}. Then nobody but a dreamer sells a plain one, and a copy with upgrades costs less than half: the
+     * only plain Giant Cleaver stood at 250M on 2026-12-30, others from 6.7M.
+     */
+    @Experimental
+    default OptionalDouble usualClean(String priceKey) {
+        OptionalDouble usual = usualBin(priceKey);
+        double clean = cleanBin(priceKey).map(CleanBin::coins).orElse(0.0);
+        return clean > 0 && (usual.isEmpty() || clean <= 2 * usual.getAsDouble()) ? OptionalDouble.of(clean) : usual;
     }
 
     /**
@@ -140,18 +210,18 @@ public interface Prices {
 
     /**
      * One coin value for one of this item: the Bazaar instant-sell price for Bazaar products, else
-     * the lowest BIN (by {@link #exactKey}), else the NPC price.
+     * the auction price ({@link #usualBin} by {@link #exactKey}), else the NPC price.
      */
     OptionalDouble value(SkyblockItem item);
 
     /**
      * The value of one item by price key, the same order as {@link #value}: Bazaar instant sell,
-     * else lowest BIN, else NPC. For drops known only by name, see {@link #idForName}.
+     * else {@link #usualBin}, else NPC. A {@link #copyKey} finds the nearest copies. For drops known only by name, see {@link #idForName}.
      */
     default OptionalDouble valueOf(String priceKey) {
         OptionalDouble price = bazaarSell(priceKey);
         if (price.isEmpty()) {
-            price = lowestBin(priceKey);
+            price = usualBin(exactKey(priceKey));
         }
         return price.isPresent() ? price : npcSell(priceKey);
     }

@@ -308,7 +308,7 @@ final class FishingProfit {
                     || (mob.spawnedBy().isPresent() && !mob.ownedByPlayer()) || !deaths.add(mob.id())) continue;
             var it = pending.iterator();
             while (it.hasNext()) {
-                if (it.next().name().equalsIgnoreCase(mob.name().strip())) {
+                if (it.next().name().equalsIgnoreCase(SeaCreatureCatalog.plain(mob.name()))) {
                     it.remove();
                     window();
                     break;

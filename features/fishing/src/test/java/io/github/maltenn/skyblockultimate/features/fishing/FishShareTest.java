@@ -150,6 +150,17 @@ class FishShareTest {
     }
 
     @Test
+    void knowsThePartyFromBeforeItWasTurnedOn() {
+        var on = Setting.toggle("fishing.share_key.enabled", true);
+        settings.set(on, false);
+        game.kernel().features().refresh();
+        game.accept(new Facts.PartyInfo(false, List.of()));
+        settings.set(on, true);
+        game.kernel().features().refresh();
+        assertTrue(hint("!spot").orElseThrow().label().endsWith("· not in a party"));
+    }
+
+    @Test
     void spot() {
         located = false;
         blocked("!spot");

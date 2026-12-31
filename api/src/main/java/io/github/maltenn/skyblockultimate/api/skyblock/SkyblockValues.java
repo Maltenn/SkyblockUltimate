@@ -141,6 +141,12 @@ public final class SkyblockValues {
 
     /** SkyBlock XP tasks with their steps, from SkyBlock Leveling. */
     public static final ValueKey<XpTasks> XP_TASKS = ValueKey.of("skyblock.xp_tasks", XpTasks.class);
+
+    /**
+     * Island chapters and quests, task by task. Kept per profile; absent before the profile is known and while the feature
+     * {@code world.quests} is off.
+     */
+    public static final ValueKey<ChapterProgress> CHAPTERS = ValueKey.of("skyblock.chapters", ChapterProgress.class);
     /** Unlocked and locked warps, from Fast Travel and its island pages. */
     public static final ValueKey<WarpAccess> WARP_ACCESS = ValueKey.of("skyblock.warp_access", WarpAccess.class);
     /** Dungeon boss and Kuudra counts, from Boss Collections. */

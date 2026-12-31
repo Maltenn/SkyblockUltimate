@@ -1,0 +1,60 @@
+# What the first round left open
+
+Asked: fix what is certain and cheap in the "Still open" parts of recent, start, names and value, then read the features the "start" page had not read
+(missing starting state, warps, text that no longer matches, wrong or stale display). Nothing here was played live.
+
+## Fixed
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `mining` `VeinStock` | Between two emptied veins the second one stayed on the route: only the first empty place was looked at, again and again | `VeinStockTest.anEmptyVeinDoesNotHideTheOneBesideIt` |
+| `everyday` `Sprint` | Turning Sprint off set Minecraft's option to Hold, also for somebody who had Toggle before our mod | `SprintTest.whoHadToggleBeforeKeepsIt`, `whatIsChosenInControlsStays` |
+| `items` `ListingPrice`, `AuctionUndercut` | One dear rival became the suggested price while a part of the item had no price of its own. Now there is no suggestion, only a hint, when copies cost more than twice the part of the worth that is known | `AuctionUndercutTest.aDearRivalAndAPartWithoutAPriceIsNoAdvice` |
+| `items` `AccessoryPage`, `AccessoryDetails` | "You have everything for it" although the shop also wants coins the purse lacks. Now a Coins row and "Save up for" | `AccessoryPageTest.coinsForTheShopAreAMaterialToo` |
+| `api` `StorageStock`, `items` storage pages, `everyday` `NetWorthBook` | A level 100 pet kept as an item in a Backpack or Ender Chest counted like one of level 1, in `/sbu storage` and the net worth | `StoragePreviewTest.aTrainedPetIsWorthMoreThanOneOfLevelOne` |
+| `everyday` `EffectPatterns` | Without a God Potion no potion was read from the tab list's footer: it has one line there ("You have 7 active effects. Use "/effects" to see them!") that ended the reading | live recording 2026-12-29 (722 tab lists), `EffectPatternsTest.liveFooterWithoutAGodPotion` |
+| `core` `names.tsv` | In the rule and widget editor `great_spook.active` was called "The Great Spook is on". It says that you took part this session and stays true after the event | `GreatSpook.refresh`, [customization](../../customization.md) |
+
+## Checked and fine
+
+Cakes, chat channel (a remembered channel is shown as unconfirmed), Dark Auction, Barn fishing timer, Slugfish timer, creature routes, wormholes, contest calendar
+(menu and saved days), Great Spook's fear timer, Beacon tuner (starts from live changes on purpose). Diana burrow guesses: found burrows, guesses and chains wait through a
+warp and only go with another profile; half-seen burrows and the last arrow do not, on purpose. The recordings hold no ritual, Great Spook, Dark Auction,
+Barn, wormhole or beacon line, so whether their text still matches the game is not proven.
+
+## Still open
+
+- **Sprint, for players who already use our mod with Toggle:** what they had before was never saved, so they keep Toggle when they turn it off.
+- **F4 Spirit Bear after a rejoin:** reading all lamps needs 3,600 block columns, the budget of `Mobs.watchArea` is 1,024. What it says ("3+ kills") stays true.
+- **F6 Terracottas after a rejoin:** no known text says that the phase runs or since when.
+- **Skins of pets in storage:** the saved name shows only the level, so a skinned pet is counted without its skin.
+- **Beacon tuner:** after a warp its card is empty until the tab list changes; the cooldown there counts down, so only "available" stays unsaid.
+- From the first round, untouched because they need a recording or a larger change: Kuudra after a disconnect, the Kuudra overview turned on in the middle, a nick in
+  dungeon rewards, `auction.outbid`, crafting costs from bare copies, prices without an average, the rows of [names](names.md).
+
+## Pull requests read before or after their merge
+
+- #1693 (collection log), fixed here: after the sea creature repair "since last" stood at 0 until the old, too high count was reached; a drop of
+  a slayer boss got the count before its boss, because the drop line comes 5 ticks before "SLAYER QUEST COMPLETE!".
+  With the Slayer card off (`combat.slayer`) the log counted no slayer kills: fixed on 2026-12-31, the shared reading `SlayerKills` tells of them.
+- Findings in 1670, 1673, 1679, 1681, 1683, 1684, 1691, 1695, 1702 and 1704 went to those who build them.
+- Taken after #1679 merged: "Through walls" now holds at any distance for Montezuma, relics and the lobby hunt, and the next Rift button stand gets an
+  outline there when names are off. The buttons themselves stay hidden behind walls on purpose. Enigma Souls and Dark Monoliths were right already.
+
+## Round 3, 2026-12-31
+
+- Read without a fault: Great Spook, Cakes, Cake Counter, Dark Auction, wormholes, creature routes, Slugfish, Diana spade guesses.
+- Barn timer: "not enough space" from a full lobby taught it a limit of, say, 3, and it warned at every third creature. Fewer than 10 is no longer learned.
+
+## Round 4, 2026-12-31
+
+- Slayer kills are told by `SlayerKills`, not by the Slayer card (`SlayerTrackerOffTest.theKillIsStillTold`).
+- Chat channel: with its alert on, every island change said "Check chat channel" again for a channel that was only remembered
+  (`ChatChannelTest.aWarpIsNoNews`).
+- Read again after their merge: the repairs of #1673, #1679, #1681, #1683 and #1695. All findings are solved.
+- Read without a fault: active effects, contest calendar, Beacon tuner, the Sprint key's host, card places and the dock.
+
+## Game test
+
+It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
+([testing.md](../../testing.md#the-game-test)).

@@ -261,6 +261,10 @@ public final class CommandTable {
                     .needs("world.guides", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
                     .form("", "Choose one").form("<guide>", "Start it, or go on", "first day")
                     .form("next", "Next step").form("back", "Last step").form("stop", "Stop; your place is kept"),
+            cmd("quests", Group.FIND, "Your next step in quests and island chapters").also("chapters", "objectives")
+                    .needs("world.quests", SKYBLOCK).same(Map.of("list", "", "clear", "stop"))
+                    .form("", "Choose what to follow").form("<name>", "Follow it", "backwater bayou")
+                    .form("next", "The task is done").form("skip", "Another task first").form("stop", "Stop; what is done stays"),
             cmd("warps", Group.FIND, "The islands with all their warps").also("fast travel", "travel", "islands")
                     .needs("everyday.warp_screen", SKYBLOCK)
                     .form("", "Open it; click where you want to go").form("<place>", "Open it with this in the search", "crypts"),

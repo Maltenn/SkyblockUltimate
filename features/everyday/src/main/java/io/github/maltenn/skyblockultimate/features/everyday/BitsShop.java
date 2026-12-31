@@ -36,7 +36,7 @@ final class BitsShop {
         String key = prices.priceKey(item);
         var bazaar = prices.bazaarSell(key);
         if (bazaar.isPresent()) return fees.afterBazaar(bazaar.getAsDouble() * count);
-        double bin = prices.cleanBin(key).map(Prices.CleanBin::coins).orElseGet(() -> usual(prices, key));
+        double bin = prices.cleanBin(key).isPresent() ? prices.usualClean(key).orElse(0) : usual(prices, key);
         return bin > 0 ? fees.afterBin(bin * count) : prices.value(item).orElse(0) * count;
     }
 

@@ -159,6 +159,8 @@ class MobReaderTest {
             assertTrue(boss.boss(), line);
             assertTrue(boss.ownedByPlayer(), line);
         }
+        // The sidebar and chat name the second stage with its tier; on the tag that is not seen yet.
+        assertEquals("Conjoined Brood", read(tag(1, "[Lv396] \uE074 Conjoined Brood V 12.4M/20M❤", 1, 66, 0)).getFirst().name());
         var other = read(tag(1, "[Lv393] \uE078 Voidgloom Seraph II 12M/12M❤", 1, 66, 0),
                 tag(2, "Players' SLAYER BOSS", 1, 65.7, 0)).getFirst();
         assertTrue(other.boss());

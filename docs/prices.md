@@ -72,11 +72,21 @@ lowest BIN per item (per single item for stacks) and replaces the release asset.
 display data only and is not signed; a broken file leaves the last good prices in place, with their age.
 
 **Prices of their own** (Marc, 2026-12-28, #1578): a New Year Cake is priced by its year (`NEW_YEAR_CAKE;441`) and a pet with a
-skin by that skin (`LION;4@LION_WHITE`, with `+100` and `+200` after it for trained ones). `Prices.exactKey(item)` gives that key while one
-like it was listed lately, else the ordinary `priceKey`, and the tooltip then says "Price for any year" or shows the skin as
-not counted. `value`, tooltips, the auction checks, listing prices, trades and the estimate use it. Things counted by kind
-(drops, trackers, the net worth of stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
+skin by that skin (`LION;4@LION_WHITE`). **A pet from level 100 or 200 on is priced by those that reached it**
+(`LION;4+100`, `LION;4@LION_WHITE+100`; since 2026-12-30 in every value, before only in the listing price): the plain key is
+the price of a level 1 pet, and of 149 pets with both prices on 2026-12-30 133 cost over 10% more trained, half of them 2.75 times as
+much. `Prices.copyKey(item)` says what the copy is, always the same for the same item: remember items by it.
+`Prices.exactKey` finds the nearest key that has a price, of all lists the pet belongs to the dearest, and falls back to
+the ordinary `priceKey`; the tooltip then says "Price for any year", "Price for any level" or shows the skin as
+not counted. `value`, tooltips, the auction checks, listing prices, trades, the net worth and the estimate use it. Between level 2 and 99
+the price is still one of any level. Things counted by kind (drops, trackers, stored stacks) keep `priceKey`. Both price lists count stacks per piece. Party
 hats, potions, tool levels and shiny items could follow.
+
+**One seller's dream is no value** (2026-12-30). When the last ordinary copy sells, the lowest BIN is what somebody dreams of: a Bait
+Ring at 300M (usually 460k), Hardened Diamond Boots at 36.7M (200k). `Prices.usualBin` is the lowest BIN, or the usual price of the last day and
+three days (the higher median) when the lowest BIN is over twice that; `usualClean` treats the price of a copy without
+upgrades the same way against `usualBin`. `value`, `valueOf`, `worth`, the estimate, craft profits and the net worth use them. The row
+"Lowest BIN" and the listing price still show the real one, with the averages beside it. Without averages nobody can tell.
 
 **Prices of upgraded copies** (Marc, 2026-12-30). The cheapest copy of an item is mostly a bare one. The job also publishes the
 cheapest copy with a Recombobulator (`REAPER_ORB+RECOMB`), with five or ten stars (`HYPERION+5STAR`, `+10STAR`) and with both
@@ -2725,7 +2735,7 @@ Using an item, Quick Craft, salvage and trades ask nothing: `items.protect_use`,
 
 The `sell` switch defaults on, `salvage` and `trade` off. NPC sales also warn when the NPC pays
 strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
-`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). Both quotes must be known for this check. For example,
+`sell_min_loss` (default 1M coins, 100,000 until 2026-12-30). A lower `min_value` also asks about a sale that loses at least that much. Both quotes must be known for this check. For example,
 selling 250 gems worth 5,000 each at 1,000 each loses exactly 1M coins and triggers a warning.
 
 The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in

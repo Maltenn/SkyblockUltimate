@@ -253,6 +253,7 @@ class EquipmentTest {
         var menu = with(List.of(item(10, "MOLTEN_NECKLACE", "Necklace", "EPIC NECKLACE"), item(18, "CAPE", "Cape", "EPIC CLOAK")));
         open(menu);
         assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Value", "3M").toString()), "plain copies at first");
+        assertTrue(feature.pieces().getFirst().part().tip().orElseThrow().lore().contains("§72 pieces §63M"), "two of them, not all four");
         // The menu's own stacks know the upgrades.
         feature.panel(new MenuContents(Optional.of(menu), List.of(
                 ItemReader.read(Map.of("id", "MOLTEN_NECKLACE"), "Necklace", List.of("EPIC NECKLACE"), 1).orElseThrow(),
