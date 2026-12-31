@@ -25,7 +25,7 @@ Questions players still answer with websites and forum threads. First pass 2026-
 
 13 to 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 and 18 have thinner evidence.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits. 18 what happened to my item (#1727).
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---

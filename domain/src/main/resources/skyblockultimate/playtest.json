@@ -1383,6 +1383,31 @@
           "optional": true
         },
         {
+          "id": "lost_items",
+          "title": "What happened to an item",
+          "where": "Anywhere",
+          "todo": [
+            "Carry something worth 100,000 coins with a reforge",
+            "Sell it to an NPC, /sbu find its name, buy it back",
+            "Put it in Create BIN Auction, close, search again",
+            "Swap a loadout, then search for the old pieces"
+          ],
+          "judge": [
+            "Sold to an NPC, with the coins and the minutes left",
+            "The buy back slot is there at another NPC too",
+            "In the Auction House, then nothing once you took it back",
+            "Nothing you still own is listed as no longer there"
+          ],
+          "features": [
+            "lost-items"
+          ],
+          "enable": [
+            "items.lost_items",
+            "items.island_chests"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage",
           "title": "Storage and sacks",
           "where": "Anywhere",

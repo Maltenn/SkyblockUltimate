@@ -47,7 +47,7 @@ Mod relevance: price tooltips, profit trackers, order trackers, bank/cookie time
 - **Mob coin modifiers:** Bestiary (+2% per bestiary level of the mob), Grandma Wolf pet (combo kills at 10 and 30), Scavenger Talisman/Ring/Artifact (+0.5-0.75 per monster level), Scavenger enchantment (+0.3-1.8 per level), Bank enchantment (+0.5-2.5), Raider Sword (+20 on level 10+ mobs), Mercenary Armor (+5 on level 10+), Eleanor's armor (Scavenger coins x1.1 to 1.3 since 0.27.3), Champion (+1.4-5 on the second hit), Hound pet (+100, Epic and up), Golden Dragon pet, Midas Touch attribute (+1-10).
 - **Other sources:** skill level-up rewards (up to 1M), selling to merchants, Auction House, player trading, fishing, quests, Spooky Festival brackets, gifts, Mythological Ritual burrows (a rarer Spade gives more), Gilded reforge (Midas Jewel), Bountiful reforge (+0.2 per crop), Gift Talismans (+5-25% gift coins).
 - Merchants: stackable goods that also trade on the Bazaar have a stock of 640 per item and day, reset at 00:00 UTC; mayor **Diaz** makes it 6,400. Most Builder blocks and unstackable items have no limit. Some shops keep their own stock that Diaz does not raise (Kiara, Lukas and others).
-- **Selling to NPCs:** every NPC pays the same price. The cap is **500M coins a day**, reset at midnight GMT (200M before 2025-10-15). Selling and buying back cancels out. The last 10 sold items can be bought back.
+- **Selling to NPCs:** every NPC pays the same price. The cap is **500M coins a day**, reset at midnight GMT (200M before 2025-10-15). Selling and buying back cancels out. The last 10 sold items can be bought back, for an hour ([Hypixel support](https://support.hypixel.net/hc/en-us/articles/360019584000-Lost-SkyBlock-Items)).
 
 ### Bank
 
