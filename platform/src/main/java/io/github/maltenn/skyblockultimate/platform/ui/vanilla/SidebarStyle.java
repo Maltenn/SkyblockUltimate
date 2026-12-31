@@ -161,6 +161,11 @@ public final class SidebarStyle {
         try {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
+            if (servers(objective, now)) {
+                last = null; // nothing of ours stands there, and it is read anew when it is ours again
+                placed = null;
+                return false;
+            }
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
                 var next = new Basis(masked() ? -1 : CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
                         clockShown(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS),
@@ -192,6 +197,28 @@ public final class SidebarStyle {
             VanillaStyle.fail(VanillaStyle.Area.SCOREBOARD, e);
             return false;
         }
+    }
+
+    private static Objective askedFor;
+    private static long askedAt;
+    private static boolean servers;
+
+    /** Whether the title or a line is a picture of the server's own HUD ({@link ServerArt}); asked once a game tick. */
+    private static boolean servers(Objective objective, long now) {
+        if (StatBars.onSkyblock()) {
+            askedFor = null;
+            return false;
+        }
+        if (askedFor != objective || now - askedAt >= READ_NANOS) {
+            askedFor = objective;
+            askedAt = now;
+            Scoreboard scoreboard = objective.getScoreboard();
+            servers = ServerArt.in(objective.getDisplayName().getVisualOrderText())
+                    || scoreboard.listPlayerScores(objective).stream().filter(entry -> !entry.isHidden())
+                    .anyMatch(entry -> ServerArt.in(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()),
+                            entry.ownerName()).getVisualOrderText()));
+        }
+        return servers;
     }
 
     /**

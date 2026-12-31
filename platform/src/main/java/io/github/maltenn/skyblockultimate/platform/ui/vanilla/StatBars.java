@@ -192,7 +192,7 @@ public final class StatBars {
         return onSkyblock();
     }
 
-    private static boolean onSkyblock() {
+    static boolean onSkyblock() {
         GameContext where = context.get();
         return where != null && where.onSkyblock();
     }
