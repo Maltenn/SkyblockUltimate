@@ -3706,7 +3706,8 @@ All keys start with `fishing.barn_timer.` and apply immediately.
   qualify again. `always` follows fishing activity and `off` hides only the card.
 - `time_alert` warns once at `alert_seconds` (240, range 30–900) if the pile reached `show_from`. Turn the switch off to mute it.
 - `own_cap` (10, range 1–50) sets the meter. `learn_cap` uses your current positive count
-  when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
+  when the game reports the limit, but never fewer than 10 (or `own_cap` if lower): then the lobby
+  is full or some creatures are out of sight, and a limit of 3 would warn at every third creature. `near_cap_alert`
   gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
 - `total_cap` (60, range 0–200) sets the nearby threshold. Zero hides the row and disables
   its warning. On Galatea the lobby holds 30 (wiki), so 30 is the most there. `total_alert` starts off. Both cap defaults are community estimates.
@@ -9724,10 +9725,9 @@ automatic pickup gives one small reminder, for example **Chum Bucket is back · 
 The original chat line stays. Turn off `bucket` to skip the reminder. Warping or
 switching profiles clears recent fishing, even when returning to the same island.
 
-Day runs from 6am until 7pm. With `light` set to `bait` (default), dusk with Light Bait
-gives **Night · switch to Dark Bait** and dawn with Dark Bait suggests Light Bait.
-Choose `always` for a simple phase announcement when no swap is needed or bait is
-unknown, or `off` for neither. Only changes between readings at most a minute apart
+Day runs from 6am until 7pm. With `light` set to `always` one line says that
+day or night started (default `off`). Since patch 0.28 no bait works by day or night only (Dark and
+Light Bait are Epic and Legendary Bait), so nothing suggests another one. Only changes between readings at most a minute apart
 count. Joining at dawn stays silent and skipping from 5:50am to 6:10am still works.
 Both reminders share an optional `sound` ping (off). No card or title.
 

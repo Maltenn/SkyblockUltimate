@@ -148,4 +148,53 @@ class PriceCardsTest {
         assertEquals(List.of("Skin 7"), rows(black));
         assertEquals(5_000_000, cards.card(item(pet.replace("%s", ""), 1)).orElseThrow().coins());
     }
+
+    private static SkyblockItem lion(double exp, String skin) {
+        return item("{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"LION\\\",\\\"tier\\\":\\\"LEGENDARY\\\",\\\"exp\\\":"
+                + (long) exp + (skin.isEmpty() ? "" : ",\\\"skin\\\":\\\"" + skin + "\\\"") + "}\"}", 1);
+    }
+
+    /** A level 1 Lion costs a fraction of a level 100 one: real lists of 2026-12-30 differ by 2.75 times for half of all pets. */
+    @Test
+    void trainedPetsHaveThePriceOfATrainedOne() {
+        prices.lowestBin("LION;4", 5_000_000).lowestBin("LION;4+100", 20_000_000)
+                .lowestBin("LION;4@LION_WHITE", 15_000_000).lowestBin("LION;4@LION_WHITE+100", 90_000_000);
+        var trained = cards.card(lion(30_000_000, "")).orElseThrow();
+        assertEquals(20_000_000, trained.coins());
+        assertEquals(List.of("Price for level 100 or higher"), trained.notes());
+        assertEquals(20_000_000, prices.value(lion(30_000_000, "")).orElseThrow());
+        assertEquals(5_000_000, prices.value(lion(1_000, "")).orElseThrow());
+        var white = cards.card(lion(30_000_000, "LION_WHITE")).orElseThrow();
+        assertEquals(90_000_000, white.coins());
+        assertEquals(List.of("Price with this skin, level 100 or higher"), white.notes());
+        assertEquals(20_000_000, prices.value(lion(30_000_000, "LION_BLACK")).orElseThrow());
+        assertEquals(List.of("Item 20000000", "Item 5000000"), MenuValue.lines(List.of(lion(0, ""), lion(30_000_000, "")), prices)
+                .stream().map(line -> line.name() + " " + Math.round(line.value())).toList());
+    }
+
+    /** The only plain Giant Cleaver stood at 250M on 2026-12-30, any other from 6.7M. */
+    @Test
+    void oneSellersDreamOfACleanCopyIsNoValue() {
+        prices.lowestBin("GIANT_CLEAVER", 6_700_000).averageBin("GIANT_CLEAVER", 6_500_000, 6_500_000)
+                .cleanBin("GIANT_CLEAVER", 250_000_000, 1);
+        assertEquals(6_700_000, ItemValue.estimate(item("{\"id\":\"GIANT_CLEAVER\"}", 1), prices, null).orElseThrow());
+        assertTrue(CraftCost.sale(prices, 125, 0, "GIANT_CLEAVER", 1) < 6_700_000);
+        prices.cleanBin("GIANT_CLEAVER", 9_000_000, 4);
+        assertEquals(9_000_000, ItemValue.estimate(item("{\"id\":\"GIANT_CLEAVER\"}", 1), prices, null).orElseThrow());
+    }
+
+    /** The last ordinary Bait Ring was sold: only one for 300M was left on 2026-12-30, usually they cost 460k. */
+    @Test
+    void oneSellersDreamIsNoValue() {
+        prices.lowestBin("BAIT_RING", 300_000_000).averageBin("BAIT_RING", 460_000, 450_000);
+        var ring = item("{\"id\":\"BAIT_RING\"}", 1);
+        assertEquals(460_000, prices.value(ring).orElseThrow());
+        assertEquals(460_000, prices.worthOf("BAIT_RING").orElseThrow());
+        assertEquals(460_000, ItemValue.estimate(ring, prices, null).orElseThrow());
+        // The tooltip row says what it is: the lowest BIN, with the usual prices beside it.
+        assertEquals(300_000_000, cards.card(ring).orElseThrow().coins());
+        // A price that only went up by half is believed.
+        prices.lowestBin("BAIT_RING", 700_000);
+        assertEquals(700_000, prices.value(ring).orElseThrow());
+    }
 }

@@ -140,35 +140,18 @@ class FishingNoticesTest {
         assertEquals(List.of(Map.of("phase", "Night"), Map.of("phase", "Day")), changes);
     }
 
+    /** Since 0.28 no bait works by day or night only, so nothing asks for another one. */
     @Test
-    void allBaitChoices() {
-        var bait = values.publish(FishingBait.TYPE);
+    void dayAndNightAreSaidOnlyWhenAsked() {
+        cast();
         time("5:50am");
         time("6:00am");
+        assertEquals(List.of(), lines());
+        assertEquals(List.of(Map.of("phase", "Day")), changes);
+        settings.set(FishingNotices.LIGHT, "always");
+        time("6:50pm");
         time("7:00pm");
-        assertTrue(changes.isEmpty());
-        cast();
-        List<String> expected = new ArrayList<>();
-        for (String mode : List.of("bait", "always", "off")) {
-            settings.set(FishingNotices.LIGHT, mode);
-            for (String name : List.of("Light Bait", "Dark Bait", "Fish Bait", "",
-                    BaitReadings.name("LIGHT_BAIT"), BaitReadings.name("DARK_BAIT"))) {
-                if (name.isEmpty()) bait.clear();
-                else bait.set(name);
-                time("5:50am");
-                time("6:00am");
-                time("6:50pm");
-                time("7:00pm");
-                if (!mode.equals("off")) {
-                    if (name.equals("Dark Bait")) expected.add("Day · switch to Light Bait");
-                    else if (mode.equals("always")) expected.add("Day started");
-                    if (name.equals("Light Bait")) expected.add("Night · switch to Dark Bait");
-                    else if (mode.equals("always")) expected.add("Night started");
-                }
-                assertEquals(expected, lines());
-            }
-        }
-        assertEquals(36, changes.size());
+        assertEquals(List.of("Night started"), lines());
     }
 
     @Test

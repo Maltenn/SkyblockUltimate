@@ -159,9 +159,7 @@ public final class ClassMilestone implements Feature {
             if (tab != previousTab) {
                 previousTab = tab;
                 var lines = DungeonText.lines(tab);
-                // Only "?" is documented. Keep the tab reading separate from the chat step.
-                book.tabValue = DungeonText.find(lines, MilestonePatterns.TAB)
-                        .map(m -> m.group("value")).orElse(null);
+                DungeonText.find(lines, MilestonePatterns.TAB).ifPresent(m -> book.tab(m.group("value")));
                 DungeonText.find(lines, MilestonePatterns.DAMAGE)
                         .ifPresent(m -> book.teamDamage = GuardianPatterns.health(m.group("amount")));
                 DungeonText.find(lines, MilestonePatterns.HEALING)

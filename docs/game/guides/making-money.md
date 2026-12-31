@@ -72,7 +72,7 @@ An NPC pays **2,500** each (5,000 before 0.27.3), so a strong Arachne with your 
 | **Sand** in the Mushroom Desert | Glossy Mineral Armor, a mining setup | 63M | [S 4:00] five minutes | New demand since 0.28. See below |
 | Tarantula Slayer | **Tier V:** Combat XXV, Spider Slayer VII | 12M to 15M; 23M; "90M" maxed with pet levelling | SkyCofl, 189 h and 12-20; [T 5:14] one hour with 2B gear; [T 5:21] claim | After 0.28. Tier IV loses money below about 70 Magic Find |
 | Sven Slayer | **Tier V:** Combat XXV, Wolf Slayer VII | about 21M | SkyCofl, 169 h | Old boss. Since 0.28 Tier V is the one that pays, Tier IV about breaks even without Magic Find |
-| Revenant Slayer | Tier V | 7M to 12M | SkyCofl, 12-20 and 191 h | **Doubtful.** By our sum even Tier V loses money below about 145 Magic Find without the meter |
+| Revenant Slayer | Tier V | 7M to 12M | SkyCofl, 12-20 and 191 h | **Before the fee.** At the normal price even Tier V loses money below about 145 Magic Find without the meter ([178 real ones](#checked-with-178-real-revenant-v)) |
 | Cactus | farming gear | 26M to 30M | SkyCofl, 41 h; NEC | Partly old prices. On 12-31 the NPC paid as much as the Bazaar |
 | Sugar Cane, Mushroom | farming gear | about 12M each | SkyCofl, 54 h and 225 h | Bazaar, and only **Red** Mushroom ([crops today](#farming-after-the-cut)) |
 | Wheat | farming gear | 5M | SkyCofl, 71 h | NEC's 19M is from before the cut |
@@ -107,22 +107,44 @@ Every drop of the boss times its chance and its price of 2026-12-31, **minus the
 
 | Boss | Fee | 0 MF | 100 MF | 150 MF | 100 MF, without luck | Meter adds |
 | --- | --- | --- | --- | --- | --- | --- |
-| Revenant IV | 50,000 | -39,000 | -28,000 | -23,000 | -46,000 | 2,000 |
-| Revenant V | 100,000 | -59,000 | -18,000 | +2,000 | -86,000 | 27,000 (Scythe Blade) |
-| Tarantula IV | 50,000 | -21,000 | +9,000 | +23,000 | -14,000 | 2,000 |
-| **Tarantula V** | 100,000 | +19,000 | +138,000 | +198,000 | +1,000 | 60,000 (Shriveled Wasp) |
-| Sven IV | 50,000 | -4,000 | +42,000 | +65,000 | +2,000 | 4,000 |
-| **Sven V** | 100,000 | +52,000 | +203,000 | +279,000 | +74,000 | 45,000 (Packmaster Shard) |
-| **Voidgloom IV** | 50,000 | +72,000 | +194,000 | +255,000 | +12,000 | 20,000 (Judgement Core) |
-| **Blaze III** | 60,000 | +40,000 | +140,000 | +190,000 | **+129,000** | next to nothing |
-| **Blaze IV** | 150,000 | +99,000 | +349,000 | +474,000 | +126,000 | 23,000 (High Class Archfiend Dice) |
+| Revenant IV | 50,000 | -39,000 | -28,000 | -23,000 | -46,000 | 7,000 |
+| Revenant V | 100,000 | -59,000 | -18,000 | +2,000 | -86,000 | 36,000 (Scythe Blade) |
+| Tarantula IV | 50,000 | -21,000 | +9,000 | +23,000 | -14,000 | 8,000 |
+| **Tarantula V** | 100,000 | +19,000 | +138,000 | +198,000 | +1,000 | 81,000 (Shriveled Wasp) |
+| Sven IV | 50,000 | -4,000 | +42,000 | +65,000 | +2,000 | 13,000 |
+| **Sven V** | 100,000 | +52,000 | +203,000 | +279,000 | +74,000 | 61,000 (Soul of the Omega) |
+| **Voidgloom IV** | 50,000 | +72,000 | +194,000 | +255,000 | +12,000 | 69,000 (Judgement Core) |
+| **Blaze III** | 60,000 | +40,000 | +140,000 | +190,000 | **+129,000** | 7,000 |
+| **Blaze IV** | 150,000 | +99,000 | +349,000 | +474,000 | +126,000 | 79,000 (High Class Archfiend Dice) |
 
 - **Without luck** counts only drops with a base chance of 1% or more. That is what a normal evening looks like. The rest sits in drops you see once in hundreds of bosses.
-- **Meter adds** is what the [RNG meter](magic-find-pet-growth.md#rng-meters-luck-you-can-plan) brings on top per boss, at 100 MF, set to the drop in brackets. Always have it set.
-- **Your rate:** the 100 MF number times your own bosses per hour. Forty Blaze IV an hour are 14M, forty Tarantula V 5.5M. Rates far above that need more Magic Find, very fast kills, luck or something the sum leaves out.
+- **Meter adds** is what the [RNG meter](magic-find-pet-growth.md#rng-meters-luck-you-can-plan) brings on top per boss, at 100 MF, set to the drop in brackets: the chance climbs to three times the normal one while it fills, and then the drop is sure. Always have it set to something you can sell; a dye takes 25 million Slayer XP.
+- **Your rate:** the 100 MF number times your own bosses per hour. Forty Blaze IV an hour are 14M, forty Tarantula V 5.5M. A very strong player did 126 Revenant V an hour, breaks included (below).
 - **Tier IV of Revenant and Tarantula is for Slayer XP,** not for coins. Expect to pay for it. Aatrox's half price saves you 25,000 a boss there, in his term.
 - Many drops need a slayer level first (most of the dear ones VI or VII), so a beginner earns less than the table.
 - **Boss drops the market does not want:** Smite VI and Bane of Arthropods VI books sell for next to nothing.
+
+### Checked with 178 real Revenant V
+
+One of our own recordings (2026-12-30, 85 minutes, Zombie Slayer IX, about 146 Magic Find, Aatrox as mayor) holds every drop line and every fee:
+
+| What | Coins |
+| --- | --- |
+| 50 Revenant Viscera, 138 Foul Flesh | 3.3M |
+| Shards, catalysts, Golden Powder, pets, flesh and gold from mobs, at most 0.45M coins from kills | 1.6M |
+| **Everything you can count on** | **4.9M** |
+| 1 Scythe Blade, 1 Festering Maggot, 3 Pestilence Runes, 1 Smite VI (asking prices) | 7.9M |
+| Fees paid, 178 x 45,600 with Aatrox's half price | -8.1M |
+| **Left** | **+4.7M, about 3.3M an hour** |
+| The same with his usual price of 91,200 | **-3.4M** |
+| The same at the full 100,000 | **-5.0M** |
+
+- **The sum holds.** Viscera, Foul Flesh, shards and Undead Catalysts came as often as chance and Magic Find say.
+- **The tracker sites most likely leave out the fee.** Before the fee this run made 9M an hour, right between their 7M and 12M *(ours)*.
+- One Scythe Blade is more than half of what the rare drops brought. Without the six rare drops the run lost 3.2M even at half price.
+- **45,600** is half of 100,000, less 4% for three lines at level VII and 5% for the Bartender's Brewery project, multiplied *(ours, it fits to the coin)*. The Minecraft Wiki says the 5% replaces the 4%.
+- **Do not craft Viscera from bought string.** The 32 Enchanted String cost about as much as the Viscera sells for, so the 21,900 Revenant Flesh of this run are worth next to nothing.
+- No Slayer Fragment dropped from 184 minibosses, as expected without the Packmaster Shard attribute.
 
 **Slayer Fragments** (since 0.28) come from the minibosses of Tier IV and V. With the Packmaster Shard attribute at level 10 each miniboss has a 2.5% chance, and 5% with the Vengeful Monarch Necklace.
 
@@ -303,5 +325,5 @@ None of these changes the order above.
 
 1. **Rates after 0.28** come from single hours and five-minute tests. Our own trackers can give better ones, first for Sven V, Hub fishing, coal and Sand.
 2. **SkyCofl's time window** is not known. Hours before 0.27.3 may be mixed into its farming and slayer rows.
-3. **Slayer rates** on tracker sites are higher than our sums per boss would give at a normal pace, most of all for Revenant (7M to 12M an hour, where our sum is a loss). Our sum leaves out minibosses and mobs; the sites do not say whether fees are taken off. A tracked evening with bosses, fees and Magic Find written down would settle it.
+3. **Slayer rates** on tracker sites very likely leave out the quest fee: a recorded Revenant V run fits only that way. Not checked for the other lines, where the same would take 50,000 to 150,000 off every boss.
 4. **Kuudra Infernal** is quoted at 42M to over 100M. No source says how much of that gap is gear, party or luck.
