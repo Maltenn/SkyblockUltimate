@@ -151,6 +151,26 @@ class SettingsWordsTest {
         none(problems);
     }
 
+    /** Two rows "Show card" under one feature, one a switch and one a choice: nobody knows which does what. */
+    @Test
+    void noFeatureHasTwoSettingsOfTheSameName() {
+        List<String> problems = new ArrayList<>();
+        Map<String, String> names = new HashMap<>();
+        for (SettingsCatalog.Row row : rows(SettingsCatalog.Kind.OPTION)) {
+            String id = row.setting().id().value();
+            String owner = row.feature() == null ? row.module() : row.feature().id().value();
+            // The screen gives every card its own row, unless the feature has that switch itself (CardSwitches).
+            if (row.label().equals("Show card") && !(row.setting().kind() == Setting.Kind.TOGGLE && id.matches(".*\\.(hud|card)"))) {
+                problems.add(id + ": \"Show card\" is the name of the card's own switch");
+            }
+            String other = names.put(owner + " | " + row.label(), id);
+            if (other != null) {
+                problems.add(id + ": same name as " + other + ", \"" + row.label() + "\"");
+            }
+        }
+        none(problems);
+    }
+
     /** The Mod part is made by the core, not by a feature area, and was once left out here. */
     @Test
     void theModsOwnPartIsChecked() {
