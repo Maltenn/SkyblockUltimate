@@ -76,7 +76,7 @@ final class MaterialSources implements MaterialPage.Source {
         var trips = trips(list);
         return list.withPlaces(key -> {
             var pick = trips.find(key);
-            return pick == null || pick.main() == null ? "" : pick.main().name();
+            return pick == null || pick.main() == null ? "" : pick.place();
         });
     }
 
@@ -103,7 +103,7 @@ final class MaterialSources implements MaterialPage.Source {
         var progress = values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE);
         return new MaterialWays.Player(stranded(), purse(), currency -> ShopOffer.balance(values, currency), crafted(),
                 MinionPlanner.hours(settings.get(MinionPlanner.EMPTY)), compactor(progress), progress, this::rate, odds::factor,
-                mob -> DropOdds.pace(trackers, mob));
+                mob -> DropOdds.pace(trackers, mob), mob -> trackers.tracker(DropOdds.KILLS).total(DropOdds.counter(mob)));
     }
 
     /** Items an hour the player made of this kind, 0 when it was too little or mixed with others. */

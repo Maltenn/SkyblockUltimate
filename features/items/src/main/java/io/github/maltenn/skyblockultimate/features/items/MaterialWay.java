@@ -14,10 +14,11 @@ import java.util.Optional;
  * @param hours until the player has all of it, {@link Double#NaN} when nothing says how long
  * @param yield items for one kill, 0 for everything that is no mob
  * @param open whether the player can do it, as far as we know
+ * @param easy worth a trip for it without knowing how long it takes
  * @param facts small lines for the details
  */
 record MaterialWay(Kind kind, String name, String how, String island, String place, String icon, double hours, double yield,
-                   boolean open, List<String> facts) {
+                   boolean open, boolean easy, List<String> facts) {
     enum Kind { GATHER, SHOP, MOB, TRADE, MINION }
 
     /** @param warp the word after {@code /warp}, empty where none leads */
@@ -28,7 +29,7 @@ record MaterialWay(Kind kind, String name, String how, String island, String pla
             Map.entry(HOME, new Island("Your island", "home")), Map.entry(GARDEN, new Island("Garden", "garden")),
             Map.entry("hub", new Island("Hub", "hub")), Map.entry("dungeon_hub", new Island("The Catacombs", "dungeon_hub")),
             Map.entry("farming_islands", new Island("The Farming Islands", "barn")), Map.entry("the_park", new Island("The Park", "park")),
-            Map.entry("galatea", new Island("Galatea", "galatea")), Map.entry("torrhus_canyon", new Island("Torrhus Canyon", "torrhus")),
+            Map.entry("galatea", new Island("Galatea", "moonglade")), Map.entry("torrhus_canyon", new Island("Torrhus Canyon", "torrhus")),
             Map.entry("safari", new Island("Critter Safari", "safari")),
             Map.entry("gold_mine", new Island("Gold Mine", "golem")), Map.entry("deep_caverns", new Island("Deep Caverns", "deep")),
             Map.entry("dwarven_mines", new Island("Dwarven Mines", "dwarves")), Map.entry("crystal_hollows", new Island("Crystal Hollows", "crystals")),

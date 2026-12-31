@@ -93,14 +93,17 @@ final class MaterialPage implements RankedPage {
         if (pick.side() != null && pick.side().timed()) {
             under = pick.side().kind() == Kind.MINION ? "minion " + pick.side().time() : pick.side().time() + " by hand";
         } else if (pick.ways().size() > 1) under = ways(pick.ways().size());
-        return new Row(leaf.key(), leaf.key(), name, ThemeTokens.TEXT, what(main), gain, under, main.open() ? State.READY : State.MISSING, heading);
+        return new Row(leaf.key(), leaf.key(), name, ThemeTokens.TEXT, what(pick), gain, under, main.open() ? State.READY : State.MISSING, heading);
     }
 
     private static String ways(int count) { return count + (count == 1 ? " source" : " sources"); }
 
-    /** {@code Coal Mine · Mine}. */
-    private static String what(MaterialWay way) {
-        return way.kind() == Kind.MINION ? way.name() : way.name() + " · " + way.how();
+    /** {@code Coal Mine · Mine}, or how many mobs there have it while nothing says which is quickest. */
+    private static String what(Pick pick) {
+        var way = pick.main();
+        if (way.kind() == Kind.MINION) return way.name();
+        if (pick.mobs() > 0) return pick.mobs() + " mobs have it";
+        return way.name() + " · " + way.how();
     }
 
     @Override
@@ -133,7 +136,7 @@ final class MaterialPage implements RankedPage {
         var together = trips.together(pick);
         if (!together.isEmpty()) {
             AccessoryDetails.section(body, "On the same trip");
-            together.stream().limit(TOGETHER).forEach(other -> body.add(Ui.itemRow(other.leaf().key(), other.leaf().name(), what(other.main()))));
+            together.stream().limit(TOGETHER).forEach(other -> body.add(Ui.itemRow(other.leaf().key(), other.leaf().name(), what(other))));
             if (together.size() > TOGETHER) body.add(Ui.hint("+" + (together.size() - TOGETHER) + " more"));
         }
         return body;

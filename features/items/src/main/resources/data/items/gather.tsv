@@ -83,10 +83,10 @@ REFINED_MINERAL	Mine ores in a Mining Fiesta	Any mining island				Fandom 617376
 CANE_KNOT	Farm cane in a Harvest Feast	Your Garden	garden			Fandom 622150
 CORNUCOPIA	Farm wheat in a Harvest Feast	Your Garden	garden			Fandom 621908
 TOKEN_OF_THE_CENTURY	In Cake Slices, given or eaten	Anywhere				Fandom 575109
-CROPIE	Farm wheat, carrot or potato in Melon Armor or better	Your Garden	garden			Fandom 625139
-SQUASH	Farm pumpkin, melon or cocoa in Cropie Armor or better	Your Garden	garden			Fandom 624155
-FERMENTO	Farm cane, cactus, mushroom or wart in Squash Armor or better	Your Garden	garden			Fandom 618533
-HELIANTHUS	Farm sunflower, moonflower or rose in Fermento Armor or better	Your Garden	garden			Fandom 618477
+CROPIE	Farm wheat, carrot or potato in Tater Armor	Your Garden	garden			Fandom 625139
+SQUASH	Farm pumpkin, melon or cocoa in Cropie Armor	Your Garden	garden			Fandom 624155
+FERMENTO	Farm cane, cactus, mushroom or wart in Squash Armor	Your Garden	garden			Fandom 618533
+HELIANTHUS	Farm sunflower, moonflower or rose in Fermento Armor	Your Garden	garden			Fandom 618477
 LIVID_FRAGMENT	Livid Undead, Floor VI	The Catacombs	dungeon_hub			Fandom 494651
 THORN_FRAGMENT	Spirit Bear Undead, Floor V up	The Catacombs	dungeon_hub			Fandom 494654
 SCARF_FRAGMENT	Scarf Undead, Floor IV up	The Catacombs	dungeon_hub			Fandom 618949
@@ -104,6 +104,12 @@ TIMITE	Mine	The Rift	the_rift			Fandom 593728
 YOUNGITE	Mine	The Rift	the_rift			Fandom 565466
 OBSOLITE	Mine	The Rift	the_rift			Fandom 565468
 FROZEN_WATER	Mine ice	Living Stillness	the_rift	Living Stillness		Fandom 625043
+RUSTY_COIN	Fish with a Junk Sinker	Anywhere				Fandom 604248
+BUSTED_BELT_BUCKLE	Fish with a Junk Sinker	Anywhere				Fandom 578583
+FLEXBONE	Fish	Tomb Floodway	galatea	Tomb Floodway		Fandom 604546
+DIVAN_FRAGMENT	Treasure stash of a Nucleus run	Crystal Nucleus	crystal_hollows	Crystal Nucleus		Fandom 613750
+CORRUPTED_FRAGMENT	Corrupted mobs, or a minion with Corrupt Soil	Anywhere				Fandom 615509
+CLAW_FOSSIL	Fossil Excavator	Fossil Research Center	dwarven_mines	Fossil Research Center		Fandom 589618
 CHILI_PEPPER	Inferno Minion with Hypergolic fuel	Your island	private_island			Fandom 613397
 RAW_SOULFLOW	Minion with a Soulflow Engine	Your island	private_island			Fandom 615500
 GLASS	Smelt Sand	Your island	private_island			Minecraft

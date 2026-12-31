@@ -29,7 +29,7 @@ final class MaterialWays {
     static final long STOCK = 640;
     /** From this part of the purse on, coins are no longer the easy way. */
     private static final double SMALL = 0.1;
-    private static final int GUESS = 5, MOBS = 5;
+    private static final int GUESS = 5, MOBS = 6, WEEK = 7, SHORT = 40;
 
     /**
      * What we know about the player.
@@ -42,10 +42,12 @@ final class MaterialWays {
      * @param rate items an hour by a counter of {@link GatherPlaces}, 0 when unknown
      * @param luck how much more a mob drops than the table says
      * @param pace kills an hour, 0 when unknown
+     * @param killed how many of a mob the player ever killed
      */
     record Player(boolean stranded, OptionalDouble purse, Function<String, OptionalLong> balance, CraftedMinions crafted,
                   double hours, boolean compactor, PlayerProgress progress, ToDoubleFunction<String> rate,
-                  ToDoubleBiFunction<Mob, Drop> luck, ToDoubleFunction<String> pace) {}
+                  ToDoubleBiFunction<Mob, Drop> luck, ToDoubleFunction<String> pace,
+                  ToDoubleFunction<String> killed) {}
 
     private static Map<String, List<Minion>> minions;
 
@@ -84,7 +86,7 @@ final class MaterialWays {
             if (!reached(place.island())) continue;
             double rate = place.rate().isEmpty() ? 0 : player.rate.applyAsDouble(place.rate());
             ways.add(new MaterialWay(Kind.GATHER, place.where(), place.how(), place.island(), place.place(), key,
-                    rate > 0 ? units / rate : Double.NaN, 0, true,
+                    rate > 0 ? units / rate : Double.NaN, 0, true, true,
                     rate > 0 ? List.of("At your " + Format.shortNumber(rate) + " an hour") : List.of()));
         }
     }
@@ -123,11 +125,12 @@ final class MaterialWays {
             }
             if (player.stranded) facts.add("Only if this NPC lives on your island");
             String place = !player.stranded && npc.isPresent() && MuseumPanel.leads(name) ? name : "";
-            ways.add(new MaterialWay(Kind.SHOP, name.isEmpty() ? "Shop" : name, how, island, place, key, hours, 0, open, List.copyOf(facts)));
+            ways.add(new MaterialWay(Kind.SHOP, name.isEmpty() ? "Shop" : name, how, island, place, key, hours, 0, open,
+                    recipe.coins() <= 0 || units <= WEEK * STOCK, List.copyOf(facts)));
         }
     }
 
-    /** Items for one kill, in every form the list can use. NaN when a mob drops it at a chance nobody knows. */
+    /** Items for one kill by the number of the mob, in every form the list can use. NaN at a chance nobody knows. */
     private Map<Integer, Double> drops(String key, Set<String> crafted) {
         var mobs = new LinkedHashMap<Integer, Double>();
         double units = 1;
@@ -148,27 +151,33 @@ final class MaterialWays {
     }
 
     private void mobs(List<MaterialWay> ways, String key, long units, Set<String> crafted) {
-        drops(key, crafted).entrySet().stream()
-                .sorted(Comparator.comparingDouble((Map.Entry<Integer, Double> e) -> Double.isNaN(e.getValue()) ? 0 : -e.getValue()))
-                .map(entry -> {
-                    var mob = sources.mobs.get(entry.getKey());
-                    return new Object() { final Mob found = mob; final double yield = entry.getValue(); };
-                })
-                .filter(e -> reached(MaterialWay.byName(e.found.place()))
-                        // On Stranded a place we have no id for is some island all the same.
-                        && (!player.stranded || !MaterialWay.byName(e.found.place()).isEmpty() || e.found.fished()))
-                .limit(MOBS).forEach(e -> {
-                    double kills = Math.ceil(units / e.yield);
-                    double pace = player.pace.applyAsDouble(e.found.name());
-                    boolean known = !Double.isNaN(e.yield) && e.yield > 0;
-                    String word = e.found.fished() ? "catch" : "kill";
-                    var facts = new ArrayList<String>(e.found.needs().stream().filter(need -> !need.startsWith("Fished")).toList());
-                    if (known && pace > 0) facts.add("At your " + Format.shortNumber(pace) + " an hour");
-                    ways.add(new MaterialWay(Kind.MOB, e.found.name(), !known ? "Chance not known" : (e.yield < 1 ? "About " : "")
-                            + ShoppingListCard.count((long) kills) + " " + (kills == 1 ? word : word + (word.equals("kill") ? "s" : "es")),
-                            MaterialWay.byName(e.found.place()), "", key, known && pace > 0 ? kills / pace : Double.NaN,
-                            known ? e.yield : 0, true, List.copyOf(facts)));
+        // Tables list one mob once for each of its levels.
+        var best = new LinkedHashMap<String, Map.Entry<Mob, Double>>();
+        drops(key, crafted).forEach((index, yield) -> {
+            var mob = sources.mobs.get(index);
+            String island = MaterialWay.byName(mob.place());
+            // On Stranded a place we have no id for is some island all the same.
+            if (!reached(island) || player.stranded && island.isEmpty() && !mob.fished()) return;
+            best.merge(mob.name() + "/" + mob.place(), Map.entry(mob, Double.isNaN(yield) ? 0 : yield), (a, b) -> a.getValue() >= b.getValue() ? a : b);
+        });
+        // What the player already kills comes first: the best chance often belongs to a boss few can beat.
+        best.values().stream().sorted(Comparator.comparingDouble((Map.Entry<Mob, Double> e) -> -player.killed.applyAsDouble(e.getKey().name()))
+                .thenComparing(e -> -e.getValue())).limit(MOBS).forEach(e -> {
+                    var mob = e.getKey();
+                    boolean known = e.getValue() > 0;
+                    double kills = known ? Math.ceil(units / e.getValue()) : 0;
+                    double pace = known ? player.pace.applyAsDouble(mob.name()) : 0;
+                    var facts = new ArrayList<String>(mob.needs().stream().filter(need -> !need.startsWith("Fished") && need.length() <= SHORT).toList());
+                    if (pace > 0) facts.add("At your " + Format.shortNumber(pace) + " an hour");
+                    ways.add(new MaterialWay(Kind.MOB, mob.name(), known ? (e.getValue() < 1 ? "About " : "") + times(mob, (long) kills) : "Chance not known",
+                            MaterialWay.byName(mob.place()), "", key, pace > 0 ? kills / pace : Double.NaN, e.getValue(), true, false, List.copyOf(facts)));
                 });
+    }
+
+    /** {@code 1,234 kills}, or what else is done with it. */
+    private static String times(Mob mob, long count) {
+        String word = mob.fished() ? "catch" : mob.name().endsWith(" Corpse") ? "corpse" : mob.name().endsWith(" Gift") ? "gift" : "kill";
+        return ShoppingListCard.count(count) + " " + word + (count == 1 ? "" : word.equals("catch") ? "es" : "s");
     }
 
     /** Villagers live only on Stranded islands. */
@@ -176,7 +185,7 @@ final class MaterialWays {
         for (var trade : sources.trades(key)) {
             long cost = Math.ceilDiv(units, trade.result().count()) * trade.cost().count();
             ways.add(new MaterialWay(Kind.TRADE, "Villager", ShoppingListCard.count(cost) + " "
-                    + ShoppingListBook.name(prices, trade.cost().key()), MaterialWay.HOME, "", key, Double.NaN, 0, true, List.of()));
+                    + ShoppingListBook.name(prices, trade.cost().key()), MaterialWay.HOME, "", key, Double.NaN, 0, true, true, List.of()));
         }
     }
 
@@ -212,20 +221,23 @@ final class MaterialWays {
                 .min(Comparator.comparing((MaterialWay way) -> !way.open()).thenComparingDouble(MaterialWay::hours)).ifPresent(ways::add);
     }
 
+    private static double perDay(MinionYield.Day day, String raw) {
+        return day.items().entrySet().stream().filter(item -> MinionFacts.raw(item.getKey()).equals(raw))
+                .mapToDouble(item -> item.getValue() * MinionFacts.units(item.getKey())).sum();
+    }
+
     private MaterialWay minion(Minion minion, String raw, double needed, Set<String> crafted) {
         var tier = tier(minion);
         // Compacted items are of no use where the list needs the plain ones.
-        boolean compact = player.compactor && MinionFacts.up(raw).filter(form -> crafted.contains(form.item())).isPresent();
+        boolean compacted = MinionFacts.up(raw).filter(form -> crafted.contains(form.item())).isPresent();
+        boolean compact = player.compactor && compacted;
         var tool = MinionFacts.tool(minion.id()).filter(t -> t.into().equals(raw));
         var upgrades = new java.util.HashSet<String>();
         if (compact) upgrades.add(MinionPlans.compactor(minion));
         if (tool.isPresent() && !upgrades.contains(MinionYield.DWARVEN)) upgrades.add(tool.get().upgrade());
         var setup = new Setup(tier.tier(), "", upgrades, 0);
         var day = MinionYield.day(minion, setup, player.hours);
-        double perDay = 0;
-        for (var item : day.items().entrySet()) {
-            if (MinionFacts.raw(item.getKey()).equals(raw)) perDay += item.getValue() * MinionFacts.units(item.getKey());
-        }
+        double perDay = perDay(day, raw);
         if (perDay <= 0) return null;
         var need = MinionPlans.need(minion, player.progress);
         boolean open = need == null || need.state() != AccessoryNeed.State.MISSING;
@@ -234,10 +246,14 @@ final class MaterialWays {
             facts.add((open ? "Check " : "Needs ") + need.text() + (open || need.progress().isEmpty() ? "" : " · " + need.progress()));
         }
         facts.add(tier.why());
-        facts.add(Format.shortNumber(perDay) + " a day, emptied every " + MinionDetails.every(player.hours)
+        facts.add(Format.shortNumber(perDay) + " a day from one, emptied every " + MinionDetails.every(player.hours)
                 + (upgrades.isEmpty() ? ", no fuel or upgrades" : ", with " + MinionDetails.extras(setup)));
         if (day.fullAfter() < player.hours) facts.add("Full after " + MinionDetails.hours(day.fullAfter()));
+        if (compacted && !compact) {
+            double more = perDay(MinionYield.day(minion, setup.withUpgrades(Set.of(MinionPlans.compactor(minion))), player.hours), raw);
+            if (more > perDay) facts.add("With a " + (tool.isPresent() ? "Dwarven" : "Super") + " Compactor: " + MinionDetails.hours(24 * needed / more));
+        }
         return new MaterialWay(Kind.MINION, minion.name() + " " + Format.roman(tier.tier()), "One minion", MaterialWay.HOME, "",
-                minion.key(tier.tier()), 24 * needed / perDay, 0, open, List.copyOf(facts));
+                minion.key(tier.tier()), 24 * needed / perDay, 0, open, false, List.copyOf(facts));
     }
 }

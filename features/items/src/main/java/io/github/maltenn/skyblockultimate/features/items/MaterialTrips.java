@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -24,7 +23,17 @@ record MaterialTrips(List<Pick> picks) {
      * @param main what the list shows, null when nothing is known
      * @param side the other of a trip and a minion, or null
      */
-    record Pick(ShoppingListPlan.Leaf leaf, List<MaterialWay> ways, MaterialWay main, MaterialWay side, String group) {}
+    record Pick(ShoppingListPlan.Leaf leaf, List<MaterialWay> ways, MaterialWay main, MaterialWay side, String group) {
+        /** Mobs of one island that have it, 0 where one way stands for itself. */
+        long mobs() {
+            if (main == null || main.kind() != Kind.MOB || main.timed()) return 0;
+            long count = ways.stream().filter(way -> way.kind() == Kind.MOB && way.island().equals(main.island())).count();
+            return count > 1 ? count : 0;
+        }
+
+        /** In a word or two: a mob by name only when there is no choice of them. */
+        String place() { return mobs() > 0 ? MaterialWay.title(main.island()) : main.name(); }
+    }
 
     /** @param market buys what has a price, as the shopping list always did */
     static MaterialTrips of(List<ShoppingListPlan.Leaf> leaves, boolean market, boolean orders,
@@ -117,12 +126,13 @@ record MaterialTrips(List<Pick> picks) {
         return minion.isPresent() && minion.get().hours() <= trip.hours() ? minion.get() : trip;
     }
 
-    /** What is worth a trip when no time is known: no mob that needs many more kills than another way. */
+    /** What is worth a trip when no time is known. Mobs only lead where nothing easier does, and not the hopeless ones. */
     private static List<MaterialWay> candidates(List<MaterialWay> ways) {
         var trips = ways.stream().filter(way -> way.open() && way.trip()).toList();
-        boolean easy = trips.stream().anyMatch(way -> way.kind() != Kind.MOB);
+        var easy = trips.stream().filter(MaterialWay::easy).toList();
+        if (!easy.isEmpty()) return easy;
         double most = trips.stream().mapToDouble(MaterialWay::yield).max().orElse(0);
-        return trips.stream().filter(way -> way.kind() != Kind.MOB || way.yield() >= (easy ? Math.max(1, most / 2) : most / 2)).toList();
+        return trips.stream().filter(way -> way.yield() >= most / 10).toList();
     }
 
     Pick find(String key) {
@@ -133,11 +143,5 @@ record MaterialTrips(List<Pick> picks) {
     List<Pick> together(Pick pick) {
         return pick.main() == null || !pick.main().trip() || pick.main().island().isEmpty() ? List.of()
                 : picks.stream().filter(other -> other != pick && other.group().equals(pick.group())).toList();
-    }
-
-    /** Hours of the trips whose time is known, empty when it is for none. */
-    OptionalDouble hours(String group) {
-        return picks.stream().filter(pick -> pick.group().equals(group) && pick.main() != null && pick.main().timed())
-                .mapToDouble(pick -> pick.main().hours()).reduce(Double::sum);
     }
 }
