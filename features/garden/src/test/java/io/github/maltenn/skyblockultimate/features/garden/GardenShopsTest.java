@@ -75,7 +75,7 @@ class GardenShopsTest {
         board("Brass: 260");
         var sky = menu("SkyMart Pests", a, b);
         String text = panel(sky);
-        assertTrue(text.contains("Garden shops") && text.contains("×26") && text.contains("Open Phillip"), text);
+        assertTrue(text.contains("Garden shops") && text.contains("×26") && !text.contains("Open Phillip"), text);
         assertEquals(10d, values.get(rate(BRASS)).orElseThrow());
         assertEquals("A", values.get(best(BRASS)).orElseThrow());
         assertEquals("skymart", values.get(OPEN).orElseThrow());
@@ -120,7 +120,7 @@ class GardenShopsTest {
         assertEquals(20L, values.get(VacuumTracker.PESTS).orElseThrow());
         var phillip = menu("Pesthunter's Wares", item("A", "Cost", "10 Pests"));
         String card = panel(phillip);
-        assertTrue(card.contains("Gold") && card.contains("Open SkyMart"), card);
+        assertTrue(card.contains("Gold") && !card.contains("Open SkyMart"), card);
         assertEquals(850d, values.get(WALLET).orElseThrow());
         panel(menu("Pesthunter's Wares", item("A", "Cost", "10 Pests"), item("B", "Vacuum Bag: 5  Pests")));
         assertEquals(700d, values.get(WALLET).orElseThrow());

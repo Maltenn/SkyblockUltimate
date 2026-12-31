@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.fishing.TrophyCollection.Rank;
 import java.util.ArrayList;
@@ -58,20 +59,19 @@ final class FrogMenus {
         return result.isEmpty() || result.size() >= 3 || titled(menu) ? result : Map.of();
     }
 
+    private static final int SHOWN = 6;
+
     static Element panel(FrogBook book) {
-        List<Element> rows = FrogCatalog.all().stream()
-                .map(f -> TrophyMenus.row(f.name(), book.mask(f.key()), Rank.NONE)).toList();
-        var pity = book.pity();
-        if (pity.isPresent()) {
-            rows = new ArrayList<>(rows);
-            rows.addFirst(Ui.row("Next pity", pity.get().display()));
+        List<Element> rows = new ArrayList<>();
+        book.pity().ifPresent(pity -> rows.add(Ui.row("Next pity", pity.display())));
+        // The menu itself shows every frog: here is what is missing, the next one with the way to get it.
+        var missing = book.missing(FrogCatalog.all().size());
+        if (missing.isEmpty()) rows.add(Ui.row("Collection", "Complete", Tone.SUCCESS));
+        for (var frog : missing.subList(0, Math.min(SHOWN, missing.size()))) {
+            rows.add(TrophyMenus.row(frog.name(), book.mask(frog.key()), Rank.NONE));
+            if (frog == missing.getFirst()) rows.add(Ui.hint(FrogGuide.how(frog)));
         }
-        var next = book.missing(1);
-        if (!next.isEmpty()) {
-            rows = new ArrayList<>(rows);
-            rows.add(Ui.hint(next.getFirst().name()));
-            rows.add(Ui.hint(FrogGuide.how(next.getFirst())));
-        }
+        if (missing.size() > SHOWN) rows.add(Ui.hint("+" + (missing.size() - SHOWN) + " more"));
         return Ui.card(Ui.header("Trophy Frogs", Ui.value(book.cells() + "/48 tiers")), rows);
     }
 }

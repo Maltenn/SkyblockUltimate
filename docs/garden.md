@@ -794,7 +794,7 @@ Until **Composter Upgrades** was opened, unseen upgrades count as level zero. Op
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and is after the Bazaar tax.
 Where only NPC prices count (Ironman) there is no profit, and inputs rank by what an NPC would pay for them.
-The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
+The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning, with a bell; chat says it only while the Garden card is off or hidden.
 The timer counts whole cycles from the tab balances, including the current cycle. Its first
 cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
 leaves the stopped alert to `garden.composter`. Matter wins ties.
@@ -2156,7 +2156,7 @@ menu and goes up with Ted's thanks in chat (`garden.kernels`). The Garden's shop
 
 ### Settings
 
-The feature starts on. Under `garden.shops`, `panel` and `others` start on,
+The feature starts on. Under `garden.shops`, `panel` and `others` (what other currencies buy best, once their shop was read) start on,
 `rows` defaults to 5 (1–12) and `stale_days` to 14 (1–90). `price` defaults to
 `auto` for Bazaar instant sell, the lower of lowest BIN and its one-day median, or
 NPC. `offer` prefers Bazaar buy prices and the median for rewards. Materials count

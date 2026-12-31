@@ -81,6 +81,13 @@ class CoordShareTest {
     }
 
     @Test
+    void aLongNoteEndsAtAWord() {
+        assertEquals("Minos Inquisitor…", CoordShare.cut("Minos Inquisitor spawned!"));
+        assertEquals("jungle temple", CoordShare.cut("jungle temple"));
+        assertEquals("abcdefghijklmnopqrs…", CoordShare.cut("abcdefghijklmnopqrstuvwxyz"));
+    }
+
+    @Test
     void previewFillEchoRepeat() {
         var hint = hint("/pc !here").orElseThrow();
         assertTrue(hint.label().endsWith("Enter fills it in · party"));

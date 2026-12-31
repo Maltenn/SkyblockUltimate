@@ -289,9 +289,10 @@ class PartyFinderTest {
         assertEquals(MATCH.tint, mark.highlight().orElseThrow());
         assertTrue(slots.menuSlotDecoration(menu().item(14).orElseThrow(), menu()).isEmpty());
         String card = panel(12);
-        for (String word : List.of("JohnRealNoob", "Archer", "29", "Missing", "Carry")) {
+        for (String word : List.of("JohnRealNoob", "Missing", "Carry")) {
             assertTrue(card.contains(word), card);
         }
+        assertFalse(card.contains("29"), "the game's own tooltip lists the members");
         assertTrue(events.isEmpty());
         contents(one, two);
         contents(two, one);

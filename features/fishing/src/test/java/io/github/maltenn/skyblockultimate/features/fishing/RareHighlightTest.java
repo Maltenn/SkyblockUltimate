@@ -9,7 +9,6 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -85,15 +84,15 @@ class RareHighlightTest {
         chat(JAWBUS);
         now = now.plusMillis(500);
         read("Lord Jawbus");
-        assertEquals(2, shapes().size());
+        assertEquals(1, shapes().size(), "its own name tag says the rest");
         var outline = (Shape.Outline) shapes().getFirst();
         assertEquals(0xFFFF55FF, outline.argb());
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
-        var label = (Shape.Label) shapes().getLast();
-        assertEquals("Lord Jawbus · 12.3M HP · 6m left", label.text());
-        assertFalse(label.throughWalls());
-        assertFalse(label.showDistance());
+        game.kernel().settings().set(RareHighlight.MARK, "name");
+        assertEquals("Lord Jawbus", ((Shape.Label) shapes().getLast()).text());
+        game.kernel().settings().set(RareHighlight.MARK, "outline");
+        assertEquals(1, shapes().size());
         assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
         assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
         assertEquals(360L, values.get(RareHighlight.DESPAWN_SECONDS).orElseThrow());
@@ -142,14 +141,13 @@ class RareHighlightTest {
     }
 
     @Test
-    void aTagWithoutANumberKeepsTheCardAndTheLabel() {
+    void aTagWithoutANumberKeepsTheCard() {
         chat(JAWBUS);
         now = now.plusMillis(500);
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
                 new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv100] Lord Jawbus 20 Hits", 2, 67.4, 0, .5, 1.975))));
-        assertEquals("Lord Jawbus · 6m left", ((Shape.Label) shapes().getLast()).text());
-        assertEquals(Ui.card(Ui.row("Lord Jawbus", "Yours · 6m left")), RareHighlight.content(values));
+        assertEquals(Ui.card(Ui.row("Lord Jawbus", "6m left")), RareHighlight.content(values));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
@@ -159,11 +157,11 @@ class RareHighlightTest {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
                 new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv100] Thunder 20M/20M❤", 2, 67.4, 0, .5, 1.975))));
-        assertEquals("Thunder · Immune 5s · 20M HP · 6m left", ((Shape.Label) shapes().getLast()).text());
+        assertEquals("Immune 5s", ((Shape.Label) shapes().getLast()).text());
         assertEquals(Ui.card(Ui.row("Thunder", "Immune 5s")), RareHighlight.content(values));
         now = now.plusSeconds(5);
         game.ticks(20);
-        assertEquals("Thunder · 20M HP · 5m 55s left", ((Shape.Label) shapes().getLast()).text());
+        assertEquals(1, shapes().size());
     }
 
     @Test
@@ -179,7 +177,6 @@ class RareHighlightTest {
         assertEquals(1, seen.size());
         assertEquals(false, seen.getFirst().get("own"));
         assertEquals(0x7FFFAA00, ((Shape.Outline) shapes().getFirst()).argb());
-        assertTrue(((Shape.Label) shapes().getLast()).text().endsWith("· other player"));
         assertTrue(values.get(RareHighlight.DESPAWN_SECONDS).isEmpty());
         game.kernel().settings().set(RareHighlight.OTHERS, false);
         assertTrue(shapes().isEmpty());
@@ -191,17 +188,15 @@ class RareHighlightTest {
         chat(JAWBUS);
         read("Thunder", "Lord Jawbus");
         assertEquals("Thunder", values.get(RareHighlight.NEAREST).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP · 6m left", Tone.NEUTRAL),
-                Ui.row("Thunder", "Other player · 6m left")), RareHighlight.content(values));
+        assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP"),
+                Ui.row("Thunder", "6m left")), RareHighlight.content(values));
         now = now.plusSeconds(301);
         game.ticks(100);
         assertFalse(values.get(FishingTracker.ACTIVE).orElseThrow());
         assertTrue(game.session().mobs().wanted());
         assertEquals(Ui.card(
-                Ui.row("Lord Jawbus", new Span("12.3M HP · ", Tone.NEUTRAL.text(), true),
-                        new Span("59s left", Tone.WARNING.text(), true)),
-                Ui.row("Thunder", new Span("Other player · ", Tone.NEUTRAL.text(), true),
-                        new Span("59s left", Tone.WARNING.text(), true))), RareHighlight.content(values));
+                Ui.row("Lord Jawbus", "59s left", Tone.WARNING), Ui.row("Thunder", "59s left", Tone.WARNING)), RareHighlight.content(values));
+        assertEquals("59s left", ((Shape.Label) shapes().getLast()).text());
         assertEquals(1, soon.size());
         assertEquals(59L, soon.getFirst().get("seconds"));
         assertTrue(game.alerts().contains("title Lord Jawbus despawns soon"));

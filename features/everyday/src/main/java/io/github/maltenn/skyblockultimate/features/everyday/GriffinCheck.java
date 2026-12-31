@@ -74,6 +74,7 @@ public final class GriffinCheck implements Feature {
     private Election election;
     private PetHistory history;
     private Alerts alerts;
+    private Hud hud;
     private Triggers triggers;
     private Scheduler scheduler;
     private Subscription timer, expiry;
@@ -100,6 +101,7 @@ public final class GriffinCheck implements Feature {
         history = context.service(PetHistory.class);
         election = context.service(Election.class);
         alerts = context.service(Alerts.class);
+        hud = context.service(Hud.class);
         triggers = context.service(Triggers.class);
         scheduler = context.scheduler();
         active = context.own(values.publish(ValueKey.of("diana.ritual_active", Boolean.class)));
@@ -169,7 +171,7 @@ public final class GriffinCheck implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(EXTRA_SPADES, this::extraSpades));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.griffin_check")
+        context.own(hud.add(HudWidget.builder("everyday.griffin_check")
                 .name("Griffin").placement(Placement.below(Id.of("everyday.pet"), 4))
                 .takesTurns("world.diana_burrows", 30).rows(2)
                 .show(Show.ALWAYS).content(GriffinCheck::content)
@@ -288,7 +290,8 @@ public final class GriffinCheck implements Feature {
                 case LOW_RARITY -> "Griffin is " + display(tier) + ": " + display(minimum) + " unlocks all creatures";
                 default -> throw new IllegalStateException(state);
             };
-            alerts.line(message, 3);
+            // The card under the scoreboard says the same.
+            if (!settings.get(HUD) || !hud.switchedOn(Id.of("everyday.griffin_check"))) alerts.line(message, 3);
             if (settings.get(TITLE)) alerts.notice("PET:GRIFFIN", "Check your Griffin", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("diana.wrong_pet"), Map.of("verdict", state, "pet", name, "rarity", rank,

@@ -52,7 +52,8 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(RECEIVE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(RECEIVE);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).onlyIf(RECEIVE);
+    /** Off: the mark for the coordinates in chat stands there already, with the same name. */
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", false).onlyIf(RECEIVE);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true).onlyIf(RECEIVE);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 60, 15, 180);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
@@ -389,8 +390,9 @@ public final class DianaShare implements Feature {
             if (own != null) rows.add(Ui.row("Yours", own + (approximate ? " (rough spot)" : "") + " · " + action,
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
-                rows.add(Ui.columns(row.sender, Ui.value(row.mob), Ui.value(row.distance < 0 ? "" : row.distance + " m"),
-                        Ui.value(TimeText.clock(row.seconds) + " left", row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL)));
+                // The one who shared it stands in chat and at the mark.
+                rows.add(Ui.row(row.mob, row.distance < 0 || row.seconds <= 10 ? TimeText.clock(row.seconds) + " left" : row.distance + " m",
+                        row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL));
             }
             return Ui.card(Ui.header("Shared rare mobs", TimeText.more(count - received.size())), rows);
         }

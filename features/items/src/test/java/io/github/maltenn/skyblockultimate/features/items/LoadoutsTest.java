@@ -242,7 +242,9 @@ class LoadoutsTest {
         open(recorded);
         game.kernel().settings().set(Loadouts.PANEL_ROWS, 4L);
         var panel = feature.panel(new MenuContents(Optional.of(recorded), List.of()));
-        assertTrue(panel.toString().contains("Ancient Sorrow Helmet"));
+        assertTrue(panel.toString().contains("Ancient Sorrow · Golden Dragon"));
+        assertEquals("Ancient Burning Crimson · Scatha", Loadouts.brief("Ancient Burning Crimson Helmet ✪✪✪✪➎ · Scatha"));
+        assertEquals("Wise Wither Goggles", Loadouts.brief("Wise Wither Goggles ✪✪✪✪✪ ✦"));
         assertTrue(panel.toString().contains("+5 more"));
         confirm("Loadout 7");
         assertTrue(feature.panel(new MenuContents(Optional.of(recorded), List.of())).toString().contains("7 ✓"));

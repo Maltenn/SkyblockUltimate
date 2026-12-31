@@ -178,7 +178,7 @@ class HotmKeptTest {
         assertTrue(plain.contains("Cheapest") && !plain.contains("Next 3") && !plain.contains("Spent"), plain);
         game.kernel().settings().set(HotmCost.TOOLTIP, true);
         assertEquals(three, paint(SPEED, FORTUNE, MOLE));
-        assertTrue(three.contains("Pin"));
+        assertFalse(three.contains("Pin"), three);
         game.services().modCommands().run("perk Mining Speed");
         String pinned = paint(SPEED, FORTUNE, MOLE);
         assertTrue(pinned.contains("Mining Speed 3") && !pinned.contains("/sbu perk"), pinned);

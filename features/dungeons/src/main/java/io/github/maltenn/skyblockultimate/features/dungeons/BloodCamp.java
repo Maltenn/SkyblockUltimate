@@ -535,9 +535,14 @@ public final class BloodCamp implements Feature {
         }
 
         Element render() {
+            return render(true);
+        }
+
+        /** @param details also what changes nothing you do now */
+        Element render(boolean details) {
             var rows = new ArrayList<Element>();
             // What to do comes first: a closed card shows two lines.
-            if (!call().isEmpty()) {
+            if (!call().isEmpty() && (details || !call().startsWith("Wait"))) {
                 Tone tone = status.equals("spawned") || remaining < 0 || silent ? Tone.NEUTRAL
                         : remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL;
                 rows.add(Ui.value(call(), tone));
@@ -546,17 +551,19 @@ public final class BloodCamp implements Feature {
                 rows.add(Ui.row("Next", next.stream().map(s -> s <= 0 ? "now" : shortTime(s))
                         .collect(Collectors.joining(" · "))));
             }
-            if (status.equals("open") || status.equals("spawning")) rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
-            if (delay >= 0 && remaining != -2 && !status.equals("done")) {
+            boolean coming = status.equals("open") || status.equals("spawning");
+            String out = summons + (total >= summons && total > 0 ? "/~" + total : "");
+            if (details && coming) rows.add(Ui.row("Mobs out", out, Tone.NEUTRAL));
+            if (details && delay >= 0 && remaining != -2 && !status.equals("done")) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);
                 rows.add(Ui.row("His line after", move, Tone.NEUTRAL));
             }
-            if (status.equals("spawned")) {
+            if (details && status.equals("spawned")) {
                 if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);
-            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed))), rows);
+            return Ui.card(Ui.header("Blood", Ui.value(!details && coming ? out + " out" : title + " " + duration(elapsed))), rows);
         }
     }
 }

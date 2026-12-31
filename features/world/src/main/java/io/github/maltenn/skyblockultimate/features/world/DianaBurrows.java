@@ -57,6 +57,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> OPEN_FACES = Setting.toggle(PREFIX + "open_faces", true).more();
     public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false).more();
     public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
+    /** Without it only the next burrow has a beam: four at once are a fence. */
+    public static final Setting<Boolean> BEAMS_ALL = Setting.toggle(PREFIX + "beams_all", false).onlyIf(BEAMS).more();
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64).onlyIf(BEAMS);
     public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.NAME);
     public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true).more();
@@ -346,7 +348,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
-        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, MARK, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS,
+        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAMS_ALL, BEAM_DISTANCE, MARK, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS,
                 CAST_ADVICE, ALL_CHAINS, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, ARROW_WORDS, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
@@ -850,7 +852,7 @@ public final class DianaBurrows implements Feature {
                 output.add(new Shape.Outline(guess ? box : box.grow(.02), colour,
                         !guess && settings.get(FILLED) && !faces.covered(b), walls));
             }
-            if (settings.get(BEAMS) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
+            if (settings.get(BEAMS) && (number == 1 || settings.get(BEAMS_ALL)) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
                 output.add(new Shape.Beam(top, colour));
             if (MarkStyle.named(settings.get(MARK))) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;

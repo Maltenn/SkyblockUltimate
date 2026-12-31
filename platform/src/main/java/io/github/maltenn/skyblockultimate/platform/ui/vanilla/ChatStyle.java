@@ -430,7 +430,8 @@ public final class ChatStyle {
             return null;
         }
         int line = (int) (9 * (spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
-        float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : -drop(guiWidth);
+        float down = drop(guiWidth);
+        float lift = down == 0 ? StatBars.chatLift(guiWidth) : -down;
         float top = guiHeight - 40 - lift - ChatRoom.LEAST * line * scale() - ChatRoom.GAP;
         return new Rect(0, top, Math.min(reach(), guiWidth / 2f), guiHeight - 37 - lift - top);
     }

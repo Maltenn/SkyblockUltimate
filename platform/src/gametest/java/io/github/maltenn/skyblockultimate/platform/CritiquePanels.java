@@ -100,7 +100,10 @@ final class CritiquePanels {
             return;
         }
         List<String> left = new ArrayList<>();
+        // -Dsbu.menus=anita,pets: only these.
+        String only = System.getProperty("sbu.menus", "");
         for (Sheet sheet : sheets) {
+            if (!only.isEmpty() && !List.of(only.split(",")).contains(sheet.name)) continue;
             if (sheet.once && !look.equals("overhaul")) {
                 left.add(sheet.name);
             } else {

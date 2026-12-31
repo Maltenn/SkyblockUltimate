@@ -85,7 +85,6 @@ final class MinionCards {
         }
         if (data.tier() == 11) rows.add(Ui.hint("Tier XII is an NPC exchange, not a craft"));
         if (rows.isEmpty()) return Element.EMPTY;
-        if (r != null) rows.add(Ui.hint("Open again after crafting to refresh"));
         return Ui.card(Ui.header("Next tier", Ui.value(Format.roman(data.tier() + 1))), rows);
     }
 

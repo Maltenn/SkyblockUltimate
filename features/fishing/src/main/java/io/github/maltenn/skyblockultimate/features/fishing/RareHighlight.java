@@ -17,7 +17,6 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -45,7 +44,7 @@ import java.util.OptionalLong;
 public final class RareHighlight implements Feature {
     private static final String PREFIX = "fishing.rare_highlight.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.NAME).onlyIf(BOX);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
     public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", false);
@@ -74,6 +73,8 @@ public final class RareHighlight implements Feature {
     private InstantSource clock;
     private Subscription need;
     private WorldShapes.Handle boxes;
+    /** What to watch out for, said with every style. */
+    private WorldShapes.Handle warnings;
     private ValuePublisher<Long> nearby;
     private ValuePublisher<Long> own;
     private ValuePublisher<String> nearest;
@@ -91,6 +92,7 @@ public final class RareHighlight implements Feature {
         clock = context.service(InstantSource.class);
         boxes = context.own(context.service(WorldShapes.class).add(List.of()));
         boxes.style(MARK);
+        warnings = context.own(context.service(WorldShapes.class).add(List.of()));
         nearby = context.own(values.publish(NEARBY));
         own = context.own(values.publish(OWN));
         nearest = context.own(values.publish(NEAREST));
@@ -212,20 +214,22 @@ public final class RareHighlight implements Feature {
 
     private void draw(List<RareCreature> alive) {
         List<Shape> shapes = new ArrayList<>();
+        List<Shape> warned = new ArrayList<>();
         if (settings.get(BOX)) {
             for (RareCreature c : RareCreatures.visible(alive, settings.get(OTHERS), settings.get(MAX))) {
                 var box = c.box().orElseThrow().grow(.1);
                 int color = color(c);
                 shapes.add(new Shape.Outline(box, color, false, false));
+                // The game's own name tag says who it is and how much health it has, so the name is a choice.
+                String text = c.immune() > 0 ? "Immune " + c.immune() + "s" : !c.shield().isEmpty() ? capital(c.shield())
+                        : c.seconds() < LATE ? time(c.seconds()) + " left" : "";
                 Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                String text = c.species().name() + " · " + immune(c.immune())
-                        + (c.shield().isEmpty() ? "" : c.shield() + " · ")
-                        + (c.health().isPresent() ? health(c.health()) + " · " : "") + time(c.seconds()) + " left"
-                        + (c.own() ? "" : " · other player");
-                shapes.add(new Shape.Label(at, text, color, false, false));
+                if (!text.isEmpty()) warned.add(new Shape.Label(at, text, color, false, false));
+                else shapes.add(new Shape.Label(at, c.species().name() + (c.own() ? "" : " · other player"), color, false, false));
             }
         }
         boxes.set(shapes);
+        warnings.set(warned);
     }
 
     private int color(RareCreature c) {
@@ -242,9 +246,11 @@ public final class RareHighlight implements Feature {
         return SkyblockCalendar.countdown(Duration.ofSeconds(left));
     }
 
-    /** Big hits are wasted until this runs out. */
-    private static String immune(long seconds) {
-        return seconds > 0 ? "Immune " + seconds + "s · " : "";
+    /** From here on the time it has left matters. */
+    private static final long LATE = 60;
+
+    private static String capital(String word) {
+        return Character.toUpperCase(word.charAt(0)) + word.substring(1);
     }
 
     private static String health(OptionalLong hp) {
@@ -255,13 +261,10 @@ public final class RareHighlight implements Feature {
     private record Rows(List<Row> entries) {}
     private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune, String shield) {
         Element element() {
-            String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
             if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s");
-            if (!shield.isEmpty()) return Ui.row(species.name(),
-                    Character.toUpperCase(shield.charAt(0)) + shield.substring(1), Tone.WARNING);
-            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left");
-            return Ui.row(species.name(), new Span(prefix + " · ", Tone.NEUTRAL.text(), true),
-                    new Span(time(left) + " left", Tone.WARNING.text(), true));
+            if (!shield.isEmpty()) return Ui.row(species.name(), capital(shield), Tone.WARNING);
+            if (left < LATE) return Ui.row(species.name(), time(left) + " left", Tone.WARNING);
+            return Ui.row(species.name(), mine && hp.isPresent() ? health(hp) : time(left) + " left");
         }
     }
 

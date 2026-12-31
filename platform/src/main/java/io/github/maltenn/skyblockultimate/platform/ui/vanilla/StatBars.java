@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -293,17 +294,32 @@ public final class StatBars {
     }
 
     /**
-     * How far the closed chat moves up so its panel stays off the health bar's number, in GUI pixels:
-     * nothing where the chat ends before the bar begins, or without our bar.
+     * How far the closed chat moves up so its panel stays off the health bar's number, in GUI pixels, or off the line
+     * over the hotbar where that line holds health and mana (the Lite look): nothing where the chat ends before the hotbar.
      */
     public static float chatClearance(int screenWidth) {
-        if (!healthOn() || Minecraft.getInstance().gui.screen() instanceof ChatScreen) {
+        if (Minecraft.getInstance().gui.screen() instanceof ChatScreen || on() && !healthOn()) {
             return 0;
         }
-        return chatMeetsBar(screenWidth) ? CHAT_CLEARANCE : 0;
+        return chatLift(screenWidth);
+    }
+
+    /** {@link #chatClearance} whether or not the values are fresh, for places that must not jump. */
+    static float chatLift(int screenWidth) {
+        if (!chatMeetsBar(screenWidth)) {
+            return 0;
+        }
+        return on() ? CHAT_CLEARANCE : textHolds() ? TEXT_CLEARANCE : 0;
+    }
+
+    /** Whether the game's own line over the hotbar carries health and mana: always on SkyBlock. The game's own chat stays where it is. */
+    private static boolean textHolds() {
+        return ChatStyle.on() && onSkyblock() && !VanillaMover.moved(VanillaElement.ACTION_BAR);
     }
 
     static final int CHAT_CLEARANCE = 9;
+    /** From the chat's own place, 40 above the bottom, to clear of the text that starts 68 above it. */
+    static final int TEXT_CLEARANCE = 38;
 
     /** Whether the chat reaches over to the health bar at this width. */
     static boolean chatMeetsBar(int screenWidth) {

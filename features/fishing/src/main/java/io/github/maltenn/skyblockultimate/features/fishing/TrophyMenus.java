@@ -158,7 +158,6 @@ final class TrophyMenus {
                     ? comparison.caught() : book.progress(next);
             rows.add(Ui.row("Next", title(next.key()) + " " + progress + "/" + book.goal(next)));
             rows.add(Ui.meter((float) progress / book.goal(next)));
-            rows.add(Ui.row("Missing", missing(book, next, limit)));
         }
         book.pity().ifPresent(p -> rows.add(Ui.row("Next pity", p.display())));
         if (held.fillet() > 0) rows.add(Ui.row("Fillet", held.fillet() + " fish → " + String.format(Locale.US, "%,d", held.magma())
@@ -166,7 +165,10 @@ final class TrophyMenus {
         held.bait().forEach((fish, n) -> rows.add(Ui.hint("Keep " + n + " " + fish + " for bait, store it first")));
         if (held.sell() > 0) rows.add(Ui.row("Store before filleting", held.sell() + " to auction", Tone.WARNING));
         if (comparison != null && comparison.mismatch(book)) rows.add(Ui.chip("Odger counts differently", Tone.WARNING));
-        for (Fish fish : TrophyCatalog.all()) rows.add(row(fish.name(), mask(book, fish), next));
+        // The menu itself shows every fish: here are the likeliest ones that still count for the next rank.
+        List<Fish> missing = book.missing(next, Integer.MAX_VALUE);
+        missing.stream().limit(2L * limit).forEach(fish -> rows.add(row(fish.name(), mask(book, fish), next)));
+        if (missing.size() > 2 * limit) rows.add(Ui.hint("+" + (missing.size() - 2 * limit) + " more"));
         return Ui.card(Ui.header("Trophy Fish", Ui.value(book.cells() + "/72 tiers")), rows);
     }
 }

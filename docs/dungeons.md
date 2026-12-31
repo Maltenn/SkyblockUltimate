@@ -2666,7 +2666,8 @@ New samples can correct the meter in either direction. A rewind of at least thre
 counts as a resync internally and never repeats a cycle alert. **Client** uses elapsed
 time when server readings are unavailable and shows `?` for lag.
 
-Lag is elapsed time less 50 ms per tick. Run lag sums completed phases with measurements,
+Lag is elapsed time less 50 ms per tick. The card shows it only with the details key held: nobody can act on it in a fight,
+and the run summary names what it cost. Run lag sums completed phases with measurements,
 including countdowns. Defeat, a new session, island, server or profile change, or switching
 the feature off clears the run silently.
 
@@ -2690,7 +2691,7 @@ the feature off clears the run silently.
 Under `dungeons.tick_timers.`, changes apply immediately. `hud` hides only the card when
 off. `storm`, `goldor` and `necron` enable individual timers, `lightning` and `pillar` the two
 rows on Storm's card, `pillar_alert` the Crush Storm alert and `crushes` the count with its last-pillar line. All default on.
-`unit` accepts `ticks`, `seconds` or `both` (default).
+`unit` accepts `ticks`, `seconds` or `both`; the default is `seconds`.
 
 | Setting | Default ticks | Range |
 | --- | ---: | ---: |
@@ -3668,8 +3669,8 @@ refreshes, joins, kicks, sends chat or looks up stats.
 The corner shows E, F1–F7 or M1–M7; the panel says how many of five are in. Hypixel's lock
 message takes priority and dims the slot. Green means your selected class is missing,
 there is space and all listed minimums are satisfied. Amber means your class is taken.
-Other parties stay neutral. Hover to see the roster, missing classes, how many of your
-class there would be with you, requirements, lock reason and note. A tick or cross
+Other parties stay neutral. Hover to see missing classes, how many of your
+class there would be with you, requirements, lock reason, and members who are below your minimum or whom you have played with. A tick or cross
 compares the class minimum with your last observed level. Unknowns have no check.
 Your own Catacombs level comes from the Dungeoneering menu (Skills), with all class levels.
 The dungeon tab list and the level kept by [Next floor](#next-floor-dungeonsnext_floor), which grows with every run, name it too.

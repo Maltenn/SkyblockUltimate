@@ -108,6 +108,10 @@ class DianaShareTest {
     @Test
     void sharedPointAndCleanup() {
         chat(BOB);
+        // The mark for coordinates in chat has a name already.
+        assertTrue(game.services().worldShapes().tagged().stream().filter(group -> "diana".equals(group.category()))
+                .flatMap(group -> group.shapes().stream()).noneMatch(Shape.Label.class::isInstance));
+        settings.set(DianaShare.LABELS, true);
         assertTrue(game.alerts().contains("title Inquisitor from Bob"));
         assertTrue(game.alerts().contains("sound MOB"));
         assertEquals(List.of("received"), events);

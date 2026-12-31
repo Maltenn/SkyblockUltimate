@@ -88,13 +88,12 @@ class GoldorTasksTest {
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
         assertEquals(14.0, values.get(NEAREST_DISTANCE).orElseThrow());
         var shapes = game.services().worldShapes().shapes();
-        assertEquals(2, shapes.size());
+        assertEquals(1, shapes.size(), "without a number the game's own tag says enough");
         assertFalse(((Shape.Outline) shapes.getFirst()).throughWalls());
-        assertFalse(((Shape.Label) shapes.getLast()).throughWalls());
         settings.set(MARK_TERMINALS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         settings.set(MARK_TERMINALS, true);
-        assertEquals(2, game.services().worldShapes().shapes().size());
+        assertEquals(1, game.services().worldShapes().shapes().size());
         tags(false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         tags(true);

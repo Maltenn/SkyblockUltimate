@@ -84,6 +84,8 @@ final class FortuneCards {
         return Ui.card(Element.EMPTY, rows);
     }
 
+    private static final int SHOWN = 5;
+
     static Element panel(FortuneSnapshot menu, String current) {
         if (menu == null) return Element.EMPTY;
         var totals = new ArrayList<Map.Entry<String, Double>>();
@@ -95,9 +97,12 @@ final class FortuneCards {
         totals.sort(Map.Entry.<String, Double>comparingByValue().reversed());
         var rows = new ArrayList<Element>();
         for (var entry : totals) {
+            // The crops lie close together: the best few and the one on the field answer the question.
+            if (rows.size() >= SHOWN && !entry.getKey().equals(current)) continue;
             rows.add(entry.getKey().equals(current) ? Ui.keyRow(entry.getKey(), number(entry.getValue()))
                     : Ui.row(entry.getKey(), number(entry.getValue())));
         }
+        if (totals.size() > rows.size()) rows.add(Ui.hint("+" + (totals.size() - rows.size()) + " more"));
         return Ui.card(Ui.header("Farming Fortune"), rows);
     }
 }

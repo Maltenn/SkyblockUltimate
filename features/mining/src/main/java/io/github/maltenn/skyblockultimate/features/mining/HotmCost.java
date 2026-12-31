@@ -282,7 +282,6 @@ public final class HotmCost implements Feature {
     static Element panel(ValueReader values, List<Plan> ranked, Map<Element, String> perks) {
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
-        if (rows.isEmpty() && !ranked.isEmpty()) rows.add(Ui.row("Pin a perk", "/sbu perk <name>"));
         Map<String, Long> balances = balances(values);
         for (Powder.Type type : Powder.Type.values()) {
             Long have = balances.get(type.currency());

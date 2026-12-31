@@ -249,7 +249,7 @@ public final class GardenHud implements Feature {
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
             values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
         });
-        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " without upgrades";
+        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) || !whole ? "" : " without upgrades";
         values.get(ComposterCost.PROFIT_PER_HOUR).filter(p -> whole).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
                 Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
         // Nothing left to work with: the row above says that it stands still.

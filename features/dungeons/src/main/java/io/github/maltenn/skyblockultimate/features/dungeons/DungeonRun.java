@@ -223,7 +223,9 @@ public final class DungeonRun implements Feature {
         boolean boss = !stage.isEmpty();
         // What counts all run long, as one block: it never folds away.
         List<Element> core = new ArrayList<>();
-        floor.ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
+        // The scoreboard right above says the floor and the time.
+        boolean details = values.get(HudWidget.EXPANDED).orElse(false);
+        floor.filter(f -> details).ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
                 elapsed.map(s -> Ui.value(clock(s) + " in")).orElse(Element.EMPTY))));
         values.get(SCORE).ifPresent(n -> core.add(Ui.keyRow("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
@@ -259,7 +261,7 @@ public final class DungeonRun implements Feature {
             rows.add(new Element.Flow(false, now, Ui.ROW_GAP, Align.STRETCH));
         }
         // The rest waits for the details key.
-        if (!values.get(HudWidget.EXPANDED).orElse(false)) return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
+        if (!details) return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
         ownSecrets(values).ifPresent(rows::add);
         if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {
             rows.add(bonusRow(values));

@@ -71,8 +71,8 @@ class SetBookTest {
         assertEquals("Ancient Sorrow Helmet · Golden Dragon", four.label());
         assertEquals(Optional.of("SORROW_HELMET"), four.iconId());
         assertEquals(Optional.of("Golden Dragon"), book.pet(4));
-        assertEquals(40, book.known(LOADOUTS).get(3).label().length());
-        assertTrue(book.known(LOADOUTS).get(3).label().endsWith("…"));
+        assertFalse(book.known(LOADOUTS).get(3).label().endsWith("…"), "a whole piece with stars and pet fits");
+        assertEquals(64, SetBook.shorten("x".repeat(80)).length());
         assertEquals(Optional.of("Golden Dragon"), SetBook.load(book.save()).pet(3));
     }
 

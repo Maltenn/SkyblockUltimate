@@ -137,10 +137,11 @@ public final class ChatFilterRegistry implements ChatFilter {
 
     public Decision decide(String line, List<String> hover) {
         Decision decision = choose(line, hover);
+        // A line in our own shorter words told the player just as well.
+        if (!decision.hide() && listening.getAsBoolean()) {
+            ear.accept(decision.replacement().orElse(line));
+        }
         if (!decision.hide() && decision.replacement().isEmpty()) {
-            if (listening.getAsBoolean()) {
-                ear.accept(line);
-            }
             for (Listener entry : listeners) {
                 try {
                     entry.listener().accept(line);

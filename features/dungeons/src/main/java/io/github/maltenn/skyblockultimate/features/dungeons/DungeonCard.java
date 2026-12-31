@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -39,7 +40,7 @@ final class DungeonCard {
             Boulder::part, WaterBoardSolver::part, CreeperBeams::part, SilverfishPath::part, TeleportMaze::part,
             v -> v.get(IceFill.CARD).map(IceFill.Card::render).orElse(Element.EMPTY),
             v -> v.get(Quiz.CARD).map(Quiz.Card::render).orElse(Element.EMPTY),
-            v -> v.get(BloodCamp.CARD).filter(c -> !c.status().equals("done")).map(BloodCamp.Card::render).orElse(Element.EMPTY));
+            v -> v.get(BloodCamp.CARD).filter(c -> !c.status().equals("done")).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY));
 
     private DungeonCard() {
     }

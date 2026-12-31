@@ -121,16 +121,18 @@ class LootshareRangeTest {
     void liveRingCardExitAndMiss() {
         assertEquals(Element.EMPTY, LootshareRange.content(values));
         read(20, Facts.SeenEntity.MOB);
+        assertEquals(0, shapes().size(), "well inside there is nothing to look at");
+        read(24, Facts.SeenEntity.MOB);
         assertEquals(49, shapes().size());
         for (Shape shape : shapes().subList(0, 48)) assertFalse(((Shape.Line) shape).throughWalls());
         var label = (Shape.Label) shapes().getLast();
-        assertEquals("10 m to spare", label.text());
+        assertEquals("6 m to spare", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         assertTrue(values.get(LootshareRange.IN).orElseThrow());
-        assertEquals(20., values.get(LootshareRange.DISTANCE).orElseThrow());
+        assertEquals(24., values.get(LootshareRange.DISTANCE).orElseThrow());
         assertEquals(Ui.card(Ui.header("Lootshare", Ui.value("In range", Tone.SUCCESS)), List.of(
-                Ui.row("Thunder", "10 m to spare"), Ui.meter(20f / 30, Tone.SUCCESS), Ui.row("Health", "40%"))), LootshareRange.content(values));
+                Ui.row("Thunder", "6 m to spare"), Ui.meter(24f / 30, Tone.SUCCESS), Ui.row("Health", "40%"))), LootshareRange.content(values));
         read(33, Facts.SeenEntity.MOB);
         read(33, Facts.SeenEntity.MOB);
         assertEquals(List.of("Leaving lootshare · Thunder 33 m"), lines);
@@ -201,7 +203,7 @@ class LootshareRangeTest {
     void severalBodiesOneLabelAndCachedGeometry() {
         game.kernel().settings().set(LootshareRange.RINGS, 3L);
         List<Facts.SeenEntity> rows = new ArrayList<>();
-        for (int x : List.of(18, 23, 28, 35)) {
+        for (int x : List.of(24, 26, 28, 35)) {
             rows.add(new Facts.SeenEntity(x, Facts.SeenEntity.MOB, null, x, 64, 0, .6, 2.9));
             rows.add(new Facts.SeenEntity(x + 1, Facts.SeenEntity.NAME_TAG,
                     "[Lv100] Thunder 8M/20M❤", x, 67.4, 0, .5, 1.975));
@@ -237,12 +239,12 @@ class LootshareRangeTest {
         read(20, null);
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(LootshareRange.TARGET).isEmpty());
-        read(4, Facts.SeenEntity.MOB);
+        read(24, Facts.SeenEntity.MOB);
         game.ticks(1);
         assertEquals(49, shapes().size());
         game.kernel().settings().set(LootshareRange.RING, false);
         assertTrue(shapes().isEmpty());
-        read(20, Facts.SeenEntity.MOB);
+        read(24, Facts.SeenEntity.MOB);
         game.kernel().settings().set(LootshareRange.RING, true);
         assertEquals(49, shapes().size());
         game.kernel().settings().set(Setting.toggle("fishing.lootshare.enabled", true), false);

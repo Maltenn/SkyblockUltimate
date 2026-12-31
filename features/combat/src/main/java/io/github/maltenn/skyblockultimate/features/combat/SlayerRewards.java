@@ -402,7 +402,8 @@ public final class SlayerRewards implements Feature {
             callText = "No slayer quest" + claim;
             offerCall();
         } else {
-            alerts.line("No slayer quest · " + (island.equals("rift") ? "visit Maddox in the Rift" : "visit Maddox") + claim, 4);
+            // The game's own words first: where chat has just said them, this is no second line there.
+            alerts.line((island.equals("rift") ? "Talk to Maddox in the Rift" : "Talk to Maddox") + " · no slayer quest" + claim, 4);
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("slayer.no_quest"), Map.of("reason", end.reason(), "boss", end.boss(),

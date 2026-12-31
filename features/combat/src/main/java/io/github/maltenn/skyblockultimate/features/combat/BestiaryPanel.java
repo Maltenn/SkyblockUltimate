@@ -13,7 +13,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 record BestiaryPanel(BestiaryPage page, BestiaryPlan plan, List<Family> ranked, Map<String, Double> rates,
-                     OptionalInt milestone, boolean empty, boolean widgetSeen, long now, List<String> picked) {
+                     OptionalInt milestone, boolean empty, long now, List<String> picked) {
     private static final int PLACES = 3;
 
     Element render() {
@@ -58,7 +58,6 @@ record BestiaryPanel(BestiaryPage page, BestiaryPlan plan, List<Family> ranked, 
         }
         if (page.progressHidden()) rows.add(Ui.hint("Show Overall Progress for kills to max"));
         else if (empty) rows.add(Ui.hint("Open an area to rank its mobs"));
-        else if (!widgetSeen) rows.add(Ui.hint("Add Bestiary in /widget for live pace"));
         return Ui.card(Ui.header("Bestiary", milestone.isPresent()
                 ? Ui.value("Milestone " + milestone.getAsInt()) : Element.EMPTY), rows);
     }

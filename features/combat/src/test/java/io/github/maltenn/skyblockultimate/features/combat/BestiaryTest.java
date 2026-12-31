@@ -182,7 +182,7 @@ class BestiaryTest {
         menu("Bestiary Milestone CCCXX");
         assertTrue(panel().contains("Open an area"), panel());
         menu("Cave Spider V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
-        assertTrue(panel().contains("Add Bestiary"), panel());
+        assertFalse(panel().contains("/widget"), panel());
         assertTrue(panel().contains("Milestone 320"));
         settings.set(PANEL, false);
         game.ticks(21);
