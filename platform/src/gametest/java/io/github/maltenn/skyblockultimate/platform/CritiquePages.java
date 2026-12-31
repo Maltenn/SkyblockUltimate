@@ -71,6 +71,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * The pages a command or a button opens, empty, filled, searched and with something chosen, for
@@ -189,6 +190,7 @@ final class CritiquePages {
         groups.put("crafts", this::crafts);
         groups.put("accessories", this::accessories);
         groups.put("dyes", this::dyes);
+        groups.put("colors", this::colors);
         groups.put("earned", this::paid);
         groups.put("minions", () -> { page("minions", "minions"); close(); });
         groups.put("sources", this::sources);
@@ -387,6 +389,32 @@ final class CritiquePages {
             context.waitTicks(4);
             shot.accept("dyes-" + dye.substring(4).toLowerCase(Locale.ROOT));
         }
+        close();
+    }
+
+    /** Rare colors of each kind, Seymour's pieces with a duplicate, and what the three palettes lack. */
+    private void colors() {
+        island("dynamic", "Private Island");
+        var page = new SimpleContainer(54);
+        Object[][] pieces = {{Items.LEATHER_BOOTS, "REAPER_BOOTS", "Reaper Boots", 0x1F0030}, {Items.LEATHER_LEGGINGS, "REAPER_LEGGINGS", "Reaper Leggings", 0xA875BD},
+                {Items.LEATHER_CHESTPLATE, "STRONG_DRAGON_CHESTPLATE", "Strong Dragon Chestplate", 0xFF66B2},
+                {Items.LEATHER_CHESTPLATE, "FAIRY_CHESTPLATE", "Fairy's Polo", 0x45004D}, {Items.LEATHER_BOOTS, "SHARK_SCALE_BOOTS", "Shark Scale Boots", 0xFFDC51},
+                {Items.LEATHER_CHESTPLATE, "WISE_DRAGON_CHESTPLATE", "Wise Dragon Chestplate", 0x3D6B1F}, {Items.LEATHER_BOOTS, "YOUNG_DRAGON_BOOTS", "Young Dragon Boots", 0x7FFFD6},
+                {Items.LEATHER_HELMET, "VELVET_TOP_HAT", "Velvet Top Hat", 0x9A6A20}, {Items.LEATHER_HELMET, "VELVET_TOP_HAT", "Velvet Top Hat", 0x9A6A20},
+                {Items.LEATHER_CHESTPLATE, "CASHMERE_JACKET", "Cashmere Jacket", 0xE8403D}, {Items.LEATHER_LEGGINGS, "SATIN_TROUSERS", "Satin Trousers", 0x9B6B24},
+                {Items.LEATHER_BOOTS, "OXFORD_SHOES", "Oxford Shoes", 0x30C8A0}};
+        for (int i = 0; i < pieces.length; i++) {
+            var stack = SbuClientGameTest.skyblockItem((Item) pieces[i][0], (String) pieces[i][1], "§6" + pieces[i][2], "§6§lLEGENDARY");
+            stack.set(DataComponents.DYED_COLOR, new DyedItemColor((int) pieces[i][3]));
+            page.setItem(9 + i, stack);
+        }
+        menu("Ender Chest (9/9)", page);
+        context.waitTicks(25);
+        page("colors", "colors");
+        press("Seymour");
+        shot.accept("colors-seymour");
+        press("To collect");
+        shot.accept("colors-collect");
         close();
     }
 

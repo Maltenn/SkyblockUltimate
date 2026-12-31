@@ -249,6 +249,9 @@ public final class CommandTable {
             cmd("dyes", Group.FIND, "Every dye, its odds and what is left").also("dye", "vincent")
                     .needs("everyday.dyes", SKYBLOCK)
                     .form("", "Every dye, the closest first"),
+            cmd("colors", Group.FIND, "Rare armor colors you have, and those you miss").also("exotic", "exotics", "seymour", "hex")
+                    .needs("items.armor_color", SKYBLOCK)
+                    .form("", "Your exotic, Crystal, Fairy, Spook and Seymour pieces"),
             cmd("minions", Group.FIND, "Which minion earns you most, and what it costs").also("minion")
                     .needs("items.minion_planner", SKYBLOCK)
                     .form("", "Every minion, most coins a day first")

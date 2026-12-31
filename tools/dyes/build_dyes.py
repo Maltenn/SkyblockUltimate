@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the two tables behind /sbu dyes and checks them against NotEnoughUpdates-REPO.
+"""Builds the two tables behind /sbu dyes and the names of colors for /sbu colors, and checks them against NotEnoughUpdates-REPO.
 
     python3 -I tools/dyes/build_dyes.py <path to NotEnoughUpdates-REPO>          write the tables
     python3 -I tools/dyes/build_dyes.py <path to NotEnoughUpdates-REPO> --check  fail when they are out of date
 
-Written: features/everyday/src/main/resources/data/everyday/dyes.tsv and dye_sources.tsv. Edit the tables below, not
+Written: features/everyday/src/main/resources/data/everyday/dyes.tsv and dye_sources.tsv, and
+features/items/src/main/resources/data/items/dye_colors.tsv. Edit the tables below, not
 the files. docs/dyes.md says what the columns mean, and SAID below where every chance comes from; dyes.LICENSE.txt holds
 the notices for NotEnoughUpdates-REPO (MIT) and DyeAddons (Apache-2.0). hypixelskyblock.minecraft.wiki is no source: its
 licence forbids commercial use. A chance without a usable source is left out, never guessed.
@@ -20,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "features/everyday/src/main/resources/data/everyday"
+ITEMS = ROOT / "features/items/src/main/resources/data/items"
 CREATURES = ROOT / "features/fishing/src/main/resources/data/fishing/sea_creatures.csv"
 
 # id | name | color | way | unit | roll | per hour | factor | extra chance | meter | from | lead | note
@@ -346,13 +348,14 @@ def main():
         fail(f"not in the table: {sorted(missing)}")
     write("dyes.tsv", "id name color way unit roll per_hour factor extra meter from lead cost note", dyes)
     write("dye_sources.tsv", "dye label one_in per_hour_or_share meter_xp own count source", sources)
+    write("dye_colors.tsv", "id name color", [[row[0], row[1] + " Dye", row[2]] for row in dyes], ITEMS)
     print(f"{len(dyes)} dyes, {len(sources)} sources")
 
 
-def write(name, header, rows):
+def write(name, header, rows, folder=OUT):
     text = (f"# Written by tools/dyes/build_dyes.py. Edit there. Sources: docs/dyes.md\n# {header.replace(' ', chr(9))}\n"
             + "".join("\t".join(row) + "\n" for row in rows))
-    path = OUT / name
+    path = folder / name
     if "--check" in sys.argv:
         if path.read_text(encoding="utf-8") != text:
             fail(f"{name} is out of date")

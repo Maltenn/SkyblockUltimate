@@ -46,7 +46,7 @@ when Vincent's **Dye Guide** says so (dropped and bought), or when one lies in t
 ## The tables
 
 `features/everyday/src/main/resources/data/everyday/dyes.tsv` and `dye_sources.tsv`, written by
-`tools/dyes/build_dyes.py` from the tables in that file:
+`tools/dyes/build_dyes.py` from the tables in that file (it also writes `dye_colors.tsv` for `/sbu colors`):
 
     git clone --depth 1 https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO <folder>
     python3 -I tools/dyes/build_dyes.py <folder>

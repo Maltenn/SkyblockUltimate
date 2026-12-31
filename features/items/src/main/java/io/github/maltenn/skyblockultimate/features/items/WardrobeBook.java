@@ -20,8 +20,17 @@ final class WardrobeBook {
     /** When each page was last read. A page saved by an earlier version has no time. */
     private final Map<Kind, TreeMap<Integer, Long>> seen = new EnumMap<>(Kind.class);
 
+    /** Saved among the stats: an older version reads past it, and a book from one has no colors until the next look. */
+    private static final String COLOR = "#color";
+
+    /** @param color as {@link PieceColor} writes it */
     record Piece(String skyblockId, Optional<String> uuid, String name, Optional<Rarity> rarity,
-                 OptionalDouble value, Map<String, Double> stats) {
+                 OptionalDouble value, Map<String, Double> stats, int color) {
+        Piece(String skyblockId, Optional<String> uuid, String name, Optional<Rarity> rarity, OptionalDouble value,
+                Map<String, Double> stats) {
+            this(skyblockId, uuid, name, rarity, value, stats, PieceColor.NONE);
+        }
+
         static final Piece EMPTY = new Piece("", Optional.empty(), "", Optional.empty(), OptionalDouble.empty(), Map.of());
         boolean empty() { return skyblockId.isEmpty(); }
     }
@@ -143,7 +152,8 @@ final class WardrobeBook {
                 if (piece.empty()) pieces.add(piece);
                 else pieces.add(new Piece(piece.skyblockId(), item == null ? Optional.empty() : item.uuid(),
                         piece.name(), item == null ? Optional.empty() : item.rarity(),
-                        item == null ? OptionalDouble.empty() : valuer.apply(item), piece.stats()));
+                        item == null ? OptionalDouble.empty() : valuer.apply(item), piece.stats(),
+                        item == null ? PieceColor.NONE : PieceColor.of(item)));
             }
             put(kind, new StoredSet(set.number(), set.page(), set.state(), List.copyOf(pieces)));
         }
@@ -170,6 +180,7 @@ final class WardrobeBook {
                     out.append(escape(piece.skyblockId())).append(',').append(escape(piece.uuid().orElse("")))
                             .append(',').append(escape(piece.name())).append(',').append(piece.rarity().map(Enum::name).orElse(""))
                             .append(',').append(piece.value().isPresent() ? piece.value().getAsDouble() : "");
+                    if (piece.color() != PieceColor.NONE) out.append(',').append(escape(COLOR)).append(',').append((double) piece.color());
                     new TreeMap<>(piece.stats()).forEach((key, value) -> out.append(',').append(escape(key)).append(',').append(value));
                 }
                 out.append(';');
@@ -206,8 +217,10 @@ final class WardrobeBook {
         String[] fields = encoded.split(",", -1);
         Map<String, Double> stats = new TreeMap<>();
         for (int i = 5; i < fields.length; i += 2) stats.put(decode(fields[i]), Double.parseDouble(fields[i + 1]));
+        Double color = stats.remove(COLOR);
         return new Piece(decode(fields[0]), Optional.of(decode(fields[1])).filter(s -> !s.isEmpty()), decode(fields[2]),
                 fields[3].isEmpty() ? Optional.empty() : Optional.of(Rarity.valueOf(fields[3])),
-                fields[4].isEmpty() ? OptionalDouble.empty() : OptionalDouble.of(Double.parseDouble(fields[4])), Map.copyOf(stats));
+                fields[4].isEmpty() ? OptionalDouble.empty() : OptionalDouble.of(Double.parseDouble(fields[4])), Map.copyOf(stats),
+                color == null ? PieceColor.NONE : color.intValue());
     }
 }
