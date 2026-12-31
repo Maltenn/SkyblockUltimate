@@ -4565,14 +4565,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         String before = ActionBarStyle.report();
-        // Legacy stats move to the bars too. Leave an ability between them for the backing to draw.
+        // Legacy stats move to the bars too, and what an ability cost is left out. The secrets stay for the backing to draw.
         world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     "
-                + "§b-20 Mana (Instant Transmission)     §b1290/1290✎ Mana\"");
-        context.waitFor(client -> ActionBarStyle.report().contains("Instant Transmission"), 40);
+                + "§b-20 Mana (Instant Transmission)     §75/9 Secrets     §b1290/1290✎ Mana\"");
+        context.waitFor(client -> ActionBarStyle.report().contains("5/9 Secrets"), 40);
         String drawn = ActionBarStyle.report();
         report.add("action bar: " + drawn);
         check("the action bar draws on its backing", !drawn.equals(before)
-                && drawn.contains("-20 Mana (Instant Transmission)") && !drawn.contains("Defense")
+                && !drawn.contains("Instant Transmission") && !drawn.contains("Defense")
                 && !drawn.contains("1450") && !drawn.contains("1290"));
         context.takeScreenshot("sbu-chat-actionbar");
         statBars(context, world, "");

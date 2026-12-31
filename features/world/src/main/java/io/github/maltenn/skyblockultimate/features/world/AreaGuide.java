@@ -393,7 +393,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private boolean pass(AreaRound all, Vec3 feet, Point led) {
         if (!all.pass(feet, settings.get(GuideLine.RADIUS), led)) return false;
-        if (settings.get(GuideLine.NOTIFY)) alerts.asked(all.goal.name() + (all.left() == 0
+        // The end is always said: the player asked for this round.
+        if (all.left() == 0 || settings.get(GuideLine.NOTIFY)) alerts.asked(all.goal.name() + (all.left() == 0
                 ? done(all) : " " + all.visited() + " of " + all.total), 2);
         return true;
     }

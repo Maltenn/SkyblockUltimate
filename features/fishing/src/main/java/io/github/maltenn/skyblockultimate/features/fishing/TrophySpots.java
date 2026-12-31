@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -85,6 +86,8 @@ public final class TrophySpots implements Feature {
         }
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
         shapes.style(MARK);
+        shapes.meaning(0x7BE87B, Tone.SUCCESS);
+        shapes.meaning(0x7AA2F7, Tone.INFO);
         shapes.category(MarkerLook.HELPERS);
         smoke = new MarkParticles(ctx);
         inRange = ctx.own(values.publish(IN_RANGE));

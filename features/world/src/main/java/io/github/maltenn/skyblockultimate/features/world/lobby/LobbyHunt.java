@@ -118,7 +118,7 @@ public final class LobbyHunt implements Feature {
         card = context.own(values.publish(LobbyCard.CARD));
         context.own(context.service(Hud.class).add(LobbyCard.widget()));
         context.own(this::stop);
-        for (var setting : List.of(MARKERS, MAX_MARKERS, BEAM, LINE)) context.own(settings.onChange(setting, ignored -> step()));
+        for (var setting : List.of(MARKERS, MAX_MARKERS, MARK, BEAM, LINE)) context.own(settings.onChange(setting, ignored -> step()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), LobbyPatterns.PRESENT, m -> found(m.number("found"), m.number("total"))));
         context.own(chat.on(context.featureId(), LobbyPatterns.PRESENT_AGAIN, m -> again()));
@@ -253,6 +253,10 @@ public final class LobbyHunt implements Feature {
             next.add(new Shape.Label(place.center().add(0, 1.2, 0), "Present", COLOR, through, true));
         }
         boolean outside = !aim.equals(target.center());
+        // The way in is no present: an outline there stands for the name when names are off.
+        if (outside && !MarkStyle.named(settings.get(MARK))) {
+            next.add(new Shape.Outline(Box.around(aim, 1, 2), COLOR, false, aim.distanceTo(feet) <= NEAR));
+        }
         if (outside) next.add(new Shape.Label(aim.add(0, 1.7, 0), "Way in", COLOR, aim.distanceTo(feet) <= NEAR, true));
         if (settings.get(BEAM)) next.add(new Shape.Beam(aim, COLOR));
         return List.copyOf(next);
