@@ -97,7 +97,10 @@ public final class MenuValue implements Feature {
                     + (hidden.stream().anyMatch(Line::unknown) ? "+" : ""), ThemeTokens.TEXT_MUTED)));
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
-        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "NPC value" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+        String title = prices.valuation() == Valuation.NPC ? "NPC value" : "Value";
+        // One item: its own row is the total.
+        if (lines.size() == 1 && shown == 1) return Ui.card(Ui.header(title), rows);
+        return Ui.card(Ui.header(null, title, Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
     /** The whole name with its count: a long one takes a second line. */

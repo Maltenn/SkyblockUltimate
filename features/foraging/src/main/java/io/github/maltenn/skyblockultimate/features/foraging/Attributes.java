@@ -376,7 +376,8 @@ public final class Attributes implements Feature {
     private void show(Menu current, Map<Integer, AttributePlan.Row> cards, Map<Integer, SlotDecoration> marks) {
         boolean shift = settings.get(REQUIRE_SHIFT);
         String island = sources();
-        var made = new HoverCards<>(cards, row -> AttributeCard.hover(row, island));
+        boolean ownMenu = page != null;
+        var made = new HoverCards<>(cards, row -> AttributeCard.hover(row, island, ownMenu));
         if (!cards.isEmpty()) views.add(panels.addHover(owner, (shown, item, held) ->
                 current.equals(shown) && (!shift || held) ? made.get(item.slot()) : Element.EMPTY));
         if (!marks.isEmpty()) views.add(overlays.addMenuSlots(owner, (item, shown) -> current.equals(shown)
