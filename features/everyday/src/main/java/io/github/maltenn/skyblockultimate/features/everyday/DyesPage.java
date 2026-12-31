@@ -69,9 +69,14 @@ final class DyesPage implements RankedPage {
         tabs.add(DyeTable.ALL.stream().sorted(Comparator.comparingInt((Dye dye) -> order.indexOf(group(dye)))
                 .thenComparingDouble(this::effort).thenComparing(Dye::name)).map(dye -> row(dye, group(dye))).toList());
         tabs.add(DyeTable.ALL.stream().sorted(Comparator.comparingInt((Dye dye) -> facts.has(dye) ? 1 : 0)
-                .thenComparingDouble(dye -> facts.prices().getOrDefault(dye.id(), Double.MAX_VALUE)).thenComparing(Dye::name))
-                .map(dye -> row(dye, facts.has(dye) ? HAD : facts.prices().containsKey(dye.id()) ? "" : "No price")).toList());
+                .thenComparingDouble(dye -> known(dye) ? facts.prices().get(dye.id()) : Double.MAX_VALUE).thenComparing(Dye::name))
+                .map(dye -> row(dye, facts.has(dye) ? HAD : known(dye) ? "" : "No price")).toList());
         tabs.add(DyeTable.ALL.stream().sorted(Comparator.comparing(Dye::name)).map(dye -> row(dye, "")).toList());
+    }
+
+    /** Without a market the price is not shown, so nothing may be sorted by it either. */
+    private boolean known(Dye dye) {
+        return facts.market() && facts.prices().containsKey(dye.id());
     }
 
     private String group(Dye dye) {

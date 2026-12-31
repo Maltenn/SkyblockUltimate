@@ -2698,7 +2698,8 @@ inventory, wardrobe and bags. Each place says when it was last seen. Rift Storag
 **Verdicts reuse what the mod already says elsewhere**: `ListingPrice` and `SaleFees` for the Auction House, `SellQuote` (with
 `items.bulk_sell.min_gain_percent`) for the Bazaar or an NPC, `SalvageVerdict` with the salvage settings, and what the Museum menu
 showed as missing. The Museum comes before a sale below `items.museum.resale_min`; an armor set only counts when all of
-its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
+its pieces are free, and what all of them bring together is compared with that limit. Only one copy goes to the Museum, a
+soulbound one first. A donated item can never be sold again, so a piece without a known price is *Your call*. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
 
 | Stays in Keep | Your call |
 | --- | --- |
@@ -2707,8 +2708,12 @@ its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesT
 | On the shopping list, or a material any craft on it needs | Three or more pieces of one armor |
 | Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
 | Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
-| Held or worn in the last 30 days of playing, gear in your inventory, consumables | A price that rests on fewer than 3 listings, or 1.5x over the usual one |
+| Held or worn in the last 30 days of playing, gear in your inventory, consumables (also bait, arrow poison and Booster Cookies in sacks and chests) | A price that rests on fewer than 3 listings, or 1.5x over or under the usual one |
 | Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
+
+Salvage goes by what other players pay, on Ironman too, just like the marks in the Salvage menu: a drop that is dear or has no
+price is never called a plain one. One seller's far too low price does not count, the usual price does. The top of the page says when
+prices are missing or old (Bazaar an hour, auctions a day).
 
 Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
 wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
@@ -5554,6 +5559,7 @@ The second way says "Profit up to": it takes hours and others put in better offe
 - An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
 - In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
 
+When the Bazaar prices are an hour old or more, the list is empty and says how old they are.
 With NPC prices (Ironman, Stranded, Bingo) the list is empty and says why: of all recipes only three bring more at an NPC than
 materials from an NPC cost, and those by 27 coins at most. Checked by hand against live prices on 2026-12-31: each of the
 first 30 in every list is really traded every day near the prices used.
