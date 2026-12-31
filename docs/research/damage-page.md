@@ -52,6 +52,29 @@ Terminator in the hand (it divides Crit Chance by four).
   Lion's bonus after a hit taken not at all.
 - **What does less than 0.01% for a million coins** is left out, the same line as in Missing upgrades.
 
+## Staying alive
+
+Added 2026-12-31 for #1731. The last tab asks the same steps another question: how much more effective health, Health × (1 + Defense / 100), in percent.
+
+- **Only with real numbers.** What Defense is worth hangs on both numbers, so without the stats menu there is no list, only the way to it.
+- **What it costs.** Every step also runs through the damage side. More than 0.5% less damage puts it under "Costs damage", also when it is cheap or free, and
+  such a step is never spent from the purse. A gain in damage is said, but does not change the order.
+- **Reforges** are offered three ways: the best basic roll, the stone with the most for the coins and the strongest one, each against the reforge on the piece.
+  In the damage list the job of the piece decides instead ([reforge_jobs.tsv](../../features/items/src/main/resources/data/items/reforge_jobs.tsv)).
+- **Pets** that give percent of the player's own Health or Defense take that part out of the menu's numbers when they go, before the new pet comes.
+  "Not counted" in the details names perks that hang on something nobody reads.
+- **Defense against one kind of mob** (the Resistance attributes) counts in that fight in full and against anything by its share, as with damage.
+- **No other armor and no other weapon.** Which set to wear depends on the set bonus and the fight, and that is not something this formula knows. Nothing is
+  said about Kuudra sets.
+- **Not counted:** true damage (it ignores Defense), healing, absorption, and what happens after a hit. The page says so in its head line.
+- **Checked on paper** with prices of 2026-12-31 for a player with 1,420 Health and 670 Defense and one with 3,220 and 1,020, in three fights. Hot Potato Books,
+  the Refrigerate enchantment and one reforge came first; Heavy and Giant on Fierce armor cost about 40% damage for 40 to 50% more effective health and
+  stand apart. More of the same stat is worth less to the second player, as it should be.
+- **Found on the way:** the Zombie pet's damage only counts against zombies, so it is now for Revenant alone.
+
+Sources: Health and Defense tiles of the live recording of 2026-12-14; attributes from the recorded Attribute Menu and NotEnoughUpdates-REPO (MIT); skill rewards
+from its `constants/bonuses.json`; pets as above, second table in the builder.
+
 ## Checked by playing on paper
 
 Prices of 2026-12-30. Seven players: an Aspect of the End with nothing else, an Aspect of the Dragons, a Giant Cleaver with Shadow Assassin, a Voidedge

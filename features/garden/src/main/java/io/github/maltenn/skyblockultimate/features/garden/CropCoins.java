@@ -15,10 +15,11 @@ final class CropCoins {
 
     /**
      * @param income the tracker with the last split per crop, whose crop part is priced again
-     * @param includeEstimated also crops this player has not farmed yet, at a default pace
+     * @param includeEstimated also crops this player has not farmed yet, at a guessed pace
+     * @param pace that guess
      */
     static List<Row> rank(Map<String, Long> rates, Tracker income, Prices prices, String source,
-                          boolean includeEstimated) {
+                          boolean includeEstimated, CropPace pace) {
         List<Row> rows = new ArrayList<>();
         for (var entry : MilestoneTable.CROPS.entrySet()) {
             String crop = entry.getKey();
@@ -27,7 +28,7 @@ final class CropCoins {
             if (estimated && !includeEstimated) continue;
             var price = FarmingRate.price(prices, FarmTime.itemId(crop), source);
             if (price.isEmpty() || price.getAsDouble() <= 0) continue;
-            double coins = (estimated ? CropRanking.defaultRate(entry.getValue()) : rate) * price.getAsDouble();
+            double coins = (estimated ? pace.guess(crop) : rate) * price.getAsDouble();
             if (!estimated) {
                 var split = IncomeReadings.last(income, crop, source).orElse(null);
                 if (split == null) estimated = true;

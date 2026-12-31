@@ -132,7 +132,7 @@
   "skyblockultimate.setting.mining.forge_timing.wait": "Say when waiting for Cole pays",
   "skyblockultimate.feature.mining.forge.words": "dwarven slots gemstone drill refined diamond titanium cooldown reminder process how long does my forge take profit best what to make coins per hour free slot",
   "skyblockultimate.setting.mining.forge.advice": "Best job for an open slot",
-  "skyblockultimate.setting.mining.forge.advice.desc": "Coins an hour, sold at once. Details key: more jobs. A job with an unknown price is left out.",
+  "skyblockultimate.setting.mining.forge.advice.desc": "Coins an hour, sold at once, with the time a finished job usually waits for you. Details key: more jobs.",
   "skyblockultimate.setting.mining.forge.go": "Command in the alert",
   "skyblockultimate.setting.mining.forge.go.desc": "The warp needs its travel scroll. Fred is named only if he is one of your contacts.",
   "skyblockultimate.choice.mining.forge.go.auto": "Call Fred",

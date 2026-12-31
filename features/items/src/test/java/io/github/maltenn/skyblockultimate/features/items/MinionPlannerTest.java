@@ -227,6 +227,78 @@ class MinionPlannerTest {
         assertEquals(List.of("Wiki"), page.actions("unknown:SVEN_GENERATOR").stream().map(RankedPage.Action::label).toList());
     }
 
+    /**
+     * An NPC sells logs at 5 coins: 64 are a Small Storage for 320, and eight enchanted ones more a Medium one for 6,720.
+     * Tier IV with its 9 slots keeps 384 + 576 cobblestone a week, 960 x 3 / 7 = 411.4 a day.
+     */
+    @Test
+    void aStorageChestIsSuggestedWhenItPays() {
+        setup("none", "auto");
+        // A Super Compactor would make a week fit, for 138k.
+        run("minions 7d 20k");
+        var row = row(MinionPage.COINS, COBBLESTONE);
+        assertTrue(row.note().startsWith("Medium Storage · full in "), row.note());
+        assertEquals("+411.4/day", row.gain());
+        assertTrue(details(COBBLESTONE).contains("Medium Storage : 6.7k"), details(COBBLESTONE).toString());
+        // Every tier is shown with the chest: 64 + 576 cobblestone a week at Tier I.
+        assertTrue(details(COBBLESTONE).stream().anyMatch(line -> line.startsWith("I : 274.3 ")), details(COBBLESTONE).toString());
+        // The Medium one is beyond this budget.
+        run("minions 5k");
+        assertTrue(row(MinionPage.COINS, COBBLESTONE).note().startsWith("Small Storage"), row(MinionPage.COINS, COBBLESTONE).note());
+        // A player who wants no upgrades hears of none.
+        setup("none", "none");
+        assertFalse(row(MinionPage.COINS, COBBLESTONE).note().contains("Storage"));
+        // With a compactor a day fits, so no chest is worth its price.
+        setup("lava", "auto");
+        run("minions 1d 100m");
+        assertFalse(row(MinionPage.COINS, COBBLESTONE).note().contains("Storage"), row(MinionPage.COINS, COBBLESTONE).note());
+    }
+
+    @Test
+    void theChestAMinionHasIsCounted() {
+        setup("none", "none");
+        run("minions 7d");
+        // Every coin of Tier I by hand: 64 cobblestone a week.
+        assertTrue(details(COBBLESTONE).stream().anyMatch(line -> line.startsWith("I : 27.4 ")), details(COBBLESTONE).toString());
+        place(new PlacedMinion.Beside(2, 9, 1), 1);
+        // One never looked into says nothing.
+        place(PlacedMinion.Beside.CLOSED, 5);
+        page.version();
+        assertTrue(details(COBBLESTONE).stream().anyMatch(line -> line.startsWith("I : 274.3 ")), details(COBBLESTONE).toString());
+        assertTrue(details(COBBLESTONE).contains("Your Medium Storage : counted"), details(COBBLESTONE).toString());
+        assertFalse(row(MinionPage.COINS, COBBLESTONE).note().contains("Storage"), "nothing to buy");
+        // With another one that has no chest, that is true for only some of them.
+        place(PlacedMinion.Beside.NOTHING, 9);
+        page.version();
+        assertTrue(details(COBBLESTONE).stream().anyMatch(line -> line.startsWith("I : 27.4 ")), details(COBBLESTONE).toString());
+    }
+
+    private void place(PlacedMinion.Beside chest, int x) {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("items.minion_storage"));
+        var line = new PlacedMinion(new io.github.maltenn.skyblockultimate.api.world.Vec3(x, 100, 1), "Cobblestone Minion", 1, true,
+                1, 0, 0, chest, PlacedMinion.NONE, 0).encode();
+        tracker.setLabel("placed", tracker.label("placed").map(old -> old + "\n" + line).orElse(line));
+    }
+
+    @Test
+    void theInfernoMinionIsNamedForWhoCanUseIt() {
+        run("minions");
+        assertFalse(page.rows(MinionPage.COINS).stream().anyMatch(row -> row.name().equals("Inferno Minion")), "not for a new player");
+        try (var progress = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class).publish(PlayerProgress.VALUE)) {
+            progress.set(new PlayerProgress(Map.of(), Set.of(), Map.of("Blaze", 2)));
+            page.version();
+            assertFalse(page.rows(MinionPage.COINS).stream().anyMatch(row -> row.name().equals("Inferno Minion")));
+            progress.set(new PlayerProgress(Map.of(), Set.of(), Map.of("Blaze", 3)));
+            page.version();
+            var row = row(MinionPage.COINS, "unknown:INFERNO_GENERATOR");
+            assertEquals("Not ranked", row.group());
+            assertEquals("Fuel decides: see its menu", row.note());
+            assertEquals("", row.gain());
+            assertTrue(details("unknown:INFERNO_GENERATOR").stream().anyMatch(line -> line.contains("Open one on your island")),
+                    details("unknown:INFERNO_GENERATOR").toString());
+        }
+    }
+
     @Test
     void theFirstSnowMinionIsNoCraft() {
         game.prices().bazaar("ENCHANTED_SNOW_BLOCK", 2_000, 1_600).bazaar("SNOW_BLOCK", 12, 8).bazaar("SNOW_BALL", 3, 2);

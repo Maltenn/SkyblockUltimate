@@ -16,19 +16,27 @@ import java.util.regex.Pattern;
 
 /**
  * What a free Forge slot could earn: the best jobs by coins an hour, and the one that earns most in one run.
+ * A finished job keeps its slot until the player comes, so that time counts as part of every job.
  *
  * <p>At the market the material is bought and the product sold at once, after tax. With NPC prices it is what the
  * product sells for more than its material would. A job with any price unknown is left out, never guessed.
+ *
+ * @param idle seconds a finished job is counted to wait
  */
-record ForgeAdvice(List<Job> best, Job longRun) {
+record ForgeAdvice(List<Job> best, Job longRun, long idle) {
     /** @param need the Heart of the Mountain tier it asks for while the player's own is not known, else 0 */
     record Job(String name, double profit, long seconds, long need) {
-        double hourly() {
-            return profit * 3600 / seconds;
-        }
+        /** @param wait seconds the finished job lies in its slot */
+        double hourly(long wait) { return profit * 3600 / (seconds + wait); }
+
+        double hourly() { return hourly(0); }
     }
 
-    static final ForgeAdvice NONE = new ForgeAdvice(List.of(), null);
+    static final ForgeAdvice NONE = new ForgeAdvice(List.of(), null, 0);
+    /** Somebody who looks in twice a day finds a job that ended about 6 hours ago. Until we have seen the player's own habit. */
+    static final long USUAL_WAIT = 6 * 3600;
+    /** Jobs taken out until the habit counts. */
+    static final int SEEN = 3;
     private static final int SHOWN = 3;
     /** Nobody comes back every 30 seconds, so an hourly figure for those jobs would be a wish. */
     static final long SHORTEST = 30 * 60;
@@ -42,12 +50,24 @@ record ForgeAdvice(List<Job> best, Job longRun) {
         best = List.copyOf(best);
     }
 
+    /** The habit out of the last waits, in seconds. The middle one: a week away says nothing about the other days. */
+    static long wait(List<Long> waits) {
+        if (waits.size() < SEEN) return USUAL_WAIT;
+        return waits.stream().sorted().skip((waits.size() - 1) / 2).findFirst().orElseThrow();
+    }
+
+    /** By the clock alone, for a player who stands beside the Forge. */
+    static ForgeAdvice of(Collection<Recipe> recipes, Prices prices, double kept, OptionalLong tier, double speed) {
+        return of(recipes, prices, kept, tier, speed, 0);
+    }
+
     /**
      * @param kept the part of a Bazaar sale that is left after tax
      * @param tier the player's Heart of the Mountain tier, empty while unknown
      * @param speed the part of a job's time that is left with the player's speedups
+     * @param wait seconds until the player takes a finished job out
      */
-    static ForgeAdvice of(Collection<Recipe> recipes, Prices prices, double kept, OptionalLong tier, double speed) {
+    static ForgeAdvice of(Collection<Recipe> recipes, Prices prices, double kept, OptionalLong tier, double speed, long wait) {
         record Found(Job job, String output) {}
         List<Found> found = new ArrayList<>();
         for (Recipe recipe : recipes) {
@@ -64,12 +84,12 @@ record ForgeAdvice(List<Job> best, Job longRun) {
         }
         boolean npc = prices.valuation() == Valuation.NPC;
         // The books are unpacked one by one, so only the leading jobs ask for theirs.
-        found.sort(Comparator.comparingDouble((Found f) -> f.job.hourly()).reversed());
+        found.sort(Comparator.comparingDouble((Found f) -> f.job.hourly(wait)).reversed());
         List<Job> best = found.stream().filter(f -> npc || sells(prices, f.output)).limit(SHOWN).map(Found::job).toList();
         if (best.isEmpty()) return NONE;
         found.sort(Comparator.comparingDouble((Found f) -> f.job.profit()).reversed());
         Job run = found.stream().filter(f -> npc || sells(prices, f.output)).findFirst().map(Found::job).orElseThrow();
-        return new ForgeAdvice(best, run);
+        return new ForgeAdvice(best, run, wait);
     }
 
     private static boolean sells(Prices prices, String id) {

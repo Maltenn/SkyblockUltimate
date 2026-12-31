@@ -985,8 +985,10 @@ your current crop if ranked lower. **Contest** marks crops in the next Jacob's c
 **All crops maxed** refers only to known crops. With no known totals the card stays hidden.
 
 `garden.best_crop` uses the identified profile's totals and last saved 30-second rates from
-`garden.farming`. **~** means the rate defaults to 2,400 times that crop's tier-one requirement
-per hour. Turn off `include_estimated` to compare measured crops only.
+`garden.farming`. **~** means you never farmed that crop and the rate is a guess (`CropPace`, #1732): 20 blocks a second at your Farming
+Fortune for it, times the share of that pace you reach with the crops you do farm (the middle one, at most all of it). Without a read fortune it
+is the pace at none, 2,400 times the crop's tier-one requirement per hour, so it stays low for good gear. A tool you do not hold yet is not
+in the fortune. Turn off `include_estimated` to compare measured crops only.
 
 - Set `mode` to `garden_xp` (default) for the most Garden XP per hour, `next_tier` for the
   shortest ETA or `coins` for the most coins per hour. A click on the panel's title goes through
@@ -999,7 +1001,7 @@ per hour. Turn off `include_estimated` to compare measured crops only.
 
 Coins per hour uses your last measured pace and the split saved with it (seeds, Bountiful, mushrooms,
 rare crops, less the replanting), with the crop itself at today's price from the chosen source. A crop you
-never farmed counts its plain crops alone at the default pace and says **est.** Without any price the order
+never farmed counts its plain crops alone at the guessed pace and says **~**. Without any price the order
 is the one by next tier. Maxed crops stay in this list. `garden.best_crop_coins_per_hour` is the leader's.
 
 Each crop in the **Crop Milestones** menu says how many crops, and how much farming at your own pace, are

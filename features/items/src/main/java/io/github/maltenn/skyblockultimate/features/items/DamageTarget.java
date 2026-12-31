@@ -8,14 +8,15 @@ import java.util.Set;
 
 /**
  * What the player fights. It decides whether an enchantment or an attribute against one kind of mob counts.
- * The mob types are those the game shows on the name tags (Minecraft Wiki, Mob Types, checked 2026-12-30).
+ * The mob types are those the game shows on the name tags (Minecraft Wiki, Mob Types, checked 2026-12-30), and two
+ * narrower ones that perks of pets name: zombies and wolves.
  */
 enum DamageTarget {
     ANYTHING("Anything", Map.of(), 0),
     CATACOMBS("Catacombs", Map.of("undead", .7, "skeletal", .4, "wither", .2), .3),
-    UNDEAD("Revenant", Map.of("undead", 1.0), 1),
+    UNDEAD("Revenant", Map.of("undead", 1.0, "zombies", 1.0), 1),
     SPIDERS("Tarantula", Map.of("arthropod", 1.0), 1),
-    WOLVES("Sven", Map.of("animal", 1.0), 1),
+    WOLVES("Sven", Map.of("animal", 1.0, "wolves", 1.0), 1),
     ENDER("Voidgloom", Map.of("ender", 1.0), 1),
     BLAZES("Inferno", Map.of("infernal", 1.0), 1),
     KUUDRA("Kuudra", Map.of("infernal", 1.0, "cubic", 1.0), 1),

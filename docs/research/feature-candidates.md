@@ -1,6 +1,6 @@
 # Feature candidates
 
-Questions players still answer with websites and forum threads. First pass 2026-12-30, second pass 2026-12-31. Take the next from the top of the open list; mark it here when it is done.
+Questions players still answer with websites and forum threads. First pass 2026-12-30, second and third pass 2026-12-31 (the third played sessions on paper with our 50 guides). Take the next from the top of the open list; mark it here when it is done.
 
 **How to read this**
 - Order: (players helped x how much) against effort. S = up to a day, M = a few days (rough size, not measured).
@@ -12,21 +12,43 @@ Questions players still answer with websites and forum threads. First pass 2026-
 
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
+| 19 | RNG meter: which drop to choose | every slayer player from Tier III on | S to M | none for slayers |
 | 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
+| 21 | Greenhouse: what to grow | Garden players with a Greenhouse | M to L | partly, not recorded |
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
-| 16 | Two mods, one card | everybody who tries us beside SkyHanni or Skyblocker | S to M | none |
-| 17 | Fishing: the way to both caps | fishers from the first good rod on | M | one stat page proven, one not |
+| 17 | Fishing: the way to both caps, steps 1 to 4 | fishers from the first good rod on | M | the page with the sources is not proven |
 | 6 | Cheapest next SkyBlock Levels | everybody | M | none; **waits for Lucas** |
 | 12 | 0.28 leftovers | Slayer players | S | yes, not proven |
 | 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
 | 7 | What changed while you were away | returning players | S to M, plus upkeep | none; weak |
 
-13 and 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 has thinner evidence.
+13, 15 and 21 wait for a recording. The [weak spots](#weak-spots-in-what-we-have) below are small and may be worth more than anything from 13 on.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 18 what happened to my item (#1727). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 19 for slayers (#1730; the other meters in its step 5 are open), 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728), 20 staying alive (#1731, [how](damage-page.md#staying-alive)). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
+
+### 19. RNG meter: which drop to choose
+
+- **Evidence:** our own guides, no thread found that asks. A target's chance rises from 1x to 3x while the meter fills, then the drop is certain ([guide](../game/guides/magic-find-pet-growth.md)). By [our sums](../game/guides/making-money.md) the meter adds about 36k coins per Revenant V, 61k per Sven V and 81k per Tarantula V, often as much as the boss itself, but only with the right target. The player has to compare every price with every XP goal by hand.
+- **We have:** progress, price of the chosen drop, bosses left and a reminder when none is chosen (`SlayerRng`, `RngMeter`). Nothing compares the drops. In our notes no other mod does either.
+- **Build:**
+  1. Beside the open meter page, the drops by coins per meter XP: price after fees, divided by the XP goal.
+  2. For the best few: bosses to a certain drop, at the XP your last boss gave.
+  3. A drop without a price or a real market says so and is not ranked.
+  4. On Ironman no coins: only the bosses to each drop.
+  5. Later: Experimentation Table, Crystal Nucleus and Frozen Corpses. The Catacombs meter belongs to dungeons.
+- **Text:** the slayer page is proven (title, `Slayer XP: x/y`, `Click to select!`, `SELECTED`), the title of the experiments page is seen in another mod, the pages for Nucleus and corpses are not recorded. The page is read as it stands, so drops it does not offer are never named.
+- **Risk:** rules: none, it shows and the player clicks. How Magic Find and the meter work together is marked unsure in our guide: rank without it. The Wolf meter was off after 0.28 and is very likely back.
+
+### 21. Greenhouse: what to grow
+
+- **Evidence:** our [Greenhouse guide](../game/guides/greenhouse.md) sends players to outside planners, and by its sums a good Greenhouse makes 22M to 42M a day. A [new farmer](https://hypixel.net/threads/looking-to-get-into-farming.6185620/) (Dec 2026) asks what pests, Greenhouse and crops earn; the only answer is links to a website. [SkyMutations](https://skymutations.eu/greenhouse) does costs and layouts.
+- **We have:** 40 mutations with their recipes (`MutationTable`, `/sbu mutation`), pasted layouts (`GreenhouseLayout`), growth timers, Farming Fortune. `BestCrop` ranks plain crops only. Nothing ranks mutations.
+- **Build:** coins per day for each mutation at your own fortune and at how often you visit; what to keep for the next recipe; the cheapest missing analyses to the next DNA milestone. No layout maker.
+- **Text:** no recording shows a Greenhouse with crops, and the list of analyzed crops is not proven. Record first.
+- **Risk:** rules: none. The outside planners state no licence: ideas only, no layouts or tables. Hypixel changes these numbers often, so coins per harvest belong in the live data.
 
 ### 13. HotM tree for the job
 
@@ -55,34 +77,13 @@ Questions players still answer with websites and forum threads. First pass 2026-
 - **Text:** the title and size of one song are proven. How the notes move, their materials and the lines for hit and miss are **not**: one recorded song settles it, so record before building.
 - **Risk:** rules: it stays on our own screen. In the real menu no timing aid, no key that plays, no hint when to click. A lagging try gives gaps: mark a part as "not seen yet" until a later try fills it.
 
-### 16. Two mods, one card
-
-- **Evidence:** about five people in [December 2024](https://hypixel.net/threads/5812361/), and in [October 2026](https://hypixel.net/threads/6166799/) a player with two visitor lists who could not tell whose the second was. Most people who try us will already run SkyHanni or Skyblocker.
-- **We have:** diagnostics list the installed mods (`DiagnosticsGather`), key conflicts are known (`AddonKeys`), and `/sbu settings` finds features under other mods' words. Nothing compares what is shown.
-- **Build:**
-  1. A table of ours: our feature, their mod, the name of their setting, and whether both draw or both hide.
-  2. One chat line the first time such a mod is found, never again: "SkyHanni also shows 14 things we show. /sbu overlap".
-  3. That page lists them; each row has **Ours**, **Both** and where to turn theirs off.
-  4. "Turn ours off for all of these" in one press, with Undo.
-  5. A short mark in the HUD editor on cards that have a twin.
-- **Text:** none.
-- **Risk:** whether their feature is on is only known if we read their settings file; without that say "can also show". Never change another mod's settings. The table needs a look at each of their releases, so keep it to the 20 to 30 visible ones, in the live data.
-
 ### 17. Fishing: the way to both caps
 
-- **Evidence:** [July 2026](https://hypixel.net/threads/fishing-leveling.6128231/): how to reach 300 Fishing Speed and 100 Sea Creature Chance in reasonable time (replies could not be read). In a [thread of 30 December](https://hypixel.net/threads/anything-i-can-be-reccomended-to-do-pretty-lost.6187632/) the advice is to cap both first, for about 350M (their number). Thin, but both caps are the first goal in every fishing guide.
-- **We have:** a tip when Fishing Speed is over the cap (`SpeedCap`), rod parts, and gain per coin for each piece in Missing upgrades (`UpgradeWorth`), which does not know the caps: speed past the cap still counts as gain. The Garden has the full answer for its stat (`garden.fortune`); fishing has nothing like it.
-- **Build:**
-  1. Both stats against the cap of this island, by source: skill, rod, parts, armor, pet, bait, accessories, shards.
-  2. What you wear against what the best set in your wardrobe and storage would give.
-  3. The cheapest steps to each cap through `UpgradeWorth`, as a set and not one by one.
-  4. Where speed is over the cap: what to trade for Sea Creature Chance.
-  5. Fix Missing upgrades on the way: no gain past the cap.
-- **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
-- **Built (2026-12-31, #1728):** step 5, for every capped stat ([how](upgrade-value.md#how-it-is-worked-out)). Correction to **Text** above: Stats & Equipment does show Sea Creature Chance (`27.8%`), so both
-  totals are proven; only its own page with the sources is not. Steps 1 to 4 are left: there is no proven list by source, the stats of a stored set without its set bonus would be a guess, and a set of steps
-  to a cap needs one search over all pieces. The tip of `SpeedCap` covers step 4 in one line.
-- **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
+- **Evidence:** [July 2026](https://hypixel.net/threads/fishing-leveling.6128231/): how to reach 300 Fishing Speed and 100 Sea Creature Chance (replies could not be read). In a [thread of 30 December](https://hypixel.net/threads/anything-i-can-be-reccomended-to-do-pretty-lost.6187632/) the advice is to cap both first, for about 350M (their number). Thin.
+- **We have:** a tip over the cap (`SpeedCap`) and no gain past a cap in Missing upgrades (#1728, [how](upgrade-value.md#how-it-is-worked-out)).
+- **Left:** both stats by source, worn against the best stored set, the cheapest set of steps to each cap.
+- **Text:** both totals are proven, the page with the sources of Sea Creature Chance is not.
+- **Risk:** the stats of a stored set without its set bonus would be a guess, and a set of steps needs one search over all pieces. Bait, weather and hotspots count apart.
 
 ### 6. Cheapest next SkyBlock Levels
 
@@ -143,6 +144,15 @@ Questions players still answer with websites and forum threads. First pass 2026-
 
 ---
 
+## Weak spots in what we have
+
+Found by reading the code on 2026-12-31, none of it played or tested.
+
+| Where | What goes wrong |
+| --- | --- |
+| `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
+| The same odds | The log and the recipe book say from which tier a slayer drop comes and that Tier V needs Slayer 7 (#1732). The level of each single drop is still missing: our tables do not have it |
+
 ## Watch, do not build yet
 
 [Hypixel's recap and roadmap](https://hypixel.net/threads/hypixel-skyblock-2026-recap.6179248/) (2026-12-25) names for the first quarter of 2027: **Mobdoku** (daily puzzle, a solver would be a clear win), **Skeleton Slayer** and **Pale Citadel**. None is in our code and no text exists. Best preparation: a silent recording on the alpha network the day each one appears.
@@ -164,12 +174,17 @@ Questions players still answer with websites and forum threads. First pass 2026-
 - **Backup against a wiped profile:** repliers in [the thread](https://hypixel.net/threads/my-profile-is-wiped-and-i-dont-know-why.6165709/) think of a stolen account. A record brings nothing back.
 - **Gambling helmet ledger:** `HelmetLedger` has it.
 
+- **Magic Find or Tracking on the Beacon, tier lists of [rod parts](https://hypixel.net/threads/rod-part-tier-list.6185533/) and [shards](https://hypixel.net/threads/is-there-a-tierlist-of-shards.6185395/):** answered in one sentence, or opinions.
+- **Overpriced BIN** ([200M lost](https://hypixel.net/threads/fell-for-the-oldest-trick-in-the-book-200mil-gone.6185264/), Dec 2026): the buy button says it (#1685).
+- **Wishing Compass that "fails"** ([thread](https://hypixel.net/threads/wishing-compass-experience-is-worse-than-ancient-torture.6185672/)): `WishingCompass` already names Odawa or King Yolkar when the key or scent is missing.
+
 ## Worth knowing
 
 A [thread of 22 December](https://hypixel.net/threads/can-we-finally-get-a-clear-ruleset-for-what-skyblock-mods-are-allowed-to-do.6185305/) (13 repliers, no staff answer) asks for clear mod rules. Named as doubtful: marking the hidden wolf of Sven Tier V, starred mobs through walls, spawn alerts for rare sea creatures behind walls. Our rule is that marks on mobs stay behind walls; this pass did not check each feature against the thread.
 
 ## Not checked
 
+- Third pass: about 40 pages of hypixel.net from 20 to 31 December. Not readable: 6186585 (ghosts for powder), the community help forum. skylayouts.io refuses robots and was not read. Whether other mods rank meter drops today was not looked up, only our notes.
 - Second pass: 45 pages opened, 41 readable, through a tool that summarizes. Lists of threads were stored copies of October and of the last days of December. A search result counts as "a thread exists", not as read.
 - Not readable: the 0.28 patch thread (our guides have the patch), 6172525 (shards on Ironman), 6139763 (Hunting XP), the forum for suggestions, and the replies of 6128231. From the first pass: 6127931, 5645990, 6015295, 6098433.
 - Not opened: 5958578, 6114630, 5523101, 6020611 (fishing help), 5954141 (shard wishes), 6175912 (sea creatures). Read now with no new wish: 6142300, 6152197, 6128157, 6125908.

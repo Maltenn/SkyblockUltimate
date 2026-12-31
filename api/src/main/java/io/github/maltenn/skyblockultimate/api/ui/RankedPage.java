@@ -92,6 +92,11 @@ public interface RankedPage {
         return List.of();
     }
 
+    /** The same for one tab, where a view needs lines of its own. */
+    default List<Element> summary(int tab) {
+        return summary();
+    }
+
     /** Views of the list. Fewer than two show no tabs. */
     default List<String> tabs() {
         return List.of();

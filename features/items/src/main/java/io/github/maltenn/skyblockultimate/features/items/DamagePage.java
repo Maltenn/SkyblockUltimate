@@ -22,7 +22,11 @@ import java.util.Optional;
 /** What {@code /sbu damage} shows. Worked out when it opens and when something it counts changes under it. */
 final class DamagePage implements RankedPage {
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
-    private static final List<String> TABS = List.of("All", "Gear", "Attributes", "Accessory Power", "Pets", "Other");
+    private static final List<String> TABS = List.of("All", "Gear", "Attributes", "Accessory Power", "Pets", "Other", "Stay alive");
+    private static final int ALIVE = TABS.size() - 1;
+    /** In front of the ids of that view: a step can stand in both. */
+    private static final String ID = "alive/";
+    private static final String STATS = "Open /equipment with nothing in your hand";
     private static final long OLD = 14 * 24 * 3_600_000L;
 
     private final DamageUpgrades damage;
@@ -30,6 +34,9 @@ final class DamagePage implements RankedPage {
     private final Prices prices;
     private DamageInput player;
     private DamagePlan plan = DamagePlan.NONE;
+    /** Worked out when somebody looks at that view, {@code null} until then, empty without the player's Health. */
+    private Optional<DamagePlan> alive;
+    private boolean startAlive;
     private long worked = -1;
     private long shown;
     private Valuation valuation;
@@ -40,7 +47,8 @@ final class DamagePage implements RankedPage {
         this.prices = prices;
     }
 
-    void begin() {
+    void begin(boolean stayAlive) {
+        startAlive = stayAlive;
         worked = -1;
     }
 
@@ -50,7 +58,20 @@ final class DamagePage implements RankedPage {
         valuation = prices.valuation();
         player = damage.input();
         plan = damage.plan(player);
+        alive = null;
         shown++;
+    }
+
+    /** The one for staying alive, with nothing in it until the player's Health is known. */
+    private DamagePlan alive() {
+        work();
+        if (alive == null) alive = damage.alive(player);
+        return alive.orElse(DamagePlan.NONE);
+    }
+
+    @Override
+    public int startTab() {
+        return startAlive ? ALIVE : 0;
     }
 
     @Override
@@ -77,18 +98,29 @@ final class DamagePage implements RankedPage {
 
     @Override
     public List<Element> summary() {
+        return summary(0);
+    }
+
+    @Override
+    public List<Element> summary(int tab) {
+        var plan = tab == ALIVE ? alive() : this.plan;
         work();
         var out = new ArrayList<Element>();
         // One thing to do at a time, the one that changes the numbers most.
         var unread = damage.unread(player);
+        if (tab == ALIVE && !plan.alive()) {
+            out.add(Ui.row("Your Health is not known yet", STATS, Tone.WARNING));
+            return out;
+        }
         if (!unread.isEmpty()) {
             out.add(Ui.row("For better numbers", unread.getFirst(), Tone.WARNING));
         } else {
             player.body().filter(body -> damage.now() - body.at() > OLD)
                     .ifPresent(body -> out.add(Ui.row("Your stats are " + (damage.now() - body.at()) / (OLD / 14) + " days old",
-                            "Open /equipment with nothing in your hand")));
+                            STATS)));
         }
-        if (player.weapon() != null) out.add(Ui.row(unread.isEmpty() ? "Counted with" : "Guessed with", counted()));
+        if (player.weapon() != null) out.add(Ui.row(unread.isEmpty() ? "Counted with" : "Guessed with", tab == ALIVE ? counted(plan) : counted()));
+        if (tab == ALIVE) out.add(Ui.hint("Not counted: true damage, healing, other armor"));
         if (plan.steps().isEmpty()) return out;
         var can = plan.affordable(damage.purse());
         if (valuation == Valuation.MARKET && !can.isEmpty()) {
@@ -96,6 +128,13 @@ final class DamagePage implements RankedPage {
                     + percent(plan.together(can))));
         }
         return out;
+    }
+
+    private static String counted(DamagePlan plan) {
+        var stats = plan.model().stats();
+        double ward = stats.getOrDefault("ward", 0.0);
+        return whole(stats, "health") + " Health, " + whole(stats, "defense") + " Defense"
+                + (ward >= 1 ? ", " + whole(stats, "ward") + " more against them" : "");
     }
 
     /** The numbers a player can compare with their own menu. */
@@ -127,8 +166,9 @@ final class DamagePage implements RankedPage {
 
     @Override
     public List<Row> rows(int tab) {
+        if (tab == ALIVE) return alive().steps().stream().map(step -> row(step, true)).toList();
         work();
-        return plan.steps().stream().filter(step -> on(step.source(), tab)).map(this::row).toList();
+        return plan.steps().stream().filter(step -> on(step.source(), tab)).map(step -> row(step, false)).toList();
     }
 
     private static boolean on(Source source, int tab) {
@@ -142,19 +182,29 @@ final class DamagePage implements RankedPage {
         };
     }
 
-    private Row row(Step step) {
-        return new Row(step.id(), step.icon(), step.name(), ThemeTokens.TEXT, step.place(), percent(step.percent()), price(step),
+    private Row row(Step step, boolean stays) {
+        boolean hits = stays && Math.abs(step.damage()) >= LEAST;
+        return new Row(stays ? ID + step.id() : step.id(), step.icon(), step.name(), ThemeTokens.TEXT,
+                hits ? percent(step.damage()) + " damage, " + lower(step.place()) : step.place(), percent(step.percent()), price(step),
                 step.kind() == Kind.LATER ? State.MISSING : step.unsure() ? State.UNKNOWN : State.READY,
                 // Without a market nothing has a price: then the order is by damage alone.
-                step.kind() == Kind.UNPRICED && valuation != Valuation.MARKET ? "Most damage first" : step.kind().label);
+                step.kind() == Kind.UNPRICED && valuation != Valuation.MARKET ? (stays ? "Most effective health first" : "Most damage first") : step.kind().label);
+    }
+
+    /** Less than this rounds to nothing. */
+    private static final double LEAST = .05;
+
+    /** "On 4 pieces" goes on in lower case, a name of an item does not. */
+    private static String lower(String place) {
+        return place.startsWith("On ") || place.startsWith("For ") ? Character.toLowerCase(place.charAt(0)) + place.substring(1) : place;
     }
 
     private static String percent(double percent) {
-        return "+" + UpgradeWorth.percent(percent) + "%";
+        return (percent < 0 ? "−" : "+") + UpgradeWorth.percent(Math.abs(percent)) + "%";
     }
 
     private String price(Step step) {
-        if (step.kind() == Kind.FREE) return "Free";
+        if (step.kind() == Kind.FREE || step.kind() == Kind.TRADE && step.coins().orElse(1) == 0) return "Free";
         if (step.kind() == Kind.PLAY) return "";
         return step.coins().isPresent() ? Format.coins(step.coins().getAsDouble()) : valuation == Valuation.MARKET ? "No price" : "";
     }
@@ -163,6 +213,7 @@ final class DamagePage implements RankedPage {
     public String nothing(int tab) {
         work();
         if (player.weapon() == null) return "Hold your weapon once";
+        if (tab == ALIVE) return alive().alive() ? "Nothing worth its price" : STATS;
         return switch (tab) {
             case 2 -> player.attributes().isEmpty() ? damage.attributes() ? "Open the Attribute Menu once" : DamageUpgrades.TURN_ON : "Nothing worth its price";
             case 3 -> player.accessories().power() <= 0 ? "Open your Accessory Bag once" : "Nothing worth its price";
@@ -173,7 +224,9 @@ final class DamagePage implements RankedPage {
     }
 
     private Optional<Step> step(String id) {
-        return plan.steps().stream().filter(step -> step.id().equals(id)).findFirst();
+        boolean stays = id.startsWith(ID);
+        String own = stays ? id.substring(ID.length()) : id;
+        return (stays ? alive() : plan).steps().stream().filter(step -> step.id().equals(own)).findFirst();
     }
 
     @Override
@@ -184,7 +237,17 @@ final class DamagePage implements RankedPage {
         var out = new ArrayList<Element>();
         out.add(Ui.header(step.icon(), step.name(), Element.EMPTY));
         out.add(Ui.hint(step.place()));
-        out.add(Ui.keyRow("Damage", percent(step.percent())));
+        if (id.startsWith(ID)) {
+            out.add(Ui.keyRow("Effective health", percent(step.percent())));
+            if (Math.abs(step.damage()) >= LEAST) {
+                out.add(Ui.row("Damage", percent(step.damage()), step.damage() < 0 ? Tone.DANGER : Tone.SUCCESS));
+            }
+            plain(out, step, "health", "Health");
+            plain(out, step, "defense", "Defense");
+            plain(out, step, "ward", "Defense against them");
+        } else {
+            out.add(Ui.keyRow("Damage", percent(step.percent())));
+        }
         String price = price(step);
         if (!price.isEmpty()) out.add(Ui.row("Price", price));
         for (String line : step.more()) out.add(Ui.line(line));
@@ -196,6 +259,11 @@ final class DamagePage implements RankedPage {
                     out.add(Ui.itemRow(part.getKey(), name(part.getKey()), "×" + ShoppingListCard.count(part.getValue()))));
         }
         return out;
+    }
+
+    private static void plain(List<Element> out, Step step, String stat, String name) {
+        long more = Math.round(step.stats().getOrDefault(stat, 0.0));
+        if (more != 0) out.add(Ui.row(name, (more < 0 ? "−" : "+") + Essence.number(Math.abs(more))));
     }
 
     /** Another weapon that brings more for the coins makes upgrades on this one a waste. */

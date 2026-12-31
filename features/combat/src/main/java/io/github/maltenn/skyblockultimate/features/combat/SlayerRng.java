@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -25,8 +27,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -99,6 +103,7 @@ final class SlayerRng {
     private final InstantSource clock;
     private final Prices prices;
     private final Alerts alerts;
+    private final Tracker kills;
     private final Triggers triggers;
     private final ValuePublisher<Double> percent;
     private final ValuePublisher<Long> left;
@@ -111,6 +116,10 @@ final class SlayerRng {
     private final Map<String, Long> told = new HashMap<>();
     private boolean identified;
     private String quest;
+    private Tier fighting;
+    /** The meter page the card beside it was made for. */
+    private Menu choiceMenu;
+    private Element choice = Element.EMPTY;
     private String displayed;
     private Instant expires;
 
@@ -121,12 +130,16 @@ final class SlayerRng {
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
+        kills = trackers.tracker(SlayerKills.TRACKER);
         triggers = context.service(Triggers.class);
         percent = context.own(values.publish(PERCENT));
         left = context.own(values.publish(LEFT));
         drop = context.own(values.publish(DROP));
         xp = context.own(values.publish(XP));
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, event -> {
+            if (event.opened() || event.menu().isEmpty()) choiceMenu = null;
+            event.menu().ifPresent(this::menu);
+        });
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> reset()));
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -159,7 +172,10 @@ final class SlayerRng {
                         && line.contains("RNG Meter") && meter(quest).goal() > 0
                         && UPDATE.compiled().matcher(line).matches()
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+        context.own(context.service(MenuPanels.class).add(context.featureId(),
+                contents -> contents.menu().isEmpty() ? Element.EMPTY : panel(contents.menu().get())));
         context.on(PricesUpdated.class, ignored -> {
+            choiceMenu = null;
             if (displayed != null) publish(meter(displayed));
         });
         context.scheduler().every(100, () -> {
@@ -175,6 +191,8 @@ final class SlayerRng {
         none.clear();
         told.clear();
         quest = null;
+        fighting = null;
+        choiceMenu = null;
         displayed = null;
         publish(RngMeter.EMPTY);
     }
@@ -220,6 +238,7 @@ final class SlayerRng {
         expires = null;
         String boss = current.get().boss();
         quest = TYPES.get(boss.substring(0, boss.lastIndexOf(' ')));
+        fighting = Tier.parse(boss);
         if (quest == null || !quest.equals(displayed)) {
             displayed = quest;
             publish(quest == null ? RngMeter.EMPTY : meter(quest));
@@ -393,6 +412,58 @@ final class SlayerRng {
             return true;
         }
         return false;
+    }
+
+    /** Beside a meter's own page: which of its drops is worth choosing. */
+    private Element panel(Menu menu) {
+        if (!settings.get(SlayerTracker.RNG_PANEL)) return Element.EMPTY;
+        // Asked again with every changed icon and once a second: one page is read once.
+        if (menu != choiceMenu) {
+            choiceMenu = menu;
+            String type = type(menu.title());
+            choice = type == null ? Element.EMPTY : choice(menu, SlayerLevels.valueOf(type.toUpperCase(Locale.ROOT)));
+        }
+        return choice;
+    }
+
+    private Element choice(Menu menu, SlayerLevels line) {
+        Tier tier = tier(line);
+        long gained = tier == null ? 0 : meter(line.type).gained();
+        // What the last boss gave holds Aatrox and the bonus of a full Bestiary, unless it was one of another tier.
+        long xpPerBoss = tier == null ? 0 : fits(tier, gained) ? gained : tier.base();
+        return MeterChoice.card(offered(menu), line, tier, xpPerBoss, prices, SaleFees.of(values));
+    }
+
+    private static List<MeterChoice.Offer> offered(Menu menu) {
+        var offers = new ArrayList<MeterChoice.Offer>();
+        for (MenuItem item : menu.items()) {
+            boolean selected = item.lore().stream().map(String::strip).anyMatch(SELECTED.compiled().asMatchPredicate());
+            if (!selected && item.lore().stream().map(String::strip).noneMatch(SELECTABLE.compiled().asMatchPredicate())) continue;
+            Matcher progress = progress(item.lore());
+            if (progress == null || item.name().isBlank() || type(item.name()) != null) continue;
+            long goal = number(progress.group("goal"));
+            if (goal > 0) offers.add(new MeterChoice.Offer(item.name(), item.skyblockId().orElse(""),
+                    number(progress.group("xp")), goal, selected));
+        }
+        return offers;
+    }
+
+    /** The tier of the running quest, else the one the last measured XP fits, else the highest one slain; null for none. */
+    private Tier tier(SlayerLevels line) {
+        if (fighting != null && fighting.line() == line && fighting.number() >= 3) return fighting;
+        long gained = meter(line.type).gained();
+        Tier highest = null;
+        for (int n = line.maxTier(); n >= 3; n--) {
+            Tier tier = new Tier(line, n);
+            if (fits(tier, gained)) return tier;
+            if (highest == null && SlayerKills.count(kills, tier) > 0) highest = tier;
+        }
+        return highest;
+    }
+
+    /** Whether one boss of this tier can give so much: up to 25% more under Aatrox and 10% with its Bestiary done. */
+    private static boolean fits(Tier tier, long gained) {
+        return gained >= tier.base() && gained <= tier.base() * 1.4;
     }
 
     private Tracker tracker(String type) {

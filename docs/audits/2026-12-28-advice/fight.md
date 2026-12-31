@@ -29,6 +29,7 @@ fix; the other rows were read, not newly tested. Nothing here was checked on the
 | --- | --- | --- | --- | --- |
 | Slayer levels: cheapest tier in green | Zombie IV, VII, VIII | Highest open tier; Tier V only from level VII | Same; locked tiers are left out | right |
 | Slayer levels: Aatrox | Any | Half price, 25% more XP | Same | right |
+| Drop chances of a slayer boss (2026-12-31, #1732) | Early, Zombie Slayer 3 | Shredded Sinew only from Tier V, which opens at Slayer 7 | A chance and kills as if it were open | fixed; the level of each single drop is not in our tables, so it says "may need" |
 | Slayer profit, per tier and hour | Middle, late | Loot at its price minus the fee that was really paid: a tracker decides nothing ([rule](../../prices.md#before-or-after-fees)) | Same | right |
 | Slayer quest: does this kill count | Wrong mob, wrong tier area, no quest | Only that line's mobs in its places | Same; waits for several kills in a row first | right |
 | Slayer: next boss, spawn soon, wrong mob, wrong place | Any | Combat XP left; mobs of that line only | Same | right |

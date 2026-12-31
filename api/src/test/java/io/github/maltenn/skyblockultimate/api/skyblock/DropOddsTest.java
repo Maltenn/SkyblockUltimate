@@ -4,6 +4,9 @@ import static io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.Luck;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class DropOddsTest {
@@ -15,6 +18,26 @@ class DropOddsTest {
         assertEquals(.0025, chance(.001, 150), 1e-12);
         assertEquals(2.5, copies(1, 150), "a certain drop comes twice, and half the time once more");
         assertEquals(1, chance(1, 150));
+    }
+
+    @Test void aSlayerDropSaysWhatItAsksFor() {
+        var three = new PlayerProgress(Map.of(), Set.of(), Map.of("Zombie", 3));
+        var seven = new PlayerProgress(Map.of(), Set.of(), Map.of("Zombie", 7, "Vampire", 5));
+        var both = List.of("Revenant Horror V", "Revenant Horror IV");
+        assertEquals("From Tier IV, may need a Slayer level", from(both, PlayerProgress.NONE));
+        assertEquals("From Tier IV", from(both, seven));
+        assertEquals("From Tier V, needs Zombie Slayer 7", from(List.of("Revenant Horror V"), three));
+        assertEquals("From Tier V", from(List.of("Revenant Horror V"), seven));
+        assertEquals("", from(List.of("Revenant Horror I", "Revenant Horror V"), three), "every tier has it");
+        assertEquals("", from(List.of("Revenant Horror V", "Crypt Ghoul"), three), "another mob has it too");
+        assertEquals("", from(List.of(), three));
+        assertEquals("Needs Zombie Slayer 7", needs("Revenant Horror V", PlayerProgress.NONE));
+        assertFalse(locked("Revenant Horror V", PlayerProgress.NONE), "nobody has seen the level");
+        assertTrue(locked("Revenant Horror V", three));
+        // The Rift opens every tier with Combat alone, and its line ends at 5.
+        assertEquals("From Tier V, may need a Slayer level", from(List.of("Riftstalker Bloodfiend V"), three));
+        assertEquals("From Tier V", from(List.of("Riftstalker Bloodfiend V"), seven));
+        assertFalse(heldBack("Ghost", PlayerProgress.NONE));
     }
 
     @Test void whatAChanceMeansInKills() {

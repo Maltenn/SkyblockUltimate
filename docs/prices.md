@@ -244,7 +244,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level (small, none on a maxed pet), dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
-| [`items.damage`](#more-damage-itemsdamage) | `/sbu damage`: everything that raises your damage as a whole on one page, most for the coins first | `damage.style`, `.target` |
+| [`items.damage`](#more-damage-itemsdamage) | `/sbu damage`: everything that raises your damage as a whole on one page, most for the coins first, and the same for staying alive | `damage.style`, `.target` |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Off by default. Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -543,6 +543,11 @@ How it is worked out, with sources and limits: [damage-page.md](research/damage-
 - Without a market the order is by damage alone. The page works things out when you open it, never while you play.
 
 Every accessory by itself is on `/sbu ap`; here they come in bundles.
+
+**Stay alive** (the last tab, or `/sbu damage alive`, #1731) ranks the same kinds of steps by more effective health for the coins: Health × (1 + Defense / 100).
+A step that also changes your damage says by how much, and what costs more than half a percent of it stands in a group of its own, **Costs damage**. It needs your
+real numbers once: open `/equipment` with nothing in your hand. True damage, healing and other armor are not counted, and the page says so
+([how](research/damage-page.md#staying-alive)).
 
 ## Wardrobe and loadouts (#337)
 
@@ -1876,8 +1881,9 @@ Green marks the target on the item. The warning estimates the stone price alone.
 **Without a market** (`prices.valuation` NPC, as on Ironman) stones have no coin price. The line says `2 in sacks`, `1 in storage` or
 the mob that drops the stone, where our source table has it.
 
-Without a clear job the card lists everything by the stat in its corner and wants nothing. Damage and EHP (Health + Defense) are
-simple sums. Options with equal scores sort by lower total cost, unknown last, then name.
+Without a clear job the card lists everything by the stat in its corner and wants nothing. Damage is a
+simple sum. **Health and Defense** (`ehp`) are weighed by what they do for you (#1731): one Defense is worth Health / (100 + Defense) Health, from the numbers in
+the action bar, so 1.7 Health at 1,000 Health and 500 Defense. The card says the rate. Before your numbers are known, Defense counts like Health, and the card says that. Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
 The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
@@ -3677,7 +3683,9 @@ says how often you empty them, `/sbu minions 20m` what one may cost, `/sbu minio
 | Next slot | The cheapest crafts to your next minion slot, from the Crafted Minions menu |
 
 For each minion it takes the tier, fuel and pair of upgrades that earn most, within your budget and a payback of 180 days
-(`patience_days`). Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
+(`patience_days`). A minion that fills up before you come back is also tried with a storage chest, from Small to XX-Large, and gets one when
+the chest pays for itself in the same time (only with `upgrades` on `auto`). A chest your minions of that kind already have counts for
+free, once Minion storage has looked into it; where they differ, the smallest. Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
 lack), **Earns little** and **No price**. On the right: what a day makes, when storage is full, what each upgrade and fuel adds and
 when it has paid back, a hopper against collecting by hand, the unlock, buying against crafting, and how much of the daily sales a
 full island of them would be: from 10% on it says that they sell slowly.
@@ -3687,7 +3695,7 @@ full island of them would be: from 10% on it says that they sell slowly.
 | `empty` | `1d` | How often you empty them: `12h`, `1d`, `3d`, `7d`, `14d` |
 | `budget` | 0 | Coins for one minion; 0 is purse and bank, and no limit where nothing sells for coins (NPC prices) |
 | `fuel` | `auto` | `auto` compares Enchanted Lava, Magma and Plasma Bucket; or one of them, or `none` |
-| `upgrades` | `auto` | `auto` tries every pair; or `none`, `compactor`, `compactor_diamonds` |
+| `upgrades` | `auto` | `auto` tries every pair and storage chests; or `none`, `compactor`, `compactor_diamonds` |
 | `patience_days` | 180 | The longest payback a dearer tier may have |
 
 Items count at the price source of Minion storage, materials at that of the Minion helper, and on Ironman both at NPC value.
@@ -3728,7 +3736,8 @@ and paybacks longer than in lists that take the raw price.
 
 **Left out,** because it is not proven or fits one minion only: Potato Spreading, Berberis Fuel Injector, Krampus and other
 one-minion upgrades, crystals, Beacon and other boosts of the island, Derpy's double output, the Fishing Minion (no recipe) and the
-[Inferno Minion](#inferno-minion), which has its own card. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
+[Inferno Minion](#inferno-minion), which has its own card. Who can use one (Blaze Slayer 3, or one was opened on the island) reads
+**Not ranked** and where to look. The collection a chest recipe needs (Oak Log) is not checked. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
 
 ## Bingo minion crafts (`items.bingo_minions`)
 
