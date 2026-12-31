@@ -200,4 +200,29 @@ class DamageUpgradesTest {
         assertTrue(DamageStats.Body.decode("1|a|b|c").isEmpty());
         assertTrue(DamageStats.Body.decode("1|5||strength=NaN,").isEmpty());
     }
+
+    @Test
+    void theViewForStayingAliveNeedsTheStatsMenuAndSaysWhatItLeavesOut() {
+        carry(SWORD, CHEST);
+        type("damage alive");
+        int alive = page.tabs().size() - 1;
+        assertEquals("Stay alive", page.tabs().get(alive));
+        assertEquals(alive, page.startTab());
+        assertEquals(List.of(), page.rows(alive));
+        assertTrue(page.summary(alive).toString().contains("Your Health is not known yet"), page.summary(alive).toString());
+        var live = Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz"));
+        live.facts().stream().filter(fact -> fact.tick() >= 1523 && fact.tick() <= 1530).forEach(fact -> game.accept(fact.fact()));
+        type("damage alive");
+        String top = page.summary(alive).toString();
+        assertTrue(top.contains("5,205 Health, 924 Defense") && top.contains("true damage"), top);
+        var rows = page.rows(alive);
+        assertTrue(rows.stream().anyMatch(row -> row.name().contains("Hot Potato")), rows.toString());
+        assertTrue(rows.stream().anyMatch(row -> row.name().equals("Heavy reforge") && row.note().startsWith("−0.4% damage")), rows.toString());
+        for (var row : rows) {
+            assertTrue(page.details(row.id()).toString().contains("Effective health"), row.toString());
+            page.actions(row.id());
+        }
+        type("damage");
+        assertEquals(0, page.startTab());
+    }
 }

@@ -51,7 +51,7 @@ import java.util.stream.Collectors;
 
 /**
  * {@code /sbu damage}: everything that would raise the player's damage, whatever part of the game it comes from, the
- * most for the coins first. It only remembers what the player opens and wears anyway and works nothing out before
+ * most for the coins first, and in a view of its own everything that keeps them alive. It only remembers what the player opens and wears anyway and works nothing out before
  * somebody asks.
  */
 @RegisterFeature(id = "items.damage")
@@ -67,7 +67,8 @@ public final class DamageUpgrades implements Feature {
     private static final ValueKey<Long> POINTS = ValueKey.of("accessory.tuning_points", Long.class);
     private static final ValueKey<String> TUNING = ValueKey.of("accessory.tuning", String.class);
     private static final ValueKey<Long> CATACOMBS = ValueKey.of("dungeons.catacombs_level", Long.class);
-    private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining", "fishing");
+    private static final List<String> SKILLS = List.of("combat", "foraging", "enchanting", "alchemy", "hunting", "mining", "fishing",
+            "farming", "carpentry");
     private static final Setting<Boolean> READS_ATTRIBUTES = Setting.toggle("foraging.attributes.enabled", true);
     private static final Setting<Boolean> READS_POWERS = Setting.toggle("items.power_stones.enabled", true);
     private static final String ATTRIBUTE_MENU = "Open every page of the Attribute Menu";
@@ -141,8 +142,8 @@ public final class DamageUpgrades implements Feature {
         context.own(context.service(ModCommands.class).add(context.featureId(), "damage", new ModCommands.Command() {
             @Override
             public String run(String input) {
-                choose(input);
-                page.begin();
+                if (!alive(input)) choose(input);
+                page.begin(alive(input));
                 return pages.open(page) ? "" : "Only in the game";
             }
 
@@ -153,10 +154,15 @@ public final class DamageUpgrades implements Feature {
         }));
     }
 
+    /** {@code /sbu damage alive}: the page with the view for staying alive open. */
+    private static boolean alive(String input) {
+        return List.of("alive", "stay alive", "survive", "health", "defense", "ehp").contains(input.strip().toLowerCase(Locale.ROOT));
+    }
+
     private static List<String> words() {
         var words = new ArrayList<String>();
         for (var target : DamageTarget.values()) words.add(target.label.toLowerCase(Locale.ROOT));
-        words.addAll(List.of("auto", "melee", "arrows", "abilities"));
+        words.addAll(List.of("auto", "melee", "arrows", "abilities", "alive"));
         return words;
     }
 
@@ -417,9 +423,17 @@ public final class DamageUpgrades implements Feature {
     }
 
     DamagePlan plan(DamageInput input) {
-        var progress = values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE);
-        return DamagePlan.of(input, prices, upgrades, UpgradeAudit.mining(values),
-                slayer -> progress.slayer(slayer.substring(0, 1).toUpperCase(Locale.ROOT) + slayer.substring(1)).orElse(-1));
+        return DamagePlan.of(input, prices, upgrades, UpgradeAudit.mining(values), this::slayer);
+    }
+
+    /** Empty until the stats menu said how much Health the player has. */
+    Optional<DamagePlan> alive(DamageInput input) {
+        return DamagePlan.alive(input, prices, upgrades, UpgradeAudit.mining(values), this::slayer);
+    }
+
+    private long slayer(String name) {
+        return values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE)
+                .slayer(name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1)).orElse(-1);
     }
 
     long purse() {

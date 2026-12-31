@@ -114,6 +114,13 @@ final class CritiquePages {
             "ENCHANTED_GOLD_BLOCK 77840.7 76095.4 110233 132123", "GLACITE_JEWEL 86463.8 82003.4 48407 77117",
             "FUEL_TANK 449997.8 402505.5 1569 864", "ENCHANTED_COAL_BLOCK 29115.8 26661.4 13765 31731"};
 
+    /** What the page for more damage asks for, about as it stood on 2026-12-31. */
+    private static final String[] ALIVE = {
+            "HOT_POTATO_BOOK 51530 48000 90000 80000", "FUMING_POTATO_BOOK 1534000 1420000 9000 8000",
+            "ENCHANTMENT_GROWTH_6 3500000 3200000 900 800", "ENCHANTMENT_PROTECTION_6 4550000 4200000 900 800",
+            "ENCHANTMENT_SHARPNESS_6 1900000 1700000 900 800", "SHARD_GROVE 14100 9000 40000 40000", "SHARD_BRAMBLE 18400 12000 40000 40000",
+            "THE_ART_OF_PEACE 50900000 47000000 90 80", "THE_ART_OF_WAR 14000000 13000000 190 180", "GIANT_TOOTH 330000 280000 900 800"};
+
     private record Thing(Item item, String id, String name, int count, String... lore) {
         ItemStack stack() {
             var stack = SbuClientGameTest.skyblockItem(item, id, name, lore);
@@ -196,6 +203,7 @@ final class CritiquePages {
         groups.put("odds", this::odds);
         groups.put("crafts", this::crafts);
         groups.put("accessories", this::accessories);
+        groups.put("damage", this::damage);
         groups.put("dyes", this::dyes);
         groups.put("colors", this::colors);
         groups.put("earned", this::paid);
@@ -382,6 +390,59 @@ final class CritiquePages {
     private void accessories() {
         page("ap", "accessory-power");
         close();
+    }
+
+    /** More damage and staying alive: before the stats are known, both lists, and a step that costs damage. */
+    private void damage() {
+        var carried = world.getServer().computeOnServer(server -> {
+            var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
+            var before = new LinkedHashMap<Integer, ItemStack>();
+            before.put(inventory.getSelectedSlot(), inventory.getItem(inventory.getSelectedSlot()).copy());
+            for (int slot = 36; slot < 40; slot++) before.put(slot, inventory.getItem(slot).copy());
+            inventory.setItem(inventory.getSelectedSlot(), SbuClientGameTest.skyblockItem(Items.DIAMOND_SWORD, "ASPECT_OF_THE_DRAGON",
+                    "§6Aspect of the Dragons", "§7Damage: §c+225", "§7Strength: §c+100", "", "§8This item can be reforged!", "§6§lLEGENDARY SWORD"));
+            String[] kinds = {"Boots", "Leggings", "Chestplate", "Helmet"};
+            for (int i = 0; i < kinds.length; i++) {
+                inventory.setItem(36 + i, SbuClientGameTest.skyblockItem(Items.LEATHER, "UNSTABLE_DRAGON_" + kinds[i].toUpperCase(Locale.ROOT),
+                        "§6Unstable Dragon " + kinds[i], "§7Health: §a+100", "§7Defense: §a+130", "§7Crit Chance: §c+5%", "§7Crit Damage: §c+15%",
+                        "", "§8This item can be reforged!", "§6§lLEGENDARY " + kinds[i].toUpperCase(Locale.ROOT)));
+            }
+            return before;
+        });
+        try {
+            context.runOnClient(c -> TooltipGameTest.market(mod, ALIVE));
+            profile("Lemon", 7);
+            context.waitTicks(15);
+            page("damage alive", "damage-alive-unknown");
+            profile("Cherry", 946);
+            var stats = new SimpleContainer(54);
+            String[] lines = {"§c❤ Health 1,420", "§a❈ Defense 670", "§c❁ Strength 310", "§9☣ Crit Chance 72%", "§9☠ Crit Damage 184%"};
+            for (int i = 0; i < lines.length; i++) stats.setItem(10 + i, SbuClientGameTest.skyblockItem(Items.PAPER, "", lines[i]));
+            menu("Your Stats Breakdown", stats);
+            context.waitTicks(25);
+            page("damage", "damage");
+            page("damage alive", "damage-alive");
+            boolean there = client(c -> {
+                if (!(c.gui.screen() instanceof PageScreen<?> screen) || !(screen.page() instanceof RankedListPage list)) return false;
+                for (String id : list.shown()) {
+                    if (id.startsWith("alive/") && id.endsWith(" reforge")) {
+                        list.pick(id);
+                        return true;
+                    }
+                }
+                return false;
+            });
+            if (!there) throw new AssertionError("The list for staying alive has no reforge");
+            context.waitTicks(4);
+            shot.accept("damage-alive-reforge");
+        } finally {
+            profile("Cherry", 946);
+            context.runOnClient(c -> TooltipGameTest.prices(mod));
+            world.getServer().runOnServer(server -> carried.forEach((slot, stack) ->
+                    server.getPlayerList().getPlayers().getFirst().getInventory().setItem(slot, stack)));
+            context.waitTicks(5);
+            close();
+        }
     }
 
     /** With a slayer already played for, the years of its boosts, and what each kind of source says. */

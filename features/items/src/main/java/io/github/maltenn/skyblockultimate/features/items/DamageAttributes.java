@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** What the player's attributes do for damage, one more level of each included ({@code damage_attributes.tsv}). */
+/** What the player's attributes do for damage and effective health, one more level of each included ({@code damage_attributes.tsv}). */
 final class DamageAttributes {
     static final int MOST = 10;
 
@@ -63,7 +63,7 @@ final class DamageAttributes {
     }
 
     /**
-     * Everything the levels add for one kind of damage against one target, as {@link DamageModel} takes it.
+     * Everything the levels add for one kind of damage against one target, as {@link DamageModel} and {@link LifeModel} take it.
      *
      * @param stats the player's, for attributes that give a percentage of them
      */

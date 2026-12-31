@@ -360,4 +360,90 @@ class DamagePlanTest {
         assertTrue(DamageAttributes.all().size() >= 40);
         for (var one : DamageAttributes.all()) assertTrue(one.shards(0, DamageAttributes.MOST) > one.shards(0, 1), one.shard());
     }
+
+    // Staying alive
+
+    private static DamageInput seen(DamageInput one, double health, double defense) {
+        var body = Optional.of(new DamageStats.Body(Map.of("strength", 300.0, "crit_damage", 200.0, "crit_chance", 50.0,
+                "health", health, "defense", defense), 1, one.pets().out().map(DamagePets.Pet::encode).orElse("")));
+        return new DamageInput(one.weapon(), one.armor(), one.equipment(), body, one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets(), one.home());
+    }
+
+    private Optional<DamagePlan> alive(DamageInput player) {
+        return DamagePlan.alive(player, prices, upgrades, OptionalLong.empty(), slayer -> -1);
+    }
+
+    @Test
+    void nothingIsSaidAboutHealthNobodyHasSeen() {
+        assertTrue(alive(player()).isEmpty());
+        var body = new DamageStats.Body(Map.of("strength", 300.0), 1, "");
+        var one = player();
+        assertTrue(alive(new DamageInput(one.weapon(), one.armor(), one.equipment(), Optional.of(body), one.attributes(), one.skills(),
+                one.essence(), one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets(), one.home())).isEmpty());
+        // What the armor has comes on top.
+        assertEquals(1200, seen(player(), 1000, 400).life().orElseThrow().health(), 1e-9);
+    }
+
+    @Test
+    void whatKeepsAlivePerCoinStandsFirst() {
+        prices.bazaar("FUMING_POTATO_BOOK", 1.3e6, 1.2e6).bazaar("ENCHANTMENT_GROWTH_6", 2e6, 1e6).bazaar("ENCHANTMENT_PROTECTION_6", 2e6, 1e6);
+        var plan = alive(seen(player(), 1000, 400)).orElseThrow();
+        assertTrue(plan.alive());
+        var bought = plan.steps().stream().filter(step -> step.kind() == Kind.PRICED).toList();
+        assertTrue(!bought.isEmpty(), plan.steps().toString());
+        for (int i = 1; i < bought.size(); i++) assertTrue(bought.get(i - 1).value() >= bought.get(i).value(), bought.toString());
+        assertTrue(bought.stream().allMatch(step -> step.damage() > -.5), bought.toString());
+        var books = find(plan, "gear/TEST_CHESTPLATE/5 Fuming Potato Books").orElseThrow();
+        assertEquals(new LifeModel(1200, 400, 0, 0).gain(Map.of("health", 20.0, "defense", 10.0)), books.percent(), 1e-9);
+        assertEquals(0, books.damage(), 1e-9);
+        // Nothing of it is on the sword.
+        assertTrue(plan.steps().stream().noneMatch(step -> step.place().equals("TEST_SWORD")), plan.steps().toString());
+        assertTrue(plan.steps().stream().noneMatch(DamagePlan.Step::weapon));
+    }
+
+    @Test
+    void aReforgeThatCostsDamageStandsApartAndSaysSo() {
+        var plan = alive(seen(player(), 1000, 400)).orElseThrow();
+        var heavy = find(plan, "gear/TEST_CHESTPLATE/Heavy reforge").orElseThrow();
+        assertEquals(Kind.TRADE, heavy.kind());
+        assertTrue(heavy.percent() > 1 && heavy.damage() < -.5, heavy.toString());
+        assertTrue(heavy.more().contains("Replaces Fierce"), heavy.toString());
+        assertTrue(plan.affordable(1e12).stream().noneMatch(step -> step.kind() == Kind.TRADE));
+    }
+
+    @Test
+    void defenseAgainstOneKindOfMobCountsInThatFight() {
+        prices.bazaar("SHARD_ZEALOT", 20_000, 10_000).bazaar("SHARD_BEZAL", 20_000, 10_000).bazaar("SHARD_GROVE", 20_000, 10_000);
+        var known = new AttributeLevels(Map.of("SHARD_WARRIOR", new AttributeLevels.Level("Warrior", 1, 1, 30, true)), true, 1);
+        var voidgloom = alive(seen(player(SWORD, known, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ENDER), 1000, 400)).orElseThrow();
+        assertTrue(find(voidgloom, "attribute/SHARD_ZEALOT").isPresent(), voidgloom.steps().toString());
+        assertTrue(find(voidgloom, "attribute/SHARD_BEZAL").isEmpty());
+        assertTrue(find(voidgloom, "attribute/SHARD_GROVE").isPresent());
+        // It never comes into the list for damage.
+        assertTrue(plan(player(SWORD, known, DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageTarget.ENDER)).steps().stream()
+                .noneMatch(step -> step.id().equals("attribute/SHARD_ZEALOT") || step.id().equals("attribute/SHARD_GROVE")));
+    }
+
+    @Test
+    void aPetForHealthSaysWhatTheOldOneDidForTheDamage() {
+        prices.lowestBin("BLUE_WHALE;4+100", 20e6).lowestBin("BLUE_WHALE;4", 9e6);
+        var plan = alive(seen(with("TIGER;LEGENDARY;100", 0), 1000, 400)).orElseThrow();
+        var whale = find(plan, "swap/pet/BLUE_WHALE;4").orElseThrow();
+        assertEquals(Kind.TRADE, whale.kind());
+        assertTrue(whale.percent() > 30 && whale.damage() < -10, whale.toString());
+        // The whale's own part in the menu goes when it goes.
+        var out = seen(with("BLUE_WHALE;LEGENDARY;100", 0), 1000, 400);
+        var other = new DamageInput(out.weapon(), out.armor(), out.equipment(), out.body(), out.attributes(), out.skills(), out.essence(),
+                out.accessories(), out.tuning(), out.points(), out.style(), out.target(), out.catacombs(), with("TIGER;LEGENDARY;100", 0).pets(), out.home());
+        var left = other.life().orElseThrow();
+        assertTrue(left.health() < 1000 && left.defense() < 400, left.toString());
+    }
+
+    @Test
+    void moreHealthIsNoDamage() {
+        var one = seen(player(), 1000, 400);
+        var two = seen(player(), 9000, 2000);
+        assertEquals(one.model().outcome(Map.of()), two.model().outcome(Map.of()), 1e-9);
+    }
 }
