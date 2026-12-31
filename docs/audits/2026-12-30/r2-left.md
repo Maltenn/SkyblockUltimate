@@ -121,6 +121,19 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
   check, trophy frogs, Enigma Souls, the room walk, the storage browser, auction comparison, Greenhouse layouts, event timers apart from the above;
   #1744, #1745 and #1748 after their merge.
 
+## Round 10, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `garden` `PestProfit`, `CropFever`; `foraging` `GiftLoot`; `fishing` `TreasureTracker`; `everyday` `DiceLedger` | One absurd auction listing (the only Slug pet at 300M) counted as that much income | `PestProfitTest.oneAbsurdListingIsNoIncome`; all use `Prices.usualBin` now |
+| `fishing` `TrophyInventory` | The same listing said "sell" for a trophy fish that is better filleted | `TrophyCollectionFeatureTest.oneAbsurdListingIsNoReasonToSell` |
+
+- What a loot or a sale brings is `worthOf`, `valueOf` or `usualBin`; `lowestBin` is for what buying one costs today.
+- Searched through the whole mod without a find: settings nobody reads, values that are read but never filled, one id with two types or two
+  defaults, copies of an on/off setting with another default than its feature, triggers that are listened to but unknown.
+- Read without a fault: #1740, #1746, #1750, #1751; Masks and Phoenix, area bosses, End Stone Protector, Crystal Nucleus, goblins, the chocolate shop, Bits,
+  Frozen Treasure, sack watch, dragon profit.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
