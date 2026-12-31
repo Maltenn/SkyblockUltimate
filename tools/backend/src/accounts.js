@@ -1,6 +1,6 @@
 // The caller's account, their SkyBlock profiles, and self-service privacy (docs/backend.md §8).
 
-import { ACTIVITIES } from './activities.js';
+import { lobby } from './activities.js';
 import { FLAG_BANNED, FLAG_BOARD_OPT_IN, FLAG_SHADOW, confirmJoin, requireSession } from './auth.js';
 import { HttpError, json, normalizeUuid, now, readJson } from './http.js';
 import { limitRare } from './limits.js';
@@ -111,15 +111,10 @@ export async function setLeaderboardOptIn(request, env) {
   return json({ leaderboardOptIn: optIn });
 }
 
-/** The caller's open listings in every lobby, as they see them: with the voice channel, and also a hidden one. */
+/** The caller's open listing, as they see it: with the voice channel, and also a hidden one. */
 async function openListings(env, uuid) {
-  const lists = await Promise.all(
-    Object.keys(ACTIVITIES).map(async (activity) => {
-      const { body } = await env.LOBBIES.get(env.LOBBIES.idFromName(activity)).list(uuid);
-      return body.listings.filter((l) => l.leaderUuid === uuid).map((l) => ({ activity, ...l }));
-    }),
-  );
-  return lists.flat();
+  const { body } = await lobby(env).list(uuid);
+  return body.listings.filter((l) => l.leaderUuid === uuid);
 }
 
 /** GET /v1/privacy/export: what we keep about the caller (/sbu privacy export). */

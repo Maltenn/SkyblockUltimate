@@ -134,7 +134,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
-| 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | codex |
+| 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | done: PR #1724 |
 
 ## Milestones
 
@@ -199,6 +199,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 22:10: PR #1724 merged: slayer-tier-worth (#1722, Codex). Local gate 16,309 tests, GitHub CI and all game test parts green; not checked on Hypixel, and the game test's picture of the panel was not looked at. No worker running, no row ready.
 - 2026-12-30 21:45: PR #1718 merged (the game test for the most used pets no longer depends on a slow machine; all game test parts green on GitHub). Started slayer-tier-worth (#1722, Codex): what each slayer tier really paid you, at Maddox. An estimate from drop chances is left out: the tables come from a wiki whose licence does not allow bundling them.
 - 2026-12-30 19:45: landed loadout-worn (#1669) in PR #1684; local gate 16,161 tests, CI and all game test parts green on GitHub. The Accessory Power check now asks for 15 rows, since its fixed prices give 17 (same line as in PRs #1673 and #1679). The chat line of a renamed loadout is not checked live. Nothing started, no row ready.
 - 2026-12-30 18:45: loadout-worn (#1669) reviewed, PR #1684 open, not merged. Local gate green after merging main (16,141 tests). In its last CI run game test part 1 failed on one check of the Accessory Power page (`the button opens the page`, from PR #1682: more than 20 rows). PR #1662 failed on the same check, and the picture shows the page open, so it is not the loadout change; its first CI run, before main was merged in, was fully green. PRs #1673 and #1679 already carry a fix for that check. Next run: once it is on main, merge main into the branch, wait for green CI, merge. Nothing started: no row is ready.
@@ -712,6 +713,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-focus | Fades what stands between you and your boss | SH | missing | med | M | done | #1411, `combat.slayer_focus`, off by default. |
 | slayer-full-names | No name tags on unhurt quest mobs | SH | missing | low | S | done | #1411, `combat.quest_cleanup`, off by default. |
 | slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, since 2026-12-30 `combat.spawn_effects`, on by default. |
+| slayer-tier-worth | What each slayer tier really paid per boss, fee included, in Maddox's boss menu | own | missing | med | S | done | #1722, PR #1724. From 10 tracked bosses on, own results only. An estimate for tiers not played needs drop chances we may bundle. Live check pending. |
 
 ### Combat & mobs
 

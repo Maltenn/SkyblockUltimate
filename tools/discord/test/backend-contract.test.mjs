@@ -59,9 +59,9 @@ function d1() {
 
 function world({ lobbyDown = false } = {}) {
   const DB = d1();
-  const listings = new Set(['slayer 0123456789abcdef']);
-  const stub = (activity) => ({
-    removeById: async (id) => ({ body: { removed: listings.delete(`${activity} ${id}`) ? id : null } }),
+  const listings = new Set([`${backendLists.LOBBY} 0123456789abcdef`]);
+  const stub = (lobby) => ({
+    removeById: async (id) => ({ body: { removed: listings.delete(`${lobby} ${id}`) ? id : null } }),
     shadow: async () => { if (lobbyDown) throw new Error('down'); },
     ban: async () => { if (lobbyDown) throw new Error('down'); return { body: {} }; },
   });

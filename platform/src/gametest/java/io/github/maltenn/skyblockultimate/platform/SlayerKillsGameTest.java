@@ -43,6 +43,10 @@ record SlayerKillsGameTest(ClientGameTestContext context, TestSingleplayerContex
                 best.setLabel("best_quest_zombie_5", "111000;1767000000000");
                 best.setLabel("boss_best_zombie_4", "12400;1767000000000");
                 best.setLabel("best_quest_zombie_4", "64000;1767000000000");
+                var profit = mod.kernel().services().get(Trackers.class).tracker(Id.of("slayer"));
+                String[] tiers = {"bosses_revenant_4", "profit_revenant_4", "bosses_revenant_5", "profit_revenant_5"};
+                double[] amounts = {268, -7_500_000, 1312, 34_000_000};
+                for (int i = 0; i < tiers.length; i++) profit.replace(tiers[i], amounts[i]);
             });
             var maddox = new SimpleContainer(54);
             maddox.setItem(10, SbuClientGameTest.skyblockItem(Items.ROTTEN_FLESH, "SLAYER", "Revenant Horror", "Zombie Slayer: LVL 8"));

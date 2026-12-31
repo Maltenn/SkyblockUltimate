@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
@@ -431,6 +432,7 @@ class SlayerBestTest {
         var trackers = game.services().trackers();
         trackers.tracker(SlayerKills.TRACKER).removeLabel("seeded");
         trackers.tracker(SlayerTracker.TRACKER).add("bosses_revenant_4", 12);
+        trackers.tracker(SlayerTracker.TRACKER).add("profit_revenant_4", -360_000);
         trackers.tracker(SlayerTracker.TRACKER).add("bosses_sven_3", 2);
         game.warp("mini2A", "hub", "Apple", id);
         assertEquals(12, kills(4));
@@ -440,9 +442,44 @@ class SlayerBestTest {
         assertTrue(all.containsAll(List.of("Bosses killed", "15", "13", "2", "V", "item minecraft:rotten_flesh", "item minecraft:mutton")), all.toString());
         assertFalse(all.contains("item minecraft:cobweb"), all.toString());
         var one = panel("Revenant Horror");
-        assertTrue(one.containsAll(List.of("Kills and best times", "Tier IV", "13", "20.0s", "40s")), one.toString());
+        assertTrue(one.containsAll(List.of("Kills and best times", "Tier IV", "13", "20.0s", "40s", "Profit", "−30k")), one.toString());
         game.kernel().settings().set(SlayerBest.MENU, false);
         assertFalse(panel("Slayer").contains("Bosses killed"));
+        assertFalse(panel("Revenant Horror").contains("Profit"));
+    }
+
+    @Test
+    void savedProfitWithoutTheProfitFeatureFollowTheProfileThroughWarps() {
+        start("hub");
+        String apple = "11111111-1111-1111-1111-111111111111";
+        game.warp("mini2A", "hub", "Apple", apple);
+        var trackers = game.services().trackers();
+        trackers.tracker(SlayerKills.TRACKER).replace("zombie_4", 100);
+        var ledger = trackers.tracker(SlayerTracker.TRACKER);
+        ledger.add("bosses_revenant_4", 10);
+        ledger.add("profit_revenant_4", 125_000);
+        ledger.add("unpriced", 1);
+        game.prices().valuation(Valuation.NPC);
+        var first = panel("Revenant Horror");
+        assertTrue(first.containsAll(List.of("Kills and best times · NPC prices", "~+12.5k")), first.toString());
+        game.warp("mini3A", "hub", "Pear", "22222222-2222-2222-2222-222222222222");
+        trackers.tracker(SlayerKills.TRACKER).replace("zombie_4", 20);
+        ledger.add("bosses_revenant_4", 10);
+        ledger.add("profit_revenant_4", -200_000);
+        var other = panel("Revenant Horror");
+        assertTrue(other.contains("−20k"), other.toString());
+        assertFalse(other.contains("~+12.5k"));
+        game.warp("mini4A", "hub", "Apple", apple);
+        assertTrue(panel("Revenant Horror").contains("~+12.5k"));
+    }
+
+    @Test
+    void motesNeverGetAProfitColumn() {
+        start("rift");
+        game.services().trackers().tracker(SlayerKills.TRACKER).replace("vampire_3", 15);
+        var panel = panel("Riftstalker Bloodfiend");
+        assertTrue(panel.containsAll(List.of("Tier III", "15", "Quest")), panel.toString());
+        assertFalse(panel.contains("Profit"));
     }
 
     private long kills(int tier) {
