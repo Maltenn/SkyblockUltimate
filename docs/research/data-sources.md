@@ -21,6 +21,8 @@ NEU is NotEnoughUpdates-REPO at `ac01500e`, SH is SkyHanni-REPO at `0ef140b4`; b
 | `items/fame_ranks.tsv` | Fame Ranks | SH `FameRank.json`, all 24 equal | MIT |
 | `items/inferno_minion.tsv` | Inferno Minion and its fuels | Skysoft's item list; five drop rates are single facts | LGPL-3.0 |
 | `combat/bestiary.csv` | Families and kill goals | NEU; two of six hand fixes no longer needed, four left | MIT |
+| `items/damage_weapons.tsv` | Damage of weapons against a mob type | NEU's item texts, all rows compared; 1.25 of two daggers is a single fact | MIT |
+| `items/damage_attributes.tsv` | Attributes that raise damage | Our recording; +3 a level of the Rulers is a single fact | ours |
 | `mining/tunnel_landmarks.csv` | NPCs of the Glacite Tunnels | NEU; the Fossil Excavator from SH. Three moved to the middle of their block (Excavator by 1.5 blocks) | MIT |
 | `mining/fossil_muncher.csv` | Riddles, names, order | Skyblocker, Skysoft's ids; the order is a single fact | LGPL-3.0 |
 | `world/diana_rates.csv` | Weights and chances | NEU's mob entries, SBO for two chances, Fandom for the weights | MIT, Apache-2.0, CC BY-SA |
