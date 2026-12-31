@@ -376,7 +376,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
 | [Minion planner](prices.md#minion-planner-sbu-minions) | `/sbu minions`: every minion by coins a day, payback, skill XP or next slot, with the best tier, fuel and upgrades. No card | `items.minion_planner.enabled`, `.empty`, `.budget`, `.fuel`, `.upgrades`, `.patience_days` |
-| [Dyes](dyes.md) | `/sbu dyes`: every dye with its odds for you, what is left on average and its price. No card | `everyday.dyes.enabled`, `everyday.dyes.magic_find` |
+| [Dyes](dyes.md) | `/sbu dyes`: every dye with its odds for you, what is left on average and its price. No card | `everyday.dyes.enabled` |
+| [Your drop chances](drop-chances.md) | Recipe book and collection log with your Magic Find, in kills and time. No card. Publishes `magic_find.total` | `everyday.drop_odds.enabled`, `everyday.drop_odds.magic_find` |
 | [Archfiend Helmet](everyday.md#archfiend-helmet-everydayhelmet_ledger) | Drops doubled and deleted, the coins and the biggest items. Hidden by default | `everyday.helmet_ledger` with `.enabled` and `.period` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |

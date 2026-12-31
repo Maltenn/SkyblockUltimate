@@ -19,7 +19,8 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   typing searches; Backspace and Esc edit or clear the search; Esc again closes.
 - Click a slot to pin it, up to five (the oldest goes first). The card **Pinned drops** then shows the ones
   you can get where you are (the right island, slayer or floor): how many kills since the last one, the drop
-  rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
+  rate with your Magic Find and, for a drop without an RNG meter you do not have yet, how many players would have it
+  after your kills ([your drop chances](drop-chances.md)). The tooltip of a slot says it too. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size`, and **always ends with the item in its own slot of the log's row** (up to nine slots). **Look of the drop
   card** (`banner_look`, also **New drop** in the setup tour) has four: **Door** (the default: two stone doors slide apart,

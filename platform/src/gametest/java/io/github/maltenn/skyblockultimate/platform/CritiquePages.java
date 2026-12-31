@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -38,6 +39,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.WarpPicture;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
@@ -163,6 +165,7 @@ final class CritiquePages {
         groups.put("storage", this::storage);
         groups.put("profiles", this::profiles);
         groups.put("recipes", this::recipes);
+        groups.put("odds", this::odds);
         groups.put("accessories", this::accessories);
         groups.put("dyes", this::dyes);
         groups.put("earned", this::paid);
@@ -387,6 +390,30 @@ final class CritiquePages {
         shot.accept("recipe-item-tip");
         page("recipe summoning eye", "recipe-sources");
         close();
+    }
+
+    /** The chance of a drop with a Magic Find of 156, in the recipe book and in the collection log. */
+    private void odds() {
+        context.runOnClient(c -> settings().set(MagicFind.YOURS, 156.0));
+        page("recipe ghost", null);
+        int sorrow = client(c -> {
+            if (!(c.gui.screen() instanceof ClientMenuScreen book)) return -1;
+            for (int i = 0; i < 45; i++) {
+                if (book.getMenu().getSlot(i).getItem().getHoverName().getString().equals("Sorrow")) return i;
+            }
+            return -1;
+        });
+        if (sorrow < 0) throw new AssertionError("The page of the Ghost has no Sorrow");
+        slot(sorrow, -1);
+        shot.accept("odds-mob");
+        page("log sorrow", null);
+        point(client(c -> ((CollectionLogScreen) c.gui.screen()).page().slotBounds(0)));
+        shot.accept("odds-log");
+        page("log scythe blade", null);
+        point(client(c -> ((CollectionLogScreen) c.gui.screen()).page().slotBounds(0)));
+        shot.accept("odds-log-meter");
+        close();
+        context.runOnClient(c -> settings().reset(MagicFind.YOURS));
     }
 
     /** Every tab of the profile viewer that has something to show. */

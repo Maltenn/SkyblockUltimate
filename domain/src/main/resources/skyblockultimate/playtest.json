@@ -225,6 +225,29 @@
           "optional": true
         },
         {
+          "id": "drop_odds",
+          "title": "Your drop chances",
+          "where": "Dwarven Mines, with Magic Find in the tab list",
+          "todo": [
+            "Record with /sbu record and open Stats & Equipment once",
+            "Type /sbu recipe ghost and hover Sorrow",
+            "Kill ten Ghosts, or ten of another mob with a rare drop",
+            "Type /sbu log, find a drop of that mob and hover it"
+          ],
+          "judge": [
+            "The Magic Find is the one in your stats",
+            "The kills in the log are the ones you made",
+            "Slayer and dungeon drops do not say how far along you are"
+          ],
+          "features": [
+            "drop-odds"
+          ],
+          "enable": [
+            "everyday.drop_odds"
+          ],
+          "optional": true
+        },
+        {
           "id": "dyes",
           "title": "Dyes",
           "where": "Vincent in the Hub",

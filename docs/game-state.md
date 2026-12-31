@@ -2962,7 +2962,7 @@ option with the given text. Surrounding spaces are allowed.
 
 ## Diana odds
 
-`DianaRatePatterns` reads only Miscellaneous Stats in slot 25 of Stats & Equipment
+`MagicFind` (api, shared by dyes and drop chances) and `DianaRatePatterns` read only Miscellaneous Stats in slot 25 of Stats & Equipment
 and the Stats tab widget. Both forms accept the stat glyph or its cleaned equivalent.
 
 | Key | Confidence | Source | Example |

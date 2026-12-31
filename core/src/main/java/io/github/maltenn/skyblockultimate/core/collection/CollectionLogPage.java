@@ -392,6 +392,11 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         return Math.max(1, (int) ((gridRect().width() + GAP) / (CELL + GAP)));
     }
 
+    /** Where a slot stands now, for a picture of its tooltip. */
+    public Rect slotBounds(int index) {
+        return cellRect(index);
+    }
+
     private Rect cellRect(int index) {
         Rect g = gridRect();
         int cols = columns();

@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 380 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 381 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -209,12 +209,13 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (226, 10 off by default)
+### Regulars of one activity (227, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Shiny Pigs | A Shiny Pig lives 90 seconds (wiki) | Let one pig run out alone and compare the countdown (`hub.shiny_pigs`) | The countdown is off for your first pig |
 | Enchanted Clock | Greenhouse, and the longer names (Fann, Kat, The Forge) | Open the Enchanted Clock with the Greenhouse unlocked (`hub.enchanted_clock`) | The Greenhouse boost gets no own name on the card |
+| Your drop chances | The name a mob dies with is its name in the drop table, such as Ghost | Kill ten Ghosts and hover Sorrow in /sbu log (`hub.drop_odds`) | The collection log says nothing about your kills |
 | Tia's 9f relays | 9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done! | Do one relay job for Tia (`hub.tia_relays`) | No relay card and no chip order |
 | Profile viewer | Fishing Bag as the menu title, and page numbers such as (1/2) on Fishing and Potion Bag | Open the Fishing Bag and every page of the Potion Bag, then compare the net worth (`hub.profile_networth`) | The items of that bag are missing from your net worth |
 | Clock and events | Year of the Seal in year 534, Year of the Witch in year 536, each again after 12 years | Compare with the in-game calendar in those years (`hub.hud`) | The year event is announced in the wrong year |
@@ -416,7 +417,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana's burrows | A spade cast shows no particles at all at a low /pq setting | Turn the particle setting down with /pq, cast the spade a few times far from any burrow, then set /pq extreme and cast again (`events.diana_spade`) | The hint to raise the particle setting does not come, or comes without a reason |
 | Diana's burrows | You dug out a Griffin Burrow! (1/4), Poof! You have cleared your griffin burrows!, ☠ You were killed by Minos Hunter. | Dig one chain, clear the burrows and die once (`events.diana_chains`) | Burrow marks and chains stay or vanish wrongly |
 | Diana odds | Chances of the creatures, taken from the wiki | Not shown in the game: compare many burrows (`events.diana_rates`) | Wrong odds |
-| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
+| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds and your drop chances ask for the stats menu |
 | Diana gear advice | Equip: [Lvl 100] Griffin, Held Item: Four-Eyed Fish, a rule with Griffin Burrow or Mythological Mob | Open the Autopet menu with a Griffin rule (`events.diana_gear`) | The Griffin rule is reported as missing |
 | Diana gear advice | Names on the Tracking page: Brain Food, Voidgloom Seraph, Beastslayer's Codex, Future Calories Talisman, Diana's Bookshelf; on Magic Find: Four-leaf Clover, Necron's Ladder, Diana's Bookshelf | Open Tracking, Flat Bonuses in your stats and compare the card (`events.diana_sources`) | A source you have is listed as still missing |
 | Diana profit | Wow! You dug out 1,000 coins! | Dig treasure burrows (`events.diana_loot`) | Coins are missing in Diana profit |

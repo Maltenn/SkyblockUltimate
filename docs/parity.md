@@ -474,6 +474,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-pet-level-ping | Pet level gains from a chosen level | Feesh | done | low | S | done | PR #1214 (#1207), `items.pet_leveling.levels`, off by default. Also fixes a false maxed notice for unhatched dragons. |
 | hud-chicken | Chicken Head egg cooldown | SH | done | low | S | done | PR #1214 (#1210), a row in `everyday.cooldowns`; `hide_egg_chat` off by default. |
 | qol-dice-ledger | Archfiend Dice costs and payouts | Feesh | done | low | M | done | PR #1230 (#1218), `everyday.dice_ledger`, card hidden by default. Needs a recording of the 6 and 7 lines; the exact roll cost is inferred from rounded lore. |
+| drop-odds | Drop chances with your own Magic Find, in kills and time | own | missing | high | M | done | PR #TBD (#1712), `everyday.drop_odds`, no card. Recipe book, collection log, pins; shared with Dyes and Diana odds. |
 | qol-dyes | Every dye with its odds, what is left and its price | DyeAddons | missing | med | M | done | PR #1708 (#1697), `everyday.dyes`, `/sbu dyes`, no card. Vincent's two menus need a live check. |
 | qol-helmet-ledger | What the Archfiend Helmet doubled and deleted | SBO | partial | low | M | done | #1504, `everyday.helmet_ledger`, card hidden by default. |
 

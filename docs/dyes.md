@@ -24,8 +24,8 @@ not bring it closer; the page says so and shows the chance to have had one by no
   list take turns, and the year is the seed of the shuffle. That gives 45 of the 47 years on record (489 to 535), the last
   18 without a gap. When the menu contradicts it, only the menu counts and no later year is shown. Until
   the menu was opened the page says "worked out" beside the year.
-- **Magic Find:** what the stats menu said (kept by [Diana rates](combat-fishing.md)), up to 500, only for sources where it
-  counts. The setting "Your Magic Find" replaces it.
+- **Magic Find:** what the stats menu said ([your drop chances](drop-chances.md)), up to 500, only for sources where it
+  counts. The setting **Your Magic Find** of Your drop chances replaces it.
 - **Miracle Chance:** from the Attribute menu, 0.1% per level.
 - **Overbloom, a Bucket of Dye, a Four-Leaf Clover:** named, not in the numbers.
 - **RNG meter** (slayers and M5/M7): with the dye picked, the chance grows up to three times while the meter fills, and a full

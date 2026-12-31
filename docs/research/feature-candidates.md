@@ -17,7 +17,7 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 | 2 | Clean out: best use of everything you own | returning, mid, late | M | none |
 | 3 | What pays you best: your own coins per hour | everybody who earns coins | S to M | none |
 | 4 | Buy a skill: Alchemy and Carpentry | mid game, level hunters | M | little, Brewing Stand open |
-| 5 | Your real drop chances | everybody who grinds a drop | M | Magic Find source to confirm |
+| 5 | Your real drop chances | everybody who grinds a drop | M | **built** (PR #TBD), [drop-chances.md](../drop-chances.md) |
 | 6 | Cheapest next SkyBlock Levels | everybody | M | none |
 | 7 | What changed while you were away | returning players | S to M, plus upkeep | none |
 | 8 | Buy it finished or upgrade it yourself | mid, late | M | none |

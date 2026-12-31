@@ -5349,7 +5349,8 @@ menu until the box has focus, then it types. Right click clears.
 **Where to get it.** An item without a recipe opens on its **Sources**: every mob that drops it, best chance
 first, with chance, amount, place, level and needs such as a Fishing level, then trades. A recipe with
 sources has a **sources** button. Click a mob for all its drops, what each is worth per kill and the sum.
-That sum is before Magic Find and leaves out drops without a known chance or price. Mobs are found by
+Chances and the sum count your Magic Find where that is known and helps ([your drop chances](drop-chances.md)). The sum
+leaves out drops without a known chance or price. Mobs are found by
 name too (`/sbu recipe zealot`), and `@drop` or **Kind: Drop** lists only items that drop, and mobs.
 
 **Shop NPCs.** A shop recipe has **Mark**: it saves the NPC as your waypoint on its island, also from
