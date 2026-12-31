@@ -14,6 +14,11 @@ judges, what players with nearly everything say, and what order comes out.
    both the same** (Marc, 2026-12-30): no drops, XP or mana. Melee damage on a mage weapon counts a tenth, because abilities take nothing from it.
 3. **What a book does** is its own text for every level (`enchant_worth.tsv`) times a share: how often the effect counts. Smite counts for half of
    the hits, Cubism for a tenth. Books that only heal, save coins or add comfort have a `-` and are never recommended.
+   **What goes past a cap is no gain** (#1728, `StatCaps`): Fishing Speed stops at the cap of the island where you last fished (100 to 350; the highest one until
+   you fished), Sea Creature Chance and Crit Chance at 100, Trophy Chance at 150, Magic Find at 500, Attack Speed at 100 and Ferocity at 500. A loss of what was wasted costs nothing either.
+   This needs your own numbers, from Stats & Equipment (`/equipment`). They hold for an hour and for the same armor, equipment and pet; rods and weapons may
+   be swapped. Without them every point counts as before, and a fishing piece says so. What a hotspot or the weather may have added is not held against you.
+   Crit Chance is only capped on the weapon itself, and not on a Terminator (it divides it) or with Overload (it uses the rest).
 4. **Gain divided by coins** is the order. What gives less than 0.01% for 1M coins, or nothing at all, is left out and only counted.
 5. What must come first comes first: ten Hot Potato Books before Fuming ones, the first stars before the last. A reforge at the Blacksmith
    costs 500 coins and stands on top. What nobody can judge follows by price. What nobody sells comes last.
@@ -65,6 +70,9 @@ Rebuild the gem amounts with `tools/recipes/build_gems.py`. After a patch adds a
 
 ## Not settled
 
+- Caps are checked for each step alone: with 5 Fishing Speed left, two steps of 5 both count in full.
+- Left out, because nobody can say it for sure: Mining Speed (no cap; its steps depend on the block, see [mining tick breakpoints](../mining.md)), Pristine, Overbloom and Bonus Pest Chance (no cap known).
+  The comparison of two pieces (`GearDiff`) does not know the caps yet.
 - The totals of a real endgame player per job. A look at a few profiles would replace our estimates.
 - Which **ultimate** enchantment to take stays the player's choice: it depends on the class and the boss.
 - The list judges for a finished player. Early on, plain damage and survival are worth more than here. That order is not worked out.

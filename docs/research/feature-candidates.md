@@ -94,6 +94,9 @@ Questions players still answer with websites and forum threads. First pass 2026-
   4. Where speed is over the cap: what to trade for Sea Creature Chance.
   5. Fix Missing upgrades on the way: no gain past the cap.
 - **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
+- **Built (2026-12-31, #1728):** step 5, for every capped stat ([how](upgrade-value.md#how-it-is-worked-out)). Correction to **Text** above: Stats & Equipment does show Sea Creature Chance (`27.8%`), so both
+  totals are proven; only its own page with the sources is not. Steps 1 to 4 are left: there is no proven list by source, the stats of a stored set without its set bonus would be a guess, and a set of steps
+  to a cap needs one search over all pieces. The tip of `SpeedCap` covers step 4 in one line.
 - **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
 
 ### 18. What happened to my item
