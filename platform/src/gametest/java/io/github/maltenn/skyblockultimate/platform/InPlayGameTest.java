@@ -71,6 +71,7 @@ final class InPlayGameTest {
         scenes.put("tunnels", this::tunnels);
         scenes.put("hollows", this::hollows);
         scenes.put("galatea", this::galatea);
+        scenes.put("critters", this::critters);
         scenes.put("garden", this::garden);
         scenes.put("bayou", this::bayou);
         scenes.put("isle", this::isle);
@@ -252,6 +253,21 @@ final class InPlayGameTest {
         for (int i = 0; i < 4; i++) mob("frog", "§8[§7Lv10§8] §aMossybit", i * 4 - 6, 7, 1.2);
         settle(80);
         look("galatea", 2, 2);
+    }
+
+    /** Every critter of the island at once, some with Hypixel's own name over them. */
+    private void critters() {
+        go("foraging_2", "Galatea", -650, 100, 220, "moss_block", 0, 5);
+        hold("lead", "ABYSMAL_LASSO", "Abysmal Lasso", "COMMON LASSO");
+        board("§2Murkwater Shallows", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Galatea", " Server: mini20A", "", profile(), "", "Skills: Hunting 20: 12%");
+        mob("tadpole", "§8[§7Lv10§8] §aBirries", -5, 6, 1);
+        run("summon shulker " + (x - 2) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon shulker " + x + ".5 " + y + " " + (z + 11) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon turtle " + (x + 3) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        run("summon axolotl " + (x + 5) + ".5 " + y + " " + (z + 8) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        settle(80);
+        look("critters", 2, 2);
     }
 
     private void garden() {

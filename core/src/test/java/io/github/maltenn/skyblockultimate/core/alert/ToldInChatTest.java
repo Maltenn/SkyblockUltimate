@@ -28,6 +28,15 @@ class ToldInChatTest {
     }
 
     @Test
+    void whatAnotherPlayerWroteCountsOnlyForNewsOfThatLine() {
+        told.server("Party > [MVP+] Ash: x: 78, y: 72, z: 90 | Minos Inquisitor spawned!");
+        assertFalse(told.news("world.diana_share", "Inquisitor from Ash"));
+        told.server("[88] Melon: who can talk to maddox");
+        now += 4_000_000_000L;
+        assertTrue(told.news("combat.slayer_rewards", "Talk to Maddox · no slayer quest"));
+    }
+
+    @Test
     void aFeaturesOwnLineCountsForItAlone() {
         told.own("garden.pests", "Pests spawned in plot 4");
         assertFalse(told.news("garden.pests", "Pests · plot 4"));
