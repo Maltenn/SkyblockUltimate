@@ -4974,6 +4974,8 @@ profile keeps its own list, by the pet itself: two Bees are two rows.
 **What a click does:** one left click by the game on that pet's slot, only while the slot still holds that pet. A second click within a
 second is dropped, or it would put the pet away. A pet on another page says **Page 2**: that click turns one page towards it, the next
 one summons it. It is never two clicks for one of yours. With an item on the cursor nothing happens.
+Right after a click the slot can be empty on our side until the server answers. That pet keeps its place in the list until the menu
+is opened again.
 
 On the pets themselves (`items.slot_text`): the level is half the size and a maxed pet has none (level 100, or 200 for the Golden, Jade and Rose Dragon). The two
 letters top left were the held item (GB Green Bandana, MR Minos Relic); they are off by default now: `items.slot_text.pet_item`.
