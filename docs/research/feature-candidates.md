@@ -25,7 +25,7 @@ Questions players still answer with websites and forum threads. First pass 2026-
 
 19 and 20 are the two worth starting today. 13, 15 and 21 wait for a recording. The [weak spots](#weak-spots-in-what-we-have) below are small and may be worth more than anything from 13 on.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 19 for slayers (#1730; the other meters in its step 5 are open), 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
