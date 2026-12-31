@@ -103,8 +103,8 @@ final class FusionRead {
         var inputs = new LinkedHashMap<String, Input>();
         // Two inputs at most: their slots need no set, this runs for every icon the server repaints.
         int first = -1, second = -1;
-        var results = new ArrayList<Output>();
-        Output shown = null;
+        int results = 0;
+        Output shown = null, any = null;
         var lines = new PageMatchers(compiled);
         for (var item : menu.items()) {
             if (!counts(item, menu)) continue;
@@ -122,11 +122,12 @@ final class FusionRead {
                 var match = lines.of(FusionPatterns.RESULT, item.lore().getFirst().strip());
                 if (match == null) continue;
                 var output = new Output(match.group("name"), match.group("fresh") != null);
-                results.add(output);
+                results++;
+                any = output;
                 if (item.slot() == OUTPUT_SLOT) shown = output;
             }
         }
         return inputs.isEmpty() ? Optional.empty() : Optional.of(new Plan(List.copyOf(inputs.values()),
-                shown != null ? Optional.of(shown) : results.size() == 1 ? Optional.of(results.getFirst()) : Optional.empty()));
+                shown != null ? Optional.of(shown) : results == 1 ? Optional.of(any) : Optional.empty()));
     }
 }

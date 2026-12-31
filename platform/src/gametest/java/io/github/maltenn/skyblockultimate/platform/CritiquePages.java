@@ -85,6 +85,9 @@ final class CritiquePages {
     /** {@code -PsbuPages=dyes,storage}: only these groups of pages, and nothing else of the critique. */
     static final Set<String> ONLY = System.getProperty("sbu.gametest.pages", "").isBlank() ? Set.of()
             : Set.of(System.getProperty("sbu.gametest.pages").split(","));
+    /** Names that begin with {@code panel-}: sample menus of {@code critique/menus.txt} instead of pages. */
+    static final Set<String> PANELS = ONLY.stream().filter(name -> name.startsWith("panel-")).map(name -> name.substring(6))
+            .collect(java.util.stream.Collectors.toSet());
     private static final List<Setting<String>> LISTS = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
             Radial.SLICES, PlayerTags.ENTRIES);
     private static final Setting<Boolean> ROOMS = Setting.toggle("dungeons.rooms.enabled", true);
@@ -217,7 +220,7 @@ final class CritiquePages {
         groups.put("more", this::more);
         groups.put("rooms", this::rooms);
         groups.put("styles", () -> styles(look));
-        if (!groups.keySet().containsAll(ONLY)) throw new AssertionError("No such pages: " + ONLY + ", there are " + groups.keySet());
+        if (!ONLY.stream().allMatch(name -> name.startsWith("panel-") || groups.containsKey(name))) throw new AssertionError("No such pages: " + ONLY + ", there are " + groups.keySet());
         return groups;
     }
 

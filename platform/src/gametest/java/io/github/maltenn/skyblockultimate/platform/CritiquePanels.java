@@ -93,6 +93,12 @@ final class CritiquePanels {
             }
             prices();
         });
+        if (!CritiquePages.ONLY.isEmpty()) {
+            var known = sheets.stream().map(sheet -> sheet.name).toList();
+            if (!known.containsAll(CritiquePages.PANELS)) throw new AssertionError("No such menu: " + CritiquePages.PANELS + ", there are " + known);
+            for (Sheet sheet : sheets) if (CritiquePages.PANELS.contains(sheet.name)) picture(sheet);
+            return;
+        }
         List<String> left = new ArrayList<>();
         // -Dsbu.menus=anita,pets: only these.
         String only = System.getProperty("sbu.menus", "");

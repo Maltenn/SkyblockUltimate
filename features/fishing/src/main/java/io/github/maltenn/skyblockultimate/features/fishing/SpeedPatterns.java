@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.FishingCaps;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -17,15 +18,8 @@ final class SpeedPatterns {
     /** Source: live recording 2026-12-14 (Your Stats Breakdown); VERIFIED */
     static final TextPattern FLAT = TextPattern.of("menu.fishing.speed_flat",
             "\\s*Flat: \\+" + VALUE + ICON + "\\s*", "Flat: +76\uE00C", "Flat: +76");
-    /** Source: live recording 2026-12-14 (Your Stats Breakdown); VERIFIED */
-    static final TextPattern CAP = TextPattern.of("menu.fishing.speed_cap",
-            "\\s*(?<place>[A-Z][A-Za-z' ]{1,40}) cap: " + VALUE + ICON + "\\s*",
-            "The Hub cap: 100\uE00C", "Backwater Bayou cap: 200\uE00C", "Lotus Atoll cap: 250\uE00C",
-            "Crimson Isle cap: 350\uE00C", "The Hub cap: 100");
-    /** Source: live recording 2026-12-14 (Your Stats Breakdown); VERIFIED */
-    static final TextPattern CAP_ELSE = TextPattern.of("menu.fishing.speed_cap_else",
-            "\\s*The cap is " + VALUE + ICON + "\\s+everywhere else!",
-            "The cap is 300\uE00C everywhere else!", "The cap is 300 everywhere else!");
+    static final TextPattern CAP = FishingCaps.CAP;
+    static final TextPattern CAP_ELSE = FishingCaps.CAP_ELSE;
     /** Source: SkyHanni SkyblockStat.kt (stats.tablist.no-color.fishing.speed); OBSERVED. Numbers are ours. */
     static final TextPattern TAB = TextPattern.of("tab.fishing.speed",
             "\\s*Fishing Speed:\\s*" + ICON + "\\s*" + VALUE + "\\s*",

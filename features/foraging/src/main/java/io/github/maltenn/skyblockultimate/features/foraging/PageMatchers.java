@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  */
 final class PageMatchers {
     private final Function<TextPattern, Pattern> compiled;
-    private final Map<TextPattern, Matcher> matchers = new IdentityHashMap<>();
+    private final Map<TextPattern, Matcher> matchers = new IdentityHashMap<>(5); // a handful of patterns, not 32
 
     PageMatchers(Function<TextPattern, Pattern> compiled) {
         this.compiled = compiled;

@@ -137,6 +137,8 @@ party list > everyday.party
 party finder group is full > everyday.party_full
 forgot to change my pet > everyday.pet_check
 wrong pet in dungeon > everyday.pet_check
+autopet rules > everyday.pet_check
+autopet rule not working > everyday.pet_check
 party members > everyday.party
 loot share range > everyday.party
 kick from party command > everyday.party_commands

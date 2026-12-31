@@ -30,6 +30,7 @@ import java.util.OptionalLong;
 public final class UpgradeAudit implements Feature {
     public static final Setting<Boolean> ENCHANTS = Setting.toggle("items.upgrade_audit.enchants", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("items.upgrade_audit.panel", true);
+    static final String UNREAD = "Open /equipment to count the stat caps";
     private static final int WRAP = 44;
     private static final int ROWS = 5;
     private static final int TABLE_ROWS = 1;
@@ -40,6 +41,8 @@ public final class UpgradeAudit implements Feature {
     private Values values;
     private boolean enchants;
     private long purse;
+    private StatReading stats;
+    private long read;
     /** The last tooltip: the game asks again every frame the pointer rests on the item. */
     private SkyblockItem last;
     private long version;
@@ -61,17 +64,20 @@ public final class UpgradeAudit implements Feature {
         context.on(PricesUpdated.class, ignored -> last = null);
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
                 shift ? cached(item) : List.of()));
-        new GearUpgrades(context, prices, upgrades);
+        stats = new StatReading(context);
+        new GearUpgrades(context, prices, upgrades, stats);
     }
 
     private List<TooltipLine> cached(SkyblockItem item) {
         long coins = values.get(SkyblockValues.PURSE).orElse(0L);
-        if (item != last || purse != coins || version != prices.catalogVersion() || valuation != prices.valuation()) {
+        if (item != last || purse != coins || version != prices.catalogVersion() || valuation != prices.valuation()
+                || read != stats.version()) {
             last = item;
             purse = coins;
             version = prices.catalogVersion();
             valuation = prices.valuation();
-            lines = lines(item, prices, upgrades, enchants, purse, mining(values));
+            read = stats.version();
+            lines = lines(item, prices, upgrades, enchants, purse, mining(values), stats.caps(item));
         }
         return lines;
     }
@@ -87,11 +93,16 @@ public final class UpgradeAudit implements Feature {
 
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse,
                                    OptionalLong mining) {
+        return lines(item, prices, upgrades, enchants, purse, mining, StatCaps.NONE);
+    }
+
+    static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse,
+                                   OptionalLong mining, StatCaps caps) {
         String type = MissingUpgrades.type(item);
         if (type.isEmpty()) return List.of();
         // Someone who cannot buy the parts has no use for what they cost on the market.
         boolean market = prices.valuation() != Valuation.NPC;
-        var worth = UpgradeWorth.of(item, type);
+        var worth = UpgradeWorth.of(item, type, caps);
         var missing = MissingUpgrades.unsorted(item, type, prices, upgrades, mining, worth);
         List<String> table = List.of();
         if (enchants) {
@@ -127,6 +138,8 @@ public final class UpgradeAudit implements Feature {
                 + (market && step.coins().isPresent() ? " " + Format.coins(step.coins().getAsDouble()) : "")).toList();
         if (!last.isEmpty()) wrap("Last: ", last, LAST_ROWS, out);
         if (poor > 0) out.add(line("  " + poor + " of little use left out", TooltipLine.GRAY));
+        worth.capped().forEach(text -> out.add(line("  " + text, TooltipLine.GRAY)));
+        if (worth.unread()) out.add(line("  " + UNREAD, TooltipLine.GRAY));
         return List.copyOf(out);
     }
 
