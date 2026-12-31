@@ -35,6 +35,8 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Function;
 
 /**
  * One list of what the worn armor and equipment and the weapon can still take, the most gain per coin first. A button
@@ -57,9 +59,11 @@ final class GearUpgrades {
     /**
      * @param table the slots whose piece the Enchantment Table can still improve
      * @param poor how many steps do too little for what they cost
+     * @param capped the stats that stopped at their cap
+     * @param unread whether the stats menu would say how much of a stat still counts
      */
-    record Plan(List<Row> rows, List<String> table, int poor) {
-        static final Plan NONE = new Plan(List.of(), List.of(), 0);
+    record Plan(List<Row> rows, List<String> table, int poor, List<String> capped, boolean unread) {
+        static final Plan NONE = new Plan(List.of(), List.of(), 0, List.of(), false);
 
         boolean empty() {
             return rows.isEmpty() && table.isEmpty();
@@ -80,6 +84,8 @@ final class GearUpgrades {
 
     private final Prices prices;
     private final ItemUpgrades upgrades;
+    private final StatReading stats;
+    private long read;
     private final Settings settings;
     private final Values values;
     private final MenuPanels panels;
@@ -98,7 +104,8 @@ final class GearUpgrades {
     private long purse;
     private boolean full;
 
-    GearUpgrades(FeatureContext context, Prices prices, ItemUpgrades upgrades) {
+    GearUpgrades(FeatureContext context, Prices prices, ItemUpgrades upgrades, StatReading stats) {
+        this.stats = stats;
         this.prices = prices;
         this.upgrades = upgrades;
         EquipmentReading.READING.join(context);
@@ -135,10 +142,12 @@ final class GearUpgrades {
         }
         if (contents.menu().isPresent() || !settings.get(UpgradeAudit.PANEL)) return Element.EMPTY;
         var hand = hand();
-        if (plan == null || valuation != prices.valuation() || !Objects.equals(hand, weapon)) {
+        if (plan == null || valuation != prices.valuation() || !Objects.equals(hand, weapon) || read != stats.version()) {
+            read = stats.version();
             weapon = hand;
             valuation = prices.valuation();
-            plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS), UpgradeAudit.mining(values));
+            plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS), UpgradeAudit.mining(values),
+                    stats::caps);
             card = null;
         }
         String listed = settings.get(ShoppingList.ITEMS);
@@ -175,6 +184,13 @@ final class GearUpgrades {
     }
 
     static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants, OptionalLong mining) {
+        return plan(pieces, prices, upgrades, enchants, mining, piece -> StatCaps.NONE);
+    }
+
+    static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants, OptionalLong mining,
+                     Function<SkyblockItem, StatCaps> caps) {
+        var capped = new TreeSet<String>();
+        boolean unread = false;
         boolean market = prices.valuation() == Valuation.MARKET;
         int poor = 0;
         List<Row> rows = new ArrayList<>();
@@ -184,7 +200,7 @@ final class GearUpgrades {
             // Nobody invests in what is replaced within the hour.
             if (type.isEmpty() || piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.RARE) < 0) continue;
             String slot = type.charAt(0) + type.substring(1).toLowerCase(Locale.ROOT);
-            var worth = UpgradeWorth.of(piece, type);
+            var worth = UpgradeWorth.of(piece, type, caps.apply(piece));
             List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades, mining, worth);
             if (enchants) {
                 var enchanting = EnchantSteps.of(piece, type, prices, worth);
@@ -193,6 +209,8 @@ final class GearUpgrades {
             }
             double order = Double.MAX_VALUE;
             var sorted = MissingUpgrades.sorted(steps, prices);
+            capped.addAll(worth.capped());
+            unread |= worth.unread();
             poor += steps.size() - sorted.size();
             for (Missing step : sorted) {
                 if (step.last() || step.kind() == Kind.CHOICE) continue;
@@ -201,7 +219,7 @@ final class GearUpgrades {
             }
         }
         rows.sort(Comparator.comparingDouble(row -> -row.order()));
-        return rows.isEmpty() && table.isEmpty() ? Plan.NONE : new Plan(rows, table, poor);
+        return rows.isEmpty() && table.isEmpty() ? Plan.NONE : new Plan(rows, table, poor, List.copyOf(capped), unread);
     }
 
     /** Rated and priced, then the priced rest from the cheapest up, then rated without a price, in one falling number. */
@@ -245,8 +263,10 @@ final class GearUpgrades {
         }
         if (!plan.table().isEmpty()) body.add(Ui.row("From the table", String.join(", ", plan.table())));
         if (plan.poor() > 0) body.add(Ui.hint(plan.poor() + " of little use left out"));
-        // Only while a slot is unread: with no equipment worn, a visit to the menu adds nothing.
-        if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
+        plan.capped().forEach(text -> body.add(Ui.hint(text)));
+        // One visit does both. Only while a slot is unread: with no equipment worn, it adds nothing.
+        if (plan.unread()) body.add(Ui.hint(UpgradeAudit.UNREAD));
+        else if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
         if (full) body.add(Ui.hint("The shopping list holds " + ShoppingListBook.MOST + " items"));
         return Ui.card(Ui.header("Gear upgrades", chip), body);
     }

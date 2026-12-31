@@ -136,6 +136,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
 | 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | done: PR #1724 |
 | 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
+| 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | codex, 2026-12-31 01:05 |
 
 ## Milestones
 
@@ -200,6 +201,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-31 01:05: nothing to land. Started fish-cap-plan (#1735, Codex): PR #1729 made both fishing totals and the caps per island readable, so the cheapest set of steps to both caps can be worked out. Sources, stored sets and set bonuses stay out: no proven numbers.
 - 2026-12-30 22:10: PR #1724 merged: slayer-tier-worth (#1722, Codex). Local gate 16,309 tests, GitHub CI and all game test parts green; not checked on Hypixel, and the game test's picture of the panel was not looked at. No worker running, no row ready.
 - 2026-12-30 21:45: PR #1718 merged (the game test for the most used pets no longer depends on a slow machine; all game test parts green on GitHub). Started slayer-tier-worth (#1722, Codex): what each slayer tier really paid you, at Maddox. An estimate from drop chances is left out: the tables come from a wiki whose licence does not allow bundling them.
 - 2026-12-30 19:45: landed loadout-worn (#1669) in PR #1684; local gate 16,161 tests, CI and all game test parts green on GitHub. The Accessory Power check now asks for 15 rows, since its fixed prices give 17 (same line as in PRs #1673 and #1679). The chat line of a renamed loadout is not checked live. Nothing started, no row ready.
@@ -468,6 +470,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | done | #565, PR #572 (batch; experimental party api from the Mod API packet). Needs recording. Since #1577 only while someone needs help. |
 | party-full | Notice when the Party Finder group is complete | own | missing | med | S | done | 2026-12-26, `everyday.party_full`. Needs a live check. |
 | pet-check | Gathering pet still out in a run, Slayer or another skill | own | missing | med | S | done | 2026-12-26, `everyday.pet_check`. Needs a live check. |
+| autopet-rules | Autopet rules that cannot work, beside their menu | own | missing | med | S | done | PR #1729 (#1726), `everyday.pet_check.rules`. Needs a recording of more triggers and of exceptions. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
 | qol-activity | Know what the player is doing, by itself or by one key, and rest the rest | Marc | done | high | L | done | #1660. `everyday.activity`; adds the experimental api `Doing`, `Activity` and `ActivityMenu`. |
@@ -705,7 +708,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | done | #570, PR #575 (batch). Needs recording (live area spellings). |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | done | PR #670 (#659). `combat.revenant`; charge length and radius unproven. Needs recording. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | done | Merged in batch PR #832 (2026-12-21 21:20; local gate 6,593 tests, game test 623 checks, CI green). Relaunched 2026-12-21 20:44: the first run stopped at a preflight grep that matched two collection-log item ids; the brief now allows them. #824, started 2026-12-21 20:22 (brief by a subagent: `combat.tarantula`, rows in the Slayer card, no api change).  Promoted 2026-12-21 20:05 to keep 10 queued (med, no input handling, no UI styling); brief still to write. Needs Spider Slayer encounter recordings. |
-| slayer-wolf | Packmaster Soul (Sven V): possessed wolf, phases and Bloodfrenzy | SH | done | high | M | done | #34. `combat.packmaster`, and tier V across the slayer features. SkyHanni 10.0.0 (PR 6707). Wolf Repellent mute: #1504. Needs recording. |
+| slayer-wolf | Packmaster Soul (Sven V): possessed wolf, phases and Bloodfrenzy | SH | done | high | M | done | #34. `combat.packmaster`, and tier V across the slayer features. SkyHanni 10.0.0 (PR 6707). Wolf Repellent mute: #1504. Only wolves in sight: PR #1729. Needs recording. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | done | #407, merged in batch PR #419 (2026-12-17). Needs recording. |
@@ -820,6 +823,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-gear-blockers | Gear that blocks trophy fish | Feesh | missing | med | S | done | #1418, in `fishing.ready_check`. |
 | fish-peace-treaty | Hunter Armor that stops sea creatures | own | missing | med | S | done | #1490, in `fishing.ready_check` (`hunter_armor`). No other mod says this. |
 | fish-speed-cap | Fishing Speed over the island's cap | own | missing | med | S | done | #1418, in `fishing.ready_check`. No other mod says this. |
+| fish-cap-plan | Both fishing caps: how far, and the cheapest set of steps on rod and armor that gets there | own | missing | med | M | codex | #1735. Step 3 of candidate 17 in research/feature-candidates.md; none of the mods we studied plans toward the caps. |
 | fish-profit-coverage | Nearly all fishing loot in the profit | Feesh/SH | missing | high | L | done | #1386, `fishing.tracker`. Needs a recording: compactor and stash lines. #1504: Starlyn contest rewards. |
 | fish-net-profit | Bait and other costs taken off | Feesh | missing | high | M | done | #1386 on top of #33: main value ids and switch, one cost counter. |
 | hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |
@@ -1425,5 +1429,6 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | coop-accounts | Two accounts in one co-op on one PC keep their own numbers | own | missing | med | M | done | #1557. `ProfileOwners`, `/sbu tracker copy`. The first account keeps its file untouched. |
 | coop-chests | What changed in an island chest since your last look | own | missing | med | M | done | #1557. `items.island_chests.changes`, co-op only. Adds `SkyblockValues.COOP`. Live check pending. |
 | coop-waiting | Old minion and auction readings in a co-op claim less | own | missing | med | S | done | #1557. Minions count for a day, auctions say when they were seen. |
-| gear-next | The next upgrade for a piece and for all worn gear, most gain per coin first | own | missing | high | M | done | #1557, `items.upgrade_audit`. Next enchantment levels, gem slots, stars and what the purse covers; **Gear upgrades** beside the inventory. SkyHanni, Skyblocker and SBO price what is on an item, none lists what it can still take (SBO: Diana set only). |
+| gear-next | The next upgrade for a piece and for all worn gear, most gain per coin first | own | missing | high | M | done | #1557, `items.upgrade_audit`. Next enchantment levels, gem slots, stars and what the purse covers; **Gear upgrades** beside the inventory. Stat caps: #1728, PR #1729. SkyHanni, Skyblocker and SBO price what is on an item, none lists what it can still take (SBO: Diana set only). |
+| lost-items | What happened to a valuable item: last place and time, and why it went | own | missing | med | M | done | #1727, PR #1729. `items.lost_items`, a group of its own in `/sbu find`. Sold to an NPC, traded, in the Auction House, donated, salvaged, else last seen. One line to buy back a dear sale. Live check pending. |
 | damage-page | Everything that raises damage as a whole on one page, percent more damage for the coins | own | missing | high | L | done | #1658, `items.damage`, `/sbu damage`. Gear, attributes, Accessory Power, pets, essence perks and skills on one scale. DPS bots outside the game do it for a profile name; no mod we studied has it. |

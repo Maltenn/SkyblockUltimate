@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.*;
+import java.util.function.Function;
 import static io.github.maltenn.skyblockultimate.features.items.ShopPricer.ShopQuote;
 
 /**
@@ -196,7 +197,7 @@ public final class NpcShopProfit implements Feature {
         var next = new HashMap<Integer, SlotDecoration>();
         long minimum = settings.get(MIN_PROFIT);
         boolean showSlots = settings.get(SLOT_TEXT);
-        // A menu without one SkyBlock item, such as a terminal, repaints often and has nothing to assign.
+        // Terminals and most menus hold no SkyBlock item: nothing to place, sort or publish there.
         if (!contents.items().isEmpty()) TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) -> {
             if (ChocolateRead.paysChocolate(item)) return;
             quote(pricer, item).ifPresent(q -> {
@@ -213,11 +214,7 @@ public final class NpcShopProfit implements Feature {
         icons = own ? icons(menu, next) : Map.of();
         if (!(ranked.isEmpty() && icons.isEmpty()) && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
-        if (ranked.isEmpty()) {
-            clearValues();
-            return card = Element.EMPTY;
-        }
-        ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
+        if (ranked.size() > 1) ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
                 .thenComparingDouble(q -> q.perUnit().map(ShopPricer.PerUnit::coins).orElse(Double.NEGATIVE_INFINITY))
                 .reversed());
         publish(menu.title(), ranked, minimum);
@@ -239,10 +236,11 @@ public final class NpcShopProfit implements Feature {
     private Map<Integer, List<Tooltips.MenuLine>> icons(Menu menu, Map<Integer, SlotDecoration> next) {
         Map<Integer, List<Tooltips.MenuLine>> lines = Map.of();
         var items = menu.items();
+        Function<String, Optional<String>> ids = prices::idForName;
         for (int i = 0; i < items.size(); i++) {
             var icon = items.get(i);
             if (icon.slot() >= menu.slots() || icon.skyblockId().isPresent()) continue;
-            var trade = ShopTrade.costs(icon.lore(), prices::idForName).orElse(null);
+            var trade = ShopTrade.costs(icon.lore(), ids).orElse(null);
             if (trade == null || !counted(trade)) continue;
             if (stock.times(trade).orElse(0) > 0) next.put(icon.slot(), SlotDecoration.corner(PAYABLE, SlotText.GREEN));
             var line = stockLine(trade).orElse(null);
@@ -265,7 +263,7 @@ public final class NpcShopProfit implements Feature {
     }
 
     private void publish(String title, List<ShopQuote> ranked, long minimum) {
-        long known = ranked.stream().filter(q -> q.profit().isPresent()).count();
+        long known = ranked.isEmpty() ? 0 : ranked.stream().filter(q -> q.profit().isPresent()).count();
         if (known == 0) {
             clearValues();
             return;

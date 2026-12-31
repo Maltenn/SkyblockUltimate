@@ -140,7 +140,7 @@ class ModCommandRegistryTest {
     @Test
     void aCommandWithoutSuggestionsOffersItsFixedWords() {
         registry.add(OWNER, "find", input -> input);
-        assertEquals(List.of("find clear", "find forget all"), registry.suggest("find "));
-        assertEquals(List.of("find forget all"), registry.suggest("find for"));
+        assertEquals(List.of("find clear", "find forget all", "find forget gone"), registry.suggest("find "));
+        assertEquals(List.of("find forget all", "find forget gone"), registry.suggest("find for"));
     }
 }

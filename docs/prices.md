@@ -500,6 +500,10 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
 - Four Transmission Tuners on an Aspect of the End or Void, Divan Powder Coating on a drill. What teleports is judged by range and mana alone.
 - **Last**, one line outside the sum: what nobody can judge from 20M on. Master stars are only named once begun.
 
+**Stats with a cap** (#1728): what goes past a cap is no gain and drops out of the list, such as Wet Books at 300 Fishing Speed. One line names the cap
+(`Fishing Speed counts to 200`), which is that of the island where you last fished. The numbers come from `/equipment`; until it was open, a fishing piece says
+`Open /equipment to count the stat caps` and everything counts. [Which stats and how](research/upgrade-value.md#how-it-is-worked-out).
+
 On Ironman, Stranded and Bingo there are no market prices and no ways to compare, only the parts. Switch the
 enchantments off with `upgrade_audit.enchants`. Without a market the largest gain comes first.
 
@@ -5816,6 +5820,41 @@ It says nothing when it cannot be sure:
 - the chest became a double or a single one since;
 - a hopper touches it, a minion stands beside it, or the blocks around it could not be read. Hopper minecarts are not seen;
 - something was taken out before the contents had settled.
+
+## Lost items (`items.lost_items`)
+
+`/sbu find hyperion` also says what became of a valuable item that is no longer where it was, in a group below the rest:
+
+- "sold to an NPC for 400, 12m ago · buy it back within 47m"
+- "traded 3d ago", "donated to the Museum 2d ago", "salvaged 1h ago"
+- "in the Auction House, seen 2h ago", then "sold in the Auction House for 850M, 1h ago"
+- "last seen 2d ago in Backpack 3", when the game said nothing. For an island chest of a co-op: "a co-op partner may have moved it"
+
+**What is remembered:** items with an id of their own (gear, tools, pets as items) worth at least `min_worth` (100,000 coins), and Legendary or
+better ones without a price. The item is followed by that id, so a new reforge, name, star or place is still the same item. Stacks have
+no id and are left out. Kept per profile, on the PC only: a one-way form of the id, name, worth, last place and time. The 400 seen last stay,
+gone ones for 90 days. No menu titles and no player names are kept, so a trade never says with whom.
+
+**When something counts as gone.** A wrong "gone" frightens people, so in doubt the item is still there and nothing is said:
+
+- its page or chest was open again for a second, with all contents, and the item was not in it, **and** it is not with the player afterwards;
+- or it is missing from the inventory for three seconds outside menus. The inventory must be the player's own: the SkyBlock Menu star is
+  in it, no dungeon, Kuudra run or slayer boss, not the Rift, and not everything vanished at once;
+- a menu that keeps items on pages or in sets was open meanwhile (wardrobe, loadouts, equipment, Accessory Bag, Pets, Kat, stash): then it is
+  taken to be in there, and nothing is said;
+- a page or chest was closed too fast to be read: then it is taken to be in there until that place is seen again.
+
+One sighting anywhere takes it all back. An item that was equipped, put on display or used up without a menu says "last seen … with you".
+
+**Reasons** come from the sale line (`chat.npc.sold`), `Trade completed` with the last offer on the player's side, the auction menus and the
+auction lines, `Confirm Donation`, and an item that disappears inside `Salvage Items`. Two items of one name and a single sale: neither is
+named. Whether the auction, museum and salvage icons carry the item's id is not proven live; without it the item says "last seen".
+
+**Buying back:** an NPC gives back the last ten items sold, for an hour
+([Hypixel support](https://support.hypixel.net/hc/en-us/articles/360019584000-Lost-SkyBlock-Items)). When an NPC paid less than half of the worth and at least
+`buy_back_loss` (1,000,000 coins) is lost, one line says so (`buy_back`, on; also for stacks, once per name in ten minutes). It follows the
+rules for [small notices](quiet-screen.md#pop-ups): one gray chat line unless notices are on. It never asks anything; the question before such
+a sale stays with `items.protection`.
 
 ## Pet gear, Pocket Sacks and calendar times
 

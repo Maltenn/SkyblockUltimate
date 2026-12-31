@@ -2655,6 +2655,10 @@ numeric `used` and `free` slot counts and boolean `double`. The experimental
 There is no HUD card or alert. `items.island_chests.changes` (on) shows what changed in a co-op chest
 [since your last look](prices.md#since-your-last-look); `changes_worth` is the least worth of what is gone (100,000).
 
+`items.lost_items` adds [what is no longer there](prices.md#lost-items-itemslost_items) below the answer of `/sbu find`;
+`/sbu find forget gone` clears it. `min_worth` (100,000) is the least worth of an item to remember, `buy_back` (on) the line after
+a dear sale to an NPC and `buy_back_loss` (1,000,000) the least loss for it. It publishes no values and has no card.
+
 [Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
 lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.
 

@@ -1383,6 +1383,31 @@
           "optional": true
         },
         {
+          "id": "lost_items",
+          "title": "What happened to an item",
+          "where": "Anywhere",
+          "todo": [
+            "Carry something worth 100,000 coins with a reforge",
+            "Sell it to an NPC, /sbu find its name, buy it back",
+            "Put it in Create BIN Auction, close, search again",
+            "Swap a loadout, then search for the old pieces"
+          ],
+          "judge": [
+            "Sold to an NPC, with the coins and the minutes left",
+            "The buy back slot is there at another NPC too",
+            "In the Auction House, then nothing once you took it back",
+            "Nothing you still own is listed as no longer there"
+          ],
+          "features": [
+            "lost-items"
+          ],
+          "enable": [
+            "items.lost_items",
+            "items.island_chests"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage",
           "title": "Storage and sacks",
           "where": "Anywhere",
@@ -3122,6 +3147,31 @@
           ],
           "enable": [
             "items.exp_share"
+          ],
+          "optional": true
+        },
+        {
+          "id": "autopet",
+          "title": "Autopet rules",
+          "where": "Anywhere, /pets",
+          "todo": [
+            "Start /sbu record, then turn every page of /pets",
+            "Open Autopet",
+            "Hover every rule, best one that starts with a skill's XP",
+            "Give one rule two exceptions: not in two different islands",
+            "Turn one rule off, then start what it is for"
+          ],
+          "judge": [
+            "No panel while every rule is fine",
+            "The rule with two exceptions says Exceptions cancel it",
+            "No pet you own is called missing",
+            "The line about the wrong pet names the rule that is off"
+          ],
+          "features": [
+            "autopet-rules"
+          ],
+          "enable": [
+            "everyday.pet_check"
           ],
           "optional": true
         },
@@ -5373,6 +5423,7 @@
           ],
           "judge": [
             "Possessed sits on the right wolf, also below 66%",
+            "No wolf is named while a wall hides it",
             "Boss health and Time left never jump to a wolf",
             "Hit the boss counts the seconds of the tag",
             "Bloodfrenzy matches the tag; note its icons",

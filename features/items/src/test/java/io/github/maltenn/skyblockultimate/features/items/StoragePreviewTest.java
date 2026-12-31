@@ -252,6 +252,27 @@ class StoragePreviewTest {
         assertEquals(9_000.0, values.get(StoragePreview.BASE).orElseThrow());
     }
 
+    /** One of the features that share the pages reads the full items for all: another goes on when it is turned off. */
+    @Test
+    void fullItemsAreReadWhoeverIsTurnedOff() {
+        start();
+        profile("Apple", 1);
+        game.prices().lowestBin("BEE;4", 500);
+        var bee = full("PET", "own-id", Optional.of(new PetInfo("BEE", Rarity.LEGENDARY, OptionalInt.of(1), 0, Optional.empty(),
+                Optional.empty())));
+        var users = List.of("storage_preview", "storage", "kits", "clean_out", "armor_color");
+        for (int i = 0; i < users.size(); i++) {
+            open("Small Backpack (Slot #" + (i + 1) + ")", 18, new SlotItem(10, "minecraft:bone", "PET", 1,
+                    GameText.of("[Lvl 1] Bee"), List.of()));
+            details(bee);
+            assertEquals("BEE;4", values.get(StorageStock.STOCK).orElseThrow().pages().get(i).entries().getFirst().priceKey(),
+                    "before " + users.get(i) + " is off");
+            game.kernel().settings().set(Setting.toggle("items." + users.get(i) + ".enabled", true), false);
+            game.kernel().features().refresh();
+            game.ticks(2);
+        }
+    }
+
     private List<StorageStock.Entry> entries() {
         return values.get(StorageStock.STOCK).orElseThrow().pages().getFirst().entries();
     }

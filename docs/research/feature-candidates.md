@@ -13,19 +13,17 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
 | 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
-| 14 | Autopet rule check | everybody who bought rules | S to M | one page proven, exceptions not |
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
 | 16 | Two mods, one card | everybody who tries us beside SkyHanni or Skyblocker | S to M | none |
 | 17 | Fishing: the way to both caps | fishers from the first good rod on | M | one stat page proven, one not |
-| 18 | What happened to my item | few cases, high loss | M | little, sources mostly read already |
 | 6 | Cheapest next SkyBlock Levels | everybody | M | none; **waits for Lucas** |
 | 12 | 0.28 leftovers | Slayer players | S | yes, not proven |
 | 11 | Trade warnings | few cases, high loss | S to M | chat wording is by players; weak |
 | 7 | What changed while you were away | returning players | S to M, plus upkeep | none; weak |
 
-13 to 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 and 18 have thinner evidence.
+13 and 15 are worth a round now. 16 is an older wish (number 3 in [player-wishes.md](player-wishes.md)) that Marc approved and nobody has built. 17 has thinner evidence.
 
-**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 18 what happened to my item (#1727). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
@@ -43,19 +41,6 @@ Questions players still answer with websites and forum threads. First pass 2026-
 - **Text:** nothing new, but no HotM page is in our recordings: tokens, tier and prices follow other mods and sit in [unproven-text.md](../unproven-text.md). One walk through every page comes first.
 - **Risk:** rules: none, nothing is clicked. Advice: our guide has the grid, the neighbour rule and one checked token plan ([guide](../game/guides/heart-of-the-mountain.md)); plans per job need a source each, or the formulas behind them. Say "a good order", never "the best". Ask Marc whether a plan at the tree counts as guidance or as progression.
 - **Later:** the same for the Heart of the Forest.
-
-### 14. Autopet rule check
-
-- **Evidence:** [August 2026](https://hypixel.net/threads/is-autopet-rule-even-useful-now-with-loadouts-pest-farming.6142631/): eight repliers, the asker bought rules before knowing how little they fit, a replier warns that rules conflict. [August 2025](https://hypixel.net/threads/how-do-yall-handle-pest-autopet-rules.5965763/): one rule keeps undoing another. [October 2025](https://hypixel.net/threads/fishing-pet-rule-help.5997927/): four repliers on a fishing rule. A search lists seven more threads of this kind since 2022. Two rules cost 21,000 Bits.
-- **We have:** the level and pet on each rule in the menu (`SlotLabels`), a check of the Griffin rules for Diana only (`DianaPetRules`), and a line when the wrong pet stays out (`PetCheck`), which waits for Autopet but knows no rules. No other mod checks rules in general.
-- **Build:**
-  1. Read the rules from the Autopet page: trigger, pet, held item, exceptions, disabled or not. Keep them per profile.
-  2. Beside that page, name only what is certain: a disabled rule, a pet you no longer own, two rules with the same trigger and different pets, exceptions that cancel each other out.
-  3. Name gaps from your own habits (`PetHabits` already learns them): "You fish with a Flying Fish, no rule equips it".
-  4. On the pet card's details: which rule swapped last, and "2 rules swapped 14 times in 5 minutes" when two of them fight.
-  5. The wrong-pet line names the rule that should have done it.
-- **Text:** the page with four rules is proven (hook thrown, area entered, slayer quest started, boss spawned, and the disabled line). Other triggers and the exceptions are not. An unknown trigger is shown as it is and never judged.
-- **Risk:** rules: none; it must never edit a rule or swap a pet. Nobody has shown which rule wins when two fire at once: say that they clash, not who wins.
 
 ### 15. Harp practice
 
@@ -94,20 +79,10 @@ Questions players still answer with websites and forum threads. First pass 2026-
   4. Where speed is over the cap: what to trade for Sea Creature Chance.
   5. Fix Missing upgrades on the way: no gain past the cap.
 - **Text:** the Fishing Speed page with its caps per island is proven. The page for Sea Creature Chance is not in our recordings.
+- **Built (2026-12-31, #1728):** step 5, for every capped stat ([how](upgrade-value.md#how-it-is-worked-out)). Correction to **Text** above: Stats & Equipment does show Sea Creature Chance (`27.8%`), so both
+  totals are proven; only its own page with the sources is not. Steps 1 to 4 are left: there is no proven list by source, the stats of a stored set without its set bonus would be a guess, and a set of steps
+  to a cap needs one search over all pieces. The tip of `SpeedCap` covers step 4 in one line.
 - **Risk:** rules: none. Bait, weather and hotspots change the stat for minutes: count them apart. Step 5 is worth doing alone.
-
-### 18. What happened to my item
-
-- **Evidence:** the question comes back every year ([an older one](https://hypixel.net/threads/item-disappeared.5101608/) seen by title only, [2023](https://hypixel.net/threads/any-quick-way-to-find-lost-items.5431259/), [April 2026](https://hypixel.net/threads/stuff-missing.6092131/), where the player first said everything was gone and later named four things). [Hypixel restores nothing](https://support.hypixel.net/hc/en-us/articles/360019584000-Lost-SkyBlock-Items), but the last ten items sold to an NPC can be bought back for an hour. Nobody asked for this in these words.
-- **We have:** where every item lies now (`StoragePlaces`, `/sbu find`), the last NPC trades (`NpcHistory`), pickups of the session (`PickupLog`) and a memory by the item's own id (`CleanDays`). Every one of them forgets an item once it is gone.
-- **Build:**
-  1. For gear with an id of its own and stacks of value, keep the last place and time, also after it is gone.
-  2. Give the reason where the game said it: sold to an NPC, traded, listed, donated, salvaged, dropped. Otherwise "not seen since, last in Backpack 3".
-  3. `/sbu find` also finds what is gone, in its own group below.
-  4. A dear item sold to an NPC: one line with the time left to buy it back.
-  5. In a co-op: "a partner may have moved it".
-- **Text:** sales, trades and listings are read already; the menu that buys back is only partly proven.
-- **Risk:** a wrong "gone" frightens people: only after the last place was opened again and the item was not in it. Stays on the PC and never names a person as a thief.
 
 ### 6. Cheapest next SkyBlock Levels
 
