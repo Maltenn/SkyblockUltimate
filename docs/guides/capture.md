@@ -98,6 +98,7 @@ On the PC that has them:
 | 2026-12-31 | same | The Dark Monolith card changed its place 213 times in 22 minutes, 50 times back to the one before within 10 s | One place stays until it is checked or another is less than half as far |
 | 2026-12-31 | same | The activity card said "Combat 281.4M/h": one Scythe Blade (4.7M) in the first minute, times 60 | Coins until 10 minutes, then an hourly rate |
 | 2026-12-31 | same | 45,600 coins left the purse for each quest, we counted 50,000: 4,400 too much, about 700k in that session | The 4% and 5% discounts are known now |
+| 2026-12-31 | same, the `particles` lines | A Dominus swipe is drawn with `flame` alone; a Revenant spawn with `witch`, `enchant`, `entity_effect` and one `explosion_emitter`, a miniboss with `explosion` | Calm Crimson armor hides only flames now; Calm boss spawns already had them all |
 
 ## For developers
 

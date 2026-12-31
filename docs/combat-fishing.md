@@ -3286,18 +3286,19 @@ Smoke, fire, blast, portal and spell kinds go. Dust, crits and hearts stay, beca
 3 seconds a boss keeps all its cues ([Quiet Slayer fights](#slayer-fight-cleanup-combatslayer_cleanup) thins those).
 Dungeons and Kuudra are left alone. SkyHanni hides three kinds, only near dead mobs, and only when asked to.
 
-**Not verified yet:** which kinds each boss uses beyond SkyHanni's three. Silent recordings note them now
-(`particles` in [capture.md](guides/capture.md)).
+**Seen live** (captures of 2026-12-31, 163 Revenant V spawns): `witch`, `enchant` and `entity_effect` from about 1.5 s before the boss,
+one `explosion_emitter` as it appears; a miniboss comes with `explosion`. All are hidden. `angry_villager`, `mycelium`,
+`happy_villager` and black dust belong to the living boss or miniboss and stay. **Not verified yet:** the other bosses.
 
 #### Calm Crimson armor (combat.armor_effects)
 
-**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the slashes and sparks within 4.5 blocks of
-your head are not drawn, in first and third person. The Dominus swipes hit as before. In a dungeon, Kuudra or slayer boss
-fight colored dust stays, because bosses warn with it. Kinds that another feature reads to help you stay too.
+**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the flames within 4.5 blocks of your
+head are not drawn, in first and third person. The Dominus swipes hit as before. A kind that another feature reads to
+help you stays.
 
-**Not verified yet:** no wiki or reference mod says which particle a swipe is drawn with, so every kind that fits a slash goes: dust,
-sweep, crit, flame, lava and smoke. That includes the crit sparks of your own close hits. If a `particles` line of a
-recording with Crimson on shows the real one, narrow `ArmorEffects.KINDS` to it.
+A swipe is drawn with `minecraft:flame`: in the live captures of 2026-12-31 (four Burning pieces) 97% of 2,343 hit readings at ten
+stacks came with 5 or more flames, and none of 21 below ten. Dust, crits, sweeps and lava never came with a swipe, so they
+stay in sight. Not seen yet: the other tiers.
 
 #### Less slayer quest clutter (combat.quest_cleanup)
 
