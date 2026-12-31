@@ -128,8 +128,7 @@ class WaitingTest {
         seconds(3);
         assertEquals(false, shown(), "the others are still reading");
         seconds(4);
-        assertTrue(card().contains("Forge 2 items ready"), card());
-        assertTrue(card().contains("Forge 3 free slots"), card());
+        assertTrue(card().contains("Forge 2 ready · 3 free"), card());
         warp("garden", APPLE);
         seconds(3);
         assertTrue(shown(), "a warp in its minute goes on with it");
@@ -600,9 +599,9 @@ class WaitingTest {
         join(APPLE);
         seconds(7);
         // Ten: seven ready, three idle.
-        assertTrue(card().contains("Bazaar") && card().contains("Forge 2 items ready") && card().contains("Croesus"), card());
+        assertTrue(card().contains("Bazaar") && card().contains("Forge 2 ready · 2 free") && card().contains("Croesus"), card());
         assertFalse(card().contains("Kat"), card());
-        assertTrue(card().contains("+7 more · /sbu today"), card());
+        assertTrue(card().contains("+6 more · /sbu today"), card());
         assertEquals("", today());
         assertTrue(card().contains("Kat Tiger done") && card().contains("Minions"), card());
         assertFalse(card().contains("more"), card());

@@ -64,12 +64,16 @@ final class InPlayGameTest {
         String preset = context.computeOnClient(c -> mod.kernel().presets().global());
         Map<String, Runnable> scenes = new java.util.LinkedHashMap<>();
         scenes.put("hub", this::hub);
+        // Early: what others share in chat stays marked for three minutes, also over a new login.
+        scenes.put("login", this::login);
         scenes.put("revenant", this::revenant);
         scenes.put("zealots", this::zealots);
         scenes.put("voidgloom", this::voidgloom);
         scenes.put("dungeon", this::dungeon);
         scenes.put("tunnels", this::tunnels);
         scenes.put("hollows", this::hollows);
+        // Before the trees: who chops them sees no critters any more.
+        scenes.put("critters", this::critters);
         scenes.put("galatea", this::galatea);
         scenes.put("garden", this::garden);
         scenes.put("bayou", this::bayou);
@@ -164,7 +168,7 @@ final class InPlayGameTest {
                 "§6§lRARE DROP! §9Revenant Catalyst §b(+212% ✯ Magic Find)");
         board("§cGraveyard", "§fPurse: §612,480,221", "§fBits: §b1,200", "    ", "§fSlayer Quest", "§4Revenant Horror IV", "§aBoss slain!");
         settle(20);
-        look("revenant-slain", 1, 1);
+        look("revenant-slain", 2, 1);
     }
 
     private void zealots() {
@@ -252,6 +256,21 @@ final class InPlayGameTest {
         for (int i = 0; i < 4; i++) mob("frog", "§8[§7Lv10§8] §aMossybit", i * 4 - 6, 7, 1.2);
         settle(80);
         look("galatea", 2, 2);
+    }
+
+    /** Every critter of the island at once, some with Hypixel's own name over them. */
+    private void critters() {
+        go("foraging_2", "Galatea", -650, 100, 220, "moss_block", 0, 5);
+        hold("lead", "ABYSMAL_LASSO", "Abysmal Lasso", "COMMON LASSO");
+        board("§2Murkwater Shallows", "§fPurse: §612,480,221", "§fBits: §b1,200", "§fForest Whispers: §3412,220");
+        tab("Area: Galatea", " Server: mini20A", "", profile(), "", "Skills: Hunting 20: 12%");
+        mob("tadpole", "§8[§7Lv10§8] §aBirries", -5, 6, 1);
+        run("summon shulker " + (x - 2) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon shulker " + x + ".5 " + y + " " + (z + 11) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b,Color:13b}");
+        run("summon turtle " + (x + 3) + ".5 " + y + " " + (z + 7) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        run("summon axolotl " + (x + 5) + ".5 " + y + " " + (z + 8) + ".5 {Tags:[\"sbu_play\"],NoAI:1b,Silent:1b}");
+        settle(80);
+        look("critters", 2, 2);
     }
 
     private void garden() {
@@ -453,6 +472,33 @@ final class InPlayGameTest {
         look("park", 2, 2);
     }
 
+    /** Back in the game with things that wait: what comes in the first seconds, and what is left of it after half a minute. */
+    private void login() {
+        go("mining_3", "Dwarven Mines", 200, 149, -68, "stone", 0, 5);
+        tab("Area: Dwarven Mines", " Server: mini20A", "", profile(), "", "Forges:", " 1) Refined Diamond: Ready!", " 2) Refined Diamond: Ready!", " 3) EMPTY",
+                "", "Commissions:", " Mithril Miner: DONE", " Titanium Miner: 20%");
+        settle(40);
+        context.runOnClient(c -> {
+            // As after a night away.
+            mod.services().trackers().tracker(Id.of("everyday.waiting")).setLabel("seen", Long.toString(System.currentTimeMillis() / 1000 - 36_000));
+            accept(new Facts.Connection(false));
+            accept(new Facts.Connection(true));
+        });
+        context.waitTicks(20);
+        said.clear();
+        go("hub", "Hub", -3, 70, -70, "grass_block", 0, 5);
+        board("§bVillage", "§fPurse: §612,480,221", "§fBits: §b1,200");
+        tab("Area: Hub", " Server: mini74K", "", profile(), "", "Skills: Farming 50: 40%", "", "Event: Spooky Festival", " Starts In: 40m", "", "Party: No party");
+        chat("§aYou are playing on profile: §ePapaya", "§eYou have §r§a5 items §r§estashed away!",
+                "§6[Auction] §eWren §bbought §aHyperion §bfor §6912,000,000 coins §6§lCLICK", "§6[Bazaar] §r§7Your §r§aSell Offer §r§7for §r§a71,680§r§7x §r§9Enchanted Diamond §r§7was filled!");
+        settle(60);
+        look("login", 2, 0);
+        settle(120);
+        look("login-later", 2, 0);
+        settle(500);
+        look("login-over", 1, 0);
+    }
+
     private void island() {
         go("dynamic", "Private Island", 7, 100, 7, "grass_block", 0, 5);
         board("§aYour Island", "§fPurse: §612,480,221", "§fBits: §b1,200");
@@ -569,6 +615,8 @@ final class InPlayGameTest {
             accept(new Facts.HypixelHello("PRODUCTION"));
             accept(new Facts.Location("mini" + ++server + "T", "SKYBLOCK", null, mode, map));
         });
+        // Hypixel says it after every warp; without it whatever is kept per profile stays silent.
+        say("§8Profile ID: 00000000-0000-0000-0000-000000000000");
         run("title @a actionbar \"" + BAR + "\"");
         context.waitTicks(10);
     }

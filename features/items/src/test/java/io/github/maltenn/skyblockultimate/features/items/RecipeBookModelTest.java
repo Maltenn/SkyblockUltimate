@@ -306,6 +306,9 @@ class RecipeBookModelTest {
                 "+25 Magic Find saves about 9 kills", "~10k coins per kill"), slot(find("Sorrow")).lore());
         open("revenant horror v");
         assertEquals("The RNG meter is not counted", slot(find("Scythe Blade")).lore().getLast());
+        assertTrue(slot(48).lore().contains("Needs Zombie Slayer 7"), slot(48).lore().toString());
+        open("revenant horror iv");
+        assertEquals("Some drops need a Slayer level", slot(48).lore().getLast());
         open("ashfang");
         assertTrue(menu.items().stream().anyMatch(i -> i.lore().contains("Magic Find does not help here")));
         settings.set(io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.SHOWN, false);

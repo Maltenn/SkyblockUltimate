@@ -65,8 +65,8 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         }
     }
 
-    /** What one Tuning Point gives, from the game's own menu. Health and the like do nothing for damage. */
-    static final Map<String, Double> TUNES = Map.of("strength", 1.0, "crit_damage", 1.0, "crit_chance", .2,
+    /** What one Tuning Point gives, from the game's own menu. */
+    static final Map<String, Double> TUNES = Map.of("health", 5.0, "defense", 1.0, "strength", 1.0, "crit_damage", 1.0, "crit_chance", .2,
             "attack_speed", .3, "intelligence", 2.0);
     /** Attack Speed counts in whole ticks between two hits, so a few points of it can do nothing: never advised. */
     static final List<String> ADVISED = List.of("strength", "crit_damage", "crit_chance", "intelligence");
@@ -160,15 +160,18 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         }
         merge(stats, DamageStats.sum(armor));
         if (weapon != null) merge(stats, DamageStats.full(weapon));
+        body.ifPresent(seen -> aura(stats, seen));
         var given = DamageAttributes.gives(levels(), style, target, stats);
         double bonus = combat(skills.getOrDefault("combat", 0L)) + given.getOrDefault("any", 0.0);
         if (style != Style.ABILITY) bonus += given.getOrDefault("hit", 0.0);
-        // Percent of a stat is in the menu's numbers already.
+        // Percent of a stat is in the menu's numbers already, Defense against one kind of mob never.
         var perks = pets.out().map(pet -> DamagePets.perks(pet, this)).orElse(Map.of());
+        stats.put("ward", given.getOrDefault("ward", 0.0));
+        stats.put("less", perks.getOrDefault("less", 0.0));
         bonus += perks.getOrDefault("any", 0.0) + (style == Style.ABILITY ? 0 : perks.getOrDefault("hit", 0.0));
         // The menu counted what attributes add to stats already.
         if (body.isEmpty()) {
-            for (String stat : List.of("strength", "intelligence", "crit_damage", "attack_speed")) {
+            for (String stat : List.of("strength", "intelligence", "crit_damage", "attack_speed", "health", "defense")) {
                 stats.merge(stat, given.getOrDefault(stat, 0.0), Double::sum);
             }
         }
@@ -177,6 +180,8 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
             stats.merge("strength", 10.0 * essence.getOrDefault("Strength Essence", 0), Double::sum);
             stats.merge("crit_damage", 10.0 * essence.getOrDefault("Critical Essence", 0), Double::sum);
             stats.merge("intelligence", 15.0 * essence.getOrDefault("Intelligence Essence", 0), Double::sum);
+            stats.merge("health", 25.0 * essence.getOrDefault("Health Essence", 0), Double::sum);
+            stats.merge("defense", 10.0 * essence.getOrDefault("Defense Essence", 0), Double::sum);
         }
         var shares = target.shares();
         for (var item : gear()) {
@@ -191,6 +196,24 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         }
         return new DamageModel(style, stats, bonus, 0,
                 weapon == null ? DamageModel.Trait.PLAIN : DamageModel.trait(weapon));
+    }
+
+    /** A pet that gives percent of the player's own Health or Defense: its part in the menu goes with it, that of another one comes. */
+    private void aura(Map<String, Double> stats, DamageStats.Body seen) {
+        var then = Pet.decode(seen.pet());
+        if (then.isEmpty() || pets.out().isEmpty() || then.equals(pets.out())) return;
+        var change = new HashMap<String, Double>();
+        for (String perk : List.of("health_percent", "defense_percent", "bulk", "fortress")) {
+            change.put(perk, DamagePets.perks(pets.out().get(), this).getOrDefault(perk, 0.0) - DamagePets.perks(then.get(), this).getOrDefault(perk, 0.0));
+        }
+        var next = LifeModel.of(stats).with(change);
+        stats.put("health", next.health());
+        stats.put("defense", next.defense());
+    }
+
+    /** What the player survives, only from the numbers of the stats menu: too much of it comes from what nobody else can see. */
+    Optional<LifeModel> life() {
+        return body.filter(seen -> seen.stats().getOrDefault("health", 0.0) > 0).map(seen -> LifeModel.of(model().stats()));
     }
 
     private static void merge(Map<String, Double> into, Map<String, Double> more) {

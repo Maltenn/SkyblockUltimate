@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.features.items.ItemSources.Drop;
 import io.github.maltenn.skyblockultimate.features.items.ItemSources.Mob;
@@ -168,9 +169,12 @@ final class MaterialWays {
                     double kills = known ? Math.ceil(units / e.getValue()) : 0;
                     double pace = known ? player.pace.applyAsDouble(mob.name()) : 0;
                     var facts = new ArrayList<String>(needs(mob));
+                    String level = DropOdds.needs(mob.name(), player.progress);
+                    if (!level.isEmpty()) facts.add(level);
                     if (pace > 0) facts.add("At your " + Format.shortNumber(pace) + " an hour");
                     ways.add(new MaterialWay(Kind.MOB, mob.name(), known ? (e.getValue() < 1 ? "About " : "") + times(mob, (long) kills) : "Chance not known",
-                            MaterialWay.byName(mob.place()), "", key, pace > 0 ? kills / pace : Double.NaN, e.getValue(), true, false, List.copyOf(facts)));
+                            MaterialWay.byName(mob.place()), "", key, pace > 0 ? kills / pace : Double.NaN, e.getValue(),
+                            !DropOdds.locked(mob.name(), player.progress), false, List.copyOf(facts)));
                 });
     }
 

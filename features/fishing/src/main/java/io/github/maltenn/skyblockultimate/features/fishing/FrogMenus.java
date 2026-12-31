@@ -67,11 +67,12 @@ final class FrogMenus {
         // The menu itself shows every frog: here is what is missing, the next one with the way to get it.
         var missing = book.missing(FrogCatalog.all().size());
         if (missing.isEmpty()) rows.add(Ui.row("Collection", "Complete", Tone.SUCCESS));
-        for (var frog : missing.subList(0, Math.min(SHOWN, missing.size()))) {
+        int shown = Ui.shown(missing.size(), SHOWN);
+        for (var frog : missing.subList(0, shown)) {
             rows.add(TrophyMenus.row(frog.name(), book.mask(frog.key()), Rank.NONE));
             if (frog == missing.getFirst()) rows.add(Ui.hint(FrogGuide.how(frog)));
         }
-        if (missing.size() > SHOWN) rows.add(Ui.hint("+" + (missing.size() - SHOWN) + " more"));
+        if (missing.size() > shown) rows.add(Ui.hint("+" + (missing.size() - shown) + " more"));
         return Ui.card(Ui.header("Trophy Frogs", Ui.value(book.cells() + "/48 tiers")), rows);
     }
 }

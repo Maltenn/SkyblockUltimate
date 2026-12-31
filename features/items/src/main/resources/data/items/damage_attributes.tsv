@@ -1,7 +1,7 @@
-# Attributes that raise damage. What each does at level X is in our own recording of the Attribute Menu of 2026-12-14; a
+# Attributes that raise damage or effective health. What each does at level X is in our own recording of the Attribute Menu of 2026-12-14; a
 # level gives a tenth of it (Minecraft Wiki, Ruler Attributes: +3 a level; the menu's half-grown Echoes fit the same line).
 #   stat: any = more damage of every kind, hit = of swings or arrows, echo = makes the attributes of that group stronger,
-#   strength% = percent of the player's Strength. against: "-" = always, a mob type, boss, or a share of the time
+#   strength% = percent of the player's Strength, ward = Defense against that kind of mob only. against: "-" = always, a mob type, boss, or a share of the time
 #   style: "-" = every kind of damage, melee or arrows
 # hunting: the level it needs. Attributes older than the skill need none (docs/game/guides/hunting.md)
 # shard	attribute	group	stat	per level	against	style	rarity	hunting
@@ -45,3 +45,23 @@ SHARD_STARBORN	Echo of Elemental	echo	elemental	2	-	-	LEGENDARY	20
 SHARD_CAIMAN	Echo of Ruler	echo	ruler	2	-	-	EPIC	15
 SHARD_MOLTHORN	Almighty Echo	echo	unlimited	5	-	-	LEGENDARY	20
 SHARD_TIAMAT	Echo of Echoes	echo	echo	5	-	-	LEGENDARY	20
+SHARD_GROVE	Nature Elemental	elemental	health	2	-	-	COMMON	0
+SHARD_BRAMBLE	Wood Elemental	elemental	health	2	-	-	UNCOMMON	5
+SHARD_SYLVAN	Forest Elemental	elemental	health	2	-	-	RARE	10
+SHARD_TERRA	Earth Elemental	elemental	health	2	-	-	EPIC	15
+SHARD_TENEBRIS	Shadow Elemental	elemental	health	2	-	-	LEGENDARY	20
+SHARD_TANK_ZOMBIE	Undead Resistance	resistance	ward	4	undead	-	COMMON	0
+SHARD_VORACIOUS_SPIDER	Arthropod Resistance	resistance	ward	4	arthropod	-	COMMON	0
+SHARD_HOWLING_SPIRIT	Animal Resistance	resistance	ward	4	animal	-	COMMON	0
+SHARD_ZEALOT	Ender Resistance	resistance	ward	4	ender	-	COMMON	0
+SHARD_BEZAL	Blazing Resistance	resistance	ward	4	infernal	-	COMMON	0
+SHARD_HAGGARD	Skeletal Resistance	resistance	ward	4	skeletal	-	COMMON	0
+SHARD_CRETAN_BULL	Mythological Resistance	resistance	ward	4	mythological	-	COMMON	0
+SHARD_DUMPSTER_DIVER	Aquatic Resistance	resistance	ward	4	aquatic	-	COMMON	0
+SHARD_STAG_BEETLE	Woodland Resistance	resistance	ward	4	woodland	-	COMMON	0
+SHARD_STRONGARM	Frozen Resistance	resistance	ward	4	frozen	-	COMMON	0
+SHARD_SHYWORM	Subterranean Resistance	resistance	ward	4	subterranean	-	COMMON	0
+SHARD_BRINELING	Arcane Resistance	resistance	ward	4	arcane	-	COMMON	0
+SHARD_BLUE_JAY	Airborne Resistance	resistance	ward	4	airborne	-	COMMON	0
+SHARD_ENDSTONE_PROTECTOR	Unlimited Fortitude	unlimited	defense%	.2	-	-	LEGENDARY	0
+SHARD_ALLIGATOR	Echo of Resistance	echo	resistance	2	-	-	EPIC	15

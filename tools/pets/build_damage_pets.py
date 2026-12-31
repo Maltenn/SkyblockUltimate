@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds damage_pets.tsv: what a pet at its top level does for the player's damage.
+"""Builds damage_pets.tsv: what a pet at its top level does for the player's damage and effective health.
 
 Usage: python3 tools/pets/build_damage_pets.py <NotEnoughUpdates-REPO folder> <its commit>
 
@@ -15,7 +15,7 @@ import sys
 
 STATS = {'STRENGTH': 'strength', 'CRIT_DAMAGE': 'crit_damage', 'CRIT_CHANCE': 'crit_chance', 'INTELLIGENCE': 'intelligence',
          'ABILITY_DAMAGE': 'ability_damage', 'BONUS_ATTACK_SPEED': 'attack_speed', 'ATTACK_SPEED': 'attack_speed',
-         'FEROCITY': 'ferocity'}
+         'FEROCITY': 'ferocity', 'HEALTH': 'health', 'DEFENSE': 'defense'}
 # As in the game's own numbers: a pet's file is named by the place of its rarity in this list.
 TIERS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE', 'SPECIAL', 'VERY_SPECIAL']
 # What the perks do at the top level, by rarity. any@x: against that kind of mob. damage#X: with that weapon.
@@ -54,6 +54,23 @@ PERKS = {
     'BABY_YETI': {tier: f'damage#YETI_SWORD={n},intelligence#YETI_SWORD={n}' for tier, n in
                   {'COMMON': 50, 'UNCOMMON': 75, 'RARE': 75, 'EPIC': 100, 'LEGENDARY': 100, 'MYTHIC': 100}.items()},
 }
+# The same for staying alive. bulk: Defense for each Health, fortress: Health for each Defense. less@x: percent less damage
+# taken from that kind of mob. health_percent and defense_percent: of the player's own.
+ALIVE = {
+    'BLUE_WHALE': {'RARE': 'bulk=0.0333', 'EPIC': 'bulk=0.04', 'LEGENDARY': 'bulk=0.05,health_percent=20'},
+    'ELEPHANT': {'RARE': 'fortress=0.075', 'EPIC': 'fortress=0.1', 'LEGENDARY': 'fortress=0.1', 'MYTHIC': 'fortress=0.1'},
+    'TURTLE': {'EPIC': 'defense_percent=30', 'LEGENDARY': 'defense_percent=30'},
+    'ENDERMAN': {'COMMON': 'less@ender=10', 'UNCOMMON': 'less@ender=20', 'RARE': 'less@ender=20', 'EPIC': 'less@ender=30',
+                 'LEGENDARY': 'less@ender=30', 'MYTHIC': 'less@ender=30'},
+    'WITHER_SKELETON': {'COMMON': 'less@skeletal=10', 'UNCOMMON': 'less@skeletal=20', 'RARE': 'less@skeletal=20',
+                        'EPIC': 'less@skeletal=30', 'LEGENDARY': 'less@skeletal=30'},
+    'WOLF': {'COMMON': 'less@wolves=5', 'UNCOMMON': 'less@wolves=10', 'RARE': 'less@wolves=10', 'EPIC': 'less@wolves=15',
+             'LEGENDARY': 'less@wolves=15'},
+    'ZOMBIE': {'COMMON': 'less@zombies=15', 'UNCOMMON': 'less@zombies=20', 'RARE': 'less@zombies=20', 'EPIC': 'less@zombies=25',
+               'LEGENDARY': 'less@zombies=25'},
+    # Frostbite. Blizzard only counts for mobs close by.
+    'SNOWMAN': {'LEGENDARY': 'less=10', 'MYTHIC': 'less=10'},
+}
 # Perks that do raise damage but not always, or by something nobody reads here.
 LEFT_OUT = {
     'LION': {'King of the Jungle': '150% more damage to mobs that hit you'},
@@ -89,6 +106,29 @@ LEFT_OUT = {
     'MAMMOTH': {'Tusk Luck': '10% more stats in the Mineshafts'},
     'ROCK': {'Steady Ground': '1.3 times the damage while you sit on it'},
 }
+# The same for staying alive.
+LEFT_OUT_ALIVE = {
+    'AMMONITE': {'Gift of the Ammonite': 'Defense for your Mining and Fishing levels'},
+    'ANKYLOSAURUS': {'Clubbed Tail': '10% weaker hits of mobs around you'},
+    'BABY_YETI': {'Cold Breeze': "more stats on Jerry's Workshop"},
+    'BEE': {'Hive': 'Defense for players nearby'},
+    'BINGO': {'Power Of Completion': 'Health for Bingo goals'},
+    'BLAZE': {'Bling Armor': '40% better Blaze Armor', 'Fusion-Style Potato': 'double Hot Potato Books'},
+    'CROW': {'Camouflage': 'Defense after each ability'},
+    'ELEPHANT': {'Stomp': 'Defense for your Speed'},
+    'FLYING_FISH': {'Bender': '100 Defense near water'},
+    'GOLEM': {'Subterranean Battler': 'double stats on mining islands'},
+    'MAGMA_CUBE': {'Hot Ember': '50% better Rekindled Ember Armor'},
+    'MAMMOTH': {'Tusk Luck': '10% more stats in the Mineshafts'},
+    'MITHRIL_GOLEM': {'Subterranean Battler': 'more stats on mining islands'},
+    'ROCK': {'Fortify': 'more Defense while you sit on it'},
+    'SNOWMAN': {'Blizzard': '10% weaker hits of mobs close by'},
+    'TURTLE': {'Turtle Tactics': '10% more Defense while you stand still', 'Turtle Shell': '25% less damage below 40% Health'},
+    'TYRANNOSAURUS': {'Tyrant': 'double stats from its pet item'},
+    'ZOMBIE': {'Living Dead': '25% better undead armor'},
+    **{wisp: {'Bulwark': 'Defense against Blazes and demons for those you killed'}
+       for wisp in ('DROPLET_WISP', 'FROST_WISP', 'GLACIAL_WISP', 'SUBZERO_WISP')},
+}
 # Their numbers are below zero, or no pet to fight with.
 NOT_HERE = {'JERRY', 'RIFT_FERRET'}
 
@@ -100,7 +140,8 @@ def text(stats):
 def main():
     repo, commit = pathlib.Path(sys.argv[1]), sys.argv[2]
     numbers = json.loads((repo / 'constants/petnums.json').read_text(encoding='utf-8'))
-    out = ['# Pets that raise damage, at their top level: pet, rarity, stats, perks, bound to its owner, what is not counted.',
+    out = ['# Pets that raise damage or effective health, at their top level: pet, rarity, stats, perks, bound to its owner, what is',
+           '# not counted for damage, what is not counted for staying alive.',
            '# Built by tools/pets/build_damage_pets.py.',
            f'# Stats from constants/petnums.json, NotEnoughUpdates-REPO {commit} (MIT, see damage_pets.LICENSE.txt).']
     seen = set()
@@ -116,21 +157,22 @@ def main():
             levels = max((key for key in top if key.isdigit()), key=int)
             given = top[levels]['statNums']
             stats = {STATS[name]: float(value) for name, value in given.items() if name in STATS}
-            perks = PERKS.get(pet, {}).get(tier, '')
+            perks = ','.join(filter(None, [PERKS.get(pet, {}).get(tier, ''), ALIVE.get(pet, {}).get(tier, '')]))
             # The stats menu has no line for it.
             if 'DAMAGE' in given:
                 perks = ','.join(filter(None, [perks, f"damage={given['DAMAGE']:g}"]))
             left = {perk: note for perk, note in LEFT_OUT.get(pet, {}).items() if perk in words}
-            seen.update((pet, perk) for perk in left)
-            if stats or perks or left:
+            alive = {perk: note for perk, note in LEFT_OUT_ALIVE.get(pet, {}).items() if perk in words}
+            seen.update((pet, perk) for perk in left | alive)
+            if stats or perks or left or alive:
                 rows.append('\t'.join([pet, tier, text(stats) or '-', perks or '-', 'bound' if 'Soulbound' in words else '-',
-                                       ', '.join(left.values()) or '-']))
+                                       ', '.join(left.values()) or '-', ', '.join(alive.values()) or '-']))
         out += rows
     weapons = {part.split('#')[1].split('=')[0] for row in out for part in row.split(',') if '#' in part and '=' in part.split('#')[1]}
     for weapon in weapons:
         if not (repo / f'items/{weapon}.json').exists():
             sys.exit(f'No such weapon: {weapon}')
-    gone = {(pet, perk) for pet, perks in LEFT_OUT.items() for perk in perks} - seen
+    gone = {(pet, perk) for table in (LEFT_OUT, LEFT_OUT_ALIVE) for pet, perks in table.items() for perk in perks} - seen
     if gone:
         sys.exit(f'No pet has these perks any more: {sorted(gone)}')
     target = pathlib.Path(__file__).parents[2] / 'features/items/src/main/resources/data/items/damage_pets.tsv'

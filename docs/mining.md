@@ -103,9 +103,13 @@ prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readi
 ## What a free Forge slot could earn
 
 While a slot is empty or finished, the Forge card (`mining.forge`, off by default like before) adds `Next: Refined Umber 287k/h`:
-the job with the most coins per slot hour. With the details key it lists two more and the best single run
-(`Best per run: Mithril Plate 1.6M in 18h`), for who looks in once a day. Setting `advice` (default on).
+the job with the most coins per slot hour. With the details key it lists two more, the best single run
+(`Best per run: Mithril Plate 1.6M in 18h`) and the wait it counts with. Setting `advice` (default on).
 
+- **Your rhythm (#1732):** a finished job keeps its slot until you come, so the wait is part of every job: coins ÷ (job + wait). It is the
+  middle one of your last 20 waits, per profile, from the end of a job until the tab list shows its slot empty or busy again, at most a day
+  each. Until three are known we take 6 hours, which is about right for two looks a day. For who stays beside the Forge short jobs
+  lead again after three of them. No setting: how often minions are emptied (`items.minion_planner.empty`) is another habit.
 - **Market:** material bought at once, product sold at once after your Bazaar tax. **NPC prices** (`prices.valuation`, Ironman):
   what the product sells for more than its material would. Any unknown price leaves the job out. So Auction House items are
   never named, nor Perfect gems, whose crystal has no price.

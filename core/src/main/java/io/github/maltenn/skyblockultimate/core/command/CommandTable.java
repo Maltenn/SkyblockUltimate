@@ -242,6 +242,7 @@ public final class CommandTable {
             cmd("damage", Group.FIND, "What would raise your damage most").also("dps", "dmg")
                     .needs("items.damage", SKYBLOCK)
                     .form("", "Every upgrade, the most for your coins first")
+                    .form("alive", "What keeps you alive longer, the most for your coins first")
                     .form("<what you fight>", "For one fight", "voidgloom")
                     .form("<melee, arrows, abilities or auto>", "For one way to fight", "arrows"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")

@@ -115,6 +115,34 @@ class BestCropTest {
         assertEquals(List.of(), harness.errors());
     }
 
+    /**
+     * At 900 Farming Fortune ten times as much drops. Wheat is farmed at 180,000 an hour, a quarter of the 720,000 that 20
+     * blocks a second would give, so a crop never farmed is guessed at a quarter of its own as well.
+     */
+    @Test
+    void aCropNeverFarmedIsGuessedFromTheFortune() {
+        settings.set(BestCrop.MODE, "coins");
+        harness.prices().npc("WHEAT", 1).npc("CARROT_ITEM", 1);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        menu(0);
+        tab("Wheat 0: 50%");
+        long flat = 2400 * MilestoneTable.CROPS.get("Carrot").total(1);
+        assertEquals("Carrot", values.get(BestCrop.BEST).orElseThrow());
+        assertEquals(flat, values.get(BestCrop.COINS).orElseThrow(), "nothing is known about this player");
+        harness.kernel().events().post(new io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged("Stats",
+                java.util.Optional.of(new io.github.maltenn.skyblockultimate.api.skyblock.TabWidget("Stats", "Stats:",
+                        List.of(" Farming Fortune: 800", " Carrot Fortune: 100", " Wheat Fortune: 100"), true))));
+        settings.set(BestCrop.TOP, 2L);
+        assertEquals(10 * flat, values.get(BestCrop.COINS).orElseThrow());
+        assertTrue(BestCrop.widget().content().apply(values).toString().contains("~"), "a guess says so");
+        var tracker = harness.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("garden.milestones"));
+        tracker.add("Wheat.rate", 180_000);
+        settings.set(BestCrop.TOP, 3L);
+        assertEquals(10 * flat / 4, values.get(BestCrop.COINS).orElseThrow());
+        assertEquals(List.of(), harness.errors());
+    }
+
     @Test
     void menuAndHudFollowSettingsAndMode() {
         var widget = BestCrop.widget();

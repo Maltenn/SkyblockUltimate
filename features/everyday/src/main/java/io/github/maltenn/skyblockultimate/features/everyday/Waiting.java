@@ -333,7 +333,7 @@ public final class Waiting implements Feature {
             tracker.removeLabel(OWED);
         }
         // Under "+2 more" nobody has read it.
-        if (visible && visit.news.contains(SessionCard.MAYOR) && rows.stream().limit(visit.asked ? MOST_ASKED : MOST)
+        if (visible && visit.news.contains(SessionCard.MAYOR) && rows.stream().limit(shown(visit, rows))
                 .anyMatch(row -> row.news().equals(SessionCard.MAYOR))) told(visit);
         if (later && visit.seen == 0) {
             // Nobody has seen it yet: it waits for its moment again, with the same limits as before.
@@ -358,7 +358,7 @@ public final class Waiting implements Feature {
             return;
         }
         // A mayor in none of the rows on the card is told in its own line, or a busy player would never hear of it.
-        if (rows.stream().limit(visit.asked ? MOST_ASKED : MOST).noneMatch(row -> row.news().equals(SessionCard.MAYOR))) {
+        if (rows.stream().limit(shown(visit, rows)).noneMatch(row -> row.news().equals(SessionCard.MAYOR))) {
             visit.news.remove(SessionCard.MAYOR);
         }
         session.carries(visit.news);
@@ -397,11 +397,14 @@ public final class Waiting implements Feature {
         session.withholds(visit.news);
     }
 
+    private static int shown(Visit visit, List<Row> rows) {
+        return Ui.shown(rows.size(), visit.asked ? MOST_ASKED : MOST);
+    }
+
     private void draw(Visit visit, List<Row> rows) {
         List<Row> all = new ArrayList<>(rows);
         if (visit.asked) all.addAll(WaitingRows.running(values));
-        int most = visit.asked ? MOST_ASKED : MOST;
-        List<Row> shown = List.copyOf(all.subList(0, Math.min(all.size(), most)));
+        List<Row> shown = List.copyOf(all.subList(0, shown(visit, all)));
         Place place = shown.stream().map(Row::place).filter(this::helps).findFirst().orElse(null);
         String go = "", key = "";
         if (place == null) {

@@ -130,13 +130,14 @@ class GeorgeSaleTest {
         panel(menu("Offer Pets", "2000 coins", bee));
         panel(menu("Offer Pets", "1000 coins", bat));
         game.kernel().events().post(new InventorySnapshot(Map.of(0, bat, 1, pet("CAT", ""), 2, bee)));
-        settings.set(GeorgeSale.ROWS, 2L);
+        settings.set(GeorgeSale.ROWS, 1L);
         var text = panel(menu("Offer Pets", ""));
-        assertTrue(text.contains("BEE") && text.indexOf("BEE") < text.indexOf("BAT"), text);
-        assertTrue(text.contains("+1 more"), text);
-        assertFalse(text.contains("CAT"));
-        settings.set(GeorgeSale.ROWS, 3L);
+        assertTrue(text.contains("BEE") && text.contains("+2 more"), text);
+        assertFalse(text.contains("BAT") || text.contains("CAT"));
+        settings.set(GeorgeSale.ROWS, 2L);
         text = panel(menu("Offer Pets", ""));
+        assertFalse(text.contains("more"), "the last one fits where the line about it would stand: " + text);
+        assertTrue(text.indexOf("BEE") < text.indexOf("BAT"), text);
         assertTrue(text.indexOf("CAT") > text.indexOf("BAT") && text.contains("unknown"), text);
     }
 

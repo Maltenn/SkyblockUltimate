@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 
 /**
  * Forge timers (roadmap area 7, feature 3) from the tab list's {@code Forges} widget, on every
@@ -81,12 +82,22 @@ public final class Forge implements Feature {
     static final ValueKey<ForgeAdvice> JOBS = ValueKey.of("mining.forge_jobs", ForgeAdvice.class);
     private static final ValueKey<Boolean> MOLTEN = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
     public static final ValueKey<String> WARP = ValueKey.of("mining.forge_warp", String.class);
-    /** Saved slots, {@code slot|item|ready epoch second|0, 1 alerted, 2 reminded too} joined by {@code ;}. Not shown in settings. */
+    /** Saved slots, {@code slot|item|ready epoch second|0, 1 alerted, 2 reminded too|when it was done} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
 
-    /** One busy slot. */
-    record Slot(String item, long readyAt, boolean alerted, boolean reminded) {
+    /**
+     * One busy slot.
+     *
+     * @param readyAt when it is ready, or when that was told
+     * @param doneAt when the job ended, 0 when it lay there before we ever saw it
+     */
+    record Slot(String item, long readyAt, boolean alerted, boolean reminded, long doneAt) {
     }
+
+    /** So many waits are remembered, a few visits' worth. */
+    private static final int WAITS = 20;
+    /** A slot that stood full longer says that the player was away, not how often they come. */
+    private static final long LONGEST_WAIT = 24 * 3600;
 
     /** After a warp the tab list can be read before the profile, whose saved slots say what was announced. */
     private static final long PROFILE_WAIT = 15;
@@ -96,6 +107,8 @@ public final class Forge implements Feature {
     private final Map<Integer, Slot> slots = new TreeMap<>();
     /** Slots the tab list itself called ready. A time there again is the next process, however short. */
     private final Set<Integer> calledReady = new HashSet<>();
+    /** Seconds each of the last finished jobs lay in its slot, oldest first. */
+    private final List<Long> waits = new ArrayList<>();
     private boolean known;
     /** Empty slots in the last tab list, without the locked ones. */
     private long free;
@@ -139,6 +152,7 @@ public final class Forge implements Feature {
             if (known) {
                 tracker.setLabel("slots", encode(slots));
                 if (freeKnown) tracker.setLabel("free", Long.toString(free));
+                if (!waits.isEmpty()) tracker.setLabel("waits", waits.stream().map(String::valueOf).collect(Collectors.joining(",")));
             } else settings.set(SAVED, encode(slots));
         };
         Runnable load = () -> {
@@ -148,6 +162,9 @@ public final class Forge implements Feature {
             slots.clear();
             calledReady.clear();
             slots.putAll(decode(saved));
+            waits.clear();
+            for (String wait : tracker.label("waits").orElse("").split(",")) if (wait.matches("\\d{1,6}")) waits.add(Long.valueOf(wait));
+            stale = true;
             var saidFree = tracker.label("free").filter(n -> n.matches("\\d{1,2}")).map(Long::valueOf);
             free = saidFree.orElse(0L);
             freeKnown = saidFree.isPresent();
@@ -175,7 +192,7 @@ public final class Forge implements Feature {
             var advice = ForgeAdvice.of(recipes.byKind(RecipeKind.FORGE), prices, 1 - tax.rate(),
                     tier.isPresent() ? OptionalLong.of(tier.get()) : OptionalLong.empty(),
                     speed(values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Quick Forge"))).orElse(null),
-                            values.get(MOLTEN).orElse(false)));
+                            values.get(MOLTEN).orElse(false)), ForgeAdvice.wait(waits));
             if (advice.best().isEmpty()) {
                 jobs.clear();
                 best.clear();
@@ -183,7 +200,7 @@ public final class Forge implements Feature {
             } else {
                 jobs.set(advice);
                 best.set(advice.best().getFirst().name());
-                bestHour.set(advice.best().getFirst().hourly());
+                bestHour.set(advice.best().getFirst().hourly(advice.idle()));
             }
         };
         Runnable tick = () -> {
@@ -222,12 +239,12 @@ public final class Forge implements Feature {
                 }
                 if (!slot.alerted()) {
                     // From now on, not from when it finished: the reminder must not follow right behind a late alert.
-                    e.setValue(new Slot(slot.item(), now, true, false));
+                    e.setValue(new Slot(slot.item(), now, true, false, slot.doneAt()));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
                     news.add(slot.item());
                 } else if (remind > 0 && !slot.reminded() && !there && now - slot.readyAt() >= remind) {
-                    e.setValue(new Slot(slot.item(), slot.readyAt(), true, true));
+                    e.setValue(new Slot(slot.item(), slot.readyAt(), true, true, slot.doneAt()));
                     changed = true;
                     left.add(slot.item());
                 }
@@ -266,6 +283,8 @@ public final class Forge implements Feature {
                 freeKnown = false;
                 slots.clear();
                 calledReady.clear();
+                waits.clear();
+                stale = true;
             }
             tick.run();
         }));
@@ -293,7 +312,7 @@ public final class Forge implements Feature {
                 .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
                 .preview(READY, 1L)
                 .preview(JOBS, new ForgeAdvice(List.of(new ForgeAdvice.Job("Golden Plate", 940_000, 6 * 3600, 0)),
-                        new ForgeAdvice.Job("Golden Plate", 940_000, 6 * 3600, 0)))
+                        new ForgeAdvice.Job("Golden Plate", 940_000, 6 * 3600, 0), ForgeAdvice.USUAL_WAIT))
                 .build()));
     }
 
@@ -339,7 +358,9 @@ public final class Forge implements Feature {
                 if (!line.toLowerCase(Locale.ROOT).contains("locked")) open++;
                 int slot = Integer.parseInt(free.group("slot"));
                 calledReady.remove(slot);
-                changed |= slots.remove(slot) != null;
+                Slot taken = slots.remove(slot);
+                changed |= taken != null;
+                took(taken, now);
                 continue;
             }
             Matcher m = busy.match(line);
@@ -360,7 +381,8 @@ public final class Forge implements Feature {
                 continue; // same process; keep the finer countdown and the alerted flag
             }
             boolean same = left == 0 && old != null && old.item().equals(item);
-            slots.put(index, new Slot(item, readyAt, same && old.alerted(), same && old.reminded()));
+            if (!same) took(old, now);
+            slots.put(index, new Slot(item, readyAt, same && old.alerted(), same && old.reminded(), left == 0 && !same ? 0 : readyAt));
             changed = true;
         }
         if (any && this.free != open) {
@@ -369,6 +391,14 @@ public final class Forge implements Feature {
         }
         if (any && !freeKnown) freeKnown = changed = true;
         return changed;
+    }
+
+    /** Remembers how long a finished job lay there until its slot was used again. */
+    private void took(Slot slot, Instant now) {
+        if (slot == null || slot.doneAt() == 0 || slot.doneAt() > now.getEpochSecond()) return;
+        waits.add(Math.min(LONGEST_WAIT, now.getEpochSecond() - slot.doneAt()));
+        if (waits.size() > WAITS) waits.removeFirst();
+        stale = true;
     }
 
     /** One line per slot, as published. */
@@ -382,7 +412,7 @@ public final class Forge implements Feature {
     static String encode(Map<Integer, Slot> slots) {
         List<String> parts = new ArrayList<>();
         slots.forEach((i, s) -> parts.add(i + "|" + s.item().replace("|", "").replace(";", "") + "|" + s.readyAt()
-                + "|" + (s.reminded() ? 2 : s.alerted() ? 1 : 0)));
+                + "|" + (s.reminded() ? 2 : s.alerted() ? 1 : 0) + "|" + s.doneAt()));
         return String.join(";", parts);
     }
 
@@ -390,10 +420,12 @@ public final class Forge implements Feature {
         Map<Integer, Slot> out = new TreeMap<>();
         for (String part : saved.split(";")) {
             String[] f = part.split("\\|");
-            if (f.length == 4) {
+            // Four fields are from before the end of a job was kept.
+            if (f.length == 4 || f.length == 5) {
                 try {
                     out.put(Integer.parseInt(f[0]), new Slot(f[1], Long.parseLong(f[2]),
-                            f[3].equals("1") || f[3].equals("2"), f[3].equals("2")));
+                            f[3].equals("1") || f[3].equals("2"), f[3].equals("2"),
+                            f.length == 5 ? Long.parseLong(f[4]) : f[3].equals("0") ? Long.parseLong(f[2]) : 0));
                 } catch (NumberFormatException ignored) {
                     // a hand-edited or damaged entry: skip it
                 }
@@ -430,17 +462,18 @@ public final class Forge implements Feature {
     private static List<Element> advice(ValueReader values, ForgeAdvice advice) {
         List<Element> rows = new ArrayList<>();
         var first = advice.best().getFirst();
-        rows.add(Ui.row("Next: " + first.name(), hourly(first)));
+        rows.add(Ui.row("Next: " + first.name(), hourly(first, advice.idle())));
         if (!values.get(HudWidget.EXPANDED).orElse(false)) return rows;
-        advice.best().stream().skip(1).forEach(job -> rows.add(Ui.row("Or: " + job.name(), hourly(job))));
+        advice.best().stream().skip(1).forEach(job -> rows.add(Ui.row("Or: " + job.name(), hourly(job, advice.idle()))));
         var run = advice.longRun();
         rows.add(Ui.row("Best per run: " + run.name(), MiningTab.compact(Math.round(run.profit())) + " in "
                 + MiningTab.duration(run.seconds()) + need(run)));
+        rows.add(Ui.hint("Taken out after: about " + MiningTab.duration(advice.idle())));
         return rows;
     }
 
-    private static String hourly(ForgeAdvice.Job job) {
-        return MiningTab.compact(Math.round(job.hourly())) + "/h" + need(job);
+    private static String hourly(ForgeAdvice.Job job, long wait) {
+        return MiningTab.compact(Math.round(job.hourly(wait))) + "/h" + need(job);
     }
 
     private static String need(ForgeAdvice.Job job) {

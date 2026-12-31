@@ -38,7 +38,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 
 @RegisterFeature(id = "world.fairy_souls")
 public final class FairySouls implements Feature {
@@ -426,6 +425,16 @@ public final class FairySouls implements Feature {
         return out;
     }
 
+    /** Up to a hundred places with every find: one text, not one per place. */
+    private static String keys(List<Pos> places) {
+        var text = new StringBuilder(places.size() * 14);
+        for (var pos : places) {
+            if (!text.isEmpty()) text.append(' ');
+            text.append(pos.x()).append(',').append(pos.y()).append(',').append(pos.z());
+        }
+        return text.toString();
+    }
+
     private void refresh(boolean force) {
         if (points.isEmpty()) return;
         long now = clock.millis();
@@ -446,7 +455,7 @@ public final class FairySouls implements Feature {
         overall.set(book.overall());
         var known = book.known(island);
         // Every find refreshes by force.
-        if (force) places.set(left == 0 ? "" : missing(known).stream().map(Pos::key).collect(Collectors.joining(" ")));
+        if (force) places.set(left == 0 ? "" : keys(missing(known)));
         // Another guide leads: the marks stay, our line waits.
         boolean line = draws && settings.get(ROUTE);
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.

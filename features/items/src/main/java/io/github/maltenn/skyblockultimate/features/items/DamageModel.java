@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,7 +18,7 @@ import java.util.Map;
  * @param scaling how much Intelligence does for the ability of the weapon
  * @param weapon what is special about the weapon
  */
-record DamageModel(Style style, Map<String, Double> stats, double bonus, double scaling, Trait weapon) {
+record DamageModel(Style style, Map<String, Double> stats, double bonus, double scaling, Trait weapon) implements PlayerGoal {
     enum Style {
         MELEE("Melee"), ARROWS("Arrows"), ABILITY("Abilities");
 
@@ -70,8 +71,9 @@ record DamageModel(Style style, Map<String, Double> stats, double bonus, double 
         return Math.max(0, have + part + more.getOrDefault(name, 0.0));
     }
 
-    /** A number to compare: twice as high is twice the damage in the same time. */
-    double outcome(Map<String, Double> more) {
+    /** Twice as high is twice the damage in the same time. */
+    @Override
+    public double outcome(Map<String, Double> more) {
         double any = 1 + (bonus + more.getOrDefault("any", 0.0)) / 100;
         double extra = 1 + (more.getOrDefault("extra", 0.0) + more.getOrDefault("must", 0.0)) / 100;
         // What a swing or an arrow sets off by itself does nothing for an ability.
@@ -85,12 +87,7 @@ record DamageModel(Style style, Map<String, Double> stats, double bonus, double 
                 * (1 + Math.min(FEROCITY_CAP, sum(more, "ferocity")) / 100);
     }
 
-    /** How much more damage the change is, in percent. Below zero for a loss. */
-    double gain(Map<String, Double> more) {
-        return gain(more, this);
-    }
-
-    /** The same with another weapon in the hand, whose stats are in the change already. */
+    /** How much more damage the change is with another weapon in the hand, whose stats are in the change already. */
     double gain(Map<String, Double> more, DamageModel other) {
         double now = outcome(Map.of());
         return now <= 0 ? 0 : (other.outcome(more) / now - 1) * 100;
@@ -100,8 +97,18 @@ record DamageModel(Style style, Map<String, Double> stats, double bonus, double 
         return new DamageModel(style, stats, bonus, scaling, other);
     }
 
-    /** The same player after a change, to judge the next one on top of it. */
-    DamageModel with(Map<String, Double> more) {
+    @Override
+    public String word() {
+        return UpgradeWorth.DAMAGE;
+    }
+
+    @Override
+    public List<String> tunes() {
+        return DamageInput.ADVISED;
+    }
+
+    @Override
+    public DamageModel with(Map<String, Double> more) {
         var next = new HashMap<>(stats);
         double added = 0;
         for (var stat : more.entrySet()) {

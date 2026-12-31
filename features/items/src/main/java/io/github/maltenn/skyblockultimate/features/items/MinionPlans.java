@@ -31,6 +31,16 @@ final class MinionPlans {
     private static final double QUICK = 30;
     private static final int FEW = 4;
 
+    /** A chest that stands beside a minion. */
+    record Chest(String item, String name, int slots) {}
+
+    /** Smallest first. */
+    static final List<Chest> CHESTS = List.of(new Chest("SMALL_ENCHANTED_CHEST", "Small Storage", 3),
+            new Chest("MEDIUM_ENCHANTED_CHEST", "Medium Storage", 9), new Chest("LARGE_ENCHANTED_CHEST", "Large Storage", 15),
+            new Chest("XLARGE_ENCHANTED_CHEST", "X-Large Storage", 21), new Chest("XXLARGE_ENCHANTED_CHEST", "XX-Large Storage", 27));
+
+    static Optional<Chest> chest(int slots) { return CHESTS.stream().filter(chest -> chest.slots == slots).findFirst(); }
+
     /**
      * @param hours between two visits
      * @param budget coins for one minion, infinite for no limit
@@ -49,7 +59,7 @@ final class MinionPlans {
     /**
      * @param coins a day after fees
      * @param price of the minion alone, null when nobody knows
-     * @param extras coins for fuel and upgrades
+     * @param extras coins for fuel, upgrades and a chest the player has to buy
      * @param within whether the budget pays for it
      */
     record Plan(Minion minion, Setup setup, Day day, double coins, Price price, double extras, AccessoryNeed need,
@@ -78,19 +88,25 @@ final class MinionPlans {
     private final SaleFees fees;
     private final MinionUpgrades costs;
     private final PlayerProgress progress;
+    private final Map<String, Integer> owned;
     private final Map<String, Double> units = new HashMap<>();
     private final Map<String, OptionalDouble> extras = new HashMap<>();
     private final Map<String, Pair> plans = new HashMap<>();
     private final Map<String, List<Set<String>>> sets = new HashMap<>();
     final boolean npc;
 
-    /** @param costs every material at its price, nothing held */
-    MinionPlans(Prices prices, String source, SaleFees fees, MinionUpgrades costs, PlayerProgress progress, Wish wish) {
+    /**
+     * @param costs every material at its price, nothing held
+     * @param owned slots of the chests the player's own minions have, by the minion's name
+     */
+    MinionPlans(Prices prices, String source, SaleFees fees, MinionUpgrades costs, PlayerProgress progress, Map<String, Integer> owned,
+                Wish wish) {
         this.prices = prices;
         this.source = source;
         this.fees = fees;
         this.costs = costs;
         this.progress = progress;
+        this.owned = owned;
         this.wish = wish;
         npc = MinionCoins.npc(prices, source);
     }
@@ -99,6 +115,17 @@ final class MinionPlans {
     static List<Minion> minions() {
         return MinionTable.names().stream().filter(minion -> !MinionFacts.drops(minion.id()).isEmpty())
                 .sorted(Comparator.comparing(Minion::name)).toList();
+    }
+
+    /** Fuel, not time, decides what this one brings, so {@code items.inferno_minion} counts it at its own menu. */
+    static final String INFERNO = "INFERNO_GENERATOR";
+
+    static Minion inferno() { return MinionTable.names().stream().filter(minion -> minion.id().equals(INFERNO)).findFirst().orElseThrow(); }
+
+    /** Whether it is one of the player's choices: somebody who has not come that far reads nothing about it. */
+    boolean infernoOpen() {
+        var need = need(inferno(), progress);
+        return owned.containsKey(inferno().name()) || need != null && need.state() == AccessoryNeed.State.MET;
     }
 
     /** The ones no usable source tells about. */
@@ -158,28 +185,62 @@ final class MinionPlans {
             var price = price(minion, tier, locked);
             // Locked, but somebody sells finished ones of other tiers.
             if (sold && (price == null || !price.bought)) continue;
-            var plans = new ArrayList<Plan>();
-            for (var upgrades : sets(minion)) {
-                var plan = plan(minion, new Setup(tier, "", upgrades, 0), price, need);
-                if (plan != null) plans.add(plan);
-            }
-            // Fuel makes everything faster alike, so only the best few without it are tried with every fuel.
-            plans.sort(Comparator.comparing((Plan plan) -> score(plan, wish.patience), BY_VALUE).reversed());
-            var few = List.copyOf(plans.subList(0, Math.min(FEW, plans.size())));
-            if (!wish.fuel.equals("auto") && !wish.fuel.equals("none")) plans.clear();
-            for (var plain : few) {
-                for (String fuel : fuels()) {
-                    if (fuel.isEmpty()) continue;
-                    var plan = plan(minion, plain.setup.withFuel(fuel), price, need);
-                    if (plan != null) plans.add(plan);
+            for (int chest : chests(minion)) {
+                var plans = setups(minion, tier, chest, price, need);
+                boolean full = false;
+                var most = leader(plans, wish.patience);
+                var soon = leader(plans, QUICK);
+                if (most != null) {
+                    if (coins == null || BY_VALUE.compare(score(most, wish.patience), score(coins, wish.patience)) > 0) coins = most;
+                    if (quick == null || BY_VALUE.compare(score(soon, QUICK), score(quick, QUICK)) > 0) quick = soon;
+                    full = most.day.fullAfter() < wish.hours || soon.day.fullAfter() < wish.hours;
                 }
-            }
-            for (var plan : plans) {
-                if (coins == null || BY_VALUE.compare(score(plan, wish.patience), score(coins, wish.patience)) > 0) coins = plan;
-                if (quick == null || BY_VALUE.compare(score(plan, QUICK), score(quick, QUICK)) > 0) quick = plan;
+                // More room brings nothing to one that never fills up.
+                if (!full) break;
             }
         }
         return new Pair(coins, quick);
+    }
+
+    private Plan leader(List<Plan> plans, double days) {
+        return plans.stream().max(Comparator.comparing((Plan plan) -> score(plan, days), BY_VALUE)).orElse(null);
+    }
+
+    /** Every setup worth a look with one size of chest. */
+    private List<Plan> setups(Minion minion, int tier, int chest, Price price, AccessoryNeed need) {
+        var plans = new ArrayList<Plan>();
+        for (var upgrades : sets(minion)) {
+            var plan = plan(minion, new Setup(tier, "", upgrades, chest), price, need);
+            if (plan != null) plans.add(plan);
+        }
+        // Fuel makes everything faster alike, so only the best few without it are tried with every fuel.
+        plans.sort(Comparator.comparing((Plan plan) -> score(plan, wish.patience), BY_VALUE).reversed());
+        var few = List.copyOf(plans.subList(0, Math.min(FEW, plans.size())));
+        if (!wish.fuel.equals("auto") && !wish.fuel.equals("none")) plans.clear();
+        for (var plain : few) {
+            for (String fuel : fuels()) {
+                if (fuel.isEmpty()) continue;
+                var plan = plan(minion, plain.setup.withFuel(fuel), price, need);
+                if (plan != null) plans.add(plan);
+            }
+        }
+        return plans;
+    }
+
+    /** Slots of the chest its minions have, 0 for none or unknown. */
+    int owned(Minion minion) { return owned.getOrDefault(minion.name(), 0); }
+
+    /** The chest the player would have to buy for a setup. */
+    Optional<Chest> bought(Minion minion, Setup setup) {
+        return setup.chest() == owned(minion) ? Optional.empty() : chest(setup.chest());
+    }
+
+    /** What stands there now, then each bigger one with a price while the player leaves the upgrades to us. */
+    private List<Integer> chests(Minion minion) {
+        var slots = new ArrayList<Integer>(List.of(owned(minion)));
+        if (!wish.upgrades.equals("auto")) return slots;
+        for (var chest : CHESTS) if (chest.slots > slots.getFirst() && extra(chest.item).isPresent()) slots.add(chest.slots);
+        return slots;
     }
 
     /** @return null when the price of its fuel or an upgrade is missing that the player has not chosen */
@@ -194,6 +255,8 @@ final class MinionPlans {
             }
             extra += cost.orElse(0);
         }
+        var chest = bought(minion, setup);
+        if (chest.isPresent()) extra += extra(chest.get().item).orElse(0);
         var day = MinionYield.day(minion, setup, wish.hours);
         return new Plan(minion, setup, day, day.coins(unit), price, extra, need,
                 price != null && price.coins + extra <= wish.budget);

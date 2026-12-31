@@ -22,6 +22,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -166,6 +168,8 @@ public final class CollectionLog implements Feature {
         tracker = trackers.tracker(Id.of("collection_log"));
         odds = new CollectionOdds(values, settings, trackers);
         MagicFind.READING.join(context);
+        ProgressReading.READING.join(context);
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> pinsOld = true));
         context.own(values.observe(MagicFind.TOTAL, ignored -> pinsOld = true));
         context.own(settings.onChange(DropOdds.SHOWN, ignored -> pinsOld = true));
         context.on(KillCredited.class, ignored -> pinsOld = true);

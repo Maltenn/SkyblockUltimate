@@ -43,6 +43,20 @@ final class MinionLabels {
     private static final long GONE = 5_000;
     private static final double SAME = .6, ABOVE = 1.65;
 
+    /** What is remembered on this profile, for {@link #chests}. */
+    static String saved(Tracker tracker) { return tracker.label(SAVED).orElse(""); }
+
+    /**
+     * Chest slots by the minion's name, from every one that was opened. The smallest counts where they differ, so that
+     * it is true for all of them. One whose chest nobody looked into says nothing.
+     */
+    static Map<String, Integer> chests(String saved) {
+        var slots = new HashMap<String, Integer>();
+        saved.lines().forEach(line -> PlacedMinion.decode(line).filter(minion -> !minion.chest().unread())
+                .ifPresent(minion -> slots.merge(minion.name(), minion.chest().exists() ? minion.chest().slots() : 0, Math::min)));
+        return slots;
+    }
+
     private final FeatureContext context;
     private final Settings settings;
     private final Values values;

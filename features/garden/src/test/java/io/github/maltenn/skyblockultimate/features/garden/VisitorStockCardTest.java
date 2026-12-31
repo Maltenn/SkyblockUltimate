@@ -45,9 +45,11 @@ class VisitorStockCardTest {
     }
 
     @Test void partialTotalAndTruncation() {
-        var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), List.of("Somebody new"), List.of(), false, Map.of());
+        var rows = new java.util.ArrayList<>(visitor.rows());
+        rows.add(wheat);
+        var result = new Result(Map.of("Sam", visitor), rows, List.of(), List.of("Somebody new"), List.of(), false, Map.of());
         String hud = VisitorStockCard.hud(result, 1, true).toString();
-        for (String label : List.of("0/2 ready", "×16", "+1 more", "Total cost", "~3", "1 visitor not opened yet", VisitorStockCard.NO_SACKS))
+        for (String label : List.of("0/2 ready", "×16", "+2 more", "Total cost", "~3", "1 visitor not opened yet", VisitorStockCard.NO_SACKS))
             assertTrue(hud.contains(label), label);
         assertFalse(hud.contains("Wheat"));
         assertNotEquals(Element.EMPTY, VisitorStockCard.preview());

@@ -8,6 +8,25 @@ import java.util.*;
 final class ReforgeAdvice {
     private ReforgeAdvice() {}
 
+    /** What the player has of Health and Defense now, the item included when they wear it. 0 Health: not known. */
+    record Body(double health, double defense) {
+        static final Body UNKNOWN = new Body(0, 0);
+
+        boolean known() {
+            return health > 0;
+        }
+
+        /** The Health that keeps this player alive as long as one more Defense does. */
+        double defenseWorth() {
+            return known() ? health / (100 + defense) : 1;
+        }
+
+        /** What a reforge is worth in Health: Health x (1 + Defense / 100) worked out, or one for one while nothing is known. */
+        double worth(double moreHealth, double moreDefense) {
+            return known() ? moreHealth + (health + moreHealth) * moreDefense / (100 + defense) : moreHealth + moreDefense;
+        }
+    }
+
     /**
      * @param diff what changes against the reforge on the item, without a part that is not known
      * @param extra what the stone does beyond that, empty for none
@@ -96,9 +115,16 @@ final class ReforgeAdvice {
         private final Map<String, Double> old;
         private final String unknown;
         private final List<String> keys;
+        /** Only where Health and Defense count together, {@code null} for one stat or stats that add up. */
+        private final Body body;
 
         /** @param cata the player's Catacombs level; the one the item itself was counted with wins */
         Scale(SkyblockItem item, String focus, Prices prices, OptionalLong mining, OptionalInt cata) {
+            this(item, focus, prices, mining, cata, Body.UNKNOWN);
+        }
+
+        Scale(SkyblockItem item, String focus, Prices prices, OptionalLong mining, OptionalInt cata, Body body) {
+            this.body = focus.equals("ehp") ? body : null;
             this.prices = prices;
             this.mining = mining;
             rarity = item.rarity().orElseThrow();
@@ -112,6 +138,10 @@ final class ReforgeAdvice {
                 case "ehp" -> List.of("health", "defense");
                 default -> List.of(focus);
             };
+        }
+
+        private double worth(Map<String, Double> stats) {
+            return body.worth(stats.getOrDefault("health", 0.0), stats.getOrDefault("defense", 0.0));
         }
 
         Option option(Reforge row) {
@@ -133,6 +163,10 @@ final class ReforgeAdvice {
                 gain += delta;
                 if (delta != 0 && !key.equals(unknown) && !key.equals(open(row, known))) diff.put(key, delta);
             }
+            if (body != null) {
+                score = worth(stats.orElse(Map.of()));
+                gain = score - worth(old);
+            }
             return new Option(row, score, gain, Collections.unmodifiableMap(diff),
                     ReforgeJobs.bonus(row).filter(b -> b.stat().isEmpty() || known.isEmpty())
                             .map(ReforgeJobs.Bonus::text).orElse(""), cost(row, rarity, prices),
@@ -141,9 +175,13 @@ final class ReforgeAdvice {
     }
 
     static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata) {
+        return rank(item, selected, prices, mining, cata, Body.UNKNOWN);
+    }
+
+    static List<Option> rank(SkyblockItem item, String selected, Prices prices, OptionalLong mining, OptionalInt cata, Body body) {
         var rows = ReforgeTable.valid(item);
         if (rows.isEmpty()) return List.of();
-        var scale = new Scale(item, focus(item, selected), prices, mining, cata);
+        var scale = new Scale(item, focus(item, selected), prices, mining, cata, body);
         var options = new ArrayList<Option>();
         for (var row : rows) options.add(scale.option(row));
         options.sort(order(item, selected.equals("auto")));

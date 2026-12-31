@@ -31,6 +31,7 @@ recordings. Played on paper and in tests, not on the server.
 | | any | Before the 1.25% Bazaar tax | The same, now written down | right |
 | Income from seeds, mushrooms, Bountiful, rare crops | all | [jacobs-contests](../../game/guides/jacobs-contests.md), item list | Same prices as above | fixed with it |
 | Best crop, fastest milestone | early to late | Milestone steps ([garden](../../game/guides/garden.md)); Melon XXI at 5,342,050 as in the live menu | Table matches | right |
+| Best crop: a crop never farmed (2026-12-31, #1732) | 900 fortune, Wheat at a quarter of 20 blocks/s | 2,400 × tier one × (100 + fortune) / 100 × 1/4: Carrot 600,000 an hour (`BestCropTest`) | 240,000 whatever the fortune | fixed |
 | Visitor offer, profit and Accept tint | early, first visit | Accept (guide: first visits first) | Red | fixed |
 | | late | Reward after fees | Before fees | fixed |
 | | Ironman | Nothing can be bought | Bazaar cost | fixed |
