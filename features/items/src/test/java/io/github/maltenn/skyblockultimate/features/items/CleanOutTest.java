@@ -2,12 +2,19 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -83,7 +90,8 @@ class CleanOutTest {
     private Menu open(String title, SkyblockItem... items) {
         var slots = new ArrayList<SlotItem>();
         for (int i = 0; i < items.length; i++) {
-            slots.add(new SlotItem(9 + i, "minecraft:stick", items[i].id(), items[i].count(), GameText.of(items[i].name()), List.of()));
+            slots.add(new SlotItem(9 + i, "minecraft:stick", items[i].id(), items[i].count(), GameText.of(items[i].name()),
+                    items[i].lore().stream().map(GameText::of).toList()));
         }
         game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
         game.accept(new Facts.MenuContents(1, slots));
@@ -95,6 +103,7 @@ class CleanOutTest {
     private void store(SkyblockItem... items) {
         open("Large Backpack (Slot #3)", items);
         game.accept(new Facts.MenuClosed(1));
+        game.ticks(20);
     }
 
     private String clean(String input) {
@@ -147,7 +156,7 @@ class CleanOutTest {
         // Watched for long enough, with another item in the hand.
         use(ROD, 14);
         look();
-        assertEquals("List on the Auction House|Aspect of the End|Not used in 15 days of playing", rows(0).getFirst());
+        assertEquals("List on the Auction House|Aspect of the End|Not used in 14 days of playing", rows(0).getFirst());
         assertEquals("Backpack 3 · 14d ago", page.rows(0).getFirst().price());
         assertEquals(RankedPage.State.UNKNOWN, page.rows(0).getFirst().state(), "seen long ago");
         use(SWORD, 1);
@@ -271,5 +280,111 @@ class CleanOutTest {
         assertEquals(starred.unlockedGemSlots(), back.unlockedGemSlots());
         assertEquals(List.of(5, 10, true, true), List.of(back.stars(), back.hotPotatoBooks(), back.recombobulated(), back.artOfWar()));
         assertEquals(0xAABBCC, back.number("dyed_color").orElseThrow().intValue());
+    }
+
+    /** The mod watched for weeks, but not this sword: it came yesterday. */
+    @Test
+    void whatWasBoughtYesterdayIsNotForSale() {
+        store(SWORD);
+        use(ROD, 20);
+        var bought = KitsTest.stack("ASPECT_OF_THE_END", "Aspect of the End", 1, "new", "SWORD");
+        store(SWORD, bought);
+        use(ROD, 1);
+        look();
+        assertEquals(List.of("List on the Auction House|Aspect of the End|Not used in 21 days of playing"), rows(0));
+        assertEquals(List.of("|Aspect of the End|No use seen yet"), rows(1));
+        use(ROD, 12);
+        warp(1);
+        look();
+        assertEquals(1, rows(0).size(), "13 days");
+        use(ROD, 1);
+        look();
+        assertEquals(2, rows(0).size(), rows(0).toString());
+    }
+
+    @Test
+    void itsDaysGoWithItThroughUpgradesAndPages() {
+        store(SWORD);
+        use(ROD, 10);
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, SWORD, 8, STAR)));
+        use(ROD, 1);
+        game.kernel().events().post(new InventorySnapshot(Map.of(8, STAR)));
+        var named = KitsTest.stack("ASPECT_OF_THE_END", "Sharp Aspect of the End", 1, "sword", "SWORD");
+        open("Ender Chest (1/9)", named);
+        game.accept(new Facts.MenuClosed(1));
+        use(ROD, 3);
+        look();
+        assertEquals(List.of("List on the Auction House|Sharp Aspect of the End|Not used in 14 days of playing"), rows(0));
+    }
+
+    /** Equal pieces without an id of their own: nobody can say which one is new. */
+    @Test
+    void aSecondCopyThatCanNotBeToldApartStartsOver() {
+        game.prices().lowestBin("OLD_CAP", 5e6).averageBin("OLD_CAP", 5e6, 5e6).cleanBin("OLD_CAP", 5e6, 20);
+        var cap = KitsTest.stack("OLD_CAP", "Old Cap", 1, null, "HELMET", "Defense: +5", "RARE HELMET");
+        var tracker = game.services().trackers().tracker(Id.of("items.clean_out"));
+        store(cap);
+        use(ROD, 20);
+        String before = tracker.label("items").orElseThrow();
+        assertTrue(before.contains("=1,0,21,1"), before);
+        warp(1);
+        store(cap, cap);
+        String after = tracker.label("items").orElseThrow();
+        assertTrue(after.contains("=21,0,21,2"), after);
+    }
+
+    @Test
+    void aSaveWithoutTheseDaysStartsNow() {
+        settings().set(CleanOut.MIN_VALUE, 0L);
+        var tracker = game.services().trackers().tracker(Id.of("items.clean_out"));
+        long today = now / DAY;
+        tracker.setLabel("days", "40=" + today);
+        tracker.setLabel("used", StorageStock.fingerprint("rod") + "=" + (today - 5));
+        warp(1);
+        store(SWORD, ROD);
+        game.prices().lowestBin("ROD_OF_THE_SEA", 2e6).averageBin("ROD_OF_THE_SEA", 2e6, 2e6).cleanBin("ROD_OF_THE_SEA", 2e6, 20);
+        look();
+        assertEquals(List.of("|Aspect of the End|No use seen yet"), rows(1));
+        assertEquals(List.of("|Rod of the Sea|Last used 5 days of playing ago"), rows(2));
+        assertTrue(tracker.label("used").isEmpty());
+    }
+
+    /** Switched off, the Museum shows nothing, but what it still misses is known. */
+    @Test
+    void theMuseumIsAskedWhileItsFeatureIsOff() {
+        var entries = List.of(new MuseumEntry("ASPECT_OF_THE_END", "WEAPONS", "NOVICE", 5, Optional.empty(), Optional.empty(), List.of(), false, false));
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream().filter(f ->
+                Set.of("items.clean_out", "items.museum").contains(f.id().value())).toList());
+        game = ReplayHarness.withServices(folder.resolve("museum"), () -> Instant.ofEpochMilli(now), only);
+        game.kernel().services().register(ItemUpgrades.class, new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public List<MuseumEntry> museumEntries() { return entries; }
+        });
+        game.services().installRankedPages(opened -> {
+            page = opened;
+            return true;
+        });
+        game.prices().name("ASPECT_OF_THE_END", "Aspect of the End").lowestBin("ASPECT_OF_THE_END", 40e6)
+                .averageBin("ASPECT_OF_THE_END", 40e6, 40e6).cleanBin("ASPECT_OF_THE_END", 40e6, 20);
+        settings().set(Setting.toggle("items.museum.enabled", true), false);
+        warp(1);
+        game.menuInTwoParts(1, "Museum ➜ Weapons", List.of(
+                new SlotItem(10, "minecraft:gray_dye", null, 1, GameText.of("Aspect of the End"), List.of())));
+        game.accept(new Facts.MenuClosed(1));
+        store(SWORD);
+        look();
+        press(1, 0, "Don't need it");
+        warp(1);
+        look();
+        assertTrue(rows(0).getFirst().startsWith("List on the Auction House|"), rows(0).toString());
+        assertTrue(new CleanPageText(page).of(0).contains("Missing there"), new CleanPageText(page).of(0));
+    }
+
+    /** What the details of a row say. */
+    private record CleanPageText(RankedPage page) {
+        String of(int row) { return page.details(page.rows(0).get(row).id()).toString(); }
     }
 }

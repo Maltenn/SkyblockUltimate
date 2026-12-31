@@ -138,7 +138,7 @@ final class CleanPage implements RankedPage {
             AccessoryDetails.note(body, "It becomes soulbound. You can take it back later and keep the progress.");
         }
         if (verdict.reason().equals("No use seen yet")) {
-            AccessoryDetails.note(body, "After " + CleanRules.WATCHED + " days of playing without a use it moves to Can go. So far: " + clean.played() + ".");
+            AccessoryDetails.note(body, "After " + CleanRules.WATCHED + " days of playing without a use it moves to Can go. So far: " + clean.age(held).watched() + ".");
         }
         if (clean.coop() && verdict.group() != Group.KEEP && held.spots().stream().anyMatch(Spot::chest)) {
             AccessoryDetails.note(body, "Everybody in your co-op uses these chests. Ask before you sell it.");

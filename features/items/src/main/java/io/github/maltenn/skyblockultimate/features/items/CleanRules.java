@@ -51,18 +51,17 @@ final class CleanRules {
      * What is known about the player.
      *
      * @param reserved why a thing is not up for sale: locked, in a kit, on a list. Empty for most
-     * @param usedDays days since it was held or worn, empty when nobody saw that
-     * @param playedDays on how many days of playing somebody watched
+     * @param age since when it is known and when it was last held or worn
      * @param bag ids in the Accessory Bag, null while not all of it is known
      * @param needs null while no Museum page was read
      */
     record Known(Prices prices, ItemUpgrades upgrades, SaleFees fees, long minGain, SalvageVerdict.Rules salvage, long museumLimit,
-                 MuseumNeeds needs, Set<String> bag, boolean coop, int playedDays, Function<Held, Optional<Said>> said,
-                 Function<Held, Optional<String>> reserved, Function<Held, Optional<Long>> usedDays) {}
+                 MuseumNeeds needs, Set<String> bag, boolean coop, Function<Held, Optional<Said>> said,
+                 Function<Held, Optional<String>> reserved, Function<Held, CleanDays.Age> age) {}
 
-    /** Held or worn since this many days ago: in use. */
+    /** Held or worn in this many days of playing: in use. */
     static final int RECENT = 30;
-    /** Days of playing without a use that say a plain piece is not needed. */
+    /** Days of playing without a use, since it was first seen, that say a plain piece is not needed. */
     static final int WATCHED = 14;
     /** Buying it back may cost this much more, as a share of what it brings. */
     private static final double SPREAD = 0.25;
@@ -151,8 +150,8 @@ final class CleanRules {
             }
         }
         if (spare) return "";
-        var used = known.usedDays().apply(held).filter(days -> days <= RECENT);
-        return used.map(days -> days == 0 ? "Used today" : "Used " + days + "d ago").orElse("");
+        var used = known.age().apply(held).used().filter(days -> days <= RECENT);
+        return used.map(days -> days == 0 ? "Used today" : "Last used " + days + (days == 1 ? " day" : " days") + " of playing ago").orElse("");
     }
 
     /** What makes a thing more than its price, for this player or for a collector. Empty for most. */
@@ -195,8 +194,9 @@ final class CleanRules {
         if (!doubt.isEmpty()) return sale.to(npc ? Group.KEEP : Group.CHECK, doubt);
         var museum = museum(held, npc ? 0 : MuseumTooltip.resale(item, known.prices(), known.upgrades()));
         if (museum.isPresent()) return museum.get();
+        long watched = known.age().apply(held).watched();
         String why = spare ? "You don't need it" : two ? "You have another one"
-                : known.playedDays() >= WATCHED ? "Not used in " + known.playedDays() + " days of playing" : "";
+                : watched >= WATCHED ? "Not used in " + watched + " days of playing" : "";
         var salvage = salvage(item, sale.coins(), why);
         if (salvage.isPresent()) return salvage.get();
         if (npc) return sale.to(Group.KEEP, "Can't be bought back");

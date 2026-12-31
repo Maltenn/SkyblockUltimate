@@ -61,6 +61,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
 
     @Override
     public void activate(FeatureContext context) {
+        MuseumReading.READING.join(context);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
