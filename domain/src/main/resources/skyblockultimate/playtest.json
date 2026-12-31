@@ -2681,7 +2681,7 @@
             "Type /sbu skill carpentry 30 and pick a Flawless gemstone",
             "Craft one and look at the Carpentry XP it gives",
             "Type /sbu skill alchemy 50 and pick Enchanted Cookie",
-            "Brew three as the page says, take them out and sell them to an NPC"
+            "Brew three as the page says, then sell them to an NPC"
           ],
           "judge": [
             "Level and Wisdom on the page are yours",
