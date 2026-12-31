@@ -418,9 +418,6 @@ Read the last one before picking up anything the other side started.
 - **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
   Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.
 
-- **Crimson Isle quests (Marc, 2026-12-30, #1700):** one look at the Town Board starts a round through all quests, with a card and a list of what each needs ([how](docs/combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests)).
-  A new need of a quest is a step in `QuestNeeds`, a new place a row in `tools/combat/build_quest_spots.py`. The profile line comes seconds after the first tab list: what began before it has to survive the reload.
-
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
