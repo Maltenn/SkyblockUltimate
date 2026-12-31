@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ServerArt;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -440,6 +441,9 @@ public final class ContainerStyle {
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
         if (!skyblock && !kernel.settings().get(Appearance.SURFACE_CONTAINERS)) {
             return false; // Vanilla: the inventory and plain containers keep their textures
+        }
+        if (!skyblock && ServerArt.in(screen.getTitle())) {
+            return false; // the title is the menu's own picture
         }
         Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);

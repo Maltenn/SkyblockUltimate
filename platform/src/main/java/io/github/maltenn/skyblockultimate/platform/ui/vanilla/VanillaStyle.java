@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -124,6 +125,9 @@ public final class VanillaStyle {
         TOOLTIPS, CHAT, TAB_LIST, SCOREBOARD, BOSS_BAR, ACTION_BAR, XP_BAR, HOTBAR, F3
     }
 
+    private static final Identifier XP_SPRITE = Identifier.withDefaultNamespace("hud/experience_bar_background");
+    private static final Identifier HOTBAR_SPRITE = Identifier.withDefaultNamespace("hud/hotbar");
+
     private static HudHost host;
     private static Settings settings;
     private static SkyblockState state;
@@ -189,8 +193,8 @@ public final class VanillaStyle {
             case SCOREBOARD -> settings.get(SCOREBOARD);
             case BOSS_BAR -> settings.get(BOSS_BAR);
             case ACTION_BAR -> true;
-            case XP_BAR -> "matching".equals(settings.get(XP_BAR));
-            case HOTBAR -> "slab".equals(settings.get(HOTBAR));
+            case XP_BAR -> "matching".equals(settings.get(XP_BAR)) && !ServerArt.replaces(XP_SPRITE);
+            case HOTBAR -> "slab".equals(settings.get(HOTBAR)) && !ServerArt.replaces(HOTBAR_SPRITE);
             case F3 -> "clean".equals(settings.get(F3));
         };
     }

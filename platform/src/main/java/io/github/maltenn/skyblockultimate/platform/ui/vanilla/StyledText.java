@@ -142,7 +142,8 @@ public final class StyledText {
      * the game font; the last result is kept, since the same message is drawn for many frames.
      */
     public static Component actionBar(Component message) {
-        if (message == null || !VanillaStyle.remapColors() || !VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)) {
+        if (message == null || !VanillaStyle.remapColors() || !VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)
+                || ServerArt.in(message)) {
             return message;
         }
         try {

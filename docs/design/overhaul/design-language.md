@@ -1636,6 +1636,13 @@ strip described under "Vanilla status bars" below.
   wells. Slots get no rarity marks; the selected-slot frame is the only mark there, and it is
   drawn **inside** the slot, never touching the strip's edge (outside, it made a double outline).
 
+**A HUD of the server's own.** Outside SkyBlock some games of Hypixel (Ravengard, 2026-12-31) draw their HUD with a resource
+pack: signs of a font of the pack in the scoreboard, boss bar names, action bar, player list and menu titles, and pictures of
+their own for the hotbar, experience bar and boss bars. `ServerArt` finds those (another font than the game's, a sign that steps back, a
+picture from a `server/` pack) and the game draws them untouched. Ordinary text outside SkyBlock keeps our look; on SkyBlock
+nothing changes. Our letters on the GUI have a shader of their own (`core/ui_text`, `OwnTextPipeline`), because such a pack can replace the
+game's text shader with one that turns them into red on black. Game test section `server_art`.
+
 ### 9.10a NPC dialogue box (#179; since 2026-12-30 small, one text, out of the way)
 
 *Marc, 2026-12-30: "I find more often than not it is an annoyance rather than a benefit ... make it a cool feature without

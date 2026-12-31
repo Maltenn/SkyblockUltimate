@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 
@@ -46,6 +48,8 @@ public final class BossBarStyle {
     private static PatternCatalog patterns;
     /** The bar drawn last: the game draws each bar and then its name. */
     private static float progress;
+    /** Whether that bar is part of the server's own HUD ({@link ServerArt}), so its name is the game's to draw too. */
+    private static boolean servers;
     private static final Map<String, BossBarText.Shown> SHOWN = new HashMap<>();
 
     private BossBarStyle() {
@@ -65,6 +69,10 @@ public final class BossBarStyle {
             return false;
         }
         progress = event.getProgress();
+        servers = servers(event);
+        if (servers) {
+            return false;
+        }
         if (inside()) {
             return barInside(graphics, x, y, event);
         }
@@ -99,6 +107,16 @@ public final class BossBarStyle {
         } finally {
             painter.end();
         }
+    }
+
+    /** A bar with signs of the server's font for a name, without any name, or with the server's own picture. */
+    private static boolean servers(BossEvent event) {
+        if (StatBars.onSkyblock()) {
+            return false;
+        }
+        FormattedCharSequence name = event.getName().getVisualOrderText();
+        return ServerArt.in(name) || StyledText.plain(name).isBlank() || ServerArt.replaces(Identifier.withDefaultNamespace(
+                "boss_bar/" + event.getColor().getSerializedName() + "_background"));
     }
 
     private static int segments(BossEvent event) {
@@ -201,6 +219,9 @@ public final class BossBarStyle {
             return true;
         }
         if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
+            return false;
+        }
+        if (servers) {
             return false;
         }
         if (inside()) {
