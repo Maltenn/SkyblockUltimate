@@ -28,7 +28,7 @@ public final class KuudraBuild implements Feature {
     public static final Setting<String> TAGS = Setting.choice(PREFIX + "tags", "keep", "keep", "compact", "hide");
     public static final Setting<Long> STUN_PERCENT = Setting.wholeNumber(PREFIX + "stun_percent", 0, 0, 100);
     public static final Setting<Long> DROP_ALERT = Setting.wholeNumber(PREFIX + "drop_alert", 5, 0, 50);
-    public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", true);
+    public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFF8A65");
@@ -254,7 +254,7 @@ public final class KuudraBuild implements Feature {
         pileDistance.clear();
         eta.set(0L);
         replace(List.of());
-        if (settings.get(DONE_ALERT)) alerts.line("Ballista built", 2);
+        if (settings.get(DONE_ALERT)) alerts.asked("Ballista built", 2);
         fire("done", 100, 0);
     }
 

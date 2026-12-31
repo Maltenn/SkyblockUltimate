@@ -211,7 +211,7 @@ public final class CoordShare implements Feature {
         String kind = pending.kind();
         finish();
         refresh();
-        if (settings.get(REFUSED_LINE)) alerts.line("Hypixel refused the repeat · add a note and send again", 3);
+        if (settings.get(REFUSED_LINE)) alerts.urgent("Hypixel refused the repeat · add a note and send again", 3);
         triggers.fire(Id.of("world.coord_share_refused"), Map.of("kind", kind));
     }
 

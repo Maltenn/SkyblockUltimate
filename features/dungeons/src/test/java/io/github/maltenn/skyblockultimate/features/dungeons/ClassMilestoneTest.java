@@ -31,7 +31,7 @@ class ClassMilestoneTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.class_milestone"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only).showNotices();
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

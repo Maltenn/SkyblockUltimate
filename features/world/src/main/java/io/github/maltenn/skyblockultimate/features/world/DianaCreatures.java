@@ -172,7 +172,7 @@ public final class DianaCreatures implements Feature {
         if (settings.get(STREAK_LINE)) {
             String suffix = result.partial() ? " (since counting began)"
                     : result.seconds() < 0 ? "" : " · " + elapsed(result.seconds());
-            alerts.line(species.name() + (result.backToBack() ? " back to back!"
+            alerts.asked(species.name() + (result.backToBack() ? " back to back!"
                     : " after " + result.since() + (result.since() == 1 ? " mob" : " mobs") + suffix), 3);
         }
         if (result.backToBack() && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);

@@ -63,7 +63,7 @@ class QuietDefaultsTest {
         game.ticks(20);
         chat("  NICE! SLAYER BOSS SLAIN!");
         chat("  LVL UP! ➜ Zombie Slayer LVL 1");
-        assertEquals(List.of("title Boss spawned!", "sound WARNING"), game.alerts());
+        assertEquals(List.of("card Boss spawned: Revenant Horror I", "sound WARNING"), game.alerts());
         assertTrue(lines.size() <= 4, lines.toString());
     }
 
@@ -94,7 +94,7 @@ class QuietDefaultsTest {
         lines.clear();
         chat("☬ The Superior Dragon has spawned!");
         game.ticks(20);
-        assertEquals(List.of("sound BELL", "title SUPERIOR DRAGON", "sound MOB"), game.alerts());
+        assertEquals(List.of("sound BELL", "card Superior Dragon: Just spawned", "sound MOB"), game.alerts());
         assertEquals(List.of(), lines);
     }
 

@@ -198,7 +198,7 @@ public final class QueenAnt implements Feature {
         if (search == null || !search.expired(now, window())) return;
         search = null;
         triggers.fire(MISSED, Map.of());
-        if (settings.get(MISSED_LINE)) alerts.line("No Queen Ant", 2);
+        if (settings.get(MISSED_LINE)) alerts.asked("No Queen Ant", 2);
     }
 
     private void scan(List<Mob> read) {
@@ -250,7 +250,7 @@ public final class QueenAnt implements Feature {
         render();
         String text = settings.get(DIRECTION) ? "Queen Ant! · " + values.get(BEARING).orElseThrow() : "Queen Ant!";
         if (settings.get(TITLE)) alerts.notice("minecraft:spider_eye", text, 2.5);
-        else alerts.line(text, 2.5);
+        else alerts.asked(text, 2.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         var fields = new HashMap<String, Object>();
         fields.put("distance", values.get(DISTANCE).orElseThrow());

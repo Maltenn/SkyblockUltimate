@@ -51,7 +51,7 @@ class SkyMallTest {
     @BeforeEach
     void start() {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = harness.kernel().services().get(Values.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         island(MiningTab.DWARVEN_MINES);

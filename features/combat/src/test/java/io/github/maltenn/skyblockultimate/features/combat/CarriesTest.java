@@ -39,7 +39,7 @@ class CarriesTest {
     void setup(@TempDir Path dir) {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(dir, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> f.id().equals(Id.of("combat.carry"))).toList()));
+                module.features().stream().filter(f -> f.id().equals(Id.of("combat.carry"))).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.services().setParty(new Party() {

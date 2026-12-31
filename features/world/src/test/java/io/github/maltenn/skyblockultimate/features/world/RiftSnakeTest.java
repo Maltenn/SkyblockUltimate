@@ -46,7 +46,7 @@ class RiftSnakeTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_snake"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules).showNotices();
         game.services().setBlockChanges(new BlockChanges() {
             public boolean available() { return available; }
             public Subscription watch(Set<String> ids) {
@@ -63,6 +63,7 @@ class RiftSnakeTest {
             public Optional<Vec3> feet() { return Optional.of(new Vec3(.5, 64.5, .5)); }
         });
         settings = game.kernel().settings();
+        settings.set(RiftSnake.CLEARED_LINE, true);
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listen(MOVING, moves::add);
         game.services().triggers().listen(CLEARED, events::add);

@@ -29,7 +29,7 @@ class CrimsonQuestsTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("combat.crimson_quests"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only);
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only).showNotices();
         values = game.kernel().services().get(Values.class);
         var triggers = game.services().triggers();
         triggers.listen(Id.of("combat.crimson_quest_ready"), ready::add);

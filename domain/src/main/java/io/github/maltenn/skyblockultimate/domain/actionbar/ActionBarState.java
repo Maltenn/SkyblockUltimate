@@ -109,6 +109,17 @@ public final class ActionBarState {
             "(?<left>[\\d,.]+[kKmM]?)/(?<max>[\\d,.]+[kKmM]?) Drill Fuel",
             "2,345/10k Drill Fuel", "0/3,000 Drill Fuel", "12,000/100k Drill Fuel");
 
+    /** What a skill or a kill gave, such as essence. Source: live recordings 2026-12-14 and 2026-12-29; VERIFIED */
+    public static final TextPattern GAIN = TextPattern.of("actionbar.gain",
+            "\\+[\\d,.]+ [A-Z][A-Za-z' ]{1,40}(?: \\([^()]{1,40}\\))?", "+12 Undead Essence", "+3 Wither Essence");
+
+    /**
+     * A number with only an icon behind it: the glyphs of Hypixel's own font, which name no stat.
+     * Source: no reference, a player's screenshot of 2026-12-30 shows one; UNVERIFIED
+     */
+    public static final TextPattern BARE_STAT = TextPattern.of("actionbar.bare_stat",
+            "[+-]?[\\d,.]+(?:/[\\d,.]+)? ?[\\x{e000}-\\x{f8ff}]", "10\uE050", "3/10\uE050");
+
     /** Source: Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java; SkyHanni ActionBarStatsData.kt; OBSERVED */
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
             "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
@@ -126,6 +137,9 @@ public final class ActionBarState {
     public static final TextPattern RACE = TextPattern.of("actionbar.race",
             "(?<race>[A-Z][A-Z' ]*?[A-Z]) RACE (?<time>(?:\\d+:)?\\d{1,2}:\\d{2}\\.\\d{3})",
             "PRECURSOR RUINS RACE 00:05.443");
+
+    private static final List<TextPattern> SMALL = List.of(SKILL_XP, SKYBLOCK_XP, GAIN, DRILL_FUEL, ARMOR_STACK, ABILITY_USED);
+    private static final List<TextPattern> OWN_PLACE = List.of(HEALTH, MANA, DEFENSE, VITALITY);
 
     private final PublishedValues values;
     private int missingSecrets = 3;
@@ -176,6 +190,8 @@ public final class ActionBarState {
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
         catalog.observed("SkyHanni DungeonsRaceGuide.kt", RACE);
         catalog.observed("SkyblockTweaks ActionBarTransformer.java", DRILL_FUEL);
+        catalog.add(GAIN, Confidence.VERIFIED, "live recordings 2026-12-14 and 2026-12-29 (testkit recordings/live)");
+        catalog.unverified(BARE_STAT);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -403,7 +419,7 @@ public final class ActionBarState {
 
     /**
      * @param bars reads health, mana and defence
-     * @param gains also names the places of Skill XP and drill fuel, to leave them out of the text
+     * @param gains also names the places of {@link #small small stats}, to leave them out of the text
      * @param vitality the same for Vitality
      */
     public static Stats stats(PatternCatalog patterns, String plain, boolean bars, boolean gains, boolean vitality) {
@@ -440,8 +456,7 @@ public final class ActionBarState {
             }
             String segment = plain.substring(start, end);
             Matcher m;
-            if (gains && (matchIn(patterns, SKILL_XP, segment) != null || matchIn(patterns, DRILL_FUEL, segment) != null)
-                    || vitality && matchIn(patterns, VITALITY, segment) != null) {
+            if (gains && small(patterns, segment) || vitality && matchIn(patterns, VITALITY, segment) != null) {
                 spans.add(new Span(start, end));
                 continue;
             }
@@ -466,6 +481,27 @@ public final class ActionBarState {
             return Stats.NONE;
         }
         return new Stats(health, maxHealth, mana, maxMana, overflow, defense, List.copyOf(spans));
+    }
+
+    /**
+     * The stats that come and go beside health and mana: XP and other gains, drill fuel, armor stacks, what an ability
+     * cost, and any number that is only named by an icon. Not the bars' own stats and Vitality.
+     */
+    private static boolean small(PatternCatalog patterns, String segment) {
+        for (TextPattern pattern : SMALL) {
+            if (matchIn(patterns, pattern, segment) != null) {
+                return true;
+            }
+        }
+        if (matchIn(patterns, BARE_STAT, segment) == null) {
+            return false;
+        }
+        for (TextPattern pattern : OWN_PLACE) {
+            if (matchIn(patterns, pattern, segment) != null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** How far the count stands from the stat beside it is not known: with one space only, that stat would not be read. */

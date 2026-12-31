@@ -157,6 +157,6 @@ public final class Advent implements Feature {
         if (state.opened() == 0 || (state.opened() & 1L << day) != 0 || state.remindedDay() >= day
                 || state.ignored() >= PATIENCE) return;
         tracker.setLabel("state", new State(state.year(), state.opened(), day, state.ignored() + 1).encode());
-        alerts.line("Advent Calendar: December " + day + " is ready to open", 4);
+        alerts.asked("Advent Calendar: December " + day + " is ready to open", 4);
     }
 }

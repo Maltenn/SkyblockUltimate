@@ -452,7 +452,7 @@ public final class WarpSuggest implements Feature {
         context.service(Triggers.class).fire(SUGGESTED, Map.of("warp", previous, "target", target.name(),
                 "saving", blocks, "distance", metres));
         Alerts alerts = context.service(Alerts.class);
-        if (settings.get(NOTIFY)) alerts.line("Faster: " + command, 3);
+        if (settings.get(NOTIFY)) alerts.asked("Faster: " + command, 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

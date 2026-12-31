@@ -40,7 +40,7 @@ class HoneyhivesTest {
     private void open(String saved) {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.honeyhive"))).toList()));
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new)).showNotices();
         // Everything the marks can say. The defaults are in SettingsWordsTest.
         game.kernel().settings().set(Honeyhives.MARK, "both");
         if (saved != null) game.kernel().settings().loadJson(saved);
