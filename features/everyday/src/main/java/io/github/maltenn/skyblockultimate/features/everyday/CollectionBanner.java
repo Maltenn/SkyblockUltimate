@@ -72,7 +72,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
 
     private Element reveal(Element.Reveal.Scene scene) {
         String where = source + " " + filled + "/" + size;
-        if (kc > 0 && !kcLabel.isEmpty()) where += " · " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT);
+        if (kc > 0 && !kcLabel.isEmpty()) where += " · " + counted();
         String name = count > 1 ? item + " ×" + number(count) : item;
         if (row == null) return new Element.Reveal(scene, itemId, name, where, rgb, millis);
         return new Element.Reveal(scene, itemId, name, where, rgb, millis,
@@ -82,7 +82,7 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
     /** The log's own row: name and source over it, how full it is at the right, and the item falls into its slot. */
     private Element intoTheSlot() {
         var name = new Span(count > 1 ? item + " ×" + number(count) : item, ColorRef.rgb(light(row.rgb)), true);
-        String where = kc > 0 && !kcLabel.isEmpty() ? source + " · " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT) : source;
+        String where = kc > 0 && !kcLabel.isEmpty() ? source + " · " + counted() : source;
         String side = filled == size ? "Complete" : oneIn.map(n -> "1 in " + number(n)).orElse("");
         var right = new ArrayList<Element>();
         right.add(Ui.flat(new Span(filled + "/" + size, filled == size ? ThemeTokens.SUCCESS : ThemeTokens.TEXT, true)));
@@ -137,12 +137,18 @@ record CollectionBanner(String itemId, String item, String source, int filled, i
     /** "At 1,532 kills · 1 in 1,000" with a lucky or dry word when the rate is known. */
     String luck() {
         var parts = new ArrayList<String>();
-        if (kc > 0 && !kcLabel.isEmpty()) parts.add("At " + number(kc) + " " + kcLabel.toLowerCase(Locale.ROOT));
+        if (kc > 0 && !kcLabel.isEmpty()) parts.add("At " + counted());
         oneIn.ifPresent(n -> {
             parts.add("1 in " + number(n));
             if (kc > 0 && first) parts.add(kc <= n ? "lucky" : "unlucky ×" + String.format(Locale.ROOT, "%.1f", (double) kc / n));
         });
         return String.join(" · ", parts);
+    }
+
+    /** "1,532 kills", and "1 kill" for the first. */
+    private String counted() {
+        String word = kcLabel.toLowerCase(Locale.ROOT);
+        return number(kc) + " " + (kc == 1 && word.endsWith("s") ? word.substring(0, word.length() - 1) : word);
     }
 
     static String number(long n) {

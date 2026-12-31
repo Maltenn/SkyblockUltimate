@@ -132,13 +132,8 @@ class PetLevelProfitTest {
         settings.set(PetLevelProfit.ROWS, 2L);
         String text = panel("pets", pet("BEE", 0), pet("REINDEER", 0), whale);
         assertTrue(text.contains("Pet leveling"), text);
-        assertFalse(text.contains("Bee L"));
-        assertFalse(text.contains("Flying Fish"));
-        var sections = text.split("Pets worth buying");
-        assertEquals(2, sections.length, text);
-        assertTrue(sections[0].contains("Blue Whale L") && sections[0].indexOf("Blue Whale") < sections[0].indexOf("Reindeer"));
-        // Patch 0.28 took Reindeer's doubled pet XP away: the same pet has the same rate in both lists.
-        assertTrue(sections[1].contains("Blue Whale L") && sections[1].indexOf("Blue Whale") < sections[1].indexOf("Reindeer"));
+        assertTrue(text.contains("Blue Whale L") && text.indexOf("Blue Whale") < text.indexOf("Reindeer"), text);
+        assertFalse(text.contains("Pets worth buying"), "the best two stand above already: " + text);
         assertFalse(panel("unknown", whale).contains("Pet leveling"));
         settings.set(PetLevelProfit.PICKS, false);
         assertFalse(panel("pets", whale).contains("Pets worth buying"));
@@ -151,7 +146,7 @@ class PetLevelProfitTest {
     void aPetThatLosesCoinsIsNotWorthBuying() {
         settings.set(PetLevelProfit.PANEL, true);
         game.prices().lowestBin("REINDEER;4", 30e6).lowestBin("REINDEER;4+100", 10e6);
-        String text = panel("pets", whale);
+        String text = panel("pets", pet("BEE", 0));
         assertTrue(text.contains("Pets worth buying"), text);
         assertFalse(text.contains("Reindeer"), text);
     }

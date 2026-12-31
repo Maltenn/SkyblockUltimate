@@ -271,13 +271,16 @@ public final class PetLevelProfit implements Feature {
         var rows = new ArrayList<Element>();
         long limit = settings.get(ROWS);
         // Prorating gain by remaining XP and dividing by that XP cancels the remaining fraction.
-        contents.items().stream().flatMap(item -> item.pet().stream()).filter(PetLevelProfit::valid)
+        var own = contents.items().stream().flatMap(item -> item.pet().stream()).filter(PetLevelProfit::valid)
                 .map(p -> new Row(p.type(), p.tier(), p.exp(), full(p.type(), p.tier())))
-                .filter(row -> row.priced() && row.exp() < row.quote().xp()).sorted(Row.ORDER)
-                .limit(limit).map(Row::render).forEach(rows::add);
-        if (settings.get(PICKS) && !picks.isEmpty()) {
+                .filter(row -> row.priced() && row.exp() < row.quote().xp()).sorted(Row.ORDER).limit(limit).toList();
+        own.stream().map(Row::render).forEach(rows::add);
+        // Level the one you have first: the same pet at the same rate stands above.
+        var listed = own.stream().map(Row::name).collect(Collectors.toSet());
+        var buy = picks.stream().filter(row -> !listed.contains(row.name())).limit(limit).toList();
+        if (settings.get(PICKS) && !buy.isEmpty()) {
             rows.add(Ui.header("Pets worth buying"));
-            picks.stream().limit(limit).map(Row::render).forEach(rows::add);
+            buy.stream().map(Row::render).forEach(rows::add);
         }
         if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.header("Pet leveling"), rows);

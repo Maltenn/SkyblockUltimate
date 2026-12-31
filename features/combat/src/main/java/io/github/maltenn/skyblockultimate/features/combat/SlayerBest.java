@@ -406,10 +406,9 @@ public final class SlayerBest implements Feature {
             total += sum;
             if (sum > 0) rows.add(Ui.columns(new Element.ItemIcon(line.menuIcon(), 10), List.of(cells)));
         }
-        if (rows.isEmpty()) rows.add(Ui.hint("Counts from your next kill"));
-        else rows.addFirst(Ui.columnNames("I", "II", "III", "IV", "V"));
-        return Ui.card(total == 0 ? Ui.header("Bosses killed")
-                : Ui.header("Bosses killed", Ui.value(SlayerTracker.grouped(total))), rows);
+        if (rows.isEmpty()) return Element.EMPTY;
+        rows.addFirst(Ui.columnNames("I", "II", "III", "IV", "V"));
+        return Ui.card(Ui.header("Bosses killed", Ui.value(SlayerTracker.grouped(total))), rows);
     }
 
     private Element tierKills(SlayerLevels line) {

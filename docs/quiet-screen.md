@@ -95,6 +95,8 @@ Every activity was played in a test game with all defaults on, and compared with
   time, for the pet you are leveling), a shop item no "no price for Bronze medal" above the line that says what a medal brings.
 - **No choice nobody makes, no advert.** Slayer levels count the two highest open tiers and the cheapest, not 24,692 Tier I bosses. No row that only names a command of ours or a widget to turn on.
 - **Lists start on the left.** A long name in a narrow panel goes on below its own start; a value on the right wraps into a ragged column (Loadouts).
+- **A count ends with its activity.** Bosses killed and session profit stayed on screen after a slayer quest and went along to The End and The Park. They are on the details key.
+- **Card or chat line, not both.** A state that a card shows until it is over gets at most a sound when it starts (composter low). The line in chat is for players without the card.
 - **Nothing to act on in a fight.** Server lag is on the details key of the F7 timers and in the run summary. A countdown has one unit.
 
 The game test section `in_play` plays the scenes and fails when one has too many cards, names in the world or lines of ours in chat, a card over the crosshair, off the screen or over

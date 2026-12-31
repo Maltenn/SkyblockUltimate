@@ -145,8 +145,10 @@ final class ReforgeCard {
             if (!cost.isEmpty()) spans.add(Span.of(" · " + cost));
             choice(rows, Ui.row(name, spans.toArray(Span[]::new)), option, parts);
         } else {
-            choice(rows, Ui.row(name, cost), option, parts);
-            choice(rows, Ui.row("", spans.toArray(Span[]::new)), option, parts);
+            // From the left, and in one line where nothing stands on the right.
+            if (!cost.isEmpty()) choice(rows, Ui.row(name, cost), option, parts);
+            else spans.addFirst(Span.of(name + "  "));
+            choice(rows, Ui.flat(spans.toArray(Span[]::new)), option, parts);
         }
     }
 
