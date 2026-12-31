@@ -145,7 +145,7 @@ class HelpRegistryTest {
         var warps = java.util.Arrays.stream(HelpOffers.Place.values())
                 .map(place -> HelpRegistry.command(new HelpOffers.Warp(place))).toList();
         assertEquals(List.of("warp stonks", "warp forge", "warp garden", "warp dungeon_hub", "warp elizabeth", "warp hub",
-                "warp home"), warps);
+                "warp home", "warp park", "warp galatea", "warp torrhus"), warps);
     }
 
     @Test

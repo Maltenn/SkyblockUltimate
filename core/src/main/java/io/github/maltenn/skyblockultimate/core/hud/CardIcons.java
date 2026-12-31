@@ -114,6 +114,7 @@ public final class CardIcons {
             Map.entry("dungeons.terminal_hud", new Icon("minecraft:lever", 0xE0AF68)),
             Map.entry("dungeons.terracotta", new Icon("minecraft:terracotta", 0xDE865D)),
             Map.entry("dungeons.tick_timers", new Icon("minecraft:repeater", 0xFF7A7A)),
+            Map.entry("everyday.activity", new Icon("minecraft:compass", 0x7FB2FF)),
             Map.entry("everyday.auctions", new Icon("minecraft:golden_horse_armor", 0xF0C541)),
             Map.entry("everyday.beacon", new Icon("minecraft:beacon", 0x8FE6FF)),
             Map.entry("everyday.bits", new Icon("glint:minecraft:diamond", 0x8FE6FF)),

@@ -122,7 +122,10 @@ public interface HelpOffers {
         ELIZABETH("Elizabeth"),
         HUB("Hub"),
         /** The player's own island. */
-        HOME("your island");
+        HOME("your island"),
+        PARK("the Park"),
+        GALATEA("Galatea"),
+        TORRHUS("Torrhus Canyon");
 
         private final String display;
 

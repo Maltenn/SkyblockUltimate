@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -34,6 +36,8 @@ final class CommissionBoard implements Feature {
     private static final String DONE = "DONE";
     /** Two beats of the tab list. */
     static final long HOLD = 6_000;
+    /** One that lies finished for so long: whoever does not hand it in is not doing commissions. The others take a while. */
+    static final long LEFT_LYING = 20 * 60_000;
 
     private InstantSource clock;
     private ValuePublisher<String> out;
@@ -41,6 +45,9 @@ final class CommissionBoard implements Feature {
     private Map<String, String> tab = Map.of();
     private Map<String, String> ahead = Map.of();
     private long until;
+    private Doing doing;
+    /** Since when one lies finished, or -1. */
+    private long lying = -1;
 
     /** Calls {@code reader} with the commissions now and on every change, in the form of the tab widget. */
     static void watch(FeatureContext context, Consumer<Optional<TabWidget>> reader) {
@@ -61,6 +68,7 @@ final class CommissionBoard implements Feature {
     @Override
     public void activate(FeatureContext context) {
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         out = context.own(context.service(Values.class).publish(AHEAD));
         MiningTab.watch(context, NAME, this::tab);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
@@ -78,6 +86,7 @@ final class CommissionBoard implements Feature {
             var match = commission.match(line.strip());
             if (match != null) next.put(match.group("name").strip(), match.group("state"));
         }
+        moved(tab, next);
         tab = next;
         if (ahead.isEmpty()) return;
         // Another island's or profile's set has no name in common.
@@ -85,7 +94,29 @@ final class CommissionBoard implements Feature {
         else say(ahead);
     }
 
+    /** One that moves on is what the player works at, unless its reward has been left lying. */
+    private void moved(Map<String, String> before, Map<String, String> next) {
+        long now = clock.millis();
+        if (!next.containsValue(DONE)) lying = -1;
+        else if (lying < 0) lying = now;
+        if (lying >= 0 && now - lying > LEFT_LYING) return;
+        next.forEach((name, state) -> {
+            String old = before.get(name);
+            if (old != null && percent(state) > percent(old)) doing.did(Activity.COMMISSIONS, Doing.LIKELY);
+        });
+    }
+
+    private static double percent(String state) {
+        if (state.equals(DONE)) return 101;
+        try {
+            return Double.parseDouble(state.replace("%", ""));
+        } catch (NumberFormatException ignored) {
+            return 101;
+        }
+    }
+
     private void done(String shouted) {
+        doing.did(Activity.COMMISSIONS, Doing.SURE);
         var next = new LinkedHashMap<>(known());
         for (var entry : next.entrySet()) {
             if (!entry.getKey().equalsIgnoreCase(shouted) || entry.getValue().equals(DONE)) continue;
@@ -96,7 +127,9 @@ final class CommissionBoard implements Feature {
     }
 
     private void menu(Menu menu) {
-        if (tab.isEmpty() || !DailyPatterns.COMMISSIONS.compiled().matcher(menu.title().strip()).matches()) return;
+        if (!DailyPatterns.COMMISSIONS.compiled().matcher(menu.title().strip()).matches()) return;
+        doing.did(Activity.COMMISSIONS, Doing.SURE);
+        if (tab.isEmpty()) return;
         var known = known();
         var next = new LinkedHashMap<String, String>();
         for (var item : menu.items()) {

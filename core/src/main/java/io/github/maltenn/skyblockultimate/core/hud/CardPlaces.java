@@ -50,6 +50,8 @@ public final class CardPlaces {
             Map.entry("world.guides", 30),
             Map.entry("world.lobby_hunt", 28),
             Map.entry("world.barn_clues", 28),
+            // What it earns: a small line behind every card that says more.
+            Map.entry("everyday.activity", 25),
             // The season.
             Map.entry("everyday.mayor", 20));
 

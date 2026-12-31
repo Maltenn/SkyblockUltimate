@@ -71,6 +71,7 @@ public final class TreeRegrow implements Feature {
     private VisibleBlocks sight;
     private SkyblockState state;
     private Alerts alerts;
+    private Doing doing;
     private InstantSource clock;
     private Tracker tracker;
     private ValuePublisher<Long> left, growing;
@@ -101,6 +102,7 @@ public final class TreeRegrow implements Feature {
         sight = context.service(VisibleBlocks.class);
         state = context.service(SkyblockState.class);
         alerts = context.service(Alerts.class);
+        doing = context.service(Doing.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_tree_regrow"));
         FOUND.open(context);
@@ -133,6 +135,7 @@ public final class TreeRegrow implements Feature {
         context.on(MobsUpdated.class, e -> read());
         for (var setting : List.of(READY, LINE)) context.own(settings.onChange(setting, on -> update()));
         context.scheduler().every(10, this::update);
+        context.own(doing.onChange(this::update));
         reset();
     }
 
@@ -270,6 +273,7 @@ public final class TreeRegrow implements Feature {
     private static boolean late(ForestTree tree, long now) { return tree.overdue >= 0 && now - tree.overdue > LATE_MS; }
 
     private boolean awake(long now) {
+        if (doing.picked().filter(Activity.TREES::equals).isPresent()) return !kind.isEmpty();
         if (!begun || lastOwn < 0) return false;
         long since = now - lastOwn;
         return since <= AFTER_MS || since <= WAITING_MS && values.get(SkyblockValues.HELD_ITEM).filter(item -> "AXE".equals(item.type())
@@ -293,6 +297,11 @@ public final class TreeRegrow implements Feature {
     private void update() {
         long now = clock.millis();
         Vec3 feet = feet();
+        // Picked before the first cut: the nearest tree says which kind.
+        if (feet != null && kind.isEmpty() && doing.picked().filter(Activity.TREES::equals).isPresent()) {
+            trees().all().stream().filter(tree -> tree.known).min(Comparator.comparingDouble(tree -> tree.place.distanceTo(feet)))
+                    .ifPresent(tree -> kind = tree.kind);
+        }
         if (feet == null || blocks == null || !awake(now)) {
             rest();
             return;
