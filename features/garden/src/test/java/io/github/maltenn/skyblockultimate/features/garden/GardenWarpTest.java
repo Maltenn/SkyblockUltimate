@@ -228,6 +228,7 @@ class GardenWarpTest {
         String[] tab = {"Composter:", " Organic Matter: 2k", " Fuel: 2k", " Time Left: 5m", " Stored Compost: 60"};
         tab(tab);
         assertEquals(1, low.size());
+        assertTrue(game.alerts().stream().noneMatch(a -> a.contains("Composter low")), "the Garden card says it");
         hubAndBack(tab);
         assertEquals(1, low.size());
     }

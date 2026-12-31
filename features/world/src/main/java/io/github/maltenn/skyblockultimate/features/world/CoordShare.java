@@ -293,7 +293,10 @@ public final class CoordShare implements Feature {
     private static final int NOTE = 20;
 
     static String cut(String note) {
-        return note.length() <= NOTE ? note : note.substring(0, NOTE - 1).stripTrailing() + "…";
+        if (note.length() <= NOTE) return note;
+        // At a word, so that no half word stands there.
+        int word = note.lastIndexOf(' ', NOTE - 1);
+        return note.substring(0, word >= NOTE / 2 ? word : NOTE - 1).stripTrailing() + "…";
     }
 
     private record Card(int count, List<Row> rows, boolean keep) {

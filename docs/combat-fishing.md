@@ -2462,7 +2462,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 
 - HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
   progress are on the sidebar, so the card leaves them out. It is quiet until something matters: the boss within 5 kills (or your
-  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit show after the quest.
+  warning, if that is more), a phase or an attack, `Dies in`, the last 30 seconds of the boss. Bosses killed and the session profit wait for the details key.
   The rest (boss health, average time from quest start to kill, profit per hour, last drop, RNG meter, slayer level)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
