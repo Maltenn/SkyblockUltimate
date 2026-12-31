@@ -7,13 +7,16 @@ import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Mask;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
+import io.github.maltenn.skyblockultimate.core.text.GlossaryStore;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatSearch;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatSearch.Hit;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
@@ -21,6 +24,7 @@ import net.minecraft.network.chat.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ChatSearchBarTest {
     private DisplayMaskRegistry masks;
@@ -52,6 +56,21 @@ class ChatSearchBarTest {
         assertTrue(finds("from:ali carry"));
         assertFalse(finds("from:party"));
         assertFalse(finds("carry f7"));
+    }
+
+    @Test void aTranslatedLineIsFoundInBothLanguages(@TempDir Path folder) {
+        var words = new GlossaryStore(folder, Runnable::run, problem -> fail(problem));
+        GlossaryHook.install(words, () -> false);
+        words.language("de_de");
+        var on = words.activate();
+        try {
+            var line = new GuiMessage(0, Component.literal("§cThere are blocks in the way!"), null, GuiMessageSource.SYSTEM_SERVER, null);
+            assertTrue(ChatSearchBar.finds(ChatSearch.of("blöcke"), line));
+            assertTrue(ChatSearchBar.finds(ChatSearch.of("blocks in"), line));
+            assertFalse(ChatSearchBar.finds(ChatSearch.of("stone"), line));
+        } finally {
+            on.close();
+        }
     }
 
     @Test void aCoveredNameIsNotFoundOut() {

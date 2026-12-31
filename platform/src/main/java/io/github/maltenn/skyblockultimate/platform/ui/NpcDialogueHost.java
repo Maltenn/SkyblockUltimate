@@ -21,8 +21,10 @@ import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcTalk;
 import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
@@ -445,7 +447,8 @@ public final class NpcDialogueHost {
             asked = question.id();
             askedBy = who;
             openedFrom = client.player.position();
-            model.ask(who.isEmpty() ? "Your answer" : who, question.question().text(), rows, clock);
+            model.ask(who.isEmpty() ? "Your answer" : who, GlossaryHook.plain(Glossary.Place.NPC, question.question().text()),
+                    rows, clock);
             findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
         } else {
             model.answers(rows);
@@ -542,7 +545,7 @@ public final class NpcDialogueHost {
             if (heard != null && heard.knows(who, said) && settings != null && !settings.get(AGAIN)) {
                 return false;
             }
-            return model.offer(who, said, clock);
+            return model.offer(who, said, GlossaryHook.plain(Glossary.Place.NPC, said), clock);
         } catch (RuntimeException e) {
             fail(e);
             return false;
