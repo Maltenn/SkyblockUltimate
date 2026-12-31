@@ -451,6 +451,7 @@ public final class CommandTable {
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
                     .form("<item> <amount>", "How many you need", "Enchanted Iron 128")
+                    .form("sources", "Where to get it, trip by trip")
                     .form("copy", "Copy what is left").form("clear", "Empty the list"),
             cmd("corpses", Group.TRACK, "What your Mineshaft corpses gave").also("corpse")
                     .needs("mining.corpse_profit", "in the Dwarven Mines")
