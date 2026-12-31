@@ -157,8 +157,10 @@ public final class GeorgeSale implements Feature {
         PetInfo pet = item.pet().orElseThrow();
         // Ironman and the like cannot sell at the Auction House, so George is the only one who pays.
         boolean compare = prices.valuation() != Valuation.NPC && (pet.exp() <= 0 || settings.get(LEVELLED));
-        return GeorgeQuote.quote(price(key), compare ? prices.lowestBin(key) : OptionalDouble.empty(),
-                compare ? prices.averageBin(key, 1) : OptionalDouble.empty(), pet.exp(),
+        // The skin has a line of its own, so the auction price is the one without it.
+        String like = prices.exactKey(item).replaceFirst("@[^+]+", "");
+        return GeorgeQuote.quote(price(key), compare ? prices.lowestBin(like) : OptionalDouble.empty(),
+                compare ? prices.averageBin(like, 1) : OptionalDouble.empty(), like.contains("+") ? 0 : pet.exp(),
                 new GeorgeQuote.Extras(extras ? value(pet.heldItem()) : OptionalDouble.empty(),
                         extras ? value(skin(pet)) : OptionalDouble.empty()), settings.get(MIN_GAIN_PERCENT),
                 AuctionFees.claimRate(values));

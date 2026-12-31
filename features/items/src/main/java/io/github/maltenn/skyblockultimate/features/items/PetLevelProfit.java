@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -181,7 +182,7 @@ public final class PetLevelProfit implements Feature {
 
     /** The 200-level dragons are called "Golden Dragon Egg" until they hatch, with the same pet type. */
     private static String typeOf(String name) {
-        String type = Part.petType(name);
+        String type = PetSkills.typeOf(name);
         return type.endsWith("_DRAGON_EGG") ? type.substring(0, type.length() - "_EGG".length()) : type;
     }
 
@@ -332,7 +333,7 @@ public final class PetLevelProfit implements Feature {
             String text = Format.shortNumber(progress.xpToMax()) + " XP to level " + curve.cap();
             long rate = values.get(RATE).orElse(0L);
             if (activeFresh && rate > 0 && values.get(LEVEL).orElse(0L) == progress.level()
-                    && values.get(NAME).orElse("").equalsIgnoreCase(pet.type().replace('_', ' '))
+                    && typeOf(values.get(NAME).orElse("")).equals(pet.type())
                     && values.get(TIER).orElse(pet.tier().name()).equals(pet.tier().name())) {
                 long seconds = (long) Math.ceil(progress.xpToMax() * 3600 / rate);
                 text += " · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));

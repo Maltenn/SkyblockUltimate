@@ -1090,8 +1090,8 @@ for the cyan notice and `alert` for all three local alerts.
 
 Edit `rewards` as comma-separated names. Changes apply to offers already read.
 The ten defaults are Overgrown Grass, Green Bandana, Dedication IV, Music Rune,
-Space Helmet, Cultivating I, Replenish I, Copper Dye, Farming Exp Boost and Wild
-Strawberry Dye. Names ignore case. Music Rune includes Music Rune I, while
+Space Helmet, Cultivating I, Replenish I, Brass Dye, Epic Farming Growth Boost and Wild
+Strawberry Dye (a list saved with the names before patch 0.28 still works). Names ignore case. Music Rune includes Music Rune I, while
 Dedication IV excludes III. With `use_value` on, any item line worth at least
 `garden.visitor_value.rare_min` also qualifies. Brass never counts.
 

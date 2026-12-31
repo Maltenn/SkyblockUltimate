@@ -441,6 +441,25 @@ class AuctionUndercutTest {
         assertTrue(panel.contains("building one is cheaper"), panel);
     }
 
+    /** The orb again, with a book nobody has a price for: it may be worth a lot, or nothing. */
+    @Test
+    void aDearRivalAndAPartWithoutAPriceIsNoAdvice() {
+        harness.prices().lowestBin("REAPER_ORB", 50_800_000).cleanBin("REAPER_ORB", 50_800_000, 30)
+                .lowestBin("REAPER_ORB+RECOMB", 500_000_000).bazaar("RECOMBOBULATOR_3000", 10_250_000, 9_800_000);
+        var item = orb(",\"rarity_upgrades\":1,\"enchantments\":{\"ultimate_unheard_of\":5}");
+        String panel = listing("Create BIN Auction", item);
+        assertTrue(panel.contains("Some upgrades have no price"), panel);
+        assertTrue(panel.contains("set your own price"), panel);
+        assertFalse(panel.contains("Tab in the price sign"), panel);
+        assertEquals("", sign());
+        harness.accept(new Facts.MenuClosed(1));
+        harness.prices().lowestBin("REAPER_ORB+RECOMB", 80_000_000);
+        harness.services().menuPanels().refresh();
+        panel = listing("Create BIN Auction", item);
+        assertFalse(panel.contains("set your own price"), "the book may be worth that: " + panel);
+        assertFalse(sign().isEmpty());
+    }
+
     @Test
     void oldPricesSaySo() {
         now = now.plusSeconds(100 * 3600);

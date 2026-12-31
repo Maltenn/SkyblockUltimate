@@ -156,7 +156,8 @@ public final class ChatChannelTracker implements Feature {
         String before = state.label;
         update.run();
         boolean changed = previous != state.channel || !before.equalsIgnoreCase(state.label);
-        if (changed) warned = false;
+        // What is only remembered held before this island as well: no news after a warp.
+        warned = reason.equals("remembered") ? state.risky(state.secondsLeft(), settings.get(WARN)) : warned && !changed;
         if (!reason.equals("remembered") && !awaitingProfile) tracker.setLabel("last", state.channel.id());
         publish();
         if (changed) triggers.fire(CHANGED, Map.of("channel", state.channel.id(),

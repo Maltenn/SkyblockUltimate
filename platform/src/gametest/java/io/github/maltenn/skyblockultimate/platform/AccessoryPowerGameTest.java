@@ -114,6 +114,7 @@ final class AccessoryPowerGameTest {
             if (card == null) return null;
             double scale = c.getWindow().getGuiScale();
             for (int y = (int) card.height() - 1; y >= 0; y--) {
+                // The button begins at the left edge; in the middle of a wide card lies only the line above it.
                 if (mod.services().menuPanels().partAt(card.width() / 8, y).flatMap(part -> part.local()).isPresent()) {
                     return new double[] {(card.x() + card.width() / 8) * scale, (card.y() + y) * scale};
                 }

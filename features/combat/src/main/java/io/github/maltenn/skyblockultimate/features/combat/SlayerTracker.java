@@ -49,8 +49,8 @@ import java.util.regex.Matcher;
  *
  * <p>Publishes {@code slayer.boss}, {@code slayer.progress} (the sidebar text, such as
  * {@code 1,234/2,400 Combat XP} or {@code Slay the boss!}), {@code slayer.bosses_session},
- * {@code slayer.bosses_per_hour}, {@code slayer.average_seconds}; fires the triggers
- * {@code slayer.boss_spawned} and {@code slayer.boss_slain} (fields {@code boss}, {@code seconds}).
+ * {@code slayer.bosses_per_hour}, {@code slayer.average_seconds}; fires the trigger
+ * {@code slayer.boss_spawned} (field {@code boss}). {@link SlayerKills} tells of the kill.
  */
 @RegisterFeature(id = "combat.slayer")
 public final class SlayerTracker implements Feature {
@@ -248,7 +248,6 @@ public final class SlayerTracker implements Feature {
                 tracker.count(SECONDS, seconds);
                 tracker.count(TIMED, 1);
             }
-            triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;
             // The sidebar still says "Slay the boss!" for a moment: bossUp waits for its next line.
             publishRates.run();

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -10,7 +11,9 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,6 +24,7 @@ class SlayerTrackerOffTest {
     @TempDir Path folder;
     private ReplayHarness game;
     private Values values;
+    private Instant now = Instant.ofEpochMilli(1_000_000);
 
     private void off(String feature) {
         game.kernel().settings().set(Setting.toggle(feature + ".enabled", true), false);
@@ -30,6 +34,35 @@ class SlayerTrackerOffTest {
     private void quest(String progress) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
                 GameText.of("Revenant Horror V"), GameText.of(progress))));
+    }
+
+    @Test
+    void theKillIsStillTold() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().getFirst());
+        off("combat.slayer");
+        var slain = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("slayer.boss_slain"), slain::add);
+        game.warp("mini1A", "hub", "Apple", PROFILE);
+        chat("  SLAYER QUEST STARTED!");
+        quest("(0/10k) Combat");
+        now = now.plusSeconds(90);
+        quest("Slay the boss!");
+        now = now.plusSeconds(30);
+        chat("  NICE! SLAYER BOSS SLAIN!");
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals(List.of(Map.of("boss", "Revenant Horror V", "seconds", 120L)), slain);
+
+        // An instant claim says it in one line.
+        chat("  SLAYER QUEST STARTED!");
+        quest("(0/10k) Combat");
+        quest("Slay the boss!");
+        chat("  SLAYER QUEST COMPLETE!");
+        assertEquals(2, slain.size());
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
     }
 
     @Test

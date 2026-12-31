@@ -130,7 +130,7 @@ public final class BarnTimer implements Feature {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BarnPatterns.CAP, match -> {
             if (!allowed() || cycle.own() == 0) return;
-            if (settings.get(LEARN_CAP)) learned = cycle.own();
+            if (settings.get(LEARN_CAP) && cycle.own() >= Math.min(PLAYER_CAP, settings.get(OWN_CAP))) learned = cycle.own();
             publish(clock.instant(), true);
         }));
         context.on(MobsUpdated.class, event -> {
@@ -247,6 +247,8 @@ public final class BarnTimer implements Feature {
     }
 
     private static final long GALATEA_CAP = 30;
+    /** Of every player since patch 0.24.5. Fewer in sight means a full lobby or creatures too far away, not a lower limit. */
+    private static final long PLAYER_CAP = 10;
 
     /** The lobby of Galatea holds 30 sea creatures, half of what the others do (wiki, Sea Creatures). */
     private long totalCap() {
