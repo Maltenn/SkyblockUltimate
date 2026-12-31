@@ -233,6 +233,15 @@ class GardenWarpTest {
         assertEquals(1, low.size());
     }
 
+    @Test void composterLowIsSaidWhereTheCardIsHidden() {
+        var card = io.github.maltenn.skyblockultimate.api.Id.of("garden.hud");
+        game.hud().layout().put(null, card, game.hud().defaultLayout(card).withHidden(true));
+        game.hud().frame(new io.github.maltenn.skyblockultimate.core.ui.DrawList(),
+                io.github.maltenn.skyblockultimate.core.hud.HudSpace.of(960, 540, 2, game.hud().layout()), java.util.Map.of(), null);
+        tab("Composter:", " Organic Matter: 2k", " Fuel: 2k", " Time Left: 5m", " Stored Compost: 60");
+        assertEquals(1, game.alerts().stream().filter(a -> a.contains("Composter low")).count(), game.alerts().toString());
+    }
+
     @Test void emptyingOneOfTwoTrapsIsNoNews() {
         tab("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #1, #3");
         assertEquals(1, trapAlerts("full"));

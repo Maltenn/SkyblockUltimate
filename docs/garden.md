@@ -794,7 +794,7 @@ Until **Composter Upgrades** was opened, unseen upgrades count as level zero. Op
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and is after the Bazaar tax.
 Where only NPC prices count (Ironman) there is no profit, and inputs rank by what an NPC would pay for them.
-The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning, with a bell; chat says it only while the Garden card is off.
+The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning, with a bell; chat says it only while the Garden card is off or hidden.
 The timer counts whole cycles from the tab balances, including the current cycle. Its first
 cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
 leaves the stopped alert to `garden.composter`. Matter wins ties.
