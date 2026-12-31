@@ -762,8 +762,8 @@ pet fires `pet.level_up` with `name`, `previous` and `level`. Reaching the cap a
 
 ### Where the numbers come from
 
-The newest changed Pet widget, summon, Autopet or despawn message, or active Pets menu slot
-wins. Partial readings keep details for the same name. A different name clears the old
+The newest changed Pet widget, summon, Autopet or despawn message, active Pets menu slot, or active pet in Loadouts slot 21
+wins. Reopening Loadouts after a swap updates the pet card independently of the saved loadout icon. Partial readings keep details for the same name. A different name clears the old
 fields. Missing widgets and pages without the active slot provide no update. The captured
 text cannot reliably tell two pets with the same name apart.
 

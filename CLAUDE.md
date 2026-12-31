@@ -215,6 +215,9 @@ Read the last one before picking up anything the other side started.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
   `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
 
+- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` lists the 5 most used pets, one click summons one. It is GREY and on by default, by Marc's word for this one feature only
+  ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.

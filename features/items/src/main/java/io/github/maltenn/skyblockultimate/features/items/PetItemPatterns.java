@@ -4,6 +4,9 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
 /** Lines on a pet that tell what Kat or its pet item can still do for it. */
 final class PetItemPatterns {
+    /** A pet in the Pets menu that is not equipped. Source: live recording 2026-12-14 (all 218 of them); VERIFIED */
+    static final TextPattern SUMMON = TextPattern.of("menu.pets.summon", "Left-click to summon!", "Left-click to summon!");
+
     private PetItemPatterns() {}
 
     /** Source: live recording 2026-12-14 (Pets, collections, Auction House); VERIFIED */

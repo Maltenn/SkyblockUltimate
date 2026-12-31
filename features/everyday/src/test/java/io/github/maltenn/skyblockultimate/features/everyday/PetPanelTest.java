@@ -74,6 +74,25 @@ class PetPanelTest {
     }
 
     @Test
+    void reopenedLoadoutsUpdatesPetAndPanelFromTheActiveSlotOnly() {
+        var title = GameText.of("(1/3) Loadouts");
+        game.accept(new Facts.MenuOpened(1, title, 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(21, "[Lvl 200] [132✦] Jade Dragon"))));
+        assertEquals("Jade Dragon", values.get(PetPanel.NAME).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, title, 54));
+        chat("You equipped Loadout 2!");
+        var active = slot(21, "[Lvl 100] Scatha ✦");
+        game.accept(new Facts.MenuContents(2, List.of(slot(14, "[Lvl 1] Bee"), active)));
+        assertEquals("Scatha", values.get(PetPanel.NAME).orElseThrow());
+        assertEquals(100L, values.get(PetPanel.LEVEL).orElseThrow());
+        assertTrue(PetPanel.content(values).toString().contains("Scatha"));
+        chat("Autopet equipped your [Lvl 10] Bee! VIEW RULE");
+        game.accept(new Facts.MenuContents(2, List.of(active)));
+        assertEquals("Bee", values.get(PetPanel.NAME).orElseThrow());
+    }
+
+    @Test
     void aFavouritePetHasAStarInTheMenu() {
         game.accept(new Facts.MenuOpened(4, GameText.of("(1/3) Pets"), 54));
         game.accept(new Facts.MenuContents(4, List.of(slot(10, "⭐ [Lvl 95] Black Cat",

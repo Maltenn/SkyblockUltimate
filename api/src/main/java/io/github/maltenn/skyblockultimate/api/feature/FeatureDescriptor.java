@@ -13,7 +13,7 @@ import java.util.function.Supplier;
  *
  * @param id globally unique, stable id; by convention starts with the module id
  * @param scope where the feature runs
- * @param rating standing with Hypixel's rules; {@link RulesRating#GREY} features default to off
+ * @param rating standing with Hypixel's rules; {@link RulesRating#GREY} features default to off, except those {@link RulesRating#mayStartOn} names
  * @param enabledByDefault whether a new user has it on
  * @param factory creates a fresh instance for each activation
  * @param settings the feature's own settings (its {@code public static final Setting} fields), for the
@@ -35,7 +35,7 @@ public record FeatureDescriptor(
         Objects.requireNonNull(scope, "scope");
         Objects.requireNonNull(rating, "rating");
         Objects.requireNonNull(factory, "factory");
-        if (rating == RulesRating.GREY && enabledByDefault) {
+        if (enabledByDefault && !rating.mayStartOn(id.toString())) {
             throw new IllegalArgumentException("GREY feature " + id + " must be off by default");
         }
     }

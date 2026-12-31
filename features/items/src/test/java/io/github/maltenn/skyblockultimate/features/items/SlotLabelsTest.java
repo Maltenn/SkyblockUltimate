@@ -44,7 +44,9 @@ class SlotLabelsTest {
         var pet = Map.of("id", "PET", "petInfo", Map.of("type", "SQUID", "tier", "COMMON", "heldItem", "MYSTERY"));
         var single = ItemReader.read(pet, "[Lvl 8] Squid", List.of(), 1).orElseThrow();
         var stack = ItemReader.read(pet, "[Lvl 8] Squid", List.of(), 2).orElseThrow();
-        var level = SlotDecoration.text("8", WHITE);
+        var level = SlotDecoration.small("8", WHITE);
+        assertEquals(level, decorate(single, settings, prices).orElseThrow(), "no letters unless asked for");
+        settings.set(PET_ITEM, true);
         assertEquals(level.withCorner("GC", AQUA), decorate(single, settings, prices).orElseThrow());
         assertEquals(level, decorate(stack, settings, prices).orElseThrow());
         settings.set(PET_LEVEL, false);
@@ -57,7 +59,17 @@ class SlotLabelsTest {
     void noHeldItemLeavesLevelAlone() {
         var pet = ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", "SQUID", "tier", "COMMON")),
                 "[Lvl 8] Squid", List.of(), 1).orElseThrow();
-        assertEquals(SlotDecoration.text("8", WHITE), decorate(pet, settings).orElseThrow());
+        assertEquals(SlotDecoration.small("8", WHITE), decorate(pet, settings).orElseThrow());
+    }
+
+    @Test
+    void aMaxedPetShowsNoLevel() {
+        for (var pet : Map.of("SQUID 100", "", "SQUID 99", "99", "GOLDEN_DRAGON 100", "100", "GOLDEN_DRAGON 200", "").entrySet()) {
+            String[] part = pet.getKey().split(" ");
+            var item = ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", part[0], "tier", "LEGENDARY")),
+                    "[Lvl " + part[1] + "] Pet", List.of(), 1).orElseThrow();
+            assertEquals(pet.getValue(), decorate(item, settings).flatMap(SlotDecoration::text).orElse(""), pet.getKey());
+        }
     }
 
     @Test
