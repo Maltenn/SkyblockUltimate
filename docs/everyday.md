@@ -3083,7 +3083,9 @@ All settings below start with `everyday.chat_alerts.`. Set `drops` to `off`, `ra
 `very_rare` (default) or `crazy_rare`. Pets have their own `pets` switch (on).
 `always` and `never` take comma-separated exact item names, ignoring case. Both start
 empty. With the feature off, the Collection log and Diana still count every drop.
-A name on both lists stays silent. These settings gate the title, sound and
+A name on both lists stays silent. With `very_rare`, a VERY RARE item that also
+dropped in the last 15 minutes and is known to be worth under 500,000 coins stays silent: a slayer grind gave a notice
+and a sound every minute. `rare`, `always`, pets, dyes and CRAZY RARE or higher are not held back. Nothing is held back with `line` on or your own `title_text`. These settings gate the title, sound and
 local line together. Rules still receive every drop.
 
 - `title_text` defaults to `{name}{doubled_text}`. The title lasts three seconds. Pets and CRAZY RARE

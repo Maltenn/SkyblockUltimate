@@ -76,7 +76,8 @@ public final class SlayerWrong implements Feature {
     private boolean localQuest;
 
     private static final class Kept {
-        String gummyQuest;
+        /** Said once for a Slayer until the effect ran again: a grind starts a new quest every few seconds. */
+        SlayerLevels gummyFor;
         String finishedQuest;
         final Set<String> arrivals = new HashSet<>();
         long lastAlert = Long.MIN_VALUE, reminder = Long.MIN_VALUE;
@@ -146,7 +147,6 @@ public final class SlayerWrong implements Feature {
         context.own(triggers.listen(Id.of("slayer.no_quest"), fields -> kept.reminder = clock.millis()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, SlayerTracker.STARTED, match -> {
-            kept.gummyQuest = null;
             kept.finishedQuest = null;
             if (!enabled()) return;
             check.started(clock.millis());
@@ -158,9 +158,9 @@ public final class SlayerWrong implements Feature {
         context.own(chat.on(owner, RewardPatterns.CANCELLED, match -> ended("cancelled")));
         var inventory = context.service(InventoryQuery.class);
         context.on(EntityAttacked.class, ignored -> gummy(inventory));
-        if (values.get(SMOLDERING).orElse(0L) > 0) kept.gummyQuest = null;
+        if (values.get(SMOLDERING).orElse(0L) > 0) kept.gummyFor = null;
         context.own(values.observe(SMOLDERING, left -> {
-            if (left.orElse(0L) > 0) kept.gummyQuest = null;
+            if (left.orElse(0L) > 0) kept.gummyFor = null;
         }));
         context.on(KillCredited.class, kill -> death(kill.death()));
         context.scheduler().every(5, this::tick);
@@ -258,7 +258,7 @@ public final class SlayerWrong implements Feature {
     }
 
     private void gummy(InventoryQuery inventory) {
-        if (!localQuest || boss.equals(kept.finishedQuest) || quest == SlayerLevels.VAMPIRE || boss.equals(kept.gummyQuest)
+        if (!localQuest || boss.equals(kept.finishedQuest) || quest == SlayerLevels.VAMPIRE || quest == kept.gummyFor
                 || !settings.get(GUMMY) || values.get(SMOLDERING).orElse(-1L) != 0) return;
         boolean blaze = quest == SlayerLevels.BLAZE;
         if (!blaze && (!settings.get(GUMMY_HABANERO) || ARMOR.stream().noneMatch(slot ->
@@ -270,7 +270,7 @@ public final class SlayerWrong implements Feature {
         if (held.lore().stream().map(String::strip)
                 .noneMatch(WrongPatterns.WEAPON.compiled().asMatchPredicate())) return;
 
-        kept.gummyQuest = boss;
+        kept.gummyFor = quest;
         String hint = inventory.contains(item -> item.id().equals("REHEATED_GUMMY_POLAR_BEAR"))
                 ? " · one is in your bag" : "";
         alert("No Smoldering Polarization", "No Smoldering Polarization · eat a Gummy Polar Bear" + hint, boss);
