@@ -248,6 +248,7 @@ public final class StandardServices {
     private final SlotOverlayRegistry slotOverlays;
     private final ChatDisplayRegistry chatDisplay;
     private final io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites;
+    private final io.github.maltenn.skyblockultimate.core.text.GlossaryStore glossaries;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
     private final SidebarLineRegistry sidebarLines;
@@ -676,6 +677,9 @@ public final class StandardServices {
         textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(
                 configDir.resolve("text-replacements"), io, problems);
         services.register(io.github.maltenn.skyblockultimate.api.text.TextRewrites.class, textRewrites);
+        glossaries = new io.github.maltenn.skyblockultimate.core.text.GlossaryStore(
+                configDir.resolve("languages"), io, problems);
+        services.register(io.github.maltenn.skyblockultimate.api.text.GameLanguage.class, glossaries);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
         sidebarLines = new SidebarLineRegistry(kernel.clientThread(), errors, values);
@@ -930,7 +934,7 @@ public final class StandardServices {
 
     /** Saves everything pending, on the calling thread. For shutdown. */
     public void flush() {
-        flushAll(List.of(trackers::flush, pets::flush, itemLooks::flush, textRewrites::flush, quivers::flush,
+        flushAll(List.of(trackers::flush, pets::flush, itemLooks::flush, textRewrites::flush, glossaries::flush, quivers::flush,
                 waypoints::flush, paths::flush, custom::flush));
     }
 
@@ -1059,6 +1063,9 @@ public final class StandardServices {
 
     public ChatDisplayRegistry chatDisplay() { return chatDisplay; }
     public io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites() { return textRewrites; }
+
+    /** SkyBlock's phrases in the player's language. */
+    public io.github.maltenn.skyblockultimate.core.text.GlossaryStore glossaries() { return glossaries; }
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }

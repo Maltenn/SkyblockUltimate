@@ -577,6 +577,12 @@ public final class CommandTable {
                     .form("where <rule number> <places>", "Chat, sidebar, tab, tooltip, nametag or all",
                             "where 1 chat,tooltip")
                     .form("test <text>", "See what becomes of it", "test red apple"),
+            cmd("language", Group.LISTS, "SkyBlock's short texts in your language").also("lang", "translate", "translation")
+                    .needs("everyday.game_language", SKYBLOCK)
+                    .form("", "What is translated, and where your file is")
+                    .form("add <English> = <your words>", "Translate one more text", "add Click to view! = Klick: ansehen")
+                    .form("remove <English>", "Take one of yours away", "remove Click to view!")
+                    .form("reload", "Read your file again"),
             cmd("pack", Group.LISTS, "Share your whole setup, or take a friend's").also("packs", "setup", "backup")
                     .form("", "Choose what goes in").form("import", "Look at the code you copied")
                     .form("featured", "Setups to try").form("<name>", "Look at a featured one", "farming_day"),
