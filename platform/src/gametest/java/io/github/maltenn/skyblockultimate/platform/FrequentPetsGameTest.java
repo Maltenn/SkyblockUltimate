@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -46,6 +47,9 @@ record FrequentPetsGameTest(ClientGameTestContext context, TestSingleplayerConte
             context.takeScreenshot("sbu-pets-most-used");
             press(card, "Griffin");
             check.accept("A click on a row clicks that pet once " + carried(), carried().contains("Griffin"));
+            // The menu is read again while the pet is on the cursor, as a slow machine does by itself (#1662).
+            context.runOnClient(c -> CaptureHooks.menuChanged());
+            context.waitTicks(3);
             press(panel(), "Bee");
             check.accept("Nothing is clicked with an item on the cursor", carried().contains("Griffin"));
 

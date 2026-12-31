@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -29,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +61,8 @@ public final class FrequentPets implements Feature {
     /** Null while the profile id is unknown, as for a moment after each warp. */
     private String profile;
     private Clicked clicked;
+    /** The pet clicked in this opening of the menu. Its slot can be empty until the server answers: that pet is not gone. */
+    private UUID taken;
     /** The pets of the page that was read last. */
     private Map<UUID, PetUses.Pet> shown = Map.of();
     private Map<Element, PanelPart> parts = Map.of();
@@ -72,6 +76,7 @@ public final class FrequentPets implements Feature {
         uses = new PetUses();
         profile = null;
         clicked = null;
+        taken = null;
         shown = Map.of();
         parts = Map.of();
         Values values = context.service(Values.class);
@@ -79,6 +84,10 @@ public final class FrequentPets implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         var state = context.service(SkyblockState.class);
         context.on(MenuClick.class, click -> clicked(click, state.menu().orElse(null)));
+        context.on(MenuChanged.class, change -> {
+            // Every opening, also of the same page, begins without items.
+            if (change.menu().map(menu -> menu.items().isEmpty()).orElse(true)) taken = null;
+        });
         context.on(PetReading.class, this::equipped);
         context.own(panels.add(context.featureId(), this::panel, element -> Optional.ofNullable(parts.get(element))));
         context.own(settings.onChange(ROWS, ignored -> panels.refresh()));
@@ -104,6 +113,7 @@ public final class FrequentPets implements Feature {
     private void clicked(MenuClick click, Menu menu) {
         if (click.button() != 0 || menu == null || !menu.type().equals("pets")) return;
         MenuItem item = menu.item(click.slot()).orElse(null);
+        if (item != null && summons(item)) taken = uuid(item).orElse(taken);
         // A click that favorites, sorts or despawns is no use of a pet.
         clicked = item == null || !summons(item) ? null
                 : uuid(item).map(shown::get).map(pet -> new Clicked(pet, clock.millis())).orElse(null);
@@ -176,7 +186,9 @@ public final class FrequentPets implements Feature {
         }
         shown = known;
         if (page > 0 && !here.isEmpty() && known.keySet().equals(here.keySet())) {
-            uses.page(page, known.keySet());
+            var there = new HashSet<>(known.keySet());
+            if (taken != null) there.add(taken);
+            uses.page(page, there);
             save();
         }
         return here;
