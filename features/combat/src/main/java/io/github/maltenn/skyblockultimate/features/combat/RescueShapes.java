@@ -26,9 +26,6 @@ final class RescueShapes {
             var p = book.stops().get(n - 1);
             var box = Box.block((int) p.x(), (int) p.y(), (int) p.z());
             shapes.add(new Shape.Outline(box, previous == null ? color : faint, true, false));
-            if (previous == null && !book.toStart()) shapes.add(new Shape.Label(box.center().add(0, 1, 0),
-                    Integer.toString(n), color, false, true));
-            if (previous != null) shapes.add(new Shape.Line(previous, box.center(), faint, false));
             previous = box.center();
         }
         return List.copyOf(shapes);

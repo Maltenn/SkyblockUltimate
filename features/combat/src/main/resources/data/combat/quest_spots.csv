@@ -1,0 +1,44 @@
+# Where the fish and items of the faction quests are found, at foot height. The points are nodes of
+# constants/island_graphs/CRIMSON_ISLE.json in SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (skyhanni-repo.LICENSE.txt),
+# as bundled in features/world and features/fishing. Built by tools/combat/build_quest_spots.py. Not checked live by us.
+# quest rows: a fish without spots has its place in quest_places.csv. Chance in percent, 0 where nobody states it.
+kind,name,spots,where,chance
+spots,marsh,-287 97 -877;-269 83 -664;-265 100 -750;-252 77 -779;-240 75 -715;-237 107 -917;-210 112 -955;-201 103 -879;-162 110 -624;-155 139 -879;-151 87 -759;-110 133 -920;-76 122 -733;-22 123 -746,,
+spots,magma,-419 63 -845;-407 64 -766,,
+spots,stronghold,-461 127 -568;-368 87 -578;-361 80 -451;-306 127 -568,,
+spots,desert,-687 99 -869;-661 109 -924;-640 99 -871;-551 94 -825;-538 104 -935;-531 94 -740;-516 87 -892;-510 98 -683;-508 98 -632;-472 95 -787;-471 95 -669;-461 86 -851;-447 100 -690,,
+spots,fields,-455 87 -639;-440 83 -600;-395 85 -591;-394 84 -636;-368 82 -590;-365 119 -682;-338 83 -632;-273 84 -661,,
+spots,lava,-660 156 -843;-621 157 -800;-607 157 -782;-583 158 -715;-492 113 -472;-469 113 -454;-468 91 -825;-465 98 -742;-464 98 -741;-453 98 -728;-451 113 -436;-427 94 -870;-426 94 -871;-423 74 -569;-420 74 -578;-411 84 -636;-395 74 -580;-386 104 -876;-383 81 -703;-371 83 -598;-358 74 -565;-353 74 -583;-323 83 -614;-313 113 -471;-312 106 -576;-304 84 -651;-298 135 -555;-293 63 -883;-292 95 -856;-291 95 -855;-288 135 -567;-285 113 -483;-275 100 -755;-274 100 -754;-250 113 -508;-246 108 -631;-245 74 -727;-244 76 -729;-220 107 -568;-220 109 -565,,
+spots,stronghold_lava,-492 113 -472;-469 113 -454;-451 113 -436;-313 113 -471;-298 135 -555;-288 135 -567,,
+spots,volcano_lava,-389 131 -709;-370 118 -820;-350 139 -807;-345 118 -796;-337 123 -704;-309 117 -720,,
+spots,desert_lava,-660 156 -843;-621 157 -800;-607 157 -782;-583 158 -715;-468 91 -825;-465 98 -742;-464 98 -741;-453 98 -728,,
+spots,dojo_lava,-246 108 -631;-220 107 -568;-220 109 -565,,
+quest,Blobfish,lava,Any lava,25
+quest,Lavahorse,lava,Any lava,4
+quest,Golden Fish,lava,Any lava,0
+quest,Sulphur Skitter,lava,Lava beside Sulphur Ore,30
+quest,Obfuscated-1,lava,Any lava,25
+quest,Obfuscated-2,lava,Any lava,20
+quest,Obfuscated-3,lava,Any lava,10
+quest,Slugfish,lava,Any lava,15
+quest,Vanille,lava,Any lava,8
+quest,Mana Ray,lava,Any lava,0
+quest,Gusher,volcano_lava,Blazing Volcano,20
+quest,Steaming-Hot Flounder,,Blazing Volcano,20
+quest,Flyfish,,Blazing Volcano,8
+quest,Volcanic Stonefish,,Blazing Volcano,4
+quest,Karate Fish,dojo_lava,Lava beside the Dojo,2
+quest,Moldfin,,Mystic Marsh,2
+quest,Skeleton Fish,desert_lava,Burning Desert or Dragontail,2
+quest,Soul Fish,stronghold_lava,Stronghold,2
+quest,Digested Mushrooms,marsh,Mushroom Bulls · Mystic Marsh,10
+quest,Magmag,magma,Pack Magma Cubes · caves by the Magma Chamber,10
+quest,Kada Lead,magma,Kada Knights · caves by the Magma Chamber,20
+quest,Spectre Dust,stronghold,Wither Spectres · left side of the Stronghold,20
+quest,Wither Soul,stronghold,Wither Skeletons · Stronghold,0
+quest,Blaze Ashes,stronghold,Blazes · Stronghold,20
+quest,Mutated Blaze Ashes,stronghold,Mutated Blazes · Stronghold,0
+quest,Burning Eye,desert,Flaming Spiders · Burning Desert,20
+quest,Magma Chunk,fields,Magma Cubes · Crimson Fields,20
+quest,Sulphur,,Sulphur Ore after an eruption,0

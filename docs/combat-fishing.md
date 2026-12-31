@@ -1593,42 +1593,52 @@ Dojo and Rescue can turn ready from completion chat. A miniboss kill counts
 once for daily reputation but can advance a quest twice across two kills.
 When Tab omits the amount, the first kill provisionally sets a target of two.
 Slot 22 on the Miniboss page can correct it. A category page with COMPLETE there
-marks a claim only in Community Center or Dragontail. Kuudra completion comes
-from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow.
+marks a claim only within 8 blocks of a board. The board has five separate pages (Fetch, Miniboss, Fishing, Kuudra, Dojo), one quest each. Kuudra completion comes
+from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow. A higher tier counts too.
 
 A per-profile tracker label remembers counts, quests and daily marks.
 A list that lost a quest and gained another is a new day and resets daily progress, also when a
 name such as Rescue Mission comes back.
-The reset time, both board area names, Dojo and Kuudra wording, miniboss
-quantity and Hero widget still need recordings.
+A recording of 2026-12-30 (Mage) proved the pages, `COMPLETE`, "1 time" and the tab lines. The reset time, the Barbarian
+board, a rescue mission and the Hero widget still need one.
 
-**The way to the next quest** (`lead`). One place at a time gets a beam, its name and, with
-[walked paths](#walked-paths-worldwalked_paths) on, a line along known ground. Arriving on the Isle draws nothing. It begins with:
+**From the board through the day's quests** (`lead`, #1700). Arriving on the Isle draws nothing. Open any page of the Town Board and a line
+along known ground leads to one quest after another, with a beam and its name at the place:
 
-- **A quest that got ready** while you are on the Isle: to the Town Board of your own faction. A Kuudra quest finished in the Hollow
-  counts when you come back within 10 minutes.
-- **A page of the board** for one of today's quests, opened in Community Center or Dragontail: to an open quest. With several, a round by walking
-  distance picks the next, and the choice stays while you walk. Without known ways it is the nearest one.
+- **The order** is a round by walking distance ([walked paths](#walked-paths-worldwalked_paths)). A quest that can be done in many places
+  uses the nearest one. What cannot be done now (a dead miniboss, Blaze Ashes at noon, Gusher outside its time) and the rescue mission come last.
+- **Once you are there** beam and line go, and the small card stays while you work. Walk 40 blocks away and they are back.
+- **A quest gets ready:** the next one follows by itself. When all are done, the line leads to the board of your own faction.
+- **Another one first:** click it in the list beside the board, or type `/sbu faction <quest>`. `/sbu faction next` skips to another, `/sbu faction stop` ends it.
+- A warp, a death or a Kuudra run does not end it: it goes on within the hour, for the same profile.
+- It ends on a new day, after two minutes without coming nearer, and when nothing is left. The two minutes wait during a rescue
+  mission, in the Matriarch's belly and while [another guide](#one-line-at-a-time) leads.
 
-Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
-miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
-without coming nearer. While [another guide](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
-rescue mission guide is active and in the Matriarch's belly, where the two minutes wait too, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
+**Without opening the board** only a quest that gets ready while you are on the Isle draws a line, to the board. A Kuudra quest finished in the
+Hollow counts when you come back within 10 minutes. The name of the profile arrives seconds after the items; a way that began before it stays (on
+2026-12-30 a ready Fetch quest had no line, most likely for this reason).
 
-**The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
-three, quests before minibosses, nearest first. A miniboss outside a quest is named while it can still give reputation today and is not
-known to be dead. A kill the mod did not see still counts as open. The names go away with the way. They mark places, not the boss itself.
+**What a quest needs** (`plan`, `panel`). The small card on the way (value `combat.crimson_quests_next`) says what is missing first, then where, then what is good to know.
+Beside the board stands the whole list with one line each: the first thing missing, else the place. Hover a quest for all of it, click it to go there next.
+
+| Quest | Checked live | Otherwise told |
+| --- | --- | --- |
+| Fishing | A rod for lava; Vanille: a Starter Lava Rod without enchantments; Mana Ray: 1,200 mana; Obfuscated 1 to 3: the bait; Gusher: its time after an eruption | Where, the chance, and the way to catch it: how high, how near, how long |
+| Fetch | What you carry and what is in the sacks, Blaze Ashes: the hour | Which mob or block drops it, the chance, the Bazaar price of what is missing (not on Ironman) |
+| Miniboss | Alive, spawning or how long it stays dead | One line on how to beat it |
+| Dojo | Armor still on; the test and its rank | The points the rank needs |
+| Kuudra | | A higher tier counts too, and the run itself needs no key |
+| Rescue | | The recruiter; from there on [its own guide](#rescue-missions-combatrescue) |
+
+**The other open places** (`others`, off by default since #1700) get their name and distance while the way shows, half as strong and without a beam or line: up to
+three, quests before minibosses, nearest first. The list beside the board says the same without marks in the world.
 
 **This is not a safe way.** Boards stand in the factions' towns, and we do not know where guards or hostile mobs are.
 
-| Known places (`quest_places.csv`) | Not known, so no guide |
-| --- | --- |
-| Both Quest Boards, Dojo, Kuudra Party Finder, the five minibosses; Volcanic Stonefish, Steaming-Hot Flounder, Flyfish and Moldfin | Fetch items, the other trophy fish. Rescue missions have [their own guide](#rescue-missions-combatrescue) |
-
-The places are path nodes of SkyHanni-REPO's Crimson Isle graph (MIT) at foot height, chosen with its `CrimsonIsleReputation.json`.
-That file's x and z are one more than the graph's; its y is a node's eye height for some places and one lower for others, so the
-height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
-but none was walked live. Built by `tools/combat/build_places.py`.
+**Known places.** `quest_places.csv`: both boards, the Dojo, Kuudra, the five minibosses and four fish with one place. `quest_spots.csv`: where the other
+fish and all Fetch items are found, up to 40 places each; ways from both boards to every one of them are tested. Only Sulphur has no place, as it lies all over the Isle.
+Both use path nodes of SkyHanni-REPO's Crimson Isle graph (MIT) at foot height; who drops what comes from our
+[how-to guides](game/guides/README.md). Built by `tools/combat/build_places.py` and `build_quest_spots.py`. The Mage board was compared with a recording (2026-12-30); no other place was.
 
 **Pomtair** stands in the same list for Barbarians: one Enchanted Bone Meal a day gives 50 reputation. The line goes when the tab list
 shows exactly 50 more while you are within 12 blocks of him or were in the last 10 seconds (the tab list is late, and you may have
@@ -1639,7 +1649,7 @@ is done with it (there is a to-do template). Suus is left out too: the wikis dis
 **Fetch quests** count your inventory and sacks. Once both hold enough and the tab still says open, chat offers the missing
 number (**[Fetch 8]**) and the [Help key](everyday.md#help-key) does the same. It follows what you carry and ends with the hand-in.
 
-All seven switches under `combat.crimson_quests.` default on. `lead` is the way above and `others` the names beside it. Use `hud` for the card,
+The switches under `combat.crimson_quests.` default on, only `others` is off. `lead`, `plan`, `panel` and `others` are above. Use `hud` for the card,
 `hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
 sources, and `ready_line` and `title_line` for the two short alerts.
 
@@ -1704,8 +1714,8 @@ by Hypixel SkyBlock Wiki contributors (CC BY-SA) supplies all four positions in
 Center sends Mages to The Bastion. SkyHanni-REPO's graph agrees within 2 blocks for the Barbarians' agent, and within
 2.5 for the Mages', which it puts one block lower.
 
-The agent briefing starts the route. A filled block marks the target, with lighter
-stops and connecting lines ahead, all respecting walls. A nearer later stop within
+The agent briefing starts the route. **A trail along the ground** in your own guide line style runs through all stops that are left, to the hostage (#1700).
+The next stop has an outline; walls hide both. `ahead` adds outlines for the stops after it. A nearer later stop within
 8 blocks lets you pick up partway. The last target stays until completion.
 Only stops up to 40 blocks further along the route count, as the Mage A route ends beside its
 start. If you take another way, three later stops in order move the guide there.
@@ -1730,7 +1740,7 @@ slot per faction and tier, including Mage S and Barbarian S.
 | Under `combat.rescue` | Default | Effect |
 | --- | --- | --- |
 | `enabled`, `hud`, `agent`, `route` | on | Guide, card, agent marker with its line, and the way from the agent to the start and along the route |
-| `ahead` | 2 | Additional stops, 0–10 |
+| `ahead` | 0 | Outlines for the stops after the next one, 0–10 |
 | `radius` | 3 | Reach distance, 1–6 blocks |
 | `learn` | on | Save clean runs automatically |
 | `bundled` | on | Use ready-made routes until you have your own |
@@ -8331,8 +8341,8 @@ What is special about some:
 
 - **Your own line waits only for a way out of danger**, the first two ranks. Its marker, beam, distance and arrival stay, and so does the value
   `world.guide_line_active`. Before #1347 both lines were drawn then.
-- **On the route of a rescue mission** the stops lead, not a line along the ground. What ranks lower still draws none until the mission
-  ends. Yours can be drawn there.
+- **On the route of a rescue mission** the trail runs through the stops as recorded and looks for no shorter way. What ranks lower draws none
+  until the mission ends.
 - During a rescue mission and in the Belly the guide to the next quest hides its marks too, and during a Hideyho search the soul hunt does.
 - **Rounds** ([above](#which-place-a-guide-leads-to) and the foraging guides) go on where they were, worked out again when you are more than 15 blocks from there. While they wait
   the nearest place is marked, and a place you stand at does not count as visited in vain. The Hideyho search keeps the place it marked first.
@@ -8344,7 +8354,7 @@ What is special about some:
 - A feature that is switched off, paused or broken gives the line back at once, and so does a warp.
 
 Not part of this are lines that do not follow the ground: `/sbu route`, races, Diana's burrows (the spade only points there), the piles
-in the Belly and the stops of a rescue route. The line of a [dungeon role](dungeons.md#speedrun-roles-dungeonsroles) goes from door to door,
+in the Belly. The line of a [dungeon role](dungeons.md#speedrun-roles-dungeonsroles) goes from door to door,
 but waits for a line you asked for. `/sbu area` measures ways to compare entrances and draws nothing with that.
 
 **For features:** `context.own(context.service(GuideLines.class).join(id, rank, this::update))`. Look for a way only while `waits()` is false, say

@@ -4170,9 +4170,9 @@ attribute_shards.json, Crimson and Essence of Crimson).
 | --- | --- | --- |
 | `tab.combat.faction_quest` | observed | SkyHanni CrimsonIsleReputationHelper.kt · `✖ Rescue Mission`, `✔ Digested Mushrooms x20`, `✖ Slugfish x1` |
 | `tab.combat.faction_quest_kuudra` | observed | SkyHanni KuudraTier.kt · `Kill Kuudra Basic Tier`, `Kill Kuudra Fiery Tier` |
-| `menu.combat.faction_quest_page` | observed | SkyHanni QuestLoader.kt and QuestCategory.kt · Fishing, Rescue, Miniboss, Fetch, Dojo, Kuudra |
-| `menu.combat.faction_quest_complete` | observed | SkyHanni DailyQuestHelper.kt · `COMPLETE` |
-| `menu.combat.faction_quest_miniboss` | observed | SkyHanni DailyQuestHelper.kt · `Kill the Ashfang miniboss 2 times!`, `miniboss 1 time!` |
+| `menu.combat.faction_quest_page` | verified | recording 2026-12-30; SkyHanni QuestLoader.kt and QuestCategory.kt · Fishing, Rescue, Miniboss, Fetch, Dojo, Kuudra |
+| `menu.combat.faction_quest_complete` | verified | recording 2026-12-30; SkyHanni DailyQuestHelper.kt · `COMPLETE` |
+| `menu.combat.faction_quest_miniboss` | verified | recording 2026-12-30; SkyHanni DailyQuestHelper.kt · `Kill the Ashfang miniboss 2 times!`, `miniboss 1 time!` |
 
 ## Guardians
 

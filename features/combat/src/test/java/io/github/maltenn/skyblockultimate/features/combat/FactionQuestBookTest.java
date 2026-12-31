@@ -64,10 +64,15 @@ class FactionQuestBookTest {
 
     @Test void matchingTierPersistenceAndReset() {
         read(" ✖ Kill Kuudra Basic Tier", " ✖ Bladesoul");
-        book.finish(KeyTier.HOT);
-        assertEquals(TODO, first().state());
         book.finish(KeyTier.BASIC);
         assertEquals(READY, first().state());
+        read(" ✖ Kill Kuudra Burning Tier");
+        book.finish(KeyTier.HOT);
+        assertEquals(TODO, first().state());
+        book.finish(KeyTier.FIERY);
+        assertEquals(READY, first().state(), "that tier or higher");
+        read(" ✖ Kill Kuudra Basic Tier", " ✖ Bladesoul");
+        book.finish(KeyTier.BASIC);
         book.kill(CrimsonBoss.BLADESOUL);
         book.today = 110;
         book.faction = KeyFaction.MAGE;
