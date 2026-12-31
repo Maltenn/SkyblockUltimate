@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.bench;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
+import io.github.maltenn.skyblockultimate.core.doing.ActivityTable;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -117,7 +120,8 @@ final class GuideScenes {
                 + "torrhus_canyon|hideonsun|-671,121,268|1|5\ntorrhus_canyon|hideonsun|-620,131,176|1|5");
         settings.set(Critters.SPOT_BEAM, true);
         go("foraging_3", -621.5, 122, 277.5);
-        play(new Guide("critters", "foraging.critters", 0xE0AF68, () -> { }));
+        play(new Guide("critters", "foraging.critters", 0xE0AF68,
+                () -> game.kernel().services().get(Doing.class).did(Activity.CRITTERS, Doing.SURE)));
         play(new Guide("hives", "foraging.honeyhive", 0xAAAAAA, () -> {
             game.kernel().events().post(new BlockUsed("minecraft:bee_nest", scenes.feet.add(2, 2, 0), scenes.millis[0]));
             scenes.say("", "You stick your hand into the honeyhive and feel around...");
@@ -213,11 +217,20 @@ final class GuideScenes {
         rounds(guide);
     }
 
+    /** What only shows once the player has begun with it: they have. */
+    private void begun(Id feature) {
+        var doing = game.services().doing();
+        for (var activity : Activity.values()) {
+            if (!doing.wants(feature)) doing.did(activity, ActivityTable.shows(feature, activity) ? Doing.SURE : 0);
+        }
+    }
+
     private void rounds(Guide guide) {
         Set<List<Shape>> drawn = new HashSet<>();
         for (int round = 0; round < ROUNDS; round++) {
             warp();
             guide.begin.run();
+            begun(Id.of(guide.feature));
             // The first ticks of a guide may load its places and work out a round.
             ticks("", Scenes.SETTLE, null);
             scenes.counted = true;

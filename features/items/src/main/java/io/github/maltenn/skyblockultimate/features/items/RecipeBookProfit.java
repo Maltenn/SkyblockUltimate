@@ -73,9 +73,9 @@ final class RecipeBookProfit {
                 lore.add(Format.coins(profit) + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)));
                 lore.add("Costs " + Format.coins(cost));
             } else {
-                lore.add((orders ? "Profit up to " : "Profit ") + Format.coins(profit) + (times == 1 ? "" : " with " + times + " crafts"));
+                lore.add((orders ? "Profit up to " : "Profit ") + Format.coins(profit) + (times == 1 ? "" : " with " + String.format(java.util.Locale.ROOT, "%,d", times) + " crafts"));
                 lore.add((times == 1 ? "Costs " : "Each costs ") + Format.coins(cost / times)
-                        + (times == 1 ? "" : ", brings " + Format.coins(profit / times)));
+                        + (times == 1 ? "" : ", profit " + Format.coins(profit / times)));
             }
             lore.add(Format.shortNumber(Math.floor(traded)) + (orders ? " bought a day" : " sold a day")
                     + (seconds > 0 && daily * Math.max(SHORTEST, seconds) < 86_400 ? ", about " + daily + " for you" : ""));

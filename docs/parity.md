@@ -467,6 +467,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | pet-check | Gathering pet still out in a run, Slayer or another skill | own | missing | med | S | done | 2026-12-26, `everyday.pet_check`. Needs a live check. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
+| qol-activity | Know what the player is doing, by itself or by one key, and rest the rest | Marc | done | high | L | done | #1660. `everyday.activity`; adds the experimental api `Doing`, `Activity` and `ActivityMenu`. |
 | hud-real-time | Local real-time clock | SS | done | low | S | done | PR #1039 (#1024). Hidden Local time card and `clock.local` values in `everyday.event_timers`. |
 | hud-clock-boost | Enchanted Clock boosts and their cooldowns | SH | done | high | M | done | PR #1150, #1140. `everyday.enchanted_clock`, card hidden by default. Menu names UNVERIFIED. Live check pending. |
 | hud-exp-sharing | Pets earning shared XP | SH/SS | done | high | M | done | PR #1169, #1155. `items.exp_share`, card hidden by default. Still behind on shared XP per hour. Live check pending. |

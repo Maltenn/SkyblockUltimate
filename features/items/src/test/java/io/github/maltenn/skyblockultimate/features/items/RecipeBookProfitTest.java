@@ -76,7 +76,7 @@ class RecipeBookProfitTest {
         // 70 of the 700 a day; each sells for 2,000 less 25 tax and costs 1,000.
         assertEquals(70, row.times());
         assertEquals(70 * 975.0, row.profit(), 0.01);
-        assertEquals(List.of("Profit 68.3k with 70 crafts", "Each costs 1k, brings 975", "700 sold a day"), row.lore());
+        assertEquals(List.of("Profit 68.3k with 70 crafts", "Each costs 1k, profit 975", "700 sold a day"), row.lore());
         row = list(RecipeKind.CRAFTING, true, craft("BAR", 1, of("ORE", 10))).get("BAR");
         assertEquals(70 * (3000 * 0.9875 - 901), row.profit(), 0.01, "own offer, own orders 0.1 above the best");
         assertEquals("700 bought a day", row.lore().getLast());

@@ -367,3 +367,5 @@ level up animation > everyday.level_moment
 new drop banner > everyday.collection_log
 confetti drop > everyday.collection_log
 door opens drop > everyday.collection_log
+what am i doing > everyday.activity
+hide other activities > everyday.activity

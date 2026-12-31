@@ -251,7 +251,7 @@ final class MinionDetails {
     private String name(String id) { return ShoppingListBook.name(prices, id); }
 
     private static String count(double amount) {
-        return amount >= 1000 ? Format.shortNumber(amount) : Format.coins(amount);
+        return amount >= 1000 ? Format.shortNumber(amount) : Format.coins(amount >= 10 ? Math.floor(amount) : amount);
     }
 
     private static String signed(double coins) { return (coins >= 0 ? "+" : "") + Format.shortNumber(coins); }

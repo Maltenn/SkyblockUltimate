@@ -16,12 +16,14 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.slf4j.LoggerFactory;
 
-/** Keys that show or hide something of one feature. Each is unbound until the player picks one. */
+/** Keys that show or hide something of one feature. All but the one for what the player does are unbound at first. */
 final class FeatureKeys {
+    static final String DOING = "doing";
+
     /** Key name under {@code key.skyblockultimate.} and the features it belongs to. */
     private static final Map<String, List<Id>> KEYS = Map.of("plot_borders", List.of(Id.of("garden.plots")),
             "area_list", List.of(Id.of("world.areas")), "guides", List.of(Id.of("world.guides")), "warps", List.of(Id.of("everyday.warp_screen")),
-            "pause_trackers", List.of(Id.of("everyday.tracker_pause")),
+            DOING, List.of(Id.of("everyday.activity")), "pause_trackers", List.of(Id.of("everyday.tracker_pause")),
             "skip_place", List.of(Id.of("foraging.critters"), Id.of("foraging.honeyhive"), Id.of("foraging.floor_drops"),
                     Id.of("foraging.safari")));
 
@@ -48,7 +50,7 @@ final class FeatureKeys {
     private void register(String name, KeyMapping.Category category, Consumer<KeyMapping> to) {
         try {
             var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate." + name,
-                    InputConstants.UNKNOWN.getValue(), category));
+                    name.equals(DOING) ? InputConstants.KEY_B : InputConstants.UNKNOWN.getValue(), category));
             once.put(key, new PressOnce());
             to.accept(key);
         } catch (RuntimeException | LinkageError e) {

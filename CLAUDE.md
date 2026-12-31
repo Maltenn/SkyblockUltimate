@@ -354,6 +354,10 @@ Read the last one before picking up anything the other side started.
   the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
   is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
 
+- **What the player is doing (Marc, 2026-12-30, #1660):** `everyday.activity` works it out from actions, never from the island alone; key **B** or `/sbu doing` picks it
+  ([how](docs/everyday.md#what-you-are-doing-everydayactivity)). **A route shows nothing before the first real action or the player's pick** (Marc: "it shouldn't give me that until I click on my first
+  hive"). Every new feature that leads from place to place, or marks places, gets a line in `core/doing/ActivityTable`; a sign only it hears goes through the experimental `api.skyblock.Doing`.
+
 - **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
   icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
   from the start is read once as it is and never only from its changes, and a tag feature is proven in `RealRunTest`, not with a made-up tag.
@@ -424,7 +428,7 @@ Read the last one before picking up anything the other side started.
 
 - **Feature round 3 (2026-12-31, #1712 to #1714):** your drop chances: the recipe book and the collection log show each chance with the player's Magic Find, in kills and time (`everyday.drop_odds`, [how](docs/drop-chances.md)).
   A page that shows a chance asks the experimental `DropOdds`, never multiplies by Magic Find itself, and claims no progress where an RNG meter decides. Magic Find comes from `MagicFind.READING`, own kills by mob from the tracker `mob_kills`.
-  Buying skill levels: `/sbu skill alchemy 50`, `/sbu skill carpentry 30` ([how](docs/prices.md#buying-skill-levels-sbu-skill-alchemy-50)). What a whole day's amount costs or brings comes from `SkillMarket`: never multiply the first Bazaar price by thousands.
+  Buying skill levels: `/sbu skill alchemy 50`, `/sbu skill carpentry 30` ([how](docs/prices.md#buying-skill-levels-sbu-skill-alchemy-50)). What a whole day's amount costs or brings comes from `SkillMarket`: never multiply the first Bazaar price by thousands. `skill_levels.tsv` comes from `tools/recipes/build_skill_levels.py`; a way whose price or XP is not proven gets its own group and never leads.
   Crafts that pay: `/sbu recipe @profit` ([how](docs/prices.md#crafts-that-pay)). Never rank by an Auction House price as a sale: our data has listings there, no sales. What opens a recipe comes from `CraftNeeds` (`tools/recipes/build_craft_needs.py`).
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
@@ -471,7 +475,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 500 steps in 13 areas, 65 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 501 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
