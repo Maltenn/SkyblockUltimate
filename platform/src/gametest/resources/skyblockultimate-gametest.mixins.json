@@ -2,7 +2,7 @@
   "required": true,
   "package": "io.github.maltenn.skyblockultimate.platform.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["SkinHostMixin", "SkinServicesMixin"],
+  "client": ["DownloadsMixin", "SkinHostMixin", "SkinServicesMixin"],
   "injectors": {
     "defaultRequire": 1
   }

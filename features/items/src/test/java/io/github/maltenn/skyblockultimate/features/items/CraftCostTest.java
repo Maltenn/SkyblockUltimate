@@ -134,4 +134,16 @@ class CraftCostTest {
         game.prices().lowestBin(KEY, 1_500_000);
         assertEquals(1_500_000, CraftCost.usual(game.prices(), KEY).orElse(0));
     }
+
+    /** The live list calls RAW_FISH:3 Pufferfish: the parts said "Raw Fish:3" and "0× Pumpkin Guts". */
+    @Test void partsHaveTheNamesOfTheGame() {
+        game.prices().name("RAW_FISH:3", "Pufferfish");
+        var parts = List.of(new CraftQuote.Part("RAW_FISH:3", 160, CraftQuote.Route.INSTANT_BUY, 5),
+                new CraftQuote.Part("PUMPKIN_GUTS", 0.01, CraftQuote.Route.INSTANT_BUY, 5));
+        var quote = new CraftQuote("ENCHANTED_PUFFERFISH", 5, CraftQuote.Route.CRAFT, Optional.empty(), parts, false,
+                Optional.empty(), Optional.empty());
+        var lines = CraftCostLines.build(quote, 1, 0, 0, 0, id -> ShoppingListBook.name(game.prices(), id)).shift();
+        assertEquals(List.of("160× Pufferfish · instant buy", "<0.1× Pumpkin Guts · instant buy"),
+                lines.stream().skip(1).map(line -> line.text()).toList());
+    }
 }

@@ -49,8 +49,8 @@ import java.util.regex.Matcher;
  *
  * <p>Publishes {@code slayer.boss}, {@code slayer.progress} (the sidebar text, such as
  * {@code 1,234/2,400 Combat XP} or {@code Slay the boss!}), {@code slayer.bosses_session},
- * {@code slayer.bosses_per_hour}, {@code slayer.average_seconds}; fires the triggers
- * {@code slayer.boss_spawned} and {@code slayer.boss_slain} (fields {@code boss}, {@code seconds}).
+ * {@code slayer.bosses_per_hour}, {@code slayer.average_seconds}; fires the trigger
+ * {@code slayer.boss_spawned} (field {@code boss}). {@link SlayerKills} tells of the kill.
  */
 @RegisterFeature(id = "combat.slayer")
 public final class SlayerTracker implements Feature {
@@ -170,6 +170,7 @@ public final class SlayerTracker implements Feature {
         Triggers triggers = context.service(Triggers.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
         SlayerSidebar.READING.join(context);
+        SlayerKills.READING.join(context);
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
@@ -211,7 +212,8 @@ public final class SlayerTracker implements Feature {
             if (up && !bossUp && beforeBoss) {
                 triggers.fire(Id.of("slayer.boss_spawned"), Map.of("boss", quest.get().boss()));
                 if (settings.get(SPAWN_ALERT)) {
-                    alerts.toast("Boss spawned", quest.get().boss(), 3);
+                    var line = SlayerLevels.fromBoss(quest.get().boss());
+                    alerts.toast(line == null ? "" : line.icon(), "Boss spawned", quest.get().boss(), false, 3);
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }
@@ -246,7 +248,6 @@ public final class SlayerTracker implements Feature {
                 tracker.count(SECONDS, seconds);
                 tracker.count(TIMED, 1);
             }
-            triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;
             // The sidebar still says "Slay the boss!" for a moment: bossUp waits for its next line.
             publishRates.run();

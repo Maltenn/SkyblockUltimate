@@ -200,7 +200,7 @@ final class DiagnosticsGather {
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Inventory parts", InventoryPartsHook::available);
         flag(result, "Equipment slots", InventoryColumnHook::available);
-        flag(result, "Shulker colours", ShulkerLookHook::available);
+        flag(result, "Shulker colors", ShulkerLookHook::available);
         flag(result, "Block outline", () -> mod.services().blockOutlines().available());
         flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "See-through mobs", BodyFadeHook::available);

@@ -121,6 +121,8 @@ final class BestiaryMemory {
     static Family decode(String key, String label) {
         String[] a = label.split(";", 13);
         if (a.length != 13 || !a[0].equals("1") || !Family.key(a[12]).equals(key)
+                // Goals of the SkyBlock Guide, taken for families until 2026-12-30.
+                || a[12].startsWith("✖") || a[12].startsWith("✔")
                 || label.lines().count() != 1) throw new IllegalArgumentException();
         for (int i : new int[]{4, 9, 10}) {
             if (!a[i].equals("true") && !a[i].equals("false")) throw new IllegalArgumentException();

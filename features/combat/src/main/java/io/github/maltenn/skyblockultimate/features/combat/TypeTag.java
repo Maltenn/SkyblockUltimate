@@ -21,6 +21,15 @@ final class TypeTag {
         return read(plainLine, null).orElse(List.of());
     }
 
+    /** The types of the first line that has any: "MINIBOSS", "BOSS" or a speech bubble can float above the name. */
+    static List<MobType> types(List<String> lines) {
+        for (String line : lines) {
+            var types = types(line);
+            if (!types.isEmpty()) return types;
+        }
+        return List.of();
+    }
+
     // A present but empty list means the icon run was entirely unknown.
     static Optional<List<MobType>> read(String line, Set<Integer> unknown) {
         var match = MobTypePatterns.TAG.compiled().matcher(line);

@@ -126,6 +126,10 @@ class RiftButtonsTest {
     void leadsToTheNextStand() {
         for (int i = 1; i <= 4; i++) hit(i, i);
         assertNotEquals("", card().next());
+        game.kernel().settings().set(RiftButtons.MARK, "walls");
+        assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Outline o
+                && o.throughWalls()), "without a name, the next stand has an outline");
+        game.kernel().settings().set(RiftButtons.MARK, "both");
         assertTrue(label().orElseThrow().endsWith(" · 4"), label().orElseThrow());
         assertTrue(values.get(RiftButtons.DISTANCE).orElseThrow() > 3);
         feet = b(5).stand();

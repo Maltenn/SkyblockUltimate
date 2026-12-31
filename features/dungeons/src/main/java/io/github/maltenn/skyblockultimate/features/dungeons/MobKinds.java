@@ -21,8 +21,9 @@ public final class MobKinds {
     public static final TextPattern MINIBOSS = TextPattern.of("mob.dungeon.miniboss",
             "(?<name>Diamond Guy|Lost Adventurer|Angry Archaeologist|Redstone Warrior|Shadow Assassin|King Midas|Frozen Adventurer)",
             "Shadow Assassin", "King Midas", "Diamond Guy");
-    /** Source: SkyHanni DungeonMobManager.kt, Odin Highlight.kt; OBSERVED */
-    public static final TextPattern FEL = TextPattern.of("mob.dungeon.fel", "(?i)Fels?", "Fel", "FEL", "Fels");
+    /** Source: SkyHanni DungeonMobManager.kt, Odin Highlight.kt, Marc's F5 run of 2026-12-29 (Healthy Fels); OBSERVED */
+    public static final TextPattern FEL = TextPattern.of("mob.dungeon.fel",
+            "(?i)(?:(?:Flaming|Fortified|Healing|Healthy|Speedy|Stormy) )?Fels?", "Fel", "FEL", "Fels", "Healthy Fels");
     public static final List<TextPattern> ALL = List.of(STARRED, MINIBOSS, FEL);
 
     private MobKinds() {}

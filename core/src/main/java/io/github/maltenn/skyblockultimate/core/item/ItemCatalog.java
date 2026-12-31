@@ -71,8 +71,10 @@ public final class ItemCatalog {
     private final int skipped;
     private volatile Map<String, List<String>> byName;
     private volatile Map<String, Integer> colors;
-    private final Comparator<String> likelier = Comparator.comparing((String id) -> id.startsWith("BUILDER_"))
-            .thenComparing(id -> npcSellPrice(id).orElse(0) <= 0).thenComparing(Comparator.naturalOrder());
+    private final Comparator<String> likelier = Comparator.comparing(
+                    (String id) -> id.startsWith("BUILDER_") || id.startsWith("STARRED_"))
+            .thenComparing(id -> npcSellPrice(id).orElse(0) <= 0).thenComparing(id -> flag(id, SOLO | COOP))
+            .thenComparing(Comparator.naturalOrder());
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices,
                         Map<String, Double> motesPrices, Map<String, String> names,
@@ -495,7 +497,8 @@ public final class ItemCatalog {
      * The ids of a display name, any letter case, colour codes and an icon before it ignored. About a hundred names
      * belong to several items.
      * The likelier meaning comes first: a builder's copy of a block ({@code BUILDER_CACTUS}, NPC 10) after the crop
-     * itself, then what an NPC buys, then the alphabet.
+     * itself and the fragged copy of a weapon ({@code STARRED_TERMINATOR}) after the plain one, then what an NPC buys,
+     * then what can be traded ({@code GOD_POTION_2}, not the soulbound {@code GOD_POTION}), then the alphabet.
      */
     public List<String> idsForName(String displayName) {
         Map<String, List<String>> index = byName;

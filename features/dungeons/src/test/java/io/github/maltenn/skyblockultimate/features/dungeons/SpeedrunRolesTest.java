@@ -326,6 +326,11 @@ class SpeedrunRolesTest {
         game.accept(chat("Player1 opened a WITHER door!"));
         wait(50);
         assertEquals("Wait at the Wither door", next());
+        // Picked up out of hearing or before a rejoin: the sidebar still tells.
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), java.util.stream.Stream.of("The Catacombs (F7)",
+                "Keys: ■ ✗ ■ 1x", "Time Elapsed: 9s", "Cleared: 10%").map(GameText::of).toList()));
+        wait(50);
+        assertEquals("Open the Wither door", next());
         assertTrue(values.get(DoorKeys.WITHER_KEYS).isEmpty());
     }
 

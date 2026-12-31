@@ -418,7 +418,8 @@ final class StoragePlaces {
         var merged = new HashMap<Spot, Match>();
         boolean[] asked = {false};
         for (var same : shelf.items) {
-            if (same.each == null) same.each = same.priceKey.isEmpty() ? OptionalDouble.empty() : prices.worthOf(same.priceKey);
+            if (same.each == null) same.each = same.priceKey.isEmpty() ? OptionalDouble.empty()
+                    : prices.worthOf(StorageStock.copyKey(same.priceKey, same.things.getFirst().name));
             // Only words about worth make a difference between two stacks of the same.
             asked[0] = false;
             boolean every = filter.matches(same.text, () -> {

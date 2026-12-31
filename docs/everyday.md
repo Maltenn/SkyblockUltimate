@@ -130,7 +130,8 @@ and sellable portion. Nothing is uploaded or requested.
   The ≈ sign reflects rounding of k, M and B balances.
 - Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
   that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
-  active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
+  active pet only counts through the pets menu. Another order in the Pets menu (Sort) puts other pets on every page:
+  the pets read before count until as many pages are read again. Rift snapshots leave armor and inventory alone.
 - Sacks use known quantities and the oldest entry time. Ender Chest pages and
   backpacks count item by item once you have opened them (from the
   [storage preview](prices.md#backpack-and-ender-chest-previews-379), which keeps them), with your
@@ -1570,7 +1571,7 @@ The God Potion stands for its bundled effects. `/effects` lists them one by one 
 same time left, so four or more with one time are read as the God Potion. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
 The Cookie Buff stays with [Bits](#bits). Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
-unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
+unpaged menu replaces the list. The footer count prompts you to open it if entries are missing. Without a God Potion the footer has another line ("You have 7 active effects. …"); the effects under it are read too.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
 cannot cut a menu timer by more than a minute below an hour or an hour above it.
@@ -4235,7 +4236,7 @@ never presses the key or changes movement, and never switches sprint back on by 
 
 | Setting | What |
 | --- | --- |
-| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option on Hold |
+| `key` | `toggle` (default) or `hold`. The same switch as in Minecraft's Controls: a change there changes this one. Switching the feature off puts the option back to what it was before the feature first set it, or to what you last chose in Controls |
 | `icon` | `always` (default) or `on`, only while sprint is on |
 | `color` | Color of the running figure, else the accent color |
 

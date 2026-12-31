@@ -128,13 +128,17 @@ public final class DoorKeys implements Feature {
     }
 
     private void sidebar(Sidebar sidebar) {
-        if (clock.update(DungeonText.lines(sidebar))) reset();
+        var lines = DungeonText.lines(sidebar);
+        if (clock.update(lines)) reset();
         if (!clock.started()) {
             stop();
         } else if (!finished && polling == null) {
             polling = scheduler.every(5, this::poll);
+            ledger.sidebar(lines);
             publishKeys();
             step.set("explore");
+        } else if (polling != null && ledger.sidebar(lines)) {
+            publishKeys();
         }
     }
 
