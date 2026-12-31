@@ -102,6 +102,28 @@ class FrozenTreasureTest {
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
 
     @Test
+    void aPauseHoldsTheFindsAndStillTellsThem() {
+        chat(ICE);
+        game.services().trackers().setPaused(true);
+        gain(4);
+        advance(60);
+        chat(ICE);
+        gain(8);
+        chat(PROC);
+        advance(60);
+        assertEquals(1, tracker.session("finds"));
+        assertEquals(4, tracker.session("amount.ENCHANTED_ICE"));
+        assertEquals(0, tracker.session("compact"));
+        assertEquals(2, events.stream().filter("frozen_treasure.found"::equals).count(), events.toString());
+        game.services().trackers().setPaused(false);
+        advance(60);
+        chat(ICE);
+        advance(1);
+        assertEquals(2, tracker.session("finds"));
+        assertEquals(1, tracker.activeTime().toSeconds());
+    }
+
+    @Test
     void marksTreasureInSightOnlyInTheCave() {
         area("Jerry's Workshop");
         assertFalse(game.session().mobs().wanted());

@@ -188,7 +188,7 @@ public final class TreasureChests implements Feature {
         long now = clock.millis();
         sounds.found(false);
         book.found(now);
-        tracker.add("found", 1);
+        tracker.count("found", 1);
         if (need == null) {
             need = mobs.need();
             watch = mobs.watchBlocks(Set.of("minecraft:chest"));
@@ -234,7 +234,7 @@ public final class TreasureChests implements Feature {
             sounds.opened(false);
             var chest = book.opened(player, now);
             openedLeft = chest.map(c -> ChestBook.left(c, c.endedAt(), seconds)).orElse(0L);
-            if (chest.isEmpty()) tracker.add("opened", 1);
+            if (chest.isEmpty()) tracker.count("opened", 1);
             update(now, true);
         }
     }
@@ -243,12 +243,12 @@ public final class TreasureChests implements Feature {
         reading = false;
         long total = reward.powder().values().stream().mapToLong(Long::longValue).sum();
         if (reward.loot()) {
-            if (settings.get(COUNT_LOOT)) tracker.add("loot", 1);
+            if (settings.get(COUNT_LOOT)) tracker.count("loot", 1);
             publish(clock.millis());
             triggers.fire(Id.of("mining.chest_loot"), Map.of("powder", total));
         } else {
-            tracker.add("rewarded", 1);
-            reward.powder().forEach((kind, amount) -> tracker.add("powder." + kind, amount));
+            tracker.count("rewarded", 1);
+            reward.powder().forEach((kind, amount) -> tracker.count("powder." + kind, amount));
             publish(clock.millis());
             triggers.fire(Id.of("mining.chest_opened"), Map.of("seconds_left", openedLeft,
                     "powder", total, "kinds", String.join(",", reward.powder().keySet())));
@@ -273,11 +273,11 @@ public final class TreasureChests implements Feature {
                 case LOST -> triggers.fire(Id.of("mining.chest_lost"),
                         Map.of("seconds_left", ChestBook.left(chest, now, seconds)));
                 case OPENED -> {
-                    tracker.add("opened", 1);
+                    tracker.count("opened", 1);
                     warned.remove(chest.id());
                 }
                 case EXPIRED -> {
-                    tracker.add("expired", 1);
+                    tracker.count("expired", 1);
                     warned.remove(chest.id());
                     if (change.measured()) {
                         tracker.setLabel("lifetimes", book.samples());

@@ -97,6 +97,19 @@ class TreasureChestsTest {
         assertTrue(values.get(NEAREST).isEmpty());
     }
 
+    /** The chest keeps its mark and its timer; only the counts stand still. */
+    @Test
+    void aPauseOfTheTrackersCountsNoChest() {
+        game.services().trackers().setPaused(true);
+        discover(2);
+        assertEquals(1L, values.get(OPEN).orElseThrow());
+        assertEquals(2, shapes().size());
+        assertEquals(0L, values.get(FOUND_SESSION).orElse(0L));
+        game.services().trackers().setPaused(false);
+        discover(5);
+        assertEquals(1L, values.get(FOUND_SESSION).orElseThrow());
+    }
+
     @Test
     void timedFromDiscoveryWarnsOnceAndAttributesPowder() {
         var found = listen("found");
