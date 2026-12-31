@@ -108,15 +108,20 @@ public final class VanillaStyle {
     /** Skips the server colour table everywhere (2.7). */
     public static final Setting<Boolean> ORIGINAL_COLORS = Setting.toggle("appearance.game_ui.original_colors", false);
 
+    /** The F3 screen: a small board with what a player looks up, or the game's own. */
+    public static final Setting<String> F3 = Setting.choice("appearance.game_ui.f3", "clean", "clean", "game");
+    /** Everything the game knows beside that board, as while Shift is held. Shift + Ctrl turns it. */
+    public static final Setting<Boolean> F3_ALL = Setting.toggle("appearance.game_ui.f3_all", false).onlyIf(F3, "clean");
+
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_DESIGN, TAB_HEADER, TAB_SECTIONS, TAB_NAMES,
             TAB_LEVELS, TAB_HEADS, TAB_NARROW, TAB_PLAYERS, SCOREBOARD,
             SCOREBOARD_STYLE, SCOREBOARD_ICONS, SYMBOLS_ONLY, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR,
-            BOSS_BAR_DESIGN, XP_BAR, HOTBAR, POTION_EFFECTS, ORIGINAL_COLORS);
+            BOSS_BAR_DESIGN, XP_BAR, HOTBAR, POTION_EFFECTS, ORIGINAL_COLORS, F3, F3_ALL);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {
-        TOOLTIPS, CHAT, TAB_LIST, SCOREBOARD, BOSS_BAR, ACTION_BAR, XP_BAR, HOTBAR
+        TOOLTIPS, CHAT, TAB_LIST, SCOREBOARD, BOSS_BAR, ACTION_BAR, XP_BAR, HOTBAR, F3
     }
 
     private static HudHost host;
@@ -186,6 +191,7 @@ public final class VanillaStyle {
             case ACTION_BAR -> true;
             case XP_BAR -> "matching".equals(settings.get(XP_BAR));
             case HOTBAR -> "slab".equals(settings.get(HOTBAR));
+            case F3 -> "clean".equals(settings.get(F3));
         };
     }
 

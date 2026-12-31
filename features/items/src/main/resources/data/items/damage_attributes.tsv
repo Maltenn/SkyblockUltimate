@@ -1,0 +1,47 @@
+# Attributes that raise damage. What each does at level X is in our own recording of the Attribute Menu of 2026-12-14; a
+# level gives a tenth of it (Minecraft Wiki, Ruler Attributes: +3 a level; the menu's half-grown Echoes fit the same line).
+#   stat: any = more damage of every kind, hit = of swings or arrows, echo = makes the attributes of that group stronger,
+#   strength% = percent of the player's Strength. against: "-" = always, a mob type, boss, or a share of the time
+#   style: "-" = every kind of damage, melee or arrows
+# hunting: the level it needs. Attributes older than the skill need none (docs/game/guides/hunting.md)
+# shard	attribute	group	stat	per level	against	style	rarity	hunting
+SHARD_FLASH	Light Elemental	elemental	strength	1	-	-	COMMON	0
+SHARD_QUAKE	Stone Elemental	elemental	strength	1	-	-	UNCOMMON	5
+SHARD_BOLT	Lightning Elemental	elemental	strength	1	-	-	RARE	10
+SHARD_AERO	Wind Elemental	elemental	strength	1	-	-	EPIC	15
+SHARD_TEMPEST	Storm Elemental	elemental	strength	1	-	-	LEGENDARY	20
+SHARD_MIST	Fog Elemental	elemental	intelligence	1	-	-	COMMON	0
+SHARD_TIDE	Water Elemental	elemental	intelligence	1	-	-	UNCOMMON	5
+SHARD_CASCADE	Torrent Elemental	elemental	intelligence	1	-	-	RARE	10
+SHARD_CRYO	Frost Elemental	elemental	intelligence	1	-	-	EPIC	15
+SHARD_BLIZZARD	Snow Elemental	elemental	intelligence	1	-	-	LEGENDARY	20
+SHARD_CHILL	Skeletal Ruler	ruler	any	3	skeletal	-	COMMON	0
+SHARD_WETWING	Humanoid Ruler	ruler	any	3	humanoid	-	UNCOMMON	5
+SHARD_PRAYING_MANTIS	Pest Ruler	ruler	any	3	pest	-	UNCOMMON	5
+SHARD_ZOMBIE_SOLDIER	Undead Ruler	ruler	any	3	undead	-	UNCOMMON	0
+SHARD_ENT	Woodland Ruler	ruler	any	3	woodland	-	UNCOMMON	5
+SHARD_FLAMING_SPIDER	Arthropod Ruler	ruler	any	3	arthropod	-	UNCOMMON	0
+SHARD_BRUISER	Ender Ruler	ruler	any	3	ender	-	UNCOMMON	0
+SHARD_STRIDER_SURFER	Magmatic Ruler	ruler	any	3	magmatic	-	UNCOMMON	5
+SHARD_POLARIS	Frozen Ruler	ruler	any	3	frozen	-	UNCOMMON	5
+SHARD_BLUEBIRD	Airborne Ruler	ruler	any	3	airborne	-	UNCOMMON	5
+SHARD_DUPLICO	Arcane Ruler	ruler	any	3	arcane	-	UNCOMMON	5
+SHARD_DRIFTLING	Subterranean Ruler	ruler	any	3	subterranean	-	UNCOMMON	5
+SHARD_MINOS_HUNTER	Mythological Ruler	ruler	any	3	mythological	-	UNCOMMON	5
+SHARD_SPRAWL	Animal Ruler	ruler	any	3	animal	-	UNCOMMON	5
+SHARD_SHRIEKY_TIKI	Construct Ruler	ruler	any	3	construct	-	UNCOMMON	5
+SHARD_QUEEN_ANT	Elusive Ruler	ruler	any	3	elusive	-	UNCOMMON	5
+SHARD_FLARE	Infernal Ruler	ruler	any	3	infernal	-	EPIC	0
+SHARD_POWER_DRAGON	Elite	-	any	3	boss	-	LEGENDARY	0
+SHARD_THORN	Dominance	-	any	1.5	.5	-	EPIC	15
+SHARD_SPIKE	Payback	-	hit	2	.1	-	LEGENDARY	20
+SHARD_BARBARIAN_DUKE_X	Warrior	-	hit	2.5	-	melee	EPIC	0
+SHARD_SKELETOR	Deadeye	-	hit	2.5	-	arrows	RARE	0
+SHARD_INFERNO_DEMONLORD	Attack Speed	-	attack_speed	1	-	-	EPIC	15
+SHARD_JORMUNG	Unlimited Power	unlimited	strength%	.1	-	-	LEGENDARY	20
+SHARD_ETHERDRAKE	Unlimited Energy	unlimited	crit_damage%	.1	-	-	LEGENDARY	20
+SHARD_TAURUS	Unlimited Torment	unlimited	intelligence%	.1	-	-	LEGENDARY	20
+SHARD_STARBORN	Echo of Elemental	echo	elemental	2	-	-	LEGENDARY	20
+SHARD_CAIMAN	Echo of Ruler	echo	ruler	2	-	-	EPIC	15
+SHARD_MOLTHORN	Almighty Echo	echo	unlimited	5	-	-	LEGENDARY	20
+SHARD_TIAMAT	Echo of Echoes	echo	echo	5	-	-	LEGENDARY	20

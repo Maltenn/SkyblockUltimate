@@ -3116,6 +3116,32 @@
           "optional": false
         },
         {
+          "id": "more_damage",
+          "title": "More damage",
+          "where": "Anywhere",
+          "todo": [
+            "Open the Attribute Menu, Accessory Bag and /pets, every page",
+            "Open /equipment with nothing in your hand",
+            "Hold your weapon, type /sbu damage",
+            "Compare Counted with to your stats",
+            "Click the fight at the top, pick another",
+            "Click three lines and read the side"
+          ],
+          "judge": [
+            "Counted with is close to your own stats",
+            "The first lines are what you would buy next",
+            "Nothing you own already is in the list",
+            "The fight changes the order"
+          ],
+          "features": [
+            "item-modified-mark"
+          ],
+          "enable": [
+            "items.damage"
+          ],
+          "optional": true
+        },
+        {
           "id": "accessory_power_page",
           "title": "Accessory Power page",
           "where": "Anywhere, /accessorybag",
@@ -4158,6 +4184,25 @@
           ],
           "enable": [
             "performance.tab_out"
+          ]
+        },
+        {
+          "id": "f3",
+          "title": "F3 screen",
+          "where": "Anywhere, with Sodium and Iris",
+          "todo": [
+            "Press F3, then hold Shift",
+            "Press Ctrl while Shift is held, twice",
+            "Walk and sprint with F3 open"
+          ],
+          "judge": [
+            "One small board, and everything with Shift",
+            "Nothing lies over the scoreboard or hotbar",
+            "Ctrl locks it open and closes it again"
+          ],
+          "optional": true,
+          "features": [
+            "ui-f3"
           ]
         },
         {

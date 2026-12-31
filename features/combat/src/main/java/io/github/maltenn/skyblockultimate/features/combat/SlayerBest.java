@@ -14,11 +14,14 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -85,6 +88,10 @@ public final class SlayerBest implements Feature {
     private final FightClock clock = new FightClock();
     private FightRecords book;
     private Tracker kills;
+    private Tracker ledger;
+    private Prices prices;
+    private SlayerLevels shownLine;
+    private Element shownTiers;
     private final TitleMatch bossMenu = new TitleMatch(SlayerLevelMenus.TITLE);
     private InstantSource source;
     private Settings settings;
@@ -116,6 +123,11 @@ public final class SlayerBest implements Feature {
         scheduler = context.scheduler();
         book = new FightRecords(context.service(Trackers.class).tracker(TRACKER));
         kills = context.service(Trackers.class).tracker(SlayerKills.TRACKER);
+        ledger = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
+        prices = context.service(Prices.class);
+        context.on(MenuChanged.class, event -> {
+            if (event.opened() || event.menu().isEmpty()) shownLine = null;
+        });
         values = context.service(Values.class);
         quest = STARTED.open(context, fresh -> quest = fresh);
         seconds = context.own(values.publish(FIGHT_SECONDS));
@@ -222,6 +234,7 @@ public final class SlayerBest implements Feature {
     }
 
     private void profile(boolean waiting) {
+        shownLine = null;
         waitingForProfile = waiting;
         lastDetails = null;
         cancel();
@@ -388,7 +401,12 @@ public final class SlayerBest implements Feature {
         if (!settings.get(MENU)) return Element.EMPTY;
         if (menu.type().equals("slayer")) return allKills();
         var line = bossMenu.test(menu.title()) ? SlayerLevels.fromBoss(menu.title()) : null;
-        return line == null ? Element.EMPTY : tierKills(line);
+        if (line == null) return Element.EMPTY;
+        if (line != shownLine) {
+            shownTiers = tierKills(line);
+            shownLine = line;
+        }
+        return shownTiers;
     }
 
     /** Pictures instead of names: five tiers need all the room beside a menu. */
@@ -413,19 +431,25 @@ public final class SlayerBest implements Feature {
 
     private Element tierKills(SlayerLevels line) {
         var rows = new ArrayList<Element>();
+        var worth = line == SlayerLevels.VAMPIRE ? null : new SlayerTierWorth(ledger, source.instant());
         for (int n = 1; n <= line.maxTier(); n++) {
             Tier tier = new Tier(line, n);
             long count = SlayerKills.count(kills, tier);
             var boss = book.best(tier);
             var whole = book.bestQuest(tier);
             if (count == 0 && boss.isEmpty() && whole.isEmpty()) continue;
-            rows.add(Ui.columns("Tier " + tier.roman(), Ui.value(SlayerTracker.grouped(count)),
-                    Ui.value(boss.map(b -> time(b.millis())).orElse("–")),
-                    Ui.value(whole.map(b -> whole(b.millis())).orElse("–"))));
+            var killsCell = Ui.value(SlayerTracker.grouped(count));
+            var fight = Ui.value(boss.map(b -> time(b.millis())).orElse("–"));
+            var questTime = Ui.value(whole.map(b -> whole(b.millis())).orElse("–"));
+            String label = "Tier " + tier.roman();
+            rows.add(worth == null ? Ui.columns(label, killsCell, fight, questTime)
+                    : Ui.columns(label, killsCell, fight, questTime, worth.profit(tier)));
         }
         if (rows.isEmpty()) return Element.EMPTY;
-        rows.addFirst(Ui.columnNames("Kills", "Boss", "Quest"));
-        return Ui.card(Ui.header("Kills and best times"), rows);
+        rows.addFirst(worth == null ? Ui.columnNames("Kills", "Boss", "Quest")
+                : Ui.columnNames("Kills", "Boss", "Quest", "Profit"));
+        boolean npc = worth != null && prices.valuation() == Valuation.NPC;
+        return Ui.card(Ui.header(npc ? "Kills and best times · NPC prices" : "Kills and best times"), rows);
     }
 
     private void widget() {

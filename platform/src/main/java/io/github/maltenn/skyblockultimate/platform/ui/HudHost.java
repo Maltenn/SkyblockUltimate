@@ -32,6 +32,8 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -279,8 +281,9 @@ public final class HudHost {
             runtime.setKeepClear(vanilla.showing());
             runtime.setReserved(vanilla.reserved());
             runtime.setBoard(vanilla.board());
-            runtime.setBoardCards(io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle.cards());
-            runtime.setCovers(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()));
+            runtime.setBoardCards(SidebarStyle.cards());
+            runtime.setCovers(underF3(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()),
+                    places.get(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR), graphics.guiHeight()));
             // The cards step aside for the tab list and come back softly.
             float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
             Painter target = painter.begin(graphics).withEdge(edge);
@@ -328,6 +331,20 @@ public final class HudHost {
         }
         if (title != null) {
             out.add(title);
+        }
+        return out;
+    }
+
+    /** With the F3 boards: cards under them leave, and the ones hung under the scoreboard leave with it. */
+    private static List<Rect> underF3(List<Rect> covers, Rect scoreboard, int height) {
+        List<Rect> boards = DebugView.places();
+        if (boards.isEmpty()) {
+            return covers;
+        }
+        List<Rect> out = new ArrayList<>(covers);
+        out.addAll(boards);
+        if (DebugView.covers(scoreboard)) {
+            out.add(new Rect(scoreboard.x(), scoreboard.y(), scoreboard.width(), Math.max(1, height - scoreboard.y())));
         }
         return out;
     }

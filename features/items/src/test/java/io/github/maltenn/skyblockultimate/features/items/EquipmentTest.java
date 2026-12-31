@@ -140,6 +140,7 @@ class EquipmentTest {
         assertEquals(Element.EMPTY, feature.panel(INVENTORY));
         game.kernel().settings().set(Equipment.PANEL, true);
         game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        game.kernel().settings().set(Setting.toggle("items.damage.enabled", true), false);
         game.kernel().features().refresh();
         assertEquals(Size.ZERO, panelSize());
         assertNull(value("known"));

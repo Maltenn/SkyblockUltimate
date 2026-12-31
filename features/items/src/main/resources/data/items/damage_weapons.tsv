@@ -1,0 +1,47 @@
+# How many times the damage a weapon does to one kind of mob, from the weapons' own texts as the Minecraft Wiki measured
+# them (Damage Calculation/Multiplicative Sources, revision 888854). Without a row a weapon does its plain damage.
+# "any": our own estimate for a bow that shoots three arrows, of which not all hit.
+# Shaman Sword and Pooch Sword are left out: their bonus against wolves did nothing in August 2026.
+# weapon	mob type	times
+SPIDER_SWORD	arthropod	2
+RECLUSE_FANG	arthropod	2.5
+TARANTULA_FANG	arthropod	3
+SCORPION_FOIL	arthropod	3.5
+STING	arthropod	4
+END_SWORD	ender	2
+VOIDWALKER_KATANA	ender	2.5
+VOIDEDGE_KATANA	ender	3
+VORPAL_KATANA	ender	3.5
+ATOMSPLIT_KATANA	ender	4
+FIREDUST_DAGGER	infernal	1.25
+FIREDUST_DAGGER	wither	1.1
+BURSTFIRE_DAGGER	infernal	1.5
+BURSTFIRE_DAGGER	wither	1.2
+HEARTFIRE_DAGGER	infernal	2
+HEARTFIRE_DAGGER	wither	1.5
+MAWDUST_DAGGER	infernal	1.5
+MAWDUST_DAGGER	skeletal	1.25
+BURSTMAW_DAGGER	infernal	2.5
+BURSTMAW_DAGGER	skeletal	1.5
+HEARTMAW_DAGGER	infernal	3.5
+HEARTMAW_DAGGER	skeletal	2
+UNDEAD_SWORD	undead	2
+REVENANT_SWORD	undead	2.5
+REAPER_SWORD	undead	3
+AXE_OF_THE_SHREDDED	undead	3.5
+NECRON_BLADE	wither	1.5
+HYPERION	wither	1.5
+VALKYRIE	wither	1.5
+SCYLLA	wither	1.5
+ASTRAEA	wither	1.5
+SWORD_OF_REVELATIONS	mythological	1.5
+SOUL_WHIP	aquatic	2
+FLAMING_FLAY	aquatic	3
+WITHER_BOW	wither	2
+SAVANA_BOW	any	2
+SULPHUR_BOW	any	2
+UNDEAD_BOW	undead	2
+SUPER_UNDEAD_BOW	undead	2
+DEATH_BOW	undead	2
+TERMINATOR	any	2.5
+RUNAANS_BOW	any	1.5

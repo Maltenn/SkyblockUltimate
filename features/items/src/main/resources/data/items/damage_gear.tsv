@@ -1,0 +1,66 @@
+# What the damage page may recommend instead of the weapon or armor a player has: the gear our own guides name
+# (docs/game/guides/gear-progression.md, slayers.md, read 2026-12-30). Stats, requirements and names come from Hypixel's
+# item list, prices from the market. A set is written with a * for its four pieces.
+#   style: melee, arrows, ability or both (melee and arrows). where: - anywhere, else the target it is for,
+#   !catacombs = not in dungeons, where it gets none of the dungeon bonus
+# item	style	where
+CLEAVER	melee	-
+SUPER_CLEAVER	melee	-
+HYPER_CLEAVER	melee	-
+GIANT_CLEAVER	melee	-
+ASPECT_OF_THE_DRAGON	melee	-
+LIVID_DAGGER	melee	-
+SHADOW_FURY	melee	-
+GIANTS_SWORD	melee	-
+DARK_CLAYMORE	melee	-
+VALKYRIE	melee	-
+REVENANT_SWORD	melee	undead
+REAPER_SWORD	melee	undead
+AXE_OF_THE_SHREDDED	melee	undead
+RECLUSE_FANG	melee	spiders
+TARANTULA_FANG	melee	spiders
+SCORPION_FOIL	melee	spiders
+STING	melee	spiders
+VOIDWALKER_KATANA	melee	ender
+VOIDEDGE_KATANA	melee	ender
+VORPAL_KATANA	melee	ender
+ATOMSPLIT_KATANA	melee	ender
+FIREDUST_DAGGER	melee	blazes
+BURSTFIRE_DAGGER	melee	blazes
+HEARTFIRE_DAGGER	melee	blazes
+MAWDUST_DAGGER	melee	blazes
+BURSTMAW_DAGGER	melee	blazes
+HEARTMAW_DAGGER	melee	blazes
+SWORD_OF_REVELATIONS	melee	diana
+SOUL_WHIP	melee	sea
+FLAMING_FLAY	melee	sea
+ITEM_SPIRIT_BOW	arrows	-
+JUJU_SHORTBOW	arrows	-
+MOSQUITO_BOW	arrows	-
+TERMINATOR	arrows	-
+MERCENARY_*	both	-
+UNSTABLE_DRAGON_*	both	-
+STRONG_DRAGON_*	both	-
+SHADOW_ASSASSIN_*	both	-
+POWER_WITHER_*	both	-
+CRIMSON_*	melee	!catacombs
+HOT_CRIMSON_*	melee	!catacombs
+BURNING_CRIMSON_*	melee	!catacombs
+FIERY_CRIMSON_*	melee	!catacombs
+INFERNAL_CRIMSON_*	melee	!catacombs
+TERROR_*	arrows	!catacombs
+HOT_TERROR_*	arrows	!catacombs
+BURNING_TERROR_*	arrows	!catacombs
+FIERY_TERROR_*	arrows	!catacombs
+INFERNAL_TERROR_*	arrows	!catacombs
+WISE_DRAGON_*	ability	-
+WISE_WITHER_*	ability	-
+AURORA_*	ability	!catacombs
+HOT_AURORA_*	ability	!catacombs
+BURNING_AURORA_*	ability	!catacombs
+FIERY_AURORA_*	ability	!catacombs
+INFERNAL_AURORA_*	ability	!catacombs
+MOLTEN_NECKLACE	both	-
+MOLTEN_CLOAK	both	-
+MOLTEN_BELT	both	-
+MOLTEN_BRACELET	both	-

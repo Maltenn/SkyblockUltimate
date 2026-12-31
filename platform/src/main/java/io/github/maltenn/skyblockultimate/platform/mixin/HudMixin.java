@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HeldNameStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HotbarSlab;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
@@ -118,7 +119,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
         // On a small window the death screen's buttons lie over the scoreboard.
         boolean dead = graphics.guiWidth() < 560 && Minecraft.getInstance().gui.screen() instanceof DeathScreen;
-        if (dead || TabListStyle.open() || HudHost.cardsAway() || SidebarStyle.draw(graphics, objective)) {
+        if (dead || TabListStyle.open() || HudHost.cardsAway() || DebugView.coversScoreboard(graphics.guiWidth(), graphics.guiHeight()) || SidebarStyle.draw(graphics, objective)) {
             ci.cancel();
         }
     }

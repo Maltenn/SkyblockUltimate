@@ -42,6 +42,8 @@ class FrequentPetsTest {
     private Instant now = Instant.parse("2026-12-30T20:00:00Z");
     private ReplayHarness game;
     private int container;
+    /** The next contents come for the menu that is already open. */
+    private boolean reread;
     @TempDir Path folder;
 
     @BeforeEach void start() {
@@ -70,8 +72,10 @@ class FrequentPetsTest {
         if (previous) slots.add(new SlotItem(45, "minecraft:arrow", null, 1, GameText.of("Previous Page"), List.of()));
         if (next) slots.add(new SlotItem(53, "minecraft:arrow", null, 1, GameText.of("Next Page"), List.of()));
         items = full;
-        container++;
-        game.accept(new Facts.MenuOpened(container, GameText.of(title), 54));
+        if (!reread) {
+            container++;
+            game.accept(new Facts.MenuOpened(container, GameText.of(title), 54));
+        }
         game.accept(new Facts.MenuContents(container, slots));
     }
 
@@ -164,6 +168,27 @@ class FrequentPetsTest {
         // A search has no pages, but the pets it finds can be equipped.
         open("(1/2) Pets: \"e\"", false, true, new Pet(BEE, "[Lvl 100] Bee", 14, false));
         assertEquals(List.of("Bee 14"), rows());
+    }
+
+    @Test void aClickedPetIsNotGoneWhileItsSlotIsEmpty() {
+        Pet bee = new Pet(BEE, "[Lvl 100] Bee", 10, false), squid = new Pet(SQUID, "[Lvl 8] Squid", 11, false);
+        open("(1/2) Pets", false, true, bee, squid);
+        equip(10, "Bee");
+        open("(1/2) Pets", false, true, bee, squid);
+        rows();
+        game.kernel().events().post(new MenuClick(10, 0, now.toEpochMilli()));
+        // The click takes the pet out of its slot on our side until the server answers.
+        reread = true;
+        open("(1/2) Pets", false, true, squid);
+        rows();
+        reread = false;
+        open("(2/2) Pets", true, false, new Pet(LION, "[Lvl 1] Lion", 10, false));
+        assertEquals(List.of("Bee 45"), rows());
+        // Opened again without it: now it is really gone.
+        open("(1/2) Pets", false, true, squid);
+        rows();
+        open("(2/2) Pets", true, false, new Pet(LION, "[Lvl 1] Lion", 10, false));
+        assertEquals(List.of(), rows());
     }
 
     @Test void eachProfileHasItsOwnListAndKeepsIt() {

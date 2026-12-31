@@ -2620,7 +2620,7 @@ On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a 
 left-click until the hit count reaches zero. The usual target is eight hits in seven seconds.
 The card reads hits from the tag, so a Wisp helping with hits should count too. Each new
 whole-second reading starts a clock that advances at most one second. Repeated tags and changes
-to hits alone keep that clock running. The card prioritizes your most urgent pillar by time
+to hits alone keep that clock running. Without a pillar or a pit the card is empty, also when the details key opens it. The card prioritizes your most urgent pillar by time
 left, then other players' pillars if enabled, then pits.
 
 Ownership is an estimate. A tag within `link_range` (16 blocks) of your boss counts as yours.
@@ -2958,6 +2958,13 @@ told of it has only the quest time. It uses `Alerts.toast(itemId, title, text, b
 the trackers are paused. A slain boss and its later claim line are one kill, also with a warp or a restart between. The count begins with what
 slayer profit and the fight records had seen before it. Hypixel shows no such number, so kills from before the mod are not in it.
 Maddox's menu shows all bosses by tier, and a boss's own menu its tiers with the best boss and quest time.
+**Profit** shows this profile's average net per tracked boss, including the fee actually paid. A loss is red.
+We show **–** until ten tracked bosses so one lucky drop carries at most a tenth of its value into the average.
+Luck still matters. Of this month and this mayor's term, we try the one that began later first, then the other,
+then all time. Each tier uses the first period with ten bosses and divides its net by that period's tracked bosses.
+Kills keep counting during a pause. Saved results remain visible with profit tracking off. **~** means some loot
+in that period lacked a price, possibly on another tier. **NPC prices** indicates the current valuation setting.
+Saved amounts keep their original prices. Bloodfiend costs Motes, so it has no Profit column.
 
 Quest progress arms the clock. Timing starts when your own boss appears and ends when its name tag shows 0 health.
 In Marc's recording of 2026-12-30 (178 Revenant Horror V) the sidebar's `Slay the boss!` came 0.9 s before the boss and the kill message
@@ -3081,8 +3088,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Gummy bear.** With Active effects enabled, open /effects to establish whether Smoldering
   Polarization is missing. Attack with a Slayer weapon in the quest area to get one chat
   reminder on a Blaze quest or while wearing Habanero Tactics on another non-Vampire quest.
-  It mentions a bear in your bag. Warps preserve the reminder. A new quest or another
-  expiry makes it eligible again. Turn off Include Habanero Tactics for Blaze only.
+  It mentions a bear in your bag. It comes once per Slayer until the effect
+  ran again, not with every quest of a grind. Warps preserve that. Turn off Include Habanero Tactics for Blaze only.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,

@@ -8,13 +8,16 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillXp;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * The level and XP of every skill, kept per profile, with {@code skill.mining.level} and {@code skill.hunting.level}
- * as soon as they are known. Reforge advice, attributes, shards, the profile viewer and the level tasks ask for them,
+ * The level and XP of every skill, kept per profile, with the levels others ask for ({@code skill.mining.level} and the
+ * like) as soon as they are known. Reforge advice, attributes, shards, the profile viewer and the level tasks ask for them,
  * so they do not depend on the skill tracker's switch.
  */
 public final class SkillReading implements Feature {
@@ -23,14 +26,18 @@ public final class SkillReading implements Feature {
 
     private SkillBook book;
     private SkillXpGained last;
-    private ValuePublisher<Long> mining, hunting;
+    /** What fights and what other modules look up. */
+    private static final Map<String, ValueKey<Long>> SHARED = Map.of("Mining", ValueKey.of("skill.mining.level", Long.class),
+            "Hunting", ValueKey.of("skill.hunting.level", Long.class), "Combat", ValueKey.of("skill.combat.level", Long.class),
+            "Foraging", ValueKey.of("skill.foraging.level", Long.class), "Enchanting", ValueKey.of("skill.enchanting.level", Long.class),
+            "Alchemy", ValueKey.of("skill.alchemy.level", Long.class), "Fishing", ValueKey.of("skill.fishing.level", Long.class));
+    private final Map<String, ValuePublisher<Long>> levels = new HashMap<>();
 
     @Override
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
         book = new SkillBook(context.service(Trackers.class).tracker(LEVELS));
-        mining = context.own(values.publish(SkillTracker.MINING_LEVEL));
-        hunting = context.own(values.publish(SkillTracker.HUNTING_LEVEL));
+        SHARED.forEach((skill, key) -> levels.put(skill, context.own(values.publish(key))));
         context.on(SkillXpGained.class, this::gained);
         context.on(MenuChanged.class, e -> e.menu().filter(menu -> menu.type().equals("your_skills")).ifPresent(menu -> {
             for (var item : menu.items()) SkillXp.menu(item).ifPresent(book::read);
@@ -54,8 +61,7 @@ public final class SkillReading implements Feature {
     }
 
     private void publish() {
-        level(mining, "Mining");
-        level(hunting, "Hunting");
+        levels.forEach((skill, publisher) -> level(publisher, skill));
     }
 
     private void level(ValuePublisher<Long> publisher, String skill) {

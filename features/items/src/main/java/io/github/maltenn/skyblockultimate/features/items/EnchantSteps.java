@@ -132,6 +132,53 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
         return new EnchantSteps(steps, table);
     }
 
+    /**
+     * The first level of the ultimate enchantments worth a thought on a piece without one: the most for the coins, and
+     * the one that does most.
+     */
+    static List<Missing> ultimates(SkyblockItem item, String type, Prices prices, UpgradeWorth worth) {
+        List<Missing> out = new ArrayList<>();
+        for (Choice open : EnchantBooks.load().open(item, type)) {
+            if (!open.books().getFirst().ultimate()) continue;
+            for (Book book : open.books()) {
+                // One For All takes every other enchantment off, which nobody wants on a finished weapon.
+                if (book.id().equals("ultimate_one_for_all")) continue;
+                Missing step = first(new Choice(List.of(book)), worth, prices);
+                if (step.gain().filter(UpgradeWorth.Gain::useful).isPresent()) out.add(step);
+            }
+        }
+        boolean market = prices.valuation() == Valuation.MARKET;
+        out.removeIf(step -> step.poor(market) || market && step.coins().isEmpty());
+        double most = out.stream().mapToDouble(step -> step.gain().orElseThrow().percent()).max().orElse(0);
+        // What does next to nothing against another one is in its way, however cheap it is.
+        out.removeIf(step -> step.gain().orElseThrow().percent() < most / 5);
+        out.sort(java.util.Comparator.comparingDouble(step -> -step.value(market)));
+        if (out.size() < 2) return out;
+        Missing first = out.getFirst();
+        Missing best = out.stream().max(java.util.Comparator.comparingDouble(step -> step.gain().orElseThrow().percent())).orElseThrow();
+        return first == best ? List.of(first) : List.of(first, best);
+    }
+
+    /** What the Enchantment Table alone still adds that is of use, by the name of the book. */
+    static Map<String, UpgradeWorth.Gain> fromTable(SkyblockItem item, String type, UpgradeWorth worth) {
+        var out = new java.util.LinkedHashMap<String, UpgradeWorth.Gain>();
+        var books = EnchantBooks.load();
+        item.enchantments().forEach((id, level) -> books.find(id).filter(book -> level < book.table() && book.types().contains(type))
+                .ifPresent(book -> table(book, level, worth, out)));
+        for (Choice open : books.open(item, type)) {
+            open.books().stream().filter(book -> book.table() > 0).max(java.util.Comparator.comparingDouble(book ->
+                    worth.book(book.id(), 0, book.table()).map(UpgradeWorth.Gain::percent).orElse(0.0)))
+                    .ifPresent(book -> table(book, 0, worth, out));
+        }
+        return out;
+    }
+
+    private static void table(Book book, int level, UpgradeWorth worth,
+                              Map<String, UpgradeWorth.Gain> out) {
+        worth.book(book.id(), level, book.table()).filter(UpgradeWorth.Gain::useful)
+                .ifPresent(gain -> out.put(book.name() + " " + Format.roman(book.table()), gain));
+    }
+
     private static boolean useful(Book book, int from, int to, UpgradeWorth worth) {
         return worth.book(book.id(), from, to).filter(UpgradeWorth.Gain::useful).isPresent();
     }

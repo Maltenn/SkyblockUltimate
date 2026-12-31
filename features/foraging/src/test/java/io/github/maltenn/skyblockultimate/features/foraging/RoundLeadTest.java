@@ -54,6 +54,20 @@ class RoundLeadTest {
         assertEquals(B, at(90, B), "the only one there is");
     }
 
+    @Test void theLineStaysWhileNoWayIsKnownForAMoment() {
+        assertEquals(A, at(30, A));
+        var feet = new Vec3(28, 72, 0);
+        lost = true;
+        for (int i = 0; i < 5; i++) assertFalse(lead.follow(feet).isEmpty(), "a jump is no reason to blink");
+        assertTrue(lead.follow(feet).isEmpty(), "there is none any more");
+        lost = false;
+        assertFalse(lead.follow(feet).isEmpty());
+        lost = true;
+        assertTrue(lead.follow(new Vec3(4, 70, 0)).isEmpty(), "there");
+    }
+
+    private boolean lost;
+
     private final class OpenGround implements WalkedPaths {
         @Override public Subscription learn(Id owner) { return () -> {}; }
         @Override public Subscription mapped(Id owner) { return () -> {}; }
@@ -66,7 +80,7 @@ class RoundLeadTest {
                 private Route route = Route.NONE;
 
                 @Override public Route to(Vec3 feet, Vec3 target) {
-                    if (feet.distanceTo(target) <= 3) return route = Route.NONE;
+                    if (lost || feet.distanceTo(target) <= 3) return route = Route.NONE;
                     var next = new Route(List.of(feet, target), true, target);
                     return next.equals(route) ? route : (route = next);
                 }
