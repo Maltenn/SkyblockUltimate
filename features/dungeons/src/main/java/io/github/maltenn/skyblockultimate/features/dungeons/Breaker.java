@@ -149,7 +149,7 @@ public final class Breaker implements Feature {
         redraw();
         if (emptied) {
             triggers.fire(EMPTY, Map.of("max", current.max(), "source", chat ? "chat" : "lore"));
-            if (settings.get(EMPTY_LINE)) alerts.line("Dungeonbreaker is empty", 2);
+            if (settings.get(EMPTY_LINE)) alerts.asked("Dungeonbreaker is empty", 2);
         }
     }
 

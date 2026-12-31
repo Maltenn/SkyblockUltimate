@@ -40,7 +40,9 @@ class HoneyhivesTest {
     private void open(String saved) {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.honeyhive"))).toList()));
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new)).showNotices();
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(Honeyhives.MARK, "both");
         if (saved != null) game.kernel().settings().loadJson(saved);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
@@ -462,6 +464,7 @@ class HoneyhivesTest {
         assertTrue(values.get(Honeyhives.NEAREST).isEmpty() && values.get(Honeyhives.NEXT).isEmpty());
         assertTrue(output.isEmpty() && ready.isEmpty());
         game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
+        game.kernel().settings().set(Honeyhives.MARK, "name");
         game.ticks(20);
         assertTrue(marks().contains(new Shape.Outline(Box.block((int) PLACE.x(), (int) PLACE.y(), (int) PLACE.z()), 0xFFAAAAAA, false, false)));
         assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("Not checked"))));

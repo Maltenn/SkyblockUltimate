@@ -185,7 +185,7 @@ public final class ArmorStacks implements Feature {
         if (change == StackClock.Change.FULL) {
             triggers.fire(Id.of("combat.stacks_full"), Map.of("set", set.name(), "max", (long) set.max()));
             if (settings.get(FULL_ALERT)) {
-                alerts.line(set.name() + " stacks full", 2);
+                alerts.asked(set.name() + " stacks full", 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         } else if (change == StackClock.Change.EMPTY && previous >= 3) {

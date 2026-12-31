@@ -174,7 +174,7 @@ public final class DianaMagicFind implements Feature {
         publish(now.toEpochMilli());
         if (record && old.samples() >= 3 && settings.get(RECORD_LINE)) {
             var alerts = context.service(Alerts.class);
-            alerts.line(item.title + ": best Magic Find " + mf + ", was " + old.best(), 4);
+            alerts.asked(item.title + ": best Magic Find " + mf + ", was " + old.best(), 4);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         triggers.fire(DROP, Map.of("reward", item.key, "name", item.title, "magic_find", mf,

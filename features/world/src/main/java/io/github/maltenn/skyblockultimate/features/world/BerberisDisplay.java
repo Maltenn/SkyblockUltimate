@@ -33,6 +33,7 @@ final class BerberisDisplay {
 
     BerberisDisplay(FeatureContext context, Values values) {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(RiftBerberis.MARK);
         shapes.meaning(0x55E07A, Tone.SUCCESS);
         active = context.own(values.publish(ACTIVE));
         show = context.own(values.publish(SHOW));

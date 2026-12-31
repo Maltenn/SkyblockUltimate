@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -29,7 +30,7 @@ import java.util.Map;
 @RegisterFeature(id = "world.rift_blobbercysts", islands = {RiftTime.ISLAND, "the_rift"})
 public final class RiftBlobbercysts implements Feature {
     private static final String PREFIX = "world.rift_blobbercysts.";
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
 
     static final ValueKey<Long> COUNT = ValueKey.of("world.blobbercysts", Long.class);
@@ -58,12 +59,13 @@ public final class RiftBlobbercysts implements Feature {
         triggers = context.service(Triggers.class);
         var values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         count = context.own(values.publish(COUNT));
         distance = context.own(values.publish(DISTANCE));
         context.own((Subscription) this::stop);
         context.own(values.observe(SkyblockValues.AREA, area -> area(area.orElse(""))));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
-        for (var setting : List.of(LABEL, RANGE)) context.own(settings.onChange(setting, ignored -> read()));
+        context.own(settings.onChange(RANGE, ignored -> read()));
         context.on(MobsUpdated.class, ignored -> read());
         area(values.get(SkyblockValues.AREA).orElse(""));
     }
@@ -126,12 +128,10 @@ public final class RiftBlobbercysts implements Feature {
         var next = new ArrayList<Shape>();
         for (var body : found)
             next.add(new Shape.Outline(body.box(), next.isEmpty() ? NEAREST : COLOR, false, false));
-        if (settings.get(LABEL)) {
-            var box = found.getFirst().box();
-            String text = found.size() == 1 ? NAME : NAME + " · " + found.size() + " left";
-            next.add(new Shape.Label(new Vec3(box.center().x(), box.max().y() + .5, box.center().z()), text, WHITE,
-                    false, false));
-        }
+        var box = found.getFirst().box();
+        String text = found.size() == 1 ? NAME : NAME + " · " + found.size() + " left";
+        next.add(new Shape.Label(new Vec3(box.center().x(), box.max().y() + .5, box.center().z()), text, WHITE,
+                false, false));
         shapes.set(next);
     }
 }

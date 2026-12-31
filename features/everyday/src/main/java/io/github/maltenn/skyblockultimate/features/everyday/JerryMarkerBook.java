@@ -108,7 +108,7 @@ final class JerryMarkerBook {
         return Character.toUpperCase(colour.charAt(0)) + colour.substring(1) + " Jerry";
     }
 
-    List<Shape> shapes(Vec3 feet, boolean outline, boolean line, boolean label, boolean beam) {
+    List<Shape> shapes(Vec3 feet, boolean outline, boolean line, boolean beam) {
         var shapes = new ArrayList<Shape>();
         Entry nearest = nearest();
         for (Entry entry : entries) {
@@ -126,7 +126,7 @@ final class JerryMarkerBook {
                 Vec3 end = mob.box().map(Box::center).orElseGet(() -> mob.position().add(0, 0.5, 0));
                 shapes.add(new Shape.Line(feet.add(0, 1, 0), end, colour, false));
             }
-            if (label) shapes.add(new Shape.Label(mob.position().add(0, 1.2, 0), title(entry.tag.colour), colour, false, true));
+            shapes.add(new Shape.Label(mob.position().add(0, 1.2, 0), title(entry.tag.colour), colour, false, true));
         }
         return shapes;
     }

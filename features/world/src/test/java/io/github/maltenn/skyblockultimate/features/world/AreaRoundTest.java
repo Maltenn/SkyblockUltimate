@@ -43,8 +43,9 @@ class AreaRoundTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().settings();
+        settings.set(GuideLine.NOTIFY, true);
         values = game.kernel().services().get(Values.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         values.observe(GuideLine.ACTIVE, on -> active.add(on.orElse(false)));
@@ -183,6 +184,14 @@ class AreaRoundTest {
     }
 
     @Test
+    void theEndIsSaidWithoutArrivedNotices() {
+        settings.set(GuideLine.NOTIFY, false);
+        run("safari bells");
+        finish();
+        assertEquals(List.of("Safari Bells · all 7 visited"), lines);
+    }
+
+    @Test
     void soulsAndRelicsPointToTheirOwnGuides() {
         assertTrue(game.services().modCommands().run("area relics").text().contains("/sbu relics"));
         assertTrue(game.services().modCommands().run("area fairy souls").text().contains("/sbu settings souls"));
@@ -293,7 +302,7 @@ class AreaRoundTest {
             feet = led();
             game.ticks(1);
         }
-        assertEquals(List.of(), lines);
+        assertEquals(List.of("Safari Bells · all 7 visited"), lines, "only the end is said");
         // The player keeps lines after arrival. It stays at the last bell and starts nothing again.
         Vec3 last = led();
         feet = SPAWN;

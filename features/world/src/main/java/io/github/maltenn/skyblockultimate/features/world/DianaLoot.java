@@ -358,7 +358,7 @@ public final class DianaLoot implements Feature {
             long value = Math.round(each * count);
             fields.put("value", value);
             if (settings.get(LINE) && value >= settings.get(MIN))
-                alerts.line(item + " · " + DianaCrownCard.compact(value) + (prices.valuation() == Valuation.NPC ? " NPC" : ""), 3);
+                alerts.asked(item + " · " + DianaCrownCard.compact(value) + (prices.valuation() == Valuation.NPC ? " NPC" : ""), 3);
         });
         triggers.fire(Id.of(OUTPUT + "drop"), fields);
         if (doubled) gambled(id, count / 2, "doubled");

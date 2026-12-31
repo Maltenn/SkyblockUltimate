@@ -475,7 +475,7 @@ public final class MinionStorage implements Feature {
             String label = reading.name() + " " + Format.roman(reading.tier());
             if (announced.add(label)) {
                 triggers.fire(FULL_EVENT, Map.of("minion", reading.name(), "tier", (long) reading.tier()));
-                if (settings.get(FULL_ALERT)) alerts.line(label + " storage full", 3);
+                if (settings.get(FULL_ALERT)) alerts.asked(label + " storage full", 3);
             }
         }
     }

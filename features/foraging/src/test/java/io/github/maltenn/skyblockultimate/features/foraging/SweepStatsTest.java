@@ -48,7 +48,7 @@ class SweepStatsTest {
         // Isolate the feature so tests can supply the optional perk publisher.
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
                 m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.sweep"))).toList()));
-        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.services().alerts().setOutput(new ClientOutput() {

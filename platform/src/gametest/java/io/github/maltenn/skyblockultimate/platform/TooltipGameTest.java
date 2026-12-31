@@ -437,6 +437,8 @@ final class TooltipGameTest {
         install(service, "bazaar", bazaarTable(bazaar));
         install(service, "lowestBin", bins);
         install(service, "averages", averages);
+        // Read before the lowest BIN for what a craft costs, so live prices here would decide the test.
+        install(service, "cleanBin", Map.of());
     }
 
     /** The Bazaar feed holds prices and order books together (since #861) with the time of the last rebuild; the test has prices only. */

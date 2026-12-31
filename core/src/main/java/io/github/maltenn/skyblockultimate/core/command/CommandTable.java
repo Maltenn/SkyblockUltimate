@@ -135,6 +135,8 @@ public final class CommandTable {
             cmd("style", Group.LOOK, "Save, load and share your look").also("theme", "styles", "preset")
                     .form("", "Open your styles")
                     .form("<code>", "Look at a style somebody shared", "SBU1-..."),
+            cmd("marks", Group.LOOK, "Outline, name or both on things in the world").also("mark", "outline", "outlines", "labels", "names")
+                    .form("", "See each choice, area by area, and pick"),
             cmd("sound", Group.LOOK, "Pick alert sounds").also("sounds")
                     .form("", "Open the sound picker")
                     .form("find <words>", "Open it with a search", "find bell")

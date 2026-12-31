@@ -34,7 +34,7 @@ class VolcanoTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("mini1A", "crimson_isle");
         settings = game.kernel().settings();

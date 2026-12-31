@@ -196,6 +196,7 @@ final class CritiquePages {
         });
         groups.put("areas", this::areas);
         groups.put("warps", this::warps);
+        groups.put("marks", this::marks);
         groups.put("waypoints", this::waypoints);
         groups.put("keys", this::keys);
         groups.put("lists", this::lists);
@@ -311,6 +312,18 @@ final class CritiquePages {
         shot.accept("storage-list-tip");
         context.runOnClient(c -> settings().reset(StorageBrowser.GRID));
         close();
+    }
+
+    /** How things are marked: the area the player is on, one with things that may not show through walls, and the last. */
+    private void marks() {
+        island("foraging_3", "Torrhus Canyon");
+        page("marks", "marks");
+        press("Floor Drops: With its name");
+        shot.accept("marks-picked");
+        press("Crystal Hollows");
+        shot.accept("marks-hollows");
+        close();
+        context.runOnClient(c -> settings().reset(io.github.maltenn.skyblockultimate.features.foraging.FloorDrops.MARK));
     }
 
     /** The islands with their warps: nothing known, some locked and kept at the top, a search, and the pointer on one. */
@@ -442,7 +455,7 @@ final class CritiquePages {
 
     /** Crafts that pay: with nothing that does, sold at once, with orders, in the Forge, and one of them opened. */
     private void crafts() {
-        context.runOnClient(c -> TooltipGameTest.market(mod));
+        context.runOnClient(c -> TooltipGameTest.market(mod, "DIRT 2 1 100 100"));
         page("recipe @profit", "crafts-none");
         context.runOnClient(c -> TooltipGameTest.market(mod, CRAFTS));
         page("recipe @profit", "crafts");

@@ -203,7 +203,7 @@ public final class SecretChime implements Feature {
             last.set(c.kind());
             triggers.fire(Id.of("dungeon.secret_chime"), Map.of("kind", c.kind(),
                     "confirmed", Boolean.toString(c.confirmed()), "count", total));
-            if (settings.get(LINE)) alerts.line("Secret · " + c.kind(), 1.5);
+            if (settings.get(LINE)) alerts.asked("Secret · " + c.kind(), 1.5);
             String override = switch (c.kind()) {
                 case "item" -> settings.get(ITEM_SOUND);
                 case "bat" -> settings.get(BAT_SOUND);

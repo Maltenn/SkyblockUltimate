@@ -36,6 +36,7 @@ class BloodfiendTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(Bloodfiend.OUTLINE, true);
         for (String event : List.of("twinclaws", "mania", "mania_end", "left_ring", "steak", "effect")) {
             events.put(event, new ArrayList<>());
             game.services().triggers().listen(Id.of("slayer.vampire_" + event), events.get(event)::add);

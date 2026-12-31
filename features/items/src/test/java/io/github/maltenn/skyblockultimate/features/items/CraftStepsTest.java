@@ -57,7 +57,7 @@ class CraftStepsTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(100000),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         settings = game.kernel().settings();
         game.prices().name("SCYTHE", SCYTHE).name("ICE", "Ice").name("WATER", "Water");

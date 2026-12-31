@@ -4568,7 +4568,7 @@
             "No bolt, no white sky, no XP orbs; sounds stay",
             "Flames sit low and faint; hide removes them",
             "Boss death and damage numbers still show",
-            "Your boss is highlighted, HP shown",
+            "No box on your boss, its HP shown",
             "Kill time and profit are logged",
             "XP per kill ignores nearby player names",
             "Drops worth 50k or more have a name and price"
@@ -4783,6 +4783,7 @@
           "title": "Area minibosses",
           "where": "Crypts, or The End for Extremists",
           "todo": [
+            "Turn on Area minibosses: Time until the next one",
             "Kill a Golden Ghoul or Voidling Extremist and stay",
             "Do it three times at one place, then walk to the next",
             "Leave the island and come back"
@@ -5186,7 +5187,7 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
-            "Boss and demon boxes match the tag's colour",
+            "With the box on, colors match the tag",
             "Box fills lightly once the dagger matches",
             "Other players' demons stay unmarked",
             "Fire pillars warned in time",
@@ -5325,7 +5326,7 @@
           "judge": [
             "Pups row counts your pups; note their name tag",
             "A line says when the last pup is dead",
-            "Follower and Primal Soul are outlined as yours",
+            "One line for Follower and for Primal Soul",
             "The card names the tier V boss and its health",
             "Profit takes off 100,000 coins for tier V",
             "Kill time and level count under Sven"
@@ -5463,6 +5464,7 @@
           "title": "Mob type names",
           "where": "Hub Graveyard, Spider's Den, The End, a fishing spot",
           "todo": [
+            "Turn on Write the type above mobs",
             "Look at zombies, spiders, endermen and a sea creature",
             "Turn the SkyBlock resource pack off and on once",
             "Hit a mob and open the Types card"
@@ -5486,6 +5488,7 @@
           "title": "New mob types",
           "where": "Anywhere after talking to Ike, then the Spider's Den",
           "todo": [
+            "Turn on Write the type above mobs",
             "In /mobtypes hover an open, a claimed and a waiting type",
             "Kill a mob that has (new) behind its type",
             "Open /mobtypes again and claim it"
@@ -8261,7 +8264,7 @@
             "On the Safari follow the line to two places"
           ],
           "judge": [
-            "A box sits on the drop block, hidden behind walls",
+            "An outline without a name, hidden behind walls",
             "The box clears when you pick it up",
             "No box where no drop is (other green sparkles)",
             "Box stays while the drop lies there quietly",
@@ -11065,6 +11068,7 @@
             "Decay countdown matches the real losses",
             "Full and dropping alerts fire once",
             "Ferocity bonus shows the buff only",
+            "No small number pops up above the hotbar",
             "Note Fervor and Hollow symbols and lore lines"
           ],
           "features": [

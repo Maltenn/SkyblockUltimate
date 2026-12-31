@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
@@ -55,7 +56,7 @@ import java.util.regex.Matcher;
 public final class SpecialMobs implements Feature {
     private static final String PREFIX = "combat.special_mobs.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", false);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> ALERT_RUNIC = Setting.toggle(PREFIX + "alert_runic", false);
     public static final Setting<Boolean> ALERT_CORRUPTED = Setting.toggle(PREFIX + "alert_corrupted", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 4, 64);
@@ -109,6 +110,7 @@ public final class SpecialMobs implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         drawn = List.of();
         runicNear = context.own(values.publish(RUNIC_NEAR));
         corruptedNear = context.own(values.publish(CORRUPTED_NEAR));
@@ -314,10 +316,8 @@ public final class SpecialMobs implements Feature {
         if (settings.get(BOX)) {
             draw.add(new Shape.Outline(box, color, false, false));
         }
-        if (settings.get(LABEL)) {
-            Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.5, box.center().z());
-            draw.add(new Shape.Label(top, kind.label(), color, false, false));
-        }
+        Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.5, box.center().z());
+        draw.add(new Shape.Label(top, kind.label(), color, false, false));
     }
 
     private void spotted(Special s, long blocks, long now) {

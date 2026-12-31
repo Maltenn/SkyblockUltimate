@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -52,6 +53,7 @@ public final class Montezuma implements Feature {
     private static final String PREFIX = "world.montezuma.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
 
     static final ValueKey<Long> FOUND = ValueKey.of("world.montezuma_found", Long.class);
@@ -106,6 +108,7 @@ public final class Montezuma implements Feature {
         clock = context.service(InstantSource.class);
         UNTIL.open(context);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Piece::center, Piece::distance, true);
         line = new LeadLine(context);

@@ -736,7 +736,7 @@ public final class StandardServices {
         services.register(TextInputs.class, textInputs);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
-        worldShapes = new WorldShapeRegistry(kernel.clientThread());
+        worldShapes = new WorldShapeRegistry(kernel.clientThread(), kernel.settings());
         markerLooks = new MarkerLookRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
         figures = new FigureRegistry(kernel.clientThread(), System::nanoTime);

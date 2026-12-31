@@ -38,7 +38,7 @@ class RareRewardsTest {
     @BeforeEach
     void start(@TempDir Path directory) {
         game = ReplayHarness.withServices(directory, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.services().triggers().listen(Id.of("dungeon.rare_reward"), rewards::add);

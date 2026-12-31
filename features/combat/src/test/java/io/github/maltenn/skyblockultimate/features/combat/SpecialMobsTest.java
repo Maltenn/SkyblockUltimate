@@ -146,7 +146,7 @@ class SpecialMobsTest {
 
     @Test
     void diamondGlyphHasNoMobEvenWithBody() {
-        settings.set(SpecialMobs.LABEL, true);
+        settings.set(SpecialMobs.MARK, "name");
         read("[Lv90] ◆Corrupted Zombie◆ 6,000/6,000❤", true, 2);
         assertTrue(game.session().mobs().nearby().isEmpty());
         assertEquals(1L, values.get(SpecialMobs.CORRUPTED_NEAR).orElseThrow());
@@ -156,7 +156,7 @@ class SpecialMobsTest {
 
     @Test
     void bothWithLabelAndInvalidColor() {
-        settings.set(SpecialMobs.LABEL, true);
+        settings.set(SpecialMobs.MARK, "name");
         settings.set(SpecialMobs.BOTH_COLOR, "bad");
         read(CORRUPTED, true, 2);
         assertEquals(0xFFFF5555, ((Shape.Outline) shapes().getFirst()).argb());

@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -47,7 +48,8 @@ public final class FairySouls implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
     public static final Setting<Long> ROUTE_LENGTH = Setting.wholeNumber(PREFIX + "route_length", 1, 1, 10).onlyIf(ROUTE);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40).onlyIf(MARKERS);
-    public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200).onlyIf(MARKERS);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS).onlyIf(MARKERS);
+    public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200).onlyIf(MARK, MarkStyle.WALLS, MarkStyle.BOTH);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
     public static final Setting<Boolean> GUIDE_MARKS = Setting.toggle(PREFIX + "guide_marks", true);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
@@ -382,7 +384,7 @@ public final class FairySouls implements Feature {
         if (!fresh) return;
         boolean completed = !wasComplete && count >= max;
         if (completed) triggers.fire(COMPLETE, Map.of("island", island, "total", (long) max));
-        if (settings.get(FIND_LINE)) context.service(Alerts.class).line(completed
+        if (settings.get(FIND_LINE)) context.service(Alerts.class).asked(completed
                 ? "All Fairy Souls on " + GuideMenuRead.name(island) : "Fairy Soul " + count + "/" + max, 3);
     }
 

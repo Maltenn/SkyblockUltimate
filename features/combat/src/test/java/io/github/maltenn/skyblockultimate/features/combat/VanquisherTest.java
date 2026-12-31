@@ -66,7 +66,7 @@ class VanquisherTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
         // The harness has no outbound gateway. Only local alerts may appear, never a share payload.
         for (String alert : game.alerts()) {
-            assertTrue(alert.startsWith("chat [SBU] ") || alert.startsWith("sound ") || alert.startsWith("title "), alert);
+            assertTrue(alert.startsWith("chat [SBU] ") || alert.startsWith("sound ") || alert.startsWith("title ") || alert.startsWith("card "), alert);
             assertFalse(alert.contains("x:") || alert.contains("y:") || alert.contains("z:") || alert.contains("/pc"), alert);
         }
         for (var events : List.of(spawned, killed, filled, received)) {
@@ -114,7 +114,7 @@ class VanquisherTest {
         assertEquals(1L, value("spawned_total"));
         assertEquals(1, spawned.size());
         assertEquals("yours", spawned.getFirst().get("owner"));
-        assertTrue(game.alerts().contains("title Vanquisher!"));
+        assertTrue(game.alerts().contains("card Vanquisher: You spawned it"));
         assertEquals(2, shapes().size());
         var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         var label = assertInstanceOf(Shape.Label.class, shapes().getLast());

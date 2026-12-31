@@ -242,7 +242,7 @@ public final class Lottery implements Feature {
         long stamp = lottery.roll.day() + 1;
         if (tracker.total("pending") == stamp && tracker.total("announced") != stamp) {
             tracker.replace("announced", stamp);
-            alerts.line("Lottery: " + lottery.roll.text(), 3);
+            alerts.asked("Lottery: " + lottery.roll.text(), 3);
         }
     }
 }
