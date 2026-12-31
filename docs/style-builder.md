@@ -54,7 +54,7 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 3. **How much to show**, for a new player only: Minimal, Balanced or Everything ([settings-presets.md](settings-presets.md)).
    Everything is on already, and Next writes nothing. New means the setup was never seen here and the preset is Everything;
    whoever opens the tour again to change their style is not asked. It is no part of a look or a code.
-4. **All set.** The whole sample lit, a button to the HUD editor, **Save or share it** (section 9), and
+4. **All set.** The whole sample lit, a button to the HUD editor, **Outlines and names** (`/sbu marks`), **Save or share it** (section 9), and
    the three commands.
 
 **The three presets** (`presets/appearance.json`), paired from Marc's review rounds 8 to 14:

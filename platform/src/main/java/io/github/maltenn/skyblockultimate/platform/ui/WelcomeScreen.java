@@ -755,6 +755,8 @@ public final class WelcomeScreen extends SheetScreen {
             }
         });
         y += 24;
+        button(out, theme, "Outlines and names", "marks", new Rect(x, y, w, 20), false, () -> SettingsScreen.openMarks(this));
+        y += 24;
         button(out, theme, "Save or share it", "styles", new Rect(x, y, w, 20), false, this::styles);
         y += 32;
         // The cards have a button above, so their command is the one a small window leaves out.
