@@ -82,6 +82,11 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> marks;
 
+    /** Opens the choices for marks in the world, then goes back to that screen. */
+    static void openMarks(net.minecraft.client.gui.screens.Screen back) {
+        if (marks != null) marks.accept(() -> back);
+    }
+
     /** What opens the list of recent alerts; it gets the screen to go back to. */
     public static void installRecent(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
         recent = opener;

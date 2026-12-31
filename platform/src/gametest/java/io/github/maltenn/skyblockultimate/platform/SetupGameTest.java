@@ -307,6 +307,11 @@ final class SetupGameTest {
         click(tour(t -> t.hitRect("Finish")));
         shot("done-overhaul");
         check.accept("setup: Finish goes to the last page", tour(t -> t.part().equals("done")));
+        click(tour(t -> t.hitRect("Outlines and names")));
+        check.accept("setup: the last page opens the marks", context.computeOnClient(client ->
+                client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.MarksScreen) && !HudHost.staged());
+        key(InputConstants.KEY_ESCAPE);
+        check.accept("setup: Escape there leads back to the last page", tour(t -> t.part().equals("done")) && HudHost.staged());
         click(tour(t -> t.hitRect("Play")));
         check.accept("setup: back to exactly Overhaul after the resets",
                 "overhaul".equals(context.computeOnClient(client -> Looks.current(mod.kernel().settings()))));
