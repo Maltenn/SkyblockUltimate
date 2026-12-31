@@ -81,7 +81,7 @@ public sealed interface Element {
      * @param names whether this row only names the columns below it
      */
     record Columns(Element label, List<Text> cells, boolean names) implements Element {
-        public static final int MOST = 4;
+        public static final int MOST = 5;
 
         public Columns {
             Objects.requireNonNull(label);

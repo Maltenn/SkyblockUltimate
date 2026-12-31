@@ -10,7 +10,12 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.StringJoiner;
 
+/**
+ * {@code fights_} counts every timed fight. The times have keys of their own since 2026-12-30: before, a fight ran
+ * from the sidebar's line to the kill message, about two seconds too long, so the old times are not compared.
+ */
 record FightRecords(Tracker tracker) {
+    private static final String BEST = "boss_best_", TIMED = "boss_timed_", MILLIS = "boss_ms_";
     private static final long LIMIT = 30 * 60_000L;
 
     enum Kind { FIRST, RECORD, SLOWER, PARTIAL }
@@ -35,7 +40,7 @@ record FightRecords(Tracker tracker) {
     }
 
     Optional<Best> best(Tier tier) {
-        return tracker.label("best_" + suffix(tier)).flatMap(Best::parse);
+        return tracker.label(BEST + suffix(tier)).flatMap(Best::parse);
     }
 
     long fights(Tier tier) {
@@ -43,8 +48,8 @@ record FightRecords(Tracker tracker) {
     }
 
     double average(Tier tier) {
-        long count = fights(tier);
-        return count == 0 ? 0 : tracker.total("fight_ms_" + suffix(tier)) / count;
+        double count = tracker.total(TIMED + suffix(tier));
+        return count <= 0 ? 0 : tracker.total(MILLIS + suffix(tier)) / count;
     }
 
     Outcome record(Fight fight, long epochMillis) {
@@ -56,20 +61,38 @@ record FightRecords(Tracker tracker) {
         }
         String key = suffix(tier);
         tracker.add("fights_" + key, 1);
-        tracker.add("fight_ms_" + key, ms);
+        tracker.add(TIMED + key, 1);
+        tracker.add(MILLIS + key, ms);
         long gap = previous.map(old -> ms - old.millis()).orElse(0L);
         if (previous.isPresent() && gap >= 0) return new Outcome(Kind.SLOWER, previous, gap);
-        tracker.setLabel("best_" + key, ms + ";" + epochMillis);
+        tracker.setLabel(BEST + key, ms + ";" + epochMillis);
         return new Outcome(previous.isEmpty() ? Kind.FIRST : Kind.RECORD, previous, gap);
     }
 
-    /** Forgets the best time, and the fights the average is made from. */
+    /** The fastest whole quest, from its start to the kill, in whole seconds: both ends are chat lines. */
+    Optional<Best> bestQuest(Tier tier) {
+        return tracker.label("best_quest_" + suffix(tier)).flatMap(Best::parse);
+    }
+
+    Outcome recordQuest(Tier tier, long millis, long epochMillis) {
+        var previous = bestQuest(tier);
+        long ms = millis / 1000 * 1000;
+        if (ms <= 0 || ms > LIMIT) return new Outcome(Kind.PARTIAL, previous, 0);
+        long gap = previous.map(old -> ms - old.millis()).orElse(0L);
+        if (previous.isPresent() && gap >= 0) return new Outcome(Kind.SLOWER, previous, gap);
+        tracker.setLabel("best_quest_" + suffix(tier), ms + ";" + epochMillis);
+        return new Outcome(previous.isEmpty() ? Kind.FIRST : Kind.RECORD, previous, gap);
+    }
+
+    /** Forgets the best times, and the fights the average is made from. */
     boolean forget(Tier tier) {
-        if (best(tier).isEmpty() && fights(tier) == 0) return false;
+        if (best(tier).isEmpty() && bestQuest(tier).isEmpty() && fights(tier) == 0) return false;
         String key = suffix(tier);
-        tracker.removeLabel("best_" + key);
+        tracker.removeLabel(BEST + key);
+        tracker.removeLabel("best_quest_" + key);
         tracker.replace("fights_" + key, 0);
-        tracker.replace("fight_ms_" + key, 0);
+        tracker.replace(TIMED + key, 0);
+        tracker.replace(MILLIS + key, 0);
         return true;
     }
 
@@ -78,14 +101,15 @@ record FightRecords(Tracker tracker) {
         var result = new ArrayList<String>();
         for (var line : SlayerLevels.values()) {
             for (int n = line.maxTier(); n > 0; n--) {
-                if (best(new Tier(line, n)).isPresent()) result.add(name(line) + " " + n);
+                var tier = new Tier(line, n);
+                if (best(tier).isPresent() || bestQuest(tier).isPresent()) result.add(name(line) + " " + n);
             }
         }
         return result;
     }
 
     static String name(SlayerLevels line) {
-        return line.boss.substring(0, line.boss.indexOf(' ')).toLowerCase(Locale.ROOT);
+        return line.shortName().toLowerCase(Locale.ROOT);
     }
 
     String summary() {
@@ -93,7 +117,7 @@ record FightRecords(Tracker tracker) {
         for (var line : SlayerLevels.values()) {
             for (int n = line.maxTier(); n > 0; n--) {
                 Tier tier = new Tier(line, n);
-                best(tier).ifPresent(b -> result.add(line.boss.substring(0, line.boss.indexOf(' '))
+                best(tier).ifPresent(b -> result.add(line.shortName()
                         + " " + tier.roman() + " " + time(b.millis())));
             }
         }
