@@ -613,6 +613,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-sack-key | One key to sack and fetch what you point at | SH/SO | missing | med | S | done | #1406, `items.sack_key`. |
 | item-supercraft-loss | Warns before Supercraft loses coins | SO | missing | med | S | done | #1406, `items.supercraft_loss`. Needs a recording: the Supercraft lore. |
 | item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
+| item-crafts-pay | Recipes by profit after tax, limited by what sells a day; Forge by the hour | own | missing | med | M | done | PR #TBD (#1714), `@profit` in `items.recipe_book`. No new game text. "Buy a finished copy" was looked at and left out: our prices do not count upgraded listings. |
 | item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
 | item-pet-score | Pet Score: what is left to the next Magic Find | own | missing | med | M | done | #1490, in `items.kat_upgrade` (`score`). |
 | pet-real-price | Kat with materials or buy it, the cheapest set of steps to the next Pet Score reward, level 100 offers beside Fann | own | missing | med | M | done | PR #1645 (#1644), in `items.kat_upgrade` and the Fann card. From the pets guide of PR #1643. Not checked live. |

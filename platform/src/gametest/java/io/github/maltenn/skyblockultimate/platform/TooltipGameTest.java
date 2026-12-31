@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -445,6 +446,29 @@ final class TooltipGameTest {
             var make = type.getDeclaredConstructor(Map.class, Map.class, Optional.class);
             make.setAccessible(true);
             return make.newInstance(Map.copyOf(prices), Map.of(), Optional.empty());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("The Bazaar table changed shape", e);
+        }
+    }
+
+    /** A Bazaar with orders on both sides: item, best offer, best order, and how many are bought and sold a day at once. */
+    static void market(SkyblockUltimateClient mod, String... rows) {
+        var products = new StringBuilder("{\"lastUpdated\":").append(System.currentTimeMillis()).append(",\"products\":{");
+        for (String row : rows) {
+            String[] part = row.split(" ");
+            if (products.charAt(products.length() - 1) == '}') products.append(',');
+            products.append(String.format(Locale.ROOT, "\"%1$s\":{\"product_id\":\"%1$s\","
+                    + "\"buy_summary\":[{\"amount\":71680,\"pricePerUnit\":%2$s,\"orders\":4}],"
+                    + "\"sell_summary\":[{\"amount\":71680,\"pricePerUnit\":%3$s,\"orders\":4}],"
+                    + "\"quick_status\":{\"buyMovingWeek\":%4$d,\"sellMovingWeek\":%5$d}}",
+                    part[0], part[1], part[2], 7 * Long.parseLong(part[3]), 7 * Long.parseLong(part[4])));
+        }
+        try {
+            var read = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables")
+                    .getDeclaredMethod("bazaarTable", byte[].class);
+            read.setAccessible(true);
+            install(mod.kernel().services().get(Prices.class), "bazaar",
+                    read.invoke(null, (Object) products.append("}}").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar table changed shape", e);
         }

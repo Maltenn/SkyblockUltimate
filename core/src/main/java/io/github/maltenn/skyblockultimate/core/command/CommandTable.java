@@ -239,7 +239,8 @@ public final class CommandTable {
                     .form("<item>", "Its recipes", "aspect of the end")
                     .form("uses:<item>", "What it is needed for", "uses:diamond")
                     .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill")
-                    .form("@now", "What you can craft now"),
+                    .form("@now", "What you can craft now")
+                    .form("@profit", "Crafts that earn coins, @profit @forge for the Forge"),
             cmd("ap", Group.FIND, "What gives you more Accessory Power").also("mp", "accessories", "talismans", "magical power")
                     .needs("items.accessories", SKYBLOCK)
                     .form("", "Every accessory and upgrade, best value first"),

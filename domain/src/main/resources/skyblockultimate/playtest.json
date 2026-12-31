@@ -13199,12 +13199,14 @@
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
             "Click Add to shopping list and check the list",
-            "Type zealot in the box above the menu and open a mob"
+            "Type zealot in the box above the menu and open a mob",
+            "Run /sbu recipe @profit, compare two with the Bazaar"
           ],
           "judge": [
             "Check cost and net profit. Unknown prices show ?",
             "Readiness agrees with inventory and sacks",
-            "Back restores Hyperion. The list gains one Hyperion"
+            "Back restores Hyperion. The list gains one Hyperion",
+            "Crafts that pay: cost, price and unlock are right"
           ],
           "features": [
             "item-recipes"
