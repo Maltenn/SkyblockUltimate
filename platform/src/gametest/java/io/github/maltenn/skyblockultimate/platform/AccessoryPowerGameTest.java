@@ -60,8 +60,7 @@ final class AccessoryPowerGameTest {
         context.waitTicks(8);
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(4);
-        int offers = rows(); // 17 with the test's own prices; it was measured with live ones before
-        check.accept("the button opens the page (" + offers + " rows)", offers >= 15);
+        check.accept("the button opens the page", rows() >= 15);
         shot("accessory-power");
         for (String id : pick()) {
             context.runOnClient(c -> page(c).pick(id));
