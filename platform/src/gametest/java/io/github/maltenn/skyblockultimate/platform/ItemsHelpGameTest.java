@@ -187,6 +187,13 @@ final class ItemsHelpGameTest {
         context.getInput().pressKey(options -> options.keyUse);
         context.waitTicks(3);
         context.runOnClient(c -> watch.close());
+        // Left standing, the chest was in the way of the drops of a later section.
+        world.getServer().runOnServer(server -> {
+            var level = server.getPlayerList().getPlayers().getFirst().level();
+            var made = level.getEntity(stand);
+            level.removeBlock(made.blockPosition().north(), false);
+            made.discard();
+        });
         check.accept("a right click on a minion names the chest beside it " + seen,
                 !seen.isEmpty() && seen.getFirst().beside().getFirst().equals("minecraft:chest"));
         var menu = new SimpleContainer(54);
