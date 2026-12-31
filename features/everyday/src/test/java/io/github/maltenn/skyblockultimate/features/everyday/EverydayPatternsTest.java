@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.CollectionMenuPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.LevelTasksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;

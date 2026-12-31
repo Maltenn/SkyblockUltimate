@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -285,12 +286,100 @@ class CollectionTiersTest {
         close();
     }
 
-    private String panel() {
+    private static final String FOODS = "Tasks ➜ Consumables";
+
+    @Test void recordedFoodIconsRankByRemainingCostPerXp() {
+        game.kernel().settings().set(LevelTasks.ROWS, 20L);
+        game.prices().bazaar("VERY_MOLDY_BREAD", 100, 1).bazaar("REAPER_PEPPER", 5_000, 1)
+                .bazaar("METAPHYSICAL_SERUM", 1, 1).bazaar("BRAIN_FOOD", 1, 1)
+                .lowestBin("MOBY_DUCK_COLLECTOR_EDITION", 50_000_000)
+                .averageBin("MOBY_DUCK_COLLECTOR_EDITION", 400, 450)
+                .bazaarBook("VERY_MOLDY_BREAD", new BazaarBook(List.of(), List.of(
+                        new BazaarBook.Level(100, 2, 1), new BazaarBook.Level(200, 3, 1)), 0, 0, now));
+        open(FOODS);
+        var icons = LevelTasksRead.foods(game.kernel().services().get(SkyblockState.class).menu().orElseThrow());
+        assertEquals(21, icons.size());
+        String wide = panel();
+        assertTrue(wide.contains("192") && wide.contains("Next page not read"), wide);
+        assertFalse(wide.contains("Serum") || wide.contains("Brain Food"), wide);
+        assertTrue(wide.contains("800") && wide.contains("80") && wide.contains("450") && wide.contains("90"), wide);
+        int bread = wide.indexOf("Very Moldy Bread");
+        int duck = wide.indexOf("Moby-Duck");
+        int pepper = wide.indexOf("Reaper Peppers");
+        assertTrue(bread >= 0 && bread < duck && duck < pepper && pepper < wide.indexOf("No price"), wide);
+        String narrow = panel(120);
+        assertTrue(narrow.contains("Very Moldy Bread") && narrow.contains("×5") && narrow.contains("800")
+                && narrow.contains("Coins/XP") && narrow.contains("No price"), narrow);
+        game.prices().bazaar("REAPER_PEPPER", 10, 1);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        String changed = panel();
+        assertTrue(changed.indexOf("Reaper Peppers") < changed.indexOf("Very Moldy Bread"), changed);
+    }
+
+    @Test void noMarketKeepsTheRecordedXpList() {
+        open(FOODS);
+        String original = panel();
+        assertTrue(original.contains("+50") && !original.contains("Coins/XP"), original);
+        game.prices().bazaar("REAPER_PEPPER", 100, 1).valuation(Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertEquals(original, panel());
+        game.prices().valuation(Valuation.MARKET).bazaarUpdated(Instant.EPOCH).binUpdated(Instant.EPOCH);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(original, panel());
+    }
+
+    @Test void cheaperRecipeUsesTheIconIdAndAnotherCategoryKeepsXp() {
+        game.prices().bazaar("ENCHANTED_SAND", 900, 1).bazaar("SAND", 1, 1);
+        game.accept(new Facts.MenuOpened(87, GameText.of(FOODS), 45));
+        // A synthetic future food with a real recipe and no matching name in the item catalogue.
+        game.accept(new Facts.MenuContents(87, List.of(new SlotItem(10, "minecraft:player_head", "ENCHANTED_SAND", 1,
+                GameText.of("Sandwich"), List.of(GameText.of("Gain +2 XP for consuming the Very"),
+                GameText.of("     6/10 XP"))))));
+        String recipe = panel(120);
+        assertTrue(recipe.contains("Craft") && recipe.contains("×2") && recipe.contains("320"), recipe);
+        open("Tasks ➜ Core");
+        assertTrue(panel().contains("XP left") && !panel().contains("Sandwich"), panel());
+    }
+
+    private void secondPage() {
+        game.accept(new Facts.MenuOpened(88, GameText.of("Another title"), 45));
+        game.accept(new Facts.MenuContents(88, List.of(new SlotItem(10, "minecraft:player_head", "NEW_FOOD", 1,
+                GameText.of("New food"), List.of(GameText.of("Gain +5 XP per Brain Food consumed."),
+                GameText.of("     11/25 XP"), GameText.of("This task can be completed 5 times!"))))));
+    }
+
+    @Test void partialFoodAndUnknownPageTitleOnlyWithinOneVisit() {
+        game.prices().bazaar("NEW_FOOD", 14, 1).bazaar("REAPER_PEPPER", 1000, 1);
+        open(FOODS);
+        secondPage();
+        String both = panel();
+        assertTrue(both.contains("New food") && both.contains("×3") && both.contains("42")
+                && both.contains("Reaper Peppers") && !both.contains("Next page not read"), both);
+        open(FOODS);
+        assertEquals(both, panel());
+        open("Ways to Level Up");
+        assertTrue(panel().contains("Bestiary Progress") && !panel().contains("Coins/XP"), panel());
+        open(FOODS);
+        assertFalse(panel().contains("New food"));
+        secondPage();
+        game.accept(new Facts.MenuClosed(88));
+        open(FOODS);
+        assertFalse(panel().contains("New food"));
+        secondPage();
+        game.warp("mini2", "hub", "Apple", APPLE);
+        open(FOODS);
+        assertTrue(panel().contains("Next page not read") && !panel().contains("New food"), panel());
+    }
+
+    private String panel() { return panel(Float.POSITIVE_INFINITY); }
+
+    private String panel(float width) {
         var panels = game.services().menuPanels();
         var menu = game.kernel().services().get(SkyblockState.class).menu();
-        panels.update(new MenuContents(menu, List.of()), io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN,
+        var size = panels.update(new MenuContents(menu, List.of()), io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN,
                 new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(
-                        new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()));
+                        new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()), width);
+        assertTrue(size.width() <= width, size.toString());
         var canvas = new io.github.maltenn.skyblockultimate.core.ui.TextCanvas(300, 200);
         panels.drawList().replay(canvas);
         return canvas.toString();

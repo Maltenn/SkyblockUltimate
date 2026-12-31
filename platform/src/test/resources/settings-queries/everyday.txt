@@ -177,6 +177,7 @@ share to party > everyday.share
 skill xp > everyday.skill_tracker
 skyblock xp left > everyday.level_tasks
 ways to level up > everyday.level_tasks
+cheapest food xp > everyday.level_tasks
 xp per hour > everyday.skill_tracker
 farming level time > everyday.skill_tracker
 level instead of xp bar > everyday.skyblock_level_bar

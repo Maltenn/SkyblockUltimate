@@ -2659,6 +2659,18 @@ Beside **Ways to Level Up** and its category pages, one list of the tasks with t
 These are Hypixel's own numbers. Tasks without a maximum have none. If that menu's
 **Hide Progress Bars** button leaves the numbers out (not recorded), the list stays away. `rows` (8) sets its length.
 
+On **Tasks ➜ Consumables**, the cheapest SkyBlock XP comes first. Each row gives the food, how many more to eat,
+their total cost and coins per remaining XP. The header counts the whole category. **Next page not read** means
+the ranking covers only the icons seen so far. Turn the page to compare both lists. Returning to Ways to Level Up,
+closing the menu or warping forgets the visit.
+
+The icon supplies the item ID, XP per use and progress. Divide the remaining XP by the gain and round up.
+Bazaar totals walk the sell offers when they cover the order, otherwise they use instant buy times quantity.
+Auctions use the usual BIN safeguard against an inflated listing. **Craft** marks a cheaper recipe estimate.
+**No price** comes last. With no usable quotes, or on Ironman, Stranded or Bingo, the usual XP list stays.
+Bazaar prices expire after one hour and auction prices after twelve. The first page is recorded (2026-12-14).
+Check the second page title, menu transition and partly eaten progress live.
+
 ## Griffin pet check (#400)
 
 `everyday.griffin_check` is on by default in the Hub. Legendary is the default target because
