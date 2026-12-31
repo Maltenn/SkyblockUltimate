@@ -1473,6 +1473,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 }
                 rects.put(NEWS, news);
             }
+            if (news != null && !asleep.contains(NEWS)) {
+                CardFlow.clearNews(rects, free, asleep, NEWS, screen);
+            }
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts

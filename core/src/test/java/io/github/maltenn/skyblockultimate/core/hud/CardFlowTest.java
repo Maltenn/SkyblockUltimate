@@ -50,6 +50,19 @@ class CardFlowTest {
     }
 
     @Test
+    void aWideBannerStepsAsideForNews() {
+        Rect screen = new Rect(0, 0, 455, 256);
+        Rect news = new Rect(306, 8, 142, 44);
+        Map<Id, Rect> rects = new java.util.HashMap<>(Map.of(A, new Rect(111, 24, 232, 80), B, news, C, new Rect(310, 8, 140, 60)));
+        CardFlow.clearNews(rects, Set.of(A, C), Set.of(), B, screen);
+        assertEquals(new Rect(70, 24, 232, 80), rects.get(A));
+        assertEquals(new Rect(310, 56, 140, 60), rects.get(C), "too far to the side: below the news");
+        rects.put(A, new Rect(111, 24, 232, 80));
+        CardFlow.clearNews(rects, Set.of(), Set.of(), B, screen);
+        assertEquals(111, rects.get(A).x(), "a card the player put there stays");
+    }
+
+    @Test
     void defaultsOnTheSameCornerStackAndLineUp() {
         card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         card(B, 50, 20, Placement.screen(Anchor.TOP_LEFT, 8, 8));
