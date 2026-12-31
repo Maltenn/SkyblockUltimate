@@ -67,7 +67,23 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 - Pet skills: Wisps gain no skill XP, so their missing rows are right.
 - Read without a fault: Safari, its visits and encounters, capsules, critters; what #1599, #1601, #1613 and #1623 had left unread, without the setup
   tour's own drawing (`TourStage`, `MotionShow`, `Confetti`); #1718, #1723, #1724; later changes of #1670, #1691, #1701, #1702, #1704, #1705, #1708.
-- Next: puzzles and the menu helpers.
+
+## Round 6, 2026-12-31
+
+The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does not run: it counts every byte.
+
+| What | Bytes before | Bytes now | Why |
+| --- | --- | --- | --- |
+| Fusion Box, each changed icon | 34,560 | 17,216 | The list of possible fusions made two lists for each of 69 recipes, also without a single shard |
+| A soul found | 37,430 | under 36,000 | One text for each missing soul, joined afterwards |
+| Tree timers on Galatea | 3,784 | under 3,600 | An iterator per tree with each reading of the name tags |
+
+- With every shard owned the list of fusions takes 144 KB instead of 693 KB. Old and new code gave the same 253,507 fusions for 2,000 random boxes.
+- Still 1 to 4% over in that mode only: Fusion Box, confirm fusion, attributes, starred mobs in the dragon fight, a Diana item in the hand
+  (eight features together). The menu panels of the terminals and the forest tree are over by more; they belong to the visual overhaul.
+- Read without a fault: all of #1729 (lost items, Autopet rules, stat caps, the possessed wolf); Three Weirdos, Tic-Tac-Toe, Blaze;
+  Chronomatron, Ultrasequencer, Superpairs, Harp; the terminals' boards and answers, Simon Says' sequence and grid.
+- Next: Water Board, Boulder, Ice Fill, Silverfish, Teleport Maze and Creeper Beams; Quiz; the anvil, Brewing Stand and Supercraft helpers.
 
 ## Game test
 

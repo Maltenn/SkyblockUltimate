@@ -425,6 +425,23 @@ Read the last one before picking up anything the other side started.
   code and never enters this repository. One key press of the leader sends one `/party invite`, nothing invites, accepts or kicks by itself ([backend.md](docs/backend.md#party-finder-live-2026-12-30-issue-100)).
   A new activity also goes into `tools/discord/src/backend-admin.js`.
 
+- **From the notes of December 30 and 31:**
+  - F3 is our board ([f3.md](docs/design/f3.md)): what we draw at a screen edge asks `DebugView.covers`; never list lines of other mods.
+  - Autopet ([how](docs/everyday.md#autopet-rules-everydaypet_checkrules)): a trigger no recording has is never judged; a new one goes into `AutopetPatterns` and `Rule.known()`. `OwnedPets` says a pet is missing only after every page was read.
+  - `/sbu doubles`: a new, renamed or removed feature that SkyHanni, Skyblocker or SBO has too changes its row in `overlaps.tsv` ([how](docs/other-mods.md)). The old item look is left to Detexturify and PackDisabler.
+  - Crimson quests: a new need is a step in `QuestNeeds`, a place a row in `tools/combat/build_quest_spots.py`. The profile line comes seconds after the first tab list: what began before it survives the reload.
+  - One place per question: where an item lies `StoragePlaces` or `KitFinder`; what became of it `LostSearch`; where to get it `MaterialWays` (`gather.tsv`); which island chest is open `OpenChest`; what the Museum misses `MuseumReading`; a chance with Magic Find `DropOdds`; Magic Find `MagicFind.READING`; what a day's amount costs `SkillMarket`; what opens a recipe `CraftNeeds`; what a minion makes `MinionYield`; gains and losses of gear `UpgradeWorth.changes`; stat caps `StatReading.caps`; Fishing Speed caps `FishingCaps`; more damage `DamagePlan.Builder`; an armor color `PieceColor` and `ColorDistance`.
+  - A menu that keeps items on pages or in sets goes into `LostPlace.KEEPS`, or what is put there counts as lost. Never save a menu title: it can hold a player's name. Only the first `InventorySnapshot` after a menu closed says what the player has.
+  - Rates per hour use `PayClock` where gains lie over 3 minutes apart; a new money counter goes into `Earnings.SOURCES` and `PayActivity`, or `Earnings.ASIDE`.
+  - Buying costs `CraftCost.typical`, selling brings `CraftCost.usual`. Our Auction House data are listings, not sales: never rank by them as a sale. Advice that cannot be undone needs a known price, else "Your call"; a page with prices says when they are missing or old.
+  - Clean out: a new reason to keep goes into `CleanReserved`. Dyes come from `tools/dyes/build_dyes.py`. Default key V belongs to the item comparison.
+  - No table in the jar comes from hypixelskyblock.minecraft.wiki ([data-sources.md](docs/research/data-sources.md)); an unproven value is an `unknown` row.
+  - `everyday.game_language`: translate at the last step through `GlossaryHook`, match and search the English text ([languages.md](docs/languages.md)).
+  - `mayor.perk.*.active` has no value while nobody knows the mayor: `orElse(true)` keeps a feature running.
+  - A name tag stays about a second at 0 health after its body, with an id of its own: no new mob. A clue about a special mob counts only at one in the player's sight.
+  - Say it once ([quiet-screen.md](docs/quiet-screen.md#say-it-once-1703)): no card with sample numbers (`Element.EMPTY`, samples in `.preview`), no chat line for what a card on screen says (`Hud.switchedOn`), a grind's notices once (`ChatAlerts.routine`), one beam at a time.
+  - Tests: a new activity gets a scene in the game test section `in_play`; pictures of boxes and beams use `SbuClientGameTest.frameShot`; a test that moves the player puts them back; work in `bench` needs an entry in `Budget`; a new reader of `SackCounts` or `EquipmentReading` is named in the reader lists of their tests.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
