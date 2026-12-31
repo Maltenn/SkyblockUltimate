@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.SkillPlans.Mix;
 import io.github.maltenn.skyblockultimate.features.items.SkillPlans.Plan;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -48,6 +49,7 @@ final class SkillPage implements RankedPage {
         Prices prices();
         Recipes recipes();
         Settings settings();
+        Instant now();
     }
 
     private final Source source;
@@ -170,7 +172,11 @@ final class SkillPage implements RankedPage {
     @Override
     public List<Element> summary() {
         read();
-        return shown.isEmpty() && left > 0 ? List.of(Ui.hint("Nothing found at today's prices")) : List.of();
+        if (left <= 0) return List.of();
+        var old = FairPrice.bazaarNote(source.prices(), source.now());
+        if (old.isPresent()) return List.of(Ui.hint(old.get()));
+        return !shown.isEmpty() ? List.of() : List.of(Ui.hint(!plans.market.npc && source.prices().bazaarUpdated().isEmpty()
+                ? "No Bazaar prices yet" : "Nothing found at today's prices"));
     }
 
     @Override

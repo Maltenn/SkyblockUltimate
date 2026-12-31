@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -48,6 +49,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * {@code /sbu clean}: everything the mod remembers the player owns, with what to do about each and why. What it knows
@@ -383,5 +385,15 @@ public final class CleanOut implements Feature {
     boolean coop() { return values.get(SkyblockValues.COOP).orElse(false); }
     long now() { return clock.millis(); }
     long old() { return StorageBrowser.stale(settings); }
+
+    /** What makes the sums less than certain: prices that are missing or old. Nothing on Ironman, which sells to NPCs. */
+    List<String> priceNotes() {
+        if (prices.valuation() == Valuation.NPC) return List.of();
+        if (prices.bazaarUpdated().isEmpty() && prices.lowestBinUpdated().isEmpty()
+                && lines.stream().allMatch(line -> line.verdict.coins() <= 0)) return List.of("No prices yet");
+        return Stream.of(FairPrice.bazaarNote(prices, clock.instant()), FairPrice.ageNote(prices, clock.instant()))
+                .flatMap(Optional::stream).toList();
+    }
+
     int neverOpened() { return store.unseen().size(); }
 }

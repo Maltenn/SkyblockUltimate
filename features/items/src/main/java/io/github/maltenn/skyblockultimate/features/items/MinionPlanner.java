@@ -22,6 +22,8 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,6 +50,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
     private Settings settings;
     private Values values;
     private Prices prices;
+    private InstantSource clock;
     private Recipes recipes;
     private Trackers trackers;
     private InventoryQuery inventory;
@@ -60,6 +63,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
+        clock = context.service(InstantSource.class);
         recipes = context.service(Recipes.class);
         trackers = context.service(Trackers.class);
         inventory = context.service(InventoryQuery.class);
@@ -177,6 +181,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
 
     @Override public Prices prices() { return prices; }
     @Override public Settings settings() { return settings; }
+    @Override public Instant now() { return clock.instant(); }
 
     @Override
     public void wiki(String name) {

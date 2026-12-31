@@ -166,6 +166,18 @@ class CleanOutTest {
     }
 
     @Test
+    void saysWhenPricesAreMissingOrOld() {
+        look();
+        assertTrue(page.summary().toString().contains("No prices yet"), page.summary().toString());
+        store(coal(64));
+        look();
+        assertFalse(page.summary().toString().contains("No prices yet"), page.summary().toString());
+        game.prices().bazaarUpdated(Instant.ofEpochMilli(now - 5 * 3_600_000)).binUpdated(Instant.ofEpochMilli(now - 3 * DAY));
+        String text = page.summary().toString();
+        assertTrue(text.contains("Bazaar prices 5h old") && text.contains("Auction prices 3d old"), text);
+    }
+
+    @Test
     void thePlayersWordHoldsPerProfileAndAfterAWarp() {
         store(SWORD, coal(64));
         settings().set(CleanOut.MIN_VALUE, 0L);

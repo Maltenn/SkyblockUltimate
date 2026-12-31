@@ -65,6 +65,17 @@ class SkillBuyerTest {
                 List.of(new Level(buy, week, 1)), week, week, Instant.EPOCH));
     }
 
+    @Test
+    void saysWhenPricesAreMissingOrOld() {
+        game.prices().bazaarUpdated(Instant.EPOCH.minusSeconds(3 * 3600));
+        open("Alchemy", 50);
+        assertTrue(page.summary().toString().contains("Bazaar prices 3h old"), page.summary().toString());
+        game.prices().bazaarUpdated(Instant.EPOCH.minusSeconds(400L * 86_400));
+        assertTrue(page.summary().toString().contains("Bazaar prices 400d old"), page.summary().toString());
+        game.prices().bazaarUpdated(Instant.EPOCH);
+        assertTrue(page.summary().isEmpty());
+    }
+
     private void open(String skill, int level) {
         assertTrue(game.session().values().get(LevelBuyer.BUYER).orElseThrow().open(skill, level, () -> xp));
     }
