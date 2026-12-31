@@ -131,7 +131,7 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - What a loot or a sale brings is `worthOf`, `valueOf` or `usualBin`; `lowestBin` is for what buying one costs today.
 - Searched through the whole mod without a find: settings nobody reads, values that are read but never filled, one id with two types or two
   defaults, copies of an on/off setting with another default than its feature, triggers that are listened to but unknown.
-- Read without a fault: #1746, #1750, #1751; Masks and Phoenix, area bosses, End Stone Protector, Crystal Nucleus, goblins, the chocolate shop, Bits,
+- Read without a fault: #1740, #1746, #1750, #1751; Masks and Phoenix, area bosses, End Stone Protector, Crystal Nucleus, goblins, the chocolate shop, Bits,
   Frozen Treasure, sack watch, dragon profit.
 
 ## Game test
