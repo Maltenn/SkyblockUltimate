@@ -115,9 +115,9 @@ final class SkillPage implements RankedPage {
                     money(mix.net()), each(mix.net() / mix.xp()), State.READY, "Best first"));
         }
         group(all, open.and(soon).and(Plan::sure), "Best first", BEST);
-        group(all, open.and(soon).and(plan -> !plan.sure()), "Only one source for the price", OTHER);
-        group(all, open.and(plan -> plan.known() && plan.days() > SkillPlans.WEEK), "Takes over a week", OTHER);
-        group(all, open.and(plan -> !plan.known()), "Sales not known", OTHER);
+        group(all, open.and(plan -> !plan.sure()), alchemy ? "Only one source for the price" : "Craft one first", OTHER);
+        group(all, open.and(plan -> plan.sure() && plan.known() && plan.days() > SkillPlans.WEEK), "Takes over a week", OTHER);
+        group(all, open.and(plan -> plan.sure() && !plan.known()), "Sales not known", OTHER);
         group(all, open.negate(), "Unlock first", OTHER);
     }
 
@@ -241,11 +241,11 @@ final class SkillPage implements RankedPage {
     private void notes(List<Element> body, Plan plan) {
         if (!plan.known()) AccessoryDetails.note(body, "Nobody says how many are traded: buy and sell a few first.");
         if (!alchemy) {
-            AccessoryDetails.note(body, "Craft one first: a few recipes give no Carpentry XP. The grid in your inventory never does.");
+            if (!plan.sure()) AccessoryDetails.note(body, "Nobody has shown yet that gemstones give Carpentry XP: craft one and look.");
             return;
         }
         if (!plan.sure()) {
-            AccessoryDetails.note(body, "Only one wiki gives this price: sell three first. Worth nothing, they would cost you "
+            AccessoryDetails.note(body, "Only one source gives this price: sell three first. Worth nothing, they would cost you "
                     + signed(plan.cost() * plan.runs() - rewards) + ".");
         }
         int more = plan.level() - plan.brew().first();
@@ -279,8 +279,8 @@ final class SkillPage implements RankedPage {
         cookie(body);
         AccessoryDetails.note(body, "You take at most a tenth of what the Bazaar trades of an item each day, and an NPC pays 500M a day.");
         AccessoryDetails.note(body, alchemy ? "Glowstone raises the price of a potion, never its XP. A step takes " + SkillLevelFacts.rule("step_seconds") + " seconds."
-                : "A craft gives " + SkillLevelFacts.rule("carpentry_percent") + "% of what an NPC pays for its ingredients as XP. Left out: more than "
-                + count(SkillPlans.MOST) + " crafts, and items that only sell in the Auction House.");
+                : "A craft gives " + SkillLevelFacts.rule("carpentry_percent") + "% of what an NPC pays for its ingredients as XP,"
+                + " but none in the grid of your inventory. Left out: more than " + count(SkillPlans.MOST) + " crafts, and items that only sell in the Auction House.");
         return body;
     }
 

@@ -15,6 +15,9 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -27,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** {@code /sbu skill alchemy 50}: numbers against known ones, and a small market worked out by hand. */
 class SkillBuyerTest {
     private static final String PROFILE = "00000000-0000-0000-0000-000000000001";
-    private static final String CANE = "ENCHANTED_SUGAR_CANE", COOKIE = "ENCHANTED_COOKIE";
+    private static final String CANE = "ENCHANTED_SUGAR_CANE", GOLD = "ENCHANTED_GOLD_BLOCK";
 
     @TempDir Path folder;
     private ReplayHarness game;
@@ -80,14 +83,15 @@ class SkillBuyerTest {
         page.version();
     }
 
-    /** Minecraft Wiki, Skills: 55,172,425 XP and 17,259,100 coins to 50; the sum of both does not come from our rows. */
+    /** Fandom, Alchemy 623292: 17,259,100 coins to 50 and 1,334,100 to 25. Our rows come from Hypixel. */
     @Test
     void theLevelTableAddsUp() {
         assertEquals(55_172_425, SkillLevelFacts.xp(50));
         assertEquals(17_259_100, SkillLevelFacts.coins(0, 50));
+        assertEquals(1_334_100, SkillLevelFacts.coins(0, 25));
         assertEquals(49, SkillLevelFacts.level(55_172_424));
         assertEquals(50, SkillLevelFacts.level(1e12));
-        assertEquals(20, SkillLevelFacts.BREWS.size());
+        assertEquals(5, SkillLevelFacts.BREWS.size());
     }
 
     /**
@@ -124,64 +128,96 @@ class SkillBuyerTest {
     }
 
     @Test
-    void aPriceOfOneWikiStandsApart() {
-        trade(COOKIE, 100, 90, 1_000_000_000);
-        trade("ENCHANTED_GLOWSTONE_DUST", 1e6, 1e6, 1_000_000_000);
-        trade("ENCHANTED_GLOWSTONE", 1e8, 1e8, 1_000_000_000);
+    void aPriceOfOneSourceStandsApart() {
+        trade(GOLD, 100, 90, 1_000_000_000);
         open("Alchemy", 50);
-        assertEquals("Only one source for the price", row(COOKIE).group());
-        assertEquals(RankedPage.State.UNKNOWN, row(COOKIE).state());
-        assertTrue(details(COOKIE).stream().anyMatch(line -> line.startsWith("Only one wiki gives this price: sell three first.")));
-        assertTrue(row(COOKIE).gain().startsWith("+"), "It would even pay: " + row(COOKIE).gain());
+        assertEquals("Only one source for the price", row(GOLD).group());
+        assertEquals(RankedPage.State.UNKNOWN, row(GOLD).state());
+        assertTrue(details(GOLD).stream().anyMatch(line -> line.startsWith("Only one source gives this price: sell three first.")));
+        assertTrue(row(GOLD).gain().startsWith("+"), "It would even pay: " + row(GOLD).gain());
         assertEquals(CANE, page.start().orElseThrow(), "but what is certain comes first");
     }
 
-    /** 80 Fine Peridot at 12,800 of an NPC each are 1,024,000, of which 3% are 30,720 XP. */
+    /** 160 Enchanted Diamonds, here at 6,400 of an NPC each, are 1,024,000, of which 3% are 30,720 XP. */
     @Test
     void aCraftThatSellsSlowlyTakesItsDays() {
-        String gem = "FLAWLESS_PERIDOT_GEM", fine = "FINE_PERIDOT_GEM";
-        game.prices().npc(fine, 12_800).npc(gem, 1_024_000);
-        trade(fine, 13_000, 12_000, 56_000); // 800 a day for one player: 10 crafts
-        trade(gem, 1_100_000, 1_030_000, 1_000_000);
+        String block = "ENCHANTED_DIAMOND_BLOCK", part = "ENCHANTED_DIAMOND";
+        game.prices().npc(part, 6_400).npc(block, 1_024_000);
+        trade(part, 6_500, 6_000, 112_000); // 1,600 a day for one player: 10 crafts
+        trade(block, 1_100_000, 1_030_000, 1_000_000);
         xp = OptionalDouble.of(SkillLevelFacts.xp(30) - 20 * 30_720 + 1);
         open("Carpentry", 30);
-        has(gem, "Crafts : 20");
-        has(gem, "XP each craft : 30.7k");
-        has(gem, "At daily limits : 2 days");
-        // 20 x (80 x 13,000 - 1,030,000) = 200k lost, 0.33 for each XP.
-        has(gem, "Per XP : 0.33/XP");
-        assertEquals("Best first", row(gem).group());
-        press(gem, "List one day");
-        assertEquals("FINE_PERIDOT_GEM:800", game.kernel().settings().get(ShoppingList.ITEMS));
-        press(gem, "Take off list");
+        has(block, "Crafts : 20");
+        has(block, "XP each craft : 30.7k");
+        has(block, "At daily limits : 2 days");
+        // 20 x (160 x 6,500 - 1,030,000) = 200k lost, 0.33 for each XP.
+        has(block, "Per XP : 0.33/XP");
+        assertEquals("Best first", row(block).group());
+        press(block, "List one day");
+        assertEquals("ENCHANTED_DIAMOND:1600", game.kernel().settings().get(ShoppingList.ITEMS));
+        press(block, "Take off list");
         assertEquals("", game.kernel().settings().get(ShoppingList.ITEMS));
 
-        trade(fine, 13_000, 12_000, 11_200); // two crafts a day
+        trade(part, 6_500, 6_000, 22_400); // two crafts a day
         page.version();
         open("Carpentry", 30);
-        assertEquals("Takes over a week", row(gem).group());
+        assertEquals("Takes over a week", row(block).group());
         game.prices().valuation(Valuation.NPC);
         open("Carpentry", 30);
         assertTrue(page.facts().endsWith("NPC prices"));
         // At an NPC the parts are worth exactly what comes out, and no Bazaar slows it down.
-        has(gem, "Per XP : 0.00/XP");
-        assertEquals("Best first", row(gem).group());
+        has(block, "Per XP : 0.00/XP");
+        assertEquals("Best first", row(block).group());
     }
 
     @Test
     void severalSlowWaysTogetherReachTheGoal() {
-        String[] stones = {"PERIDOT", "CITRINE"};
-        for (String stone : stones) {
-            game.prices().npc("FINE_" + stone + "_GEM", 12_800).npc("FLAWLESS_" + stone + "_GEM", 1_024_000);
-            trade("FINE_" + stone + "_GEM", 13_000, 12_000, 56_000);
-            trade("FLAWLESS_" + stone + "_GEM", 1_100_000, 1_030_000, 1_000_000);
+        for (String part : List.of("ENCHANTED_DIAMOND", "ENCHANTED_EMERALD")) {
+            game.prices().npc(part, 6_400).npc(part + "_BLOCK", 1_024_000);
+            trade(part, 6_500, 6_000, 112_000);
+            trade(part + "_BLOCK", 1_100_000, 1_030_000, 1_000_000);
         }
         xp = OptionalDouble.of(SkillLevelFacts.xp(30) - 100 * 30_720 + 1); // 70 crafts of each fit into a week
         open("Carpentry", 30);
-        assertEquals("Takes over a week", row("FLAWLESS_PERIDOT_GEM").group());
+        assertEquals("Takes over a week", row("ENCHANTED_EMERALD_BLOCK").group());
         assertEquals(SkillPage.MIX, page.start().orElseThrow());
-        has(SkillPage.MIX, "70× Flawless Citrine Gem : 700k");
-        has(SkillPage.MIX, "30× Flawless Peridot Gem : 300k");
+        has(SkillPage.MIX, "70× Enchanted Diamond Block : 700k");
+        has(SkillPage.MIX, "30× Enchanted Emerald Block : 300k");
+    }
+
+    /** A gemstone may give no XP at all, so it never leads, whatever it would earn. */
+    @Test
+    void gemstonesStandApartUntilOneIsCrafted() {
+        game.prices().npc("FINE_PERIDOT_GEM", 12_800).npc("ENCHANTED_DIAMOND", 6_400);
+        trade("FINE_PERIDOT_GEM", 13_000, 12_000, 1_000_000_000);
+        trade("FLAWLESS_PERIDOT_GEM", 1_300_000, 1_200_000, 1_000_000_000);
+        trade("ENCHANTED_DIAMOND", 6_500, 6_000, 1_000_000_000);
+        trade("ENCHANTED_DIAMOND_BLOCK", 1_100_000, 1_030_000, 1_000_000_000);
+        open("Carpentry", 30);
+        var gem = row("FLAWLESS_PERIDOT_GEM");
+        assertEquals("Craft one first", gem.group());
+        assertEquals(RankedPage.State.UNKNOWN, gem.state());
+        assertTrue(gem.gain().startsWith("+"), gem.toString());
+        String hint = "Nobody has shown yet that gemstones give Carpentry XP: craft one and look.";
+        has(gem.id(), hint);
+        assertEquals("ENCHANTED_DIAMOND_BLOCK", page.start().orElseThrow());
+        assertEquals("Best first", row("ENCHANTED_DIAMOND_BLOCK").group());
+        assertFalse(details("ENCHANTED_DIAMOND_BLOCK").contains(hint));
+        assertTrue(page.rows(0).stream().noneMatch(row -> row.id().equals(SkillPage.MIX)));
+    }
+
+    /** What a wiki under a non-commercial licence says never gets back in. */
+    @Test
+    void everyRowNamesAUsableSource() throws Exception {
+        try (var in = new BufferedReader(new InputStreamReader(
+                SkillLevelFacts.class.getResourceAsStream("/data/items/skill_levels.tsv"), StandardCharsets.UTF_8))) {
+            for (String line; (line = in.readLine()) != null;) {
+                if (line.startsWith("#")) continue;
+                String source = line.substring(line.lastIndexOf('\t') + 1);
+                assertTrue(source.matches(line.startsWith("xp\t") ? "Hypixel skills [\\d.]+" : "(NEU \\S+ \\p{XDigit}{8}|Fandom .+ \\d{6}).*"), line);
+                assertFalse(source.matches(".*(MC |Minecraft Wiki|minecraft\\.wiki).*"), line);
+            }
+        }
     }
 
     /** What nobody can buy at once is dearer than the first offer. */

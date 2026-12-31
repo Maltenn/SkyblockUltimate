@@ -52,7 +52,11 @@ final class SkillPlans {
         double each() { return (cost - back) / xp; }
         boolean known() { return !Double.isNaN(day); }
         long days() { return Double.isInfinite(day) ? 1 : (long) Math.ceil(runs / day - 1e-9); }
-        boolean sure() { return brew == null || brew.sure().contains(level); }
+        /** Nobody has shown yet that crafting a gemstone gives Carpentry XP; for a brew, whether two sources give the price. */
+        boolean sure() {
+            return brew == null ? !gem(item) && crafted.keySet().stream().noneMatch(Plan::gem) : brew.sure().contains(level);
+        }
+        private static boolean gem(String id) { return id.endsWith("_GEM"); }
         /** Clicks on Craft, with the parts made first. */
         double clicks() { return runs * (1 + crafted.values().stream().mapToDouble(Double::doubleValue).sum()); }
     }
@@ -218,8 +222,8 @@ final class SkillPlans {
         return Math.ceilDiv(plan.runs(), stands) * steps * SkillLevelFacts.rule("step_seconds");
     }
 
-    /** What the same goal costs with more Wisdom, for the cheapest way. */
+    /** What the same goal costs with more Wisdom, for the cheapest way that is certain. */
     OptionalDouble cheapest(String skill, double xp, double wisdom) {
-        return all(skill, xp, wisdom).stream().filter(p -> p.lock() == null && p.known() && p.days() <= WEEK).mapToDouble(Plan::net).min();
+        return all(skill, xp, wisdom).stream().filter(p -> p.lock() == null && p.sure() && p.known() && p.days() <= WEEK).mapToDouble(Plan::net).min();
     }
 }

@@ -23,7 +23,7 @@ final class SkillLevelFacts {
      * @param xp for each bottle
      * @param first the level it gives without Glowstone
      * @param coins an NPC pays for three bottles of that level and the next ones, NaN when nobody says
-     * @param sure the levels whose price two wikis give
+     * @param sure the levels whose price two sources give
      */
     record Brew(String potion, String ingredient, boolean water, int xp, int first, List<Double> coins, Set<Integer> sure) {}
 

@@ -3571,7 +3571,8 @@ only one day of them when the whole takes longer.
 | Group | What is in it |
 | --- | --- |
 | Best first | Done within a week. **Cheapest mix** leads when several ways together save over 1M coins, or when none does it alone |
-| Only one source for the price | Brews whose NPC price only one wiki gives. Sell three first |
+| Only one source for the price | Alchemy: brews whose NPC price only one source gives. Sell three first |
+| Craft one first | Carpentry: gemstones, because nobody has shown yet that crafting them gives XP. Never in the mix |
 | Takes over a week | At daily limits; what takes over 30 days is left out |
 | Sales not known | No trade figures for a part or for what comes out |
 | Unlock first | The recipe page said that it is locked |
@@ -3580,9 +3581,10 @@ only one day of them when the whole takes longer.
 an NPC shop, and 500M coins that NPCs pay. A day's amount is bought through the offers that are there, not all at the first price, and
 sold into the orders until an NPC pays more. After tax. `items.skill_buyer.buy` counts with buy orders instead.
 
-**The numbers** are in `skill_levels.tsv`, one source per row: XP and coins of each level, 20 brews (XP a bottle, NPC price by level) and
-three rules. The ingredient alone decides the XP; Glowstone only raises the price, so the page picks the level that pays most among those
-two wikis agree on. Carpentry gives 3% of what an NPC pays for the ingredients. Wisdom comes from Equipment and Stats (`menu.skill_buyer.wisdom`)
+**The numbers** are in `skill_levels.tsv`, one source per row, built by `tools/recipes/build_skill_levels.py`: XP and coins of each level from
+Hypixel's `/v2/resources/skyblock/skills`, the wisdom of a Booster Cookie from its lore (NotEnoughUpdates-REPO), and single facts of Fandom for
+five brews and the other rules. The Minecraft Wiki is no source here, because its licence forbids commercial use ([why](research/fusion-list.md)).
+Compared with it once, all 114 values were the same. The ingredient alone decides the XP; Glowstone Dust only raises the price. Carpentry gives 3% of what an NPC pays for the ingredients. Wisdom comes from Equipment and Stats (`menu.skill_buyer.wisdom`)
 once you opened it, or from `items.skill_buyer.wisdom`; with the Cookie Buff known to be off, Your setup weighs a Booster Cookie.
 
 **Checked** (`SkillBuyerTest`) against [skills.md](game/guides/skills.md) and Fandom: 55,172,425 XP and 17,259,100 coins to level 50, 45,000 XP from one
@@ -3592,8 +3594,9 @@ ingredients worth 12,500 coins for level 3, 100.7M for 25 and 1.84B for 50.
 **On Ironman** (NPC prices) materials count at what an NPC would pay. Most crafts then lose nothing, so the fewest clicks lead.
 
 **Left out:** items that only sell in the Auction House, because nothing tells how many sell; more than 5,000 crafts or rounds, which also removes
-the crafts under 4 XP; the Brewing Stand itself. **Live checks pending:** that a Flawless gemstone follows the 3% rule, and the price of Adrenaline from
-Enchanted Cookies.
+the crafts under 4 XP; the Brewing Stand itself; brews without a usable source for XP and price. The one that may matter is Enchanted Cookie
+(Adrenaline). **Live checks pending:** that a Flawless gemstone follows the 3% rule, and XP and NPC price of a brew from an Enchanted Cookie: a
+recording of both brings it back.
 
 ## Minion planner (`/sbu minions`)
 

@@ -1374,7 +1374,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
 | perf-full-bright | Full bright without an effect, on a key | Marc | missing | med | S | done | Asked for by Marc on 2026-12-29, `performance.full_bright`, off by default. Hypixel allows brightness and gamma changes. |
-| qol-skill-buyer | Alchemy and Carpentry levels: brews and crafts by net coins for each XP | own | missing | med | M | done | PR #1708 (#1713), `items.skill_buyer`, `/sbu skill alchemy 50`, no card. Gemstone crafts and the Adrenaline price need a live check. |
+| qol-skill-buyer | Alchemy and Carpentry levels: brews and crafts by net coins for each XP | own | missing | med | M | done | PR #1708 (#1713), `items.skill_buyer`, `/sbu skill alchemy 50`, no card. Gemstone crafts stand apart until a live check; Enchanted Cookie brews are left out until one is recorded. |
 | qol-minion-planner | Every minion ranked by coins a day, payback, skill XP and next slot | own | missing | med | L | done | PR #1708 (#1710), `items.minion_planner`, `/sbu minions`, no card. Second drops of the 0.28 minions need a live check. |
 | qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |
 | qol-sound-list | Your own list of sounds to mute | SH/SS | missing | med | M | done | #1395, `everyday.mute_sounds`, `/sbu mute`. |
