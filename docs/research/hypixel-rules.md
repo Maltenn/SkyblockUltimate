@@ -109,6 +109,7 @@ Hypixel's approval of a backend or a future official route. Features must not as
    Dungeon secrets from our list may not: walls hide their marks, names and lines, also a faint direction.
    The map of the ground behind guide lines (#1612) holds only where a player can stand, without block names, and only leads
    to a place that is known already. It must never draw, list or count what lies around.
+   Evidence follows the same rule as the mark: what happens at a mob behind a wall may not name it either ([example](#the-possessed-wolf-of-sven-tier-v)).
 4. Rules rating per feature, grey features off by default, remote kill switch.
 5. Keyless public endpoints only, cached; no keys; no proxy backend.
 6. Official Mod API implementation, tolerant of shared cooldowns.
@@ -119,3 +120,19 @@ Hypixel's approval of a backend or a future official route. Features must not as
 9. A carry tracker may count for the player, off by default (Marc, 2026-12-28). Hypixel lists boosting as disallowed, so the line
    is: it only counts what the game already shows and keeps notes. It never sends, copies or offers a message, writes no advert or price text, finds no
    customers, and other people's names stay on the PC.
+
+## 6. Single features that were doubted
+
+### The possessed wolf of Sven Tier V
+
+`combat.packmaster`, checked on 2026-12-31 because of a [forum thread of 22 December](https://hypixel.net/threads/can-we-finally-get-a-clear-ruleset-for-what-skyblock-mods-are-allowed-to-do.6185305/)
+(players only, no staff answer). The complaint: mods track the boss while it is invisible, and in phase 2 a player only sees that one wolf acts differently.
+
+**Verdict: tolerated, stays on by default, now only for wolves in sight.** Marc had approved the outline on 2026-12-28.
+
+- It marks a wolf that the game shows, never the boss itself. The mod never reads an invisible body, and a name tag only while the game draws it.
+- Its clues are open to every player: the boss's name tag over a wolf, soul particles, attacks and sounds only a possessed wolf makes. Hypixel wants the wolf to be found: a patch
+  note says some chiefs move differently while possessed "to make it easier to identify them".
+- What was wrong: the mark itself stopped at walls, but the clues did not. A tag, particles or a sound behind a wall could name the wolf on the card, as a value and in a rule. That is fixed.
+- What stays doubtful: the mod is faster than a player who watches. That holds for every solver, and Hypixel has not said where the line is. If staff ever call it out, the kill switch turns it off at once.
+- Not known: whether the tag is drawn at all in phase 2. If it is not, the mod names no wolf there.

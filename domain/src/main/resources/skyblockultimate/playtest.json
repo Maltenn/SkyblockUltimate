@@ -5354,6 +5354,7 @@
           ],
           "judge": [
             "Possessed sits on the right wolf, also below 66%",
+            "No wolf is named while a wall hides it",
             "Boss health and Time left never jump to a wolf",
             "Hit the boss counts the seconds of the tag",
             "Bloodfrenzy matches the tag; note its icons",

@@ -30,6 +30,7 @@ class PackmasterTest {
     private long now = 10_000;
     private ReplayHarness game;
     private Values values;
+    private final OpenView view = new OpenView();
     private String owner = "Me's SLAYER BOSS";
     private String boss = "☠ Packmaster Soul 60M/60M❤";
     private String state = "03:58";
@@ -39,6 +40,7 @@ class PackmasterTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().getFirst());
         values = game.kernel().services().get(Values.class);
+        game.services().setVisibleBlocks(view);
         game.kernel().settings().set(BossHighlight.BOX, true);
         game.services().triggers().listen(Id.of("slayer.packmaster_possessed"), possessed::add);
         game.services().triggers().listen(Id.of("slayer.packmaster_vulnerable"), open::add);
@@ -199,7 +201,7 @@ class PackmasterTest {
 
     @Test
     void soulsAddUpAndAnExplosionRulesOut() {
-        var fight = new PackFight();
+        var fight = new PackFight(box -> true);
         var body = new io.github.maltenn.skyblockultimate.api.world.Box(new Vec3(-.3, 64, -.3), new Vec3(.3, 65, .3));
         var none = java.util.OptionalLong.empty();
         var wolf = new io.github.maltenn.skyblockultimate.api.world.Mob(5, "Explosive Wolf",
@@ -256,8 +258,6 @@ class PackmasterTest {
         setup("Sven Packmaster V");
         read(20, true);
         assertTrue(leads().isEmpty(), "off until asked for");
-        var view = new OpenView();
-        game.services().setVisibleBlocks(view);
         game.kernel().settings().set(BossHighlight.LINE, true);
         read(20, true);
         assertEquals(List.of(20.0), leads());
@@ -269,6 +269,38 @@ class PackmasterTest {
         view.wall = true;
         read(8, false);
         assertTrue(leads().isEmpty(), "not to a wolf behind a wall");
+    }
+
+    /** The name tag, the particles and the attacks of a wolf behind a wall reach the game, not the player's eyes. */
+    @Test
+    void aWolfBehindAWallIsNeitherMarkedNorNamed() {
+        setup("Sven Packmaster V");
+        view.wall = true;
+        read(20, true);
+        read(8, false);
+        for (int i = 0; i < 5; i++) {
+            game.kernel().events().post(new ParticleSent("minecraft:soul", new Vec3(8, 64.5, 0), new Vec3(0, 0, 0), 2, false, now));
+            sound("evoker_fangs.attack", 8);
+            read(8, false);
+        }
+        assertEquals("possessing", values.get(Packmaster.STATE).orElseThrow());
+        assertTrue(values.get(Packmaster.WOLF).isEmpty(), "not on the card and not as a value");
+        assertTrue(marks().isEmpty());
+        assertEquals(List.of(), possessed);
+        view.wall = false;
+        read(8, false);
+        read(8, false);
+        assertEquals("Howling Wolf", values.get(Packmaster.WOLF).orElseThrow());
+        view.wall = true;
+        read(8, false);
+        assertEquals("Howling Wolf", values.get(Packmaster.WOLF).orElseThrow(), "a tree in between for a moment");
+        for (int i = 0; i < 6; i++) read(8, false);
+        assertTrue(values.get(Packmaster.WOLF).isEmpty());
+        assertTrue(marks().isEmpty());
+        view.wall = false;
+        for (int i = 0; i < 2; i++) read(8, false);
+        assertEquals("Howling Wolf", values.get(Packmaster.WOLF).orElseThrow());
+        assertEquals(1, marks().size());
     }
 
     private List<Double> leads() {

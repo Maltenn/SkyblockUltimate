@@ -2776,7 +2776,7 @@ Howling and Explosive Wolf). It sits in one of them, without a body of its own. 
 damage, killing another one hurts you and shields the boss. On your own quest the Slayer card says what to do now:
 
 - **Kill** names the possessed wolf, which also gets a "Possessed" label (and an outline with `combat.boss_highlight.box` on). Never through walls, and no name
-  until the mod is fairly sure.
+  until the mod is fairly sure. A wolf out of your sight is not named anywhere, also not on the card or as a value.
 - **Hit the boss** counts the seconds in which it takes damage, with the protection it has left.
 - **Phase** 1 to 3: it possesses wolves, turns invisible in between from 66%, attacks itself from 33%.
 - **Bloodfrenzy** counts its stacks, also on tiers I to IV if the tag shows them. With an Edible Mace, Shaman Sword or Pooch
@@ -2786,6 +2786,10 @@ damage, killing another one hurts you and shields the boss. On your own quest th
 particles at a wolf and attacks only a possessed wolf makes (Evoker fangs, three quick spits, a teleport) add up. An
 explosion at an Explosive Wolf that has not teleported rules that one out. Old evidence fades within a second, and a wolf that
 the boss only passes does not take over the mark.
+
+**Only what you could see or hear yourself** (2026-12-31, after a forum thread called such marks doubtful, [verdict](research/hypixel-rules.md#the-possessed-wolf-of-sven-tier-v)).
+All of these clues are only taken from a wolf with a clear line from your eyes to its middle or head. What happens at a wolf behind a
+wall counts for nothing, and never for another wolf. The mark lasts one second longer, for a tree in between.
 
 **Settings** under `combat.packmaster`: `mark` on (`combat.boss_highlight.line` adds a line, off), `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
 and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
@@ -2800,7 +2804,7 @@ they no longer count as your boss, so its health and outline stay right.
 
 **Not verified yet.** Names, tag and sound ids come from SkyHanni (WolfSlayerFeatures.kt), the rest from the boss's own item
 text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
-wolf in phase 2, and whether tiers I to IV show the stacks. Use a Wolf Repellent too: its sounds and pitches come from SkyHanni.
+wolf in phase 2 (without a visible tag the mod names no wolf there), and whether tiers I to IV show the stacks. Use a Wolf Repellent too: its sounds and pitches come from SkyHanni.
 
 **Not done yet.** Telling a possessed Warrior Wolf by its speed.
 
