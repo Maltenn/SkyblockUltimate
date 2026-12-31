@@ -81,7 +81,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         values = context.service(Values.class);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
+                contents -> contents.menu().isEmpty() ? Element.EMPTY : panel(contents.menu().get())));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
     }
 

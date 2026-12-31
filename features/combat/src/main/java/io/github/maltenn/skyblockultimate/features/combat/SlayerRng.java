@@ -173,7 +173,7 @@ final class SlayerRng {
                         && UPDATE.compiled().matcher(line).matches()
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
+                contents -> contents.menu().isEmpty() ? Element.EMPTY : panel(contents.menu().get())));
         context.on(PricesUpdated.class, ignored -> {
             choiceMenu = null;
             if (displayed != null) publish(meter(displayed));

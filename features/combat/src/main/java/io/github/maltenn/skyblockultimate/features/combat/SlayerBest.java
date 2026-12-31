@@ -168,7 +168,7 @@ public final class SlayerBest implements Feature {
             if (running) clock.bossDied(e.id(), source.millis());
         });
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
+                contents -> contents.menu().isEmpty() ? Element.EMPTY : panel(contents.menu().get())));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> slain(source.millis())));
         context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, m -> clock.cocooned(source.millis())));
