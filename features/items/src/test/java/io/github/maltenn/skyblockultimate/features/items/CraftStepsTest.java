@@ -298,7 +298,7 @@ class CraftStepsTest {
     void sackAndInventoryUpdatesWithoutAlert() {
         profile(1);
         // The test supplies the sacks.
-        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch")) {
+        for (String feature : List.of("sack_contents", "sack_pins", "sack_watch", "kits", "clean_out")) {
             settings.set(Setting.toggle("items." + feature + ".enabled", true), false);
         }
         game.kernel().features().refresh();

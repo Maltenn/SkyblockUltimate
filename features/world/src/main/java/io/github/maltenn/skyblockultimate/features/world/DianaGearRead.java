@@ -84,7 +84,7 @@ final class DianaGearRead {
                 break;
             }
             String plain = line.replace(": +", ": ");
-            var m = DianaRatePatterns.read(DianaRatePatterns.TAB_MF, plain);
+            var m = DianaRatePatterns.read(MagicFind.TAB, plain);
             if (mf == null && m.isPresent() && !id.endsWith("DAEDALUS_AXE")) mf = m.getAsDouble();
             var t = DianaRatePatterns.read(DianaRatePatterns.TAB_TRACKING, plain);
             if (t.isEmpty()) t = DianaRatePatterns.read(DianaRatePatterns.MENU_TRACKING, line);

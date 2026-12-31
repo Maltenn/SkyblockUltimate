@@ -93,7 +93,12 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
         }
     }
 
-    record Details(String priceKey, Optional<String> fingerprint) {
+    /** @param facts what was put into it ({@link ItemFacts}), empty for a stack and for what was seen before they were kept */
+    record Details(String priceKey, Optional<String> fingerprint, String facts) {
+        Details(String priceKey, Optional<String> fingerprint) {
+            this(priceKey, fingerprint, "");
+        }
+
         Details {
             if (priceKey.isBlank()) throw new IllegalArgumentException("No price key");
         }

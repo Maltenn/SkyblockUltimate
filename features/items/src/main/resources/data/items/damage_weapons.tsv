@@ -1,5 +1,6 @@
-# How many times the damage a weapon does to one kind of mob, from the weapons' own texts as the Minecraft Wiki measured
-# them (Damage Calculation/Multiplicative Sources, revision 888854). Without a row a weapon does its plain damage.
+# How many times the damage a weapon does to one kind of mob, as the weapons' own texts say (NotEnoughUpdates-REPO, commit 13ac585c,
+# MIT; all rows compared on 2026-12-31). Single fact from the Minecraft Wiki: 1.25 of Firedust and Mawdust Dagger, where the text rounds to 1.2x.
+# Without a row a weapon does its plain damage.
 # "any": our own estimate for a bow that shoots three arrows, of which not all hit.
 # Shaman Sword and Pooch Sword are left out: their bonus against wolves did nothing in August 2026.
 # weapon	mob type	times

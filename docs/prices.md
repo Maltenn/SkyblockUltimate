@@ -254,11 +254,14 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.essence` | Next star, remaining cost, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it, off in every preset: elsewhere the icons are not the player's). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| [`items.compare`](#item-comparison-itemscompare) | Hold V over gear: what it changes against the worn piece, the hotbar weapon or tool, or a pinned item | `compare.price`, the key in Controls |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | The Loadouts menu: numbers, last equipped mark, list of every page, and the small card for armor set and loadout | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `favourites.loadouts` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
+| [`items.clean_out`](#clean-out-itemsclean_out) | `/sbu clean`: what you own by value, and what to sell, donate, salvage or keep | `clean_out.min_value` |
+| [`items.kits`](#kits-itemskits) | Save what you carry as a named kit; later see what is missing and where it lies | `kits.panel` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -305,6 +308,38 @@ so also compare the stack fields directly. Check the paid wording and sum, the k
 `additional_coins`, which maxed pets hide candy, current egg thresholds and whether
 `blocks_walked` exists before step one. The time zone of legacy text dates is unknown.
 
+## Item comparison (`items.compare`)
+
+On by default. Hold **V** over gear in any menu (**Compare hovered item** in Minecraft's Controls) and the
+tooltip says what the item changes, instead of what it is. Name, rarity line and what the menu wrote below
+(price, seller) stay. It sends nothing.
+
+| Hovered | Compared with |
+| --- | --- |
+| Helmet, chestplate, leggings, boots | the worn piece |
+| Necklace, cloak, belt, gloves or bracelet | the worn piece; look into the Equipment menu once |
+| Weapon or tool | the one in the hotbar for the same job, then the one in the hand, then the rarest. A sword may take the place of any sword; other tools only of one for the same job |
+| Anything, after **Shift** together with V over another item of its kind | that pinned item. The same press on it takes the pin away; ten minutes without a use as well |
+| Pets and accessories | only a pinned one |
+
+- **Stats:** `Health: 350 +15 (+395)` is the new value, the change, and in brackets the change in dungeons, as
+  the game's lore writes them. In a dungeon the dungeon numbers come first and stand alone. Stars have a line.
+- **Enchantments** gained and lost, ultimate first, then by what they are worth. Levels that rise or fall say the old one.
+- **Bonus** and **ability** lines name what is lost and gained, for worn armor with the pieces of the set.
+- **Overall** is one sum such as `+6.7% damage, +3.9% defense` ([how](research/upgrade-value.md)). It stays away when it
+  could mislead: another job, two different weapons, an enchantment the tables do not know, a tool's fortune for
+  one crop or block, equipment seen without its enchantments, inside a dungeon. For another armor piece or tool it
+  reads **Without bonuses**, because no table weighs set bonuses and passive text.
+- **Price** (`items.compare.price`): the auction's own price, else what copies like it cost, against the same for yours.
+  Not shown on Ironman. A difference below 2% is "about the same".
+
+The comparison is worked out once per hovered item and again only after a change of worn gear, inventory, island or
+prices. Code: `ItemCompare` picks the other item, `GearFacts` reads the lore, `GearDiff` writes the lines,
+`UpgradeWorth.changes` makes the sum, and the experimental `Tooltips.compare` puts it into the tooltip.
+
+Limits: percentages use the totals of a finished player. Passive text without a header and the damage of abilities are
+not compared. Not checked live yet (playtest step **Item comparison**).
+
 ## Armour colours (`items.armor_color`)
 
 On by default across SkyBlock. A single line above the last rarity shows a colour square,
@@ -321,12 +356,41 @@ Wither glitches use another set's default for the same slot. Black requires an a
 date on or after 20 November 2020 UTC to count as glitched. This is a hover-only comparison
 with no values, triggers, alerts, history or price estimate.
 
+The line says more only when that is new: on Seymour's pieces the nearest named color with its distance, and on a
+Crystal, Fairy or Spook color "you have none", once every storage page there is was opened.
+
+### The list (`/sbu colors`, #1720)
+
+A page to look things up; no card and no alert. Three tabs:
+
+- **Rare:** the player's pieces by kind (Glitched, Crystal, Fairy, Spook, Exotic), each drawn in its own color, with the
+  hex, the place and the nearest named color. Pieces with a dye on them are left out.
+- **Seymour:** Velvet Top Hats, Cashmere Jackets, Satin Trousers and Oxford Shoes, the closest to a named color first.
+  Two pieces of one kind with the very same hex are "Duplicate". The details list the player's other pieces in a like color.
+- **To collect:** all 16 Crystal, 24 Fairy and 25 Spook colors from dark to light, owned or missing. The three armors
+  themselves do not count, because these colors are normal on them. Exotic and Seymour colors have no end, so they have no
+  such list.
+
+**Distance** is CIEDE2000, worked out in `ColorDistance` and tested against the reference pairs of Sharma, Wu and Dalal.
+Under 1 two pieces look the same, up to 6 is close, from 12 on it is another color and none is named. The plain difference
+of two hexes misleads: the eye sees less of a step in blue or in bright green than in gray.
+
+**Named colors** are the six full ones ("True red"), all dyes (`dye_colors.tsv`, NotEnoughUpdates-REPO, MIT, written by
+`tools/dyes/build_dyes.py`) and the usual color of all leather armor in Hypixel's item list. The Crystal, Fairy and Spook
+hexes are those of `ColorTables` (Skyblocker, LGPL-3.0-or-later). NotEnoughUpdates-REPO has no such list to compare with.
+
+**What it knows** is what the player opened: inventory, worn armor, storage pages, wardrobe and island chests. Only the
+item itself has its color, so the memory keeps it now: storage pages did already, the wardrobe and island chests note it
+from the next time they are opened (`PieceColor`: the hex, whether a dye made it, and whether black Wither armor is new
+enough to be Glitched). Saves from before still load, without colors. The Museum shows no colors to us and is not in the list.
+No prices: what an exotic color sells for is in none of our price data.
+
 ### Not verified yet
 
 Recordings omit stack components. Check live which pieces send a colour, whether dyed items
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
-advanced tooltips enabled.
+advanced tooltips enabled. For the list: whether pieces in the wardrobe and in chests carry their own color.
 
 ## Hide duplicate enchants
 
@@ -453,6 +517,11 @@ Which enchantment goes on what, its top level, its conflicts and where it comes 
 read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebuild it with
 `tools/recipes/build_enchants.py`. The top levels there also raise the caps of Enchantment lore. Not checked live: the
 data can lag behind a patch, and Overclocker 3000 is left out because it depends on the tool's level.
+
+**Buying a finished copy instead (looked at for #1714, not built).** The data cannot say it honestly. The lowest BIN file has a price for
+"recombobulated" and "with stars", but not how many are listed, nor which books are on it: on 2026-12-31 in 140 of 175 items with both, that price was the
+same single listing (Hyperion: recombobulated, five stars and both, all 531M). Averages and counts exist for bare copies only. It needs the data
+repository to count listings per upgrade and to say which dear books they carry.
 
 ## More damage (`items.damage`)
 
@@ -2643,6 +2712,83 @@ storage, sacks, the wardrobe, island chests and the search box of any menu. A ta
 so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `items.storage.tag_mark` (off) puts a small # on every tagged item's slot. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
 opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works). Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
 
+## Clean out (`items.clean_out`)
+
+`/sbu clean` lists everything the mod remembers you own, by value, with one verdict and a short reason (#1711): **List on the
+Auction House**, **Sell on the Bazaar**, **Sell to an NPC**, **Donate to the Museum** or **Salvage** under *Can go*, everything
+doubtful under *Your call*, the rest under *Keep*. The title adds up the coins after fees and the slots of *Can go* alone.
+Nothing is moved, sold or clicked for you, and there is no card.
+
+**Where it looks** is what [Storage search](#storage-search-946) remembers: backpacks, Ender Chest, sacks, island chests, the
+inventory, wardrobe and bags. Each place says when it was last seen. Rift Storage is left out. `items.clean_out.min_value`
+(50,000) moves smaller sums into one line.
+
+**Verdicts reuse what the mod already says elsewhere**: `ListingPrice` and `SaleFees` for the Auction House, `SellQuote` (with
+`items.bulk_sell.min_gain_percent`) for the Bazaar or an NPC, `SalvageVerdict` with the salvage settings, and what the Museum menu
+showed as missing. The Museum comes before a sale below `items.museum.resale_min`; an armor set only counts when all of
+its pieces are free, and what all of them bring together is compared with that limit. Only one copy goes to the Museum, a
+soulbound one first. A donated item can never be sold again, so a piece without a known price is *Your call*. `CleanRules` holds the order of the questions, `CleanRulesTest` one case per typical mistake.
+
+| Stays in Keep | Your call |
+| --- | --- |
+| Worn, in a wardrobe set, the Accessory Bag, a toolkit or the Personal Vault | Anything upgraded: stars, recombobulated, books, gems, a reforge |
+| In one of your [kits](#kits-itemskits) | Gear for a job (mining, farming, fishing, a dungeon class) or with Magic Find |
+| On the shopping list, or a material any craft on it needs | Three or more pieces of one armor |
+| Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
+| Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
+| Held or worn in the last 30 days of playing, gear in your inventory, consumables (also bait, arrow poison and Booster Cookies in sacks and chests) | A price that rests on fewer than 3 listings, or 1.5x over or under the usual one |
+| Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
+
+Salvage goes by what other players pay, on Ironman too, just like the marks in the Salvage menu: a drop that is dear or has no
+price is never called a plain one. One seller's far too low price does not count, the usual price does. The top of the page says when
+prices are missing or an hour old or more.
+
+Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
+wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
+yet". Only days on which you play count, and the Rift, where you carry other things, does not. An item is known by a one-way
+fingerprint of its own id, so it keeps its days through upgrades and from page to page; without an id it goes by its name, and
+another copy starts all of them over. What lies nowhere we can see for more than 3 days of playing is forgotten and starts over too.
+Whatever is unclear, an older or a damaged save included, makes an item younger, never older.
+
+What the Museum misses comes from `MuseumReading`, so it is known with Museum donations switched off as well.
+
+**Your word** wins: **Keep** and **Don't need it** hold per profile, **Undo** takes them back. Not even *Don't need it* lets go of
+something worn, locked, in a kit or on a list. **Mark in menus**, or `/sbu clean mark` for all of *Can go*, outlines slots in
+gold for 15 minutes; `/sbu clean stop` ends it. The main button opens the place, or outlines the chest at home.
+
+To know what a stored piece is worth, storage pages now also keep what was put into gear (stars, books, gems and the like, never
+an owner's name or the item's id). Pages read before say "Open Backpack 3 once more".
+
+## Kits (`items.kits`)
+
+`/sbu kit save fishing` remembers what you carry and wear right now: tools, weapons, consumables, armor, equipment and
+the pet. `/sbu kit fishing` says later what is missing and where each thing lies: "fishing: 2 missing. Backpack 3: Rod
+of the Sea. Sacks: Sea Soup (3 of 64)." (#1696). Nothing is ever moved or clicked for you.
+
+**While you get it together.** With items missing, the page in the Storage menu and the slots in backpacks, Ender Chest
+pages, the wardrobe, the Accessory Bag, the Pets menu and island chests are outlined in blue. A small card beside these
+menus lists the rest by place; a press on a line opens that place or takes the amount from the sacks, one command a
+press. In the Rift it only shows the places. One line says when you have it all, or what cannot be found once the known
+ones are with you. **Stop**, `/sbu kit stop` or 15 minutes without progress end it. It survives warps.
+
+**What belongs.** Loot, materials, fresh dungeon drops and menu buttons are left out by themselves. `/sbu kit` opens a page with
+a tab for each kit: **Leave out** and **Put in** change the choice, and saving the kit again keeps it.
+`/sbu kit add fishing` adds the held item, or puts it in the place of a missing one of its kind. `rename` and `delete`
+do what they say. Up to 30 kits of 80 items for each profile.
+
+**What counts as the same item.** Your own copy first: Hypixel gives gear a number of its own, of which we keep a
+one-way fingerprint. Upgrades, reforges and new names change nothing, and the kit takes over the new name. If your copy
+is known to lie elsewhere, a twin you carry does not count and the page says "Another one is with you". Only when nobody
+knows where your copy is does another of its kind do. Stacks need half of what you saved, or one with **One is enough**.
+One item may be in any number of kits.
+
+**Where it looks** is what [Storage search](#storage-search-946) remembers. The wardrobe, Accessory Bag and island chests are
+known only while their features are on, and a place counts from the first time you opened it. Places not seen for longer than
+`items.storage_preview.stale_hours` say how long ago. A pet nobody has read is never called missing.
+
+Values for your own widgets and rules: `items.kit` and `items.kit_missing`. The experimental `SavedKits.SAVED` lists the names, so
+that another card can offer `/sbu kit <name>`. `StoragePlaces` is the one search behind this and `/sbu storage`.
+
 ## Crops for Carrolyn (`items.carrolyn`)
 
 Carrolyn in Scarleton on the Crimson Isle takes 3,000 of each of eight rare crops (Exportable Carrots, Expired Pumpkin,
@@ -3473,6 +3619,113 @@ the minion is picked up or the hopper is gone. Minion value also counts the coin
 Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [shopping list](#shopping-list-itemsshopping_list).
 
+## Buying skill levels (`/sbu skill alchemy 50`)
+
+`items.skill_buyer` (#1713) ranks what buys Alchemy and Carpentry levels, by coins for each XP at live prices. `/sbu skill alchemy 50`
+and `/sbu skill carpentry 30` open it and set the [goal](everyday.md#skill-goals); without a level it takes your goal, or 50. The card
+beside the skill's own menu has **Buy the levels**. Nothing shows by itself.
+
+A row says how many crafts or rounds of three bottles the level takes, how many days, and what you pay in the end: materials, minus what
+the items or potions bring, minus the coins of the levels. A plus means that you gain. The details list every material, the coins for
+the first day and, for potions, the time with ten Brewing Stands (20 seconds a step). **Add to list** puts the materials on the shopping list,
+only one day of them when the whole takes longer.
+
+| Group | What is in it |
+| --- | --- |
+| Best first | Done within a week. **Cheapest mix** leads when several ways together save over 1M coins, or when none does it alone |
+| Only one source for the price | Alchemy: brews whose NPC price only one source gives. Sell three first |
+| Craft one first | Carpentry: gemstones, because nobody has shown yet that crafting them gives XP. Never in the mix |
+| Takes over a week | At daily limits; what takes over 30 days is left out |
+| Sales not known | No trade figures for a part or for what comes out |
+| Unlock first | The recipe page said that it is locked |
+
+**What limits a day.** A tenth of what the Bazaar trades of an item each day (the planner of minions uses the same share), 640 of an item from
+an NPC shop, and 500M coins that NPCs pay. A day's amount is bought through the offers that are there, not all at the first price, and
+sold into the orders until an NPC pays more. After tax. `items.skill_buyer.buy` counts with buy orders instead.
+
+**The numbers** are in `skill_levels.tsv`, one source per row, built by `tools/recipes/build_skill_levels.py`: XP and coins of each level from
+Hypixel's `/v2/resources/skyblock/skills`, the wisdom of a Booster Cookie from its lore (NotEnoughUpdates-REPO), and single facts of Fandom for
+five brews and the other rules. The Minecraft Wiki is no source here, because its licence forbids commercial use ([why](research/fusion-list.md)).
+Compared with it once, all 114 values were the same. The ingredient alone decides the XP; Glowstone Dust only raises the price. Carpentry gives 3% of what an NPC pays for the ingredients. Wisdom comes from Equipment and Stats (`menu.skill_buyer.wisdom`)
+once you opened it, or from `items.skill_buyer.wisdom`; with the Cookie Buff known to be off, Your setup weighs a Booster Cookie.
+
+**Checked** (`SkillBuyerTest`) against [skills.md](game/guides/skills.md) and Fandom: 55,172,425 XP and 17,259,100 coins to level 50, 45,000 XP from one
+Enchanted Sugar Cane, 1,227 of them to Alchemy 50 (846 with 45 Wisdom, 26M before the level coins at the prices of 2026-12-24), and Carpentry
+ingredients worth 12,500 coins for level 3, 100.7M for 25 and 1.84B for 50.
+
+**On Ironman** (NPC prices) materials count at what an NPC would pay. Most crafts then lose nothing, so the fewest clicks lead.
+
+**Left out:** items that only sell in the Auction House, because nothing tells how many sell; more than 5,000 crafts or rounds, which also removes
+the crafts under 4 XP; the Brewing Stand itself; brews without a usable source for XP and price. The one that may matter is Enchanted Cookie
+(Adrenaline). **Live checks pending:** that a Flawless gemstone follows the 3% rule, and XP and NPC price of a brew from an Enchanted Cookie: a
+recording of both brings it back.
+
+## Minion planner (`/sbu minions`)
+
+`items.minion_planner` (#1710) ranks every minion for you. Nothing shows until you type `/sbu minions`; `/sbu minions 3d` also
+says how often you empty them, `/sbu minions 20m` what one may cost, `/sbu minions auto` goes back to purse and bank.
+
+| Tab | Order |
+| --- | --- |
+| Coins | Coins a day, after tax and what the fuel costs |
+| Payback | Days until the minion has paid for itself, within 30 days |
+| Skill XP | Skill XP a day when you collect by hand |
+| Next slot | The cheapest crafts to your next minion slot, from the Crafted Minions menu |
+
+For each minion it takes the tier, fuel and pair of upgrades that earn most, within your budget and a payback of 180 days
+(`patience_days`). Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
+lack), **Earns little** and **No price**. On the right: what a day makes, when storage is full, what each upgrade and fuel adds and
+when it has paid back, a hopper against collecting by hand, the unlock, buying against crafting, and how much of the daily sales a
+full island of them would be: from 10% on it says that they sell slowly.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `empty` | `1d` | How often you empty them: `12h`, `1d`, `3d`, `7d`, `14d` |
+| `budget` | 0 | Coins for one minion; 0 is purse and bank, and no limit where nothing sells for coins (NPC prices) |
+| `fuel` | `auto` | `auto` compares Enchanted Lava, Magma and Plasma Bucket; or one of them, or `none` |
+| `upgrades` | `auto` | `auto` tries every pair; or `none`, `compactor`, `compactor_diamonds` |
+| `patience_days` | 180 | The longest payback a dearer tier may have |
+
+Items count at the price source of Minion storage, materials at that of the Minion helper, and on Ironman both at NPC value.
+
+**The engine** (`MinionYield`) is shared with [Minion storage](#minion-storage-xp-and-production-514-itemsminion_storage), so the
+page and the panel beside a minion say the same. Two actions are one harvest; speed boosts add up; the compactor turns items into
+the enchanted forms that pay more, and never into one that a day cannot fill; when storage is full, production stops.
+
+**The data** is `minion_facts.tsv`: drops, what a compactor makes of them, unlocks, fuels and upgrades, one source per row.
+`python3 -I tools/recipes/build_minion_facts.py <NEU checkout> <cache folder>` builds it. The sources, in the order they are asked:
+
+| Source | What rests on it |
+| --- | --- |
+| NotEnoughUpdates-REPO (MIT, notice beside the file) | recipes, the lore of minions, fuels and upgrades, slayer levels, and what a mob drops (Chicken, Cow, Zombie, Enderman and ten more) |
+| Hypixel | its public collections list, and patch notes 0.27.3 for the Cave Spider's string. The notes were read in a copy, because hypixel.net could not be reached |
+| Minecraft's own rules | what a block or a ripe plant drops, the rule is written in the row: clay 4, glowstone 2 to 4, redstone 4 to 5, lapis 4 to 8 |
+| The Fandom wiki (CC BY-SA), single facts, page and revision in the row | crops with a bonus, logs, mithril, hard stone, Slime, Magma Cube, Rabbit's second drops, Revenant, Tarantula, Voidling, Vampire, Flower and the fish minions; also one diamond for ten items (Diamond Spreading) and what Corrupt Soil adds |
+
+`single` marks a drop with one source and no rule behind it, `differ` one on which sources disagree (Hard Stone, Sunflower), `low` a weak
+one (Sponge, Squid). The page says so on that minion. **Copper and Sven have no usable numbers**: the patch notes and lore name what they
+fight, not how much it brings. They stand at the end of the Coins tab under **Drops not known** and are not ranked, and
+their panel shows no items or coins until you set your own `items_per_action`.
+
+The Minecraft Wiki is **no source** here, because its licence (CC BY-NC-SA) forbids commercial use: no row comes from it. Do not add one.
+
+**Checked.** Several minions are worked out by hand from the printed seconds and the rule for their drop (`MinionYieldTest`). Once, on
+2026-12-31, our values were compared with that wiki's: of its 99 amounts for 67 minions 89 are the same, 6 differ and 4 we do not have. The
+six are Slime and Magma Cube (ours 10% lower), Revenant flesh (5% lower), Voidling obsidian (3% lower) and the two flowers of the Sunflower Minion (half: we
+count one flower a harvest, and Fandom even three). It also lets Corrupt Soil work in the five fish minions, which the item's lore does not say, so we leave it out.
+
+**Usual prices.** A finished minion counts at its usual lowest BIN, the three-day median (one day without it), and so does a material that only
+the Auction House sells. One absurd listing, dear or cheap, changes neither the best tier nor the payback. An item that is sold there counts at
+the lower of the two.
+
+**Prices nobody can sell at.** Raw materials have thin buy orders and few offers: 163,000 bones at 8 coins do not exist. A raw item
+is therefore worth at least its share of the enchanted item when it is bought, as it already was when sold. That makes tiers dearer
+and paybacks longer than in lists that take the raw price.
+
+**Left out,** because it is not proven or fits one minion only: Potato Spreading, Berberis Fuel Injector, Krampus and other
+one-minion upgrades, crystals, Beacon and other boosts of the island, Derpy's double output, the Fishing Minion (no recipe) and the
+[Inferno Minion](#inferno-minion), which has its own card. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
+
 ## Bingo minion crafts (`items.bingo_minions`)
 
 On a Bingo profile, new minion tiers you can craft right now from your inventory and sacks (`sacks`, on): the next tier
@@ -3525,9 +3778,9 @@ When a collection shows another skill than the one learned, the game has changed
 and when it is full. Product, tier speed and storage come from
 `features/items/src/main/resources/data/items/minions.tsv`, built by
 `python3 -I tools/recipes/build_minions.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
-beside the file). What one harvest gives (`HARVEST` in that script) comes from the minion data of the Hypixel SkyBlock Wiki
-(2026-02-03, facts only) and our [minion guide](game/guides/minions.md): logs count 3, what they give while you are away. A Sven
-Minion shows no estimate, because no source says what it makes. The menu's own numbers always win, because they include every boost. When the
+beside the file). What one harvest gives, second drops too, is in `minion_facts.tsv`, the table of the
+[Minion planner](#minion-planner-sbu-minions), with the same engine behind both. The second drops of the table count until your
+own minion shows its real mix. The menu's own numbers always win, because they include every boost. When the
 table's speed is shown, the card says **Tier speed, without fuel**.
 
 **Storage chest.** Open the chest beside a minion and it shows the XP, items and free slots inside.
@@ -3958,6 +4211,30 @@ The Forge is only one route: buying the finished item wins when it costs less.
 
 **In storage.** Under a missing item, `64 in Backpack 3 · 10 elsewhere` says where storage pages you opened held some.
 It is not counted as in hand, since neither a craft nor Supercraft reaches it.
+
+### Where to get it (`/sbu buy sources`, #1719)
+
+A page with the materials you still miss and where each comes from. On Ironman, Stranded and Bingo the card names the place instead
+of `Gather`, and the panel beside a recipe has a **Where to get it** button. With a market the page says what buying costs, and the sources
+stand in the details of a row. It never buys, crafts or walks: a button shows the way (`/sbu area`) or warps, one command a press.
+
+| Way | From | Time |
+| --- | --- | --- |
+| Gather | `data/items/gather.tsv`: mine, chop, farm, fish, dungeon fragments and more, each row with its source | Your saved crops an hour, or logs and gems of this session once 640 of that kind came in and little else |
+| NPC shop | The recipe catalogue; an NPC sells about 640 of an item a day | Only where it costs at most a tenth of your purse |
+| Mob, sea creature | The drop tables of the recipe book with your Magic Find; mobs you already killed come first, then the best chance | Your kills an hour of that mob this session |
+| Minion | One minion: the highest tier of it you crafted, else your usual tier, else Tier V. Emptied as often as the [minion planner](#minion-planner-sbu-minions) says, with a compactor when yours is unlocked and the list crafts the compacted item | Always, also beside a trip |
+| Villager | Emerald trades, on Stranded only | None |
+
+**One trip for several.** Materials of one island stand under one heading, `Hub · 2 in one trip`. Where your own rates give times, the
+fastest way counts, and a minion wins only if it is no slower. Where they do not, the island is taken that most of the list can come from.
+Then nothing is called fastest: the details list the ways under **No time known**. Mobs lead a trip only where there is no
+shop and no place to gather. A way that is locked, or costs more than you have, stands under **Not yet**.
+
+On Stranded only your island, the Garden and fishing count, and an NPC only if it lives on your island.
+
+**Not checked live.** Places and drop chances come from the sources named in the files. More than 100 rare materials have no source we may
+use, and those say so. No ore has a time: nothing in the mod counts ores an hour.
 
 **Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
 favourites, so their recipe screens get no button.
@@ -5251,7 +5528,8 @@ menu until the box has focus, then it types. Right click clears.
 **Where to get it.** An item without a recipe opens on its **Sources**: every mob that drops it, best chance
 first, with chance, amount, place, level and needs such as a Fishing level, then trades. A recipe with
 sources has a **sources** button. Click a mob for all its drops, what each is worth per kill and the sum.
-That sum is before Magic Find and leaves out drops without a known chance or price. Mobs are found by
+Chances and the sum count your Magic Find where that is known and helps ([your drop chances](drop-chances.md)). The sum
+leaves out drops without a known chance or price. Mobs are found by
 name too (`/sbu recipe zealot`), and `@drop` or **Kind: Drop** lists only items that drop, and mobs.
 
 **Shop NPCs.** A shop recipe has **Mark**: it saves the NPC as your waypoint on its island, also from
@@ -5264,7 +5542,7 @@ A mob's place comes from the picture NEU shows behind it, so for a mob that live
 names one. Not included: chests, gifts and other sources without a drop table.
 
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`, `@now`, `@profit`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to shopping list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
@@ -5287,10 +5565,36 @@ the Forge makes from what you hold, with the time and the Heart of the Mountain 
 ("First forge 2× Refined Diamond · 8h each"). A part that can be crafted is never sent to the Forge. Free Forge slots
 and parts that cost coins to forge are not counted.
 A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
-"Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs
+"Can make now" stays away while the tier the mod has read is lower. What else opens a recipe, a collection tier or a Slayer level, stands
+there too: "Needs" when you lack it, "Check" while the mod has not seen it. The list is `data/items/craft_needs.tsv`, built by
+`tools/recipes/build_craft_needs.py` from Hypixel's collection list and NotEnoughUpdates-REPO (MIT, notice beside it). **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.
 
-`items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
+<a id="crafts-that-pay"></a>
+**Crafts that pay (#1714).** `/sbu recipe @profit`, or **Crafts that pay** under Can craft now, lists every recipe that earns coins when the materials are
+bought and the item is sold on the Bazaar, best first, after tax. `@profit @forge` or the button does the same for the Forge, by profit
+an hour. Add words to narrow it: `@profit enchanted`. What you cannot make yet stands at the end with what opens it.
+
+| | Buy and sell at once (default) | Buy orders, sell offers |
+| --- | --- | --- |
+| Materials cost | the open offers, one price after the other | the best buy order plus 0.1 |
+| It brings | the open buy orders, one price after the other | the best offer, but no more than its usual price of the last three days |
+| How many | until the next craft no longer pays, at most a tenth of what is sold a day | a tenth of what is bought a day; one order of 71,680 per material |
+
+The second way says "Profit up to": it takes hours and others put in better offers. `RecipeBookProfit` leaves out what would only look good:
+
+- **Whatever sells at auction.** Our data knows what sellers ask there, not what is sold: on 2026-12-31 the top of such a list was
+  items with a single listing. A material may come from an auction when at least four clean copies are listed, at its usual
+  price when that is higher. From an NPC at most 640 a day.
+- An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
+- In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
+
+When the Bazaar prices are an hour old or more, the list is empty and says how old they are.
+With NPC prices (Ironman, Stranded, Bingo) the list is empty and says why: of all recipes only three bring more at an NPC than
+materials from an NPC cost, and those by 27 coins at most. Checked by hand against live prices on 2026-12-31: each of the
+first 30 in every list is really traded every day near the prices used.
+
+`items.recipe_book` defaults on, with `price` set to `instant` (also `order`: materials by buy order, and the item sold by your own offer) and `can_make`
 enabled. The local menu works independently of REI and JEI. It sends no container click, and
 no command except that of the recipe page button. The command and key fire `items.recipe_book.open` with `query`. Each detail
 view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,

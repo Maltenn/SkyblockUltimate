@@ -29,6 +29,8 @@ ROUNDS = {
     "end_golem": "Golem Spawns", "crimson_miniboss": "Crimson Minibosses", "rift_effigy": "Blood Effigies",
     "rift_eye": "Rift Eyes", "mines_emissary": "Emissaries",
 }
+# Somebody who runs from place to place: the graphs number his places, and only that order works. AreaRound.IN_ORDER has the same names.
+ROUTES = {"Spot": "Spot's Places"}
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
 NOT_NPCS = {
     "Auction House (Mage)": "place", "Bank (Barbarian)": "place", "Bank (Mage)": "place", "Bazaar": "place",
@@ -36,6 +38,8 @@ NOT_NPCS = {
     "Murkwater Loch": None, "Salvage Old Attributes": None, "Rail System": None, "Discord": None,
     # A shop hunter of the Safari. The wiki saw him at three other places there, so one mark would often be a wrong one.
     "Hunter Dennis": None,
+    # His ten places are a round, and the first of them is this one.
+    "Spot": None,
 }
 # Points of interest that a player would type, with the name to use. The others are landmarks, notes, seasonal or have a feature of their own.
 PLACES = {
@@ -70,7 +74,7 @@ PLACES = {
 }
 # Names the graphs spell wrong. Scott: Marc's recording of the Abiphone, his own wiki page and NotEnoughUpdates-REPO.
 NAMES = {"Feast Baker Scolt": "Feast Baker Scott"}
-# Not in the graphs: he is there for one hour a year. His place in the new Hub (patch 0.24.2) is from his Minecraft Wiki page, rev 894985;
+# Not in the graphs: he is there for one hour a year. His place in the new Hub (patch 0.24.2) is one single fact from his Minecraft Wiki page, rev 894985;
 # NotEnoughUpdates-REPO still has the old one. And two events under the name a player would type, at the NPC to talk to.
 EXTRA = {"hub": [("npc", "Baker", (-37, 69, 16)), ("place", "New Year Celebration", "Baker"),
                  ("place", "Spooky Festival", "Fear Mongerer")]}
@@ -132,6 +136,13 @@ def convert(file, nodes):
             links[key][other] = cost
             links[other].setdefault(key, cost)
     found = {}
+    routes = {}
+    for node in nodes.values():
+        if "Route" in node:
+            routes.setdefault(re.sub("§.", "", node["Route"]).strip(), []).append((node["RouteIndex"], feet(node)))
+    for route, stops in routes.items():
+        if route in ROUTES:
+            yield "round", ROUTES[route], [point for _, point in sorted(stops)]
     wanted = dict(PLACES.get(file, {}))
     for key, node in nodes.items():
         tags, text = set(node.get("Tags", ())), name(node)
@@ -202,9 +213,9 @@ def main(folder, commit):
             "one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "Baker is our own row, from the Minecraft Wiki; New Year Celebration and Spooky Festival are our names for the places",
+            "Baker is our own row: one position, read on the Minecraft Wiki. New Year Celebration and Spooky Festival are our names for the places",
             "of Baker and Fear Mongerer.",
-            "The Bartender at the Combat Settlement is from the wiki.",
+            "The Bartender at the Combat Settlement is one more position read there.",
             "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
             "the same in every lobby, not the structures."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",

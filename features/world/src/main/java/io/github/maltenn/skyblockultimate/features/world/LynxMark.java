@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,21 +31,27 @@ final class LynxMark {
     private static final int COLOUR = 0xFF9ECE6A;
     /** How long a cat counts after its last particle, and how long cats are still read after that. */
     private static final long EXPIRE = 1000, QUIET = 10_000;
+    /** Room around the cat for its particles, which are wider than the outline. */
+    private static final double PUFFS = 3;
     private static final double SIDEWAYS = 1.5, HEIGHT = 3, MARGIN = .2, TWIN = 8;
 
     private final Mobs mobs;
     private final Particles particles;
     private final Settings settings;
     private final InstantSource time;
-    private final Setting<Boolean> setting;
+    private final Setting<Boolean> setting, quiet;
+    private final RenderLimits.Handle limits;
     private final WorldShapes.Handle shapes;
     private final Map<Integer, Long> hittable = new HashMap<>();
     private List<Shape> drawn = List.of();
+    private Set<RenderLimits.Spot> hidden = Set.of();
     private Subscription sent, cats;
     private long last;
 
-    LynxMark(FeatureContext context, Setting<Boolean> setting) {
+    LynxMark(FeatureContext context, Setting<Boolean> setting, Setting<Boolean> quiet) {
         this.setting = setting;
+        this.quiet = quiet;
+        limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
         mobs = context.service(Mobs.class);
         particles = context.service(Particles.class);
         settings = context.service(Settings.class);
@@ -118,12 +126,26 @@ final class LynxMark {
             return;
         }
         var next = new ArrayList<Shape>();
-        for (BodySeen body : mobs.bodies())
-            if (hittable.containsKey(body.id())) next.add(new Shape.Outline(body.box().grow(.05), COLOUR, false, false));
+        var spots = new HashSet<RenderLimits.Spot>();
+        for (BodySeen body : mobs.bodies()) {
+            if (!hittable.containsKey(body.id())) continue;
+            next.add(new Shape.Outline(body.box().grow(.05), COLOUR, false, false));
+            if (settings.get(quiet)) spots.add(new RenderLimits.Spot(body.position(), PUFFS, Set.of(PARTICLE)));
+        }
         show(next);
+        hide(spots);
+    }
+
+    /** The outline says what the particles say, without covering the cat. They are still heard of before they are hidden. */
+    private void hide(Set<RenderLimits.Spot> spots) {
+        if (hidden.equals(spots)) return;
+        hidden = Set.copyOf(spots);
+        limits.set(spots.isEmpty() ? RenderLimits.Limits.NONE
+                : RenderLimits.Limits.of(RenderLimits.Local.particles(hidden)));
     }
 
     private void show(List<Shape> next) {
+        if (next.isEmpty()) hide(Set.of());
         if (drawn.equals(next)) return;
         drawn = List.copyOf(next);
         shapes.set(drawn);

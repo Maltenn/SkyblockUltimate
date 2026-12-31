@@ -135,6 +135,29 @@ class CollectionLogPageTest {
     }
 
     @Test
+    void hoveringASlotAsksOnceForThePlayersOdds() {
+        open(new Model(List.of(new Tab("Slayers", List.of(new Source("Revenant Horror", "Kills", 9, List.of(
+                new Slot("WARDEN_HEART", "Warden Heart", 0, 0, 0, 0, 5000, "revenant/WARDEN_HEART", false)))))), 0, 1));
+        float[] icon = at(render().calls, "item WARDEN_HEART ");
+        var asked = new java.util.ArrayList<String>();
+        page.odds(key -> {
+            asked.add(key);
+            return List.of("About 1 in 195 with your 156 Magic Find");
+        });
+        root.pointerMove(new PointerEvent(icon[0], icon[1], -1, 0));
+        var tip = render().calls;
+        for (int i = 0; i < 3; i++) {
+            root.pointerMove(new PointerEvent(icon[0] + i, icon[1], -1, 0));
+            tip = render().calls;
+        }
+        assertTrue(tip.stream().anyMatch(c -> c.startsWith("text About 1 in 195 with your 156 Magic Find ")), tip.toString());
+        assertEquals(1, asked.size(), "worked out once, not every frame");
+        page.refresh();
+        render();
+        assertEquals(2, asked.size(), "again when the log changed");
+    }
+
+    @Test
     void clickingATabAndASourceSelectsThem() {
         var calls = render().calls;
         String dungeons = calls.stream().filter(c -> c.startsWith("text Dungeons ")).findFirst().orElseThrow();

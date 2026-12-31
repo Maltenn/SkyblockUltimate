@@ -302,10 +302,7 @@ final class StorageMenu implements ClientMenus.Model {
         press.action.ifPresent(action -> actions.put(slot, action));
     }
 
-    /**
-     * The one thing a press does there. The commands are those of quick navigation, the wardrobe's page buttons
-     * and the equipment card.
-     */
+    /** The one thing a press does there. */
     private Press press(Match match) {
         Thing thing = match.thing;
         if (thing.kind() == Kind.CHESTS) {
@@ -313,17 +310,8 @@ final class StorageMenu implements ClientMenus.Model {
                     : Press.NONE;
         }
         if (thing.kind() == Kind.CARRIED ? thing.seenMillis() == StoragePlaces.NOW : drawnRift) return Press.NONE;
-        return switch (thing.kind()) {
-            case SACKS -> open("Sacks", "MENU_SACKS", "sacks");
-            case ACCESSORIES -> ACCESSORY_BAG;
-            case TOOLKIT -> open("Hunting Toolkit", "minecraft:iron_hoe", "huntingtoolkit");
-            case HUNTING_BOX -> open("Hunting Box", "minecraft:chest", "huntingbox");
-            // No command opens it: it is a button of the Huntaxe.
-            case HUNTAXE -> Press.NONE;
-            case WARDROBE -> thing.armor() ? open("Wardrobe page " + thing.page(), "minecraft:leather_chestplate",
-                    "wd " + thing.page()) : open("Equipment", "minecraft:iron_chestplate", "equipment");
-            default -> open("Equipment", "minecraft:iron_chestplate", "equipment");
-        };
+        return StoragePlaces.open(thing).map(command -> new Press(Optional.of(command), Optional.empty(), command.label()))
+                .orElse(Press.NONE);
     }
 
     private static Press open(String label, String icon, String command) {

@@ -21,72 +21,86 @@
       {
        "id": "UNDEAD_CATALYST",
        "name": "Undead Catalyst",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Revenant Horror II|Hub|1;Revenant Horror III|Hub|1;Revenant Horror IV|Hub|1;Revenant Horror V|Hub|1"
       },
       {
        "id": "SHARD_REVENANT",
        "name": "Revenant Shard",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Revenant Horror III|Hub|1;Revenant Horror IV|Hub|1;Revenant Horror V|Hub|1"
       },
       {
        "id": "REVENANT_CATALYST",
        "name": "Revenant Catalyst",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Revenant Horror II|Hub|0.5;Revenant Horror III|Hub|0.5;Revenant Horror IV|Hub|0.5;Revenant Horror V|Hub|0.5"
       },
       {
        "id": "ZOMBIE_SLAYER_RUNE;1",
        "name": "◆ Pestilence Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Revenant Horror II|Hub|0.25;Revenant Horror III|Hub|0.25;Revenant Horror IV|Hub|0.25;Revenant Horror V|Hub|0.25"
       },
       {
        "id": "SMITE;6",
        "name": "Smite VI",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Revenant Horror III|Hub|0.25;Revenant Horror IV|Hub|0.25;Revenant Horror V|Hub|0.25"
       },
       {
        "id": "SCYTHE_BLADE",
        "name": "Scythe Blade",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Revenant Horror IV|Hub|0.2;Revenant Horror V|Hub|0.2"
       },
       {
        "id": "SNAKE_RUNE;1",
        "name": "◆ Snake Rune I",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Revenant Horror IV|Hub|0.15;Revenant Horror V|Hub|0.15"
       },
       {
        "id": "BEHEADED_HORROR",
        "name": "Beheaded Horror",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Revenant Horror III|Hub|0.1;Revenant Horror IV|Hub|0.1;Revenant Horror V|Hub|0.1"
       },
       {
        "id": "SHARD_PARAGON",
        "name": "Paragon Shard",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Revenant Horror IV|Hub|0.1;Revenant Horror V|Hub|0.2"
       },
       {
        "id": "FESTERING_MAGGOT",
        "name": "Festering Maggot",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Revenant Horror IV|Hub|0.1;Revenant Horror V|Hub|0.1"
       },
       {
        "id": "SHARD_OF_THE_SHREDDED",
        "name": "Shredded Sinew",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Revenant Horror V|Hub|0.1"
       },
       {
        "id": "SEVERED_HAND",
        "name": "Severed Hand",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Revenant Horror V|Hub|0.075"
       },
       {
        "id": "WARDEN_HEART",
        "name": "Warden Heart",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Revenant Horror V|Hub|0.02"
       },
       {
        "id": "DYE_MATCHA",
        "name": "Matcha Dye",
-       "chance": 0.001
+       "chance": 0.001,
+       "mobs": "Revenant Horror I|Hub|0.001;Revenant Horror II|Hub|0.001;Revenant Horror III|Hub|0.001;Revenant Horror IV|Hub|0.001;Revenant Horror V|Hub|0.001"
       }
      ]
     },
@@ -106,77 +120,92 @@
       {
        "id": "SPIDER_CATALYST",
        "name": "Spider Catalyst",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Tarantula Broodfather II|Spider's Den|1;Tarantula Broodfather III|Spider's Den|1;Tarantula Broodfather IV|Spider's Den|1;Tarantula Broodfather V|Spider's Den|1"
       },
       {
        "id": "SHARD_PRIMORDIAL",
        "name": "Primordial Shard",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Tarantula Broodfather V|Spider's Den|1"
       },
       {
        "id": "TARANTULA_CATALYST",
        "name": "Tarantula Catalyst",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Tarantula Broodfather III|Spider's Den|0.5;Tarantula Broodfather IV|Spider's Den|0.5;Tarantula Broodfather V|Spider's Den|0.5"
       },
       {
        "id": "BITE_RUNE;1",
        "name": "◆ Bite Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Tarantula Broodfather II|Spider's Den|0.25;Tarantula Broodfather III|Spider's Den|0.25;Tarantula Broodfather IV|Spider's Den|0.25;Tarantula Broodfather V|Spider's Den|0.25"
       },
       {
        "id": "BANE_OF_ARTHROPODS;6",
        "name": "Bane of Arthropods VI",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Tarantula Broodfather III|Spider's Den|0.25;Tarantula Broodfather IV|Spider's Den|0.25;Tarantula Broodfather V|Spider's Den|0.25"
       },
       {
        "id": "FLY_SWATTER",
        "name": "Fly Swatter",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Tarantula Broodfather III|Spider's Den|0.25;Tarantula Broodfather IV|Spider's Den|0.25;Tarantula Broodfather V|Spider's Den|0.25"
       },
       {
        "id": "TARANTULA_TALISMAN",
        "name": "Tarantula Talisman",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Tarantula Broodfather III|Spider's Den|0.25;Tarantula Broodfather IV|Spider's Den|0.25;Tarantula Broodfather V|Spider's Den|0.25"
       },
       {
        "id": "DARKNESS_WITHIN_RUNE;1",
        "name": "◆ Darkness Within Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Tarantula Broodfather IV|Spider's Den|0.25;Tarantula Broodfather V|Spider's Den|0.25"
       },
       {
        "id": "SHRIVELED_WASP",
        "name": "Shriveled Wasp",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Tarantula Broodfather V|Spider's Den|0.2"
       },
       {
        "id": "SHARD_PARAGON",
        "name": "Paragon Shard",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Tarantula Broodfather IV|Spider's Den|0.1;Tarantula Broodfather V|Spider's Den|0.1"
       },
       {
        "id": "VIAL_OF_VENOM",
        "name": "Vial of Venom",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Tarantula Broodfather IV|Spider's Den|0.1;Tarantula Broodfather V|Spider's Den|0.1"
       },
       {
        "id": "DIGESTED_MOSQUITO",
        "name": "Digested Mosquito",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Tarantula Broodfather IV|Spider's Den|0.1;Tarantula Broodfather V|Spider's Den|0.1"
       },
       {
        "id": "ENSNARED_SNAIL",
        "name": "Ensnared Snail",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Tarantula Broodfather V|Spider's Den|0.075"
       },
       {
        "id": "PRIMORDIAL_EYE",
        "name": "Primordial Eye",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Tarantula Broodfather V|Spider's Den|0.02"
       },
       {
        "id": "DYE_BRICK_RED",
        "name": "Brick Red Dye",
-       "chance": 0.001
+       "chance": 0.001,
+       "mobs": "Tarantula Broodfather I|Spider's Den|0.001;Tarantula Broodfather II|Spider's Den|0.001;Tarantula Broodfather III|Spider's Den|0.001;Tarantula Broodfather IV|Spider's Den|0.001;Tarantula Broodfather V|Spider's Den|0.001"
       }
      ]
     },
@@ -196,92 +225,110 @@
       {
        "id": "FURBALL",
        "name": "Furball",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sven Packmaster III|Hub|1;Sven Packmaster IV|Hub|1;Sven Packmaster V|Hub|1"
       },
       {
        "id": "SHARD_PACKMASTER",
        "name": "Packmaster Shard",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sven Packmaster V|Hub|1"
       },
       {
        "id": "SPIRIT_RUNE;1",
        "name": "◆ Spirit Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Sven Packmaster II|Hub|0.25;Sven Packmaster III|Hub|0.25;Sven Packmaster IV|Hub|0.25;Sven Packmaster V|Hub|0.25"
       },
       {
        "id": "CRITICAL;6",
        "name": "Critical VI",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Sven Packmaster III|Hub|0.25;Sven Packmaster IV|Hub|0.25;Sven Packmaster V|Hub|0.25"
       },
       {
        "id": "BUTCHER;6",
        "name": "Butcher VI",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Sven Packmaster III|Hub|0.25;Sven Packmaster IV|Hub|0.25;Sven Packmaster V|Hub|0.25"
       },
       {
        "id": "RED_CLAW_EGG",
        "name": "Red Claw Egg",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Sven Packmaster III|Hub|0.2;Sven Packmaster IV|Hub|0.2;Sven Packmaster V|Hub|0.2"
       },
       {
        "id": "SLAYENT_RING",
        "name": "Slayen't Ring",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Sven Packmaster III|Hub|0.15;Sven Packmaster IV|Hub|0.15;Sven Packmaster V|Hub|0.15"
       },
       {
        "id": "COUTURE_RUNE;1",
        "name": "◆ Couture Rune I",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Sven Packmaster IV|Hub|0.15;Sven Packmaster V|Hub|0.15"
       },
       {
        "id": "EVER_REGENERATING_HEART",
        "name": "Ever Regenerating Heart",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Sven Packmaster V|Hub|0.15"
       },
       {
        "id": "SHARD_PARAGON",
        "name": "Paragon Shard",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Sven Packmaster IV|Hub|0.1;Sven Packmaster V|Hub|0.2"
       },
       {
        "id": "GRIZZLY_BAIT",
        "name": "Grizzly Salmon",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Sven Packmaster IV|Hub|0.1;Sven Packmaster V|Hub|0.1"
       },
       {
        "id": "OVERFLUX_CAPACITOR",
        "name": "Overflux Capacitor",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Sven Packmaster IV|Hub|0.1;Sven Packmaster V|Hub|0.1"
       },
       {
        "id": "BOWL_OF_FRESH_AIR",
        "name": "Bowl of Fresh Air",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Sven Packmaster IV|Hub|0.1;Sven Packmaster V|Hub|0.1"
       },
       {
        "id": "NATURE_SPIRIT",
        "name": "Nature Spirit",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Sven Packmaster V|Hub|0.075"
       },
       {
        "id": "POINTY_EYE",
        "name": "Pointy Eye",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Sven Packmaster V|Hub|0.075"
       },
       {
        "id": "SOUL_OF_THE_OMEGA",
        "name": "Soul of the Omega",
-       "chance": 0.03
+       "chance": 0.03,
+       "mobs": "Sven Packmaster V|Hub|0.03"
       },
       {
        "id": "PLASMA_NUCLEUS",
        "name": "Plasma Nucleus",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Sven Packmaster V|Hub|0.02"
       },
       {
        "id": "DYE_CELESTE",
        "name": "Celeste Dye",
-       "chance": 4e-05
+       "chance": 4e-05,
+       "mobs": "Sven Packmaster I|Hub|4e-05;Sven Packmaster II|Hub|0.0001;Sven Packmaster III|Hub|0.0002;Sven Packmaster IV|Hub|0.0004;Sven Packmaster V|Hub|0.001"
       }
      ]
     },
@@ -301,97 +348,116 @@
       {
        "id": "MANA_STEAL;1",
        "name": "Mana Steal I",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Voidgloom Seraph III|The End|2.5;Voidgloom Seraph IV|The End|2.5"
       },
       {
        "id": "TRANSMISSION_TUNER",
        "name": "Transmission Tuner",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Voidgloom Seraph III|The End|2.5;Voidgloom Seraph IV|The End|2.5"
       },
       {
        "id": "SMARTY_PANTS;1",
        "name": "Smarty Pants I",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Voidgloom Seraph IV|The End|2"
       },
       {
        "id": "SUMMONING_EYE",
        "name": "Summoning Eye",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Voidgloom Seraph II|The End|1;Voidgloom Seraph III|The End|1;Voidgloom Seraph IV|The End|1"
       },
       {
        "id": "HAZMAT_ENDERMAN",
        "name": "Hazmat Enderman",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Voidgloom Seraph III|The End|1;Voidgloom Seraph IV|The End|1"
       },
       {
        "id": "POCKET_ESPRESSO_MACHINE",
        "name": "Pocket Espresso Machine",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Voidgloom Seraph IV|The End|0.5"
       },
       {
        "id": "DRAGON_RUNE;1",
        "name": "◆ End Rune I",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Voidgloom Seraph IV|The End|0.5"
       },
       {
        "id": "ETHERWARP_MERGER",
        "name": "Etherwarp Merger",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Voidgloom Seraph IV|The End|0.5"
       },
       {
        "id": "ENDERSNAKE_RUNE;1",
        "name": "◆ Endersnake Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Voidgloom Seraph II|The End|0.25;Voidgloom Seraph III|The End|0.25;Voidgloom Seraph IV|The End|0.25"
       },
       {
        "id": "BIG_BRAIN;3",
        "name": "Big Brain III",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Voidgloom Seraph III|The End|0.25;Voidgloom Seraph IV|The End|0.25"
       },
       {
        "id": "HANDY_BLOOD_CHALICE",
        "name": "Handy Blood Chalice",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Voidgloom Seraph IV|The End|0.25"
       },
       {
        "id": "SINFUL_DICE",
        "name": "Sinful Dice",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Voidgloom Seraph IV|The End|0.25"
       },
       {
        "id": "PET_SKIN_ENDERMAN_SLAYER",
        "name": "Void Conqueror Enderman Skin",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Voidgloom Seraph IV|The End|0.25"
       },
       {
        "id": "SHARD_PARAGON",
        "name": "Paragon Shard",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Voidgloom Seraph IV|The End|0.1"
       },
       {
        "id": "ENCHANT_RUNE;1",
        "name": "◆ Enchant Rune I",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Voidgloom Seraph IV|The End|0.075"
       },
       {
        "id": "ENDSTONE_IDOL",
        "name": "End Stone Idol",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Voidgloom Seraph IV|The End|0.075"
       },
       {
        "id": "JUDGEMENT_CORE",
        "name": "Judgement Core",
-       "chance": 0.075
+       "chance": 0.075,
+       "mobs": "Voidgloom Seraph IV|The End|0.075"
       },
       {
        "id": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER",
        "name": "Exceedingly Rare Ender Artifact Upgrade",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Voidgloom Seraph IV|The End|0.05"
       },
       {
        "id": "DYE_BYZANTIUM",
        "name": "Byzantium Dye",
-       "chance": 0.0004
+       "chance": 0.0004,
+       "mobs": "Voidgloom Seraph I|The End|0.0004;Voidgloom Seraph II|The End|0.0004;Voidgloom Seraph III|The End|0.0004;Voidgloom Seraph IV|The End|0.0004"
       }
      ]
     },
@@ -411,92 +477,110 @@
       {
        "id": "POTION_WISP_ICE;1",
        "name": "Wisp's Ice-Flavored Water I Splash Potion",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord II|Crimson Isle|2.5;Inferno Demonlord III|Crimson Isle|2.5;Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "LAVATEARS_RUNE;1",
        "name": "◆ Lavatears Rune I",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord II|Crimson Isle|2.5;Inferno Demonlord III|Crimson Isle|2.5;Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "MANA_DISINTEGRATOR",
        "name": "Mana Disintegrator",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord II|Crimson Isle|2.5;Inferno Demonlord III|Crimson Isle|2.5;Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "KELVIN_INVERTER",
        "name": "Kelvin Inverter",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord II|Crimson Isle|2.5;Inferno Demonlord III|Crimson Isle|2.5;Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "SCORCHED_POWER_CRYSTAL",
        "name": "Scorched Power Crystal",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord III|Crimson Isle|2.5;Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "FINE_OPAL_GEM",
        "name": "Fine Opal Gemstone",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|2.5"
       },
       {
        "id": "SHARD_BURNINGSOUL",
        "name": "Inferno Demonlord Shard",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Inferno Demonlord II|Crimson Isle|2;Inferno Demonlord III|Crimson Isle|2;Inferno Demonlord IV|Crimson Isle|2"
       },
       {
        "id": "ULTIMATE_REITERATE;1",
        "name": "Duplex I",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|2"
       },
       {
        "id": "SCORCHED_BOOKS",
        "name": "Scorched Books",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Inferno Demonlord II|Crimson Isle|1;Inferno Demonlord III|Crimson Isle|1;Inferno Demonlord IV|Crimson Isle|1"
       },
       {
        "id": "ARCHFIEND_DICE",
        "name": "Archfiend Dice",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Inferno Demonlord III|Crimson Isle|1;Inferno Demonlord IV|Crimson Isle|1"
       },
       {
        "id": "SMOLDERING;6",
        "name": "Smoldering VI",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Inferno Demonlord III|Crimson Isle|0.25;Inferno Demonlord IV|Crimson Isle|0.25"
       },
       {
        "id": "FIERY_BURST_RUNE;1",
        "name": "◆ Fiery Burst Rune I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.25"
       },
       {
        "id": "HIGH_CLASS_ARCHFIEND_DICE",
        "name": "High Class Archfiend Dice",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.25"
       },
       {
        "id": "SHARD_PARAGON",
        "name": "Paragon Shard",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.1"
       },
       {
        "id": "WILSON_ENGINEERING_PLANS",
        "name": "Wilson's Engineering Plans",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.1"
       },
       {
        "id": "SUBZERO_INVERTER",
        "name": "Subzero Inverter",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.1"
       },
       {
        "id": "SHARPNESS;7",
        "name": "Sharpness VII",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Inferno Demonlord IV|Crimson Isle|0.05"
       },
       {
        "id": "DYE_FLAME",
        "name": "Flame Dye",
-       "chance": 0.0004
+       "chance": 0.0004,
+       "mobs": "Inferno Demonlord I|Crimson Isle|0.0004;Inferno Demonlord II|Crimson Isle|0.0004;Inferno Demonlord III|Crimson Isle|0.0004;Inferno Demonlord IV|Crimson Isle|0.0004"
       }
      ]
     },
@@ -516,17 +600,20 @@
       {
        "id": "MCGRUBBER_BURGER",
        "name": "McGrubber's Burger",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Riftstalker Bloodfiend IV|The Rift|2.5;Riftstalker Bloodfiend V|The Rift|2.5"
       },
       {
        "id": "UNFANGED_VAMPIRE_PART",
        "name": "Unfanged Vampire Part",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Riftstalker Bloodfiend IV|The Rift|1;Riftstalker Bloodfiend V|The Rift|1"
       },
       {
        "id": "DYE_SANGRIA",
        "name": "Sangria Dye",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Riftstalker Bloodfiend I|The Rift|0.02;Riftstalker Bloodfiend II|The Rift|0.02;Riftstalker Bloodfiend III|The Rift|0.02;Riftstalker Bloodfiend IV|The Rift|0.02;Riftstalker Bloodfiend V|The Rift|0.02"
       }
      ]
     }
@@ -551,27 +638,32 @@
       {
        "id": "BALLOON_SNAKE",
        "name": "Balloon Snake",
-       "chance": 3.488
+       "chance": 3.488,
+       "mobs": "Bonzo|The Catacombs|3.774;Bonzo (Master Mode)|The Catacombs|3.488"
       },
       {
        "id": "MASTER_SKULL_TIER_1",
        "name": "Master Skull - Tier 1",
-       "chance": 3.488
+       "chance": 3.488,
+       "mobs": "Bonzo (Master Mode)|The Catacombs|3.488"
       },
       {
        "id": "BONZO_MASK",
        "name": "Bonzo's Mask",
-       "chance": 2.83
+       "chance": 2.83,
+       "mobs": "Bonzo|The Catacombs|2.83;Bonzo (Master Mode)|The Catacombs|3.488"
       },
       {
        "id": "RED_NOSE",
        "name": "Red Nose",
-       "chance": 2.83
+       "chance": 2.83,
+       "mobs": "Bonzo|The Catacombs|2.83;Bonzo (Master Mode)|The Catacombs|4.651"
       },
       {
        "id": "BONZO_STAFF",
        "name": "Bonzo's Staff",
-       "chance": 0.943
+       "chance": 0.943,
+       "mobs": "Bonzo|The Catacombs|0.943;Bonzo (Master Mode)|The Catacombs|1.163"
       }
      ]
     },
@@ -591,22 +683,26 @@
       {
        "id": "MASTER_SKULL_TIER_2",
        "name": "Master Skull - Tier 2",
-       "chance": 4.839
+       "chance": 4.839,
+       "mobs": "Scarf (Master Mode)|The Catacombs|4.839"
       },
       {
        "id": "ADAPTIVE_BELT",
        "name": "Adaptive Belt",
-       "chance": 4.762
+       "chance": 4.762,
+       "mobs": "Scarf|The Catacombs|4.762;Scarf (Master Mode)|The Catacombs|4.839"
       },
       {
        "id": "STONE_BLADE",
        "name": "Adaptive Blade",
-       "chance": 3.175
+       "chance": 3.175,
+       "mobs": "Scarf|The Catacombs|3.175;Scarf (Master Mode)|The Catacombs|3.226"
       },
       {
        "id": "RED_SCARF",
        "name": "Red Scarf",
-       "chance": 1.587
+       "chance": 1.587,
+       "mobs": "Scarf|The Catacombs|1.587;Scarf (Master Mode)|The Catacombs|1.613"
       }
      ]
     },
@@ -626,32 +722,38 @@
       {
        "id": "SUSPICIOUS_VIAL",
        "name": "Suspicious Vial",
-       "chance": 3.03
+       "chance": 3.03,
+       "mobs": "The Professor|The Catacombs|3.03;The Professor (Master Mode)|The Catacombs|12.49"
       },
       {
        "id": "FIRST_MASTER_STAR",
        "name": "First Master Star",
-       "chance": 2.6
+       "chance": 2.6,
+       "mobs": "The Professor (Master Mode)|The Catacombs|2.6"
       },
       {
        "id": "ADAPTIVE_HELMET",
        "name": "Adaptive Helmet",
-       "chance": 1.21
+       "chance": 1.21,
+       "mobs": "The Professor|The Catacombs|1.21;The Professor (Master Mode)|The Catacombs|5.08"
       },
       {
        "id": "ADAPTIVE_BOOTS",
        "name": "Adaptive Boots",
-       "chance": 1.21
+       "chance": 1.21,
+       "mobs": "The Professor|The Catacombs|1.21;The Professor (Master Mode)|The Catacombs|5.08"
       },
       {
        "id": "ADAPTIVE_CHESTPLATE",
        "name": "Adaptive Chestplate",
-       "chance": 0.69
+       "chance": 0.69,
+       "mobs": "The Professor|The Catacombs|0.69;The Professor (Master Mode)|The Catacombs|1.3"
       },
       {
        "id": "ADAPTIVE_LEGGINGS",
        "name": "Adaptive Leggings",
-       "chance": 0.69
+       "chance": 0.69,
+       "mobs": "The Professor|The Catacombs|0.69;The Professor (Master Mode)|The Catacombs|2.39"
       }
      ]
     },
@@ -671,57 +773,68 @@
       {
        "id": "MASTER_SKULL_TIER_3",
        "name": "Master Skull - Tier 3",
-       "chance": 4.0956
+       "chance": 4.0956,
+       "mobs": "Thorn (Master Mode)|The Catacombs|4.0956"
       },
       {
        "id": "SECOND_MASTER_STAR",
        "name": "Second Master Star",
-       "chance": 2.7304
+       "chance": 2.7304,
+       "mobs": "Thorn (Master Mode)|The Catacombs|2.7304"
       },
       {
        "id": "SPIRIT_BONE",
        "name": "Spirit Bone",
-       "chance": 2.41
+       "chance": 2.41,
+       "mobs": "Thorn|The Catacombs|2.41;Thorn (Master Mode)|The Catacombs|2.7304"
       },
       {
        "id": "SPIRIT_WING",
        "name": "Spirit Wing",
-       "chance": 2.41
+       "chance": 2.41,
+       "mobs": "Thorn|The Catacombs|2.41;Thorn (Master Mode)|The Catacombs|2.7304"
       },
       {
        "id": "SPIRIT_DECOY",
        "name": "Spirit Stone",
-       "chance": 2.41
+       "chance": 2.41,
+       "mobs": "Thorn|The Catacombs|2.41;Thorn (Master Mode)|The Catacombs|2.7304"
       },
       {
        "id": "THORNS_BOOTS",
        "name": "Spirit Boots",
-       "chance": 1.205
+       "chance": 1.205,
+       "mobs": "Thorn|The Catacombs|1.205;Thorn (Master Mode)|The Catacombs|1.3652"
       },
       {
        "id": "SPIRIT_SWORD",
        "name": "Spirit Sword",
-       "chance": 1.205
+       "chance": 1.205,
+       "mobs": "Thorn|The Catacombs|1.205;Thorn (Master Mode)|The Catacombs|1.3652"
       },
       {
        "id": "ITEM_SPIRIT_BOW",
        "name": "Spirit Shortbow",
-       "chance": 1.205
+       "chance": 1.205,
+       "mobs": "Thorn|The Catacombs|1.205;Thorn (Master Mode)|The Catacombs|1.3652"
       },
       {
        "id": "SPIRIT;4",
        "name": "Legendary Spirit Pet",
-       "chance": 1.205
+       "chance": 1.205,
+       "mobs": "Thorn|The Catacombs|1.205;Thorn (Master Mode)|The Catacombs|1.3652"
       },
       {
        "id": "SPIRIT;3",
        "name": "Epic Spirit Pet",
-       "chance": 1.031
+       "chance": 1.031,
+       "mobs": "Thorn|The Catacombs|1.031;Thorn (Master Mode)|The Catacombs|1.031"
       },
       {
        "id": "SPIRIT_MASK",
        "name": "Spirit Mask",
-       "chance": 0.3413
+       "chance": 0.3413,
+       "mobs": "Thorn (Master Mode)|The Catacombs|0.3413"
       }
      ]
     },
@@ -741,62 +854,74 @@
       {
        "id": "SHADOW_ASSASSIN_BOOTS",
        "name": "Shadow Assassin Boots",
-       "chance": 3.937
+       "chance": 3.937,
+       "mobs": "Livid|The Catacombs|3.937;Livid (Master Mode)|The Catacombs|4.615"
       },
       {
        "id": "MASTER_SKULL_TIER_4",
        "name": "Master Skull - Tier 4",
-       "chance": 2.93
+       "chance": 2.93,
+       "mobs": "Livid (Master Mode)|The Catacombs|2.93"
       },
       {
        "id": "SHADOW_ASSASSIN_HELMET",
        "name": "Shadow Assassin Helmet",
-       "chance": 2.625
+       "chance": 2.625,
+       "mobs": "Livid|The Catacombs|2.625;Livid (Master Mode)|The Catacombs|3.077"
       },
       {
        "id": "MASTER_SKULL_TIER_3",
        "name": "Master Skull - Tier 3",
-       "chance": 1.96
+       "chance": 1.96,
+       "mobs": "Livid (Master Mode)|The Catacombs|1.96"
       },
       {
        "id": "SHADOW_ASSASSIN_LEGGINGS",
        "name": "Shadow Assassin Leggings",
-       "chance": 1.312
+       "chance": 1.312,
+       "mobs": "Livid|The Catacombs|1.312;Livid (Master Mode)|The Catacombs|1.538"
       },
       {
        "id": "SHADOW_ASSASSIN_CLOAK",
        "name": "Shadow Assassin Cloak",
-       "chance": 1.312
+       "chance": 1.312,
+       "mobs": "Livid|The Catacombs|1.312;Livid (Master Mode)|The Catacombs|1.538"
       },
       {
        "id": "LIVID_DAGGER",
        "name": "Livid Dagger",
-       "chance": 1.05
+       "chance": 1.05,
+       "mobs": "Livid|The Catacombs|1.05;Livid (Master Mode)|The Catacombs|1.231"
       },
       {
        "id": "THIRD_MASTER_STAR",
        "name": "Third Master Star",
-       "chance": 0.615
+       "chance": 0.615,
+       "mobs": "Livid (Master Mode)|The Catacombs|0.615"
       },
       {
        "id": "AOTE_STONE",
        "name": "Warped Stone",
-       "chance": 0.525
+       "chance": 0.525,
+       "mobs": "Livid|The Catacombs|0.525;Livid (Master Mode)|The Catacombs|0.615"
       },
       {
        "id": "SHADOW_ASSASSIN_CHESTPLATE",
        "name": "Shadow Assassin Chestplate",
-       "chance": 0.525
+       "chance": 0.525,
+       "mobs": "Livid|The Catacombs|0.525;Livid (Master Mode)|The Catacombs|0.615"
       },
       {
        "id": "SHADOW_FURY",
        "name": "Shadow Fury",
-       "chance": 0.262
+       "chance": 0.262,
+       "mobs": "Livid|The Catacombs|0.262;Livid (Master Mode)|The Catacombs|0.308"
       },
       {
        "id": "LAST_BREATH",
        "name": "Last Breath",
-       "chance": 0.262
+       "chance": 0.262,
+       "mobs": "Livid|The Catacombs|0.262;Livid (Master Mode)|The Catacombs|0.308"
       }
      ]
     },
@@ -816,72 +941,86 @@
       {
        "id": "NECROMANCER_LORD_BOOTS",
        "name": "Necromancer Lord Boots",
-       "chance": 2.216
+       "chance": 2.216,
+       "mobs": "Sadan|The Catacombs|2.25;Sadan (Master Mode)|The Catacombs|2.216"
       },
       {
        "id": "GIANT_TOOTH",
        "name": "Giant Tooth",
-       "chance": 1.846
+       "chance": 1.846,
+       "mobs": "Sadan|The Catacombs|1.875;Sadan (Master Mode)|The Catacombs|1.846"
       },
       {
        "id": "NECROMANCER_LORD_HELMET",
        "name": "Necromancer Lord Helmet",
-       "chance": 1.477
+       "chance": 1.477,
+       "mobs": "Sadan|The Catacombs|1.5;Sadan (Master Mode)|The Catacombs|1.477"
       },
       {
        "id": "SADAN_BROOCH",
        "name": "Sadan's Brooch",
-       "chance": 1.477
+       "chance": 1.477,
+       "mobs": "Sadan|The Catacombs|1.5;Sadan (Master Mode)|The Catacombs|1.477"
       },
       {
        "id": "NECROMANCER_LORD_LEGGINGS",
        "name": "Necromancer Lord Leggings",
-       "chance": 1.108
+       "chance": 1.108,
+       "mobs": "Sadan|The Catacombs|1.125;Sadan (Master Mode)|The Catacombs|1.108"
       },
       {
        "id": "SOULWEAVER_GLOVES",
        "name": "Soulweaver Gloves",
-       "chance": 1.108
+       "chance": 1.108,
+       "mobs": "Sadan|The Catacombs|1.125;Sadan (Master Mode)|The Catacombs|1.108"
       },
       {
        "id": "NECROMANCER_SWORD",
        "name": "Necromancer Sword",
-       "chance": 0.739
+       "chance": 0.739,
+       "mobs": "Sadan|The Catacombs|0.75;Sadan (Master Mode)|The Catacombs|0.739"
       },
       {
        "id": "FEL_SKULL",
        "name": "Fel Skull",
-       "chance": 0.554
+       "chance": 0.554,
+       "mobs": "Sadan|The Catacombs|0.562;Sadan (Master Mode)|The Catacombs|0.554"
       },
       {
        "id": "SUMMONING_RING",
        "name": "Summoning Ring",
-       "chance": 0.369
+       "chance": 0.369,
+       "mobs": "Sadan|The Catacombs|0.375;Sadan (Master Mode)|The Catacombs|0.369"
       },
       {
        "id": "MASTER_SKULL_TIER_4",
        "name": "Master Skull - Tier 4",
-       "chance": 0.369
+       "chance": 0.369,
+       "mobs": "Sadan (Master Mode)|The Catacombs|0.369"
       },
       {
        "id": "FOURTH_MASTER_STAR",
        "name": "Fourth Master Star",
-       "chance": 0.359
+       "chance": 0.359,
+       "mobs": "Sadan (Master Mode)|The Catacombs|0.359"
       },
       {
        "id": "NECROMANCER_LORD_CHESTPLATE",
        "name": "Necromancer Lord Chestplate",
-       "chance": 0.295
+       "chance": 0.295,
+       "mobs": "Sadan|The Catacombs|0.3;Sadan (Master Mode)|The Catacombs|0.295"
       },
       {
        "id": "GIANTS_SWORD",
        "name": "Giant's Sword",
-       "chance": 0.187
+       "chance": 0.187,
+       "mobs": "Sadan|The Catacombs|0.187;Sadan (Master Mode)|The Catacombs|0.222"
       },
       {
        "id": "PRECURSOR_EYE",
        "name": "Precursor Eye",
-       "chance": 0.111
+       "chance": 0.111,
+       "mobs": "Sadan|The Catacombs|0.112;Sadan (Master Mode)|The Catacombs|0.111"
       }
      ]
     },
@@ -901,82 +1040,98 @@
       {
        "id": "WITHER_LEGGINGS",
        "name": "Wither Leggings",
-       "chance": 3.43
+       "chance": 3.43,
+       "mobs": "Necron|The Catacombs|3.43;Necron (Master Mode)|The Catacombs|4.31"
       },
       {
        "id": "ULTIMATE_ONE_FOR_ALL;1",
        "name": "One For All I",
-       "chance": 0.59
+       "chance": 0.59,
+       "mobs": "Necron|The Catacombs|0.59;Necron (Master Mode)|The Catacombs|1"
       },
       {
        "id": "AUTO_RECOMBOBULATOR",
        "name": "Auto Recombobulator 3000",
-       "chance": 0.53
+       "chance": 0.53,
+       "mobs": "Necron|The Catacombs|0.53;Necron (Master Mode)|The Catacombs|0.89"
       },
       {
        "id": "WITHER_CHESTPLATE",
        "name": "Wither Chestplate",
-       "chance": 0.53
+       "chance": 0.53,
+       "mobs": "Necron|The Catacombs|0.53;Necron (Master Mode)|The Catacombs|0.95"
       },
       {
        "id": "FIFTH_MASTER_STAR",
        "name": "Fifth Master Star",
-       "chance": 0.33
+       "chance": 0.33,
+       "mobs": "Necron (Master Mode)|The Catacombs|0.33"
       },
       {
        "id": "MASTER_SKULL_TIER_5",
        "name": "Master Skull - Tier 5",
-       "chance": 0.32
+       "chance": 0.32,
+       "mobs": "Necron (Master Mode)|The Catacombs|0.32"
       },
       {
        "id": "MAXOR_THE_FISH",
        "name": "Maxor the Fish",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Necron|The Catacombs|0.32;Necron (Master Mode)|The Catacombs|0.3"
       },
       {
        "id": "STORM_THE_FISH",
        "name": "Storm the Fish",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Necron|The Catacombs|0.32;Necron (Master Mode)|The Catacombs|0.3"
       },
       {
        "id": "GOLDOR_THE_FISH",
        "name": "Goldor the Fish",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Necron|The Catacombs|0.32;Necron (Master Mode)|The Catacombs|0.3"
       },
       {
        "id": "THUNDERLORD;7",
        "name": "Thunderlord VII",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Necron (Master Mode)|The Catacombs|0.3"
       },
       {
        "id": "WITHER_SHIELD_SCROLL",
        "name": "Wither Shield",
-       "chance": 0.13
+       "chance": 0.13,
+       "mobs": "Necron|The Catacombs|0.13;Necron (Master Mode)|The Catacombs|0.18"
       },
       {
        "id": "IMPLOSION_SCROLL",
        "name": "Implosion",
-       "chance": 0.13
+       "chance": 0.13,
+       "mobs": "Necron|The Catacombs|0.13;Necron (Master Mode)|The Catacombs|0.18"
       },
       {
        "id": "SHADOW_WARP_SCROLL",
        "name": "Shadow Warp",
-       "chance": 0.13
+       "chance": 0.13,
+       "mobs": "Necron|The Catacombs|0.13;Necron (Master Mode)|The Catacombs|0.18"
       },
       {
        "id": "NECRON_HANDLE",
        "name": "Necron's Handle",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Necron|The Catacombs|0.1;Necron (Master Mode)|The Catacombs|0.13"
       },
       {
        "id": "DARK_CLAYMORE",
        "name": "Dark Claymore",
-       "chance": 0.08
+       "chance": 0.08,
+       "mobs": "Necron (Master Mode)|The Catacombs|0.08"
       },
       {
        "id": "DYE_NECRON",
        "name": "Necron Dye",
-       "chance": 0.04
+       "chance": 0.04,
+       "mobs": "Necron (Master Mode)|The Catacombs|0.04"
       }
      ]
     },
@@ -990,237 +1145,284 @@
       {
        "id": "CRYPT_DREADLORD_SWORD",
        "name": "Dreadlord Sword",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Crypt Dreadlord|The Catacombs|2.5"
       },
       {
        "id": "CRYPT_BOW",
        "name": "Soulstealer Bow",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Crypt Souleater|The Catacombs|2.5"
       },
       {
        "id": "MACHINE_GUN_BOW",
        "name": "Machine Gun Shortbow",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Scared Skeleton|The Catacombs|2.5;Skeleton Master|The Catacombs|2.5"
       },
       {
        "id": "SILENT_DEATH",
        "name": "Silent Death",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Shadow Assassin|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_LORD_HELMET",
        "name": "Skeleton Lord Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Lord|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_LORD_CHESTPLATE",
        "name": "Skeleton Lord Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Lord|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_LORD_LEGGINGS",
        "name": "Skeleton Lord Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Lord|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_LORD_BOOTS",
        "name": "Skeleton Lord Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Lord|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_MASTER_HELMET",
        "name": "Skeleton Master Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Master|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_MASTER_CHESTPLATE",
        "name": "Skeleton Master Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Master|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_MASTER_LEGGINGS",
        "name": "Skeleton Master Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Master|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_MASTER_BOOTS",
        "name": "Skeleton Master Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Master|The Catacombs|2.5"
       },
       {
        "id": "SKELETOR_HELMET",
        "name": "Skeletor Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeletor|The Catacombs|2.5;Skeletor Prime|The Catacombs|5"
       },
       {
        "id": "SKELETOR_CHESTPLATE",
        "name": "Skeletor Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeletor|The Catacombs|2.5;Skeletor Prime|The Catacombs|5"
       },
       {
        "id": "SKELETOR_LEGGINGS",
        "name": "Skeletor Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeletor|The Catacombs|2.5;Skeletor Prime|The Catacombs|5"
       },
       {
        "id": "SKELETOR_BOOTS",
        "name": "Skeletor Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeletor|The Catacombs|2.5;Skeletor Prime|The Catacombs|5"
       },
       {
        "id": "SNIPER_HELMET",
        "name": "Sniper Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Sniper|The Catacombs|2.5"
       },
       {
        "id": "SNIPER_BOW",
        "name": "Sniper Bow",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Sniper|The Catacombs|2.5"
       },
       {
        "id": "BOUNCY_HELMET",
        "name": "Bouncy Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Archer|The Catacombs|2.5"
       },
       {
        "id": "BOUNCY_CHESTPLATE",
        "name": "Bouncy Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Archer|The Catacombs|2.5"
       },
       {
        "id": "BOUNCY_LEGGINGS",
        "name": "Bouncy Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Archer|The Catacombs|2.5"
       },
       {
        "id": "BOUNCY_BOOTS",
        "name": "Bouncy Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Archer|The Catacombs|2.5"
       },
       {
        "id": "SUPER_HEAVY_HELMET",
        "name": "Super Heavy Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "SUPER_HEAVY_CHESTPLATE",
        "name": "Super Heavy Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "SUPER_HEAVY_LEGGINGS",
        "name": "Super Heavy Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "SUPER_HEAVY_BOOTS",
        "name": "Super Heavy Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "EARTH_SHARD",
        "name": "Earthen Blade",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Super Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "CONJURING_SWORD",
        "name": "Conjuring",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Withermancer|The Catacombs|2.5"
       },
       {
        "id": "ESSENCE_WITHER",
        "name": "Wither Essence",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Fels|The Catacombs|10;Shadow Assassin|The Catacombs|100;Withermancer|The Catacombs|10;Wither Guard|The Catacombs|25;Wither Guard (Master Mode)|The Catacombs|25;Wither Miner|The Catacombs|2.5;Wither Miner (Master Mode)|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_COMMANDER_HELMET",
        "name": "Zombie Commander Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Commander|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_COMMANDER_CHESTPLATE",
        "name": "Zombie Commander Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Commander|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_COMMANDER_LEGGINGS",
        "name": "Zombie Commander Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Commander|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_COMMANDER_BOOTS",
        "name": "Zombie Commander Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Commander|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_COMMANDER_WHIP",
        "name": "Zombie Commander Whip",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Commander|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_LORD_HELMET",
        "name": "Zombie Lord Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Lord|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_LORD_CHESTPLATE",
        "name": "Zombie Lord Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Lord|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_LORD_LEGGINGS",
        "name": "Zombie Lord Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Lord|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_LORD_BOOTS",
        "name": "Zombie Lord Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Lord|The Catacombs|2.5"
       },
       {
        "id": "BEATING_HEART",
        "name": "Beating Heart",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Bat|The Catacombs|1"
       },
       {
        "id": "MIDAS_JEWEL",
        "name": "Midas Jewel",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "King Midas|The Catacombs|1"
       },
       {
        "id": "RAMPART_CHESTPLATE",
        "name": "Rampart Chestplate",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Wither Skeleton|Crimson Isle|1"
       },
       {
        "id": "ICE_SPRAY_WAND",
        "name": "Ice Spray Wand",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Frozen Lost Adventurer|The Catacombs|0.5"
       },
       {
        "id": "DIAMOND_ATOM",
        "name": "Diamond Atom",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Angry Archeologist|The Catacombs|0.1"
       },
       {
        "id": "PREMIUM_FLESH",
        "name": "Premium Flesh",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Crypt Dreadlord|The Catacombs|0.1"
       },
       {
        "id": "GHOUL;0",
        "name": "Common Ghoul Pet",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Crypt Ghoul|Hub|0.025"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Scared Skeleton|The Catacombs|3.3e-05;Skeleton Lord|The Catacombs|3.3e-05;Skeleton Master|The Catacombs|3.3e-05;Skeletor|The Catacombs|3.3e-05;Sniper|The Catacombs|3.3e-05;Super Archer|The Catacombs|3.3e-05;Withermancer|The Catacombs|3.3e-05;Wither Guard|The Catacombs|3.3e-05;Wither Guard (Master Mode)|The Catacombs|3.3e-05;Wither Miner|The Catacombs|3.3e-05;Wither Miner (Master Mode)|The Catacombs|3.3e-05;Wither Skeleton|Crimson Isle|3.3e-05"
       },
       {
        "id": "DYE_CYCLAMEN",
        "name": "Cyclamen Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Wither Skeleton|Crimson Isle|2e-05"
       }
      ]
     }
@@ -1308,122 +1510,146 @@
       {
        "id": "UNLUCKY_DOUBLOON",
        "name": "Unlucky Doubloon",
-       "chance": 3.3
+       "chance": 3.3,
+       "mobs": "Drowned Captain|Lotus Atoll|3.3"
       },
       {
        "id": "PLASMA",
        "name": "Plasma",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Mithril Grubber|Dwarven Mines|2.5;Medium Mithril Grubber|Dwarven Mines|2.5;Large Mithril Grubber|Dwarven Mines|2.5;Bloated Mithril Grubber|Dwarven Mines|2.5"
       },
       {
        "id": "BROKEN_RADAR",
        "name": "Broken Radar",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Snapping Turtle|Backwater Bayou|2.5"
       },
       {
        "id": "BOBBIN_SCRIPTURES",
        "name": "Bobbin' Scriptures",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Wiki Tiki|Backwater Bayou|2.5"
       },
       {
        "id": "PISCARY;6",
        "name": "Piscary VI",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Abyssal Miner|Crystal Hollows|2"
       },
       {
        "id": "CASTER;6",
        "name": "Caster VI",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Carrot King|Fishing|2"
       },
       {
        "id": "ISOPOD_HUSK",
        "name": "Isopod Husk",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Giant Isopod|Torrhus Canyon|2"
       },
       {
        "id": "TROUBLED_BUBBLE",
        "name": "Troubled Bubble",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Wiki Tiki|Backwater Bayou|2"
       },
       {
        "id": "OCTOPUS_TENDRIL",
        "name": "Octopus Tendril",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Blue Ringed Octopus|Backwater Bayou|1"
       },
       {
        "id": "PET_ITEM_LUCKY_CLOVER_DROP",
        "name": "Lucky Clover Core",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Carrot King|Fishing|1"
       },
       {
        "id": "REINFORCED_NETTING",
        "name": "Reinforced Netting",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Giant Isopod|Torrhus Canyon|1"
       },
       {
        "id": "LOTUS_GOLD",
        "name": "Gold Lotus",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Puddle Jumper|Lotus Atoll|1"
       },
       {
        "id": "FAIRY_HELMET",
        "name": "Fairy's Fedora",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sea Witch|Fishing|1"
       },
       {
        "id": "FAIRY_CHESTPLATE",
        "name": "Fairy's Polo",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sea Witch|Fishing|1"
       },
       {
        "id": "FAIRY_LEGGINGS",
        "name": "Fairy's Trousers",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sea Witch|Fishing|1"
       },
       {
        "id": "FAIRY_BOOTS",
        "name": "Fairy's Galoshes",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Sea Witch|Fishing|1"
       },
       {
        "id": "EDIBLE_SEAWEED",
        "name": "Edible Seaweed",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Snapping Turtle|Backwater Bayou|1"
       },
       {
        "id": "TIKI_MASK",
        "name": "Tiki Mask",
-       "chance": 0.66
+       "chance": 0.66,
+       "mobs": "Wiki Tiki|Backwater Bayou|0.66"
       },
       {
        "id": "FRAIL;6",
        "name": "Frail VI",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Catfish|Fishing|0.5"
       },
       {
        "id": "MAGNET;6",
        "name": "Magnet VI",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Rider of the Deep|Fishing|0.5"
       },
       {
        "id": "PET_ITEM_FISHING_SKILL_BOOST_EPIC",
        "name": "Epic Fishing Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Manta Ray|Backwater Bayou|0.1"
       },
       {
        "id": "PET_ITEM_FISHING_SKILL_BOOST_RARE",
        "name": "Rare Fishing Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Snapping Turtle|Backwater Bayou|0.1"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Sea Archer|Fishing|3.3e-05"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 1e-05
+       "chance": 1e-05,
+       "mobs": "Abyssal Miner|Crystal Hollows|0.002;Agarimoo|Fishing|2e-05;Blue Ringed Octopus|Backwater Bayou|0.002;Carrot King|Fishing|4e-05;Catfish|Fishing|4e-05;Drowned Captain|Lotus Atoll|0.0002;Frog Man|Backwater Bayou|1e-05;Giant Isopod|Torrhus Canyon|2e-05;Hub Guardian|Fishing|0.002;Manta Ray|Backwater Bayou|0.0002;Mithril Grubber|Dwarven Mines|2e-05;Medium Mithril Grubber|Dwarven Mines|2e-05;Large Mithril Grubber|Dwarven Mines|2e-05;Bloated Mithril Grubber|Dwarven Mines|2e-05;Oasis Rabbit|The Farming Islands|2e-05;Oasis Sheep|The Farming Islands|2e-05;Outpost Protector|Fishing|0.0002;Poisoned Water Worm|Crystal Hollows|4e-05;Puddle Jumper|Lotus Atoll|0.002;Rider of the Deep|Fishing|2e-05;Sea Archer|Fishing|2e-05;Sea Leech|Fishing|4e-05;Sea Walker|Fishing|1e-05;Sea Witch|Fishing|2e-05;Snapping Turtle|Backwater Bayou|4e-05;Squid|Fishing|1e-05;Water Hydra|Fishing|0.002;Water Worm|Crystal Hollows|4e-05;Wiki Tiki|Backwater Bayou|0.004"
       }
      ]
     },
@@ -1440,137 +1666,164 @@
       {
        "id": "ULTIMATE_FLASH;1",
        "name": "Flash I",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Thunder|Crimson Isle|4"
       },
       {
        "id": "SINGED_POWDER",
        "name": "Singed Powder",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Fireproof Witch|Crimson Isle|2.5"
       },
       {
        "id": "STAFF_OF_THE_VOLCANO",
        "name": "Staff of the Volcano",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Fire Eel|Crimson Isle|2.5"
       },
       {
        "id": "FLAMING_CHESTPLATE",
        "name": "Flaming Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Lava Flame|Crimson Isle|2.5"
       },
       {
        "id": "BLADE_OF_THE_VOLCANO",
        "name": "Blade of the Volcano",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Lava Leech|Crimson Isle|2.5"
       },
       {
        "id": "BOBBIN_SCRIPTURES",
        "name": "Bobbin' Scriptures",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Lord Jawbus|Crimson Isle|2.5"
       },
       {
        "id": "SLUG_BOOTS",
        "name": "Slug Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Magma Slug|Crimson Isle|2.5;Baby Magma Slug|Crimson Isle|2.5"
       },
       {
        "id": "MOOGMA_LEGGINGS",
        "name": "Moogma Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Moogma|Crimson Isle|2.5"
       },
       {
        "id": "CHARM;1",
        "name": "Charm I",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Pyroclastic Worm|Crimson Isle|2.5"
       },
       {
        "id": "TAURUS_HELMET",
        "name": "Taurus Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Taurus|Crimson Isle|2.5"
       },
       {
        "id": "CHAIN_END_TIMES",
        "name": "Chain of the End Times",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Ragnarok|Backwater Bayou|2"
       },
       {
        "id": "BRIMSTONE_HANDLE",
        "name": "Brimstone Handle",
-       "chance": 1.5
+       "chance": 1.5,
+       "mobs": "Ragnarok|Backwater Bayou|1.5"
       },
       {
        "id": "RADIOACTIVE_VIAL",
        "name": "Radioactive Vial",
-       "chance": 1.25
+       "chance": 1.25,
+       "mobs": "Lord Jawbus|Crimson Isle|1.25"
       },
       {
        "id": "ETERNAL_FLAME_RING",
        "name": "Eternal Flame Ring",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Flaming Worm|Crystal Hollows|1;Lava Blaze|Crystal Hollows|1;Lava Pigman|Crystal Hollows|1"
       },
       {
        "id": "BLAZEN_SPHERE",
        "name": "Blazen Sphere",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Lava Blaze|Crystal Hollows|1"
       },
       {
        "id": "BURNT_TEXTS",
        "name": "Burnt Texts",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Ragnarok|Backwater Bayou|1"
       },
       {
        "id": "SEA_BRINE",
        "name": "Sea Brine",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Brineling|Torrhus Canyon|0.5"
       },
       {
        "id": "SEVERED_PINCER",
        "name": "Severed Pincer",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Fiery Scuttler|Crimson Isle|0.5"
       },
       {
        "id": "MAGMA_CORE",
        "name": "Magma Core",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Lava Blaze|Crystal Hollows|0.5;Lava Pigman|Crystal Hollows|0.5"
       },
       {
        "id": "PITCHIN_KOI",
        "name": "Pitchin' Koi",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Lava Leech|Crimson Isle|0.5"
       },
       {
        "id": "MAGMARIZER;6",
        "name": "Pyroclasm VI",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Magma Pillar|Lotus Atoll|0.5"
       },
       {
        "id": "SCUTTLER_SHELL",
        "name": "Scuttler Shell",
-       "chance": 0.33
+       "chance": 0.33,
+       "mobs": "Fiery Scuttler|Crimson Isle|0.33"
       },
       {
        "id": "WHIPPED_MAGMA_CREAM",
        "name": "Whipped Magma Cream",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Fiery Scuttler|Crimson Isle|1;Magma Pillar|Lotus Atoll|0.2;Ragnarok|Backwater Bayou|5"
       },
       {
        "id": "PET_ITEM_COMBAT_SKILL_BOOST_EPIC",
        "name": "Epic Combat Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Pyroclastic Worm|Crimson Isle|0.1"
       },
       {
        "id": "FIRE_PROTECTION;6",
        "name": "Fire Protection VI",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Fireproof Witch|Crimson Isle|0.05"
       },
       {
        "id": "DYE_CARMINE",
        "name": "Carmine Dye",
-       "chance": 1e-05
+       "chance": 1e-05,
+       "mobs": "Fiery Scuttler|Crimson Isle|0.002;Fireproof Witch|Crimson Isle|4e-05;Fire Eel|Crimson Isle|4e-05;Flaming Worm|Crystal Hollows|4e-05;Fried Chicken|Crimson Isle|1e-05;Lava Blaze|Crystal Hollows|2e-05;Lava Flame|Crimson Isle|4e-05;Lava Leech|Crimson Isle|4e-05;Lava Pigman|Crystal Hollows|2e-05;Lord Jawbus|Crimson Isle|0.004;Magma Pillar|Lotus Atoll|0.0002;Magma Slug|Crimson Isle|2e-05;Moogma|Crimson Isle|2e-05;Plhlegblast|Crimson Isle|0.004;Pyroclastic Worm|Crimson Isle|4e-05;Ragnarok|Backwater Bayou|0.004;Taurus|Crimson Isle|0.0002;Thunder|Crimson Isle|0.002;Volcanic Snail|Crimson Isle|2e-05"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 2e-07
+       "chance": 2e-07,
+       "mobs": "Brineling|Torrhus Canyon|2e-07"
       }
      ]
     },
@@ -1587,42 +1840,50 @@
       {
        "id": "SHREDDED_LINE",
        "name": "Shredded Line",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Grim Reaper|Private Island|2.5"
       },
       {
        "id": "PHANTOM_HOOK",
        "name": "Spooky Hook",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Phantom Fisher|Private Island|2"
       },
       {
        "id": "POLISHED_PUMPKIN",
        "name": "Polished Pumpkin",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Grim Reaper|Private Island|2.5;Phantom Fisher|Private Island|1"
       },
       {
        "id": "BOBBIN_SCRIPTURES",
        "name": "Bobbin' Scriptures",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Grim Reaper|Private Island|1"
       },
       {
        "id": "LUCKY_HOOF",
        "name": "Lucky Hoof",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Nightmare|Private Island|1"
       },
       {
        "id": "DEEP_SEA_ORB",
        "name": "Deep Sea Orb",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Grim Reaper|Private Island|4;Phantom Fisher|Private Island|0.1;Werewolf|Private Island|0.2"
       },
       {
        "id": "DYE_MIDNIGHT",
        "name": "Midnight Dye",
-       "chance": 0.0001
+       "chance": 0.0001,
+       "mobs": "Grim Reaper|Private Island|0.01;Nightmare|Private Island|0.0001;Phantom Fisher|Private Island|0.002;Scarecrow|Private Island|0.0001;Werewolf|Private Island|0.001"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Grim Reaper|Private Island|0.002;Nightmare|Private Island|4e-05;Phantom Fisher|Private Island|0.002;Scarecrow|Private Island|2e-05;Werewolf|Private Island|0.0002"
       }
      ]
     },
@@ -1639,27 +1900,32 @@
       {
        "id": "BABY_YETI;0",
        "name": "Common Baby Yeti Pet",
-       "chance": 3.5
+       "chance": 3.5,
+       "mobs": "Yeti|Jerry's Workshop|3.5"
       },
       {
        "id": "BOBBIN_SCRIPTURES",
        "name": "Bobbin' Scriptures",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Reindrake|Jerry's Workshop|1"
       },
       {
        "id": "ICY_SINKER",
        "name": "Icy Sinker",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Frozen Steve|Jerry's Workshop|0.5"
       },
       {
        "id": "DYE_ICEBERG",
        "name": "Iceberg Dye",
-       "chance": 4e-05
+       "chance": 4e-05,
+       "mobs": "Frosty|Jerry's Workshop|0.0001;Frozen Steve|Jerry's Workshop|4e-05;Grinch|Jerry's Workshop|0.0002;Nutcracker|Jerry's Workshop|0.001;Reindrake|Jerry's Workshop|0.01;Yeti|Jerry's Workshop|0.004"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 1e-05
+       "chance": 1e-05,
+       "mobs": "Frosty|Jerry's Workshop|2e-05;Frozen Steve|Jerry's Workshop|1e-05;Grinch|Jerry's Workshop|4e-05;Nutcracker|Jerry's Workshop|0.0002;Reindrake|Jerry's Workshop|0.004;Yeti|Jerry's Workshop|0.002"
       }
      ]
     },
@@ -1676,22 +1942,26 @@
       {
        "id": "MEGALODON;4",
        "name": "Legendary Megalodon Pet",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Great White Shark|Private Island|1"
       },
       {
        "id": "MEGALODON;3",
        "name": "Epic Megalodon Pet",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Tiger Shark|Private Island|1"
       },
       {
        "id": "CARNIVAL_TICKET",
        "name": "Carnival Ticket",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Blue Shark|Private Island|0.5;Great White Shark|Private Island|5;Nurse Shark|Private Island|0.1;Tiger Shark|Private Island|1"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Blue Shark|Private Island|4e-05;Great White Shark|Private Island|0.002;Nurse Shark|Private Island|2e-05;Tiger Shark|Private Island|0.0002"
       }
      ]
     },
@@ -1708,57 +1978,68 @@
       {
        "id": "CALCIFIED_HEART",
        "name": "Calcified Heart",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Banshee|Backwater Bayou|2.5"
       },
       {
        "id": "POISON_SAMPLE",
        "name": "Poison Sample",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Bayou Sludge|Backwater Bayou|2.5;Bayou Sludgling|Backwater Bayou|2.5"
       },
       {
        "id": "RESPITE;1",
        "name": "Respite I",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Bayou Sludge|Backwater Bayou|2.5;Bayou Sludgling|Backwater Bayou|2.5"
       },
       {
        "id": "BOBBIN_SCRIPTURES",
        "name": "Bobbin' Scriptures",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Titanoboa|Backwater Bayou|2.5"
       },
       {
        "id": "WET_WATER",
        "name": "Wet Water",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Wet Wing|Galatea|2.5"
       },
       {
        "id": "SNAKE_EYES",
        "name": "Snake Eyes",
-       "chance": 1.1
+       "chance": 1.1,
+       "mobs": "Titanoboa|Backwater Bayou|1.1"
       },
       {
        "id": "CONDENSED_WATER_LILY",
        "name": "Condensed Lily Pad",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Alligator|Backwater Bayou|1;Titanoboa|Backwater Bayou|5"
       },
       {
        "id": "BLESSING;6",
        "name": "Blessing VI",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Bayou Sludge|Backwater Bayou|1;Bayou Sludgling|Backwater Bayou|1"
       },
       {
        "id": "OVERFLOWING_TRASH_CAN",
        "name": "Overflowing Trash Can",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Dumpster Diver|Backwater Bayou|1"
       },
       {
        "id": "TITANOBOA_SHED",
        "name": "Titanoboa Shed",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Titanoboa|Backwater Bayou|0.5"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 1e-05
+       "chance": 1e-05,
+       "mobs": "Alligator|Backwater Bayou|0.002;Banshee|Backwater Bayou|4e-05;Bayou Sludge|Backwater Bayou|0.0002;Bogged|Galatea|1e-05;Dumpster Diver|Backwater Bayou|2e-05;Titanoboa|Backwater Bayou|0.004;Trash Gobbler|Backwater Bayou|1e-05;Wet Wing|Galatea|0.0002"
       }
      ]
     },
@@ -1775,92 +2056,110 @@
       {
        "id": "MOUND_OF_SEAGRASS",
        "name": "Mound of Seagrass",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Nessie|Galatea|2.5"
       },
       {
        "id": "PRINCE_CROWN_JEWEL",
        "name": "Prince's Crown Jewel",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Frog Prince|Lotus Atoll|1"
       },
       {
        "id": "GENERATOR_UPGRADE_STONE_LILY_PAD_12",
        "name": "Lily Pad Minion XII Upgrade Stone",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Frog Prince|Lotus Atoll|1"
       },
       {
        "id": "REVERSE_REFORGE_STONE_CORE",
        "name": "eroC enotS egrofeR",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Gorf|Lotus Atoll|1"
       },
       {
        "id": "PUMPKIN_GUTS",
        "name": "Pumpkin Guts",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Jumpin' Jack|Private Island|1"
       },
       {
        "id": "VIBRANT_CORAL",
        "name": "Vibrant Coral",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Nessie|Galatea|1"
       },
       {
        "id": "DISTANT_ECHO",
        "name": "Distant Echo",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Silkbreeze|Torrhus Canyon|1"
       },
       {
        "id": "WATER_HYACINTH",
        "name": "Water Hyacinth",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Torrid|Torrhus Canyon|1"
       },
       {
        "id": "MANGCORE",
        "name": "Mangcore",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Ent|Galatea|0.5;Nessie|Galatea|10;The Loch Emperor|Galatea|2.5"
       },
       {
        "id": "SQUID_BOOTS",
        "name": "Squid Boots",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Inkling|Backwater Bayou|0.5"
       },
       {
        "id": "SQUID;0",
        "name": "Common Squid Pet",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Inkling|Backwater Bayou|0.5"
       },
       {
        "id": "HELIXIS",
        "name": "Helixis",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Silkbreeze|Torrhus Canyon|1;Torrid|Torrhus Canyon|0.2"
       },
       {
        "id": "VEILSHROOM_BUNCH",
        "name": "Veilshroom Bunch",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Silkbreeze|Torrhus Canyon|1;Torrid|Torrhus Canyon|0.2"
       },
       {
        "id": "PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON",
        "name": "Uncommon Foraging Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Ent|Galatea|0.1"
       },
       {
        "id": "PET_ITEM_FISHING_SKILL_BOOST_UNCOMMON",
        "name": "Uncommon Fishing Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Inkling|Backwater Bayou|0.1"
       },
       {
        "id": "DYE_MIDNIGHT",
        "name": "Midnight Dye",
-       "chance": 0.001
+       "chance": 0.001,
+       "mobs": "Jumpin' Jack|Private Island|0.001"
       },
       {
        "id": "DYE_CARMINE",
        "name": "Carmine Dye",
-       "chance": 4e-05
+       "chance": 4e-05,
+       "mobs": "Stridersurfer|Galatea|4e-05"
       },
       {
        "id": "DYE_AQUAMARINE",
        "name": "Aquamarine Dye",
-       "chance": 2e-07
+       "chance": 2e-07,
+       "mobs": "Atoll Croaker|Lotus Atoll|2e-05;Ent|Galatea|0.0002;Frog Prince|Lotus Atoll|0.004;Gorf|Lotus Atoll|4e-05;Haggard|Torrhus Canyon|2e-07;Inkling|Backwater Bayou|2e-05;Jumpin' Jack|Private Island|0.0001;Lotus Guardian|Lotus Atoll|2e-05;Nessie|Galatea|0.004;Silkbreeze|Torrhus Canyon|2e-05;Sprawl|Torrhus Canyon|2e-07;Tadgang|Galatea|4e-05;The Loch Emperor|Galatea|0.002;Torrid|Torrhus Canyon|4e-07"
       }
      ]
     }
@@ -1883,97 +2182,116 @@
       {
        "id": "FLAWLESS_ONYX_GEM",
        "name": "Flawless Onyx Gemstone",
-       "chance": 4.88
+       "chance": 4.88,
+       "mobs": "Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "SUSPICIOUS_SCRAP",
        "name": "Suspicious Scrap",
-       "chance": 4.88
+       "chance": 4.88,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|10.7;Umber Corpse|Glacite Mineshafts|10.7;Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "GLACITE_AMALGAMATION",
        "name": "Glacite Amalgamation",
-       "chance": 4.88
+       "chance": 4.88,
+       "mobs": "Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "TUNGSTEN_KEY",
        "name": "Tungsten Key",
-       "chance": 4.88
+       "chance": 4.88,
+       "mobs": "Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "GOBLIN_EGG",
        "name": "Goblin Egg",
-       "chance": 4.77
+       "chance": 4.77,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|4.77"
       },
       {
        "id": "GOBLIN_EGG_GREEN",
        "name": "Green Goblin Egg",
-       "chance": 4.17
+       "chance": 4.17,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|4.17"
       },
       {
        "id": "GOBLIN_EGG_YELLOW",
        "name": "Yellow Goblin Egg",
-       "chance": 4.17
+       "chance": 4.17,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|4.17"
       },
       {
        "id": "GOBLIN_EGG_RED",
        "name": "Red Goblin Egg",
-       "chance": 4.17
+       "chance": 4.17,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|4.17"
       },
       {
        "id": "GLACITE_JEWEL",
        "name": "Glacite Jewel",
-       "chance": 2.98
+       "chance": 2.98,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|2.98"
       },
       {
        "id": "GOBLIN_EGG_BLUE",
        "name": "Blue Goblin Egg",
-       "chance": 1.22
+       "chance": 1.22,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|1.22;Umber Corpse|Glacite Mineshafts|1.22;Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "ICE_COLD;1",
        "name": "Ice Cold I",
-       "chance": 1.22
+       "chance": 1.22,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|1.22;Umber Corpse|Glacite Mineshafts|1.22;Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "OPAL_CRYSTAL",
        "name": "Opal Crystal",
-       "chance": 0.61
+       "chance": 0.61,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|0.61;Umber Corpse|Glacite Mineshafts|0.61;Vanguard Corpse|Glacite Mineshafts|3.66"
       },
       {
        "id": "REFINED_UMBER",
        "name": "Refined Umber",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|0.3;Umber Corpse|Glacite Mineshafts|0.3;Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "DWARVEN_OS_METALLIC_MINIS",
        "name": "Dwarven O's Metallic Minis",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|0.3;Umber Corpse|Glacite Mineshafts|0.3;Vanguard Corpse|Glacite Mineshafts|3.66"
       },
       {
        "id": "SKELETON_KEY",
        "name": "Skeleton Key",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Vanguard Corpse|Glacite Mineshafts|0.3"
       },
       {
        "id": "SHATTERED_PENDANT",
        "name": "Shattered Locket",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Vanguard Corpse|Glacite Mineshafts|0.15"
       },
       {
        "id": "UMBER_KEY",
        "name": "Umber Key",
-       "chance": 0.14
+       "chance": 0.14,
+       "mobs": "Lapis Corpse|Glacite Mineshafts|0.14;Tungsten Corpse|Glacite Mineshafts|0.15;Umber Corpse|Glacite Mineshafts|0.15;Vanguard Corpse|Glacite Mineshafts|4.88"
       },
       {
        "id": "FROZEN_SCUTE",
        "name": "Frozen Scute",
-       "chance": 0.06
+       "chance": 0.06,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|0.06;Umber Corpse|Glacite Mineshafts|0.06;Vanguard Corpse|Glacite Mineshafts|0.3"
       },
       {
        "id": "CAGED_WISP",
        "name": "Caged Wisp",
-       "chance": 0.03
+       "chance": 0.03,
+       "mobs": "Tungsten Corpse|Glacite Mineshafts|0.03;Umber Corpse|Glacite Mineshafts|0.03;Vanguard Corpse|Glacite Mineshafts|0.3"
       }
      ]
     },
@@ -2003,17 +2321,20 @@
       {
        "id": "TREASURITE",
        "name": "Treasurite",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Executive Sebastian|Crystal Hollows|2.5;Executive Viper|Crystal Hollows|2.5;Executive Wendy|Crystal Hollows|2.5;Grunt|Crystal Hollows|2.5"
       },
       {
        "id": "PET_ITEM_PURE_MITHRIL_GEM",
        "name": "Pure Mithril Gem",
-       "chance": 1.5
+       "chance": 1.5,
+       "mobs": "Diamond Goblin|Dwarven Mines|1.5"
       },
       {
        "id": "SCATHA;0",
        "name": "Common Scatha Pet",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Scatha|Crystal Hollows|0.75"
       }
      ]
     },
@@ -2027,102 +2348,122 @@
       {
        "id": "GOBLIN_EGG_GREEN",
        "name": "Green Goblin Egg",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Creeperlobber|Dwarven Mines|2.5;Goblin Flamethrower|Dwarven Mines|2.5;Murderlover|Dwarven Mines|2.5"
       },
       {
        "id": "GOBLIN_EGG_RED",
        "name": "Red Goblin Egg",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Creeperlobber|Dwarven Mines|2.5;Goblin Flamethrower|Dwarven Mines|2.5;Murderlover|Dwarven Mines|2.5"
       },
       {
        "id": "GOBLIN_EGG_YELLOW",
        "name": "Yellow Goblin Egg",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Creeperlobber|Dwarven Mines|2.5;Goblin Flamethrower|Dwarven Mines|2.5;Murderlover|Dwarven Mines|2.5"
       },
       {
        "id": "VOLTA",
        "name": "Volta",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Ghost|Dwarven Mines|1"
       },
       {
        "id": "GLACITE_HELMET",
        "name": "Glacite Helmet",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Glacite Walker|Dwarven Mines|1"
       },
       {
        "id": "GLACITE_CHESTPLATE",
        "name": "Glacite Chestplate",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Glacite Walker|Dwarven Mines|1"
       },
       {
        "id": "GLACITE_LEGGINGS",
        "name": "Glacite Leggings",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Glacite Walker|Dwarven Mines|1"
       },
       {
        "id": "GLACITE_BOOTS",
        "name": "Glacite Boots",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Glacite Walker|Dwarven Mines|1"
       },
       {
        "id": "GLACITE_JEWEL",
        "name": "Glacite Jewel",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Glacite Walker|Dwarven Mines|1"
       },
       {
        "id": "GOBLIN_EGG",
        "name": "Goblin Egg",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Creeperlobber|Dwarven Mines|5;Fireslinger|Dwarven Mines|2.5;Goblin Flamethrower|Dwarven Mines|5;Knifethrower|Dwarven Mines|2.5;Goblin|Dwarven Mines|1;Murderlover|Dwarven Mines|5"
       },
       {
        "id": "GOBLIN_HELMET",
        "name": "Goblin Helmet",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Knifethrower|Dwarven Mines|1;Goblin|Dwarven Mines|1"
       },
       {
        "id": "GOBLIN_CHESTPLATE",
        "name": "Goblin Chestplate",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Knifethrower|Dwarven Mines|1;Goblin|Dwarven Mines|1"
       },
       {
        "id": "GOBLIN_LEGGINGS",
        "name": "Goblin Leggings",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Knifethrower|Dwarven Mines|1;Goblin|Dwarven Mines|1"
       },
       {
        "id": "GOBLIN_BOOTS",
        "name": "Goblin Boots",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Knifethrower|Dwarven Mines|1;Goblin|Dwarven Mines|1"
       },
       {
        "id": "TREASURITE",
        "name": "Treasurite",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Treasure Hoarder|Dwarven Mines|1"
       },
       {
        "id": "SALMON_OPAL",
        "name": "Kaleidoscopic Mineral",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Treasure Hoarder|Dwarven Mines|0.5"
       },
       {
        "id": "SORROW",
        "name": "Sorrow",
-       "chance": 0.4
+       "chance": 0.4,
+       "mobs": "Ghost|Dwarven Mines|0.4"
       },
       {
        "id": "PLASMA",
        "name": "Plasma",
-       "chance": 0.4
+       "chance": 0.4,
+       "mobs": "Ghost|Dwarven Mines|0.4"
       },
       {
        "id": "GOBLIN_EGG_BLUE",
        "name": "Blue Goblin Egg",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Creeperlobber|Dwarven Mines|0.1;Goblin Flamethrower|Dwarven Mines|0.1;Murderlover|Dwarven Mines|0.1"
       },
       {
        "id": "GHOST_BOOTS",
        "name": "Ghostly Boots",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Ghost|Dwarven Mines|0.02"
       }
      ]
     },
@@ -2136,12 +2477,14 @@
       {
        "id": "GLACITE_JEWEL",
        "name": "Glacite Jewel",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Glacite Bowman|Glacite Mineshafts|4;Glacite Mage|Glacite Mineshafts|4;Glacite Mutt|Glacite Mineshafts|4"
       },
       {
        "id": "GLACITE_SHARD",
        "name": "Glacite Chunk",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Glacite Bowman|Glacite Mineshafts|0.1;Glacite Mage|Glacite Mineshafts|0.1;Glacite Mutt|Glacite Mineshafts|0.1"
       }
      ]
     },
@@ -2155,47 +2498,56 @@
       {
        "id": "TANK_MINER_HELMET",
        "name": "Miner Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Miner Skeleton|Deep Caverns|2.5;Miner Zombie|Deep Caverns|2.5"
       },
       {
        "id": "TANK_MINER_CHESTPLATE",
        "name": "Miner Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Miner Skeleton|Deep Caverns|2.5;Miner Zombie|Deep Caverns|2.5"
       },
       {
        "id": "TANK_MINER_LEGGINGS",
        "name": "Miner Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Miner Skeleton|Deep Caverns|2.5;Miner Zombie|Deep Caverns|2.5"
       },
       {
        "id": "TANK_MINER_BOOTS",
        "name": "Miner Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Miner Skeleton|Deep Caverns|2.5;Miner Zombie|Deep Caverns|2.5"
       },
       {
        "id": "FLAMING_SWORD",
        "name": "Flaming Sword",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Redstone Piglin|Deep Caverns|2.5"
       },
       {
        "id": "LAPIS_CRYSTAL",
        "name": "Lapis Crystal",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Lapis Zombie|Deep Caverns|1"
       },
       {
        "id": "LAPIS_LEGACY_DISC",
        "name": "Gunpowder Mines Legacy Disc",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Sneaky Creeper|Deep Caverns|0.1"
       },
       {
        "id": "PET_ITEM_EXP_SHARE_DROP",
        "name": "Exp Share Core",
-       "chance": 0.01
+       "chance": 0.01,
+       "mobs": "Emerald Slime|Deep Caverns|0.01;Lapis Zombie|Deep Caverns|0.01;Miner Skeleton|Deep Caverns|0.01;Miner Zombie|Deep Caverns|0.01;Redstone Piglin|Deep Caverns|0.01;Sneaky Creeper|Deep Caverns|0.02"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Miner Skeleton|Deep Caverns|3.3e-05"
       }
      ]
     }
@@ -2218,82 +2570,98 @@
       {
        "id": "BOOKWORM_BOOK",
        "name": "Bookworm's Favorite Book",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Earthworm|Garden|4"
       },
       {
        "id": "LOCUST_LARVA",
        "name": "Locust Larva",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Locust|Garden|4"
       },
       {
        "id": "BEADY_EYES",
        "name": "Beady Eyes",
-       "chance": 3.0
+       "chance": 3.0,
+       "mobs": "Fly|Garden|3"
       },
       {
        "id": "VERMIN_VAPORIZER_GARDEN_CHIP",
        "name": "Vermin Vaporizer Chip",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Dragonfly|Garden|2"
       },
       {
        "id": "FIRE_IN_A_BOTTLE",
        "name": "Fire in a Bottle",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Firefly|Garden|2"
       },
       {
        "id": "CLIPPED_WINGS",
        "name": "Clipped Wings",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Mosquito|Garden|2"
       },
       {
        "id": "MANTID_CLAW",
        "name": "Mantid Claw",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Praying Mantis|Garden|2"
       },
       {
        "id": "SLUG;0",
        "name": "Common Slug Pet",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Slug|Garden|2"
       },
       {
        "id": "CHIRPING_STEREO",
        "name": "Chirping Stereo",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Cricket|Garden|1"
       },
       {
        "id": "SQUEAKY_MOUSEMAT",
        "name": "Squeaky Mousemat",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Field Mouse|Garden|1"
       },
       {
        "id": "WRIGGLING_LARVA",
        "name": "Wriggling Larva",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Moth|Garden|1"
       },
       {
        "id": "MUTANT_NETHER_STALK",
        "name": "Mutant Nether Wart",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Beetle|Garden|0.75"
       },
       {
        "id": "POLISHED_PUMPKIN",
        "name": "Polished Pumpkin",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Rat|Garden|0.75"
       },
       {
        "id": "ATMOSPHERIC_FILTER",
        "name": "Atmospheric Filter",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Mite|Garden|0.5"
       },
       {
        "id": "RAT;4",
        "name": "Legendary Rat Pet",
-       "chance": 0.4
+       "chance": 0.4,
+       "mobs": "Rat|Garden|0.4"
       },
       {
        "id": "DYE_DUNG",
        "name": "Dung Dye",
-       "chance": 0.0004
+       "chance": 0.0004,
+       "mobs": "Beetle|Garden|0.0004;Cricket|Garden|0.0004;Dragonfly|Garden|0.0004;Earthworm|Garden|0.0004;Field Mouse|Garden|0.002;Firefly|Garden|0.0004;Fly|Garden|0.0004;Locust|Garden|0.0004;Mite|Garden|0.0004;Mosquito|Garden|0.0004;Moth|Garden|0.0004;Praying Mantis|Garden|0.0004;Rat|Garden|0.0004;Slug|Garden|0.0004"
       }
      ]
     }
@@ -2332,12 +2700,14 @@
       {
        "id": "POWER;7",
        "name": "Power VII",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Superior Ender Dragon|The End|1"
       },
       {
        "id": "DYE_PEARLESCENT",
        "name": "Pearlescent Dye",
-       "chance": 4e-05
+       "chance": 4e-05,
+       "mobs": "Old Ender Dragon|The End|0.002;Protector Ender Dragon|The End|0.002;Strong Ender Dragon|The End|0.002;Superior Ender Dragon|The End|4e-05;Unstable Ender Dragon|The End|0.002;Wise Ender Dragon|The End|0.002;Young Ender Dragon|The End|0.002"
       }
      ]
     },
@@ -2351,92 +2721,110 @@
       {
        "id": "END_CHESTPLATE",
        "name": "Ender Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Enderman|The End|2.5"
       },
       {
        "id": "END_HELMET",
        "name": "Ender Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Enderman|The End|2.5"
       },
       {
        "id": "END_LEGGINGS",
        "name": "Ender Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Enderman|The End|2.5"
       },
       {
        "id": "END_BOOTS",
        "name": "Ender Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Enderman|The End|2.5"
       },
       {
        "id": "ENDER_NECKLACE",
        "name": "Ender Necklace",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Enderman|The End|2.5"
       },
       {
        "id": "ENDER_BELT",
        "name": "Ender Belt",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Obsidian Defender|The End|2.5"
       },
       {
        "id": "ENDER_CLOAK",
        "name": "Ender Cloak",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Seer|The End|2.5"
       },
       {
        "id": "ENDER_MONOCLE",
        "name": "Ender Monocle",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Seer|The End|1"
       },
       {
        "id": "OBSIDIAN_CHESTPLATE",
        "name": "Obsidian Chestplate",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Obsidian Defender|The End|0.5"
       },
       {
        "id": "END_STONE_BOW",
        "name": "End Stone Bow",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Seer|The End|0.5"
       },
       {
        "id": "PROTECTION;7",
        "name": "Protection VII",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "End Stone Protector|The End|0.2"
       },
       {
        "id": "PET_ITEM_TIER_BOOST_DROP",
        "name": "Tier Boost Core",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "End Stone Protector|The End|0.2"
       },
       {
        "id": "PET_ITEM_COMBAT_SKILL_BOOST_RARE",
        "name": "Rare Combat Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Seer|The End|0.1"
       },
       {
        "id": "ENDERMAN_CORTEX_REWRITER",
        "name": "Enderman Cortex Rewriter",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Voidling Extremist|The End|0.1"
       },
       {
        "id": "ENDERMAN;0",
        "name": "Common Enderman Pet",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Enderman|The End|0.05;Enderman|The End|0.075;Enderman|The End|0.1"
       },
       {
        "id": "SUMMONING_EYE",
        "name": "Summoning Eye",
-       "chance": 0.04
+       "chance": 0.04,
+       "mobs": "Voidling Extremist|The End|0.08;Voidling Fanatic|The End|0.04;Special Zealot|The End|100"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Obsidian Defender|The End|3.3e-05;Seer|The End|3.3e-05"
       },
       {
        "id": "DYE_PEARLESCENT",
        "name": "Pearlescent Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Enderman|The End|6e-05;Endermite|The End|6e-05;Endermite|The End|2e-05;End Stone Protector|The End|0.006;Nest Endermite|The End|0.00012;Obsidian Defender|The End|6e-05;Seer|The End|6e-05;Voidling Extremist|The End|0.00012;Voidling Fanatic|The End|0.00012;Zealot Bruiser|The End|6e-05;Zealot|The End|6e-05;Special Zealot|The End|0.006"
       }
      ]
     },
@@ -2456,12 +2844,14 @@
       {
        "id": "TARANTULA;0",
        "name": "Common Tarantula Pet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Arachne|Spider's Den|2.5;Arachne|Spider's Den|5"
       },
       {
        "id": "DYE_CYCLAMEN",
        "name": "Cyclamen Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Flaming Spider|Crimson Isle|2e-05"
       }
      ]
     },
@@ -2475,117 +2865,140 @@
       {
        "id": "KUUDRA_HOT_TIER_KEY",
        "name": "Hot Kuudra Key",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Ashfang|Crimson Isle|4;Barbarian Duke X|Crimson Isle|4;Bladesoul|Crimson Isle|4;Mage Outlaw|Crimson Isle|4;Magma Boss|Crimson Isle|6"
       },
       {
        "id": "RAMPART_BOOTS",
        "name": "Rampart Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Bezal|Crimson Isle|2.5;Blaze|Crimson Isle|2.5;Mutated Blaze|Crimson Isle|2.5"
       },
       {
        "id": "MAGMA_CUBE;0",
        "name": "Common Magma Cube Pet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Magma Boss|Crimson Isle|2.5"
       },
       {
        "id": "RAMPART_LEGGINGS",
        "name": "Rampart Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Magma Cube|Crimson Isle|2.5"
       },
       {
        "id": "SWORD_OF_BAD_HEALTH",
        "name": "Sword of Bad Health",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Magma Cube Rider|Crimson Isle|2.5"
       },
       {
        "id": "BLAZE_ASHES",
        "name": "Blaze Ashes",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Blaze|Crimson Isle|20;Millennia-Aged Blaze|Crimson Isle|10;Smoldering Blaze|Crimson Isle|2.5"
       },
       {
        "id": "RAMPART_HELMET",
        "name": "Rampart Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Wither Spectre|Crimson Isle|2.5"
       },
       {
        "id": "MAGMA_URCHIN",
        "name": "Magma Urchin",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Ashfang|Crimson Isle|2;Barbarian Duke X|Crimson Isle|2;Bladesoul|Crimson Isle|2;Mage Outlaw|Crimson Isle|2;Magma Boss|Crimson Isle|2"
       },
       {
        "id": "FLAMES",
        "name": "Flames",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Cinderbat|Crimson Isle|1"
       },
       {
        "id": "NETHERRACK_LOOKING_SUNSHADE",
        "name": "Netherrack-Looking Sunshade",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Millennia-Aged Blaze|Crimson Isle|1"
       },
       {
        "id": "FIRE_VEIL_WAND",
        "name": "Fire Veil Wand",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Ashfang|Crimson Isle|0.5"
       },
       {
        "id": "FLAMING_FIST",
        "name": "Flaming Fist",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Barbarian Duke X|Crimson Isle|0.5"
       },
       {
        "id": "VICIOUS;3",
        "name": "Vicious III",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Barbarian Duke X|Crimson Isle|0.5"
       },
       {
        "id": "RAGNAROCK_AXE",
        "name": "Ragnarock",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Bladesoul|Crimson Isle|0.5"
       },
       {
        "id": "FIRE_FREEZE_STAFF",
        "name": "Fire Freeze Staff",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Mage Outlaw|Crimson Isle|0.5"
       },
       {
        "id": "WAND_OF_STRENGTH",
        "name": "Wand of Strength",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Mage Outlaw|Crimson Isle|0.5"
       },
       {
        "id": "COUNTER_STRIKE;5",
        "name": "Counter-Strike V",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Mage Outlaw|Crimson Isle|0.5"
       },
       {
        "id": "MOLTEN_CUBE",
        "name": "Molten Cube",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Magma Boss|Crimson Isle|0.5"
       },
       {
        "id": "FIRE_FURY_STAFF",
        "name": "Fire Fury Staff",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Magma Boss|Crimson Isle|0.5"
       },
       {
        "id": "FIRE_ASPECT;3",
        "name": "Fire Aspect III",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Millennia-Aged Blaze|Crimson Isle|0.1"
       },
       {
        "id": "DYE_MIDNIGHT",
        "name": "Midnight Dye",
-       "chance": 0.001
+       "chance": 0.001,
+       "mobs": "Phantom Spirit|Hub|0.001;Wither Gourd|Hub|0.001;Wraith|Hub|0.001"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Bladesoul|Crimson Isle|3.3e-05;Wither Gourd|Hub|3.3e-05;Wither Spectre|Crimson Isle|3.3e-05"
       },
       {
        "id": "DYE_CYCLAMEN",
        "name": "Cyclamen Dye",
-       "chance": 2e-05
+       "chance": 2e-05,
+       "mobs": "Ashfang|Crimson Isle|0.0008;Barbarian Duke X|Crimson Isle|0.0008;Bezal|Crimson Isle|2e-05;Bladesoul|Crimson Isle|0.0008;Blaze|Crystal Hollows|2e-05;Blaze|Crimson Isle|2e-05;Cinderbat|Crimson Isle|0.0008;Dive Ghast|Crimson Isle|8e-05;Flare|Crimson Isle|2e-05;Ghast|Crimson Isle|8e-05;Hellwisp|Crimson Isle|0.0008;Kada Knight|Crimson Isle|2e-05;Mage Outlaw|Crimson Isle|0.0008;Magma Boss|Crimson Isle|0.0008;Magma Cube|Crimson Isle|2e-05;Pack Magma Cube|Crimson Isle|2e-05;Magma Cube Rider|Crimson Isle|2e-05;Matcho|Crimson Isle|0.0008;Millennia-Aged Blaze|Crimson Isle|8e-05;Mushroom Bull|Crimson Isle|2e-05;Mutated Blaze|Crimson Isle|2e-05;Smoldering Blaze|Crimson Isle|8e-05;Vanquisher|Crimson Isle|0.0008;Wither Spectre|Crimson Isle|2e-05"
       }
      ]
     },
@@ -2603,82 +3016,98 @@
       {
        "id": "CROWN_OF_GREED",
        "name": "Crown of Greed",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Empyrean King Minos|Hub|2.5"
       },
       {
        "id": "ULTIMATE_CHIMERA;1",
        "name": "Chimera I",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Exalted Minos Inquisitor|Hub|2;Empyrean Minos Inquisitor|Hub|2.5"
       },
       {
        "id": "FATEFUL_STINGER",
        "name": "Fateful Stinger",
-       "chance": 1.5
+       "chance": 1.5,
+       "mobs": "Manticore|Hub|1.5"
       },
       {
        "id": "DWARF_TURTLE_SHELMET",
        "name": "Dwarf Turtle Shelmet",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Stalwart Gaia Construct|Hub|0.75;Venerable Gaia Construct|Hub|1;Exalted Gaia Construct|Hub|1.25;Empyrean Gaia Construct|Hub|1.5"
       },
       {
        "id": "ANTIQUE_REMEDIES",
        "name": "Antique Remedies",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Stalwart Harpy|Hub|0.75;Venerable Harpy|Hub|1;Exalted Harpy|Hub|1.25;Empyrean Harpy|Hub|1.5"
       },
       {
        "id": "SHIMMERING_WOOL",
        "name": "Shimmering Wool",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Empyrean King Minos|Hub|0.75"
       },
       {
        "id": "MANTI_CORE",
        "name": "Manti-core",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Manticore|Hub|0.75"
       },
       {
        "id": "CRETAN_URN",
        "name": "Cretan Urn",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Blessed Cretan Bull|Hub|0.5;Stalwart Cretan Bull|Hub|0.75;Venerable Cretan Bull|Hub|1;Exalted Cretan Bull|Hub|1.25;Empyrean Cretan Bull|Hub|1.5"
       },
       {
        "id": "HILT_OF_REVELATIONS",
        "name": "Hilt of Revelations",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Minos Hunter|Hub|0.5;Blessed Minos Hunter|Hub|1;Stalwart Minos Hunter|Hub|2;Venerable Minos Hunter|Hub|3;Exalted Minos Hunter|Hub|4;Empyrean Minos Hunter|Hub|5"
       },
       {
        "id": "BRAIN_FOOD",
        "name": "Brain Food",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Exalted Sphinx|Hub|0.5;Empyrean Sphinx|Hub|1"
       },
       {
        "id": "LOOTING_NEW;7",
        "name": "Looting VII",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Exalted Sphinx|Hub|0.5;Empyrean Sphinx|Hub|0.5"
       },
       {
        "id": "WASHED_UP_SOUVENIR",
        "name": "Washed-up Souvenir",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Blessed Stranded Nymph|Hub|0.5;Stalwart Stranded Nymph|Hub|0.75;Venerable Stranded Nymph|Hub|1;Exalted Stranded Nymph|Hub|1.25;Empyrean Stranded Nymph|Hub|1.5"
       },
       {
        "id": "DAEDALUS_STICK",
        "name": "Daedalus Stick",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Venerable Minotaur|Hub|0.3;Exalted Minotaur|Hub|0.35;Empyrean Minotaur|Hub|0.4"
       },
       {
        "id": "CROCHET_TIGER_PLUSHIE",
        "name": "Crochet Tiger Plushie",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Siamese Lynx|Hub|0.25;Blessed Siamese Lynx|Hub|0.5;Stalwart Siamese Lynx|Hub|0.75;Venerable Siamese Lynx|Hub|1;Exalted Siamese Lynx|Hub|1.25;Empyrean Siamese Lynx|Hub|1.5"
       },
       {
        "id": "MINOS_RELIC",
        "name": "Minos Relic",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Venerable Minos Champion|Hub|0.05;Exalted Minos Champion|Hub|0.1;Empyrean Minos Champion|Hub|0.15"
       },
       {
        "id": "DYE_MYTHOLOGICAL",
        "name": "Mythological Dye",
-       "chance": 0.0001
+       "chance": 0.0001,
+       "mobs": "Blessed Cretan Bull|Hub|0.0001;Stalwart Cretan Bull|Hub|0.0001;Venerable Cretan Bull|Hub|0.0001;Exalted Cretan Bull|Hub|0.0001;Empyrean Cretan Bull|Hub|0.0001;Stalwart Gaia Construct|Hub|0.0002;Venerable Gaia Construct|Hub|0.0002;Exalted Gaia Construct|Hub|0.0002;Empyrean Gaia Construct|Hub|0.0002;Stalwart Harpy|Hub|0.0002;Venerable Harpy|Hub|0.0002;Exalted Harpy|Hub|0.0002;Empyrean Harpy|Hub|0.0002;Empyrean King Minos|Hub|0.01;Manticore|Hub|0.01;Venerable Minos Champion|Hub|0.0004;Exalted Minos Champion|Hub|0.0004;Empyrean Minos Champion|Hub|0.0004;Minos Hunter|Hub|0.0001;Blessed Minos Hunter|Hub|0.0001;Stalwart Minos Hunter|Hub|0.0001;Venerable Minos Hunter|Hub|0.0001;Exalted Minos Hunter|Hub|0.0001;Empyrean Minos Hunter|Hub|0.0001;Exalted Minos Inquisitor|Hub|0.002;Empyrean Minos Inquisitor|Hub|0.002;Venerable Minotaur|Hub|0.0004;Exalted Minotaur|Hub|0.0004;Empyrean Minotaur|Hub|0.0004;Siamese Lynx|Hub|0.0001;Blessed Siamese Lynx|Hub|0.0001;Stalwart Siamese Lynx|Hub|0.0001;Venerable Siamese Lynx|Hub|0.0001;Exalted Siamese Lynx|Hub|0.0001;Empyrean Siamese Lynx|Hub|0.0001;Exalted Sphinx|Hub|0.002;Empyrean Sphinx|Hub|0.002;Blessed Stranded Nymph|Hub|0.0001;Stalwart Stranded Nymph|Hub|0.0001;Venerable Stranded Nymph|Hub|0.0001;Exalted Stranded Nymph|Hub|0.0001;Empyrean Stranded Nymph|Hub|0.0001"
       }
      ]
     },
@@ -2689,7 +3118,8 @@
       {
        "id": "DYE_MIDNIGHT",
        "name": "Midnight Dye",
-       "chance": 0.001
+       "chance": 0.001,
+       "mobs": "Crazy Witch|Hub|0.001;Headless Horseman|Hub|0.01;Scary Jerry|Hub|0.001;Trick or Treater|Hub|0.001"
       }
      ]
     },
@@ -2703,7 +3133,8 @@
       {
        "id": "DYE_CELADON",
        "name": "Celadon Dye",
-       "chance": 0.01
+       "chance": 0.01,
+       "mobs": "Bacte|The Rift|0.01"
       }
      ]
     }
@@ -2719,157 +3150,188 @@
       {
        "id": "POTION_ALCHEMY_XP_BOOST;2",
        "name": "Alchemy XP Boost II Potion",
-       "chance": 3.135
+       "chance": 3.135,
+       "mobs": "Green Gift||7.56;Party Gift||4.48;Red Gift||3.135;White Gift||3.718"
       },
       {
        "id": "POTION_ALCHEMY_XP_BOOST;1",
        "name": "Alchemy XP Boost I Potion",
-       "chance": 1.89
+       "chance": 1.89,
+       "mobs": "Green Gift||1.89;White Gift||7.436"
       },
       {
        "id": "POTION_ALCHEMY_XP_BOOST;3",
        "name": "Alchemy XP Boost III Potion",
-       "chance": 1.89
+       "chance": 1.89,
+       "mobs": "Green Gift||1.89;Party Gift||20.908;Red Gift||12.54"
       },
       {
        "id": "LARGE_WINTER_SACK",
        "name": "Winter Sack",
-       "chance": 1.755
+       "chance": 1.755,
+       "mobs": "Red Gift||1.755"
       },
       {
        "id": "PARTY_GLOVES",
        "name": "Party Gloves",
-       "chance": 0.896
+       "chance": 0.896,
+       "mobs": "Party Gift||0.896"
       },
       {
        "id": "PARTY_CLOAK",
        "name": "Party Cloak",
-       "chance": 0.896
+       "chance": 0.896,
+       "mobs": "Party Gift||0.896"
       },
       {
        "id": "SNOWMAN_MASK",
        "name": "Snowman Mask",
-       "chance": 0.896
+       "chance": 0.896,
+       "mobs": "Party Gift||0.896"
       },
       {
        "id": "BATTLE_DISC",
        "name": "Battle Disc",
-       "chance": 0.892
+       "chance": 0.892,
+       "mobs": "Green Gift||0.907;Red Gift||1.504;White Gift||0.892"
       },
       {
        "id": "WINTER_DISC",
        "name": "Winter Disc",
-       "chance": 0.892
+       "chance": 0.892,
+       "mobs": "Green Gift||0.907;Red Gift||1.504;White Gift||0.892"
       },
       {
        "id": "SNOW_GENERATOR_1",
        "name": "Snow Minion I",
-       "chance": 0.446
+       "chance": 0.446,
+       "mobs": "Green Gift||0.756;Red Gift||1.63;White Gift||0.446"
       },
       {
        "id": "SANTA_PERSONALITY",
        "name": "Santa Minion Skin",
-       "chance": 0.371
+       "chance": 0.371,
+       "mobs": "Green Gift||0.378;Red Gift||0.627;White Gift||0.371"
       },
       {
        "id": "GINGERBREAD_PERSONALITY",
        "name": "Gingerbread Man Minion Skin",
-       "chance": 0.371
+       "chance": 0.371,
+       "mobs": "Green Gift||0.378;Red Gift||0.627;White Gift||0.371"
       },
       {
        "id": "GRINCH_PERSONALITY",
        "name": "Grinch Minion Skin",
-       "chance": 0.371
+       "chance": 0.371,
+       "mobs": "Green Gift||0.378;Red Gift||0.627;White Gift||0.371"
       },
       {
        "id": "SCAVENGER;4",
        "name": "Scavenger IV",
-       "chance": 0.371
+       "chance": 0.371,
+       "mobs": "Green Gift||0.453;Red Gift||1.003;White Gift||0.371"
       },
       {
        "id": "BOTTLE_OF_JYRRE",
        "name": "Lost Bottle of Jyrre",
-       "chance": 0.302
+       "chance": 0.302,
+       "mobs": "Green Gift||0.302;Red Gift||1.504"
       },
       {
        "id": "PARTY_HAT",
        "name": "Party Top Hat",
-       "chance": 0.298
+       "chance": 0.298,
+       "mobs": "Party Gift||0.298"
       },
       {
        "id": "PRESENTS",
        "name": "Present Stack",
-       "chance": 0.297
+       "chance": 0.297,
+       "mobs": "Green Gift||0.302;Red Gift||0.501;White Gift||0.297"
       },
       {
        "id": "NUTCRACKER",
        "name": "Nutcracker",
-       "chance": 0.297
+       "chance": 0.297,
+       "mobs": "Green Gift||0.302;Red Gift||0.501;White Gift||0.297"
       },
       {
        "id": "BIG_XTREE",
        "name": "Tall Holiday Tree",
-       "chance": 0.297
+       "chance": 0.297,
+       "mobs": "Green Gift||0.302;Red Gift||0.501;White Gift||0.297"
       },
       {
        "id": "PARTY_THE_FISH",
        "name": "Party the Fish",
-       "chance": 0.179
+       "chance": 0.179,
+       "mobs": "Party Gift||0.179"
       },
       {
        "id": "KRAMPUS_HELMET",
        "name": "Krampus Helmet",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Red Gift||0.1"
       },
       {
        "id": "GIFT_THE_FISH",
        "name": "Gift the Fish",
-       "chance": 0.059
+       "chance": 0.059,
+       "mobs": "Green Gift||0.075;Red Gift||0.1;White Gift||0.059"
       },
       {
        "id": "SNOW_SUIT_CHESTPLATE",
        "name": "Snow Suit Chestplate",
-       "chance": 0.044
+       "chance": 0.044,
+       "mobs": "Green Gift||0.09;Red Gift||0.627;White Gift||0.044"
       },
       {
        "id": "SNOW_SUIT_LEGGINGS",
        "name": "Snow Suit Leggings",
-       "chance": 0.044
+       "chance": 0.044,
+       "mobs": "Green Gift||0.09;Red Gift||0.627;White Gift||0.044"
       },
       {
        "id": "GOLD_GIFT",
        "name": "Golden Gift",
-       "chance": 0.03
+       "chance": 0.03,
+       "mobs": "Green Gift||0.03;Red Gift||0.125"
       },
       {
        "id": "SNOW_SUIT_HELMET",
        "name": "Snow Suit Helmet",
-       "chance": 0.029
+       "chance": 0.029,
+       "mobs": "Green Gift||0.06;Red Gift||0.627;White Gift||0.029"
       },
       {
        "id": "SNOW_SUIT_BOOTS",
        "name": "Snow Suit Boots",
-       "chance": 0.029
+       "chance": 0.029,
+       "mobs": "Green Gift||0.06;Red Gift||0.627;White Gift||0.029"
       },
       {
        "id": "SNOWMAN;4",
        "name": "Legendary Snowman Pet",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Red Gift||0.025"
       },
       {
        "id": "CRYOPOWDER_SHARD",
        "name": "Fragmented Cryopowder",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Red Gift||0.025"
       },
       {
        "id": "WINTER_ISLAND",
        "name": "Winter Island",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Red Gift||0.025"
       },
       {
        "id": "DYE_HOLLY",
        "name": "Holly Dye",
-       "chance": 0.0125
+       "chance": 0.0125,
+       "mobs": "Red Gift||0.0125"
       }
      ]
     },
@@ -2880,92 +3342,110 @@
       {
        "id": "DEEP_ROOT",
        "name": "Deep Root",
-       "chance": 4.0
+       "chance": 4.0,
+       "mobs": "Mangrove Tree Gift|Galatea|4"
       },
       {
        "id": "DREADWING_CREATURE",
        "name": "Dreadwing (Creature)",
-       "chance": 1.2
+       "chance": 1.2,
+       "mobs": "Fig Tree Gift|Galatea|1.2;Mangrove Tree Gift|Galatea|1.2"
       },
       {
        "id": "SIGNAL_ENHANCER",
        "name": "Signal Enhancer",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Fig Tree Gift|Galatea|1;Helix Tree Gift|Torrhus Canyon|1;Mangrove Tree Gift|Galatea|1"
       },
       {
        "id": "SHARD_GRIZZLY_BEAR",
        "name": "Grizzly Bear Shard",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Helix Tree Gift|Torrhus Canyon|1"
       },
       {
        "id": "SWEEP_BOOSTER",
        "name": "Common Sweep Booster",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Fig Tree Gift|Galatea|0.5;Mangrove Tree Gift|Galatea|1"
       },
       {
        "id": "FORAGING_WISDOM_BOOSTER",
        "name": "Common Foraging Wisdom Booster",
-       "chance": 0.3
+       "chance": 0.3,
+       "mobs": "Fig Tree Gift|Galatea|0.3;Mangrove Tree Gift|Galatea|0.5"
       },
       {
        "id": "ULTIMATE_FIRST_IMPRESSION;1",
        "name": "First Impression I",
-       "chance": 0.25
+       "chance": 0.25,
+       "mobs": "Fig Tree Gift|Galatea|0.25;Mangrove Tree Gift|Galatea|0.4"
       },
       {
        "id": "KARMA;1",
        "name": "Karma I",
-       "chance": 0.2
+       "chance": 0.2,
+       "mobs": "Helix Tree Gift|Torrhus Canyon|0.2"
       },
       {
        "id": "ULTIMATE_MISSILE;1",
        "name": "Missile I",
-       "chance": 0.15
+       "chance": 0.15,
+       "mobs": "Fig Tree Gift|Galatea|0.15;Mangrove Tree Gift|Galatea|0.2"
       },
       {
        "id": "TREE_THE_FISH",
        "name": "Tree the Fish",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Fig Tree Gift|Galatea|0.05;Helix Tree Gift|Torrhus Canyon|0.05;Mangrove Tree Gift|Galatea|0.05"
       },
       {
        "id": "AXE_FADING_WHITE_RUNE;1",
        "name": "◆ Fading White Rune I",
-       "chance": 0.05
+       "chance": 0.05,
+       "mobs": "Fig Tree Gift|Galatea|0.05"
       },
       {
        "id": "SHARD_HUMMINGBIRD",
        "name": "Hummingbird Shard",
-       "chance": 0.03
+       "chance": 0.03,
+       "mobs": "Fig Tree Gift|Galatea|0.15;Helix Tree Gift|Torrhus Canyon|0.03;Mangrove Tree Gift|Galatea|0.25"
       },
       {
        "id": "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
        "name": "Epic Foraging Growth Boost",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Helix Tree Gift|Torrhus Canyon|0.025"
       },
       {
        "id": "FORESTS_FAVOR",
        "name": "Forest's Favor",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Helix Tree Gift|Torrhus Canyon|0.02"
       },
       {
        "id": "AXE_FADING_BLUE_RUNE;1",
        "name": "◆ Fading Blue Rune I",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Helix Tree Gift|Torrhus Canyon|0.02"
       },
       {
        "id": "AXE_FADING_GREEN_RUNE;1",
        "name": "◆ Fading Green Rune I",
-       "chance": 0.02
+       "chance": 0.02,
+       "mobs": "Mangrove Tree Gift|Galatea|0.02"
       },
       {
        "id": "SHARD_CHAMELEON",
        "name": "Chameleon Shard",
-       "chance": 0.01
+       "chance": 0.01,
+       "mobs": "Fig Tree Gift|Galatea|0.08;Helix Tree Gift|Torrhus Canyon|0.01;Mangrove Tree Gift|Galatea|0.08"
       },
       {
        "id": "DYE_MANGO",
        "name": "Mango Dye",
-       "chance": 0.0001
+       "chance": 0.0001,
+       "mobs": "Fig Tree Gift|Galatea|0.0001;Helix Tree Gift|Torrhus Canyon|0.001;Mangrove Tree Gift|Galatea|0.0002"
       }
      ]
     },
@@ -2976,37 +3456,44 @@
       {
        "id": "FARMING_FOR_DUMMIES",
        "name": "Farming for Dummies",
-       "chance": 4.8054
+       "chance": 4.8054,
+       "mobs": "Shiny Pig|Hub|4.8054"
       },
       {
        "id": "SKYBLOCK_RANDOM_SKILL_XP",
        "name": "Random Skill XP",
-       "chance": 1.9222
+       "chance": 1.9222,
+       "mobs": "Shiny Pig|Hub|19.2215;Shiny Pig|Hub|3.8443;Shiny Pig|Hub|1.9222"
       },
       {
        "id": "POTATO_SPREADING",
        "name": "Potato Spreading",
-       "chance": 1.4416
+       "chance": 1.4416,
+       "mobs": "Shiny Pig|Hub|1.4416"
       },
       {
        "id": "HARVESTING;6",
        "name": "Harvesting VI",
-       "chance": 0.9611
+       "chance": 0.9611,
+       "mobs": "Shiny Pig|Hub|0.9611"
       },
       {
        "id": "PET_ITEM_FLYING_PIG",
        "name": "Flying Pig",
-       "chance": 0.1442
+       "chance": 0.1442,
+       "mobs": "Shiny Pig|Hub|0.1442"
       },
       {
        "id": "BLOOD_GOD_CREST",
        "name": "Blood God Crest",
-       "chance": 0.0961
+       "chance": 0.0961,
+       "mobs": "Shiny Pig|Hub|0.0961"
       },
       {
        "id": "POTATO_TALISMAN",
        "name": "Potato Talisman",
-       "chance": 0.0481
+       "chance": 0.0481,
+       "mobs": "Shiny Pig|Hub|0.0481"
       }
      ]
     },
@@ -3017,237 +3504,284 @@
       {
        "id": "SKELETON_GRUNT_HELMET",
        "name": "Skeleton Grunt Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Grunt|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_GRUNT_CHESTPLATE",
        "name": "Skeleton Grunt Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Grunt|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_GRUNT_LEGGINGS",
        "name": "Skeleton Grunt Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Grunt|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_GRUNT_BOOTS",
        "name": "Skeleton Grunt Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Grunt|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_SOLDIER_HELMET",
        "name": "Skeleton Soldier Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Soldier|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_SOLDIER_CHESTPLATE",
        "name": "Skeleton Soldier Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Soldier|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_SOLDIER_LEGGINGS",
        "name": "Skeleton Soldier Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Soldier|The Catacombs|2.5"
       },
       {
        "id": "SKELETON_SOLDIER_BOOTS",
        "name": "Skeleton Soldier Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Skeleton Soldier|The Catacombs|2.5"
       },
       {
        "id": "HEAVY_HELMET",
        "name": "Heavy Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "HEAVY_CHESTPLATE",
        "name": "Heavy Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "HEAVY_LEGGINGS",
        "name": "Heavy Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "HEAVY_BOOTS",
        "name": "Heavy Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Tank Zombie|The Catacombs|2.5"
       },
       {
        "id": "ROTTEN_HELMET",
        "name": "Rotten Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Grunt|The Catacombs|2.5"
       },
       {
        "id": "ROTTEN_CHESTPLATE",
        "name": "Rotten Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Grunt|The Catacombs|2.5"
       },
       {
        "id": "ROTTEN_LEGGINGS",
        "name": "Rotten Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Grunt|The Catacombs|2.5"
       },
       {
        "id": "ROTTEN_BOOTS",
        "name": "Rotten Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Grunt|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_KNIGHT_HELMET",
        "name": "Zombie Knight Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Knight|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_KNIGHT_CHESTPLATE",
        "name": "Zombie Knight Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Knight|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_KNIGHT_LEGGINGS",
        "name": "Zombie Knight Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Knight|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_KNIGHT_BOOTS",
        "name": "Zombie Knight Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Knight|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_KNIGHT_SWORD",
        "name": "Zombie Knight Sword",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Knight|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_SOLDIER_HELMET",
        "name": "Zombie Soldier Helmet",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Soldier|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_SOLDIER_CHESTPLATE",
        "name": "Zombie Soldier Chestplate",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Soldier|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_SOLDIER_LEGGINGS",
        "name": "Zombie Soldier Leggings",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Soldier|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_SOLDIER_BOOTS",
        "name": "Zombie Soldier Boots",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Soldier|The Catacombs|2.5"
       },
       {
        "id": "ZOMBIE_SOLDIER_CUTLASS",
        "name": "Zombie Soldier Cutlass",
-       "chance": 2.5
+       "chance": 2.5,
+       "mobs": "Zombie Soldier|The Catacombs|2.5"
       },
       {
        "id": "BAT_THE_FISH",
        "name": "Bat the Fish",
-       "chance": 2.0
+       "chance": 2.0,
+       "mobs": "Bat Piñata|Hub|2"
       },
       {
        "id": "ARCANE;6",
        "name": "Woodsplitter VI",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Bambuleaf|Galatea|1;Mochibear|Galatea|1"
       },
       {
        "id": "BEHEMOTH_POT_OF_HONEYCOMB",
        "name": "Behemoth Pot of Honeycomb",
-       "chance": 1.0
+       "chance": 1.0,
+       "mobs": "Beeheemoth|Torrhus Canyon|1"
       },
       {
        "id": "LITTLEFOOT_FLUFF",
        "name": "Littlefoot Fluff",
-       "chance": 0.75
+       "chance": 0.75,
+       "mobs": "Littlefoot|Glacite Mineshafts|0.75"
       },
       {
        "id": "GOLDEN_POWDER",
        "name": "Golden Powder",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Golden Ghoul|Hub|0.5"
       },
       {
        "id": "WOLF_TALISMAN",
        "name": "Wolf Talisman",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Old Wolf|Hub|0.5"
       },
       {
        "id": "STRONG_WOLF_CATALYST",
        "name": "Strong Wolf Catalyst",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Poochtergeist|Galatea|0.5"
       },
       {
        "id": "LOTUS_GOLD",
        "name": "Gold Lotus",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Seashine|Lotus Atoll|0.5"
       },
       {
        "id": "WEAK_WOLF_CATALYST",
        "name": "Weak Wolf Catalyst",
-       "chance": 0.5
+       "chance": 0.5,
+       "mobs": "Soul of the Alpha|The Park|0.5"
       },
       {
        "id": "STEALTH;1",
        "name": "Stealth I",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Chillblade|Galatea|0.1;Chillshot|Galatea|0.1"
       },
       {
        "id": "PET_ITEM_FORAGING_SKILL_BOOST_RARE",
        "name": "Rare Foraging Growth Boost",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Drybark|Torrhus Canyon|0.1;Howling Spirit|The Park|0.1;Pack Spirit|The Park|0.1;Poochtergeist|Galatea|0.3;Restless Spirit|Galatea|0.2;Soul of the Alpha|The Park|0.2;Wild Spirit|The Park|0.1"
       },
       {
        "id": "GHOUL;0",
        "name": "Common Ghoul Pet",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Golden Ghoul|Hub|0.1"
       },
       {
        "id": "LOTUS_SILVER",
        "name": "Silver Lotus",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Flipflopper|Lotus Atoll|20;Lotum|Lotus Atoll|1;Lotusfish|Lotus Atoll|0.1;Seashine|Lotus Atoll|100;Tewtil|Lotus Atoll|1"
       },
       {
        "id": "HELIXIS",
        "name": "Helixis",
-       "chance": 0.1
+       "chance": 0.1,
+       "mobs": "Grizzly Bear|Torrhus Canyon|10;Hive Thief|Torrhus Canyon|15;Pangolin|Torrhus Canyon|1;Queen Ant|Torrhus Canyon|0.1"
       },
       {
        "id": "PARK_SOUL_CAVE_TRAVEL_SCROLL",
        "name": "Travel Scroll to Soul Cave",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Howling Spirit|The Park|0.025"
       },
       {
        "id": "PARK_CAVE_TRAVEL_SCROLL",
        "name": "Travel Scroll to Howling Cave",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Pack Spirit|The Park|0.025"
       },
       {
        "id": "RESTLESS_CAVE_TRAVEL_SCROLL",
        "name": "Travel Scroll to Restless Cave",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Poochtergeist|Galatea|0.05;Restless Spirit|Galatea|0.025"
       },
       {
        "id": "PARK_SPIRIT_CAVE_TRAVEL_SCROLL",
        "name": "Travel Scroll to Spirit Cave",
-       "chance": 0.025
+       "chance": 0.025,
+       "mobs": "Wild Spirit|The Park|0.025"
       },
       {
        "id": "HOUND;0",
        "name": "Common Hound Pet",
-       "chance": 0.01
+       "chance": 0.01,
+       "mobs": "Howling Spirit|The Park|0.025;Old Wolf|Hub|0.01;Pack Spirit|The Park|0.025;Poochtergeist|Galatea|0.1;Restless Spirit|Galatea|0.05;Soul of the Alpha|The Park|0.05;Wild Spirit|The Park|0.025;Wolf|Hub|0.025"
       },
       {
        "id": "DYE_DUNG",
        "name": "Dung Dye",
-       "chance": 0.002
+       "chance": 0.002,
+       "mobs": "Lunar Moth|Garden|0.002"
       },
       {
        "id": "DYE_BONE",
        "name": "Bone Dye",
-       "chance": 3.3e-05
+       "chance": 3.3e-05,
+       "mobs": "Flint Skeleton|Spider's Den|3.3e-05;Skeleton Grunt|The Catacombs|3.3e-05;Skeleton|Private Island|3.3e-05;Skeleton Soldier|The Catacombs|3.3e-05;Undead Skeleton|The Catacombs|3.3e-05;Wither Husk|The Catacombs|3.3e-05"
       }
      ]
     }

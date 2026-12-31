@@ -1,0 +1,130 @@
+# Written by tools/dyes/build_dyes.py. Edit there. Sources: docs/dyes.md
+# dye	label	one_in	per_hour_or_share	meter_xp	own	count	source
+DYE_AQUAMARINE	Common	10000000	35	0		total sea_creature_species atoll_croaker+bogged+frog_man+frozen_steve+haggard+jumpin_jack+sea_walker+squid+trash_gobbler	NotEnoughUpdates-REPO ac01500e
+DYE_AQUAMARINE	Uncommon	5000000	30	0		total sea_creature_species bloated_mithril_grubber+brineling+dumpster_diver+frosty+inkling+large_mithril_grubber+lotus_guardian+medium_mithril_grubber+nurse_shark+oasis_rabbit+oasis_sheep+rider_of_the_deep+scarecrow+sea_archer+sea_witch+small_mithril_grubber+wetwing	NotEnoughUpdates-REPO ac01500e
+DYE_AQUAMARINE	Rare	2500000	22	0		total sea_creature_species agarimoo+banshee+blue_shark+carrot_king+catfish+gorf+grinch+nightmare+poisoned_water_worm+sea_leech+snapping_turtle+sprawl+tadgang+water_worm	NotEnoughUpdates-REPO ac01500e
+DYE_AQUAMARINE	Epic	500000	10	0		total sea_creature_species bayou_sludge+drowned_captain+ent+manta_ray+nutcracker+outpost_protector+tiger_shark+torrid+werewolf	NotEnoughUpdates-REPO ac01500e
+DYE_AQUAMARINE	Legendary	50000	2.5	0		total sea_creature_species abyssal_miner+alligator+blue_ringed_octopus+great_white_shark+hub_guardian+loch_emperor+phantom_fisher+puddle_jumper+silkbreeze+yeti	NotEnoughUpdates-REPO ac01500e
+DYE_AQUAMARINE	Mythic	25000	0.5	0		total sea_creature_species frog_prince+giant_isopod+grim_reaper+nessie+reindrake+titanoboa+water_hydra+wiki_tiki	NotEnoughUpdates-REPO ac01500e
+DYE_ARCHFIEND	Archfiend Dice	6666	0	0	coins:666666	total everyday.dice_ledger normal.rolls	Fandom, Archfiend Dye 624418
+DYE_ARCHFIEND	High Class Dice	666	0	0	coins:6666666	total everyday.dice_ledger high.rolls	Fandom, Archfiend Dye 624418
+DYE_BONE	Skeletons	3000000	3000	0		kill Skeleton;Miner Skeleton;Undead Skeleton;Flint Skeleton;Obsidian Defender;Wither Skeleton;Wither Spectre;Wither Guard;Bladesoul;Sea Archer;Wither Gourd;Skeleton Grunt;Skeleton Master;Skeleton Soldier;Skeleton Lord;Super Archer;Sniper;Withermancer;Wither Miner;Wither Husk;Skeletor;Scared Skeleton	NotEnoughUpdates-REPO ac01500e
+DYE_COPPER	Uncommon	100000	60	0		total garden_visitors rarity.uncommon	Fandom, Copper Dye 570654
+DYE_COPPER	Rare	50000	30	0		total garden_visitors rarity.rare	Fandom, Copper Dye 570654
+DYE_COPPER	Legendary	25000	9	0		total garden_visitors rarity.legendary	Fandom, Copper Dye 570654
+DYE_COPPER	Mythic	5000	0.8	0		total garden_visitors rarity.mythic	Fandom, Copper Dye 570654
+DYE_COPPER	Special	500	0.2	0		total garden_visitors rarity.special	Fandom, Copper Dye 570654
+DYE_BRICK_RED	Tarantula Broodfather I	2500000	90	5		total slayer bosses_tarantula_1	Hypixel, patch notes 0.27.3
+DYE_BRICK_RED	Tarantula Broodfather II	1000000	80	25		total slayer bosses_tarantula_2	Hypixel, patch notes 0.27.3
+DYE_BRICK_RED	Tarantula Broodfather III	500000	70	100		total slayer bosses_tarantula_3	Hypixel, patch notes 0.27.3
+DYE_BRICK_RED	Tarantula Broodfather IV	250000	50	500		total slayer bosses_tarantula_4	Hypixel, patch notes 0.27.3
+DYE_BRICK_RED	Tarantula Broodfather V	100000	25	1500		total slayer bosses_tarantula_5	Hypixel, patch notes 0.27.3
+DYE_BYZANTIUM	Voidgloom Seraph I	2500000	60	5		total slayer bosses_voidgloom_1	Hypixel, patch notes 0.27.3
+DYE_BYZANTIUM	Voidgloom Seraph II	1000000	45	25		total slayer bosses_voidgloom_2	Hypixel, patch notes 0.27.3
+DYE_BYZANTIUM	Voidgloom Seraph III	500000	35	100		total slayer bosses_voidgloom_3	Hypixel, patch notes 0.27.3
+DYE_BYZANTIUM	Voidgloom Seraph IV	250000	22	500		total slayer bosses_voidgloom_4	Hypixel, patch notes 0.27.3
+DYE_CARMINE	Common	10000000	10	0		total sea_creature_species fried_chicken	NotEnoughUpdates-REPO ac01500e
+DYE_CARMINE	Uncommon	5000000	40	0		total sea_creature_species magma_slug+moogma+volcanic_snail	NotEnoughUpdates-REPO ac01500e
+DYE_CARMINE	Rare	2500000	35	0		total sea_creature_species fire_eel+fireproof_witch+flaming_worm+lava_flame+lava_leech+pyroclastic_worm+stridersurfer	NotEnoughUpdates-REPO ac01500e
+DYE_CARMINE	Epic	500000	12.5	0		total sea_creature_species lava_blaze+lava_pigman+magma_pillar+taurus	NotEnoughUpdates-REPO ac01500e
+DYE_CARMINE	Legendary	50000	2	0		total sea_creature_species fiery_scuttler+thunder	NotEnoughUpdates-REPO ac01500e
+DYE_CARMINE	Mythic	25000	0.5	0		total sea_creature_species lord_jawbus+plhlegblast+ragnarok	NotEnoughUpdates-REPO ac01500e
+DYE_CELADON	Bacte	1000	5	0		total world_rift_bacte kills	Hypixel, patch notes 0.27.3
+DYE_CELADON	Leech Supreme	2500	6	0		kill Leech Supreme	Hypixel, patch notes 0.27.3
+DYE_CELADON	Leech Alpha	5000	6	0		kill Leech Alpha	Hypixel, patch notes 0.27.3
+DYE_CELADON	Blobbercyst	10000	60	0		kill Blobbercyst	Hypixel, patch notes 0.27.3
+DYE_CELADON	Leech Swarm	25000	60	0		kill Leech Swarm	Hypixel, patch notes 0.27.3
+DYE_CELESTE	Sven Packmaster I	2500000	90	5		total slayer bosses_sven_1	Hypixel, patch notes 0.27.3
+DYE_CELESTE	Sven Packmaster II	1000000	80	25		total slayer bosses_sven_2	Hypixel, patch notes 0.27.3
+DYE_CELESTE	Sven Packmaster III	500000	70	100		total slayer bosses_sven_3	Hypixel, patch notes 0.27.3
+DYE_CELESTE	Sven Packmaster IV	250000	50	500		total slayer bosses_sven_4	Hypixel, patch notes 0.27.3
+DYE_CELESTE	Sven Packmaster V	100000	25	1500		total slayer bosses_sven_5	NotEnoughUpdates-REPO ac01500e
+DYE_CYCLAMEN	Miniboss or Vanquisher	125000	40	0	none	kill Ashfang;Barbarian Duke X;Bladesoul;Hellwisp;Mage Outlaw;Magma Boss;Matcho;Vanquisher	NotEnoughUpdates-REPO ac01500e
+DYE_CYCLAMEN	Stronger mobs	1250000	1000	0		kill Ashfang Acolyte;Ashfang Follower;Ashfang Underling;Ghast;Magma Glare;Millennia-Aged Blaze;Smoldering Blaze;Unstable Magma;Wither Guard	NotEnoughUpdates-REPO ac01500e
+DYE_CYCLAMEN	Common mobs	5000000	3000	0		kill Blaze;Flaming Spider;Flare;Kada Knight;Magma Cube;Magma Cube Rider;Mushroom Bull;Wither Skeleton;Wither Spectre	NotEnoughUpdates-REPO ac01500e
+DYE_DARK_PURPLE	Round 1, 3 or 4	400	3	0	once:20000000	-	Fandom, Dark Purple Dye 624424
+DYE_DUNG	Pests	250000	98	0		total garden_pest_profit kills_beetle+kills_cricket+kills_dragonfly+kills_earthworm+kills_firefly+kills_fly+kills_locust+kills_mite+kills_mosquito+kills_moth+kills_praying_mantis+kills_rat+kills_slug	NotEnoughUpdates-REPO ac01500e
+DYE_DUNG	Field Mouse, Lunar Moth	50000	2	0		total garden_pest_profit kills_field_mouse+kills_lunar_moth	NotEnoughUpdates-REPO ac01500e
+DYE_EMERALD	Common	500000	45	0		-	DyeAddons 5014574, guide
+DYE_EMERALD	Uncommon	250000	30	0		-	DyeAddons 5014574, guide
+DYE_EMERALD	Rare	100000	16	0		-	DyeAddons 5014574, guide
+DYE_EMERALD	Epic	50000	7	0		-	DyeAddons 5014574, guide
+DYE_EMERALD	Legendary	25000	2	0		-	DyeAddons 5014574, guide
+DYE_FLAME	Inferno Demonlord I	2500000	45	5		total slayer bosses_inferno_1	Hypixel, patch notes 0.27.3
+DYE_FLAME	Inferno Demonlord II	1000000	35	25		total slayer bosses_inferno_2	Hypixel, patch notes 0.27.3
+DYE_FLAME	Inferno Demonlord III	500000	25	100		total slayer bosses_inferno_3	Hypixel, patch notes 0.27.3
+DYE_FLAME	Inferno Demonlord IV	250000	16	500		total slayer bosses_inferno_4	Hypixel, patch notes 0.27.3
+DYE_FOSSIL	Excavation	250000	60	0		total mining_fossil_profit excavations	Hypixel, patch notes 0.27.3
+DYE_FROSTBITTEN	Lapis	250000	50	0		total mining_corpse corpses.lapis	Fandom, Frostbitten Dye 570662
+DYE_FROSTBITTEN	Umber, Tungsten	25000	48	0		total mining_corpse corpses.umber+corpses.tungsten	Hypixel, patch notes 0.27.3
+DYE_FROSTBITTEN	Vanguard	10000	2	0		total mining_corpse corpses.vanguard	Fandom, Frostbitten Dye 570662
+DYE_HOLLY	Red Gift	8000	0	0	item:RED_GIFT	on gifts.used type=red	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Common	2500000	45	0		total sea_creature_species frozen_steve	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Uncommon	1000000	30	0		total sea_creature_species frosty	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Rare	500000	15	0		total sea_creature_species grinch	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Epic	100000	7	0		total sea_creature_species nutcracker	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Legendary	25000	2.5	0		total sea_creature_species yeti	NotEnoughUpdates-REPO ac01500e
+DYE_ICEBERG	Mythic	10000	0.5	0		total sea_creature_species reindrake	NotEnoughUpdates-REPO ac01500e
+DYE_JADE	Crystal Nucleus	100000	5	0		total mining_nucleus_profit runs	Hypixel, patch notes 0.27.3
+DYE_LIVID	Master Mode Floor V	5000	10	300		total dungeons runs_M5	Fandom, Livid Dye 570670
+DYE_MANGO	Fig	1000000	40	0		total foraging.tree_gifts gifts:fig	NotEnoughUpdates-REPO ac01500e
+DYE_MANGO	Mangrove	500000	30	0		total foraging.tree_gifts gifts:mangrove	NotEnoughUpdates-REPO ac01500e
+DYE_MANGO	Helix	100000	15	0		total foraging.tree_gifts gifts:helix	NotEnoughUpdates-REPO ac01500e
+DYE_MATCHA	Revenant Horror I	2500000	90	5		total slayer bosses_revenant_1	Hypixel, patch notes 0.27.3
+DYE_MATCHA	Revenant Horror II	1000000	80	25		total slayer bosses_revenant_2	Hypixel, patch notes 0.27.3
+DYE_MATCHA	Revenant Horror III	500000	70	100		total slayer bosses_revenant_3	Hypixel, patch notes 0.27.3
+DYE_MATCHA	Revenant Horror IV	250000	50	500		total slayer bosses_revenant_4	Hypixel, patch notes 0.27.3
+DYE_MATCHA	Revenant Horror V	100000	35	1500		total slayer bosses_revenant_5	Hypixel, patch notes 0.27.3
+DYE_MIDNIGHT	Horseman, Bat Piñata	10000	3	0		kill Headless Horseman;Bat Piñata	Hypixel, patch notes 0.27.3
+DYE_MIDNIGHT	Grim Reaper	10000	1	0		total sea_creature_species grim_reaper	Hypixel, patch notes 0.27.3
+DYE_MIDNIGHT	Phantom Fisher	50000	3	0		total sea_creature_species phantom_fisher	NotEnoughUpdates-REPO ac01500e
+DYE_MIDNIGHT	Spooky mobs	100000	400	0		kill Crazy Witch;Phantom Spirit;Scary Jerry;Trick or Treater;Wither Gourd;Wraith	Hypixel, patch notes 0.27.3
+DYE_MIDNIGHT	Werewolf	100000	15	0		total sea_creature_species werewolf	Hypixel, patch notes 0.27.3
+DYE_MIDNIGHT	Other spooky sea creatures	1000000	150	0		total sea_creature_species nightmare+scarecrow+jumpin_jack	DyeAddons 5014574, guide
+DYE_MOCHA	Potion VIII	100000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion VII	250000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion VI	500000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion V	750000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion IV	1000000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion III	2500000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion II	5000000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MOCHA	Potion I	100000000	600	0		-	Fandom, Mocha Dye 568987
+DYE_MYTHOLOGICAL	Hunter, Lynxes, Nymph, Bull	1000000	60	0		total diana_mobs creature.minos_hunter+creature.siamese_lynxes+creature.stranded_nymph+creature.cretan_bull	NotEnoughUpdates-REPO ac01500e
+DYE_MYTHOLOGICAL	Harpy, Gaia Construct	500000	22	0		total diana_mobs creature.harpy+creature.gaia_construct	NotEnoughUpdates-REPO ac01500e
+DYE_MYTHOLOGICAL	Minotaur, Champion	250000	15	0		total diana_mobs creature.minotaur+creature.minos_champion	NotEnoughUpdates-REPO ac01500e
+DYE_MYTHOLOGICAL	Inquisitor, Sphinx	50000	2.5	0		total diana_mobs creature.minos_inquisitor+creature.sphinx	NotEnoughUpdates-REPO ac01500e
+DYE_MYTHOLOGICAL	Manticore, King Minos	10000	0.5	0		total diana_mobs creature.manticore+creature.king_minos	NotEnoughUpdates-REPO ac01500e
+DYE_NADESHIKO	Metaphysical	10000	0	0		total experiments attempts.metaphysical	Hypixel, patch notes 0.27.3
+DYE_NADESHIKO	Transcendent	20000	0	0		total experiments attempts.transcendent	Hypixel, patch notes 0.27.3
+DYE_NADESHIKO	Supreme	30000	0	0		total experiments attempts.supreme	Hypixel, patch notes 0.27.3
+DYE_NECRON	Master Mode Floor VII	2500	8	300		total dungeons runs_M7	NotEnoughUpdates-REPO ac01500e
+DYE_NYANZA	Commission	100000	30	0		total commissions done	Hypixel, patch notes 0.27.3
+DYE_PEARLESCENT	Superior Dragon	12500	0.5	0	none	total dragons kind.superior	Hypixel, patch notes 0.27.3, doubled in 0.28
+DYE_PEARLESCENT	Dragons, Protector, Special Zealot	50000	12	0	none	total dragons kind.protector+kind.old+kind.wise+kind.unstable+kind.young+kind.strong | kill End Stone Protector;Special Zealot	Fandom, Pearlescent Dye, doubled in Hypixel's patch notes 0.28
+DYE_PEARLESCENT	Voidlings and Nest Endermites	2500000	2500	0		kill Nest Endermite;Voidling Extremist;Voidling Fanatic	Fandom, Pearlescent Dye, doubled in Hypixel's patch notes 0.28
+DYE_PEARLESCENT	Zealots and Endermen	5000000	2500	0		kill Enderman;Endermite;Obsidian Defender;Seer;Zealot;Zealot Bruiser	Fandom, Pearlescent Dye, doubled in Hypixel's patch notes 0.28
+DYE_PELT	Trackable	50000	40	0		total combat.trevor trackable	Hypixel, patch notes 0.27.3
+DYE_PELT	Untrackable	25000	30	0		total combat.trevor untrackable	Hypixel, patch notes 0.27.3
+DYE_PELT	Undetected	10000	17	0		total combat.trevor undetected	Hypixel, patch notes 0.27.3
+DYE_PELT	Endangered	5000	10	0		total combat.trevor endangered	Hypixel, patch notes 0.27.3
+DYE_PELT	Elusive	2500	3	0		total combat.trevor elusive	Hypixel, patch notes 0.27.3
+DYE_PERIWINKLE	Level 200 and up	25000	4	0		on combat.special_killed runic=200	Hypixel, patch notes 0.27.3
+DYE_PERIWINKLE	Level 150 to 199	50000	5	0		on combat.special_killed runic=150	Hypixel, patch notes 0.27.3
+DYE_PERIWINKLE	Level 100 to 149	100000	6	0		on combat.special_killed runic=100	Hypixel, patch notes 0.27.3
+DYE_PERIWINKLE	Level 50 to 99	200000	15	0		on combat.special_killed runic=50	Hypixel, patch notes 0.27.3
+DYE_PERIWINKLE	Level 1 to 49	400000	15	0		on combat.special_killed runic=1	Hypixel, patch notes 0.27.3
+DYE_SANGRIA	Riftstalker Bloodfiend I	25000	35	10		total slayer bosses_riftstalker_1	Hypixel, patch notes 0.27.3
+DYE_SANGRIA	Riftstalker Bloodfiend II	20000	30	25		total slayer bosses_riftstalker_2	Hypixel, patch notes 0.27.3
+DYE_SANGRIA	Riftstalker Bloodfiend III	15000	28	60		total slayer bosses_riftstalker_3	Hypixel, patch notes 0.27.3
+DYE_SANGRIA	Riftstalker Bloodfiend IV	10000	25	120		total slayer bosses_riftstalker_4	Hypixel, patch notes 0.27.3
+DYE_SANGRIA	Riftstalker Bloodfiend V	5000	22	150		total slayer bosses_riftstalker_5	Hypixel, patch notes 0.27.3
+DYE_SECRET	Secret	250000	120	0		total dungeons.secrets secrets	Hypixel, patch notes 0.27.3
+TENTACLE_DYE	Infernal	10000	12	0		on kuudra.run_done tier=5	Hypixel, patch notes 0.27.3
+TENTACLE_DYE	Fiery	20000	14	0		on kuudra.run_done tier=4	Hypixel, patch notes 0.27.3
+TENTACLE_DYE	Burning	30000	16	0		on kuudra.run_done tier=3	Hypixel, patch notes 0.27.3
+TENTACLE_DYE	Hot	40000	17	0		on kuudra.run_done tier=2	Hypixel, patch notes 0.27.3
+TENTACLE_DYE	Basic	50000	18	0		on kuudra.run_done tier=1	Hypixel, patch notes 0.27.3
+DYE_TREASURE	Good Catch	1000000	90	0		total fishing_treasure good	Fandom, Treasure Dye 575097
+DYE_TREASURE	Great Catch	100000	9	0		total fishing_treasure great	Fandom, Treasure Dye 575097
+DYE_TREASURE	Outstanding Catch	10000	1	0		total fishing_treasure outstanding	Fandom, Treasure Dye 575097
+DYE_WILD_STRAWBERRY	Crop	150000000	72000	0		-	Fandom, Wild Strawberry Dye 613631

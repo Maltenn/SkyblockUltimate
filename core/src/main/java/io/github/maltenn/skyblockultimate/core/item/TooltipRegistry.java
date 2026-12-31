@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.item;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.item.LoreEdit;
+import io.github.maltenn.skyblockultimate.api.item.LoreLine;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -249,6 +250,45 @@ public final class TooltipRegistry implements Tooltips {
         return all;
     }
 
+    /** A comparison longer than this is cut. */
+    public static final int MAX_COMPARISON = 48;
+
+    private record CompareEntry(Id owner, Comparer comparer) { }
+
+    private final List<CompareEntry> comparers = new ArrayList<>();
+
+    @Experimental
+    @Override
+    public Subscription compare(Id owner, Comparer comparer) {
+        thread.check("Tooltips.compare");
+        var entry = new CompareEntry(Objects.requireNonNull(owner), Objects.requireNonNull(comparer));
+        comparers.add(entry);
+        return () -> comparers.remove(entry);
+    }
+
+    /** What stands in place of the lore while the compare key is held; empty for the usual tooltip. */
+    @Experimental
+    public List<LoreLine> comparison(SkyblockItem item) {
+        thread.check("Tooltips.comparison");
+        if (comparers.isEmpty()) return List.of();
+        // A copy: reporting an error can switch the feature off, which removes its entry here.
+        for (var entry : List.copyOf(comparers)) {
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var lines = entry.comparer().lines(item);
+                if (lines.stream().anyMatch(line -> line.original() >= 0)) {
+                    throw new IllegalArgumentException("A comparison has text of its own only");
+                }
+                if (!lines.isEmpty()) return lines.size() <= MAX_COMPARISON ? lines : lines.subList(0, MAX_COMPARISON);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner())) errors.report(entry.owner(), "comparison of " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return List.of();
+    }
+
     private record PriceEntry(Id owner, PriceProvider provider) { }
 
     private final List<PriceEntry> priced = new ArrayList<>();
@@ -391,6 +431,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return filters.isEmpty() && loreFilters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
+        return comparers.isEmpty() && filters.isEmpty() && loreFilters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
     }
 }

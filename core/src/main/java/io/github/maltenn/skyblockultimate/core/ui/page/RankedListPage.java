@@ -430,9 +430,10 @@ public final class RankedListPage extends Component implements CloseButton.Host 
             Marks.row(out, ctx.theme(), b, now, isHovered());
             out.item(row.icon(), b.x() + 5, b.y() + (ROW_H - ICON) / 2, ICON, ready || now ? 1 : 0.6f);
             float x = b.x() + 5 + ICON + 5, right = b.right() - 4;
-            float gain = right(out, ctx, row.gain(), right, b.y() + 3, TextStyle.MEDIUM, ready || now ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
-            float price = right(out, ctx, row.price(), right, b.y() + 13, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
-            text(out, ctx, row.name(), x, b.y() + 3, right - gain - 6 - x, TextStyle.BODY, ready || now ? row.color() : ThemeTokens.TEXT_MUTED);
+            float middle = b.y() + 8; // what stands alone on its side
+            float gain = right(out, ctx, row.gain(), right, row.price().isEmpty() ? middle : b.y() + 3, TextStyle.MEDIUM, ready || now ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+            float price = right(out, ctx, row.price(), right, row.gain().isEmpty() ? middle : b.y() + 13, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
+            text(out, ctx, row.name(), x, row.note().isEmpty() ? middle : b.y() + 3, right - gain - 6 - x, TextStyle.BODY, ready || now ? row.color() : ThemeTokens.TEXT_MUTED);
             text(out, ctx, row.note(), x, b.y() + 13, right - price - 6 - x, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
         }
     }

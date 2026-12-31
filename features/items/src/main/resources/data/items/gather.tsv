@@ -1,0 +1,123 @@
+# Where to gather what no shop, mob or minion table of ours names, for /sbu buy sources. Facts in our own words, each with the
+# page and revision of hypixel-skyblock.fandom.com it was read from; Minecraft is a rule of the game itself. Area names as in
+# features/world/src/main/resources/data/world/area_places.csv (SkyHanni-REPO, MIT). Not checked live by us, not complete.
+# item	how	where	island, empty for anywhere	place /sbu area knows, empty for the island	counter with the player's own rate	source
+WHEAT	Farm	Your Garden	garden		garden:Wheat	Garden milestone crop in our milestones.csv
+CARROT_ITEM	Farm	Your Garden	garden		garden:Carrot	Garden milestone crop in our milestones.csv
+POTATO_ITEM	Farm	Your Garden	garden		garden:Potato	Garden milestone crop in our milestones.csv
+PUMPKIN	Farm	Your Garden	garden		garden:Pumpkin	Garden milestone crop in our milestones.csv
+SUGAR_CANE	Farm	Your Garden	garden		garden:Sugar Cane	Garden milestone crop in our milestones.csv
+MELON	Farm	Your Garden	garden		garden:Melon	Garden milestone crop in our milestones.csv
+CACTUS	Farm	Your Garden	garden		garden:Cactus	Garden milestone crop in our milestones.csv
+INK_SACK:3	Farm	Your Garden	garden		garden:Cocoa Beans	Garden milestone crop in our milestones.csv
+RED_MUSHROOM	Farm	Your Garden	garden		garden:Mushroom	Garden milestone crop in our milestones.csv
+BROWN_MUSHROOM	Farm	Your Garden	garden		garden:Mushroom	Garden milestone crop in our milestones.csv
+NETHER_STALK	Farm	Your Garden	garden		garden:Nether Wart	Garden milestone crop in our milestones.csv
+DOUBLE_PLANT	Farm	Your Garden	garden		garden:Sunflower	Garden milestone crop in our milestones.csv
+MOONFLOWER	Farm	Your Garden	garden		garden:Moonflower	Garden milestone crop in our milestones.csv
+WILD_ROSE	Farm	Your Garden	garden		garden:Wild Rose	Garden milestone crop in our milestones.csv
+COAL	Mine	Coal Mine	hub	Coal Mine		Fandom 613665
+IRON_INGOT	Mine	Iron Mine	gold_mine	Iron Mine		SkyHanni-REPO area name
+IRON_ORE	Mine	Iron Mine	gold_mine	Iron Mine		SkyHanni-REPO area name
+COPPER_INGOT	Mine	Copper Mine	gold_mine	Copper Mine		SkyHanni-REPO area name
+COPPER_ORE	Mine	Copper Mine	gold_mine	Copper Mine		SkyHanni-REPO area name
+GOLD_INGOT	Mine	Gold Mine	gold_mine	Gold Mine		Fandom 624157
+GOLD_ORE	Mine	Gold Mine	gold_mine	Gold Mine		Fandom 624157
+INK_SACK:4	Mine	Lapis Quarry	deep_caverns	Lapis Quarry		Fandom 602010
+REDSTONE	Mine	Redstone Caverns	deep_caverns	Redstone Caverns		Fandom 617801
+EMERALD	Mine	Slimehill	deep_caverns	Slimehill		Fandom 588936
+DIAMOND	Mine	Diamond Reserve	deep_caverns	Diamond Reserve		Fandom 625070
+OBSIDIAN	Mine	The End	the_end			Fandom 620711
+ENDER_STONE	Mine	The End	the_end			Fandom 497783
+QUARTZ	Mine	Abandoned Quarry	dwarven_mines	Abandoned Quarry		Fandom 601845
+NETHERRACK	Mine	Crimson Isle	crimson_isle			Fandom 624160
+MYCEL	Mine	Crimson Isle	crimson_isle			Fandom 463381
+SAND:1	Mine	Crimson Isle	crimson_isle			Fandom 496166
+ICE	Mine	Glacial Cave	jerrys_workshop	Glacial Cave		Fandom 572455
+SAND	Mine	Mushroom Desert	farming_islands			Fandom 493813
+GRAVEL	Mine	Gravel Mines	spiders_den	Gravel Mines		Fandom 612223
+MITHRIL_ORE	Mine	Royal Mines	dwarven_mines	Royal Mines		Fandom 619392
+TITANIUM_ORE	Mine	Royal Mines	dwarven_mines	Royal Mines		Fandom 611275
+UMBER	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels		Fandom 618792
+TUNGSTEN	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels		Fandom 618792
+GLACITE	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels		Fandom 618792
+HARD_STONE	Mine	Crystal Hollows	crystal_hollows			Fandom 570377
+COBBLESTONE	Mine	Coal Mine	hub	Coal Mine		Fandom 598300
+ROUGH_RUBY_GEM	Mine	Crystal Hollows	crystal_hollows		gem:gem.ruby	Fandom 612633
+ROUGH_AMBER_GEM	Mine	Goblin Holdout	crystal_hollows	Goblin Holdout	gem:gem.amber	Fandom 612633
+ROUGH_SAPPHIRE_GEM	Mine	Precursor Remnants	crystal_hollows	Precursor Remnants	gem:gem.sapphire	Fandom 612633
+ROUGH_JADE_GEM	Mine	Mithril Deposits	crystal_hollows	Mithril Deposits	gem:gem.jade	Fandom 612633
+ROUGH_AMETHYST_GEM	Mine	Hollows Jungle	crystal_hollows	Jungle (crystal_hollows)	gem:gem.amethyst	Fandom 612633
+ROUGH_TOPAZ_GEM	Mine	Magma Fields	crystal_hollows	Magma Fields	gem:gem.topaz	Fandom 612633
+ROUGH_AQUAMARINE_GEM	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels	gem:gem.aquamarine	Fandom 618792
+ROUGH_CITRINE_GEM	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels	gem:gem.citrine	Fandom 618792
+ROUGH_PERIDOT_GEM	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels	gem:gem.peridot	Fandom 618792
+ROUGH_ONYX_GEM	Mine	Glacite Tunnels	dwarven_mines	Glacite Tunnels	gem:gem.onyx	Fandom 618792
+ROUGH_OPAL_GEM	Mine	Smoldering Tomb	crimson_isle	Smoldering Tomb	gem:gem.opal	Fandom 612633
+ROUGH_JASPER_GEM	Mine	Fairy Grotto	crystal_hollows		gem:gem.jasper	Fandom 612633
+LOG	Chop	Forest	hub	Forest	wood:logs_oak	Fandom 585239
+LOG:2	Chop	Birch Park	the_park	Birch Park	wood:logs_birch	Fandom 613340
+LOG:1	Chop	Spruce Woods	the_park	Spruce Woods	wood:logs_spruce	Fandom 585113
+LOG_2:1	Chop	Dark Thicket	the_park	Dark Thicket	wood:logs_dark_oak	Fandom 585201
+LOG_2	Chop	Savanna Woodland	the_park	Savanna Woodland	wood:logs_acacia	Fandom 585132
+LOG:3	Chop	Jungle Island	the_park	Jungle Island	wood:logs_jungle	Fandom 587953
+FIG_LOG	Chop	Tangleburg	galatea	Tangleburg	wood:logs_fig	Fandom 624158
+MANGROVE_LOG	Chop	Murkwater Loch	galatea	Murkwater Loch	wood:logs_mangrove	Fandom 624159
+VINESAP	Mangrove Tree Gifts	Murkwater Loch	galatea	Murkwater Loch		Fandom 597530
+TENDER_WOOD	Fig Tree Gifts	Tangleburg	galatea	Tangleburg		Fandom 617849
+LUSHLILAC	Pick	Galatea	galatea			Fandom 612305
+SEA_LUMIES	Pick underwater	Galatea	galatea			Fandom 591006
+RAW_FISH	Fish in water	Anywhere				Fandom 617767
+RAW_FISH:1	Fish in water	Anywhere				Fandom 614259
+RAW_FISH:3	Fish in water	Anywhere				Fandom 588969
+CLAY_BALL	Fish in water	Anywhere				Fandom 609034
+SPONGE	Fish in water	Anywhere				Fandom 553153
+MAGMA_FISH	Fish in lava	Crimson Isle	crimson_isle			Fandom 439378
+LAVA_SHELL	Fish in lava	Crimson Isle	crimson_isle			Fandom 616292
+WATER_LILY	Fish in hotspots	Backwater Bayou	backwater_bayou			Fandom 624137
+SNOW_BALL	Fish	Jerry Pond	jerrys_workshop	Jerry Pond		Fandom 486204
+SULPHUR_ORE	Mine after an eruption	Crimson Isle	crimson_isle			Fandom 624891
+GRIFFIN_FEATHER	Dig Griffin burrows	Hub	hub			Fandom 614565
+GLOSSY_GEMSTONE	Mine gemstones in a Mining Fiesta	Crystal Hollows	crystal_hollows			Fandom 553750
+REFINED_MINERAL	Mine ores in a Mining Fiesta	Any mining island				Fandom 617376
+CANE_KNOT	Farm cane in a Harvest Feast	Your Garden	garden			Fandom 622150
+CORNUCOPIA	Farm wheat in a Harvest Feast	Your Garden	garden			Fandom 621908
+TOKEN_OF_THE_CENTURY	In Cake Slices, given or eaten	Anywhere				Fandom 575109
+CROPIE	Farm wheat, carrot or potato in Tater Armor	Your Garden	garden			Fandom 625139
+SQUASH	Farm pumpkin, melon or cocoa in Cropie Armor	Your Garden	garden			Fandom 624155
+FERMENTO	Farm cane, cactus, mushroom or wart in Squash Armor	Your Garden	garden			Fandom 618533
+HELIANTHUS	Farm sunflower, moonflower or rose in Fermento Armor	Your Garden	garden			Fandom 618477
+LIVID_FRAGMENT	Livid Undead, Floor VI	The Catacombs	dungeon_hub			Fandom 494651
+THORN_FRAGMENT	Spirit Bear Undead, Floor V up	The Catacombs	dungeon_hub			Fandom 494654
+SCARF_FRAGMENT	Scarf Undead, Floor IV up	The Catacombs	dungeon_hub			Fandom 618949
+BONZO_FRAGMENT	Bonzo Undead, Floor V	The Catacombs	dungeon_hub			Fandom 494646
+GIANT_FRAGMENT_BOULDER	Giants of Floor VII	The Catacombs	dungeon_hub			Fandom 616670
+GIANT_FRAGMENT_DIAMOND	Giants of Floor VII	The Catacombs	dungeon_hub			Fandom 616670
+GIANT_FRAGMENT_LASER	Giants of Floor VII	The Catacombs	dungeon_hub			Fandom 616670
+KUUDRA_TENTACLE	Paid Kuudra chests	Crimson Isle	crimson_isle			Fandom 617911
+RITUAL_RESIDUE	Draconic Altar	Dragon's Nest	the_end	Dragon's Nest		Fandom 583626
+CRYSTAL_FRAGMENT	End Crystals and the Protector	Dragon's Nest	the_end	Dragon's Nest		Fandom 611975
+METAL_HEART	Living Metal Snake	Living Cave	the_rift	Living Cave		Fandom 625323
+AGARICUS_CAP	Pick	Dreadfarm	the_rift	Dreadfarm		Fandom 583649
+CADUCOUS_STEM	Break rose bushes	Dreadfarm	the_rift	Dreadfarm		Fandom 476757
+TIMITE	Mine	The Rift	the_rift			Fandom 593728
+YOUNGITE	Mine	The Rift	the_rift			Fandom 565466
+OBSOLITE	Mine	The Rift	the_rift			Fandom 565468
+FROZEN_WATER	Mine ice	Living Stillness	the_rift	Living Stillness		Fandom 625043
+RUSTY_COIN	Fish with a Junk Sinker	Anywhere				Fandom 604248
+BUSTED_BELT_BUCKLE	Fish with a Junk Sinker	Anywhere				Fandom 578583
+FLEXBONE	Fish	Tomb Floodway	galatea	Tomb Floodway		Fandom 604546
+DIVAN_FRAGMENT	Treasure stash of a Nucleus run	Crystal Nucleus	crystal_hollows	Crystal Nucleus		Fandom 613750
+CORRUPTED_FRAGMENT	Corrupted mobs, or a minion with Corrupt Soil	Anywhere				Fandom 615509
+CLAW_FOSSIL	Fossil Excavator	Fossil Research Center	dwarven_mines	Fossil Research Center		Fandom 589618
+CHILI_PEPPER	Inferno Minion with Hypergolic fuel	Your island	private_island			Fandom 613397
+RAW_SOULFLOW	Minion with a Soulflow Engine	Your island	private_island			Fandom 615500
+GLASS	Smelt Sand	Your island	private_island			Minecraft
+HARD_CLAY	Smelt Clay	Your island	private_island			Minecraft
+CLAY_BRICK	Smelt Clay Balls	Your island	private_island			Minecraft
+NETHER_BRICK_ITEM	Smelt Netherrack	Your island	private_island			Minecraft
+INK_SACK:2	Smelt Cactus	Your island	private_island			Minecraft
+STONE	Smelt Cobblestone	Your island	private_island			Minecraft
+COAL:1	Smelt logs	Your island	private_island			Minecraft
+BAKED_POTATO	Smelt a Potato	Your island	private_island			Minecraft
+COOKED_RABBIT	Smelt a Raw Rabbit	Your island	private_island			Minecraft

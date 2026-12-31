@@ -30,9 +30,15 @@ record KeptItems(List<Item> items, int unread) {
      * @param armor an armor piece, not equipment
      * @param worn whether it is in the set the player wears, so it is seen twice
      * @param seenMillis epoch ms, -1 when that was not noted
+     * @param color as {@link PieceColor} writes it
      */
     record Item(String id, String name, List<String> tip, Optional<String> fingerprint, String spot, int page,
-                boolean armor, boolean worn, long seenMillis) {}
+                boolean armor, boolean worn, long seenMillis, int color) {
+        Item(String id, String name, List<String> tip, Optional<String> fingerprint, String spot, int page,
+                boolean armor, boolean worn, long seenMillis) {
+            this(id, name, tip, fingerprint, spot, page, armor, worn, seenMillis, PieceColor.NONE);
+        }
+    }
 
     static KeptItems of(WardrobeBook book) {
         var items = new ArrayList<Item>();
@@ -43,7 +49,8 @@ record KeptItems(List<Item> items, int unread) {
                     if (piece.empty()) continue;
                     items.add(new Item(piece.skyblockId(), piece.name(), List.of(),
                             piece.uuid().map(StorageStock::fingerprint), (armor ? "Set " : "Equipment set ") + set.number(),
-                            set.page(), armor, set.state() == State.EQUIPPED, book.seenMillis(kind, set.page())));
+                            set.page(), armor, set.state() == State.EQUIPPED, book.seenMillis(kind, set.page()),
+                            piece.color()));
                 }
             }
         }

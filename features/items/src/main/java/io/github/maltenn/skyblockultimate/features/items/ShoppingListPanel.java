@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 final class ShoppingListPanel {
     /**
@@ -26,9 +27,20 @@ final class ShoppingListPanel {
     private Element drawn;
     private Extras with;
 
-    ShoppingListPanel(ShoppingListPlan.Inputs inputs, ShoppingListPlan list) {
+    private final UnaryOperator<ShoppingListPlan> placed;
+    private final Element where;
+
+    ShoppingListPanel(ShoppingListPlan.Inputs inputs, ShoppingListPlan list) { this(inputs, list, plan -> plan, Element.EMPTY); }
+
+    /**
+     * @param placed says where each material of a recipe comes from
+     * @param where opens the page of sources, or empty
+     */
+    ShoppingListPanel(ShoppingListPlan.Inputs inputs, ShoppingListPlan list, UnaryOperator<ShoppingListPlan> placed, Element where) {
         this.inputs = inputs;
         this.list = list;
+        this.placed = placed;
+        this.where = where;
     }
 
     /** What the open recipe menu makes, empty in every other menu. */
@@ -60,7 +72,7 @@ final class ShoppingListPanel {
         if (!cacheKey.equals(cached) || toggle != drawn || extras != with) {
             if (extras.bazaar() != null) extras.bazaar().clear();
             var goal = new ShoppingListBook.Goal(key, multiplier);
-            var plan = inputs.plan(new ShoppingListBook(List.of(goal), List.of()));
+            var plan = placed.apply(inputs.plan(new ShoppingListBook(List.of(goal), List.of())));
             var rows = new ArrayList<Element>(extras.unlock());
             rows.addAll(ShoppingListCard.steps(plan, extras.unlock().isEmpty() ? extras.lock() : name -> Optional.empty(), 2));
             rows.addAll(ShoppingListCard.rows(plan, extras.below().isEmpty() ? 6 : 3, currency -> OptionalLong.empty(),
@@ -71,6 +83,7 @@ final class ShoppingListPanel {
             }
             rows.addAll(extras.below());
             if (toggle != Element.EMPTY) rows.add(toggle);
+            if (where != Element.EMPTY) rows.add(where);
             panel = Ui.card(Ui.header("To buy ×" + multiplier), rows);
             cached = cacheKey;
             drawn = toggle;

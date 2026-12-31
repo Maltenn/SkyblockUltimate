@@ -47,7 +47,11 @@ final class CollectionCatalog {
         }
     }
 
-    record Item(String id, String name, OptionalDouble chance) {
+    /** @param chance per kill, from 0 to 1 */
+    record Mob(String name, String place, double chance) {}
+
+    /** @param mobs which drop it and how often, empty when the drop table does not say for each */
+    record Item(String id, String name, OptionalDouble chance, List<Mob> mobs) {
         /** "1 in 1,000" for 0.1 %, or empty when the drop table gives no rate. */
         Optional<Long> oneIn() {
             if (chance.isEmpty() || chance.getAsDouble() <= 0) return Optional.empty();
@@ -138,6 +142,8 @@ final class CollectionCatalog {
 
     static CollectionCatalog parse(JsonObject root) {
         var tabs = new ArrayList<Tab>();
+        // Most mobs drop several things at the same rate.
+        var known = new HashMap<String, Mob>();
         for (JsonElement t : root.getAsJsonArray("tabs")) {
             JsonObject tab = t.getAsJsonObject();
             String tabName = tab.get("name").getAsString();
@@ -148,7 +154,8 @@ final class CollectionCatalog {
                 for (JsonElement i : source.getAsJsonArray("items")) {
                     JsonObject item = i.getAsJsonObject();
                     items.add(new Item(item.get("id").getAsString(), item.get("name").getAsString(),
-                            item.has("chance") ? OptionalDouble.of(item.get("chance").getAsDouble()) : OptionalDouble.empty()));
+                            item.has("chance") ? OptionalDouble.of(item.get("chance").getAsDouble()) : OptionalDouble.empty(),
+                            item.has("mobs") ? mobs(item.get("mobs").getAsString(), known) : List.of()));
                 }
                 list.add(new Source(source.get("id").getAsString(), source.get("name").getAsString(), tabName,
                         count(source.getAsJsonObject("kc")), where(source.getAsJsonObject("where")), List.copyOf(items)));
@@ -156,6 +163,18 @@ final class CollectionCatalog {
             tabs.add(new Tab(tabName, List.copyOf(list)));
         }
         return new CollectionCatalog(tabs);
+    }
+
+    /** {@code Ghost|Dwarven Mines|0.4;...}, in percent. */
+    private static List<Mob> mobs(String all, Map<String, Mob> known) {
+        var mobs = new ArrayList<Mob>();
+        for (String row : all.split(";")) {
+            mobs.add(known.computeIfAbsent(row, text -> {
+                String[] f = text.split("\\|");
+                return new Mob(f[0], f[1].intern(), Double.parseDouble(f[2]) / 100);
+            }));
+        }
+        return List.copyOf(mobs);
     }
 
     private static Optional<Count> count(JsonObject kc) {

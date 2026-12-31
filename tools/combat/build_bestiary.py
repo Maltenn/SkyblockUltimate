@@ -19,11 +19,12 @@ PLACES = {
     "spooky_festival": "Spooky Festival", "catacombs": "The Catacombs", "fishing": "Fishing",
     "mythological_creatures": "Mythological Creatures", "jerry": "Jerry", "kuudra": "Kuudra", "lotus_atoll": "Lotus Atoll",
 }
-# Where the file is behind the game, docs/game/guides/bestiary.md, "Where every family ends": name, bracket, last goal.
+# Where the file is behind the game: name, bracket, last goal. Four single facts (docs/game/guides/bestiary.md, "Where every
+# family ends"). The two new names are also in SkyHanni-REPO's SeaCreatures.json; the goals were read on the mobs' pages of
+# the Minecraft Wiki, which no open data has yet. Drop a line once the file has it.
 FIXES = {
     "Guardian Defender": ("Hub Guardian", "6", 250), "Deep Sea Protector": ("Outpost Protector", "7", 500),
-    "Water Hydra": ("Water Hydra", "8", 50), "Soul of the Alpha": ("Soul of the Alpha", "5", 400),
-    "Poochtergeist": ("Poochtergeist", "5", 400), "Honeyhog": ("Honeyhog", "c1", 125),
+    "Water Hydra": ("Water Hydra", "8", 50), "Honeyhog": ("Honeyhog", "c1", 125),
 }
 # Only there during an event, a mayor or a year.
 EVENTS = {"spooky_festival", "mythological_creatures", "jerry", "fishing_festival", "winter"}
@@ -62,8 +63,8 @@ def main(folder, commit):
         f"NotEnoughUpdates-REPO, {REPO}, {SOURCE},",
         f"commit {commit}, MIT, Copyright (c) 2020 Moulberry",
         "(bestiary.LICENSE.txt). Built by tools/combat/build_bestiary.py. Not checked live by us, and not all of them:",
-        "the game counts 20 tiers more. Changed: our own format, places as the menu names them, and six families",
-        "corrected from the mob pages of the Minecraft Wiki (FIXES in the tool).",
+        "the game counts 20 tiers more. Changed: our own format, places as the menu names them, and four families",
+        "brought up to date by hand: single facts, named with their source at FIXES in the tool.",
         "event: only there at times. rare: few kills, but each is a rare find.",
         "Lines with = are brackets, total kills for each tier. c: critters.",
     ]

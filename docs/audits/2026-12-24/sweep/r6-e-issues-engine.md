@@ -13,7 +13,7 @@ lines, colour codes, pets of hidden players, looks in recordings, shapes outside
 
 ## Open
 
-- `mayor.perk.mythological_ritual.active` says `false`, not "unknown", while the election is not known (first seconds, or its server is
+- (Fixed in #1699.) `mayor.perk.mythological_ritual.active` says `false`, not "unknown", while the election is not known (first seconds, or its server is
   down). Diana burrows then stay off although `active()` means unknown to count as on. Older than this pull request; `mayor.known` tells the two apart.
 
 ## Read only in part

@@ -9,7 +9,12 @@ import java.util.regex.Pattern;
 
 /** Reads the fusion menus. Keep one per feature: an icon that did not change is not read again. */
 final class FusionRead {
-    enum Kind { BOX, PICK, CONFIRM }
+    enum Kind {
+        BOX, PICK, CONFIRM;
+
+        /** The value of {@code foraging.fusion_open}. */
+        final String word = name().toLowerCase(Locale.ROOT);
+    }
     record Page(Kind kind, int page, int pages) {}
     record Icon(int slot, String name, OptionalLong owned) {
         String id() { return ShardIds.productId(name); }
@@ -96,7 +101,8 @@ final class FusionRead {
     Optional<Plan> confirm(Menu menu) {
         if (kind(menu.title()).filter(p -> p.kind == Kind.CONFIRM).isEmpty()) return Optional.empty();
         var inputs = new LinkedHashMap<String, Input>();
-        var slots = new HashSet<Integer>();
+        // Two inputs at most: their slots need no set, this runs for every icon the server repaints.
+        int first = -1, second = -1;
         var results = new ArrayList<Output>();
         Output shown = null;
         var lines = new PageMatchers(compiled);
@@ -104,9 +110,12 @@ final class FusionRead {
             if (!counts(item, menu)) continue;
             var required = count(item, FusionPatterns.REQUIRED, lines);
             if (required.isPresent()) {
-                if (!slots.add(item.slot())) continue;
+                if (item.slot() == first || item.slot() == second) continue;
+                if (second >= 0) return Optional.empty();
+                if (first < 0) first = item.slot();
+                else second = item.slot();
                 var icon = input(item, lines);
-                if (slots.size() > 2 || icon.isEmpty() || required.getAsLong() == 0) return Optional.empty();
+                if (icon.isEmpty() || required.getAsLong() == 0) return Optional.empty();
                 inputs.merge(icon.get().id(), new Input(icon.get(), required.getAsLong()),
                         (a, b) -> new Input(a.icon.owned.isPresent() ? a.icon : b.icon, a.required + b.required));
             } else {

@@ -20,6 +20,16 @@ import java.util.Set;
 
 /** What the inventory and the sacks allow to craft right now, with the parts to craft first when asked for. */
 final class RecipeBookNow {
+    /** A line of a list made for the player, here or in {@link RecipeBookProfit}. */
+    interface Listed {
+        Recipe recipe();
+
+        /** How many of the item its name says. */
+        long shown();
+
+        List<String> lore();
+    }
+
     enum Sort {
         PROFIT("Profit"), MINIONS("New minions"), NAME("Name");
 
@@ -43,8 +53,10 @@ final class RecipeBookNow {
 
     /** @param profit over selling the materials, for all of them; NaN without a price */
     record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc,
-               List<String> first) {
-        List<String> lore() {
+               List<String> first) implements Listed {
+        @Override public long shown() { return times * recipe.outputs().getFirst().count(); }
+
+        @Override public List<String> lore() {
             var lore = new ArrayList<String>();
             if (newMinion) lore.add("New minion tier");
             boolean forge = recipe.kind() == RecipeKind.FORGE;

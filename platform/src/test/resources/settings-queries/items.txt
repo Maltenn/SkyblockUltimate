@@ -27,12 +27,21 @@ price alert > items.price_alerts
 bazaar favorites > items.bazaar_pins
 pin bazaar product > items.bazaar_pins
 tag items > items.storage
+what can go from my storage > items.clean_out
+make room in backpacks > items.clean_out
+clean > items.clean_out
+save what i carry > items.kits
+gear set for fishing > items.kits
+what did i forget to bring > items.kits
+kit > items.kits
 bazaar order typo protection > items.order_guard
 combine books anvil > items.anvil
 which books can i combine > items.anvil
 exotic armor > items.armor_color
 hex code of my dyed armor > items.armor_color
 fairy armor colour > items.armor_color
+seymour armor color > items.armor_color
+which crystal colors am i missing > items.armor_color
 how long until my buy order fills > items.bazaar_fill
 order queue > items.bazaar_fill
 bazaar flipping profit > items.bazaar_flip
@@ -81,6 +90,9 @@ how old is my item > items.details
 item creation date > items.details
 midas price paid > items.details
 pet candy used > items.details
+compare gear with mine > items.compare
+is this item better than mine > items.compare
+item stat difference > items.compare
 dungeon item quality > items.dungeon_quality
 50/50 > items.dungeon_quality
 skeleton master chestplate > items.dungeon_quality
@@ -140,6 +152,13 @@ chest value > items.menu_value
 how much is my backpack worth > items.menu_value
 total value of ender chest > items.menu_value
 cheapest minion to craft > items.minion_helper
+cheapest way to level alchemy > items.skill_buyer
+buy carpentry levels > items.skill_buyer
+what to brew for alchemy xp > items.skill_buyer
+best minion > items.minion_planner
+which minion makes most money > items.minion_planner
+minion profit ranking > items.minion_planner
+is diamond spreading worth it > items.minion_planner
 next minion slot > items.minion_helper
 minion upgrade cost > items.minion_helper
 when is my minion full > items.minion_storage
@@ -308,6 +327,8 @@ refill from sacks > items.sack_key
 supercraft lose coins > items.supercraft_loss
 supercraft confirm > items.supercraft_loss
 what can i craft > items.recipe_book
+crafts that make money > items.recipe_book
+forge flips > items.recipe_book
 open last backpack > items.last_storage
 reopen ender chest > items.last_storage
 is the next minion tier worth it > items.minion_storage

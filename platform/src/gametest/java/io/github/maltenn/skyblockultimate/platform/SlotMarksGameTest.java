@@ -344,7 +344,7 @@ final class SlotMarksGameTest {
     /** The button before a dig: on the screen, off the menu, one command for one click, and gone during a dig. */
     private void scrapButton() {
         var settings = mod.kernel().settings();
-        var readers = java.util.stream.Stream.of("sack_contents", "sack_pins", "sack_watch")
+        var readers = java.util.stream.Stream.of("sack_contents", "sack_pins", "sack_watch", "kits", "clean_out")
                 .map(feature -> Setting.toggle("items." + feature + ".enabled", true)).toList();
         var sent = new java.util.ArrayList<String>();
         var sink = context.computeOnClient(c -> {

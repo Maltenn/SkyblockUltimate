@@ -6,12 +6,16 @@ import java.util.*;
 /** Next reward, independent of whether the player has claimed it. Unknown quantities use -1. */
 record CloakPlan(int target, int sweep, int missing, int ready, int buy, long coins, boolean partial,
                  int hunting, List<Row> shopping) {
-    // Minecraft Wiki, David Hunterborough/UI, revision 856520 (2026-12-30).
-    // Rarity increases at VI, XII, XVIII, XXIV and XXX.
-    private static final int[] TARGETS = {
-            2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 29, 33, 37, 41, 45,
-            50, 55, 60, 65, 70, 76, 82, 88, 94, 100, 110, 120, 130, 140, 150
-    };
+    // Attributes from one reward to the next: the same for five rewards, then more. The six steps are read off what David asks for
+    // on the Minecraft Wiki (2026-12-30), the only place that has it. Nobody has checked them in the game.
+    private static final int[] STEPS = {2, 3, 4, 5, 6, 10};
+    private static final int[] TARGETS = targets();
+
+    private static int[] targets() {
+        int[] targets = new int[STEPS.length * 5];
+        for (int i = 0, sum = 0; i < targets.length; i++) targets[i] = sum += STEPS[i / 5];
+        return targets;
+    }
 
     static Optional<CloakPlan> next(long found) {
         if (found < 0) return Optional.empty();

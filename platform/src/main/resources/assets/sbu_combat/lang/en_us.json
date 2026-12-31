@@ -1049,7 +1049,7 @@
   "skyblockultimate.setting.combat.slayer_minibosses.line.desc": "To the nearest one, until your boss is there.",
   "skyblockultimate.setting.combat.slayer_minibosses.line.words": "tracer lead pointer",
   "skyblockultimate.setting.combat.damage.hide": "Hide damage numbers",
-  "skyblockultimate.setting.combat.damage.hide.desc": "Boss fight: near your Slayer boss or Ashfang.",
+  "skyblockultimate.setting.combat.damage.hide.desc": "Boss fight: near your Slayer boss, Ashfang or a rare Diana mob.",
   "skyblockultimate.setting.combat.damage.hide.words": "remove splash off disable",
   "skyblockultimate.choice.combat.damage.hide.never": "Never",
   "skyblockultimate.choice.combat.damage.hide.fight": "In boss fights",

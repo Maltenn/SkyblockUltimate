@@ -25,10 +25,16 @@ final class StorageCodec {
 
     /**
      * Version 2 added three fields a slot: soulbound, price key and fingerprint. Version 3 adds the tooltip
-     * and is deflated, since 45 tooltips repeat themselves. Both older versions are still read.
+     * and is deflated, since 45 tooltips repeat themselves. Version 4 adds what was put into gear, before the
+     * tooltip, for a page that has any. All older versions are still read.
      */
     static String encode(StoragePage page) {
-        return "v3\n" + pack(body(page, 3));
+        boolean facts = page.slots().stream().anyMatch(slot -> !facts(slot).isEmpty());
+        return facts ? "v4\n" + pack(body(page, 4)) : "v3\n" + pack(body(page, 3));
+    }
+
+    private static String facts(Slot slot) {
+        return slot.details().map(Details::facts).orElse("");
     }
 
     private static String body(StoragePage page, int version) {
@@ -43,6 +49,7 @@ final class StorageCodec {
                         .append(escape(slot.details().map(Details::priceKey).orElse(""))).append('|')
                         .append(escape(slot.details().flatMap(Details::fingerprint).orElse("")));
             }
+            if (version >= 4) out.append('|').append(escape(facts(slot)));
             if (version >= 3) {
                 for (String line : slot.tip()) out.append('|').append(escape(line));
             }
@@ -92,11 +99,12 @@ final class StorageCodec {
 
     static Optional<StoragePage> decode(PageId id, String encoded) {
         if (encoded == null) return Optional.empty();
-        int version = encoded.startsWith("v3\n") ? 3 : encoded.startsWith("v2\n") ? 2 : encoded.startsWith("v1\n") ? 1 : 0;
+        int version = encoded.startsWith("v4\n") ? 4 : encoded.startsWith("v3\n") ? 3 : encoded.startsWith("v2\n") ? 2 : encoded.startsWith("v1\n") ? 1 : 0;
         if (version == 0) return Optional.empty();
         boolean details = version >= 2;
+        int tip = version >= 4 ? 9 : 8;
         try {
-            String body = version == 3 ? unpack(encoded.substring(3)) : encoded.substring(3);
+            String body = version >= 3 ? unpack(encoded.substring(3)) : encoded.substring(3);
             String[] lines = body.split("\n", -1);
             String[] meta = lines[0].split("\\|", -1);
             if (meta.length != 3 || meta[0].isBlank()) return Optional.empty();
@@ -107,7 +115,7 @@ final class StorageCodec {
             boolean[] used = new boolean[size];
             for (int i = 1; i < lines.length; i++) {
                 String[] fields = lines[i].split("\\|", -1);
-                if (version == 3 ? fields.length < 8 : fields.length != (details ? 8 : 5)) return Optional.empty();
+                if (version >= 3 ? fields.length < tip : fields.length != (details ? 8 : 5)) return Optional.empty();
                 if (fields[1].isBlank()) return Optional.empty();
                 int index = Integer.parseInt(fields[0]);
                 int count = Integer.parseInt(fields[3]);
@@ -115,13 +123,13 @@ final class StorageCodec {
                 used[index] = true;
                 Optional<String> skyblock = Optional.of(read(fields[2])).filter(s -> !s.isBlank());
                 Optional<Details> more = details && !fields[6].isEmpty() ? Optional.of(new Details(read(fields[6]),
-                        Optional.of(read(fields[7])).filter(s -> !s.isEmpty()))) : Optional.empty();
+                        Optional.of(read(fields[7])).filter(s -> !s.isEmpty()), version >= 4 ? read(fields[8]) : "")) : Optional.empty();
                 // 1 is soulbound, 2 the enchantment glint; files from before the glint hold 0 or 1.
                 int marks = details ? Integer.parseInt(fields[5]) : 0;
                 if (marks < 0 || marks > 3) return Optional.empty();
                 slots.add(new Slot(index, read(fields[1]), skyblock, count, read(fields[4]),
                         (marks & 1) != 0, (marks & 2) != 0, more,
-                        Arrays.stream(fields).skip(8).map(StorageCodec::read).toList()));
+                        Arrays.stream(fields).skip(tip).map(StorageCodec::read).toList()));
             }
             StoragePage page = new StoragePage(id, read(meta[0]), size, slots, seen);
             // Reject non-canonical numbers, raw line breaks and overlong fields.

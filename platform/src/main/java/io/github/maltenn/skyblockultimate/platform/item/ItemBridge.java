@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -114,6 +115,12 @@ public final class ItemBridge {
         try {
             String json = NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, data.copyTag()).toString();
             Map<String, Object> values = ItemReader.parseJson(json);
+            var color = stack.get(DataComponents.DYED_COLOR);
+            // Only the stack knows it, and an unusual color can be most of what a piece is worth.
+            if (color != null) {
+                values = new HashMap<>(values);
+                values.put(ItemReader.DYED_COLOR, color.rgb());
+            }
             ItemLore lore = stack.get(DataComponents.LORE);
             List<String> lines = lore == null ? List.of()
                     : lore.lines().stream().map(line -> GameTexts.plain(line)).toList();

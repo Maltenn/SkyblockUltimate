@@ -154,6 +154,13 @@ record CraftedMinions(Map<String, Icon> icons, int pages, Set<Integer> seen, Sta
         return nextSlot(unique);
     }
 
+    /** Slots this many crafts have brought, beside the five everybody starts with. */
+    static int slots(int unique) {
+        int slots = 0;
+        for (int at : MILESTONES) if (at > 0 && at <= unique) slots++;
+        return slots;
+    }
+
     static Optional<Milestone> nextSlot(int unique) {
         for (int at : MILESTONES) if (at > unique) return Optional.of(new Milestone(at, at - unique));
         return Optional.empty();

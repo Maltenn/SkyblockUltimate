@@ -46,6 +46,10 @@ class EquipmentTest {
         var modules = new GeneratedModule().modules().stream().map(module -> new ModuleDescriptor(
                 module.id(), module.dependsOn(), module.features().stream().map(this::capture).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // They read the same worn equipment, which would go on without this feature.
+        game.kernel().settings().set(Setting.toggle("items.compare.enabled", true), false);
+        game.kernel().settings().set(Setting.toggle("items.clean_out.enabled", true), false);
+        game.kernel().features().refresh();
         location("hub");
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().equals("items.equipment_changed")) swaps.add(fields);

@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.stream.Stream;
 
 @RegisterFeature(id = "world.diana_burrows", islands = {"hub"})
 public final class DianaBurrows implements Feature {
@@ -117,6 +118,7 @@ public final class DianaBurrows implements Feature {
     private Subscription expiry;
     private SpadeGuesser guesser;
     public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true).more();
+    public static final Setting<Boolean> ALL_CHAINS = Setting.toggle(PREFIX + "all_chains", false).more().onlyIf(CAST_ADVICE);
     public static final Setting<Boolean> SPADE_REMINDER = Setting.toggle(PREFIX + "spade_reminder", true);
     public static final Setting<Long> SPADE_DISTANCE = Setting.wholeNumber(PREFIX + "spade_distance", 90, 0, 300).more()
             .onlyIf(SPADE_REMINDER);
@@ -125,7 +127,7 @@ public final class DianaBurrows implements Feature {
     static final Id SPADE_TRIGGER = Id.of("world.diana_spade_due");
     private SpadeReminder reminder;
     static final ValueKey<String> CAST_FROM = ValueKey.of("diana.cast_from", String.class);
-    private final SpadeAdvice advice = new SpadeAdvice();
+    private final SpadeAdvice advice = new SpadeAdvice(HubTerrain::hub);
     private ValuePublisher<String> castFrom;
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("diana.burrows_known", Long.class);
@@ -347,7 +349,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAMS_ALL, BEAM_DISTANCE, MARK, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS,
-                CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, ARROW_WORDS, GUESS_COLOR,
+                CAST_ADVICE, ALL_CHAINS, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, ARROW_WORDS, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
@@ -590,15 +592,20 @@ public final class DianaBurrows implements Feature {
         if (all.size() > MARKED) all = all.subList(all.size() - MARKED, all.size());
         chains.expire(now); // before the guesses, which end with their chain
         if (!settings.get(ARROW)) guesser.disableArrow();
+        boolean allChains = settings.get(CAST_ADVICE) && settings.get(ALL_CHAINS);
+        guesser.collect(allChains);
+        boolean collecting = allChains && advice.collects();
         if (guessing()) guesser.refresh(all, player, since, now);
         else guesser.reset();
         List<Burrow> guesses = guesser.stops();
         boolean failed = guesser.hint(now);
         // Never before the cast in the air has had its answer.
+        int open = all.size() + (collecting ? guesses.size() : 0);
         String place = !held || player == null || !settings.get(CAST_ADVICE) || !guessing()
-                || guesser.watching() || all.size() >= BurrowChains.MAX_CHAINS
-                || !advice.useful(all.isEmpty() && guesses.isEmpty()) ? null
-                : advice.place(player, all.stream().map(Burrow::centre).toList(), landings);
+                || guesser.watching() || open >= BurrowChains.MAX_CHAINS
+                || !collecting && !advice.useful(all.isEmpty() && guesses.isEmpty()) ? null
+                : advice.place(player, (collecting ? Stream.concat(all.stream(), guesses.stream()) : all.stream())
+                        .map(Burrow::centre).toList(), landings);
         if (place == null) castFrom.clear();
         else castFrom.set(place);
         arrow = player == null ? null : guesser.arrowAt(player, now);
@@ -673,7 +680,7 @@ public final class DianaBurrows implements Feature {
         } else faces.clear();
         draw(order, player);
         // The marks in the world carry number, kind, step and distance. The card is up when they cannot tell what to do.
-        boolean speaks = !MarkStyle.named(settings.get(MARK)) || failed || !available || order.isEmpty() && values.get(CAST_FROM).isPresent();
+        boolean speaks = !MarkStyle.named(settings.get(MARK)) || failed || !available || (order.isEmpty() || collecting) && values.get(CAST_FROM).isPresent();
         updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)), speaks,
                 failed ? "Use the spade" : !available ? "Spade particles cannot be read" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }

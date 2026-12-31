@@ -42,7 +42,7 @@ final class SpadeGuess {
     /** The active guess is always stop {@link #ID}. Others need an id of their own for the route. */
     Burrow parked() {
         if (parked == null)
-            parked = new Burrow(ID + "-" + owner, stop.x(), stop.y(), stop.z(), stop.kind(), stop.centre(), stop.first(), stop.last());
+            parked = new Burrow(ID + "-" + (owner == 0 ? stop.x() + "," + stop.y() + "," + stop.z() : owner), stop.x(), stop.y(), stop.z(), stop.kind(), stop.centre(), stop.first(), stop.last());
         return parked;
     }
 

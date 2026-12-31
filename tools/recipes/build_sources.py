@@ -30,7 +30,7 @@ PLACES = {
 }
 
 # NPCs that NEU still has where they stood before the new Hub (0.24.2, 2026-02-24) or an older island.
-# Baker, Damia, Shen's Agent, the Hungry Hiker and Molbert: their Minecraft Wiki pages (Baker rev 894985) or docs/game/guides.
+# One position each, for want of open data: Baker, Damia, Shen's Agent, the Hungry Hiker and Molbert: their Minecraft Wiki pages (Baker rev 894985) or docs/game/guides.
 # The Carnival (Chantelle and Doug belong to it) and Hootie: SkyHanni-REPO (MIT) cf1cf3a7, island_graphs/HUB.json;
 # docs/game/guides/events-calendar.md has the same Carnival. Drop a line once NEU has the new place.
 MOVED = {

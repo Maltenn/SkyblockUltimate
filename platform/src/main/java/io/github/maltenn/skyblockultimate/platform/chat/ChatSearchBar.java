@@ -6,9 +6,11 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatSearch;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -168,8 +170,11 @@ public final class ChatSearchBar {
 
     /** By what the player reads, so a name that streamer mode covers cannot be found out here. */
     static boolean finds(ChatSearch search, GuiMessage message) {
-        return search.finds(GameTexts.plain(DisplayMaskHook.shown(message).content()),
-                () -> ChatStyle.sender(DisplayMaskHook.masked(message.content())));
+        String shown = GameTexts.plain(DisplayMaskHook.shown(message).content());
+        Supplier<String> sender = () -> ChatStyle.sender(DisplayMaskHook.masked(message.content()));
+        // A translated line is found by the game's own words too.
+        return search.finds(shown, sender) || GlossaryHook.enabled()
+                && search.finds(GameTexts.plain(DisplayMaskHook.masked(message.content())), sender);
     }
 
     /** The message as the search shows it: the words found stand out. */

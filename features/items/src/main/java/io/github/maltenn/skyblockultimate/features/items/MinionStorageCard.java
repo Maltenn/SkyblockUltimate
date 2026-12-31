@@ -48,7 +48,7 @@ final class MinionStorageCard {
             String actions = shortNumber(output.actionsPerHour()), items = shortNumber(output.itemsPerHour());
             // One item per action would be the same number twice.
             if (!actions.equals(items)) rows.add(Ui.row("Actions", (around.plain() ? "~" : "") + actions + "/h"));
-            rows.add(Ui.row("Items", "~" + items + "/h"));
+            if (output.itemsPerHour() > 0) rows.add(Ui.row("Items", "~" + items + "/h"));
             output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
         if (reading.full()) {

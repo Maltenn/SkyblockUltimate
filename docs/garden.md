@@ -1140,6 +1140,8 @@ on SkyBlock. All three default on. Each profile keeps
 one deadline from its latest reading, including across restarts. An offline stage
 alerts once after joining. Whether crops share a timer still needs a recording.
 `ready_hours` keeps Ready and the values for 4 hours by default (1 to 24).
+`hide_jellybeans` (off) stops drawing Magic Jellybeans on the Garden: they grow for days and stand in front of the crops
+you work on. The plants are still there, and so is the sugar cane they stand on. Not checked live (playtest `greenhouse`).
 
 Rules and widgets can read `garden.greenhouse_next_stage` (seconds, zero when due),
 `garden.greenhouse_ready`, `garden.greenhouse_status` (lower snake case),

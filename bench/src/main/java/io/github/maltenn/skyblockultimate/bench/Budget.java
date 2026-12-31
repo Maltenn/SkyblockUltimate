@@ -141,6 +141,7 @@ final class Budget {
             Map.entry("own chat", new Limit(600, 12_000)),
             Map.entry("own frame", new Limit(100, 650)),
             Map.entry("replace line", new Limit(110, 600)),
+            Map.entry("translate tooltip", new Limit(100, 3_000)),
             Map.entry("marks unchanged", new Limit(100, 100)),
             Map.entry("marks moved", new Limit(100, 5_000)),
             Map.entry(GuideScenes.MOBS, new Limit(100, 750)),

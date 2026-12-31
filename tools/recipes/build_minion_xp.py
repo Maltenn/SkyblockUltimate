@@ -41,39 +41,25 @@ RENAMED = {
     "SNOWBALL": "SNOW_BALL",
 }
 
-# Where the source is wrong or old: id to skill and XP. Read on 2026-12-28 on the wiki pages Enderman Minion, Nether Wart
-# Minion, Sunflower Minion and Sugar Cane Minion (patch 0.28 of 2026-12-08 moved Enchanted Sugar from Alchemy to Farming): a compacted item here gives what its material gives. The wiki's overview page Minions has 9
-# for the Enchanted Ender Pearl, its own page and the Enderman Minion 6. Nobody has checked these in the game.
-FIXES = {
-    "ENCHANTED_ENDER_PEARL": ("Combat", 6), "ABSOLUTE_ENDER_PEARL": ("Combat", 480),
-    "ENCHANTED_NETHER_STALK": ("Farming", 32), "MUTANT_NETHER_STALK": ("Farming", 5120),
-    "DOUBLE_PLANT": ("Farming", 0.3),
-    "ENCHANTED_SUGAR": ("Farming", 16), "ENCHANTED_SUGAR_CANE": ("Farming", 2560),
-    # The wiki's overview page Minions agrees with the source on these five, the page of the minion and of the item do not.
-    # The recipe settles it: nine mushrooms at 0.3 make a block, and the source's numbers are those of recipes that
-    # changed, 576 Rabbit Hide until 0.23.1 (now 160) and 40 Sponge until 0.28 (now 160). Read 2026-12-28.
-    "HUGE_MUSHROOM_1": ("Farming", 2.7), "HUGE_MUSHROOM_2": ("Farming", 2.7),
-    "ENCHANTED_RABBIT_HIDE": ("Farming", 32),
-    "ENCHANTED_SPONGE": ("Fishing", 80), "ENCHANTED_WET_SPONGE": ("Fishing", 12800),
+# XP of a raw item the source lacks or has from before a change. LOG_2 is worth what the source gives every other log. The
+# other five are single facts, one number each, first read on 2026-12-28 on the pages of these minions on the Minecraft
+# Wiki; the source still has the Sunflower as Foraging 0.2. Nobody has checked them in the game.
+RAW = {
+    "LOG_2": ("Foraging", 0.1), "COPPER_INGOT": ("Mining", 0.3), "INK_SACK": ("Fishing", 0.5),
+    "DOUBLE_PLANT": ("Farming", 0.3), "MOONFLOWER": ("Farming", 0.3), "WILD_ROSE": ("Farming", 0.3),
 }
-
-# What the source lacks: id to skill and XP, from the wiki page of the minion that makes it (2026-12-28). Only items whose
-# compacted form gives what its material gives; main() stops on any other. The overview page Minions has 1,536 for the two
-# enchanted mushroom blocks, the Mushroom Minion's own page 7,680.
-ADDED = {
-    "LOG_2": ("Foraging", 0.1),
-    "COPPER_INGOT": ("Mining", 0.3), "COPPER_BLOCK": ("Mining", 2.7),
-    "ENCHANTED_COPPER_INGOT": ("Mining", 48), "ENCHANTED_COPPER_BLOCK": ("Mining", 7680),
-    "INK_SACK": ("Fishing", 0.5), "ENCHANTED_INK_SACK": ("Fishing", 40), "ENCHANTED_INK_PUDDLE": ("Fishing", 6400),
-    "ENCHANTED_CLAY_BLOCK": ("Fishing", 2560), "WHIPPED_MAGMA_CREAM": ("Combat", 5120),
-    "ENCHANTED_WHEAT": ("Farming", 32), "ENCHANTED_HAY_BALE": ("Farming", 5120),
-    "ENCHANTED_GOLDEN_CARROT": ("Farming", 2560), "ENCHANTED_COOKIE": ("Farming", 5120),
-    "ENCHANTED_COOKED_RABBIT": ("Farming", 2560),
-    "ENCHANTED_HUGE_MUSHROOM_1": ("Farming", 7680), "ENCHANTED_HUGE_MUSHROOM_2": ("Farming", 7680),
-    "ENCHANTED_SUNFLOWER": ("Farming", 48), "COMPACTED_SUNFLOWER": ("Farming", 7680),
-    "MOONFLOWER": ("Farming", 0.3), "ENCHANTED_MOONFLOWER": ("Farming", 48), "COMPACTED_MOONFLOWER": ("Farming", 7680),
-    "WILD_ROSE": ("Farming", 0.3), "ENCHANTED_WILD_ROSE": ("Farming", 48), "COMPACTED_WILD_ROSE": ("Farming", 7680),
-}
+# A compacted item gives what its material gives, times the amount in our own recipes (NotEnoughUpdates-REPO, MIT). The
+# source says the same of nearly all its rows. These follow the rule because the source lacks them or has the number of
+# an older recipe: 576 Rabbit Hide until 0.23.1 (now 160), 40 Sponge until 0.28 (now 160), sugar as Alchemy.
+COMPACTED = [
+    "ENCHANTED_ENDER_PEARL", "ABSOLUTE_ENDER_PEARL", "ENCHANTED_NETHER_STALK", "MUTANT_NETHER_STALK", "ENCHANTED_SUGAR",
+    "ENCHANTED_SUGAR_CANE", "HUGE_MUSHROOM_1", "HUGE_MUSHROOM_2", "ENCHANTED_RABBIT_HIDE", "ENCHANTED_SPONGE",
+    "ENCHANTED_WET_SPONGE", "COPPER_BLOCK", "ENCHANTED_COPPER_INGOT", "ENCHANTED_COPPER_BLOCK", "ENCHANTED_INK_SACK",
+    "ENCHANTED_INK_PUDDLE", "ENCHANTED_CLAY_BLOCK", "WHIPPED_MAGMA_CREAM", "ENCHANTED_WHEAT", "ENCHANTED_HAY_BALE",
+    "ENCHANTED_GOLDEN_CARROT", "ENCHANTED_COOKIE", "ENCHANTED_COOKED_RABBIT", "ENCHANTED_HUGE_MUSHROOM_1",
+    "ENCHANTED_HUGE_MUSHROOM_2", "ENCHANTED_SUNFLOWER", "COMPACTED_SUNFLOWER", "ENCHANTED_MOONFLOWER",
+    "COMPACTED_MOONFLOWER", "ENCHANTED_WILD_ROSE", "COMPACTED_WILD_ROSE",
+]
 
 
 def compacted():
@@ -102,26 +88,24 @@ def main():
     unused = RENAMED.keys() - {name for items in table.values() for name in items}
     if unused:
         raise ValueError(f"Renamed but gone: {sorted(unused)}")
-    if FIXES.keys() - rows.keys():
-        raise ValueError(f"Fixed but gone: {sorted(FIXES.keys() - rows.keys())}")
-    rows.update(FIXES)
-    if ADDED.keys() & rows.keys():
-        raise ValueError(f"The source has these by now: {sorted(ADDED.keys() & rows.keys())}")
-    rows.update(ADDED)
+    rows.update(RAW)
     materials = compacted()
-    for item in ADDED.keys() & materials.keys():
-        raw, amount = materials[item]
-        if rows[item][0] != rows[raw][0] or abs(rows[item][1] - rows[raw][1] * amount) > 0.001 * rows[item][1]:
-            raise ValueError(f"{item} does not give what {amount:g} {raw} give")
+
+    def worth(item):
+        if item not in COMPACTED:
+            return rows[item]
+        material, amount = materials[item]
+        skill, xp = worth(material)
+        return skill, round(xp * amount, 3)
+
+    rows.update({item: worth(item) for item in COMPACTED})
     lines = [
         "# Skill XP one item gives when collected from a minion, before any boost. 0: gives none.",
         "# From tools/recipes/build_minion_xp.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
         f"# constants/MinionXP.json, commit {commit},",
         "# MIT, Copyright (c) 2022 hannibal2, text in minion_xp.LICENSE.txt.",
         "# Changed: one row per item, sorted by id, and display names replaced by the ids the game sends.",
-        f"# {len(FIXES)} rows (pearls, Nether Wart, Sunflower, sugar, mushroom blocks, Rabbit Hide, sponges) corrected from the wiki,",
-        "# see FIXES in the script.",
-        f"# {len(ADDED)} rows the source lacks added from the wiki, see ADDED in the script.",
+        f"# {len(COMPACTED)} compacted items are worked out from our recipes and {len(RAW)} raw ones are single facts of our own: RAW in the script says from where.",
         "# Not checked in the game by us, and items are missing.",
         "# id\tskill\txp"]
     lines += [f"{item}\t{skill}\t{xp:g}" if xp < 1e5 else f"{item}\t{skill}\t{xp:.0f}"

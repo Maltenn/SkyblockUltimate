@@ -84,6 +84,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.capture.ShownItemHook;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
@@ -602,6 +603,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
         viewKeys.register(keyCategory);
         itemHooks.nameOnly(viewKeys::nameOnly);
+        itemHooks.comparing(viewKeys::comparing);
+        itemKeys.comparing(key -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("items.compare")) == FeatureState.ACTIVE && viewKeys.pins(key));
         CameraLock.install(services.cameraInput(), this, keyCategory);
         ToolKeyHook.install(services.toolKeys(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
@@ -657,6 +661,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         TextRewriteHook.install(services.textRewrites());
+        GlossaryHook.install(services.glossaries(), viewKeys::original);
         ShownItemHook.install(services.tooltips(), () -> session.context().onSkyblock());
         SidebarLinesHook.install(services.sidebarLines(), new io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser(
                 session.patterns()), () -> session.context().onSkyblock());
@@ -994,6 +999,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            GlossaryHook.tick(client);
             looks.tick(client, recorder != null && recorder.isRecording(), session.context().onSkyblock());
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());

@@ -6,9 +6,12 @@ import java.util.List;
 final class FloorLadder {
     static final List<String> FLOORS = List.of("E", "F1", "F2", "F3", "F4", "F5", "F6", "F7",
             "M1", "M2", "M3", "M4", "M5", "M6", "M7");
-    /** Source: Minecraft Wiki, Catacombs and Master Mode (899876), read 2026-12-25. */
+    /**
+     * Catacombs level each floor asks for. F1 to M3: the floors' pages of the Fandom wiki. M4 to M7: four single facts, read on
+     * the Minecraft Wiki on 2026-12-25; no open data has them.
+     */
     private static final int[] LEVELS = {0, 1, 3, 5, 9, 14, 19, 24, 24, 26, 28, 30, 32, 34, 36};
-    /** XP from each level to the next, 1 to 50. Hypixel's numbers, as Odin and the wikis give them. */
+    /** XP from each level to the next, 1 to 50. Hypixel's numbers, as constants/leveling.json of NotEnoughUpdates-REPO (MIT) gives them. */
     private static final int[] XP = {50, 75, 110, 160, 230, 330, 470, 670, 950, 1_340, 1_890, 2_665, 3_760, 5_260,
             7_380, 10_300, 14_400, 20_000, 27_600, 38_000, 52_500, 71_500, 97_000, 132_000, 180_000, 243_000, 328_000,
             445_000, 600_000, 800_000, 1_065_000, 1_410_000, 1_900_000, 2_500_000, 3_300_000, 4_300_000, 5_600_000,

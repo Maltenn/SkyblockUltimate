@@ -17,7 +17,7 @@ final class MinionCosts {
             case "bin" -> OptionalDouble.empty();
             default -> prices.bazaarBuy(itemId);
         };
-        if (unit.isEmpty()) unit = prices.lowestBin(itemId);
+        if (unit.isEmpty()) unit = CraftCost.typical(prices, itemId);
         double coins = unit.orElse(0) * amount;
         return coins > 0 && Double.isFinite(coins) ? OptionalDouble.of(coins) : OptionalDouble.empty();
     }

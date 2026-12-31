@@ -99,6 +99,11 @@ when is interest paid > everyday.bank_interest
 coins lost on death > everyday.bank_interest
 archfiend dice profit > everyday.dice_ledger
 how much did i lose on dice > everyday.dice_ledger
+how rare is the matcha dye > everyday.dyes
+dye odds > everyday.dyes
+drop chance with my magic find > everyday.drop_odds
+how many kills for a 50 percent chance > everyday.drop_odds
+vincent dye of the year > everyday.dyes
 archfiend helmet profit > everyday.helmet_ledger
 what did my helmet delete > everyday.helmet_ledger
 inventory full > everyday.full_inventory
@@ -286,6 +291,8 @@ chat keyword > everyday.chat_words
 money made today > everyday.earnings
 weekly profit > everyday.earnings
 income this month > everyday.earnings
+best money making method > everyday.earnings
+savings goal > everyday.earnings
 skill goal > everyday.skill_tracker
 overflow skill xp > everyday.skill_tracker
 one line for what needs me now > everyday.now
@@ -362,3 +369,6 @@ confetti drop > everyday.collection_log
 door opens drop > everyday.collection_log
 what am i doing > everyday.activity
 hide other activities > everyday.activity
+translate the game > everyday.game_language
+skyblock in german > everyday.game_language
+my language > everyday.game_language

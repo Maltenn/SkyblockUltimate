@@ -5,9 +5,11 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -19,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -28,6 +31,7 @@ import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +43,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -177,6 +182,8 @@ final class TooltipGameTest {
             check.accept("nothing is drawn over the " + NAMES[item] + "'s tooltip", covered());
             shot("classic-" + NAMES[item]);
         }
+        look("overhaul");
+        compare(every);
         check.accept("item tooltips never failed", !VanillaStyle.broken(VanillaStyle.Area.TOOLTIPS));
         context.computeOnClient(client -> {
             mod.kernel().settings().set(Appearance.LOOK, "overhaul");
@@ -184,6 +191,79 @@ final class TooltipGameTest {
         });
         context.setScreen(() -> null);
         scale(scaleBefore);
+    }
+
+    /** Hold V over gear: what it changes against the worn chestplate, the sword and the drill of the hotbar. */
+    private void compare(boolean every) {
+        gear(item(Items.LEATHER_CHESTPLATE, "§6Necron's Chestplate",
+                "{id:'POWER_WITHER_CHESTPLATE',uuid:'w1',enchantments:{growth:5,protection:7}}",
+                "§7Gear Score: §d450 §8(1,480)", "§7Strength: §c+40 §8(+128.8)", "§7Crit Damage: §c+30% §8(+96.6%)",
+                "§7Health: §a+335 §8(+1,078.7)", "§7Defense: §a+175 §8(+563.5)", "§7Intelligence: §a+10 §8(+32.2)", "",
+                "§9Growth V§9, §9Protection VII", "", "§6Full Set Bonus: Witherborn §7(4/4)",
+                "§6§lLEGENDARY DUNGEON CHESTPLATE"), hyperion(false),
+                item(Items.PRISMARINE_SHARD, "§6Titanium Drill DR-X655", "{id:'TITANIUM_DRILL_4',uuid:'w2',"
+                        + "enchantments:{efficiency:5,fortune:3}}", "§8Breaking Power 9", "", "§7Damage: §c+75",
+                        "§7Mining Speed: §a+1,600", "§7Mining Fortune: §a+190", "", "§9Efficiency V", "§9Fortune III", "",
+                        "§6§lLEGENDARY DRILL"));
+        int[] items = every ? new int[] {CHESTPLATE, HYPERION, DRILL, MATERIAL} : new int[] {CHESTPLATE, HYPERION};
+        hover(CHESTPLATE);
+        check.accept("without the key a tooltip is the usual one", !told("Compared with"));
+        context.getInput().holdKey(InputConstants.KEY_V);
+        context.waitTicks(5);
+        for (int item : items) {
+            hover(item);
+            check.accept("the " + NAMES[item] + (item == MATERIAL ? " is no gear to compare" : " is compared with yours"),
+                    told("Compared with") == (item != MATERIAL));
+            shot("compare-" + NAMES[item]);
+        }
+        hover(CHESTPLATE);
+        context.getInput().holdShift();
+        context.waitTicks(5);
+        context.getInput().releaseShift();
+        context.waitTicks(5);
+        check.accept("Shift pins the item", told("Pinned to compare with"));
+        shot("compare-pinned");
+        context.getInput().holdShift();
+        context.waitTicks(5);
+        context.getInput().releaseShift();
+        context.waitTicks(5);
+        check.accept("Shift again takes the pin away", told("Compared with"));
+        if (every) {
+            for (String look : List.of("lite", "classic")) {
+                look(look);
+                for (int item : new int[] {CHESTPLATE, HYPERION}) {
+                    hover(item);
+                    shot(look + "-compare-" + NAMES[item]);
+                }
+            }
+        }
+        context.getInput().releaseKey(InputConstants.KEY_V);
+        context.waitTicks(5);
+        gear(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
+    }
+
+    private void gear(ItemStack chest, ItemStack sword, ItemStack drill) {
+        // The mod reads what the player carries while no menu is open.
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.closeContainer();
+            player.setItemSlot(EquipmentSlot.CHEST, chest);
+            player.getInventory().setItem(1, sword);
+            player.getInventory().setItem(2, drill);
+        });
+        context.waitTicks(20);
+        open();
+        SbuClientGameTest.clearToasts(context);
+    }
+
+    /** Whether the tooltip of the hovered item says this. */
+    private boolean told(String text) {
+        return context.computeOnClient(client -> {
+            if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return false;
+            var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+            return hovered != null && Screen.getTooltipFromItem(client, hovered.slot().getItem()).stream()
+                    .anyMatch(line -> line.getString().contains(text));
+        });
     }
 
     /** Another pack's frame is the game's to draw, and still nothing of ours goes on top of it. */
@@ -368,6 +448,29 @@ final class TooltipGameTest {
             var make = type.getDeclaredConstructor(Map.class, Map.class, Optional.class);
             make.setAccessible(true);
             return make.newInstance(Map.copyOf(prices), Map.of(), Optional.empty());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("The Bazaar table changed shape", e);
+        }
+    }
+
+    /** A Bazaar with orders on both sides: item, best offer, best order, and how many are bought and sold a day at once. */
+    static void market(SkyblockUltimateClient mod, String... rows) {
+        var products = new StringBuilder("{\"lastUpdated\":").append(System.currentTimeMillis()).append(",\"products\":{");
+        for (String row : rows) {
+            String[] part = row.split(" ");
+            if (products.charAt(products.length() - 1) == '}') products.append(',');
+            products.append(String.format(Locale.ROOT, "\"%1$s\":{\"product_id\":\"%1$s\","
+                    + "\"buy_summary\":[{\"amount\":71680,\"pricePerUnit\":%2$s,\"orders\":4}],"
+                    + "\"sell_summary\":[{\"amount\":71680,\"pricePerUnit\":%3$s,\"orders\":4}],"
+                    + "\"quick_status\":{\"buyMovingWeek\":%4$d,\"sellMovingWeek\":%5$d}}",
+                    part[0], part[1], part[2], 7 * Long.parseLong(part[3]), 7 * Long.parseLong(part[4])));
+        }
+        try {
+            var read = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables")
+                    .getDeclaredMethod("bazaarTable", byte[].class);
+            read.setAccessible(true);
+            install(mod.kernel().services().get(Prices.class), "bazaar",
+                    read.invoke(null, (Object) products.append("}}").toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar table changed shape", e);
         }

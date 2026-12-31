@@ -61,6 +61,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
 
     @Override
     public void activate(FeatureContext context) {
+        MuseumReading.READING.join(context);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
@@ -75,7 +76,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         context.own(context.service(ItemGuard.class).add(context.featureId(), this));
     }
 
-    private static Rules rules(Settings settings) {
+    static Rules rules(Settings settings) {
         return new Rules(settings.get(KEEP_QUALITY).intValue(), settings.get(SAFE_VALUE),
                 settings.get(KEEP_STARRED), settings.get(KEEP_SHINY));
     }

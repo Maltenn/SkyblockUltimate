@@ -60,6 +60,8 @@ final class SettingMoves {
     private static final String FILTER = "everyday.chat_filter.", OLD_REPEAT = "everyday.chat_repeat.";
     /** Chat lines are hidden in Chat filter only (Marc, 2026-12-28). The same switch under another id, with the same default. */
     private static final Map<String, String> TO_FILTER = toFilter();
+    /** What the player typed in for dyes counts for every drop now, with the same range and default. */
+    private static final String OLD_FIND = "everyday.dyes.magic_find", FIND = "everyday.drop_odds.magic_find";
     private static final String PIXELS = "appearance.look.pixels", OPACITY = "appearance.style.card_opacity";
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
@@ -177,6 +179,8 @@ final class SettingMoves {
         moves.chatFilter();
         moves.oneMarkChoice();
         moves.spawnPuffs();
+        JsonElement find = moves.take(OLD_FIND);
+        if (find != null) saved.putIfAbsent(id(FIND), find);
     }
 
     /** The last change of defaults in {@link #once}. */
@@ -389,6 +393,7 @@ final class SettingMoves {
         TO_FILTER.forEach((before, now) -> {
             if (old.containsKey(id(before)) && !old.containsKey(id(now))) take(now);
         });
+        if (old.containsKey(id(OLD_FIND)) && !old.containsKey(id(FIND))) take(FIND);
         for (Mark mark : MARKS) {
             boolean name = mark.name() != null && old.containsKey(id(mark.name()));
             boolean walls = mark.walls() != null && old.containsKey(id(mark.walls()));

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +61,23 @@ class GreenhouseTest {
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("garden.greenhouse_" + name), events::add);
         return events;
+    }
+
+    @Test
+    void jellybeansCanBeHiddenOnTheGarden() {
+        assertEquals(Set.of(), heads());
+        game.kernel().settings().set(Greenhouse.HIDE_JELLYBEANS, true);
+        assertEquals(Set.of(Greenhouse.JELLYBEAN), heads());
+        island("hub");
+        assertEquals(Set.of(), heads());
+        island("garden");
+        assertEquals(Set.of(Greenhouse.JELLYBEAN), heads());
+        game.kernel().settings().set(Greenhouse.HIDE_JELLYBEANS, false);
+        assertEquals(Set.of(), heads());
+    }
+
+    private Set<String> heads() {
+        return game.services().renderLimits().current().props().wornHeads();
     }
 
     private void open() {

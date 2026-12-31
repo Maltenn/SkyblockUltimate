@@ -53,7 +53,7 @@ class ReforgeVerdictTest {
 
     /**
      * What a player has at each stage, and what the named guide gives it: "fits", "-" for no word, or the one the
-     * line must name. Pages are tutorials on hypixelskyblock.minecraft.wiki, read on 2026-12-27; "ours" is a doc here.
+     * line must name. Names are player guides on the Minecraft Wiki, read on 2026-12-27; "ours" is a doc here.
      */
     private static final String SETUPS = """
             Berserk Guide, early | UNSTABLE_DRAGON_CHESTPLATE | LEGENDARY CHESTPLATE | none | 10 | 0 | Strength: +10; Crit Damage: +15%; Health: +120 | Fierce

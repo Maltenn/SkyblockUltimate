@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ActionBarReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -60,6 +61,8 @@ public final class BeachBall implements Feature {
     private static final long FIND_MS = 5_000;
     /** Reads without the ball before it counts as gone, about three seconds. */
     private static final int GONE_READS = 15;
+    /** The action bar repeats at least this often while it counts. */
+    private static final long BAR_MS = 3_000;
     private static final double START_RANGE = 8;
     private static final long START_AGE = 100;
     /** The catch counts within about half a block; the ring is a little larger than that. */
@@ -104,9 +107,15 @@ public final class BeachBall implements Feature {
     private long reads;
     private final ArrayDeque<Double> heights = new ArrayDeque<>();
     private long resultUntil;
+    /** The game's own count from the action bar, below zero without one, and when it last stood there. */
+    private long bar = -1;
+    private long barAt;
+    private Subscription barReads;
+    private FeatureContext context;
 
     @Override
     public void activate(FeatureContext context) {
+        this.context = context;
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
@@ -156,12 +165,39 @@ public final class BeachBall implements Feature {
         resultUntil = 0;
         flight = new BeachBallFlight();
         need = mobs.need();
+        barReads = context.on(ActionBarReceived.class, event -> bar(event.text()));
         set(LAST_BOUNCES, null);
         set(LAST_TREATS, null);
         set(UP, true);
         set(GIANT, big);
         if (big) set(SECONDS_LEFT, GIANT_MS / 1000);
         totals();
+    }
+
+    /** What the game counts is right in a crowd and for a ball we lost sight of; the flight is only a fallback. */
+    private void bar(String text) {
+        var match = BeachBallPatterns.BAR.compiled().matcher(text);
+        if (!match.matches()) return;
+        bar = Long.parseLong(match.group("bounces").replace(",", ""));
+        barAt = clock.millis();
+        count();
+    }
+
+    private boolean barCounts() {
+        return bar >= 0 && clock.millis() - barAt < BAR_MS;
+    }
+
+    private long bounces() {
+        return bar >= 0 ? bar : flight.bounces();
+    }
+
+    private void count() {
+        long now = bounces();
+        long before = values.get(BOUNCES).orElse(0L);
+        set(BOUNCES, now);
+        if (!giant && before < FULL && now >= FULL && settings.get(FULL_LINE)) {
+            alerts.line(FULL + " bounces · full 20 Fishy Treats", 3);
+        }
     }
 
     private void result(TextMatch match, boolean big) {
@@ -182,6 +218,9 @@ public final class BeachBall implements Feature {
 
     private void stop() {
         release();
+        if (barReads != null) barReads.close();
+        barReads = null;
+        bar = -1;
         if (!up) return;
         up = false;
         found = false;
@@ -210,6 +249,7 @@ public final class BeachBall implements Feature {
         HeadStand seen = find(feet);
         if (seen == null) {
             shapes.set(List.of());
+            if (barCounts()) return;
             if (found ? ++missing >= GONE_READS : clock.millis() - started > FIND_MS) {
                 if (giant) release(); // Its time runs on without a count.
                 else stop();
@@ -219,19 +259,14 @@ public final class BeachBall implements Feature {
         found = true;
         missing = 0;
         ball = seen.id();
-        int before = flight.bounces();
         flight.read(seen.ageTicks().orElse(reads * 4), seen.position(), floor);
-        set(BOUNCES, (long) flight.bounces());
-        if (!giant && before < FULL && flight.bounces() >= FULL && settings.get(FULL_LINE)) {
-            alerts.line(FULL + " bounces · full 20 Fishy Treats", 3);
-        }
+        count();
         mark(feet, floor);
     }
 
     /** Your ball. At first the newest one beside you: every other ball in the crowd is older or farther away. */
     private HeadStand find(Vec3 feet) {
-        String skin = giant ? BeachBallSkins.GIANT : BeachBallSkins.NORMAL;
-        var balls = mobs.heads().stream().filter(stand -> stand.texture().equals(skin)).toList();
+        var balls = mobs.heads().stream().filter(stand -> BeachBallSkins.is(stand.texture(), giant)).toList();
         if (found) {
             Optional<HeadStand> same = balls.stream().filter(stand -> stand.id() == ball).findFirst();
             if (same.isPresent()) return same.get();
@@ -255,7 +290,7 @@ public final class BeachBall implements Feature {
         int colour = there ? GREEN : BLUE;
         var drawn = new ArrayList<Shape>();
         drawn.add(new Shape.Round(spot.add(0, .05, 0), RING, colour, false));
-        drawn.add(new Shape.Label(spot.add(0, .5, 0), Integer.toString(flight.bounces()), colour, false, false));
+        drawn.add(new Shape.Label(spot.add(0, .5, 0), Long.toString(bounces()), colour, false, false));
         shapes.set(drawn);
     }
 
@@ -266,7 +301,7 @@ public final class BeachBall implements Feature {
             else set(SECONDS_LEFT, Math.max(0, (GIANT_MS - (now - started) + 999) / 1000));
         }
         // No reads arrive at all: the ball cannot be followed.
-        if (up && !giant && !found && now - started > FIND_MS * 2) stop();
+        if (up && !giant && !found && !barCounts() && now - started > FIND_MS * 2) stop();
         if (resultUntil != 0 && now >= resultUntil) {
             resultUntil = 0;
             set(LAST_BOUNCES, null);

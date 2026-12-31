@@ -248,6 +248,7 @@ class BudgetTest {
         assertOwner(shares, "own frame", "custom.purse_and_bank0");
         assertOwner(shares, "own chat", PlayScenes.OWN.toString());
         assertOwner(shares, "replace line", PlayScenes.REPLACE.toString());
+        assertOwner(shares, "translate tooltip", PlayScenes.TRANSLATE.toString());
         assertOwner(shares, "marks moved", PlayScenes.MARKS.toString());
         // A trigger, a chat filter and a value: whoever listens pays for what he does then.
         for (String owner : List.of("everyday.collection_log", "garden.pest_profit", "fishing.species", "everyday.chat_alerts")) {
@@ -367,7 +368,7 @@ class BudgetTest {
         List<String> missed = new ArrayList<>();
         for (String work : shares.counts().keySet()) {
             // What follows belongs to the player or to nobody: a feature cannot take part in it.
-            if (work.startsWith("marks ") || work.equals("replace line")) {
+            if (work.startsWith("marks ") || work.equals("replace line") || work.equals("translate tooltip")) {
                 continue;
             }
             if (over.stream().noneMatch(line -> line.startsWith("test.waste, each \"" + work + "\""))) {
