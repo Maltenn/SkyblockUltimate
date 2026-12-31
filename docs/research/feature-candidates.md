@@ -162,8 +162,6 @@ Found by reading the code on 2026-12-31, none of it played or tested.
 
 | Where | What goes wrong |
 | --- | --- |
-| `MinionPlans.search` (items) | Always plans without a storage chest (`new Setup(tier, "", upgrades, 0)`), though `MinionYield` can count one. With `/sbu minions 7d` full minions look worse than they need to, and nobody hears that a chest would pay. Leaving minions for a week or more was asked [this month](https://hypixel.net/threads/offline-help-v2.6187629/) |
-| The same planner | The Inferno Minion is left out and the page does not say so. In that thread it is the first answer for large budgets |
 | `ReforgeAdvice`, `ReforgeCard` (items) | The tank focus adds Health and Defense. At 1,000 Health and 500 Defense, 10 Defense are worth about 17 Health, not 10 |
 | `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
 | The same odds | Drops that need a slayer level carry no such note: the catalogue has no field for it. A new player may be told a chance they do not have. Not checked on screen |

@@ -3677,7 +3677,9 @@ says how often you empty them, `/sbu minions 20m` what one may cost, `/sbu minio
 | Next slot | The cheapest crafts to your next minion slot, from the Crafted Minions menu |
 
 For each minion it takes the tier, fuel and pair of upgrades that earn most, within your budget and a payback of 180 days
-(`patience_days`). Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
+(`patience_days`). A minion that fills up before you come back is also tried with a storage chest, from Small to XX-Large, and gets one when
+the chest pays for itself in the same time (only with `upgrades` on `auto`). A chest your minions of that kind already have counts for
+free, once Minion storage has looked into it; where they differ, the smallest. Groups: **Best first**, **Save up for** (over the budget), **Unlock first** (a collection or slayer level you
 lack), **Earns little** and **No price**. On the right: what a day makes, when storage is full, what each upgrade and fuel adds and
 when it has paid back, a hopper against collecting by hand, the unlock, buying against crafting, and how much of the daily sales a
 full island of them would be: from 10% on it says that they sell slowly.
@@ -3687,7 +3689,7 @@ full island of them would be: from 10% on it says that they sell slowly.
 | `empty` | `1d` | How often you empty them: `12h`, `1d`, `3d`, `7d`, `14d` |
 | `budget` | 0 | Coins for one minion; 0 is purse and bank, and no limit where nothing sells for coins (NPC prices) |
 | `fuel` | `auto` | `auto` compares Enchanted Lava, Magma and Plasma Bucket; or one of them, or `none` |
-| `upgrades` | `auto` | `auto` tries every pair; or `none`, `compactor`, `compactor_diamonds` |
+| `upgrades` | `auto` | `auto` tries every pair and storage chests; or `none`, `compactor`, `compactor_diamonds` |
 | `patience_days` | 180 | The longest payback a dearer tier may have |
 
 Items count at the price source of Minion storage, materials at that of the Minion helper, and on Ironman both at NPC value.
@@ -3728,7 +3730,8 @@ and paybacks longer than in lists that take the raw price.
 
 **Left out,** because it is not proven or fits one minion only: Potato Spreading, Berberis Fuel Injector, Krampus and other
 one-minion upgrades, crystals, Beacon and other boosts of the island, Derpy's double output, the Fishing Minion (no recipe) and the
-[Inferno Minion](#inferno-minion), which has its own card. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
+[Inferno Minion](#inferno-minion), which has its own card. Who can use one (Blaze Slayer 3, or one was opened on the island) reads
+**Not ranked** and where to look. The collection a chest recipe needs (Oak Log) is not checked. Snow I and Flower I are bought, not crafted, so their cost says **+ Tier I**.
 
 ## Bingo minion crafts (`items.bingo_minions`)
 

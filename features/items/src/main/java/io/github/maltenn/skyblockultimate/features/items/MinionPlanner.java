@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /** {@code /sbu minions}: every minion with its best tier, fuel and upgrades for this player. Nothing shows by itself. */
@@ -53,6 +55,8 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
     private InstantSource clock;
     private Recipes recipes;
     private Trackers trackers;
+    /** Where Minion storage remembers the minions of the player's island. */
+    private Tracker placed;
     private InventoryQuery inventory;
     private Links links;
     private RankedPages pages;
@@ -66,6 +70,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
         clock = context.service(InstantSource.class);
         recipes = context.service(Recipes.class);
         trackers = context.service(Trackers.class);
+        placed = trackers.tracker(Id.of("items.minion_storage"));
         inventory = context.service(InventoryQuery.class);
         links = context.service(Links.class);
         pages = context.service(RankedPages.class);
@@ -145,7 +150,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
                 values.get(BazaarTax.PERCENT), values.get(AuctionFees.CLAIM_PERCENT),
                 System.identityHashCode(values.get(PlayerProgress.VALUE).orElse(null)), values.get(SkyblockValues.CRAFTED_MINIONS),
                 System.identityHashCode(values.get(SackStock.STOCK).orElse(null)), values.get(MinionHelper.SLOTS),
-                values.get(SkyblockValues.PROFILE_ID));
+                values.get(SkyblockValues.PROFILE_ID), MinionLabels.saved(placed));
     }
 
     @Override
@@ -154,7 +159,7 @@ public final class MinionPlanner implements Feature, MinionPage.Source {
         boolean npc = MinionCoins.npc(prices, source);
         var costs = new MinionUpgrades(recipes, prices, npc ? MinionUpgrades.NPC_VALUE : settings.get(MinionHelper.PRICE), MinionStock.none(prices));
         return new MinionPlans(prices, source, SaleFees.of(values), costs, values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE),
-                new MinionPlans.Wish(hours(settings.get(EMPTY)), budget(), fuel(settings.get(FUEL)), settings.get(UPGRADES),
+                values.get(SkyblockValues.PROFILE_ID).isEmpty() ? Map.of() : MinionLabels.chests(MinionLabels.saved(placed)), new MinionPlans.Wish(hours(settings.get(EMPTY)), budget(), fuel(settings.get(FUEL)), settings.get(UPGRADES),
                         settings.get(PATIENCE)));
     }
 

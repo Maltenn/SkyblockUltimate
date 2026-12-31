@@ -9,9 +9,9 @@ import io.github.maltenn.skyblockultimate.features.items.MinionYield.Setup;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
@@ -20,17 +20,6 @@ final class MinionDetails {
     private static final int ITEMS = 6, MATERIALS = 10;
     private static final double HOPPER = 70;
     private static final double[] VISITS = {12, 24, 72, 168, 336};
-    /** Storage chests by their item and slots, smallest first. */
-    private static final Map<String, Integer> CHESTS = new LinkedHashMap<>();
-
-    static {
-        CHESTS.put("Small Storage", 3);
-        CHESTS.put("Medium Storage", 9);
-        CHESTS.put("Large Storage", 15);
-        CHESTS.put("X-Large Storage", 21);
-        CHESTS.put("XX-Large Storage", 27);
-    }
-
     private final MinionPlans plans;
     private final Prices prices;
     private final long slots;
@@ -63,6 +52,17 @@ final class MinionDetails {
         return body;
     }
 
+    /** Its fuel burns up and its rare drops are luck, which one number a day would hide. */
+    List<Element> inferno(boolean shown) {
+        var body = new ArrayList<Element>();
+        body.add(Ui.header(MinionPlans.inferno().key(1), MinionPlans.inferno().name(), Element.EMPTY));
+        body.add(Ui.row("Ranked", "No"));
+        AccessoryDetails.note(body, "What it brings depends on its fuel and on luck. "
+                + (shown ? "Open one on your island: its menu shows cost and profit a day."
+                : "Turn on Inferno Minion in /sbu settings, then open one on your island."));
+        return body;
+    }
+
     /** A minion that is on no list, because a guess would rank it. */
     List<Element> unknown(MinionTable.Minion minion) {
         var body = new ArrayList<Element>();
@@ -78,12 +78,20 @@ final class MinionDetails {
             return;
         }
         body.add(Ui.row("Cost", Format.coins(plan.price().coins()) + (plan.price().found() ? " + Tier I" : "")));
-        if (plan.extras() > 0) body.add(Ui.row(extras(plan.setup()), Format.coins(plan.extras())));
+        if (plan.extras() > 0) body.add(Ui.row(extras(plan), Format.coins(plan.extras())));
+        owned(plan).ifPresent(chest -> body.add(Ui.row("Your " + chest, "counted")));
         if (plan.payback().isPresent()) body.add(Ui.row("Pays back in", days(plan.payback().getAsDouble())));
         if (plan.price().craft().isPresent() && plan.price().buy().isPresent()) {
             body.add(Ui.row(plan.price().bought() ? "Crafting it" : "Buying it", Format.coins(
                     (plan.price().bought() ? plan.price().craft() : plan.price().buy()).getAsDouble())));
         }
+    }
+
+    /** The chest that already stands beside the minions of this kind. */
+    private Optional<String> owned(Plan plan) {
+        int slots = plan.setup().chest();
+        return slots == 0 || slots != plans.owned(plan.minion()) ? Optional.empty()
+                : Optional.of(MinionPlans.chest(slots).map(MinionPlans.Chest::name).orElse("storage of " + slots + " slots"));
     }
 
     private void need(List<Element> body, Plan plan) {
@@ -166,11 +174,13 @@ final class MinionDetails {
         double hopper = plans.hopper(plan, HOPPER);
         if (hopper > 0) body.add(Ui.itemRow("ENCHANTED_HOPPER", "Never, with a hopper", Format.shortNumber(hopper)));
         if (plan.day().fullAfter() >= plans.wish.hours()) return;
-        for (var chest : CHESTS.entrySet()) {
-            var day = MinionYield.day(plan.minion(), plan.setup().withChest(chest.getValue()), plans.wish.hours());
-            boolean last = chest.getValue() == 27;
-            if (day.fullAfter() < plans.wish.hours() && !last) continue;
-            body.add(Ui.row("With " + chest.getKey(), "+" + Format.shortNumber(day.coins(plans::unit) - plan.coins()) + "/day"));
+        var bigger = MinionPlans.CHESTS.stream().filter(chest -> chest.slots() > plan.setup().chest()).toList();
+        for (var chest : bigger) {
+            var day = MinionYield.day(plan.minion(), plan.setup().withChest(chest.slots()), plans.wish.hours());
+            if (day.fullAfter() < plans.wish.hours() && chest != bigger.getLast()) continue;
+            double gain = day.coins(plans::unit) - plan.coins();
+            var price = plans.extra(chest.item());
+            body.add(Ui.row("With " + chest.name(), price.isPresent() ? worth(gain, price.getAsDouble()) : "+" + Format.shortNumber(gain) + "/day"));
             return;
         }
     }
@@ -191,7 +201,8 @@ final class MinionDetails {
         var minion = plan.minion();
         for (int tier = 1; tier <= minion.tiers(); tier++) {
             var price = plans.price(minion, tier, locked(plan));
-            double coins = plans.coins(minion, new Setup(tier, plan.setup().fuel(), plan.setup().upgrades(), 0), plans.wish.hours());
+            double coins = plans.coins(minion, new Setup(tier, plan.setup().fuel(), plan.setup().upgrades(),
+                    plan.setup().chest()), plans.wish.hours());
             body.add(Ui.row(Format.roman(tier), Format.shortNumber(coins) + (price == null ? " · No price" : " · costs "
                     + Format.shortNumber(price.coins()) + (price.found() || coins <= 0 ? "" : " · "
                     + days((price.coins() + plan.extras()) / coins))), tier == plan.setup().tier() ? Tone.SUCCESS : Tone.NEUTRAL));
@@ -269,6 +280,12 @@ final class MinionDetails {
         if (!setup.fuel().isEmpty()) words.add(word(setup.fuel()));
         words.addAll(names(setup.upgrades()));
         return String.join(" + ", words);
+    }
+
+    /** With the chest the player would buy, not with the one that is there. */
+    String extras(Plan plan) {
+        String words = extras(plan.setup());
+        return plans.bought(plan.minion(), plan.setup()).map(chest -> words.isEmpty() ? chest.name() : words + " + " + chest.name()).orElse(words);
     }
 
     private static List<String> names(Collection<String> upgrades) {

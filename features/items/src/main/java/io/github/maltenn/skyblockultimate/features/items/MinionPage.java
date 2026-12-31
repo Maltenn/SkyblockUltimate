@@ -24,6 +24,7 @@ final class MinionPage implements RankedPage {
     static final int COINS = 0, PAYBACK = 1, XP = 2, SLOT = 3;
     static final String SETUP = "setup", NEXT = "slot", UNKNOWN = "unknown:";
     private static final Setting<Boolean> LIST = Setting.toggle("items.shopping_list.enabled", true);
+    private static final Setting<Boolean> INFERNO_CARD = Setting.toggle("items.inferno_minion.enabled", true);
     private static final List<String> SKILLS = List.of("Mining", "Farming", "Combat", "Foraging", "Fishing");
 
     /** A minion under this share of the best one's coins is not worth its slot. */
@@ -100,6 +101,10 @@ final class MinionPage implements RankedPage {
             quick.add(pair.quick());
         }
         var coins = ranked("coins:", best, Comparator.comparingDouble((Plan plan) -> -plan.coins()), 0);
+        if (plans.infernoOpen()) {
+            coins.add(new Row(UNKNOWN + MinionPlans.INFERNO, MinionPlans.inferno().key(1), MinionPlans.inferno().name(), ThemeTokens.TEXT,
+                    "Fuel decides: see its menu", "", "", RankedPage.State.UNKNOWN, "Not ranked"));
+        }
         for (var minion : MinionPlans.unknown()) {
             coins.add(new Row(UNKNOWN + minion.id(), minion.key(1), minion.name(), ThemeTokens.TEXT, "Amounts not known", "", "",
                     RankedPage.State.UNKNOWN, "Drops not known"));
@@ -183,7 +188,7 @@ final class MinionPage implements RankedPage {
     private String note(Plan plan) {
         if (plan.locked()) return plan.need().text() + (plan.need().progress().isEmpty() ? "" : " · " + plan.need().progress());
         var note = new StringJoiner(" · ");
-        String extras = MinionDetails.extras(plan.setup());
+        String extras = details.extras(plan);
         if (!extras.isEmpty()) note.add(extras);
         if (plans.market(plan, source.slots()).filter(market -> market.share() >= MinionPlans.SLOW).isPresent()) note.add("sells slowly");
         if (plan.day().fullAfter() < plans.wish.hours()) note.add("full in " + MinionDetails.hours(plan.day().fullAfter()));
@@ -244,12 +249,14 @@ final class MinionPage implements RankedPage {
         if (id.equals(NEXT)) return details.slot(crafted, path.orElse(null));
         if (crafts.containsKey(id)) return details.craft(crafts.get(id));
         var unknown = unknown(id);
+        if (id.equals(UNKNOWN + MinionPlans.INFERNO)) return details.inferno(source.settings().get(INFERNO_CARD));
         if (unknown.isPresent()) return details.unknown(unknown.get());
         var plan = shown.get(id);
         return plan == null ? List.of() : details.of(plan);
     }
 
     private static Optional<MinionTable.Minion> unknown(String id) {
+        if (id.equals(UNKNOWN + MinionPlans.INFERNO)) return Optional.of(MinionPlans.inferno());
         return MinionPlans.unknown().stream().filter(minion -> id.equals(UNKNOWN + minion.id())).findFirst();
     }
 
