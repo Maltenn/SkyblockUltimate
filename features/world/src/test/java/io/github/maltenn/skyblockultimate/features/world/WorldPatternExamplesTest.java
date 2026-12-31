@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.GuidePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.QuestPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -15,6 +16,8 @@ class WorldPatternExamplesTest {
     Stream<DynamicTest> examplesByKey() {
         return Stream.of(
                 GuidePatterns.ALL.stream(),
+                QuestPatterns.ALL.stream(),
+                QuestCatalog.catches().values().stream(),
                 UbikPatterns.ALL.stream(),
                 BarnPatterns.ALL.stream(),
                 BactePatterns.ALL.stream(),

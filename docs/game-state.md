@@ -4717,3 +4717,22 @@ SkyHanni `BazaarApi.kt`.
 | `menu.bazaar.section` | observed | `Farming ➜ …` and the five other sections, with or without a page number, and `… ➜ Instant Buy` |
 | `menu.bazaar.button` | observed | `Buy Instantly`, `Sell Instantly`, `Create Buy Order`, `Create Sell Offer` |
 | `menu.bazaar.back` | observed | First line under Go Back: `To Bazaar` or `To Enchantments` |
+
+## Quests and island chapters (#1687)
+
+Read by `world.quests`; how it is used: [quests.md](quests.md).
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.world.chapters` | observed | Our recording of 2026-12-14 · `Chapters` |
+| `menu.world.quest_log` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Quest Log` |
+| `menu.world.chapter` | observed | Our recording of 2026-12-14 · `Chapter IV` on the menu of its island |
+| `lore.world.chapter_count` | observed | Our recording of 2026-12-14 · `28/38` |
+| `lore.world.chapters_closed` | observed | Our recording of 2026-12-14 · `Talk to Golemsmith Gabriel in the` |
+| `lore.world.quest_step` | observed | Our recordings of 2026-12-14 and 2026-12-30 · ` ✖ Kill an Arachne's Keeper.`; the mark decides, a done step can read `(0/512)` |
+| `lore.world.quest_step_more` | observed | Our recordings of 2026-12-14 and 2026-12-30 · the rest of a long step, indented further |
+| `lore.world.quest_started` | observed | Our recordings of 2026-12-14 and 2026-12-30 · `Started:` |
+| `chat.world.quest_objective_done` | observed | Our recording of 2026-12-30 · `  OBJECTIVE COMPLETE` |
+| `chat.world.quest_objective_name` | observed | Our recording of 2026-12-30 · `Quest: Smeltin' Time`, first line under the mouse, then the steps |
+| `menu.world.quests_completed` | unverified | no reference; only its button was recorded |
+| `lore.world.chapter_task_done` | unverified | no reference for the page of one chapter; `CLAIMED` from a video of the release day |

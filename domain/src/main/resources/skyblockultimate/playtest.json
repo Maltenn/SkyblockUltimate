@@ -2241,6 +2241,32 @@
           ]
         },
         {
+          "id": "quests",
+          "title": "Island chapters and quests",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /chapters, then /chapters bayou",
+            "Click a chapter with some tasks done",
+            "Type /quests and open Completed Quests",
+            "Type /sbu quests and follow a chapter",
+            "Do its task, then type /sbu quests stop"
+          ],
+          "judge": [
+            "The card names a task that is really open",
+            "Its line or its warp leads to the right place",
+            "The task is ticked off as you do it",
+            "Done chapters and quests are not offered again"
+          ],
+          "features": [
+            "nav-quests"
+          ],
+          "enable": [
+            "world.quests",
+            "world.walked_paths"
+          ]
+        },
+        {
           "id": "guides_slayer",
           "title": "Guide to a first Slayer",
           "where": "Hub",
@@ -7919,6 +7945,34 @@
           "optional": true
         },
         {
+          "id": "activity",
+          "title": "What you are doing",
+          "where": "Torrhus Canyon, then Galatea",
+          "todo": [
+            "Arrive and walk past two Honeyhives",
+            "Loot one, then cut trees for two minutes",
+            "Press B, pick Honeyhives, press B again and pick Auto",
+            "Do a commission in the mines, then go fishing"
+          ],
+          "judge": [
+            "No hive mark or line before the first loot",
+            "Tree timers show after a few logs, hive marks go",
+            "One small card with coins per hour after a minute",
+            "The pick shows its line at once",
+            "The commission line starts with the first progress"
+          ],
+          "features": [
+            "qol-activity"
+          ],
+          "enable": [
+            "everyday.activity",
+            "foraging.honeyhive",
+            "foraging.tree_regrow",
+            "mining.commission_route"
+          ],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
@@ -13437,6 +13491,8 @@
           "judge": [
             "XP, tier cost and rewards against the menu",
             "Boss is highlighted, kill time and profit are logged",
+            "A small card says quest and boss time, green for a best",
+            "Maddox's menu shows your kills per boss and tier",
             "Without a sack, picked-up boss loot adds to the profit"
           ],
           "features": [
