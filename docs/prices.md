@@ -2713,7 +2713,7 @@ soulbound one first. A donated item can never be sold again, so a piece without 
 
 Salvage goes by what other players pay, on Ironman too, just like the marks in the Salvage menu: a drop that is dear or has no
 price is never called a plain one. One seller's far too low price does not count, the usual price does. The top of the page says when
-prices are missing or old (Bazaar an hour, auctions a day).
+prices are missing or an hour old or more.
 
 Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
 wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
