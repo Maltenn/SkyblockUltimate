@@ -71,6 +71,9 @@ final class TourPanel {
     private float gap = GAP;
     /** Too little room even so: the colours stand beside their label, without names. */
     private boolean tight;
+    /** Many controls: a slider stands in one row with its name and value. */
+    private boolean rows;
+    private static final float SLIDER_ROW = 12;
     private float scroll;
     private float most;
     private Rect area = Rect.EMPTY;
@@ -174,7 +177,7 @@ final class TourPanel {
             return LEAST_PICTURE;
         }
         return switch (control) {
-            case Slider slider -> SLIDER;
+            case Slider slider -> rows ? SLIDER_ROW : SLIDER;
             case Toggle toggle -> TOGGLE;
             default -> {
                 List<String> names = names(control);
@@ -198,6 +201,8 @@ final class TourPanel {
         float tile = MOST_PICTURE;
         gap = GAP;
         tight = false;
+        rows = false;
+        rows = total(width, LEAST_PICTURE + 8, GAP) > room;
         while (tile > LEAST_PICTURE && total(width, tile, gap) > room) {
             tile -= 1;
         }
@@ -361,8 +366,9 @@ final class TourPanel {
                 theme.color(lit ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         String shown = value + slider.unit();
         out.text(shown, box.right() - caption(shown), box.y(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        Rect track = new Rect(box.x(), box.y() + 12, box.width(), 4);
-        tracks.set(index, new Rect(box.x(), box.y(), box.width(), box.height()));
+        float from = rows ? Math.round(box.width() * 0.44f) : 0;
+        Rect track = new Rect(box.x() + from, box.y() + (rows ? 4 : 12), box.width() - from - (rows ? 28 : 0), 4);
+        tracks.set(index, new Rect(track.x(), box.y(), track.width(), box.height()));
         out.strokeRect(track.x() - 1, track.y() - 1, track.width() + 2, track.height() + 2, 1, 0,
                 theme.color(ThemeTokens.PIXEL_OUTLINE));
         out.fillRect(track.x(), track.y(), track.width(), track.height(), 0, theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
@@ -376,12 +382,13 @@ final class TourPanel {
     }
 
     private long number(Slider slider) {
-        return settings.own(known.get(slider.setting())) instanceof Long value ? value : slider.min();
+        return slider.shown(settings.own(known.get(slider.setting())));
     }
 
     private long start(Slider slider) {
         JsonElement value = starts.get(slider.setting());
-        return value == null ? slider.min() : value.getAsLong();
+        Setting<?> setting = known.get(slider.setting());
+        return value == null ? slider.min() : slider.shown(setting.defaultValue() instanceof Double ? (Object) value.getAsDouble() : value.getAsLong());
     }
 
     private boolean on(Toggle toggle) {
@@ -452,6 +459,11 @@ final class TourPanel {
         return false;
     }
 
+    /** Where the controls are, for the game test. */
+    Rect area() {
+        return area;
+    }
+
     boolean dragging() {
         return dragging >= 0;
     }
@@ -469,7 +481,7 @@ final class TourPanel {
 
     private void set(Slider slider, long value) {
         if (value != number(slider)) {
-            keep(Map.of(slider.setting(), new JsonPrimitive(value)));
+            keep(Map.of(slider.setting(), slider.value(known.get(slider.setting()), value)));
             tick.accept(UiSound.SLIDE);
         }
     }

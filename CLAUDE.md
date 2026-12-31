@@ -215,6 +215,9 @@ Read the last one before picking up anything the other side started.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
   `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
 
+- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` lists the 5 most used pets, one click summons one. It is GREY and on by default, by Marc's word for this one feature only
+  ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
@@ -355,6 +358,9 @@ Read the last one before picking up anything the other side started.
   others emptied ([how](docs/mining.md#veins-that-run-out)). A guide to something that runs out asks the experimental `VisibleBlocks.inSight` (counts only what the player can see) and `VeinStock` in mining.
   What the player's commissions are comes from `CommissionBoard.watch`, never from the tab widget alone: the tab list only changes every 3 seconds, chat and the Commissions menu are at once.
 
+- **Sizes (Marc, 2026-12-30):** every part of the screen has a size in percent in the setup tour and under Sizes (`appearance.size`, class `Sizes` in platform/ui). A new part of
+  the screen asks `Sizes.of(...)` when it draws and gets its slider in `style-builder.json`; what the HUD editor can size is mirrored from the layout, never stored twice.
+
 - **NPC dialogue out of the way (Marc, 2026-12-30):** one small box with one running text, only for lines not read before, gone for any screen
   ([how](docs/design/overhaul/design-language.md), 9.10a). Whatever pops up over the game leaves hotbar, crosshair and chat free, ends when a menu opens, never comes back
   after it, and has nothing to click through.
@@ -367,6 +373,10 @@ Read the last one before picking up anything the other side started.
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
+- **Small player wishes (#1685, 2026-12-30):** Diana arrows say Near, Medium or Far (`diana.arrow_range`), pets past the maximum say which level they would be (`PetLeveling.uncapped`), a wasted terminal
+  click flashes (`dungeons.wasted_clicks`; clicks a terminal did not take come from `TermView.listen`), and the button that buys an overpriced BIN says how much too much. Big text (`Alerts.title`) lies behind an open
+  menu: a warning about a menu goes on the button itself, with `Tooltips.addMenu`.
+
 - **Accessory Power page (#1659, 2026-12-30):** `/sbu ap` ranks every accessory by coins per AP, craft or buy, with what the player still has to unlock ([how](docs/prices.md#the-accessory-power-page-sbu-ap-1659)).
   A feature that needs the next accessories joins `AccessoryStore.READING`. A page with a ranked list and details is a `RankedPage` (experimental `RankedPages`), never a screen of its own.
   A need nobody has seen is "Check …", never locked or done.
@@ -374,9 +384,17 @@ Read the last one before picking up anything the other side started.
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
 
+- **Outline first, names rarely (Marc, 2026-12-30):** a mark in the world is an outline while in sight; a name only on what is really important. Each kind has one choice, `MarkStyle.seen` (mobs, players,
+  dungeon secrets: never through walls) or `MarkStyle.place`, handed over with `Handle.style(setting)`, and a row in `marks.tsv` for `/sbu marks`, the walkthrough by area. No more `labels` or `through_walls` switches: [marks.md](docs/marks.md).
+  Mob names keep Hypixel's own symbols: `combat.mob_types.tags` is off by default, never write a type as a word without being asked.
+  Boxes around slayer bosses, minibosses and demons are off by default too.
+
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
+
+- **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
+  A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).
 
 - **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
   Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.

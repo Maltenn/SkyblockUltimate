@@ -10,12 +10,17 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.LoadoutChatPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -26,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.SetInfo;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.State;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +55,8 @@ public final class Loadouts implements Feature {
     private ValuePublisher<String> label, pet;
     private Settings settings;
     private SetShelf shelf;
+    private record Clicked(int number, String name, long at) {}
+    private Clicked clicked;
 
     @Override
     public void activate(FeatureContext context) {
@@ -62,14 +70,40 @@ public final class Loadouts implements Feature {
         shelf = new SetShelf(context, context.service(Trackers.class).tracker(context.featureId()), null,
                 Map.of(LOADOUTS, FAV_LOADOUTS), NUMBERS, HIGHLIGHT, this::publish);
         publish();
+        clicked = null;
+        var state = context.service(SkyblockState.class);
+        var clock = context.service(InstantSource.class);
+        context.on(ProfileChanged.class, event -> clicked = null);
+        context.on(MenuClick.class, click -> clicked = clicked(state.menu().orElse(null), click));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), LoadoutChatPatterns.EQUIPPED, match -> {
+            clicked = null;
+            shelf.equipLoadout((int) match.number("number"));
+        }));
+        context.own(chat.on(context.featureId(), LoadoutChatPatterns.RENAMED, match -> {
+            if (clicked == null || !clicked.name().equals(match.group("name"))) return;
+            long age = clock.millis() - clicked.at();
+            int number = clicked.number();
+            clicked = null;
+            if (age >= 0 && age <= 2000) shelf.equipLoadout(number);
+        }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), shelf::decorate));
-        // One small card for what you wear, whichever of the two menus it came from. Each row names its menu.
+        // One small card for the last selections, whichever of the two menus it came from. Each row names its menu.
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Armor set and loadout").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.sack_changes"), 4))
                 .show(Show.WHEN_ACTIVE).activity(Wardrobe.SLOT, LOADOUT_SLOT).content(Loadouts::content)
                 .preview(Wardrobe.SLOT, 3L).preview(Wardrobe.LABEL, "Necron")
                 .preview(LOADOUT_SLOT, 7L).preview(LOADOUT_PET, "Golden Dragon").build()));
+    }
+
+    private Clicked clicked(Menu menu, MenuClick click) {
+        if (click.button() != 0 || menu == null || shelf.own(menu) != LOADOUTS) return null;
+        var icon = menu.item(click.slot()).orElse(null);
+        if (icon == null) return null;
+        var info = SetBook.parse(LOADOUTS, menu, icon, SetBook.page(menu), false);
+        if (info == null || info.state() == State.LOCKED || info.state() == State.UNUSED) return null;
+        return new Clicked(info.number(), icon.name(), click.atMillis());
     }
 
     private void publish() {
@@ -88,20 +122,24 @@ public final class Loadouts implements Feature {
         int page = SetBook.page(menu);
         List<Element> rows = new ArrayList<>();
         int limit = settings.get(PANEL_ROWS).intValue();
+        int last = book.equipped(LOADOUTS).orElse(0);
         for (var info : entries) {
             if (rows.size() == limit) break;
+            // Reserve the final visible row when the last selection is farther down the list.
+            if (rows.size() == limit - 1 && info.number() < last) continue;
             String number = Integer.toString(info.number());
             if (info.page() != page) number += " · page " + info.page();
             if (info.state() == State.EQUIPPED) number += " ✓";
             if (book.favourite(LOADOUTS, info.number())) number += " ★";
             Tone tone = info.state() == State.EQUIPPED ? Tone.SUCCESS : Tone.NEUTRAL;
-            rows.add(Ui.row(number, SetShelf.label(info), tone));
+            String text = info.number() == last && info.label().isEmpty() ? "Last equipped" : SetShelf.label(info);
+            rows.add(Ui.row(number, text, tone));
         }
         if (entries.size() > limit) rows.add(Ui.hint("+" + (entries.size() - limit) + " more"));
         if (book.pages(LOADOUTS) > 1 && entries.stream().map(SetInfo::page).distinct().count() == 1) {
             rows.add(Ui.hint("Open each page once to fill this list"));
         }
-        return Ui.card(Ui.header("Loadouts"), rows);
+        return Ui.card(Ui.header(last == 0 ? "Loadouts" : "Loadouts · ✓ Last equipped"), rows);
     }
 
     static Element content(ValueReader values) {
@@ -111,7 +149,7 @@ public final class Loadouts implements Feature {
         return Ui.card(
                 armor.map(n -> Ui.row("Armor set", n + values.get(Wardrobe.LABEL).map(s -> " · " + s).orElse(""),
                         Tone.NEUTRAL)).orElse(Element.EMPTY),
-                loadout.map(n -> Ui.row("Loadout", n + values.get(LOADOUT_PET).or(() -> values.get(LOADOUT_LABEL))
+                loadout.map(n -> Ui.row("Last loadout", n + values.get(LOADOUT_PET).or(() -> values.get(LOADOUT_LABEL))
                         .map(s -> " · " + s).orElse(""), Tone.NEUTRAL)).orElse(Element.EMPTY));
     }
 }

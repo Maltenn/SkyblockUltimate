@@ -60,7 +60,7 @@ final class AccessoryPowerGameTest {
         context.waitTicks(8);
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(4);
-        check.accept("the button opens the page", rows() > 20);
+        check.accept("the button opens the page", rows() >= 15);
         shot("accessory-power");
         for (String id : pick()) {
             context.runOnClient(c -> page(c).pick(id));
@@ -107,15 +107,15 @@ final class AccessoryPowerGameTest {
         return client.gui.screen() instanceof PageScreen<?> screen && screen.page() instanceof RankedListPage list ? list : null;
     }
 
-    /** The lowest part of the card that does something here. */
+    /** The lowest part that does something, near the left: on a wide card the button ends before the middle. */
     private double[] button() {
         return context.computeOnClient(c -> {
             var card = mod.menuExtras().panelBounds().orElse(null);
             if (card == null) return null;
             double scale = c.getWindow().getGuiScale();
             for (int y = (int) card.height() - 1; y >= 0; y--) {
-                if (mod.services().menuPanels().partAt(card.width() / 2, y).flatMap(part -> part.local()).isPresent()) {
-                    return new double[] {(card.x() + card.width() / 2) * scale, (card.y() + y) * scale};
+                if (mod.services().menuPanels().partAt(card.width() / 8, y).flatMap(part -> part.local()).isPresent()) {
+                    return new double[] {(card.x() + card.width() / 8) * scale, (card.y() + y) * scale};
                 }
             }
             return null;

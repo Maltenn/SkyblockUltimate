@@ -65,6 +65,15 @@ public final class PetLeveling {
         return TOTALS[offset + level - 1] - TOTALS[offset];
     }
 
+    /**
+     * The level this much XP would be without the cap. Each level past it costs as much as the last one, which is
+     * how a Golden Dragon goes on after level 102. Hypixel shows no such level.
+     */
+    public int uncapped(double totalExp) {
+        var progress = levelAt(totalExp);
+        return progress.level() + (int) Math.min(100_000, progress.overflow() / cost(cap - 1));
+    }
+
     /** At the cap, only overflow can be nonzero among the XP fields. */
     @Experimental
     public record Progress(int level, double xpInto, int xpForNext, double xpToMax, double overflow) { }

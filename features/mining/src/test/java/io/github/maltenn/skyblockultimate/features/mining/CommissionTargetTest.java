@@ -42,6 +42,8 @@ class CommissionTargetTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         harness = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        harness.kernel().settings().set(CommissionTarget.MARK, "name");
         values = harness.session().values();
         settings = harness.kernel().services().get(Settings.class);
         harness.services().triggers().listen(Id.of("mining.commission_target_changed"), changed::add);
@@ -132,7 +134,7 @@ class CommissionTargetTest {
         assertEquals(10, labels.getLast().position().x());
         assertTrue(boxes.stream().allMatch(b -> !b.throughWalls() && b.argb() == 0xFFFFD54F));
         assertTrue(labels.stream().allMatch(l -> !l.throughWalls() && l.text().equals("Goblin Slayer 40%")));
-        settings.set(CommissionTarget.LABELS, false);
+        settings.set(CommissionTarget.MARK, "outline");
         settings.set(CommissionTarget.COLOR, "FF123456");
         assertEquals(30, shapes().size());
         assertEquals(0xFF123456, ((Shape.Outline) shapes().getFirst()).argb());

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -41,6 +42,8 @@ public final class TreeGifts implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Alerts alerts;
+    private OneVoice voice;
+    private Scheduler scheduler;
     private GiftLoot loot;
     private Prices prices;
     private boolean hasSession;
@@ -52,6 +55,8 @@ public final class TreeGifts implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
+        scheduler = context.scheduler();
         prices = context.service(Prices.class);
         loot = new GiftLoot(tracker, prices);
         gifts = context.own(values.publish(SESSION));
@@ -130,8 +135,9 @@ public final class TreeGifts implements Feature {
         triggers.fire(TRIGGER, Map.of("type", type, "share", gift.share, "rewards", Math.max(0, gift.rewards),
                 "bonus", names, "value", Math.round(value)));
         if (notify && !folded.removeFirstOccurrence(gift.lines)) {
-            var rare = gift.bonuses.stream().filter(name -> loot.rare(type, name)).toList();
-            if (!rare.isEmpty()) alerts.chat("Tree Gift · " + String.join(", ", rare));
+            // The collection log shows a new slot with a banner of its own.
+            gift.bonuses.stream().filter(name -> loot.rare(type, name)).forEach(name ->
+                    voice.unlessPromised(scheduler, OneVoice.drop(name), () -> alerts.chat("Tree Gift · " + name)));
         }
     }
 

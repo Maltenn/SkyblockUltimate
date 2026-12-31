@@ -35,11 +35,16 @@ public final class BurrowParticles {
     static final int ARROW_POINTS = 20;
 
     enum ArrowBand {
-        NEAR(0, 117), MID(112, 282), FAR(281, 600);
+        NEAR(0, 117, "near", "Near · up to 117 blocks"),
+        MID(112, 282, "medium", "Medium · 112 to 282 blocks"),
+        FAR(281, 600, "far", "Far · over 280 blocks");
 
         final int min, max;
+        final String value, words;
 
-        ArrowBand(int min, int max) {
+        ArrowBand(int min, int max, String value, String words) {
+            this.value = value;
+            this.words = words;
             this.min = min;
             this.max = max;
         }

@@ -2,6 +2,8 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-30**: **A size slider for almost everything in the setup tour, and smaller numbers on the bars** (Marc, #160). This replaces his round 10
+  wish that chat size is the only size there. A size set in the tour and one set in the HUD editor are the same value.
 - **2026-12-30**: **Build what players wish for, except the old item look** (Marc, #1685: "Start working on all of them besides the second one, we can
   just make our modpack compatible with that one"). So: the party finder for every activity, no doubled features beside SkyHanni or Skyblocker, the quest
   and chapters tracker, and the small ones. Evidence: [player-wishes.md](research/player-wishes.md).
@@ -19,6 +21,10 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-29**: **No sunbursts anywhere** (Marc, #160: "looks pretty unprofessional"). A new drop opens the **Door** by default, and every design of
   it ends with the item in its slot of the collection. Also his picks: motion Slide, tab list columns below each other, and the number of a stack in the
   game's own letters, half size and gray. For a new level he wanted other designs: Track, Band and Crest are built, his pick is open.
+- **2026-12-30**: **Pets show themselves, not our marks** (Marc: "so you can actually see what the pets are"). No held-item letters, a level half the
+  size, none on a maxed pet. He also asked for a list of his most used pets where a click equips one: [Most used pets](prices.md#most-used-pets-itemsfrequent_pets).
+  One press is one click. It is **on by default** with 5 pets (Marc: "Yes on by default for everyone. Can be turned off"), the only exception
+  to his rule of 2026-12-28 that what clicks for the player starts off.
 - **2026-12-30**: **The NPC dialogue box is never in the way** (Marc: "more often than not it is an annoyance rather than a benefit"). One small box over the
   hotbar with everything an NPC says as one text, nothing to click through, gone for any menu or other screen and not back after it, and only for lines you have not
   read before. Hotbar, crosshair and chat stay in sight; this replaces "it should cover your hotbar" of round 5. How: [design-language.md](design/overhaul/design-language.md), 9.10a.

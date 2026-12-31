@@ -27,7 +27,8 @@ public final class Plants implements Feature {
     /** How far to look for plants in plain sight, 0 for only the near scan. */
     public static final Setting<Long> FAR_RANGE = Setting.wholeNumber(PREFIX + "far_range", 96, 0, 160);
     public static final Setting<Long> MEMORY_RANGE = Setting.wholeNumber(PREFIX + "memory_range", 64, 16, 128);
-    public static final Setting<Long> LABELS = Setting.wholeNumber(PREFIX + "labels", 3, 0, 10);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
+    public static final Setting<Long> LABELS = Setting.wholeNumber(PREFIX + "labels", 3, 0, 10).onlyIf(MARK, MarkStyle.NAME);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<String> LUSHLILAC_COLOR = Setting.color(PREFIX + "lushlilac_color", "FF55FF").onlyIf(LUSHLILAC);
@@ -92,6 +93,7 @@ public final class Plants implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         context.own(this::release);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));

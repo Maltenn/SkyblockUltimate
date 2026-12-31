@@ -250,6 +250,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("warp_aliases", 4, () -> warpAliases(context, mod)),
                 new Section("huntrap_guard", 6, () -> huntrapGuard(context, world, mod)),
                 new Section("dna_guard", 2, () -> dnaGuard(context, world, mod)),
+                new Section("loadout_click", 2, () -> loadoutClick(context, world, mod)),
                 new Section("cape_guard", 3, () -> capeGuard(context, world, mod)),
                 new Section("sign_price", 1, () -> signPrice(context, mod)),
                 new Section("price_history", 6, () -> priceHistory(context, world, mod)),
@@ -268,6 +269,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
                 new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
                 new Section("page_keys", 5, () -> new PageKeysGameTest(context, world, mod, this::check).run()),
+                new Section("frequent_pets", 5, () -> new FrequentPetsGameTest(context, world, mod, this::check).run()),
+                new Section("menu_warnings", 8, () -> new MenuWarningsGameTest(context, world, mod, this::check).run()),
                 new Section("chest_close", 5, () -> new ChestCloseGameTest(context, world, mod, this::check).run()),
                 new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
                 new Section("head_size", 3, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
@@ -293,6 +296,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("sounds_hook", 10, () -> new SoundsHookGameTest(context, world, mod, this::check).run()),
                 new Section("render_limits", 20, () -> new RenderLimitsGameTest(context, world, mod, this::check).run()),
                 new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
+                new Section("marks_screen", 14, () -> new MarksScreenGameTest(context, mod, this::check).run()),
                 new Section("warp_screen", 14, () -> new WarpScreenGameTest(context, mod, this::check).run()),
                 new Section("collection_log", 80, () -> new CollectionLogGameTest(context, mod, this::check).run()),
                 new Section("commands", 20, () -> new CommandsGameTest(context, mod, this::check).run()),
@@ -3009,6 +3013,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 offer.close();
                 mod.session().accept(previous);
             });
+        }
+    }
+
+    private void loadoutClick(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        var enabled = Setting.toggle("items.loadouts.enabled", true);
+        var slot = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("loadout.slot", Long.class);
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        try {
+            context.runOnClient(c -> {
+                mod.kernel().settings().override(enabled, true);
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
+                mod.session().accept(new Facts.Chat(GameText.of("You equipped Loadout 1!"), false));
+            });
+            world.getServer().runOnServer(server -> {
+                var chest = new SimpleContainer(54);
+                var icon = new ItemStack(Items.PAPER);
+                icon.set(DataComponents.CUSTOM_NAME, Component.literal("Mining"));
+                icon.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                        Component.literal("Left-click to equip!"), Component.literal("Right-click to edit"))));
+                chest.setItem(15, icon);
+                var owner = server.getPlayerList().getPlayers().getFirst();
+                owner.closeContainer();
+                owner.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
+                        net.minecraft.world.inventory.MenuType.GENERIC_9x6, id, inventory, chest, 6) {
+                    @Override public void clicked(int index, int button, net.minecraft.world.inventory.ContainerInput input,
+                                                   Player who) {
+                        if (index == 15 && button == 0) clicks.incrementAndGet();
+                    }
+                }, Component.literal("(1/3) Loadouts")));
+            });
+            context.waitTicks(12);
+            clickSlot(context, 15, false);
+            check("one click waits for loadout confirmation", clicks.get() == 1 &&
+                    context.computeOnClient(c -> mod.session().values().get(slot).orElse(0L) == 1));
+            context.runOnClient(c -> mod.session().accept(new Facts.Chat(GameText.of("You equipped Mining!"), false)));
+            check("exact name confirms the clicked loadout",
+                    context.computeOnClient(c -> mod.session().values().get(slot).orElse(0L) == 2));
+        } finally {
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.runOnClient(c -> {
+                mod.kernel().settings().clearOverride(enabled);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(5);
         }
     }
 

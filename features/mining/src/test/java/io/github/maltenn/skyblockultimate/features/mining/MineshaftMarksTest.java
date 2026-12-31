@@ -290,7 +290,7 @@ class MineshaftMarksTest {
         assertTrue(labels().contains("1 of 2 corpses not found"));
         game.kernel().settings().set(EXIT, false);
         assertFalse(labels().contains("Exit"));
-        game.kernel().settings().set(WALLS, false);
+        game.kernel().settings().set(MARK, "name");
         assertTrue(game.services().worldShapes().shapes().stream()
                 .anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Lapis corpse") && !l.throughWalls()));
         game.kernel().settings().set(LINE, false);

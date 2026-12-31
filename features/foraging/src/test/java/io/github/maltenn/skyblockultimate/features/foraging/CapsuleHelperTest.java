@@ -52,6 +52,8 @@ class CapsuleHelperTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
                 m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.capsule"))).toList()));
         game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(CapsuleHelper.MARK, "name");
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         held = values.publish(SkyblockValues.HELD_ITEM);
@@ -197,7 +199,7 @@ class CapsuleHelperTest {
         held.set(item("MASTERFUL_CRITTER_CAPSULE", 1));
         see(5);
         chat(THROW_LINE);
-        settings.set(LABEL, false);
+        settings.set(MARK, "outline");
         assertEquals(1, marks().size());
         settings.set(COLOR, "abcdef");
         assertEquals(0xFFABCDEF, ((Shape.Outline) marks().getFirst()).argb());

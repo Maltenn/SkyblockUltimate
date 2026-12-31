@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -55,6 +56,7 @@ public final class VoidGlyphs implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle("combat.void_glyph.line", true).more();
     public static final Setting<String> GLYPH_COLOR = Setting.color("combat.void_glyph.glyph_color", "FFFF3355");
     public static final Setting<Boolean> SHOW_SKULLS = Setting.toggle("combat.void_glyph.skulls", true);
+    public static final Setting<String> SKULL_MARK = MarkStyle.seen("combat.void_glyph.skull_mark", MarkStyle.OUTLINE).onlyIf(SHOW_SKULLS);
     public static final Setting<String> SKULL_COLOR = Setting.color("combat.void_glyph.skull_color", "FFFFAA00").onlyIf(SHOW_SKULLS);
     public static final Setting<String> EXTRA_TEXTURES = Setting.text("combat.void_glyph.skull_textures", "");
     public static final Setting<Boolean> SKULL_GUESS = Setting.toggle("combat.void_glyph.skull_guess", true).more();
@@ -101,7 +103,7 @@ public final class VoidGlyphs implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private InstantSource clock;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, skullMarks;
     private Subscription watch;
     private GlyphTracker tracker;
     private GlyphTracker.Snapshot snapshot;
@@ -120,6 +122,8 @@ public final class VoidGlyphs implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        skullMarks = context.own(context.service(WorldShapes.class).add(List.of()));
+        skullMarks.style(SKULL_MARK);
         values = context.service(Values.class);
         news = TOLD.open(context);
         state = context.own(values.publish(STATE));
@@ -180,6 +184,7 @@ public final class VoidGlyphs implements Feature {
         missingSince = -1;
         nextPing = 0;
         shapes.set(List.of());
+        skullMarks.set(List.of());
         for (var value : List.of(state, count, seconds, distance, inReach, lifetime, learned, skulls, skullDistance)) {
             value.clear();
         }
@@ -311,15 +316,17 @@ public final class VoidGlyphs implements Feature {
 
         var draw = new ArrayList<Shape>();
         if (snapshot != null && !snapshot.state().equals("none")) drawGlyphs(draw, now);
+        shapes.set(draw);
+        var marks = new ArrayList<Shape>();
         if (settings.get(SHOW_SKULLS) && !live.isEmpty()) {
             int color = ColorCode.of(settings.get(SKULL_COLOR), SKULL_COLOR);
             for (var skull : live) {
                 var p = skull.position().add(0, SKULL_OFFSET, 0);
-                draw.add(new Shape.Outline(Box.around(p, .7, .7), color, false, false));
-                draw.add(new Shape.Label(p.add(0, .8, 0), "Head", color, false, true));
+                marks.add(new Shape.Outline(Box.around(p, .7, .7), color, false, false));
+                marks.add(new Shape.Label(p.add(0, .8, 0), "Head", color, false, true));
             }
         }
-        shapes.set(draw);
+        skullMarks.set(marks);
     }
 
     private void drawGlyphs(List<Shape> draw, long now) {
