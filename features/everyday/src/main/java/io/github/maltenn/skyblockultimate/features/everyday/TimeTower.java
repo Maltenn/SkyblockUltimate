@@ -209,7 +209,7 @@ public final class TimeTower implements Feature {
             if (!inMenu && settings.get(CHARGE_ALERT)) {
                 String message = "Time Tower charge ready · " + count + "/" + tower.max;
                 if (settings.get(CHAT)) alerts.chat(message);
-                else alerts.line(message, 3);
+                else alerts.asked(message, 3);
             }
         }
         long repeat = settings.get(FULL_REPEAT_MINUTES) * 60000;

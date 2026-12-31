@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 
 final class HotfCosts {
     static final String WHISPERS = "Forest Whispers";
+    /** Pays for the perks of Tiers 4 to 8. No menu or tab line with its balance is known. */
+    static final String DESERT = "Desert Whispers";
     static final String TOKEN = "Token of the Forest";
     static final String CENTER = "Center of the Forest";
 
@@ -67,6 +69,7 @@ final class HotfCosts {
             for (var step : remaining) {
                 if (step.isEmpty()) return "?";
                 Cost cost = step.get();
+                if (cost.currency().equals(DESERT)) return "?";
                 boolean token = cost.currency().equals(TOKEN);
                 long have = token ? tokens : whispers;
                 if (cost.amount() > 0 && have < 0) return "?";
@@ -84,6 +87,8 @@ final class HotfCosts {
         for (var step : steps) {
             if (step.isEmpty()) return Optional.empty();
             Cost cost = step.get();
+            // A sum is in Forest Whispers: one level of the other kind leaves it open.
+            if (cost.currency().equals(DESERT)) return Optional.empty();
             if (cost.currency().equals(WHISPERS)) {
                 if (Long.MAX_VALUE - total < cost.amount()) return Optional.empty();
                 total += cost.amount();
@@ -98,7 +103,7 @@ final class HotfCosts {
                 case 1 -> new Cost(0, WHISPERS);
                 case 2 -> new Cost(50_000, WHISPERS);
                 case 3 -> new Cost(100_000, WHISPERS);
-                // Levels four and five cost Desert Whispers, which this plan does not count.
+                // Levels four and five cost Desert Whispers, known only from the menu.
                 default -> null;
             };
         }

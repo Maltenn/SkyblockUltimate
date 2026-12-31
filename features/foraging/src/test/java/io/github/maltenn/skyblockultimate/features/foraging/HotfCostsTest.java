@@ -52,6 +52,20 @@ class HotfCostsTest {
     }
 
     @Test
+    void desertWhispersAreShownButNeverCountedAsForestOnes() {
+        var perk = HotfPerk.read("Strength Boost", List.of("Level 3/50", "Cost", "2,772 Desert Whispers"));
+        var plan = HotfCosts.plan(perk, Optional.empty());
+        assertEquals(new HotfPerk.Cost(2772, HotfCosts.DESERT), plan.next().orElseThrow());
+        assertEquals("?", plan.affordable(1_000_000, 9));
+        assertTrue(plan.nextN(1).isEmpty() && plan.toMax().isEmpty());
+        assertTrue(HotfCosts.cheapest(List.of(plan)).isEmpty());
+        assertEquals(HotfLearn.EMPTY, HotfLearn.EMPTY.observe(perk));
+        assertEquals(perk, HotfPerk.restore("Strength Boost", perk.saved()));
+        assertTrue(Hotf.hover(plan, HotfLearn.EMPTY, 1_000_000, 9, 10).toString().contains("2,772 Desert Whispers"));
+        assertEquals(100_000, plan(HotfCosts.CENTER, "Level 3/5", "Cost: 100,000 Desert Whispers").next().orElseThrow().amount());
+    }
+
+    @Test
     void fiftyLevelsForFortuneAndStrength() {
         assertEquals(50, HotfCosts.rule("Foraging Fortune").cap());
         assertEquals(50, HotfCosts.rule("Strength Boost").cap());

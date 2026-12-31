@@ -599,7 +599,8 @@ public final class Hotf implements Feature {
         List<Element> rows = new ArrayList<>();
         int left = plan.paid().isPresent() ? plan.remaining().size() : 0;
         plan.next().ifPresent(cost -> rows.add(Ui.row("Next level", cost.currency().equals(HotfCosts.TOKEN)
-                ? cost.amount() + (cost.amount() == 1 ? " token" : " tokens") : format(cost.amount()),
+                ? cost.amount() + (cost.amount() == 1 ? " token" : " tokens")
+                : format(cost.amount()) + (cost.currency().equals(HotfCosts.DESERT) ? " Desert Whispers" : ""),
                 tone(plan, balance, learned))));
         int ahead = Math.min(count, left);
         if (ahead > 1 && ahead < left) {

@@ -321,7 +321,7 @@ public final class GoldenFish implements Feature {
         session.opened = false;
         publish(now);
         if (settings.get(RECAST_WARN_SECONDS) > 0) {
-            alerts.line("Golden Fish clock reset: no lava cast for " + format(limits.recast()), 3);
+            alerts.asked("Golden Fish clock reset: no lava cast for " + format(limits.recast()), 3);
         }
         triggers.fire(Id.of("fishing.golden_lost"), Map.of("elapsed", elapsed));
         return true;

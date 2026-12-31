@@ -331,7 +331,7 @@ Read the last one before picking up anything the other side started.
 - **Said twice (#1703, 2026-12-31):** `SaidTwiceTest` in `bench` compares cards with the scoreboard, island by island. It cannot see what needs a place in the world: look at the `in_play` pictures for that.
   A made-up scoreboard has at most 15 lines.
 - **Advice and tables of December 31:** `slayer_drops.csv` (`SlayerDrops`) is the one table of slayer drops: change it there and in `docs/game/combat-slayers.md` (#1730). Price divided by XP goal ranks any
-  RNG meter; how the chosen drop adds to Magic Find is unproven. The slayer level of each single drop is not proven either (`DropOdds`); the Minecraft Wiki may not be used for it (#1732).
+  RNG meter; its bonus to the chosen drop comes from `DropOdds.meter`, never added to Magic Find ([how](docs/drop-chances.md)). The slayer level of each single drop is not proven either (`DropOdds`); the Minecraft Wiki may not be used for it (#1732).
   A crop never farmed is guessed only in `CropPace`, the Forge's idle time comes from `ForgeAdvice.idle`, storage chests of a plan from `MinionPlans.bought`.
 - **Upgrade pages (#1731, #1735, 2026-12-31):** `/sbu damage alive` ranks for a `PlayerGoal` (`DamageModel` or `LifeModel`): a new kind of step needs both answers ([how](docs/research/damage-page.md#staying-alive)).
   `/sbu fishing` searches one set for both caps ([how](docs/prices.md#fishing-caps-itemsfishing_caps)): fishing totals come from `StatReading.fishing`, alternatives that exclude each other stay together in `FishingSteps`.
