@@ -289,7 +289,7 @@ public final class SlayerLevel implements Feature {
         if (!kept.announced.add(line.type + level)) return;
         triggers.fire(Id.of("slayer.level_up"), Map.of("type", line.type, "level", (long) level));
         if (settings.get(ALERT)) {
-            alerts.line(line.word + " Slayer LVL " + level + "!", 4);
+            alerts.asked(line.word + " Slayer LVL " + level + "!", 4);
         }
     }
 
@@ -351,7 +351,7 @@ public final class SlayerLevel implements Feature {
             triggers.fire(Id.of("slayer.level_near"), Map.of("type", line.type, "level", (long) state.level(),
                     "bosses", count, "tier", (long) quest.number()));
             if (settings.get(ALERT)) {
-                alerts.line(bossLabel(count) + " to " + line.word + " LVL " + (state.level() + 1), 4);
+                alerts.asked(bossLabel(count) + " to " + line.word + " LVL " + (state.level() + 1), 4);
             }
         }
     }

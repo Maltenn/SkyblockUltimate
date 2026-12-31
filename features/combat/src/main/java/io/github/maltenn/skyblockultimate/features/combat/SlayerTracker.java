@@ -73,11 +73,13 @@ public final class SlayerTracker implements Feature {
     public static final Id TRACKER = Id.of("slayer");
     /** The coin symbol before a profit (round 5). */
     static final String COIN_ICON = Ui.COIN;
+    /** The scoreboard counts the quest already, so the card says it only when asked to (Marc, 2026-12-30). */
+    public static final Setting<Boolean> SHOW_KILLS_LEFT = Setting.toggle("combat.slayer.show_kills_left", false);
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
             Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3).onlyIf(KILLS_BY_MOB);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
-    public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
+    public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", false);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
             Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99);
     public static final Setting<Long> SPAWN_SOON_SECONDS =
@@ -210,7 +212,7 @@ public final class SlayerTracker implements Feature {
             if (up && !bossUp && beforeBoss) {
                 triggers.fire(Id.of("slayer.boss_spawned"), Map.of("boss", quest.get().boss()));
                 if (settings.get(SPAWN_ALERT)) {
-                    alerts.title("Boss spawned!", 2);
+                    alerts.toast("Boss spawned", quest.get().boss(), 3);
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }
@@ -257,7 +259,7 @@ public final class SlayerTracker implements Feature {
                 .name("hud.combat.slayer")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
-                .content(reader -> content(reader, settings.get(SPAWN_SOON_KILLS),
+                .content(reader -> content(reader, settings.get(SHOW_KILLS_LEFT), settings.get(SPAWN_SOON_KILLS),
                         settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
@@ -357,10 +359,10 @@ public final class SlayerTracker implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return content(values, SPAWN_SOON_KILLS.defaultValue(), KILLS_BY_MOB_ROWS.defaultValue());
+        return content(values, SHOW_KILLS_LEFT.defaultValue(), SPAWN_SOON_KILLS.defaultValue(), KILLS_BY_MOB_ROWS.defaultValue());
     }
 
-    static Element content(ValueReader values, long warning, long others) {
+    static Element content(ValueReader values, boolean killsLeft, long warning, long others) {
         // Tracking runs everywhere, but these islands have their own card below the sidebar.
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         if (island.equals("garden") || island.equals("dungeon")) {
@@ -387,7 +389,7 @@ public final class SlayerTracker implements Feature {
         // The rest waits for the details key.
         boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         List<Element> rows = new ArrayList<>();
-        values.get(KILLS_LEFT).filter(k -> k > 0 && (details || k <= Math.max(warning, SOON_KILLS))).ifPresent(k -> {
+        values.get(KILLS_LEFT).filter(k -> killsLeft && k > 0 && (details || k <= Math.max(warning, SOON_KILLS))).ifPresent(k -> {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));

@@ -37,8 +37,9 @@ class AreaGuideTest {
     @BeforeEach
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().settings();
+        settings.set(GuideLine.NOTIFY, true);
         values = game.kernel().services().get(Values.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.services().triggers().listen(NEW_POINT, points::add);

@@ -43,7 +43,7 @@ class FishingWarpTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
         bite = values.publish(SkyblockValues.BITE);

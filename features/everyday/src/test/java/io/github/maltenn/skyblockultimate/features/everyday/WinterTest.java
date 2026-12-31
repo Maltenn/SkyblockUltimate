@@ -35,7 +35,7 @@ class WinterTest {
 
     @BeforeEach
     void start() {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("winter.")) {

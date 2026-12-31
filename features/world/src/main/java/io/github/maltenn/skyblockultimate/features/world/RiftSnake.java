@@ -20,7 +20,7 @@ public final class RiftSnake implements Feature {
     public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "marks", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> SOLO = Setting.toggle(PREFIX + "solo", true);
-    public static final Setting<Boolean> CLEARED_LINE = Setting.toggle(PREFIX + "cleared_line", true);
+    public static final Setting<Boolean> CLEARED_LINE = Setting.toggle(PREFIX + "cleared_line", false);
     public static final Setting<Boolean> MOVING_LINE = Setting.toggle(PREFIX + "moving_line", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 8, 32);
     public static final Setting<Long> MAX_SNAKES = Setting.wholeNumber(PREFIX + "max_snakes", 3, 1, 6).onlyIf(MARKS);
@@ -175,7 +175,7 @@ public final class RiftSnake implements Feature {
         if (update.cleared() && SnakeChain.distance(e.position(), feet) <= settings.get(RANGE)) {
             long total = Math.max(s.clearedBlocks, s.broken);
             if (participating() && update.own() && settings.get(CLEARED_LINE))
-                alerts.line("Snake cleared · " + total + " blocks", 3);
+                alerts.asked("Snake cleared · " + total + " blocks", 3);
             triggers.fire(CLEARED, Map.of("blocks", total, "by_you", update.own()));
         } else if (pick && update.calm() > 0 && !nearby.isEmpty() && nearby.getFirst() == s) {
             if (settings.get(MOVING_LINE)) alerts.urgent("Snake moving", 2);

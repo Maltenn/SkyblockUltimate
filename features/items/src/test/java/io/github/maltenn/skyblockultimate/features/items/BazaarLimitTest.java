@@ -47,7 +47,7 @@ class BazaarLimitTest {
         var features = module.features().stream().filter(f -> List.of("items.bazaar_limit",
                 "items.bazaar_watch", "items.bazaar_reorder").contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> now,
-                new ModuleDescriptor(module.id(), module.dependsOn(), features));
+                new ModuleDescriptor(module.id(), module.dependsOn(), features)).showNotices();
         settings = game.kernel().settings();
         values = game.session().values();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

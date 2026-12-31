@@ -44,7 +44,7 @@ public final class BlazeDaggers implements Feature {
     public static final Setting<Boolean> VENGEANCE = Setting.toggle("combat.blaze_daggers.vengeance", true);
 
     /** Boxes in the attunement's colour: your demons here, your boss through {@link BossHighlight}. */
-    public static final Setting<Boolean> BOX = Setting.toggle("combat.blaze_daggers.box", true);
+    public static final Setting<Boolean> BOX = Setting.toggle("combat.blaze_daggers.box", false);
 
     public static final ValueKey<String> ATTUNEMENT = ValueKey.of("slayer.blaze_attunement", String.class);
     public static final ValueKey<Long> HITS_LEFT = ValueKey.of("slayer.blaze_hits_left", Long.class);

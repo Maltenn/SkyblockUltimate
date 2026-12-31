@@ -371,7 +371,7 @@ public final class ChatStyle {
         return beside(guiWidth) ? DROP : 0;
     }
 
-    /** Whether the player wants Skill XP and drill fuel over the hotbar. */
+    /** Whether the player wants XP, drill fuel, armor stacks and other small stats over the hotbar. */
     static boolean gains() {
         return setting(GAINS);
     }

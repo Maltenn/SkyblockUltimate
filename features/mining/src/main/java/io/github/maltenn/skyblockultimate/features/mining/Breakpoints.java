@@ -301,7 +301,7 @@ public final class Breakpoints implements Feature {
                 && current.count() < old.count() && current.speed().total() > old.speed().total()) {
             triggers.fire(REACHED, Map.of("block", current.name(), "ticks", current.count(),
                     "previous", old.count(), "speed", current.speed().total()));
-            if (settings.get(ALERT)) alerts.line(current.name() + " now " + tickLabel(current.count()), 2);
+            if (settings.get(ALERT)) alerts.asked(current.name() + " now " + tickLabel(current.count()), 2);
         }
     }
 

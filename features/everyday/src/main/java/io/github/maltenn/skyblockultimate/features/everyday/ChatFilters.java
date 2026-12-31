@@ -330,7 +330,7 @@ public final class ChatFilters implements Feature {
         Triggers triggers = context.service(Triggers.class);
         RouteDesk desk = new RouteDesk(context.service(InstantSource.class), (category, delivery) -> {
             if (delivery.destination().equals("action_bar")) {
-                alerts.line(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
+                alerts.asked(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
             } else {
                 alerts.toast(label(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
             }

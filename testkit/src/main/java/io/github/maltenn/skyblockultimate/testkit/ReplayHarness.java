@@ -159,6 +159,9 @@ public final class ReplayHarness {
             standard.alerts().log().listen(entry -> {
                 if (!entry.kind().equals("sound")) {
                     said.add(entry.feature() + " " + entry.kind() + ": " + entry.text());
+                    if (entry.kind().equals("card")) {
+                        alerts.add("card " + entry.text());
+                    }
                 }
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
@@ -261,6 +264,12 @@ public final class ReplayHarness {
      */
     public List<String> newsInChat() {
         return List.copyOf(newsInChat);
+    }
+
+    /** Turns small notices on, for a test that looks at the line above the hotbar. By default news is a line in chat. */
+    public ReplayHarness showNotices() {
+        kernel.settings().set(AlertCenter.CARDS, true);
+        return this;
     }
 
     /** The line a feature said last, also while the one before it is still on screen. */

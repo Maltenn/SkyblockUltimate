@@ -24,7 +24,7 @@ class CarnivalTest {
 
     @BeforeEach void setup() {
         game = ReplayHarness.withServices(folder, () -> now, f -> f.id().value().equals("everyday.carnival"),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         perk(true);
         game.services().triggers().listenAll((id, fields) -> events.add(id.value()));

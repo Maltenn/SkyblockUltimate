@@ -29,6 +29,7 @@ final class RelicMarks implements AutoCloseable {
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.style(Relics.MARK);
     }
 
     void show(String island, List<Mark> marks) {

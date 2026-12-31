@@ -34,7 +34,7 @@ public final class RiftKloon implements Feature {
     public static final Setting<Boolean> COLOR_GUIDE = Setting.toggle(PREFIX + "color_guide", true);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", true);
+    public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", false);
     static final Setting<String> DONE = Setting.text(PREFIX + "done", "");
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
@@ -202,7 +202,7 @@ public final class RiftKloon implements Feature {
         if (!added) return;
         long total = completed.size();
         if (settings.get(DONE_ALERT)) {
-            alerts.line(color.label + " terminal done · " + total + "/8", 2);
+            alerts.asked(color.label + " terminal done · " + total + "/8", 2);
             if (total == 8) alerts.notice("minecraft:observer", "All Kloon terminals done", 3.0);
         }
         triggers.fire(TERMINAL, Map.of("color", color.label, "done", total, "left", 8 - total));

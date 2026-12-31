@@ -31,7 +31,7 @@ class ComposterAwayTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.accept(new Facts.HypixelHello("PRODUCTION"));

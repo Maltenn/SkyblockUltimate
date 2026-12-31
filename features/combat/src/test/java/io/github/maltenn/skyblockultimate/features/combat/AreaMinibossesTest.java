@@ -34,6 +34,7 @@ class AreaMinibossesTest {
         game = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new ModuleDescriptor(combat.id(), combat.dependsOn(), features));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(AreaMinibosses.TIMER, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "combat_3", null));
     }

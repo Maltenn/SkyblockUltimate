@@ -246,7 +246,7 @@ public final class HuntingBox implements Feature {
         long amount = row.amount();
         if (settings.get(ALERT_READY)) {
             voice.unlessTold(scheduler, OneVoice.shardGoal(id), ShardGoals.TOLD_TICKS, () -> {
-                alerts.line(shard.name() + " ready to level", 2);
+                alerts.asked(shard.name() + " ready to level", 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             });
         }

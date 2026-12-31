@@ -49,7 +49,7 @@ class SlayerRewardsTest {
     @BeforeEach
     void start() {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));

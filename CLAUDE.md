@@ -325,6 +325,10 @@ Read the last one before picking up anything the other side started.
   progress card is `.hiddenByDefault()`; nothing repeats the scoreboard, hotbar or tab list; nothing stands over the crosshair. Count with `./gradlew :bench:cardCount`.
 - **One card under the scoreboard (#1597, 2026-12-29):** default cards share the place `hud.activity` in the order of `core/hud/CardPlaces`; news of any island is a note of the Now
   line (`everyday.now`), not a card or alert of its own. Both are drawn in the player's scoreboard style by `core/ui/board/BoardCards`: a new `BoardLook` needs its case there.
+- **Pop-ups (Marc, 2026-12-30):** `Alerts.line` follows the small notices switch like `notice`: off by default, then one gray chat line. Use the experimental `Alerts.asked` for what the
+  player turned on by name, `toast` (small card, top right) for the few moments they wait for, `title` only for what needs a hand this second. A test that reads the line calls
+  `ReplayHarness.showNotices()`. Kills left until a slayer boss and miniboss return labels are off by default.
+  Small stats above the hotbar are left out: [quiet-screen.md](docs/quiet-screen.md#pop-ups).
 - **Round 17, Marc's picks for the look (#1580, 2026-12-28):** [what Marc picked](docs/design/overhaul/feedback-round17.md). Rules for new work: a card has at most one key number
   (`Ui.key`, `Ui.keyRow`), every other value is plain or has the color of its state (`HudCardsTest`); several facts in a row are columns (`Ui.columns`, `Ui.columnNames`), not dots.
   Cards at the default spots dock (`core/hud/Dock`), so give a card a placement and leave its width to the column. A full screen of ours uses the shared bar and says `ClearsCards`.
@@ -383,6 +387,11 @@ Read the last one before picking up anything the other side started.
 
 - **The real price of a pet (#1644, 2026-12-30):** Kat's step with its materials beside the price of the finished pet, and the cheapest set of steps to the next Pet Score reward ([how](docs/prices.md#pet-upgrades-at-kat-itemskat_upgrade)).
   A search for the cheapest way to a pet is `PetRoute.Search`, and the choice of a set is `PetScorePlan`: extend those, never write a second one.
+
+- **Outline first, names rarely (Marc, 2026-12-30):** a mark in the world is an outline while in sight; a name only on what is really important. Each kind has one choice, `MarkStyle.seen` (mobs, players,
+  dungeon secrets: never through walls) or `MarkStyle.place`, handed over with `Handle.style(setting)`, and a row in `marks.tsv` for `/sbu marks`, the walkthrough by area. No more `labels` or `through_walls` switches: [marks.md](docs/marks.md).
+  Mob names keep Hypixel's own symbols: `combat.mob_types.tags` is off by default, never write a type as a word without being asked.
+  Boxes around slayer bosses, minibosses and demons are off by default too.
 
 - **What an upgrade is worth (Marc, 2026-12-30, #1649):** Missing upgrades sorts by gain per coin, not by price ([method](docs/research/upgrade-value.md)). `UpgradeWorth` in
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.

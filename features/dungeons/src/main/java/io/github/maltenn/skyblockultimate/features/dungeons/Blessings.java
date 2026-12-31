@@ -111,7 +111,7 @@ public final class Blessings implements Feature {
         triggers.fire(GAINED, Map.of("type", gain.type(), "level", (long) gain.amount(),
                 "total", (long) gain.total(), "player", gain.player(), "source", gain.source()));
         if (gain.type().equals("Time") && settings.get(ALERT_TIME)) {
-            alerts.line("Blessing of Time " + gain.amount(), 3);
+            alerts.asked("Blessing of Time " + gain.amount(), 3);
         }
     }
 

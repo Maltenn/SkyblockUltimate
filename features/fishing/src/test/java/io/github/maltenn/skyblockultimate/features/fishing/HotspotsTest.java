@@ -38,7 +38,7 @@ class HotspotsTest {
     @BeforeEach
     void start(@TempDir Path dir) {
         game = ReplayHarness.withServices(dir, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.services().setParticles(new Particles() {
             public boolean available() { return true; }
             public boolean sentAvailable() { return packets; }

@@ -45,7 +45,7 @@ class NextFloorTest {
 
     @BeforeEach
     void start(@TempDir Path folder) throws Exception {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         var catalog = ItemCatalog.parse("""
                 {"items":[{"id":"ASPECT_OF_THE_DRAGON","material":"DIAMOND_SWORD","catacombs_requirements":[
                   {"type":"DUNGEON_SKILL","dungeon_type":"CATACOMBS","level":12}]}]}

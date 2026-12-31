@@ -34,7 +34,7 @@ class RiftCraftingTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("world.rift_crafting"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only);
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only).showNotices();
         game.showEveryCard();
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }

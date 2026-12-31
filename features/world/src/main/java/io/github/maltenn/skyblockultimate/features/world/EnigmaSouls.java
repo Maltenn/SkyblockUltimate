@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -72,6 +73,8 @@ public final class EnigmaSouls implements Feature {
     public static final Setting<Boolean> VISITED_ONLY = Setting.toggle(PREFIX + "visited_only", true).more();
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 0, 0, 500);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    /** The name says what a soul needs. */
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.BOTH);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
@@ -150,6 +153,7 @@ public final class EnigmaSouls implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, s -> s.pos().orElseThrow().center(), Soul::distance, false);
         line = new LeadLine(context);

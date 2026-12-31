@@ -191,7 +191,7 @@ public final class ChatCoords implements Feature {
                 "merged", marker.senders().size() > 1, "distance", metres));
         Alerts alerts = context.service(Alerts.class);
         if (settings.get(NOTIFY)) {
-            alerts.line("Marker from " + sender + (metres < 0 ? "" : ", " + Math.round(metres) + " m"), 3);
+            alerts.asked("Marker from " + sender + (metres < 0 ? "" : ", " + Math.round(metres) + " m"), 3);
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }

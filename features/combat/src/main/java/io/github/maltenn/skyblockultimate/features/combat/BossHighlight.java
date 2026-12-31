@@ -43,7 +43,8 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> DPS = ValueKey.of("slayer.boss_dps", Long.class);
     /** Seconds until the boss dies at that rate. */
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
-    public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
+    /** No boxes around slayer mobs until the player asks for them (Marc, 2026-12-30). */
+    public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", false);
     public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555");
     /** A line from the crosshair while you can see the boss, so it never tells where a hidden one is. */
     public static final Setting<Boolean> LINE = Setting.toggle("combat.boss_highlight.line", false);

@@ -40,7 +40,7 @@ class RoomDoneNoticeTest {
         var desc = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.map"))).findFirst().orElseThrow();
         var copy = new FeatureDescriptor(desc.id(), desc.scope(), desc.rating(), desc.enabledByDefault(),
                 () -> feature, desc.settings());
-        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), Set.of(), List.of(copy)));
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), Set.of(), List.of(copy))).showNotices();
         game.services().setDungeonMaps(new DungeonMaps() {
             @Override public boolean available() { return true; }
             @Override public Optional<MapPicture> latest() { return Optional.ofNullable(picture); }

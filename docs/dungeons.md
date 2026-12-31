@@ -481,8 +481,8 @@ or boss entry. The final score also stops a scan if earlier cues were missed. Co
 
 ### Settings
 
-Under `dungeons.door_keys.`, `enabled`, `doors`, `map`, `keys`, `labels` (door text) and `guide_line`
-default on. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
+Under `dungeons.door_keys.`, `enabled`, `doors`, `map`, `keys` and `guide_line`
+default on, `mark` ([marks](marks.md)) through walls with the name. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
 (`5B8CFF`), `color_locked` (`FFB347`) and `color_key` (`C38CFF`). Invalid colours use their
 defaults. Display changes apply at the next poll.
 
@@ -1482,7 +1482,7 @@ chest opens for you, or with the run. A teammate's lever is not told to you, so 
 
 ### Settings and learning
 
-`enabled`, `placed`, `secrets`, `learn`, `hide_taken`, `locked` and `labels` default on.
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `locked` default on, `mark` ([marks](marks.md)) as an outline.
 `range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
 lists the values and triggers. Learning uses the secret chime's decisions independently during
 clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same
@@ -1725,7 +1725,7 @@ bat bodies with 100 health, or 200 under Derpy. The bats of a Spirit Sceptre hav
 
 ### Settings
 
-Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `bats`, `last_hint`,
+Under `dungeons.starred.`, `outline`, `minibosses`, `fels`, `bats`, `last_hint`,
 `hud` and `alert_miniboss` start on. The optional notice `sound` starts off.
 `range` defaults to 24 blocks (4–64) for counts, the nearest miniboss, notices and sleeping Fels.
 `danger_names` takes comma-separated exact names ignoring case. `danger_health`
@@ -2502,7 +2502,7 @@ a restart, a profile change or leaving the dungeon clears the watch and values.
 
 ### Settings
 
-Under `dungeons.livid.`, `hud`, `outline`, `label`, `mark_tag`, `hide_wrong`, `hit_timer`
+Under `dungeons.livid.`, `hud`, `outline`, `mark_tag`, `hide_wrong`, `hit_timer`
 and `alert` default on.
 The first confirmed pick and each newly matched dye give a local notice. `sound`
 adds a ping and defaults off, as does `hide_wrong_tags`. `hold_seconds` defaults to 3

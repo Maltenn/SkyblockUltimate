@@ -298,7 +298,7 @@ public final class DistanceEnchants implements Feature {
             set(keys.count, count, (long) n);
             if (n == kind.cap() && previous != n) {
                 fire(keys == PLAYERS ? "legion.cap_reached" : "bobbin.cap_reached", n, amount);
-                if (keys == PLAYERS && armed && settings.get(ALERT)) alerts.line("Legion is full", 2);
+                if (keys == PLAYERS && armed && settings.get(ALERT)) alerts.asked("Legion is full", 2);
                 armed = false;
             }
             if (keys == PLAYERS) {

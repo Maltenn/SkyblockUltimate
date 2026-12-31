@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
@@ -63,7 +64,7 @@ public final class Vanquisher implements Feature {
     public static final Setting<Boolean> NEARBY_ALERT = Setting.toggle(ID + ".nearby_alert", true);
     public static final Setting<Boolean> PARTY_ALERT = Setting.toggle(ID + ".party_alert", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen(ID + ".mark", MarkStyle.NAME);
     public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFF7768E").more();
     public static final Setting<Boolean> SHARE = Setting.toggle(ID + ".share", true);
     public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq").more();
@@ -138,6 +139,7 @@ public final class Vanquisher implements Feature {
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         context.own(this::stopWatching);
         context.own(this::save);
         state = publish(context, "state", String.class);
@@ -158,7 +160,7 @@ public final class Vanquisher implements Feature {
         // The sidebar names the new server a moment late; an old point must not be shared until then.
         context.on(ServerChanged.class, event -> reset());
         context.own(values.observe(SkyblockValues.ISLAND, id -> reset()));
-        for (Setting<?> setting : List.of(TITLE, SOUND, CHAT, NEARBY_ALERT, PARTY_ALERT, OUTLINE, LABELS,
+        for (Setting<?> setting : List.of(TITLE, SOUND, CHAT, NEARBY_ALERT, PARTY_ALERT, OUTLINE,
                 COLOR, SHARE, TOKEN, SHARE_OTHERS, SHARE_SERVER, SHARE_CHANNEL, KILLS_SINCE, HUD)) {
             context.own(settings.onChange(setting, ignored -> {
                 share = new ShareText(settings.get(TOKEN));
@@ -344,7 +346,7 @@ public final class Vanquisher implements Feature {
                     alerted.put(mob.id(), now + 30_000);
                 }
                 if (own) {
-                    if (settings.get(TITLE)) alerts.title("Vanquisher!", 3);
+                    if (settings.get(TITLE)) alerts.toast("Vanquisher", "You spawned it", 4);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
                     if (settings.get(CHAT)) {
                         offer(now);
@@ -355,7 +357,7 @@ public final class Vanquisher implements Feature {
                         else alerts.chat("Your Vanquisher spawned.");
                     }
                 } else if (settings.get(NEARBY_ALERT)) {
-                    alerts.line("Vanquisher nearby" + (d < 0 ? "" : ", " + range(d)), 3);
+                    alerts.urgent("Vanquisher nearby" + (d < 0 ? "" : ", " + range(d)), 3);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
             }
@@ -421,8 +423,7 @@ public final class Vanquisher implements Feature {
             Tracked tracked = book.tracked(mob.id());
             if (tracked == null || mob.box().isEmpty()) continue;
             boolean own = tracked.owner() == Owner.YOURS;
-            String label = settings.get(LABELS)
-                    ? (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip()) : "";
+            String label = (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip());
             Vec3 p = mob.position();
             marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
                     own ? ColorCode.of(settings.get(COLOR), COLOR) : 0xFFBB9AF7, settings.get(OUTLINE), label));
@@ -435,10 +436,8 @@ public final class Vanquisher implements Feature {
             Mark mark = marks.get(i);
             var box = bodies.get(i).box().orElseThrow();
             if (mark.outline) result.add(new Shape.Outline(box.grow(0.05), mark.color, false, false));
-            if (!mark.label.isEmpty()) {
-                Vec3 above = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
-                result.add(new Shape.Label(above, mark.label, mark.color, false, false));
-            }
+            Vec3 above = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
+            result.add(new Shape.Label(above, mark.label, mark.color, false, false));
         }
         shapes.set(result);
     }

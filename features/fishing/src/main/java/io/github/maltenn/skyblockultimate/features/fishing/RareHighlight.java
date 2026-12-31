@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -44,7 +45,7 @@ import java.util.OptionalLong;
 public final class RareHighlight implements Feature {
     private static final String PREFIX = "fishing.rare_highlight.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true).onlyIf(BOX);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.NAME).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
     public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", false);
@@ -89,6 +90,7 @@ public final class RareHighlight implements Feature {
         mobs = context.service(Mobs.class);
         clock = context.service(InstantSource.class);
         boxes = context.own(context.service(WorldShapes.class).add(List.of()));
+        boxes.style(MARK);
         nearby = context.own(values.publish(NEARBY));
         own = context.own(values.publish(OWN));
         nearest = context.own(values.publish(NEAREST));
@@ -117,7 +119,7 @@ public final class RareHighlight implements Feature {
         settings.get(OTHERS_TITLE);
         settings.get(OTHERS_SOUND);
         settings.get(DESPAWN_ALERT);
-        for (Setting<?> setting : List.of(BOX, LABEL, OTHERS, MAX, COLOR_EPIC, COLOR_LEGENDARY, COLOR_MYTHIC)) {
+        for (Setting<?> setting : List.of(BOX, OTHERS, MAX, COLOR_EPIC, COLOR_LEGENDARY, COLOR_MYTHIC)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> draw(tracker.alive(clock.instant()))));
         }
@@ -215,14 +217,12 @@ public final class RareHighlight implements Feature {
                 var box = c.box().orElseThrow().grow(.1);
                 int color = color(c);
                 shapes.add(new Shape.Outline(box, color, false, false));
-                if (settings.get(LABEL)) {
-                    Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + " · " + immune(c.immune())
-                            + (c.shield().isEmpty() ? "" : c.shield() + " · ")
-                            + (c.health().isPresent() ? health(c.health()) + " · " : "") + time(c.seconds()) + " left"
-                            + (c.own() ? "" : " · other player");
-                    shapes.add(new Shape.Label(at, text, color, false, false));
-                }
+                Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
+                String text = c.species().name() + " · " + immune(c.immune())
+                        + (c.shield().isEmpty() ? "" : c.shield() + " · ")
+                        + (c.health().isPresent() ? health(c.health()) + " · " : "") + time(c.seconds()) + " left"
+                        + (c.own() ? "" : " · other player");
+                shapes.add(new Shape.Label(at, text, color, false, false));
             }
         }
         boxes.set(shapes);

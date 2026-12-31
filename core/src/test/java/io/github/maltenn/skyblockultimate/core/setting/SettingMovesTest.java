@@ -21,7 +21,7 @@ class SettingMovesTest {
         thread.bindToCurrentThread();
         var store = new SettingsStore(thread);
         store.loadJson("{\"_version\":1" + (saved.isEmpty() ? "" : "," + saved) + "}");
-        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":3" + (expected.isEmpty() ? "" : "," + expected) + "}");
+        var wanted = JsonParser.parseString("{\"_version\":1,\"_defaults\":5" + (expected.isEmpty() ? "" : "," + expected) + "}");
         assertEquals(wanted, JsonParser.parseString(store.toJson()));
         var again = new SettingsStore(thread);
         again.loadJson(store.toJson());
@@ -60,6 +60,19 @@ class SettingMovesTest {
             "everyday.event_timers.remind.spooky_festival":true,"everyday.event_timers.remind.fishing_festival":true,
             "everyday.event_timers.remind.traveling_zoo":true,"everyday.event_timers.remind.jerrys_workshop":true,
             "everyday.event_timers.remind.season_of_jerry":true,"everyday.event_timers.remind.new_year":true""";
+
+    /** The warnings before a slayer boss and before a new egg are off by default since 2026-12-30. */
+    @Test
+    void whoSetUpAWarningKeepsIt() {
+        String soon = "\"combat.slayer.spawn_soon_kills\":10", egg = "\"world.hoppity_eggs.warn_minutes\":5";
+        for (String done : List.of("", "\"_defaults\":4,")) {
+            moves(done + soon, soon + ",\"combat.slayer.spawn_soon\":true");
+            moves(done + egg, egg + ",\"world.hoppity_eggs.warn\":true");
+            moves(done + soon + ",\"combat.slayer.spawn_soon\":false", soon + ",\"combat.slayer.spawn_soon\":false");
+        }
+        moves("\"_defaults\":5," + soon, soon);
+        moves("", "");
+    }
 
     /** Every reminder of an event is off by default since 2026-12-28. */
     @Test
@@ -488,6 +501,51 @@ class SettingMovesTest {
         now = Map.of(Id.of("fishing.clutter.enabled"), new JsonPrimitive(true));
         back = SettingMoves.backup(Map.of("performance.fishing.enabled", JsonNull.INSTANCE), now);
         assertEquals(List.of("performance.fishing.enabled"), back.lost());
+    }
+
+    /** Names and outlines through walls became one choice. Most things show an outline only since. */
+    @Test
+    void whoHadTurnedNamesOrWallsTheOtherWayKeepsThat() {
+        // What was the default anyway asks for nothing.
+        moves("\"foraging.floor_drops.label\":true,\"mining.tunnel_gems.through_walls\":false,\"garden.farm_start.through_walls\":true", "");
+        // Off already, as it is for everybody now.
+        moves("\"foraging.floor_drops.label\":false", "");
+        moves("\"combat.vanquisher.labels\":false", "\"combat.vanquisher.mark\":\"outline\"");
+        moves("\"combat.special_mobs.label\":true", "\"combat.special_mobs.mark\":\"name\"");
+        moves("\"dungeons.door_keys.labels\":false", "\"dungeons.door_keys.mark\":\"walls\"");
+        moves("\"garden.farm_start.through_walls\":false", "\"garden.farm_start.mark\":\"outline\"");
+        moves("\"mining.mineshaft_marks.through_walls\":false", "\"mining.mineshaft_marks.mark\":\"name\"");
+        moves("\"world.hoppity_eggs.through_walls\":true", "\"world.hoppity_eggs.mark\":\"walls\"");
+        moves("\"world.diana_burrows.through_walls\":true", "\"world.diana_burrows.mark\":\"both\"");
+        moves("\"mining.treasure_chests.label\":false,\"mining.treasure_chests.through_walls\":true",
+                "\"mining.treasure_chests.mark\":\"walls\"");
+    }
+
+    @Test
+    void namesStayOnceForWhoAskedForThem() {
+        moves("\"_defaults\":3,\"foraging.plants.labels\":3", "\"foraging.plants.labels\":3");
+        moves("\"_defaults\":3,\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6,\"foraging.plants.mark\":\"name\"");
+        moves("\"_defaults\":4,\"foraging.plants.labels\":6", "\"foraging.plants.labels\":6");
+        // Without the outline the name was all there was.
+        moves("\"_defaults\":3,\"dungeons.starred.outline\":false",
+                "\"dungeons.starred.outline\":false,\"dungeons.starred.mark\":\"name\"");
+        moves("\"_defaults\":3,\"dungeons.starred.outline\":false,\"dungeons.starred.labels\":false",
+                "\"dungeons.starred.outline\":false");
+        moves("\"_defaults\":4,\"everyday.jerry_marker.outline\":false", "\"everyday.jerry_marker.outline\":false");
+    }
+
+    @Test
+    void aBackupTakesBackOnlyThePartOfAMarkThatThePackChanged() {
+        JsonElement no = new JsonPrimitive(false), walls = new JsonPrimitive("walls"), both = new JsonPrimitive("both");
+        assertEquals(Map.of("world.diana_burrows.mark", new JsonPrimitive("outline")),
+                SettingMoves.pack(Map.of("world.diana_burrows.labels", no)));
+        // The player shows burrows through walls, the pack took their names away.
+        var now = Map.of(Id.of("world.diana_burrows.mark"), walls);
+        var before = new LinkedHashMap<String, JsonElement>();
+        before.put("world.diana_burrows.labels", JsonNull.INSTANCE);
+        assertEquals(both, SettingMoves.backup(before, now).values().get("world.diana_burrows.mark"));
+        before.put("world.diana_burrows.through_walls", JsonNull.INSTANCE);
+        assertEquals(JsonNull.INSTANCE, SettingMoves.backup(before, now).values().get("world.diana_burrows.mark"));
     }
 
     @Test

@@ -50,7 +50,7 @@ class SlayerBestTest {
         var ids = island.equals("combat_3") ? Set.of(SLAYER, CARD, HEADS) : Set.of(SLAYER, CARD);
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> ids.contains(f.id())).toList()));
+                module.features().stream().filter(f -> ids.contains(f.id())).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));

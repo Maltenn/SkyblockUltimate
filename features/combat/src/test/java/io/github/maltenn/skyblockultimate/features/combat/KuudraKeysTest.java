@@ -31,7 +31,7 @@ class KuudraKeysTest {
     @BeforeEach
     void setup(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.services().triggers().listen(Id.of("combat.kuudra_keys_ready"), ready::add);
