@@ -99,6 +99,8 @@ On the PC that has them:
 | 2026-12-31 | same | The activity card said "Combat 281.4M/h": one Scythe Blade (4.7M) in the first minute, times 60 | Coins until 10 minutes, then an hourly rate |
 | 2026-12-31 | same | 45,600 coins left the purse for each quest, we counted 50,000: 4,400 too much, about 700k in that session | The 4% and 5% discounts are known now |
 | 2026-12-31 | same, the `particles` lines | A Dominus swipe is drawn with `flame` alone; a Revenant spawn with `witch`, `enchant`, `entity_effect` and one `explosion_emitter`, a miniboss with `explosion` | Calm Crimson armor hides only flames now; Calm boss spawns already had them all |
+| 2026-12-31 | same evening, 18:38 to 21:14 UTC, 451 quests | A buy order for 21.3M took the coins card from −3.2M/h to −8.9M/h; Marc read it as his slayer profit | What you buy no longer counts there, and it says "Purse/h" |
+| 2026-12-31 | same | 453 Revenant Viscera crafted from the sacks (173, 173 and 107 at once) counted as drops, about 16.6M in "Combat … /h" | A craft with several ingredients is recognized in the sack message |
 
 ## For developers
 

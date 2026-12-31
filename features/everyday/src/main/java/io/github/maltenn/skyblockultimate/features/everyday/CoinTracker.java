@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -30,7 +32,8 @@ import java.util.Locale;
  * {@code coins.per_hour} and {@code coins.total}.
  *
  * <p>Moving coins to or from the bank is neither income nor spending: chat names each transfer, and the purse change
- * that belongs to it is left out ({@link BankMoves}). The session can be reset with
+ * that belongs to it is left out ({@link BankMoves}). What was bought at the Bazaar or the Auction House is left out the
+ * same way, since those coins turned into items. The session can be reset with
  * {@code /sbu tracker reset coins}. The first change after a profile switch is skipped, since it is
  * the difference between two profiles.
  */
@@ -42,8 +45,12 @@ public final class CoinTracker implements Feature {
     public static final ValueKey<Long> TOTAL = ValueKey.of("coins.total", Long.class);
     static final Id WIDGET = Id.of("everyday.coin_tracker");
     static final String NET = "net";
+    /** Paid at the Bazaar and the Auction House, less what came back: coins that turned into items. */
+    static final String BOUGHT = "bought";
+    public static final Setting<Boolean> PURCHASES = Setting.toggle("everyday.coin_tracker.purchases", false);
 
     private final BankMoves bank = new BankMoves();
+    private final BankMoves trades = new BankMoves();
     private boolean skipNext;
 
     @Override
@@ -56,17 +63,22 @@ public final class CoinTracker implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         skipNext = false;
         bank.clear();
+        trades.clear();
+        Settings settings = context.service(Settings.class);
 
         Runnable publish = () -> {
-            session.set(Math.round(tracker.session(NET)));
-            perHour.set(Math.round(tracker.perHour(NET)));
-            total.set(Math.round(tracker.total(NET)));
+            boolean all = settings.get(PURCHASES);
+            session.set(Math.round(tracker.session(NET) + (all ? 0 : tracker.session(BOUGHT))));
+            perHour.set(Math.round(tracker.perHour(NET) + (all ? 0 : tracker.perHour(BOUGHT))));
+            total.set(Math.round(tracker.total(NET) + (all ? 0 : tracker.total(BOUGHT))));
         };
         context.own(tracker.onReset(publish));
+        context.own(settings.onChange(PURCHASES, ignored -> publish.run()));
         context.on(ProfileChanged.class, e -> {
             // The first name after a warp is no switch: a purse change is never measured across connections.
             if (e.previous().isPresent()) skipNext = true;
             bank.clear();
+            trades.clear();
             publish.run();
         });
         context.on(PurseChanged.class, e -> {
@@ -76,6 +88,7 @@ public final class CoinTracker implements Feature {
             }
             if (bank.purse(e.difference(), clock.millis())) return;
             tracker.count(NET, e.difference());
+            if (trades.purse(e.difference(), clock.millis())) tracker.count(BOUGHT, -e.difference());
             publish.run();
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.MOVED, match -> {
@@ -88,6 +101,17 @@ public final class CoinTracker implements Feature {
                 publish.run();
             });
         }));
+        for (var paid : List.of(BuyPatterns.BAZAAR, BuyPatterns.AUCTION, BuyPatterns.REFUND)) {
+            context.own(context.service(ChatPatterns.class).on(context.featureId(), paid, match -> {
+                String shown = match.group("coins");
+                double coins = BankPatterns.coins(shown);
+                trades.moved(paid == BuyPatterns.REFUND ? coins : -coins, BankPatterns.slack(shown), clock.millis())
+                        .ifPresent(counted -> {
+                            tracker.count(BOUGHT, -counted);
+                            publish.run();
+                        });
+            }));
+        }
         // The rate decays while idle, so refresh it now and then.
         context.scheduler().every(100, publish);
         publish.run();
@@ -113,12 +137,12 @@ public final class CoinTracker implements Feature {
         long gained = reader.get(SESSION).orElse(0L);
         long rate = reader.get(PER_HOUR).orElse(0L);
         if (rate == 0) { // still measuring: only what is known
-            return Ui.card(Element.EMPTY, List.of(Ui.itemRow(COIN_ICON, "Session coins",
+            return Ui.card(Element.EMPTY, List.of(Ui.itemRow(COIN_ICON, "Purse gain",
                     new Span(signed(gained), (gained < 0 ? Tone.DANGER : Tone.SUCCESS).text(), true))));
         }
         return Ui.card(Element.EMPTY, List.of(
-                Ui.itemRow(COIN_ICON, "Coins/h", Ui.keySpan(Format.shortNumber(rate))),
-                Ui.row("Session coins", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));
+                Ui.itemRow(COIN_ICON, "Purse/h", Ui.keySpan(Format.shortNumber(rate))),
+                Ui.row("Purse gain", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));
     }
 
     static String signed(long value) {
