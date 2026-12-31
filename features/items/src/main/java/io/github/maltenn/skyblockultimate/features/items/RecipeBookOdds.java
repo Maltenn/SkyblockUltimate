@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.Luck;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.ItemSources.Drop;
@@ -51,6 +52,16 @@ record RecipeBookOdds(Settings settings, Values values, Trackers trackers) {
             if (!line.isEmpty()) lore.add(line);
         }
         if (luck == Luck.METER && chance < .2) lore.add("The RNG meter is not counted");
+    }
+
+    private PlayerProgress progress() { return values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE); }
+
+    /** The Slayer level a tier asks for, empty for other mobs and once the player has it. */
+    String needs(Mob mob) { return DropOdds.needs(mob.name(), progress()); }
+
+    /** For the page of a slayer boss: our tables do not say which drop asks for which level. */
+    String heldBack(Mob mob) {
+        return needs(mob).isEmpty() && DropOdds.heldBack(mob.name(), progress()) ? "Some drops need a Slayer level" : "";
     }
 
     /** What the numbers of a mob's page rest on, empty where Magic Find changes none of them. */

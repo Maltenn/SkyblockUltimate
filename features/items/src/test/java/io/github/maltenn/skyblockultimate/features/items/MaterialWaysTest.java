@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.features.items.MaterialWay.Kind;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -46,6 +47,25 @@ class MaterialWaysTest {
         assertFalse(mobs.isEmpty());
         for (var mob : mobs) if (mob.timed()) assertEquals(Math.ceil(8 / mob.yield()) / 100, mob.hours(), 1e-9);
         assertTrue(mobs.stream().anyMatch(mob -> mob.island().equals("the_end")), mobs.toString());
+    }
+
+    /** Shredded Sinew drops from Revenant Horror V alone, and that one asks for Zombie Slayer 7. */
+    @Test
+    void aSlayerTierThatIsNotOpenSaysSo() {
+        var unknown = one(slayer(Map.of()), Kind.MOB);
+        assertEquals("Revenant Horror V", unknown.name());
+        assertTrue(unknown.facts().contains("Needs Zombie Slayer 7"), unknown.toString());
+        assertTrue(unknown.open(), "nobody has seen the level");
+        assertFalse(one(slayer(Map.of("Zombie", 3)), Kind.MOB).open());
+        var open = one(slayer(Map.of("Zombie", 7)), Kind.MOB);
+        assertTrue(open.open());
+        assertEquals(unknown.facts().size() - 1, open.facts().size(), open.toString());
+    }
+
+    private static List<MaterialWay> slayer(Map<String, Integer> levels) {
+        var player = new MaterialWays.Player(false, OptionalDouble.empty(), currency -> OptionalLong.empty(), CraftedMinions.EMPTY, 24,
+                false, new PlayerProgress(Map.of(), Set.of(), levels), counter -> 0, (mob, drop) -> 1, mob -> 0, mob -> 0);
+        return new MaterialWays(NONE, new FixedPrices(), ItemSources.bundled(), player).of("SHARD_OF_THE_SHREDDED", 1, Set.of());
     }
 
     @Test

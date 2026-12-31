@@ -150,13 +150,8 @@ Found by reading the code on 2026-12-31, none of it played or tested.
 
 | Where | What goes wrong |
 | --- | --- |
-| `MinionPlans.search` (items) | Always plans without a storage chest (`new Setup(tier, "", upgrades, 0)`), though `MinionYield` can count one. With `/sbu minions 7d` full minions look worse than they need to, and nobody hears that a chest would pay. Leaving minions for a week or more was asked [this month](https://hypixel.net/threads/offline-help-v2.6187629/) |
-| The same planner | The Inferno Minion is left out and the page does not say so. In that thread it is the first answer for large budgets |
 | `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
-| The same odds | Drops that need a slayer level carry no such note: the catalogue has no field for it. A new player may be told a chance they do not have. Not checked on screen |
-| `CropRanking.defaultRate` (garden) | Crops never farmed get a flat pace, also in the coin order, whatever your Farming Fortune is. They are marked `~`, but they can stand first |
-| `ForgeAdvice` (mining) | Ranks by coins per hour of the job. Who looks in twice a day loses the hours between, so short jobs rank too high. The one line for a long run helps only in part |
-| `SlayerTierWorth` (combat) | Says nothing before 10 bosses of your own. By our guide Revenant V loses money below about 145 Magic Find without the meter, which is what a new player should hear first |
+| The same odds | The log and the recipe book say from which tier a slayer drop comes and that Tier V needs Slayer 7 (#1732). The level of each single drop is still missing: our tables do not have it |
 
 ## Watch, do not build yet
 

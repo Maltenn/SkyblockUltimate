@@ -43,6 +43,21 @@ on. They count at the Magic Find of today, another reason for "about". Two mobs 
 told apart, so nothing is said there. Seen live yet: no (playtest step `hub.drop_odds`, that a mob dies with the name of the
 drop table).
 
+## What a slayer drop asks for (#1732)
+
+A chance is no use to a player who cannot have the drop yet. Our drop tables prove the lowest tier of each drop, and
+[the guide](game/guides/slayers.md) that Tier V needs Slayer level 7 in every line but the Vampire's.
+
+| Where | What it says |
+| --- | --- |
+| Collection log, on a slot | `From Tier V, needs Zombie Slayer 7`, or `From Tier IV, may need a Slayer level` |
+| Pinned drop | `Needs Zombie Slayer 7` in place of the chance, once your level is known and too low |
+| Recipe book, a boss | `Needs Zombie Slayer 7`; else `Some drops need a Slayer level` |
+| Where to get the materials of your [shopping list](prices.md) | The same; a tier you have not opened stands under **Not yet** |
+
+It goes away when your level has it (`skyblock.progress`, read from Maddox's menu and chat). **Which level a single drop asks for is in no
+table of ours**, so the lines say "may". The Fandom wiki has them (CC BY-SA, column LVL Req); the Minecraft Wiki may not be used.
+
 ## For developers
 
 - `api.skyblock.DropOdds` is the one place for the formula, the rules in the table above and the words. A page that shows a drop

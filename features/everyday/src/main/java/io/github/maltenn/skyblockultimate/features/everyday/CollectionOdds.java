@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.Luck;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionCatalog.Mob;
@@ -24,6 +25,19 @@ public final class CollectionOdds {
         this.settings = settings;
         this.trackers = trackers;
     }
+
+    /** What a slot says for the pointer: what the drop asks for, then {@link #lines}. */
+    public List<String> all(String key) {
+        String from = CollectionCatalog.bundled().slot(key).map(this::from).orElse("");
+        if (from.isEmpty()) return lines(key);
+        var all = new ArrayList<String>(List.of(from));
+        all.addAll(lines(key));
+        return all;
+    }
+
+    private PlayerProgress progress() { return values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE); }
+
+    private String from(Slot slot) { return DropOdds.from(slot.item().mobs().stream().map(Mob::name).toList(), progress()); }
 
     /** Lines for a slot of {@link CollectionView}, by {@code <source id>/<item id>}. Empty where nothing honest can be said. */
     public List<String> lines(String key) {
@@ -52,6 +66,11 @@ public final class CollectionOdds {
 
     /** {@code 1 in 195}, with the player's Magic Find where it counts and is known. */
     String rate(Slot slot) {
+        var mobs = slot.item().mobs();
+        // A chance the player does not have yet is no chance.
+        if (!mobs.isEmpty() && mobs.stream().allMatch(mob -> DropOdds.locked(mob.name(), progress()))) {
+            return DropOdds.needs(mobs.getFirst().name(), progress());
+        }
         var find = values.get(MagicFind.TOTAL);
         if (find.isPresent() && settings.get(DropOdds.SHOWN) && known(lucks(slot))) {
             return "About " + DropOdds.range(lowest(slot.item().mobs()), highest(slot.item().mobs()), find.get());

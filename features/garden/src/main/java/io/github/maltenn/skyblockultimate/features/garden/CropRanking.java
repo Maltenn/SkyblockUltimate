@@ -22,6 +22,12 @@ final class CropRanking {
 
     static List<Pick> rank(Map<String, Long> counts, Map<String, Long> rates, String mode, int lookahead,
                            boolean includeEstimated) {
+        return rank(counts, rates, mode, lookahead, includeEstimated, CropPace.FLAT);
+    }
+
+    /** @param pace how fast a crop is that has no rate yet */
+    static List<Pick> rank(Map<String, Long> counts, Map<String, Long> rates, String mode, int lookahead,
+                           boolean includeEstimated, CropPace pace) {
         List<Pick> picks = new ArrayList<>();
         for (var entry : MilestoneTable.CROPS.entrySet()) {
             String crop = entry.getKey();
@@ -36,7 +42,7 @@ final class CropRanking {
                 continue;
             }
             if (estimated) {
-                rate = defaultRate(table);
+                rate = pace.guess(crop);
             }
             int tier = table.progress(count).tier();
             int target = Math.min(MilestoneTable.MAX, tier + lookahead);

@@ -169,6 +169,56 @@ class ForgeAdviceTest {
         assertEquals(List.of(), game.errors());
     }
 
+    /**
+     * Mithril: 100k in 6 hours. Titanium: 170k in 12. By the clock Mithril is ahead (16.7k/h against 14.2k/h), but a player
+     * who looks in twice a day leaves each job lying for about 6 hours: 8.3k/h against 9.4k/h.
+     */
+    @Test
+    void aShortJobWaitsForThePlayer(@TempDir Path folder) throws InterruptedException {
+        var now = new Instant[] {Instant.parse("2026-12-14T12:00:00Z")};
+        var game = ReplayHarness.withServices(folder, () -> now[0], new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        Values values = game.kernel().services().get(Values.class);
+        for (int i = 0; i < 2000 && game.kernel().services().get(Recipes.class).size() == 0; i++) {
+            game.ticks(1);
+            Thread.sleep(5);
+        }
+        game.prices().bazaar("ENCHANTED_MITHRIL", 1, 1).bazaar("ENCHANTED_TITANIUM", 1, 1);
+        for (var product : java.util.Map.of("REFINED_MITHRIL", 101_300, "REFINED_TITANIUM", 172_200).entrySet()) {
+            game.prices().bazaar(product.getKey(), 2e6, product.getValue()).bazaarBook(product.getKey(),
+                    new BazaarBook(List.of(), List.of(), 20_000, 10, Instant.EPOCH));
+        }
+        game.warp("mini1A", MiningTab.DWARVEN_MINES, "Apple", ID);
+        tab(game, "1) EMPTY");
+        assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
+        values.publish(HudWidget.EXPANDED).set(true);
+        assertTrue(MiningTest.plain(Forge.content(values)).contains("Taken out after: about 6h"), MiningTest.plain(Forge.content(values)));
+        // Somebody who stands beside the Forge takes each job out within minutes.
+        for (int i = 0; i < 3; i++) {
+            tab(game, "1) Refined Umber: 1h");
+            now[0] = now[0].plusSeconds(3600);
+            tab(game, "1) Refined Umber: Ready!");
+            now[0] = now[0].plusSeconds(300);
+            tab(game, "1) EMPTY");
+        }
+        assertEquals(Optional.of("Refined Mithril"), values.get(Forge.BEST));
+        assertTrue(MiningTest.plain(Forge.content(values)).contains("Taken out after: about 5m"), MiningTest.plain(Forge.content(values)));
+        // The habit is remembered, and a warp in between changes nothing.
+        game.warp("mini2B", "hub", "Apple", ID);
+        assertEquals(Optional.of("Refined Mithril"), values.get(Forge.BEST));
+        // Jobs that end while the player is away: from the end of the job, not from the late alert.
+        for (int i = 0; i < 4; i++) {
+            game.warp("mini3C", MiningTab.DWARVEN_MINES, "Apple", ID);
+            tab(game, "1) Refined Umber: 1h");
+            game.warp("mini4D", "hub", "Apple", ID);
+            now[0] = now[0].plusSeconds(10 * 3600);
+            game.warp("mini3C", MiningTab.DWARVEN_MINES, "Apple", ID);
+            tab(game, "1) Refined Umber: Ready!");
+            tab(game, "1) EMPTY");
+        }
+        assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
+        assertEquals(List.of(), game.errors());
+    }
+
     private static void tab(ReplayHarness game, String... rows) {
         var all = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", "Forges:"));
         for (String row : rows) all.add(" " + row);
