@@ -18,8 +18,10 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -28,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -113,6 +116,9 @@ public final class CollectionLog implements Feature {
     private ValuePublisher<CollectionPins> pinned;
     /** What decided which pins show, so they are only worked out again when that changed. */
     private Context place;
+    /** Another kill or another Magic Find changes the chances of the pins. */
+    private boolean pinsOld;
+    private CollectionOdds odds;
     private ValuePublisher<Long> filled, size;
     private boolean betweenProfiles;
     /** What waits for its turn: also over an island change, on the same profile. */
@@ -158,6 +164,11 @@ public final class CollectionLog implements Feature {
         settings.get(CHAT);
         trackers = context.service(Trackers.class);
         tracker = trackers.tracker(Id.of("collection_log"));
+        odds = new CollectionOdds(values, settings, trackers);
+        MagicFind.READING.join(context);
+        context.own(values.observe(MagicFind.TOTAL, ignored -> pinsOld = true));
+        context.own(settings.onChange(DropOdds.SHOWN, ignored -> pinsOld = true));
+        context.on(KillCredited.class, ignored -> pinsOld = true);
         view = context.own(values.publish(CollectionView.VIEW));
         banner = context.own(values.publish(CollectionBanner.VIEW));
         pinned = context.own(values.publish(CollectionPins.VIEW));
@@ -313,13 +324,14 @@ public final class CollectionLog implements Feature {
     /** Pinned drops of this place, floor or slayer; one that can come from anywhere always shows. */
     private void pins(Context now) {
         place = now;
+        pinsOld = false;
         var pins = new ArrayList<CollectionPins.Pin>();
         for (String key : book.pins()) {
             catalog.slot(key).filter(s -> !s.source().where().any() || score(s.source().where(), now) > 0).ifPresent(s -> {
                 long since = book.kills(s.source().id()) - book.slot(key).map(CollectionBook.Entry::lastKc).orElse(0L);
                 pins.add(new CollectionPins.Pin(s.item().id(), s.item().name(),
                         s.source().count().map(CollectionCatalog.Count::label).orElse(""), Math.max(0, since),
-                        s.item().oneIn().orElse(0L)));
+                        odds.rate(s), book.slot(key).isPresent() ? -1 : odds.byNow(s)));
             });
         }
         if (pins.isEmpty()) pinned.clear();
@@ -580,7 +592,7 @@ public final class CollectionLog implements Feature {
         if (shown != null ? now >= bannerUntil : settling <= 0 && !queue.isEmpty()) next(true);
         if (!betweenProfiles && !book.pins().isEmpty()) {
             var here = context(Optional.empty(), now);
-            if (!here.equals(place)) pins(here);
+            if (pinsOld || !here.equals(place)) pins(here);
         }
         if (now > bookPendingUntil) bookWithoutName();
     }

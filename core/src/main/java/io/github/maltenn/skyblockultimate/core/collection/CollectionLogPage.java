@@ -95,6 +95,10 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     private final TabRow tabs = adopt(new TabRow("Tab", List.of(), 0, this::openTab).noStop()
             .tints(i -> full(i) ? ThemeTokens.SUCCESS : null));
     private java.util.function.Consumer<String> pin = key -> {};
+    private java.util.function.Function<String, List<String>> odds = key -> List.of();
+    /** Of the slot below the pointer: worked out once, not every frame. */
+    private String oddsKey = "";
+    private List<String> oddsLines = List.of();
     private Model shown = Model.EMPTY;
     private int tab;
     private int source;
@@ -133,6 +137,20 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
         pin = value;
     }
 
+    /** What a slot's rate means for this player, by its key, for the tooltip. */
+    public void odds(java.util.function.Function<String, List<String>> value) {
+        odds = value;
+        oddsKey = "";
+    }
+
+    private List<String> odds(String key) {
+        if (!oddsKey.equals(key)) {
+            oddsKey = key;
+            oddsLines = key.isEmpty() ? List.of() : odds.apply(key);
+        }
+        return oddsLines;
+    }
+
     public Memory memory() {
         return new Memory(tab, source);
     }
@@ -141,6 +159,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
     public void refresh() {
         Model next = model.get();
         shown = next == null ? Model.EMPTY : next;
+        oddsKey = "";
         tab = Math.clamp(tab, 0, Math.max(0, shown.tabs().size() - 1));
         source = Math.clamp(source, 0, Math.max(0, sources().size() - 1));
         tabs.tabs(shown.tabs().stream().map(Tab::name).toList());
@@ -626,7 +645,10 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     private void tooltip(DrawList out, UiContext ctx, Theme theme) {
         int index = hoveredSlot();
-        if (index < 0) return;
+        if (index < 0) {
+            oddsKey = "";
+            return;
+        }
         Slot slot = slots().get(index);
         var lines = new ArrayList<String>();
         if (!query.isBlank()) lines.add(sourceOf(slot));
@@ -647,6 +669,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
             }
             lines.add(rate);
         }
+        lines.addAll(odds(slot.key()));
         if (!slot.key().isEmpty()) lines.add(slot.pinned() ? "Click to unpin" : "Click to pin to your HUD");
         float w = textWidth(slot.name(), TextStyle.MEDIUM);
         for (String line : lines) w = Math.max(w, textWidth(line, TextStyle.CAPTION));

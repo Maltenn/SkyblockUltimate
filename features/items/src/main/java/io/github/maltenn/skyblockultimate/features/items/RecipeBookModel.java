@@ -306,7 +306,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         for (int i = start; i < Math.min(start + PAGE, size); i++) {
             if (i < from.size()) {
                 var lore = new ArrayList<String>();
-                chance(from.get(i).drop(), lore);
+                details.odds().chance(index.sources.mobs.get(from.get(i).mob()), from.get(i).drop(), lore, false);
                 mob(i - start, RecipeBookSearch.mob(from.get(i).mob()), lore);
             } else {
                 var cost = trades.get(i - from.size()).cost();
@@ -321,24 +321,18 @@ final class RecipeBookModel implements ClientMenus.Model {
         for (int i = start; i < Math.min(start + PAGE, mob.drops().size()); i++) {
             var drop = mob.drops().get(i);
             var lore = new ArrayList<String>();
-            chance(drop, lore);
-            double worth = details.worth(drop);
+            details.odds().chance(mob, drop, lore, true);
+            double worth = details.worth(mob, drop);
             if (worth > 0) lore.add("~" + Format.coins(worth) + " coins per kill");
             item(i - start, drop.key(), drop.count(), lore, openable(drop.key()));
         }
-        double total = mob.drops().stream().mapToDouble(d -> Math.max(0, details.worth(d))).sum();
+        double total = mob.drops().stream().mapToDouble(d -> Math.max(0, details.worth(mob, d))).sum();
         var lore = about(mob);
         if (total > 0) lore.add("~" + Format.coins(total) + " coins per kill");
+        String basis = details.odds().basis(mob);
+        if (!basis.isEmpty()) lore.add(basis);
         items.add(new MenuItem(48, icon(mob), Optional.empty(), 1, mob.name(), lore));
         return Math.max(1, Math.ceilDiv(mob.drops().size(), PAGE));
-    }
-
-    private static void chance(ItemSources.Drop drop, List<String> lore) {
-        if (!drop.chance().isEmpty()) lore.add(drop.chance());
-        if (drop.count() > 1) lore.add("Amount " + drop.count());
-        drop.perKill().ifPresent(p -> {
-            if (p > 0 && p < 0.5) lore.add("About 1 in " + Format.shortNumber(Math.round(1 / p)));
-        });
     }
 
     private static List<String> about(ItemSources.Mob mob) {

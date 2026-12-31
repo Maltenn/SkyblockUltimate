@@ -101,11 +101,15 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
                 .map(need -> Long.parseLong(need.substring(NEEDS_HOTM.length()).replaceFirst("\\D.*", "")) <= tier).orElse(true);
     }
 
-    /** What a drop is worth per kill before Magic Find, negative if unknown. */
-    double worth(ItemSources.Drop drop) {
+    RecipeBookOdds odds() {
+        return new RecipeBookOdds(settings, values, trackers);
+    }
+
+    /** What a drop is worth per kill, with the player's Magic Find where that is known, negative if unknown. */
+    double worth(ItemSources.Mob mob, ItemSources.Drop drop) {
         var chance = drop.perKill();
         double price = prices.worthOf(drop.key()).orElse(-1);
-        return chance.isEmpty() || price < 0 ? -1 : chance.getAsDouble() * drop.count() * price;
+        return chance.isEmpty() || price < 0 ? -1 : chance.getAsDouble() * odds().factor(mob, drop) * drop.count() * price;
     }
 
     // Check the selected row's immediate ingredients only. A cheaper alternative must not count.

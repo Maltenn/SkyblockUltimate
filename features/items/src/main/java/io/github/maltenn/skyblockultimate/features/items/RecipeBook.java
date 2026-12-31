@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
@@ -42,6 +43,7 @@ public final class RecipeBook implements Feature {
     @Override public void activate(FeatureContext context) {
         var triggers = context.service(Triggers.class);
         context.own((Subscription) this::close);
+        MagicFind.READING.join(context);
         context.own(triggers.listen(OPEN, fields -> {
             if (screen != null || !context.gameContext().onSkyblock()) return;
             var request = RecipeBookCommand.run(fields.getOrDefault("query", "").toString());

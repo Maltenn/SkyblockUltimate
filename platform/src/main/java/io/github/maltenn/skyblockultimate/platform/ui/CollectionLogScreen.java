@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage;
 import io.github.maltenn.skyblockultimate.core.collection.LogIcons;
@@ -15,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionLog;
+import io.github.maltenn.skyblockultimate.features.everyday.CollectionOdds;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
@@ -50,6 +53,8 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         this.values = values;
         this.page = new CollectionLogPage(() -> model(values.get(CollectionView.VIEW).orElse(null)), memory);
         if (query != null && !query.isBlank()) page.setQuery(query.strip());
+        var services = host.kernel().services();
+        page.odds(new CollectionOdds(values, services.get(Settings.class), services.get(Trackers.class))::lines);
         page.onPin(slot -> host.kernel().services().get(Triggers.class).fire(CollectionLog.EDIT,
                 java.util.Map.of("action", "pin", "slot", slot)));
         Clipboard clipboard = new Clipboard() {

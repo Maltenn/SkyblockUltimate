@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
@@ -240,6 +241,36 @@ class RecipeBookModelTest {
         menu.click(51, 0);
         assertEquals("Sources", menu.title());
         assertTrue(viewed.isEmpty());
+    }
+
+    @Test void theChancesOfAMobWithThePlayersMagicFind() {
+        game.prices().name("SORROW", "Sorrow").bazaar("SORROW", 1_000_000, 1_000_000).name("SCYTHE_BLADE", "Scythe Blade");
+        details = new RecipeBookDetails(recipes, game.prices(), details.costs(), settings, game.session().values(), match -> false,
+                game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class));
+        open("ghost");
+        assertTrue(slot(48).lore().contains("Open your stats once for your own chances"), slot(48).lore().toString());
+        assertEquals(List.of("0.4%", "About 1 in 250", "~4k coins per kill"), slot(find("Sorrow")).lore());
+        settings.set(MagicFind.YOURS, 150.0);
+        // The feature is on, so what is typed in is what counts.
+        assertEquals(150, game.session().values().get(MagicFind.TOTAL).orElseThrow());
+        open("ghost");
+        assertTrue(slot(48).lore().contains("With your 150 Magic Find"), slot(48).lore().toString());
+        assertEquals(List.of("About 1 in 100 with your 150 Magic Find", "Base 0.4%, 1 in 250", "50% after 69 kills, 90% after 230",
+                "+25 Magic Find saves about 9 kills", "~10k coins per kill"), slot(find("Sorrow")).lore());
+        open("revenant horror v");
+        assertEquals("The RNG meter is not counted", slot(find("Scythe Blade")).lore().getLast());
+        open("ashfang");
+        assertTrue(menu.items().stream().anyMatch(i -> i.lore().contains("Magic Find does not help here")));
+        settings.set(io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.SHOWN, false);
+        open("ghost");
+        assertEquals(List.of("0.4%", "About 1 in 250", "~4k coins per kill"), slot(find("Sorrow")).lore());
+    }
+
+    @Test void theTimeAtThePlayersOwnPace() {
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        assertEquals(0, io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.pace(trackers, "Ghost"));
+        for (int i = 0; i < 9; i++) trackers.tracker(Id.of("mob_kills")).add("ghost", 1);
+        assertEquals(0, io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.pace(trackers, "Ghost"), "too few");
     }
 
     @Test void mobsAreFoundByNameAndHaveTheirOwnFilter() {
