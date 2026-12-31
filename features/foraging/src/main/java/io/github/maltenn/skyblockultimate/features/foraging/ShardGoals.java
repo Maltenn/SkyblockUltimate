@@ -343,7 +343,7 @@ public final class ShardGoals implements Feature, ModCommands.Command {
     private void reached(GoalPlan.Row row) {
         String name = row.goal().name();
         if (settings.get(REACHED)) {
-            alerts.line(row.goal().max() ? "Enough " + name + " to max" : name + " goal reached", 3);
+            alerts.asked(row.goal().max() ? "Enough " + name + " to max" : name + " goal reached", 3);
             voice.tell(OneVoice.shardGoal(row.goal().id()));
         }
         triggers.fire(Id.of("foraging.goal_reached"),

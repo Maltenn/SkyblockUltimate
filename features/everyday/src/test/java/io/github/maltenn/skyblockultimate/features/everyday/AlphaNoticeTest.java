@@ -24,7 +24,7 @@ class AlphaNoticeTest {
     @BeforeEach void start(@TempDir Path folder) {
         AlphaNotice.resetForTests();
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.services().triggers().listen(AlphaNotice.ENTERED, fields -> environments.add(fields.get("environment")));
     }
 

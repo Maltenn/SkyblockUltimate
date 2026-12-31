@@ -41,7 +41,7 @@ class GoblinsTest {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                         m.features().stream().filter(f -> List.of("mining.goblins", "mining.events")
-                                .contains(f.id().value())).toList())).toArray(ModuleDescriptor[]::new));
+                                .contains(f.id().value())).toList())).toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }

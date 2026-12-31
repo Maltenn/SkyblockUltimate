@@ -165,7 +165,7 @@ public final class Winter implements Feature {
         showCard();
         if (rose) {
             triggers.fire(Id.of("winter.wave"), Map.of("wave", d.wave()));
-            if (settings.get(WAVE_ALERT)) alerts.line("Wave " + d.wave(), 2);
+            if (settings.get(WAVE_ALERT)) alerts.asked("Wave " + d.wave(), 2);
         }
     }
 

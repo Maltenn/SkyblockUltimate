@@ -761,7 +761,7 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
 
 ### Superior Dragon (#558, `combat.superior_dragon`)
 
-In the Dragon's Nest, a Superior gets a **SUPERIOR DRAGON** title, a bell and a rare sound
+In the Dragon's Nest, a Superior gets a small **Superior Dragon** card at the top right, a bell and a rare sound
 six ticks apart and, with `chat` on, a local summary such as “Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown”.
 Hover the line for the number of dragons since your previous Superior and your Superior
 count and percentage. Compare that share with the usual roughly 4% chance.
@@ -1797,7 +1797,7 @@ Only a spawn message resets them. If the count reaches 401 without one, the row 
 disappear until the next spawn message. Check `/pity` for the server count if the tracker missed kills.
 
 - Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
-- A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
+- A special spawn gets a small card at the top right and a rare bell by default (`combat.zealots.spawn_alert`).
   Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
 - The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye`, `since_special` and
   `specials_spawned`. Rates need a minute of activity and exclude gaps over three minutes.
@@ -1828,7 +1828,7 @@ doesn't reset that row again. Warp out and back to check the remaining counts.
 ### Area minibosses (`combat.area_minibosses`)
 
 Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist and Millennia-Aged Blaze: an outline in plain sight, and
-where one died the seconds until the next (**Golden Ghoul ~5s**, then **any moment**). The first to return has the outline's
+with `timer` (off by default since 2026-12-30, Marc wants no such labels) the seconds until the next where one died (**Golden Ghoul ~5s**, then **any moment**). The first to return has the outline's
 colour, the others are grey, at most five within 48 blocks. A place where one stands has no label.
 
 - **Quiet** until you have a slayer quest or killed one yourself in the last five minutes. A warp stops all clocks.
@@ -2476,7 +2476,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   The rest (boss health, average time from quest start to kill, profit per hour, last drop, RNG meter, slayer level)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
-- A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
+- A small card at the top right and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
 - **Tier V wolf** (Hypixel 0.28): the Packmaster Soul counts as Sven tier V everywhere: quest,
   minibosses (Follower Soul, Primal Soul), 100,000 coins, 1,500 XP, kill records and the collection
   log. The menu suggests a tier V only from that line's level 7. Which name the sidebar shows is not
@@ -3278,9 +3278,10 @@ Portal particles can be reduced with [the particle filter](performance.md#partic
 
 #### Boss spawn warning (#219)
 
-Before the fight, **Spawn in** shows estimated kills and time left as they become available.
-The first threshold reached gives one small line per quest. Under `combat.slayer`,
-`spawn_soon` defaults to on, `spawn_soon_percent` to 85 (50–99), `spawn_soon_seconds` to 10
+Everything here is off until the player turns it on (Marc, 2026-12-30: the scoreboard counts the quest already).
+`show_kills_left` puts **Boss in** with the estimated kills and time on the card for the last five kills, with the details
+key always. With `spawn_soon` the first threshold reached gives one small line per quest. Under `combat.slayer`,
+`spawn_soon` defaults to off, `spawn_soon_percent` to 85 (50–99), `spawn_soon_seconds` to 10
 and `spawn_soon_kills` to 2. Set seconds or kills to 0 to disable that threshold. A full bar or
 a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
 
@@ -3298,7 +3299,7 @@ a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
 
 ##### Kills left by mob (#248)
 
-With `combat.slayer.kills_by_mob` on (default), the same row can show **Spawn in ~6 Revenant · ~24s**.
+With `combat.slayer.kills_by_mob` on (default), that row can show **Boss in ~6 Revenant · ~24s**.
 It turns warning-coloured at the kill threshold. One hint lists up to `kills_by_mob_rows` other
 mobs (default 1, range 0–3). Turning per-mob estimates off restores the sidebar mean and XP pace.
 
@@ -4779,7 +4780,7 @@ Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A s
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
 Open Hitman slots suppress it, and so do slots [worked out as full](prices.md#hitman-slots-after-the-last-look): one line said so already.
 In a dungeon run, Kuudra or a slayer boss fight neither this line nor `all_out` comes, also not afterwards; the trigger does. Missing slot data gives no assurance of cover. The last spawn
-of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
+of each meal has no replacement warning. Set `card`, `warn` (off), `warn_minutes` (3, range 1–15)
 and `warn_sound` (off). `all_out` (off) adds one line when the last of the six eggs has come out.
 
 **Missed eggs.** The profile keeps what became of each egg of this Hunt: found, missed, or not sure. Sure means that the game ran on this

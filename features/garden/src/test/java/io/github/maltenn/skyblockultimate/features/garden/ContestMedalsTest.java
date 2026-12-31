@@ -31,7 +31,7 @@ class ContestMedalsTest {
     private static final Setting<Boolean> ENABLED = Setting.toggle("garden.contest_medals.enabled", true);
 
     @BeforeEach void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         settings = game.kernel().settings();

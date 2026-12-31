@@ -37,7 +37,7 @@ class HollowsLocationsTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         harness = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = harness.kernel().services().get(Values.class);
         harness.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }

@@ -66,13 +66,13 @@ public final class DungeonCallouts implements Feature {
         context.own(chat.on(me, BLOOD_SPAWNED, m -> {
             triggers.fire(Id.of("dungeon.blood_spawned"), Map.of());
             if (settings.get(BLOOD)) {
-                alerts.line("Blood spawned", 3);
+                alerts.asked("Blood spawned", 3);
             }
         }));
         context.own(chat.on(me, BLOOD_DONE, m -> {
             triggers.fire(Id.of("dungeon.blood_done"), Map.of());
             if (settings.get(BLOOD)) {
-                alerts.line("Blood done", 3);
+                alerts.asked("Blood done", 3);
             }
         }));
         context.own(chat.on(me, PUZZLE_FAIL, m -> {
@@ -92,7 +92,7 @@ public final class DungeonCallouts implements Feature {
     private static void key(String key, String player, Settings settings, Alerts alerts, Triggers triggers) {
         triggers.fire(Id.of("dungeon.key"), Map.of("key", key, "player", player));
         if (settings.get(KEYS)) {
-            alerts.line(key + " Key picked up", 3);
+            alerts.asked(key + " Key picked up", 3);
         }
     }
 }

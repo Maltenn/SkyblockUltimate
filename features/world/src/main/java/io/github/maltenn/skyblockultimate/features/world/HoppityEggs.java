@@ -26,7 +26,7 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> PET_LINE = Setting.toggle(PREFIX + "pet_line", false);
     public static final Setting<Boolean> LOCATOR = Setting.toggle(PREFIX + "locator", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
-    public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
+    public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", false);
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more().onlyIf(WARN);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
@@ -531,14 +531,14 @@ public final class HoppityEggs implements Feature {
                 // In a run or boss fight nobody can look for it, and afterwards it is gone.
                 if (settings.get(WARN) && !fighting) {
                     var alerts = context.service(Alerts.class);
-                    alerts.line(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
+                    alerts.asked(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
                     if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
                 fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
             }
         }
         if (total == EggMeal.values().length && lastOut >= 0 && lastOut < total && settings.get(ALL_OUT) && !fighting)
-            context.service(Alerts.class).line("All " + total + " eggs are out", 4);
+            context.service(Alerts.class).asked("All " + total + " eggs are out", 4);
         lastOut = total;
         number(ready, total);
         number(waste, replacement == clock.end() ? 0 : replacement - clock.now());

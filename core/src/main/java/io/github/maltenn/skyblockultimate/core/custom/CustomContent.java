@@ -716,7 +716,7 @@ public final class CustomContent {
         rule.title().ifPresent(t -> alerts.title(t.render(lookup), seconds));
         rule.chat().ifPresent(t -> say(rule.name(), t.render(lookup)));
         rule.soundChoice().ifPresent(sound);
-        rule.line().ifPresent(t -> alerts.line(t.render(lookup), seconds));
+        rule.line().ifPresent(t -> alerts.asked(t.render(lookup), seconds));
         rule.toast().ifPresent(t -> {
             String heading = look.heading().map(h -> h.render(lookup)).filter(h -> !h.isBlank()).orElse(rule.name());
             String text = t.render(lookup);

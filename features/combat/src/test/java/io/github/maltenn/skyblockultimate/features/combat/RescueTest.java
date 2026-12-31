@@ -40,7 +40,7 @@ class RescueTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("combat.rescue"))).toList());
-        game = ReplayHarness.withServices(folder, () -> now, only);
+        game = ReplayHarness.withServices(folder, () -> now, only).showNotices();
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.services().setPlayerPosition(new PlayerPosition() {

@@ -4599,6 +4599,7 @@
           "title": "Area minibosses",
           "where": "Crypts, or The End for Extremists",
           "todo": [
+            "Turn on Area minibosses: Time until the next one",
             "Kill a Golden Ghoul or Voidling Extremist and stay",
             "Do it three times at one place, then walk to the next",
             "Leave the island and come back"
@@ -10884,6 +10885,7 @@
             "Decay countdown matches the real losses",
             "Full and dropping alerts fire once",
             "Ferocity bonus shows the buff only",
+            "No small number pops up above the hotbar",
             "Note Fervor and Hollow symbols and lore lines"
           ],
           "features": [

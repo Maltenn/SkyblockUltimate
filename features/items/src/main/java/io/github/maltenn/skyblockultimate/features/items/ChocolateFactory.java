@@ -305,7 +305,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         if (first != null && first == r.buyNow() && announced.add(first.target()) && !quiet) {
             triggers.fire(Id.of("items.chocolate_upgrade_affordable"), Map.of("upgrade", first.target(),
                     "cost", first.cost(), "gain", first.gain(), "payback", first.payback()));
-            if (open == null && settings.get(NOTIFY)) alerts.line("Can afford " + first.target() + " · /cf", 3);
+            if (open == null && settings.get(NOTIFY)) alerts.asked("Can afford " + first.target() + " · /cf", 3);
         }
         var p = plan.reading().prestige();
         if (r.ready() && prestiges.add(p.level()) && !quiet)
