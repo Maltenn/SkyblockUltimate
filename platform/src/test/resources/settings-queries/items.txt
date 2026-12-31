@@ -134,10 +134,13 @@ inferno minion profit > items.inferno_minion
 hide recipe book > items.inventory_tidy
 arrow keys to turn pages > items.page_keys
 next page in auction house > items.page_keys
+frequently used pets > items.frequent_pets
+equip pet with one click > items.frequent_pets
 remove green book button > items.inventory_tidy
 hide 2x2 crafting grid > items.inventory_tidy
 wardrobe numbers > items.wardrobe
 loadout numbers > items.loadouts
+last equipped loadout > items.loadouts
 favorite armor sets > items.wardrobe
 which loadout am i wearing > items.loadouts
 why are items dark in my inventory > items.menu_focus

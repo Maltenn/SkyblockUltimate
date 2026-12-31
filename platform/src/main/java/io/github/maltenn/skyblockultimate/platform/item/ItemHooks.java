@@ -68,6 +68,8 @@ public final class ItemHooks {
     private static final Id COST = Id.of("drawing.slot_marks");
     /** Three characters then cover about two thirds of the item's width and leave its picture readable. */
     private static final float CORNER_SCALE = 0.75f;
+    /** Whole screen pixels at every even GUI scale. */
+    private static final float SMALL_SCALE = 0.5f;
     private static final int BAR_ROWS = 4;
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static ItemHooks installed;
@@ -748,14 +750,15 @@ public final class ItemHooks {
             // count there, so ours then goes top left.
             // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
             SlotTextFit fit = SlotTextFit.of(text, font::width);
-            float left = main.left() ? x : x + 17 - fit.width(font::width);
-            float top = main.top() ? y : y + 18 - bottom - font.lineHeight * fit.scale();
-            if (fit.scale() == 1f) {
+            float scale = decoration.small() ? Math.min(SMALL_SCALE, fit.scale()) : fit.scale();
+            float left = main.left() ? x : x + 17 - font.width(fit.text()) * scale;
+            float top = main.top() ? y : y + 18 - bottom - font.lineHeight * scale;
+            if (scale == 1f) {
                 graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(left, top);
-                graphics.pose().scale(fit.scale(), fit.scale());
+                graphics.pose().scale(scale, scale);
                 graphics.text(font, fit.text(), 0, 0, color, true);
                 graphics.pose().popMatrix();
             }

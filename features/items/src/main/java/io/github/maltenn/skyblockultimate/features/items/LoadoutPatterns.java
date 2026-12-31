@@ -20,7 +20,7 @@ final class LoadoutPatterns {
     /** Source: SkyHanni LoadoutApi.kt, SBO LoadoutKeybinds.kt; OBSERVED */
     static final TextPattern LOCKED = TextPattern.anchored("menu.loadout.locked", "Loadout ",
             "Loadout " + NUMBER + " Locked", "Loadout 19 Locked", "Loadout 12 Locked");
-    /** Source: SkyHanni LoadoutApi.kt, 2026-12-14-menus.jsonl.gz; OBSERVED */
+    /** Source: silent recordings 2026-12-30; VERIFIED even on the last equipped icon (patch 0.28). */
     static final TextPattern EQUIP = TextPattern.anchored("menu.loadout.equip_hint", "equip",
             "Left-click to equip!", "Left-click to equip!");
     /** Source: 2026-12-14-menus.jsonl.gz (tick 12364, every loadout icon); VERIFIED */

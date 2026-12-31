@@ -95,6 +95,8 @@ Run the sections you touched here, and leave the full run to the pull request. N
 **A new check** goes into the section it belongs to, or into a new `Section` with a rough time in seconds (it only
 balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
 
+- An item a check needs in the inventory goes in on the server too (`FarmKeysGameTest.give`). One that only the client knows is gone
+  as soon as the server sends the inventory again.
 - **Wait for a state, not for a time.** `waitTicks(5)` is five drawn frames: 80 ms on a PC, over a second on a busy
   runner. Loop until the screen, card or value is there, with an upper limit. For "drawn just now" use `Pace.recent(ms)`,
   which allows for the frame time of this machine.

@@ -472,7 +472,7 @@ Design consequences:
 3. **Nothing hidden is revealed.** Capture does not expose invisible entities or data the vanilla
    client would not show, unless Hypixel itself sends it for display.
 4. **Every feature carries a rules rating** in its metadata (`safe`, `grey`, with a reason). `grey`
-   features are off by default, labelled in the settings screen, and can be removed for everyone at
+   features are off by default (one named exception: `RulesRating.mayStartOn`), labelled in the settings screen, and can be removed for everyone at
    once.
 5. **Remote kill switch** (§7.3) so that a rule change can be answered in minutes without a
    release.

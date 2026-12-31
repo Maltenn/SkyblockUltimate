@@ -684,7 +684,7 @@ final class TooltipGameTest {
      * Head skins are Hypixel's and are not in the repository: {@code -PsbuHeads=<file>} names a local
      * properties file with texture values, else the head is the game's default one.
      */
-    private static ItemStack head(String key, ItemStack stack) {
+    static ItemStack head(String key, ItemStack stack) {
         String file = System.getProperty("sbu.gametest.heads");
         if (file == null) {
             return stack;

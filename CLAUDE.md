@@ -215,6 +215,9 @@ Read the last one before picking up anything the other side started.
 - **One feature off no longer breaks another (#1419, 2026-12-27):** 30 cases fixed, [list](docs/audits/2026-12-27/r23-switched-off.md). A value or trigger that a second feature uses comes from a
   `SharedReading` every reader joins; what its owner says goes through the experimental `SharedListener`, silent while the owner is off. Test a new reader with the owner switched off.
 
+- **Pets menu (Marc, 2026-12-30):** pets carry a small level and no letters; `items.frequent_pets` lists the 5 most used pets, one click summons one. It is GREY and on by default, by Marc's word for this one feature only
+  ([how](docs/prices.md#most-used-pets-itemsfrequent_pets)). A row of our panel that clicks a menu slot is the experimental `PanelPart.press`; a small mark on an icon is `SlotDecoration.small`.
+
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
   `ColorRef.withOpacity`. A tour part for a feature stays out of the style codes and the launcher.
@@ -408,6 +411,11 @@ Read the last one before picking up anything the other side started.
   Minion planner: `/sbu minions` ([how](docs/prices.md#minion-planner-sbu-minions)). What a minion makes comes only from `MinionYield` and `minion_facts.tsv` (`tools/recipes/build_minion_facts.py`, a source per row); a changed drop must match `minion_wiki_check.tsv` or be explained.
   Clean out: `/sbu clean` gives everything owned one verdict with its reason ([how](docs/prices.md#clean-out-itemsclean_out)). `CleanRules` holds the order, a doubt goes to "Your call" and never into the total, a new reason to keep goes into `CleanReserved`.
   A feature that joins `SackCounts.READING` or `EquipmentReading.READING` is also named in the reader lists of `CraftStepsTest`, `NpcShopProfitTest`, `SlotMarksGameTest` and `EquipmentTest`. `-PsbuCritique` with `-PsbuPages=dyes,earned` takes only those pages.
+
+- **Feature round 3 (2026-12-31, #1712 to #1714):** your drop chances: the recipe book and the collection log show each chance with the player's Magic Find, in kills and time (`everyday.drop_odds`, [how](docs/drop-chances.md)).
+  A page that shows a chance asks the experimental `DropOdds`, never multiplies by Magic Find itself, and claims no progress where an RNG meter decides. Magic Find comes from `MagicFind.READING`, own kills by mob from the tracker `mob_kills`.
+  Buying skill levels: `/sbu skill alchemy 50`, `/sbu skill carpentry 30` ([how](docs/prices.md#buying-skill-levels-sbu-skill-alchemy-50)). What a whole day's amount costs or brings comes from `SkillMarket`: never multiply the first Bazaar price by thousands.
+  Crafts that pay: `/sbu recipe @profit` ([how](docs/prices.md#crafts-that-pay)). Never rank by an Auction House price as a sale: our data has listings there, no sales. What opens a recipe comes from `CraftNeeds` (`tools/recipes/build_craft_needs.py`).
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
