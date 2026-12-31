@@ -58,6 +58,7 @@ class AlphaSeparationTest {
     }
 
     @Test void sameIdResumesIndependentCollectionLogsAndEarlyDrops() {
+        game.forgetProfiles(true); // what comes before an id nobody knows yet
         join("PRODUCTION");
         chat("Profile ID: " + ID);
         drop(2);

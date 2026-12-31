@@ -6,6 +6,9 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -23,6 +26,7 @@ import java.util.Map;
 public final class SkillReading implements Feature {
     public static final SharedReading<SkillReading> READING = new SharedReading<>(SkillReading::new);
     static final Id LEVELS = Id.of("skill_levels");
+    private static final String WIDGET = "Skills";
 
     private SkillBook book;
     private SkillXpGained last;
@@ -43,12 +47,18 @@ public final class SkillReading implements Feature {
             for (var item : menu.items()) SkillXp.menu(item).ifPresent(book::read);
             publish();
         }));
-        context.on(TabWidgetChanged.class, e -> e.widget().filter(widget -> widget.name().equals("Skills")).ifPresent(widget -> {
-            for (String line : widget.lines()) SkillXp.tab(line).ifPresent(book::read);
-            publish();
-        }));
+        context.on(TabWidgetChanged.class, e -> e.widget().filter(widget -> widget.name().equals(WIDGET)).ifPresent(this::tab));
+        // The tab list comes before the id of a new profile and does not repeat itself.
+        SkyblockState state = context.service(SkyblockState.class);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored ->
+                state.tabList().widget(WIDGET).ifPresentOrElse(this::tab, this::publish))));
         context.scheduler().every(100, this::publish);
         publish(); // what an earlier session or island already read
+    }
+
+    private void tab(TabWidget widget) {
+        for (String line : widget.lines()) SkillXp.tab(line).ifPresent(book::read);
+        publish();
     }
 
     /** Counts a gain once, whoever hears of it first: the skill tracker needs it in the book before it goes on. */
