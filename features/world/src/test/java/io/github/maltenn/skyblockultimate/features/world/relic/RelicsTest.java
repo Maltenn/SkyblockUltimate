@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -96,6 +98,35 @@ class RelicsTest {
         walk(beside(1, 100));
         assertTrue(shapes().isEmpty());
         assertTrue(game.said().isEmpty(), game.said().toString());
+    }
+
+    @Test
+    void pickingSoulsStartsTheGuide() {
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        doing.pick(Optional.of(Activity.FISHING));
+        walk(beside(1, 100));
+        assertFalse(card());
+        doing.pick(Optional.of(Activity.SOULS));
+        walk(beside(1, 100));
+        assertTrue(card());
+        assertEquals(1, count(Shape.Beam.class));
+    }
+
+    @Test
+    void oneRelicOnTheWayIsNoHuntButTwoAreAndSoIsTheCommand() {
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        for (int i = 0; i < 5; i++) doing.did(Activity.COMBAT, .5);
+        walk(beside(9, 1));
+        chat("+10,000 Coins! (1/28 Relics)");
+        assertEquals(Optional.of(Activity.COMBAT), doing.now());
+        walk(beside(10, 1));
+        chat("+10,000 Coins! (2/28 Relics)");
+        assertEquals(Optional.of(Activity.SOULS), doing.now());
+        doing.pick(Optional.of(Activity.FISHING));
+        game.services().modCommands().run("relics");
+        assertEquals(Optional.of(Activity.SOULS), doing.now());
     }
 
     @Test

@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public final class GuideLineOrder implements GuideLines {
     /** A jump or a step beside known ground is no end of the way. */
@@ -27,6 +28,7 @@ public final class GuideLineOrder implements GuideLines {
     private final Set<Id> busy = new HashSet<>();
     private Entry leader;
     private Subscription patience;
+    private Predicate<Id> shown = owner -> true;
 
     public GuideLineOrder(ClientThread thread, CallbackGuard guard, Scheduler scheduler) {
         this.thread = thread;
@@ -53,6 +55,20 @@ public final class GuideLineOrder implements GuideLines {
         return leader != null && leader.rank.compareTo(rank) < 0;
     }
 
+    /** From which rank on a guide rests with its feature. Above are dangers, and what the player asked for just now. */
+    private static final Rank RESTS = Rank.STARTED;
+
+    /**
+     * Which features may lead while the player is busy with something. Those that may not wait, as they do for another
+     * guide. Call again whenever the answer may have changed.
+     */
+    public void setShown(Predicate<Id> next) {
+        thread.check("GuideLines.setShown");
+        shown = Objects.requireNonNull(next);
+        if (leader != null && leader.rests()) leader(null);
+        else tell();
+    }
+
     /** The feature whose line it is now, for live captures. */
     public Optional<Id> leading() {
         return leader == null ? Optional.empty() : Optional.of(leader.owner);
@@ -63,6 +79,10 @@ public final class GuideLineOrder implements GuideLines {
         patience = null;
         if (leader == next) return;
         leader = next;
+        tell();
+    }
+
+    private void tell() {
         // Whoever is called may take the line itself, so each is looked at anew.
         for (Entry entry : List.copyOf(entries)) {
             boolean waits = entry.waits();
@@ -89,7 +109,11 @@ public final class GuideLineOrder implements GuideLines {
         @Override
         public boolean waits() {
             thread.check("GuideLines.waits");
-            return leader != null && !leader.owner.equals(owner) && leader.rank.compareTo(rank) <= 0;
+            return rests() || leader != null && !leader.owner.equals(owner) && leader.rank.compareTo(rank) <= 0;
+        }
+
+        boolean rests() {
+            return rank.compareTo(RESTS) >= 0 && !shown.test(owner);
         }
 
         @Override

@@ -8272,7 +8272,10 @@ With `world.walked_paths` off nothing is held.
 #### One line at a time
 
 At most one guide draws a line along the ground, whichever module it is from. The others keep marks, cards, counts, values and alerts,
-ask for no ways, and draw their line again by themselves when the first one ends. There is nothing to set.
+ask for no ways, and draw their line again by themselves when the first one ends.
+
+A guide of something you are not doing rests altogether, whatever its rank, and gives the line away
+([What you are doing](everyday.md#what-you-are-doing-everydayactivity)).
 
 **Who goes first**, from the top (`GuideLines.Rank` in the api):
 

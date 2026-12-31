@@ -354,6 +354,10 @@ Read the last one before picking up anything the other side started.
   the lines under the map say what everybody does (`TeamJobs`), ways to secrets go through walls with a Dungeonbreaker, and chest lines of strangers are hidden unless really rare. The first recorded run, alone on F5,
   is what the fixes rest on; no party run is recorded yet. New facts about a teammate go into those lines, not on a card: [dungeons.md](docs/dungeons.md#speedrun-roles-dungeonsroles).
 
+- **What the player is doing (Marc, 2026-12-30, #1660):** `everyday.activity` works it out from actions, never from the island alone; key **B** or `/sbu doing` picks it
+  ([how](docs/everyday.md#what-you-are-doing-everydayactivity)). **A route shows nothing before the first real action or the player's pick** (Marc: "it shouldn't give me that until I click on my first
+  hive"). Every new feature that leads from place to place, or marks places, gets a line in `core/doing/ActivityTable`; a sign only it hears goes through the experimental `api.skyblock.Doing`.
+
 - **Dungeon marks on the live server (Marc, 2026-12-30):** the Livid finder and starred mobs were on, but knew nothing: name tags now begin with private-use icons (`\p{Co}`) and carry a colored
   icon or a `BOSS` line, and a red Livid changes no block. Rules: a pattern for a name tag allows icons before a star or name, the color of a tag is the color of its word, a state that can hold
   from the start is read once as it is and never only from its changes, and a tag feature is proven in `RealRunTest`, not with a made-up tag.
@@ -453,7 +457,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 502 steps in 13 areas, 65 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 503 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
