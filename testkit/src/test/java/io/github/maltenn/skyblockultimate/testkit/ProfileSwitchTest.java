@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.testkit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -51,5 +52,23 @@ class ProfileSwitchTest {
         assertEquals(105, coins.total("net"));
         assertEquals(Optional.empty(), coins.label("last"));
         assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void aRestartKnowsTheIdFromTheName() {
+        var first = ReplayHarness.withServices(folder, () -> Instant.EPOCH);
+        first.warp("mini1A", "hub", "Apple", APPLE);
+        first.accept(new Facts.Connection(false));
+        first.services().flush();
+
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH);
+        Tracker coins = game.services().trackers().tracker(Id.of("coins"));
+        arrive(game, "Apple");
+        coins.add("net", 7);
+        game.warp("mini3A", "hub", "Apple", APPLE);
+        assertEquals(7, coins.total("net"));
+        game.forgetProfiles(true);
+        arrive(game, "Apple");
+        assertEquals(Optional.empty(), game.session().values().get(SkyblockValues.PROFILE_ID));
     }
 }

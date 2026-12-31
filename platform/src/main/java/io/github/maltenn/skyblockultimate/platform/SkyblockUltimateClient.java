@@ -439,6 +439,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.textRewrites().account(Minecraft.getInstance().getUser().getProfileId());
         services.account(Minecraft.getInstance().getUser().getProfileId());
         session.profileKeys(services::profileKey);
+        session.profileMemory(services::profileId, services::profileId);
         // Some launchers and mods change the account while the game runs.
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> services.account(client.getUser().getProfileId()));

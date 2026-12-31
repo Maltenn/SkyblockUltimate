@@ -5882,7 +5882,8 @@ gone ones for 90 days. No menu titles and no player names are kept, so a trade n
   in it, no dungeon, Kuudra run or slayer boss, not the Rift, and not everything vanished at once;
 - a menu that keeps items on pages or in sets was open meanwhile (wardrobe, loadouts, equipment, Accessory Bag, Pets, Kat, stash): then it is
   taken to be in there, and nothing is said;
-- a page or chest was closed too fast to be read: then it is taken to be in there until that place is seen again.
+- a page or chest was closed too fast to be read: then it is taken to be in there until that place is seen again. After two such menus nobody
+  knows which one took it, so a look at one of them proves nothing. All of this also holds over a warp and before the profile is known.
 
 One sighting anywhere takes it all back. An item that was equipped, put on display or used up without a menu says "last seen … with you".
 

@@ -209,6 +209,9 @@ public final class SlayerProfit implements Feature {
         kept = MEMORY.open(context, fresh -> {
             kept = fresh;
             reset();
+            // The new profile's quest stands in the sidebar before its id is known.
+            if (values.get(SlayerTracker.XP_CURRENT).isPresent()) kept.ended = null;
+            sync();
             publish();
         });
         context.own(values.observe(SlayerTracker.BOSS, boss -> {

@@ -77,6 +77,8 @@ final class StatReading {
     private final PlayerPosition player;
     private Map<Integer, SkyblockItem> worn = Map.of();
     private State state;
+    /** The pet that is out, as far as anybody said since the warp. */
+    private String named;
     private int out;
 
     StatReading(FeatureContext context) {
@@ -86,6 +88,8 @@ final class StatReading {
         state = STATES.open(context);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             state = STATES.of(values);
+            // It can come before the profile is known, and comes no second time.
+            if (named != null) pet(named);
             // The hand can be known before the id, and says nothing again until it changes.
             values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
         }));
@@ -147,6 +151,7 @@ final class StatReading {
 
     /** Another pet changes nearly every stat. */
     private void pet(String name) {
+        named = name;
         if (name.equals(state.pet)) return;
         if (state.pet != null) state.look = null;
         state.pet = name;

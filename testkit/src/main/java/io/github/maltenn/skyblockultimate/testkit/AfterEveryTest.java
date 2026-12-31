@@ -171,8 +171,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
     }
 
     private static void otherProfile(ReplayHarness game) {
+        game.forgetProfiles(true);
         game.scene().again().stream().filter(fact -> !Scene.namesProfile(fact)).forEach(game::accept);
         game.ticks(RESET_TICKS);
+        game.forgetProfiles(false);
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Tomato"), false));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 0f0f0f0f-1111-4222-8333-444455556666"), false));
         game.ticks(SETTLE_TICKS);

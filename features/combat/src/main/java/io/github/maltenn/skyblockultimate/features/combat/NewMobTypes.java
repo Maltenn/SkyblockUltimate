@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.XpTasks;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -65,6 +66,7 @@ public final class NewMobTypes implements Feature {
     /** Profiles that were reminded since the game started. */
     private static final AcrossWarps<Set<String>> TOLD = new AcrossWarps<>(HashSet::new);
 
+    private static final String SKILLS = "Skills";
     private final TitleMatch title = new TitleMatch(NewMobTypePatterns.MENU);
     private final TypeBook book = new TypeBook();
     private Values values;
@@ -107,9 +109,7 @@ public final class NewMobTypes implements Feature {
         }));
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
         context.on(TabWidgetChanged.class, event -> {
-            if (event.name().equalsIgnoreCase("Skills")) {
-                event.widget().ifPresent(w -> w.lines().forEach(line -> skill(GuidePatterns.TAB_SKILL, line)));
-            }
+            if (event.name().equalsIgnoreCase(SKILLS)) event.widget().ifPresent(this::skills);
         });
         context.on(KillCredited.class, this::killed);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), GuidePatterns.NPC, said -> {
@@ -127,6 +127,7 @@ public final class NewMobTypes implements Feature {
             tracker.label("types").ifPresent(book::load);
             counted();
             state.menu().ifPresent(this::read);
+            state.tabList().widget(SKILLS).ifPresent(this::skills);
         }
         publish();
         arrived();
@@ -164,6 +165,10 @@ public final class NewMobTypes implements Feature {
         } catch (NumberFormatException damaged) {
             return 0;
         }
+    }
+
+    private void skills(TabWidget widget) {
+        widget.lines().forEach(line -> skill(GuidePatterns.TAB_SKILL, line));
     }
 
     private void skill(TextPattern pattern, String text) {

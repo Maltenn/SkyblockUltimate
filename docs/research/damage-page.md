@@ -28,7 +28,7 @@ than for another, and why "with your purse" is worked out for all steps together
 | Essence shop perks | The shops | Left out |
 | Skills | The skill menu | Taken as 0 |
 
-The page names the one thing to open that improves the numbers most. The stats menu is not read in a dungeon (every stat is raised there) or with a
+The page names the one thing to open that improves the numbers most. The stats menu is not read in a dungeon (every stat is raised there), in the Rift (it has stats of its own) or with a
 Terminator in the hand (it divides Crit Chance by four).
 
 ## Decisions

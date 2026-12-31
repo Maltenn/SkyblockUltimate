@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
@@ -91,6 +92,9 @@ public final class PetCheck implements Feature {
         STATE.open(context);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SlayerQuestPatterns.STARTED,
                 line -> begin("Slayer", "")));
+        context.on(PetReading.class, pet -> {
+            if (!pet.dismissed() && !pet.name().isEmpty()) STATE.of(values).owned.out(pet.name());
+        });
         settings = context.service(Settings.class);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), PetPatterns.AUTOPET,
                 line -> STATE.of(values).swaps.swapped(line.group("name"), clock.millis())));

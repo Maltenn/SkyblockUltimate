@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -69,6 +70,16 @@ public final class LostItems implements Feature, LostSearch.Source {
     /** An NPC that pays at least this share takes nothing away. */
     private static final double FAIR = 0.5;
     private static final int MOST_KNOWN = 600;
+    private static final int MOST_EARLY = 20;
+
+    /** Where an item may have gone without anybody seeing it. A warp right after a menu must not forget it. */
+    private static final class Unsure {
+        /** Menus that keep items and were open since everything was last where it belongs. */
+        private String kept = "";
+        private String swallowed = "";
+    }
+
+    private static final Kept<Unsure> UNSURE = new Kept<>(Unsure::new);
 
     /** What an item is, worked out once for each stack. */
     private record Known(String print, String id, String name, long worth, boolean valuable) {
@@ -117,9 +128,9 @@ public final class LostItems implements Feature, LostSearch.Source {
     /** When the inventory was last looked at. */
     private long looked;
     private Visit visit;
-    /** Menus that keep items and were open since everything was last where it belongs. */
-    private String kept = "";
-    private String swallowed = "";
+    private Unsure unsure;
+    /** Chat lines from before the profile was known, a moment after every warp. */
+    private final List<Runnable> early = new ArrayList<>();
     /** What the game said about items that are about to be missed. */
     private final Map<String, Why> reasons = new HashMap<>();
     private Set<String> offer = Set.of();
@@ -137,6 +148,7 @@ public final class LostItems implements Feature, LostSearch.Source {
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         chest = OpenChest.of(values);
+        unsure = UNSURE.open(context);
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) identify(null);
         });
@@ -173,19 +185,18 @@ public final class LostItems implements Feature, LostSearch.Source {
         });
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::read));
         var chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), NpcSalePatterns.SOLD, this::sold));
-        context.own(chat.on(context.featureId(), NpcSalePatterns.BUYBACK, line -> {
-            if (ledger == null) return;
+        context.own(chat.on(context.featureId(), NpcSalePatterns.SOLD, line -> onceKnown(() -> sold(line))));
+        context.own(chat.on(context.featureId(), NpcSalePatterns.BUYBACK, line -> onceKnown(() -> {
             ledger.boughtBack(line.group("item").strip(), line.number("amount"));
             save();
-        }));
+        })));
         context.own(chat.on(context.featureId(), TradePatterns.COMPLETED, line -> {
             offer.forEach(print -> reasons.put(print, Why.TRADED));
             offer = Set.of();
         }));
         context.own(chat.on(context.featureId(), TradePatterns.CANCELLED, line -> offer = Set.of()));
-        context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, this::auctioned));
-        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, this::auctioned));
+        context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, line -> onceKnown(() -> auctioned(line))));
+        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, line -> onceKnown(() -> auctioned(line))));
         context.scheduler().every(20, this::check);
         context.own(this::save);
     }
@@ -212,9 +223,13 @@ public final class LostItems implements Feature, LostSearch.Source {
         missing.clear();
         left.clear();
         offer = Set.of();
-        kept = swallowed = "";
+        unsure = UNSURE.of(values);
         dirty = true;
-        if (id != null) ledger = LostLedger.load(tracker.label(ITEMS).orElse(""), tracker.label(SALES).orElse(""), clock.millis());
+        if (id == null) return;
+        ledger = LostLedger.load(tracker.label(ITEMS).orElse(""), tracker.label(SALES).orElse(""), clock.millis());
+        var waiting = List.copyOf(early);
+        early.clear();
+        waiting.forEach(Runnable::run);
     }
 
     private void save() {
@@ -223,11 +238,18 @@ public final class LostItems implements Feature, LostSearch.Source {
         tracker.setLabel(SALES, ledger.sales());
     }
 
+    /** Now, or when somebody knows whose items they are. */
+    private void onceKnown(Runnable line) {
+        if (ledger != null) line.run();
+        else if (early.size() < MOST_EARLY) early.add(line);
+    }
+
     /** The Rift has an inventory and storage of its own, and nothing there is for sale here. */
     private boolean here() {
-        String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
-        return ledger != null && !island.isEmpty() && !island.equals("the_rift");
+        return ledger != null && values.get(SkyblockValues.ISLAND).isPresent() && !rift();
     }
+
+    private boolean rift() { return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("the_rift"::equals).isPresent(); }
 
     private Known known(SkyblockItem item) {
         var what = known.get(item);
@@ -358,7 +380,8 @@ public final class LostItems implements Feature, LostSearch.Source {
     private void finish() {
         var seen = visit;
         visit = null;
-        if (seen == null || !here()) return;
+        // Before the profile is known it can hold something already, only nobody can look it up.
+        if (seen == null || !here() && (ledger != null || rift())) return;
         long now = clock.millis();
         if (seen.role == Role.UNREAD) {
             seen.role = role(seen, seen.menu);
@@ -366,14 +389,14 @@ public final class LostItems implements Feature, LostSearch.Source {
             if (seen.place.isEmpty() && seen.menu.type().equals("storage_chest")) seen.place = LostPlace.CHEST_UNREAD;
         }
         // An empty vault looks like one that still loads.
-        boolean sure = seen.role == Role.PROVES && seen.whole && now - seen.since >= LOOKED
+        boolean sure = ledger != null && seen.role == Role.PROVES && seen.whole && now - seen.since >= LOOKED
                 && !(seen.menu.items().isEmpty() && StoragePatterns.VAULT.compiled().matcher(seen.menu.title()).matches());
         if (sure) {
             for (var item : ledger.in(seen.place)) if (!seen.prints.contains(item.print())) left.putIfAbsent(item.print(), now);
         } else if (!seen.place.isEmpty()) {
-            kept = seen.place;
+            unsure.kept = LostPlace.either(unsure.kept, seen.place);
         }
-        LostPlace.swallows(seen.menu).filter(place -> seen.place.isEmpty()).ifPresent(place -> swallowed = place);
+        LostPlace.swallows(seen.menu).filter(place -> seen.place.isEmpty()).ifPresent(place -> unsure.swallowed = place);
         save();
     }
 
@@ -405,7 +428,7 @@ public final class LostItems implements Feature, LostSearch.Source {
         moved(now);
         if (!gone.isEmpty()) miss(gone, here, now);
         if (missing.isEmpty() && left.isEmpty()) {
-            kept = swallowed = "";
+            unsure.kept = unsure.swallowed = "";
             reasons.clear();
             looked = now;
         }
@@ -419,8 +442,8 @@ public final class LostItems implements Feature, LostSearch.Source {
         var gone = ledger.all().stream().filter(item -> item.there() && now - left.getOrDefault(item.print(), now) >= LOOKED).toList();
         left.values().removeIf(since -> now - since >= LOOKED);
         for (var item : unexplained(gone, now)) {
-            if (kept.isEmpty()) ledger.gone(item.print(), Why.UNSEEN, item.place(), item.seen(), now);
-            else ledger.put(item.print(), kept, now);
+            if (unsure.kept.isEmpty()) ledger.gone(item.print(), Why.UNSEEN, item.place(), item.seen(), now);
+            else ledger.put(item.print(), unsure.kept, now);
         }
     }
 
@@ -451,15 +474,15 @@ public final class LostItems implements Feature, LostSearch.Source {
     /** @param here how many of the remembered items are still with the player */
     private void miss(List<LostItem> gone, int here, long now) {
         var open = unexplained(gone, now);
-        boolean other = here == 0 && open.size() >= OTHER_INVENTORY && kept.isEmpty();
+        boolean other = here == 0 && open.size() >= OTHER_INVENTORY && unsure.kept.isEmpty();
         for (var item : open) {
             long since = missing.computeIfAbsent(item.print(), id -> now);
             if (now - since < MISSED) continue;
-            if (!kept.isEmpty()) {
+            if (!unsure.kept.isEmpty()) {
                 missing.remove(item.print());
-                ledger.put(item.print(), kept, now);
+                ledger.put(item.print(), unsure.kept, now);
             } else if (!other) {
-                end(item, Why.UNSEEN, swallowed.isEmpty() ? LostPlace.CARRIED : swallowed, since);
+                end(item, Why.UNSEEN, unsure.swallowed.isEmpty() ? LostPlace.CARRIED : unsure.swallowed, since);
             }
         }
     }
@@ -472,7 +495,6 @@ public final class LostItems implements Feature, LostSearch.Source {
     // What the game says
 
     private void sold(TextMatch line) {
-        if (ledger == null) return;
         String name = line.group("item").strip();
         long amount = line.number("amount"), coins = line.number("coins"), now = clock.millis();
         var own = amount == 1 ? ledger.carried(name) : Optional.<Long>empty();
@@ -487,7 +509,6 @@ public final class LostItems implements Feature, LostSearch.Source {
     }
 
     private void auctioned(TextMatch line) {
-        if (ledger == null) return;
         ledger.auctioned(line.group("item").strip(), line.number("coins"), clock.millis());
         save();
     }

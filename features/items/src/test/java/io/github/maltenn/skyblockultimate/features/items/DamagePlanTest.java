@@ -403,6 +403,25 @@ class DamagePlanTest {
     }
 
     @Test
+    void everyStepCanBeToldApart() {
+        prices.bazaar("FUMING_POTATO_BOOK", 1.3e6, 1.2e6).bazaar("RECOMBOBULATOR_3000", 9e6, 8e6);
+        var armor = new java.util.ArrayList<SkyblockItem>();
+        // Two that gain much by a reforge, and two that already have some of it.
+        for (String kind : List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS")) {
+            boolean plain = kind.equals("HELMET") || kind.equals("BOOTS");
+            armor.add(item("TEST_" + kind, plain ? "" : ",\"modifier\":\"wise\"", "Health: +200", "Defense: +100",
+                    "This item can be reforged!", "LEGENDARY " + kind));
+        }
+        var one = seen(player(), 1000, 400);
+        var player = new DamageInput(one.weapon(), armor, one.equipment(), one.body(), one.attributes(), one.skills(), one.essence(),
+                one.accessories(), one.tuning(), one.points(), one.style(), one.target(), one.catacombs(), one.pets(), one.home());
+        for (var plan : List.of(plan(player), alive(player).orElseThrow())) {
+            var ids = plan.steps().stream().map(Step::id).toList();
+            assertEquals(ids.stream().distinct().toList(), ids);
+        }
+    }
+
+    @Test
     void aReforgeThatCostsDamageStandsApartAndSaysSo() {
         var plan = alive(seen(player(), 1000, 400)).orElseThrow();
         var heavy = find(plan, "gear/TEST_CHESTPLATE/Heavy reforge").orElseThrow();

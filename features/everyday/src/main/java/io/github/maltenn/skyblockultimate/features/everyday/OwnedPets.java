@@ -57,6 +57,11 @@ final class OwnedPets {
         if (!other) pages.put(number, here);
     }
 
+    /** It is out, so the player has it, also when it was added after the last look. */
+    void out(String pet) {
+        names.add(pet.toLowerCase(Locale.ROOT));
+    }
+
     /** True only when every page was read lately and none had this pet. */
     boolean lacks(String pet, long now) {
         return total > 0 && pages.size() == total && now >= since && now - since <= FRESH_MILLIS
