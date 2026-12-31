@@ -158,10 +158,10 @@ public final class SackChanges implements Feature {
         String mode = npc() ? "npc" : "market";
         SackMessage message = SackMessage.parse(match, event.hover(), context.service(Prices.class), settings.get(PRICE));
         kept.hoverSeen |= !message.rows().isEmpty();
-        tracker.add("messages", 1);
-        tracker.add("added_value", message.addedValue());
-        tracker.add("removed_value", message.removedValue());
-        tracker.add("net_value", message.netValue());
+        tracker.count("messages", 1);
+        tracker.count("added_value", message.addedValue());
+        tracker.count("removed_value", message.removedValue());
+        tracker.count("net_value", message.netValue());
         if (kept.ledger == null) kept.ledger = new SackLedger(context.service(InstantSource.class));
         kept.ledger.add(message);
         refresh();

@@ -322,7 +322,7 @@ public final class Trevor implements Feature {
         if (!island()) return;
         if (how.equals("killed") || how.equals("died")) {
             tracker.add(how, 1);
-            tracker.add("pelts", pelts);
+            tracker.count("pelts", pelts);
             totals();
         }
         var result = hunt.finish(clock.instant(), how, pelts, settings.get(COOLDOWN));

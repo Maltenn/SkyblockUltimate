@@ -19,14 +19,24 @@ final class ProfitBasket {
         return lastMatch >= now - seconds * 1000;
     }
 
+    /** A gain for a rate: held while the player pauses the trackers. */
     long apply(Tracker tracker, long now, Move move, PickupBook.Source source, boolean credit, boolean compact) {
+        return apply(tracker, now, move, source, credit, compact, false);
+    }
+
+    /** @param state what the player owns, which a pause of the trackers does not stop */
+    long apply(Tracker tracker, long now, Move move, PickupBook.Source source, boolean credit, boolean compact,
+            boolean state) {
         String key = move.key();
         var change = new PickupBook.Change(key, key, move.name(), move.delta(),
                 compact ? PickupBook.Source.SACK : source, 0);
         var result = book.accept(now, change, 0, Set.of(), credit && !compact);
         long count = (long) tracker.session(key);
         long delta = Math.max(-count, compact ? move.delta() : result.gainedDelta());
-        if (delta != 0 && !tracker.count(key, delta)) return 0;
+        if (delta != 0) {
+            if (state) tracker.add(key, delta);
+            else if (!tracker.count(key, delta)) return 0;
+        }
         if (delta > 0) lastGain = now;
         return delta;
     }

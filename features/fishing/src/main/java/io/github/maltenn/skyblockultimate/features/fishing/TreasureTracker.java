@@ -34,11 +34,14 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @RegisterFeature(id = "fishing.treasure")
 public final class TreasureTracker implements Feature {
     private static final String PREFIX = "fishing.treasure.";
     private static final String UNPRICED = "npc_unpriced";
+    /** What the player's pause holds. Streaks, casts and dyes are state and go on. */
+    private static final Set<String> GAINS = Set.of("good", "great", "outstanding", "value", "unpriced");
     private static final String DYE_ID = "DYE_TREASURE";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "session", "session", "profile").onlyIf(HUD);
@@ -105,7 +108,10 @@ public final class TreasureTracker implements Feature {
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("fishing_treasure"));
         log = new TreasureLog(new TreasureLog.Store() {
-            public void add(String key, long amount) { tracker.add(key, amount); }
+            public void add(String key, long amount) {
+                if (GAINS.contains(key)) tracker.count(key, amount);
+                else tracker.add(key, amount);
+            }
             public long total(String key) { return Math.round(tracker.total(key)); }
             public String read(String key) { return tracker.label(key).orElse("0"); }
             public void write(String key, String text) { tracker.setLabel(key, text); }
@@ -194,7 +200,7 @@ public final class TreasureTracker implements Feature {
                 .map(key -> Math.round(count * FishingProfit.price(prices, key))).orElse(0L);
         TreasureGrade grade = TreasureGrade.of(match.group("grade"));
         checkReset();
-        if (!coins && FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
+        if (!coins && FishingProfit.unknown(prices, amount)) tracker.count(UNPRICED, 1);
         long before = log.streak();
         var result = log.treasure(grade, amount, clock.instant());
         String quantity = coins ? String.format(Locale.US, "%,d ", count) : count == 1 ? "" : count + "x ";
@@ -214,7 +220,7 @@ public final class TreasureTracker implements Feature {
         log.dye(at, source, count).ifPresent(drop -> {
             long amount = count * Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
                     : prices.usualBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
-            if (FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
+            if (FishingProfit.unknown(prices, amount)) tracker.count(UNPRICED, 1);
             log.credit(amount);
             publish();
             triggers.fire(Id.of("fishing.treasure_dye"), Map.of("treasures", drop.treasuresSince(),
