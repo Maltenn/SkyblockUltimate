@@ -40,12 +40,15 @@ final class MobClass {
     Kind read(Mob mob, Rules rules) {
         Kind kind = names.get(mob.name());
         if (kind != Kind.NONE) return kind;
-        for (String line : mob.lines()) {
-            if (stars.get(line)) return Kind.STARRED;
+        // Every mob with each reading: no iterators.
+        var lines = mob.lines();
+        for (int i = 0; i < lines.size(); i++) {
+            if (stars.get(lines.get(i))) return Kind.STARRED;
         }
         if (rules.threshold() > 0 && mob.maxHealth().orElse(0) >= rules.threshold()) return Kind.DANGER;
-        for (String name : rules.names()) {
-            if (mob.name().equalsIgnoreCase(name)) return Kind.DANGER;
+        var danger = rules.names();
+        for (int i = 0; i < danger.size(); i++) {
+            if (mob.name().equalsIgnoreCase(danger.get(i))) return Kind.DANGER;
         }
         return Kind.NONE;
     }

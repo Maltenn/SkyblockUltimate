@@ -33,6 +33,22 @@ class FusionListTest {
                 .map(f -> f.makes() + " " + f.result().name() + " = " + f.first().name() + " + " + f.second().name()).sorted().toList();
     }
 
+    @Test
+    void theQuickLookSaysWhatTheListSays() {
+        var shards = List.copyOf(LIST.shards());
+        int offered = 0;
+        for (int i = 0; i < shards.size(); i += 3) for (int j = i; j < shards.size(); j += 5) {
+            var a = shards.get(i);
+            var b = shards.get(j);
+            var results = LIST.of(a, b).stream().map(FusionList.Fusion::result).toList();
+            for (var result : shards) {
+                assertEquals(results.contains(result), LIST.offered(result, a, b), () -> result + " of " + a + " and " + b);
+            }
+            offered += results.size();
+        }
+        assertTrue(offered > 100, "pairs that make something: " + offered);
+    }
+
     @Test void theListIsWholeAndCarriesItsNotice() throws IOException {
         assertEquals(ShardCatalog.all().size(), LIST.shards().size());
         assertEquals(69, LIST.recipes());

@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -37,14 +38,19 @@ final class FusionList {
     private static final Set<String> NO_CHAMELEON = Set.of("Bitbug", "Doomspiral", "Macaw", "Shinyfish", "Galaxy Fish",
             "Molthorn", "Starborn", "Primordial", "Rainbug", "Timestalk Clone", "Wumpa", "Packmaster", "Flora", "Paragon");
 
-    /** @param need how many one fusion takes, 0 when that is not known */
-    record Shard(ShardCatalog.Shard shard, String kind, Set<String> families, int need) {
+    /**
+     * @param need how many one fusion takes, 0 when that is not known
+     * @param rank rarer first, then the higher number: the order the machine fills its places in
+     */
+    record Shard(ShardCatalog.Shard shard, String kind, Set<String> families, int need, int rank) {
         String name() { return shard.name(); }
         String id() { return shard.id(); }
-        private int rarity() { return LETTERS.indexOf(shard.code().charAt(0)); }
-        private int number() { return Integer.parseInt(shard.code().substring(1)); }
-        /** Rarer first, then the higher number: the order the machine fills its places in. */
-        private int rank() { return rarity() * 1000 + number(); }
+        private int rarity() { return rank / 1000; }
+        private int number() { return rank % 1000; }
+
+        private static int rankOf(String code) {
+            return LETTERS.indexOf(code.charAt(0)) * 1000 + Integer.parseInt(code.substring(1));
+        }
     }
 
     /** @param makes shards that come out */
@@ -101,6 +107,7 @@ final class FusionList {
     private final Map<String, Shard> byId = new LinkedHashMap<>();
     private final Map<String, Shard> byCode = new HashMap<>();
     private final Map<String, Rule> rules = new LinkedHashMap<>();
+    private final Map<Shard, List<Shard>> next = new IdentityHashMap<>();
 
     private static FusionList load() {
         try (var stream = FusionList.class.getResourceAsStream("/data/foraging/fusions.tsv")) {
@@ -117,7 +124,7 @@ final class FusionList {
             if (row[0].equals("K") && row.length == 5) {
                 ShardCatalog.byName(row[1]).ifPresent(known -> {
                     var shard = new Shard(known, row[2], Set.copyOf(Arrays.asList(row[3].split(","))),
-                            row[4].isEmpty() ? 0 : Integer.parseInt(row[4]));
+                            row[4].isEmpty() ? 0 : Integer.parseInt(row[4]), Shard.rankOf(known.code()));
                     byId.put(shard.id(), shard);
                     byCode.put(known.code(), shard);
                 });
@@ -164,8 +171,26 @@ final class FusionList {
                 .map(result -> new Fusion(result, a, b, 2)).toList();
     }
 
+    /** Whether this result is among those {@link #of} names, without making the list. */
+    boolean offered(Shard result, Shard a, Shard b) {
+        if (a.name().equals(CHAMELEON) || b.name().equals(CHAMELEON)) return next(a.name().equals(CHAMELEON) ? b : a).contains(result);
+        int above = 0;
+        boolean found = false;
+        for (var rule : rules.values()) {
+            if (rule.result == a || rule.result == b || rule.result != result && rule.result.rank() < result.rank()
+                    || !rule.fits(a, b)) continue;
+            if (rule.result == result) found = true;
+            else if (++above == OFFERED) return false;
+        }
+        return found;
+    }
+
     /** The three numbers after this one. Behind the last of a rarity the first ones of the next follow. */
     private List<Shard> next(Shard shard) {
+        return next.computeIfAbsent(shard, this::following);
+    }
+
+    private List<Shard> following(Shard shard) {
         if (shard.name().equals(CHAMELEON)) return List.of();
         var found = new ArrayList<Shard>(OFFERED);
         int over = 0;
@@ -194,10 +219,12 @@ final class FusionList {
             double unit = takes > 0 && has >= takes ? cost.applyAsDouble(shard) : Double.NaN;
             if (!Double.isNaN(unit)) owned.add(new Side(shard, unit * takes, has >= 2 * takes));
         }
+        if (owned.isEmpty()) return List.of();
         owned.sort(Comparator.comparingDouble(Side::cost).thenComparing(side -> side.shard.name()));
         var best = new LinkedHashMap<Shard, Pair>();
         for (var rule : rules.values()) {
             var first = side(owned, rule.first, rule.result);
+            if (first.isEmpty()) continue;
             var second = side(owned, rule.second, rule.result);
             for (var a : first) for (var b : second) offer(best, rule.result, a, b, 2);
         }
@@ -215,10 +242,13 @@ final class FusionList {
     }
 
     private static List<Side> side(List<Side> owned, Term term, Shard result) {
-        var found = new ArrayList<Side>(LOOKED_AT);
+        // Runs for every recipe with each repaint, and most need shards the player does not have.
+        List<Side> found = List.of();
         for (var side : owned) {
             if (found.size() == LOOKED_AT) break;
-            if (side.shard != result && !side.shard.name().equals(CHAMELEON) && term.fits(side.shard)) found.add(side);
+            if (side.shard == result || side.shard.name().equals(CHAMELEON) || !term.fits(side.shard)) continue;
+            if (found.isEmpty()) found = new ArrayList<>(LOOKED_AT);
+            found.add(side);
         }
         return found;
     }
@@ -228,6 +258,6 @@ final class FusionList {
         var pair = new Pair(a, b, makes);
         var before = best.get(result);
         if (before != null && before.each() <= pair.each()) return;
-        if (of(a.shard, b.shard).stream().anyMatch(fusion -> fusion.result == result)) best.put(result, pair);
+        if (offered(result, a.shard, b.shard)) best.put(result, pair);
     }
 }
