@@ -4293,7 +4293,7 @@ combination with a catch or a replacement Ultimate. Hover for the reason.
 The helper compares enchantments only. Check that the game accepts the item.
 
 With both sides filled, **Preview** compares the game's enchanted result with
-the left item. Otherwise **Expected** uses `EnchantTable`. Equal normal enchants
+the left item, and still warns when an Ultimate or a conflicting enchant would be lost. Otherwise **Expected** uses `EnchantTable`. Equal normal enchants
 stop at the level the community wiki names for the Anvil (Life Steal, Experience and
 Dedication III, First Strike IV, most others V), else at the table's top level.
 Feather Falling and Infinite Quiver combine again from VI to X. The card flags
