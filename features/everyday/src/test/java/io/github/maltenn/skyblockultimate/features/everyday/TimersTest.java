@@ -154,6 +154,8 @@ class TimersTest {
         advance(2);
         advance(1);
         assertEquals(List.of("sound PING", "title Timer B done", "sound BELL"), game.alerts());
+        // The own timer shows a card, though small notices are off.
+        assertTrue(game.session().values().get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("Timer B done"));
         assertEquals(List.of("timers.started", "timers.warning", "timers.zero"), events);
         assertEquals(0L, value("b_seconds"));
         assertEquals("done", value("b_state"));

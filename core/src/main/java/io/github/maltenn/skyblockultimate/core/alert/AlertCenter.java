@@ -351,7 +351,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
     public void notice(String itemId, String text, double seconds) {
         thread.check("Alerts.notice");
         if (shows.getAsBoolean()) {
-            card(itemId, text, seconds);
+            asked(itemId, text, seconds);
             return;
         }
         log.add(speaker, "notice", limit(text));
@@ -359,9 +359,10 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
         inChat(limit(text));
     }
 
-    /** A small notice the player asked for by name, in a rule of their own: it shows whatever {@link #CARDS} says. */
-    public void card(String itemId, String text, double seconds) {
-        thread.check("Alerts.card");
+    /** It shows whatever {@link #CARDS} says. */
+    @Override
+    public void asked(String itemId, String text, double seconds) {
+        thread.check("Alerts.asked");
         log.add(speaker, "notice", limit(text));
         say(text);
         startExpiry();
@@ -708,6 +709,7 @@ public final class AlertCenter implements Alerts, SoundLibrary, PerFeature<Alert
             public void chat(String text, String hover) { as(id, () -> AlertCenter.this.chat(text, hover)); }
             public void line(String text, double seconds) { as(id, () -> AlertCenter.this.line(text, seconds)); }
             public void asked(String text, double seconds) { as(id, () -> AlertCenter.this.asked(text, seconds)); }
+            public void asked(String itemId, String text, double seconds) { as(id, () -> AlertCenter.this.asked(itemId, text, seconds)); }
             public void urgent(String text, double seconds) { as(id, () -> AlertCenter.this.urgent(text, seconds)); }
             public boolean hold(String key, String words, boolean sound) {
                 boolean[] kept = {false};

@@ -339,7 +339,7 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
             triggers.fire(GOAL, Map.of("collection", picked.name(), "amount", goal));
             goal = 0;
             tracker.removeLabel("goal");
-            alerts.notice("minecraft:painting", picked.name() + " goal reached · " + amount, 4);
+            alerts.asked("minecraft:painting", picked.name() + " goal reached · " + amount, 4);
         }
         var entry = shown();
         if (entry == null) {

@@ -177,7 +177,7 @@ public final class ChatChannelTracker implements Feature {
         if (state.notifyExpiring(left)) {
             triggers.fire(EXPIRING, Map.of("player", state.privatePartner, "seconds", left));
         }
-        if (danger && !warned && settings.get(TITLE)) alerts.notice("minecraft:writable_book", warning(left), 2);
+        if (danger && !warned && settings.get(TITLE)) alerts.asked("minecraft:writable_book", warning(left), 2);
         warned = danger;
     }
 

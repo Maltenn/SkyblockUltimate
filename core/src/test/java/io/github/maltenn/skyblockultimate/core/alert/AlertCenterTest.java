@@ -453,7 +453,7 @@ class AlertCenterTest {
     void whatThePlayerAskedACardForStillShows() {
         List<String> news = quiet();
         alerts.toast("Guild", "+70 Event EXP", 2);
-        alerts.card("minecraft:chest", "My rule · Inventory full", 2);
+        alerts.asked("minecraft:chest", "My rule · Inventory full", 2);
         advance(1);
         assertEquals("My rule", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().title());
         assertEquals("Guild", values.get(AlertCenter.SLOTS.get(1)).orElseThrow().title());

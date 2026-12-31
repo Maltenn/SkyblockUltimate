@@ -122,7 +122,7 @@ public final class MiningEvents implements Feature {
             soonAt = now();
             triggers.fire(eventTrigger, Map.of("name", name, "state", "soon"));
             if (settings.get(EVENT_ALERTS)) {
-                alerts.notice("minecraft:clock", name + " in 20s", 2);
+                alerts.asked("minecraft:clock", name + " in 20s", 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }));

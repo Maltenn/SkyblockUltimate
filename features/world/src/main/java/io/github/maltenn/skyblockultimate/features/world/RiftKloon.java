@@ -203,7 +203,7 @@ public final class RiftKloon implements Feature {
         long total = completed.size();
         if (settings.get(DONE_ALERT)) {
             alerts.asked(color.label + " terminal done · " + total + "/8", 2);
-            if (total == 8) alerts.notice("minecraft:observer", "All Kloon terminals done", 3.0);
+            if (total == 8) alerts.asked("minecraft:observer", "All Kloon terminals done", 3.0);
         }
         triggers.fire(TERMINAL, Map.of("color", color.label, "done", total, "left", 8 - total));
         if (total == 8) triggers.fire(ALL_DONE, Map.of());

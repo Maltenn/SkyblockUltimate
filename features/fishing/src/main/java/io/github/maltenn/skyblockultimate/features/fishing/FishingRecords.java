@@ -205,7 +205,7 @@ public final class FishingRecords implements Feature {
                     triggers.fire(Id.of("fishing.record"), Map.of("record", e.record().id(),
                             "value", e.value(), "previous", e.previous()));
                     if (settings.get(ALERT) && e.previous() >= settings.get(MIN_ALERT)) {
-                        alerts.notice("minecraft:fishing_rod", "New best · " + e.record().label() + " " + e.value(), 3);
+                        alerts.asked("minecraft:fishing_rod", "New best · " + e.record().label() + " " + e.value(), 3);
                         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
                     }
                 }

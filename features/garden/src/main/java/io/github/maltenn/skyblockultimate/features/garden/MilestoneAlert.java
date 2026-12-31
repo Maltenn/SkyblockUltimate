@@ -158,7 +158,7 @@ public final class MilestoneAlert implements Feature, ModCommands.Command {
         long seconds = seconds(crops, rate);
         if (seconds > settings.get(LEAD) || !told.add(crop + " " + tier)) return;
         triggers.fire(SOON, Map.of("crop", crop, "tier", tier, "seconds", seconds));
-        alerts.notice("minecraft:" + values.get(FarmingRate.CROP_ICON).orElse("wheat"),
+        alerts.asked("minecraft:" + values.get(FarmingRate.CROP_ICON).orElse("wheat"),
                 crop + " " + tier + " in " + seconds + "s", 3);
         alerts.sound(Alerts.Sound.BELL);
     }
