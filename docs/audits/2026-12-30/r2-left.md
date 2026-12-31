@@ -39,8 +39,13 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
   Open: with the Slayer card off (`combat.slayer`) the log counts no slayer kills; `slayer.boss_slain` belongs in a `SharedReading`
   (after #1673, which rewrites that class).
 - Findings in 1670, 1673, 1679, 1681, 1683, 1684, 1691, 1695, 1702 and 1704 went to those who build them.
-- To take after #1679 merged: "Through walls" does nothing for Rift buttons, and only near for Montezuma, relics, the lobby hunt, Enigma Souls
-  and Dark Monoliths.
+- Taken after #1679 merged: "Through walls" now holds at any distance for Montezuma, relics and the lobby hunt, and the next Rift button stand gets an
+  outline there when names are off. The buttons themselves stay hidden behind walls on purpose. Enigma Souls and Dark Monoliths were right already.
+
+## Round 3, 2026-12-31
+
+- Read without a fault: Great Spook, Cakes, Cake Counter, Dark Auction, wormholes, creature routes, Slugfish, Diana spade guesses.
+- Barn timer: "not enough space" from a full lobby taught it a limit of, say, 3, and it warned at every third creature. Fewer than 10 is no longer learned.
 
 ## Game test
 

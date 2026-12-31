@@ -65,8 +65,6 @@ public final class Relics implements Feature {
     static final Id RELIC_FOUND = Id.of("world.relic_found");
     static final Id ALL_FOUND = Id.of("world.relics_all_found");
     static final Id TRACKER = Id.of("world_relics");
-    /** How far marks shine through walls, and how close one has to be before the first click. */
-    static final int NEAR = 48;
     static final int PASSING_BY = 24;
     static final long GUIDES = Duration.ofMinutes(30).toMillis();
     /** Until when this profile is looking for relics. */
@@ -265,9 +263,9 @@ public final class Relics implements Feature {
         for (Relic relic : ahead) {
             double away = relic.distance(feet);
             if (guiding || away <= PASSING_BY)
-                next.add(new Mark(relic, false, guiding, away <= NEAR, guiding && next.isEmpty() && settings.get(BEAM)));
+                next.add(new Mark(relic, false, guiding, guiding && next.isEmpty() && settings.get(BEAM)));
         }
-        if (settings.get(SHOW_FOUND)) book.known().forEach(r -> next.add(new Mark(r, true, false, false, false)));
+        if (settings.get(SHOW_FOUND)) book.known().forEach(r -> next.add(new Mark(r, true, false, false)));
         return next;
     }
 
