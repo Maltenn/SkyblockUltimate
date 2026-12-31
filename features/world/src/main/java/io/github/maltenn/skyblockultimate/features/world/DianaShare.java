@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -238,9 +239,12 @@ public final class DianaShare implements Feature {
         if (demand == null && !(settings.get(SHARE) && settings.get(SHARE_OTHERS))) return;
         long now = clock.millis();
         Vec3 feet = feet();
-        if (settings.get(SHARE)) book.seen(feet, update.mobs(), now);
+        // Never offer to share one that just died: its name tag is still there.
+        List<Mob> near = update.mobs();
+        if (near.stream().anyMatch(mobs::leftOver)) near = near.stream().filter(mob -> !mobs.leftOver(mob)).toList();
+        if (settings.get(SHARE)) book.seen(feet, near, now);
         cleared(book.expire(now));
-        cleared(book.checkArrival(feet, update.mobs(), now));
+        cleared(book.checkArrival(feet, near, now));
         refresh();
     }
 

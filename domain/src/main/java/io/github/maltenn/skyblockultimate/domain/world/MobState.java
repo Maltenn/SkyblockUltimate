@@ -742,6 +742,7 @@ public final class MobState implements Mobs {
         encased = List.of();
         carried = List.of();
         player = Optional.empty();
+        gone.clear();
     }
 
     public MobState(MobReader reader, SimpleEventBus events) {
@@ -1034,6 +1035,8 @@ public final class MobState implements Mobs {
         MobReader.keepOwners(read, previous, seen.self());
         nearby = List.copyOf(read);
         credits.nextRead();
+        readCount++;
+        if (!gone.isEmpty()) gone.removeIf(body -> readCount - body.read > TAG_READS);
         if (!previous.isEmpty()) {
             deaths(previous, seen);
         }
@@ -1071,6 +1074,26 @@ public final class MobState implements Mobs {
     /** The ids of one read, for {@link #deaths}. */
     private int[] ids = {};
 
+    /** A body that was there and is gone, for {@link #leftOver}. */
+    private record Gone(String name, Vec3 position, long read) {}
+
+    /** Two seconds of reads: a tag lasts about one after its body. */
+    private static final int TAG_READS = 10;
+    /** How far a tag floats from where the body stood, with some room for the last steps. */
+    private static final double TAG_BLOCKS = 4;
+    private final List<Gone> gone = new ArrayList<>();
+    private long readCount;
+
+    @Override
+    public boolean leftOver(Mob mob) {
+        if (mob.box().isPresent()) return false;
+        if (mob.health().orElse(1) <= 0) return true;
+        for (Gone body : gone) {
+            if (body.name.equalsIgnoreCase(mob.name()) && body.position.distanceTo(mob.position()) <= TAG_BLOCKS) return true;
+        }
+        return false;
+    }
+
     private void deaths(List<Mob> previous, Facts.Entities seen) {
         Set<Integer> dead = Set.of();
         int[] present = ids.length < seen.entities().size() ? ids = new int[seen.entities().size()] : ids;
@@ -1106,6 +1129,7 @@ public final class MobState implements Mobs {
             if (mob.box().isEmpty() || Arrays.binarySearch(present, 0, here, mob.id()) >= 0) {
                 continue;
             }
+            gone.add(new Gone(mob.name(), mob.position(), readCount));
             long hp = mob.health().orElse(-1);
             long max = mob.maxHealth().orElse(0);
             boolean vanishedLow = hp >= 0 && hp <= max / 20 && mob.position().distanceTo(player) <= 16;

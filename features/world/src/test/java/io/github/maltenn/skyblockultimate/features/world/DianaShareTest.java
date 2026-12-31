@@ -243,6 +243,22 @@ class DianaShareTest {
         assertTrue(shares.next().isEmpty());
     }
 
+    /** Its name tag stays about a second. Nobody is called to a dead one. */
+    @Test
+    void theTagOfADeadOneIsNotOffered() {
+        settings.set(SHARE_OTHERS, true);
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        inquisitor(1, 9);
+        assertTrue(shares.next().isPresent());
+        for (String health : List.of("40M", "0")) {
+            game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                    new SeenEntity(1, SeenEntity.DEAD, null, 9, 64, 0, .6, 2),
+                    new SeenEntity(101, SeenEntity.NAME_TAG, "[Lv750] Minos Inquisitor " + health + "/40M❤", 9, 66, 0, .5, .5))));
+            assertTrue(shares.next().isEmpty(), health);
+        }
+    }
+
     /** Shot from 30 blocks: the empty spot is too far away to count as proof. */
     @Test
     void aKillFromAfarEndsTheOffer() {

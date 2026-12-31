@@ -111,6 +111,22 @@ class DianaRareTest {
         settings.set(LOOTSHARE_RING, false);
     }
 
+    /** The tag stays about a second after the body, first with the old health and then with none. */
+    @Test
+    void theTagOfTheDeadOneIsNoOtherMob() {
+        dig("Minos Inquisitor");
+        scan(body(), tag("Minos Inquisitor"));
+        now = 1100;
+        game.ticks(11);
+        assertEquals(1, seen.size());
+        var before = game.alerts();
+        scan(new SeenEntity(1, SeenEntity.DEAD, "", 3, 64, 0, 0, 0), tag("Minos Inquisitor"));
+        scan(new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv90] Minos Inquisitor 0/40M❤", 3, 66, 0, .5, 1));
+        assertEquals(1, ended.size());
+        assertEquals(1, seen.size(), seen.toString());
+        assertEquals(before, game.alerts());
+    }
+
     @Test
     void localDigThroughDeath() {
         dig("Minotaur");
