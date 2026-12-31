@@ -2,7 +2,9 @@
 
 One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Two people work on it
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
-context for every assistant and every person working here; keep it current.
+context for every assistant and every person working here. **The newest notes are in [docs/notes/](docs/notes/README.md): read them too
+(`cat docs/notes/2*.md`), and write yours there, one file per piece of work, not here.** Lines added here put every open pull request in
+conflict; a review round moves notes into this file.
 
 ## Start here (every session, every assistant)
 
@@ -45,7 +47,8 @@ Read the last one before picking up anything the other side started.
 
 1. **Pull before you start**: `git pull --rebase`.
 2. **Write findings down as you go**, in `docs/`, not only in a chat or a private memory.
-   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
+   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`, and what the next session
+   must know in a new file in `docs/notes/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
 4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
@@ -378,6 +381,10 @@ Read the last one before picking up anything the other side started.
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
 
+- **Review rounds (Marc, 2026-12-30):** existing features checked again and again against real recordings; pages in [docs/audits/2026-12-30/](docs/audits/2026-12-30/). Rules from round 1: an `observe`
+  only hears changes, so read the value once at the start too; `Mob.lines()` starts with whatever floats on top (`BOSS`, a speech bubble), and a dungeon attribute ("Healthy ") or a corrupted mark stays in
+  `Mob.name()`; remember an item by the experimental `Prices.copyKey` and value it with `valueOf` or `usualBin`, never a raw `lowestBin` (one absurd listing); a pet's type comes from `PetSkills.typeOf`.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
@@ -401,6 +408,10 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
+- **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
+  ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
+  experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
+
 - **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
   A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).
 
@@ -410,26 +421,9 @@ Read the last one before picking up anything the other side started.
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 
-- **Feature round 1 (2026-12-30, #1696 to #1699), Marc's picks from the player wishes:**
-  Kits: `/sbu kit save <name>` keeps what the player carries, `/sbu kit <name>` says what is missing and where it lies ([how](docs/prices.md#kits-itemskits)). To ask "where is this item" use `StoragePlaces` or `KitFinder`, never a
-  search of your own; the experimental `SavedKits.SAVED` lists the names. A test that publishes `SackStock` itself switches off `sack_contents`, `sack_pins`, `sack_watch` and `kits`.
-  Dyes: `/sbu dyes` ranks all 70 by what is closest ([how](docs/dyes.md)). New dyes and odds go into `tools/dyes/build_dyes.py`, never into the tsv. A chance without a meter is never shown as progress.
-  Item comparison: hold V over gear (`items.compare`), Shift+V pins one ([how](docs/prices.md#item-comparison-itemscompare)). `UpgradeWorth.changes` sums up gains and losses and stays silent when unsure: never add up percentages yourself. Give no other key the default V.
-  Rivals read up to 2026-12-30: start the next round from the table in [rivals.md](docs/audits/2026-12-30/rivals.md). `mayor.perk.mythological_ritual.active` has no value while nobody knows the mayor: read it with
-  `orElse(true)`, so Diana features also run then. How likely a burrow is on a block comes from `HubTerrain.frequency`.
-
-- **Feature round 2 (2026-12-30, #1709 to #1711), what no other mod answers:** next candidates in [feature-candidates.md](docs/research/feature-candidates.md).
-  What pays you best: `/sbu earned` ranks activities by the player's own coins an hour, with a goal in hours ([how](docs/everyday.md#what-pays-you-best)). `Tracker.activeTime` is no clock for a rate where gains lie more than
-  3 minutes apart: use `PayClock`. A new money counter goes into `Earnings.SOURCES` and `PayActivity`, or into `Earnings.ASIDE` with the reason; `PayTest` checks it.
-  Minion planner: `/sbu minions` ([how](docs/prices.md#minion-planner-sbu-minions)). What a minion makes comes only from `MinionYield` and `minion_facts.tsv` (`tools/recipes/build_minion_facts.py`, a source per row); the Minecraft Wiki (CC BY-NC-SA) is no source for data we ship: NEU, Hypixel, a Minecraft rule or one named Fandom fact, else an `unknown` row, same for dyes.
-  Clean out: `/sbu clean` gives everything owned one verdict with its reason ([how](docs/prices.md#clean-out-itemsclean_out)). `CleanRules` holds the order, a doubt goes to "Your call" and never into the total, a new reason to keep goes into `CleanReserved`. Each item has its own played days (`CleanDays`): whatever is unclear makes it younger.
-  Buying on the Auction House costs `CraftCost.typical` (three-day median), selling brings `CraftCost.usual`, never the raw `lowestBin`. What the Museum misses comes from `MuseumReading`.
-  A feature that joins `SackCounts.READING` or `EquipmentReading.READING` is also named in the reader lists of `CraftStepsTest`, `NpcShopProfitTest`, `SlotMarksGameTest` and `EquipmentTest`. `-PsbuCritique` with `-PsbuPages=dyes,earned` takes only those pages.
-
-- **Feature round 3 (2026-12-31, #1712 to #1714):** your drop chances: the recipe book and the collection log show each chance with the player's Magic Find, in kills and time (`everyday.drop_odds`, [how](docs/drop-chances.md)).
-  A page that shows a chance asks the experimental `DropOdds`, never multiplies by Magic Find itself, and claims no progress where an RNG meter decides. Magic Find comes from `MagicFind.READING`, own kills by mob from the tracker `mob_kills`.
-  Buying skill levels: `/sbu skill alchemy 50`, `/sbu skill carpentry 30` ([how](docs/prices.md#buying-skill-levels-sbu-skill-alchemy-50)). What a whole day's amount costs or brings comes from `SkillMarket`: never multiply the first Bazaar price by thousands. `skill_levels.tsv` comes from `tools/recipes/build_skill_levels.py`; a way whose price or XP is not proven gets its own group and never leads.
-  Crafts that pay: `/sbu recipe @profit` ([how](docs/prices.md#crafts-that-pay)). Never rank by an Auction House price as a sale: our data has listings there, no sales. What opens a recipe comes from `CraftNeeds` (`tools/recipes/build_craft_needs.py`).
+- **Quests and island chapters (#1687, 2026-12-30):** `world.quests`, `/sbu quests` ([how](docs/quests.md)): Hypixel's own chapters and Quest Log, the step to do now and the way.
+  A feature with steps uses `StepWay` (mark and line), `GuideCard` and `StepList` in `features/world`. Who wants to know what is done reads `skyblock.chapters`: unknown is not open,
+  and an id in `quest_ids.txt` never changes. The page of a single chapter was never recorded.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
@@ -463,7 +457,7 @@ Read the last one before picking up anything the other side started.
 
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
-  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py` in review rounds; for new unproven text add a row to its table and leave the page alone). Ids of renamed books and shards:
   `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
   SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 

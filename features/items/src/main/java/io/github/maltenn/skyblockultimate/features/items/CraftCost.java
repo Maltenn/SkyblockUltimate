@@ -109,7 +109,8 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         var direct = graph.direct(key);
         double buy = direct.isPresent() ? direct.get().unitCost() : 0;
         double net = settings.get(PROFIT) && prices.valuation() != Valuation.NPC ? sale(key, request.count) : 0;
-        return CraftCostLines.build(recipe.get(), request.count, buy, net, settings.get(MIN_SAVING));
+        return CraftCostLines.build(recipe.get(), request.count, buy, net, settings.get(MIN_SAVING),
+                id -> ShoppingListBook.name(prices, id));
     }
 
     private double sale(String key, int count) {
@@ -120,8 +121,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     static double sale(Prices prices, long tax, double claim, String key, int count) {
         var sell = prices.bazaarSell(key);
         if (sell.isPresent()) return sell.getAsDouble() * count * (1 - tax / 10000.0);
-        var clean = prices.cleanBin(key);
-        var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : usual(prices, key);
+        var bin = prices.cleanBin(key).isPresent() ? prices.usualClean(key) : usual(prices, key);
         return ListingQuote.quote(bin, OptionalDouble.empty(), OptionalDouble.empty(),
                 count, true, false, "exact", 0, claim).net();
     }

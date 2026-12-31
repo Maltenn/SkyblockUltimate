@@ -44,6 +44,11 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
             return details.map(Details::priceKey).or(this::skyblockId);
         }
 
+        /** What to ask for its worth: two pets of a kind can be worth very different amounts. */
+        Optional<String> copyKey() {
+            return priceKey().map(key -> StorageStock.copyKey(key, name));
+        }
+
         Slot with(Optional<Details> details) {
             return new Slot(index, itemId, skyblockId, count, name, soulbound, glint, details, tip);
         }
@@ -158,8 +163,9 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
         double coins = 0;
         boolean partial = false;
         for (Slot slot : slots) {
-            if (slot.priceKey().isEmpty()) continue;
-            OptionalDouble price = prices.apply(slot.priceKey().get());
+            var key = slot.copyKey();
+            if (key.isEmpty()) continue;
+            OptionalDouble price = prices.apply(key.get());
             if (price.isEmpty()) partial = true;
             else coins += price.getAsDouble() * slot.count();
         }

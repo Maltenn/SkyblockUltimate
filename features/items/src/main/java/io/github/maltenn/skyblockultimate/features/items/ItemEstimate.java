@@ -73,7 +73,12 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
     private static Optional<Base> base(SkyblockItem item, Prices prices) {
         String key = prices.exactKey(item);
         String name = prices.nameForId(item.id()).orElseGet(() -> Part.name(item.id()));
-        var clean = prices.cleanBin(key).filter(bin -> bin.coins() > 0);
+        // Only a seller's dream is left on the market: no copy, clean or not, says what this one is worth.
+        var usual = prices.usualBin(key);
+        if (usual.orElse(0) > 0 && usual.getAsDouble() < prices.lowestBin(key).orElse(0)) {
+            return Optional.of(new Base(name, usual.getAsDouble(), "Usual lowest BIN", false));
+        }
+        var clean = prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.coins() <= prices.usualClean(key).orElse(0));
         if (clean.isPresent()) {
             int listed = clean.get().listings();
             return Optional.of(new Base("Clean " + name, clean.get().coins(), "Lowest BIN, " + listed + " listed",

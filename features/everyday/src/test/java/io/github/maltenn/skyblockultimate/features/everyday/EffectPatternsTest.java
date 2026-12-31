@@ -107,6 +107,16 @@ class EffectPatternsTest {
                 "No effects active. Drink Potions or splash them on the", "ground to buff yourself!")).times());
     }
 
+    /** Live recording 2026-12-29: without a God Potion one line stands between header and effects. */
+    @Test
+    void liveFooterWithoutAGodPotion() {
+        var footer = EffectPatterns.readFooter(List.of("Active Effects",
+                "You have 7 active effects. Use \"/effects\" to see them!", "Critical I 28m", "Cookie Buff",
+                "6 days, 17 hours", "Upgrades", "Ender Chest Pages V 2 Days"));
+        assertEquals(Map.of("Critical", 1680L), footer.times());
+        assertEquals(-1, footer.count(), "seven effects, of which the God Potion's kinds are never listed by us");
+    }
+
     @Test
     void keyedChatAndHint() {
         for (var pattern : EffectPatterns.ALL) {

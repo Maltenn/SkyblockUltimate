@@ -3,7 +3,8 @@
 You are working in a repo shared by two people, Marc (GitHub `Maltenn`) and Lucas (`v1dd7`), each
 with their own AI assistants. **[CLAUDE.md](CLAUDE.md) is the full shared context and applies to
 every agent, not only Claude: read it before changing anything.** This file repeats the parts you
-need first; if the two ever differ, CLAUDE.md wins (and fix this file).
+need first; if the two ever differ, CLAUDE.md wins (and fix this file). The newest notes are one file each in
+[docs/notes/](docs/notes/README.md): read them all, and write yours there, not in CLAUDE.md.
 
 ## Pre-flight (do all four, every task)
 

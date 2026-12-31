@@ -101,7 +101,8 @@ final class AccessoryPage implements RankedPage {
             return;
         }
         details = new AccessoryDetails(steps, prices, items, MinionStock.of(prices, values.get(SackStock.STOCK).orElse(null), inventory),
-                currency -> ShopOffer.balance(values, currency), values.get(AccessoryStore.AP).map(OptionalLong::of).orElseGet(OptionalLong::empty));
+                currency -> ShopOffer.balance(values, currency), values.get(AccessoryStore.AP).map(OptionalLong::of).orElseGet(OptionalLong::empty),
+                budget().orElse(Long.MAX_VALUE));
         tabs.add(best());
         tabs.add(most());
         tabs.add(earn());
@@ -136,8 +137,8 @@ final class AccessoryPage implements RankedPage {
         var open = left.stream().filter(step -> !full || step.line().owned() != null).toList();
         String saving = budget.isPresent() ? "Save up for" : "Best first";
         if (steps.routes.npc) {
-            add(rows, saving, open.stream().filter(step -> step.coins().isPresent()).sorted(AccessorySteps.ORDER).toList());
-            add(rows, "Gather the materials", open.stream().filter(step -> step.coins().isEmpty()).toList());
+            add(rows, saving, open.stream().filter(step -> step.coins().isPresent() || coinsShort(step)).sorted(AccessorySteps.ORDER).toList());
+            add(rows, "Gather the materials", open.stream().filter(step -> step.coins().isEmpty() && !coinsShort(step)).toList());
         } else add(rows, saving, open);
         if (full) {
             String group = "Needs a slot in your bag";
@@ -151,6 +152,10 @@ final class AccessoryPage implements RankedPage {
         add(rows, "Unlock first", steps.lines.stream().map(Line::next)
                 .filter(step -> step != null && step.way() == Way.LOCKED).sorted(AccessorySteps.NEAR).toList());
         return rows;
+    }
+
+    private boolean coinsShort(Step step) {
+        return step.way() == Way.CRAFT && details.coinsShort(step.route().craft());
     }
 
     /** How much there is to gather, without a market to measure it by. */
@@ -248,6 +253,7 @@ final class AccessoryPage implements RankedPage {
             case RECOMB -> "Recombobulator 3000";
             case BUY -> step.route().offer().map(AccessoryRoutes.Offer::place).orElse("Buy");
             case CRAFT -> details.ready(craft) ? word(craft) + " · you have it all"
+                    : details.coinsShort(craft) ? word(craft) + " · " + Format.shortNumber(AccessoryDetails.fee(craft)) + " coins"
                     : !craft.known() ? word(craft) + " · " + trade(craft).orElseGet(() -> gather(craft)) : word(craft) + (step.route().offer().isPresent() && step.route().buying() - craft.coins() >= 1
                     ? " · saves " + Format.shortNumber(step.route().buying() - craft.coins()) : "");
             case LOCKED -> craft == null ? "Not open yet" : word(craft);

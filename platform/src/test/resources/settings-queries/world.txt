@@ -180,6 +180,10 @@ new player guide > world.guides
 first slayer quest guide > world.guides
 first kuudra run tutorial > world.guides
 timecharms guide > world.guides
+quest tracker > world.quests
+follow quest log > world.quests
+island chapters > world.quests
+backwater bayou chapter > world.quests
 which islands have missing fairy souls > world.fairy_souls
 visit all bells > world.areas
 launch pad to an island > world.areas

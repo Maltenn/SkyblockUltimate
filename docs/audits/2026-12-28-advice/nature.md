@@ -139,6 +139,7 @@ Known limits, left as they are:
 - A raw crop's sell offer no longer counts while the enchanted one has a price. Instant-sell prices of raw crops still do.
 - Barn Fishing: the limit learned from the "not enough space" line is the player's own count at that moment. Feesh reads that line as the
   personal cap; whether a full lobby sends the same line, nobody showed. Not in the recordings.
+  Since 2026-12-31 a count below 10 is not learned, so a full lobby cannot lower the limit.
 - Beacon: a colour step missed between two menu updates can teach a wrong neighbour. The card says so while it learns; not played live.
 - Lottery: +10 Sweep counts as a help in The Park, because Sweep is one extra log per point there (foraging guide). Not seen live.
 

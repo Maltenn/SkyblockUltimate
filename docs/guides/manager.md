@@ -181,7 +181,7 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `G:\sbu-manager\workers\<id>\result.md`, set its `status.json` state to `finished`, and harvest
      them as in step 2, in this run or the next. Set the row to `claude` with the issue while it runs.
 6. **Write down and push.** Update parity.md (states, the Log section: one line per run with what
-   landed and what started), `docs/better-than.md` rows that changed, CLAUDE.md Status when an area
+   landed and what started), `docs/better-than.md` rows that changed, a file in `docs/notes/` when an area
    changes; commit to main (docs only) and push.
 7. **Milestones.** When an area's last `high` row lands, or every 10 merged features, add a line to
    the Milestones section of parity.md and send Marc a push notification. Nothing per PR.

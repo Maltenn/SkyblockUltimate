@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 384 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 381 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 89 texts, 47 of them among the 71 that most players meet.
+14 stops, about 67 minutes. It can settle 91 texts, 48 of them among the 72 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -148,7 +148,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (57, 1 off by default)
+### Most active players, every week (58, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -171,6 +171,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Supercraft loss guard | The Supercraft button of a recipe page and its amount (reference mods only, no recipe page with it is recorded) | Open a recipe page with a Supercraft button and hover it while recording (`hub.sack_craft`) | No loss line and no stopped click on a losing craft |
 | Command and warp shortcuts | The server has no command of its own named /b or /e (then ours stays out) | Type /b 1 and /e 1 (`hub.chat`) | /b 3 or /e 2 does something else than open the page |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
+| Quests and chapters | The page of one chapter (its tasks, and how a done one is marked) and the page Completed Quests | Type /chapters bayou, click a chapter with some tasks done, then /quests and Completed Quests (`hub.quests`) | The step keeps asking to open the chapter, or a done task stays open until /sbu quests next |
 | Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
 | Shopping list | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
@@ -210,13 +211,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (229, 10 off by default)
+### Regulars of one activity (224, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
 | Shiny Pigs | A Shiny Pig lives 90 seconds (wiki) | Let one pig run out alone and compare the countdown (`hub.shiny_pigs`) | The countdown is off for your first pig |
 | Enchanted Clock | Greenhouse, and the longer names (Fann, Kat, The Forge) | Open the Enchanted Clock with the Greenhouse unlocked (`hub.enchanted_clock`) | The Greenhouse boost gets no own name on the card |
-| Your drop chances | The name a mob dies with is its name in the drop table, such as Ghost | Kill ten Ghosts and hover Sorrow in /sbu log (`hub.drop_odds`) | The collection log says nothing about your kills |
 | Tia's 9f relays | 9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done! | Do one relay job for Tia (`hub.tia_relays`) | No relay card and no chip order |
 | Profile viewer | Fishing Bag as the menu title, and page numbers such as (1/2) on Fishing and Potion Bag | Open the Fishing Bag and every page of the Potion Bag, then compare the net worth (`hub.profile_networth`) | The items of that bag are missing from your net worth |
 | Clock and events | Year of the Seal in year 534, Year of the Witch in year 536, each again after 12 years | Compare with the in-game calendar in those years (`hub.hud`) | The year event is announced in the wrong year |
@@ -251,9 +251,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
-| Minion planner | What a harvest brings: Sven and Copper (no source, not ranked), Cod, Salmon, Tropical Fish, Pufferfish, Squid, Sponge, Sunflower, Slime and Magma Cube | Empty one, come back after a day and compare with /sbu minions (`hub.minion_planner`) | Wrong coins a day for these minions |
-| Buy Alchemy and Carpentry | Crafting a Flawless gemstone gives Carpentry XP by the common rule, 3% of what an NPC pays for its ingredients | Craft one Flawless gemstone at a Crafting Table and look at the XP (`hub.skill_buyer`) | The crafts under Craft one first give no XP, or stand there although they do |
-| Buy Alchemy and Carpentry | Enchanted Cookie is not ranked: no usable source for its Alchemy XP and what an NPC pays for Adrenaline VI. Absorption VI, Rabbit III and Healing III have one source for the price | Brew three with an Enchanted Cookie and Glowstone Dust while recording, take them out and sell them to an NPC (`hub.skill_buyer`) | A brew that may be the cheapest is missing |
 | Inferno Minion | Rates of Chili, Vertex, Reaper Pepper and Apex, taken from the wiki | Collect a minion with Hypergolic fuel after a day and compare (`hub.inferno_minion`) | Wrong estimate |
 | Experiment profit | Superpairs (...), Chronomatron (...), Experimentation Table, You claimed the ... rewards! | Play one round of each experiment (`hub.experiment_profit`) | No experiment profit and no board marks |
 | Exp Sharing | Exp Sharing pet menu and its slots | Open Exp Sharing in the Pets menu with a pet in a slot (`hub.exp_share`) | The shared XP line is missing |
@@ -376,7 +373,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Clean dungeon view | What follows DAMAGE, ABILITY DAMAGE or DEFENSE on a healer orb | Play a run with a Healer who drops orbs (`dungeons.cleanup`) | Healer orbs stay visible |
 | Dungeon room name | Blue terracotta in a roof corner of 1x2, 1x3, 1x4 and 2x2 rooms (Odin takes one fixed way without looking) | Enter a long room and a 2x2 and check that the marks sit on real secrets (`dungeons.room-marks`) | Secret marks and lines in long and square rooms stand mirrored or are missing |
 | Class milestone | Healer Milestone ❶: You have healed ..., the ending "this run!", and a time such as 1m 7s after "so far!" | Play Healer until the first milestone (`dungeons.class_milestone`) | A Healer sees no step, or the time is missing |
-| Class milestone | Your Milestone: ☠❸ and Team Damage Dealt: 1.2M❤ | Open the tab list after a milestone (`dungeons.class_milestone`) | No team share, and no step after rejoining |
 | Class milestone | Damage and healing needed per step and floor | Compare the next target on the card with the next milestone line (`dungeons.class_milestone`) | The next target on the card is wrong |
 | Dungeon quiz | The real spiders and dragons in the two "which is not" questions | Meet a "does not spawn" or "not a dragon" question in Quiz (`dungeons.puzzles`) | The question stays unsure instead of answered |
 | Blaze puzzle | Player1 killed a Blaze in the wrong order! | Fail the Blaze puzzle once (`dungeons.puzzles`) | The Blaze puzzle is not marked as failed from chat |
@@ -420,7 +416,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana's burrows | A spade cast shows no particles at all at a low /pq setting | Turn the particle setting down with /pq, cast the spade a few times far from any burrow, then set /pq extreme and cast again (`events.diana_spade`) | The hint to raise the particle setting does not come, or comes without a reason |
 | Diana's burrows | You dug out a Griffin Burrow! (1/4), Poof! You have cleared your griffin burrows!, ☠ You were killed by Minos Hunter. | Dig one chain, clear the burrows and die once (`events.diana_chains`) | Burrow marks and chains stay or vanish wrongly |
 | Diana odds | Chances of the creatures, taken from the wiki | Not shown in the game: compare many burrows (`events.diana_rates`) | Wrong odds |
-| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds and your drop chances ask for the stats menu |
+| Diana odds | Magic Find and Tracking in the stats widget of the tab list | Turn Magic Find and Tracking on in the tab list (`events.diana_rates`) | Diana odds ask for the stats menu |
 | Diana gear advice | Equip: [Lvl 100] Griffin, Held Item: Four-Eyed Fish, a rule with Griffin Burrow or Mythological Mob | Open the Autopet menu with a Griffin rule (`events.diana_gear`) | The Griffin rule is reported as missing |
 | Diana gear advice | Names on the Tracking page: Brain Food, Voidgloom Seraph, Beastslayer's Codex, Future Calories Talisman, Diana's Bookshelf; on Magic Find: Four-leaf Clover, Necron's Ladder, Diana's Bookshelf | Open Tracking, Flat Bonuses in your stats and compare the card (`events.diana_sources`) | A source you have is listed as still missing |
 | Diana profit | Wow! You dug out 1,000 coins! | Dig treasure burrows (`events.diana_loot`) | Coins are missing in Diana profit |
@@ -444,7 +440,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (84, 6 off by default)
+### Rare or end-game (85, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -467,6 +463,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Stonks Auction | Your current position: None | Open the Stonks Auction before bidding (`hub.stonks`) | Having no bid is not told apart from an unreadable position |
 | Ironman and Bingo icons | A sun icon after a Stranded player's name | Look at the tab list with a Stranded player in it (`hub.profile_icons`) | No icon for Stranded |
 | Slayer minibosses | Follower Soul and Primal Soul from Tier IV on | Do a Tier IV or V Wolf quest and see whether every miniboss gets an outline (`combat.slayer_fight`) | No alert and no outline for these two |
+| Boss highlight | Conjoined Brood V 2.4M❤ on the name tag of the Tier V spider boss | Fight a Tarantula Broodfather Tier V (`combat.slayer_fight`) | The Tier V spider is not known as a slayer boss |
 | Boss highlight | Vulnerable (2s) 1 03:18 above Packmaster Soul | Fight a Tier V Wolf boss and see whether Time left stays on the card (`combat.slayer_fight`) | No time left on the slayer card in a Tier V Wolf fight |
 | Wrong Slayer quest | Restless Cave as an area name | Start a wolf quest and stand in the Restless Cave on Galatea (`combat.slayer_wrong`) | A wolf quest there is called the wrong area |
 | Arachne fight | Arachne is bored with your feeble attempt! | Let an Arachne fight run past ten minutes (`combat.arachne`) | The fight card stays until the time limit |

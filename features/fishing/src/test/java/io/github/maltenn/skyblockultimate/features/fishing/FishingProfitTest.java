@@ -106,6 +106,16 @@ class FishingProfitTest {
         profit(90);
     }
 
+    @Test
+    void theDeathOfACorruptedCreatureCounts() {
+        chat("You hear a massive rumble as Thunder emerges.");
+        now = now.plusSeconds(20);
+        death(13, "aCorrupted Thundera");
+        replay.prices().averageBin("THUNDER_SHARDS", 45, 40);
+        pickup("THUNDER_SHARDS", "Thunder Shards", 2);
+        profit(90);
+    }
+
     private void death(int id, String name) {
         replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new Facts.SeenEntity(id,
                 Facts.SeenEntity.NAME_TAG, "[Lv90] " + name + " 0/2,000\u2764", 1, 65, 1, 0.5, 1.975))));

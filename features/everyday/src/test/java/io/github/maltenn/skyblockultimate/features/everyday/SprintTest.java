@@ -36,6 +36,8 @@ class SprintTest {
         on = game.session().values().publish(SprintKey.ON);
         toggles = game.session().values().publish(SprintKey.TOGGLES);
         settings = game.kernel().settings();
+        assertEquals(Optional.empty(), asked(), "first a look at what the player has");
+        toggles.set(false);
         game.warp("mini1", "hub", "Apple", PROFILE);
     }
 
@@ -85,6 +87,40 @@ class SprintTest {
         assertEquals(Optional.of(false), asked());
         toggles.set(false);
         assertEquals("toggle", settings.get(Sprint.KEY), "the choice is there when it is switched on again");
+    }
+
+    @Test
+    void whoHadToggleBeforeKeepsIt() {
+        asked();
+        toggles.set(true);
+        enable(false);
+        assertEquals(Optional.of(false), asked());
+        toggles.set(true); // In Controls, while the feature is off.
+        enable(true);
+        assertEquals(Optional.of(true), asked());
+        settings.set(Sprint.KEY, "hold");
+        assertEquals(Optional.of(false), asked());
+        toggles.set(false);
+        enable(false);
+        assertEquals(Optional.of(true), asked());
+    }
+
+    @Test
+    void whatIsChosenInControlsStays() {
+        asked();
+        toggles.set(true);
+        settings.set(Sprint.KEY, "hold");
+        toggles.set(false);
+        toggles.set(true);
+        assertEquals("toggle", settings.get(Sprint.KEY));
+        asked();
+        enable(false);
+        assertEquals(Optional.of(true), asked());
+    }
+
+    private void enable(boolean on) {
+        settings.set(ENABLED, on);
+        game.kernel().features().refresh();
     }
 
     @Test

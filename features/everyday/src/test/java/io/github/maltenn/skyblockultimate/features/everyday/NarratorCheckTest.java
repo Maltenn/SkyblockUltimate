@@ -32,6 +32,22 @@ class NarratorCheckTest {
         assertEquals(List.of(), game.errors());
     }
 
+    /** The options are read from the title screen on, long before the player joins. */
+    @Test
+    void warnsAboutWhatWasSoBeforeJoining(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.session().values().publish(NarratorState.MUTED).set("The narrator is on, but muted");
+        game.ticks(20);
+        assertEquals(List.of(), told(game));
+        game.warp("mini1", "hub", "Apple", "12345678-1234-1234-1234-123456789012");
+        game.ticks(20);
+        assertEquals(1, told(game).size());
+        game.warp("mini2", "dynamic", "Apple", "12345678-1234-1234-1234-123456789012");
+        game.ticks(20);
+        assertEquals(1, told(game).size());
+    }
+
     private static List<String> told(ReplayHarness game) {
         return game.said().stream().filter(s -> s.startsWith("everyday.narrator_check ")).toList();
     }

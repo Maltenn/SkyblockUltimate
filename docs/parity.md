@@ -134,7 +134,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
-| 112 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
+| 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | done: PR #1724 |
+| 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
 
 ## Milestones
 
@@ -199,6 +200,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 22:10: PR #1724 merged: slayer-tier-worth (#1722, Codex). Local gate 16,309 tests, GitHub CI and all game test parts green; not checked on Hypixel, and the game test's picture of the panel was not looked at. No worker running, no row ready.
+- 2026-12-30 21:45: PR #1718 merged (the game test for the most used pets no longer depends on a slow machine; all game test parts green on GitHub). Started slayer-tier-worth (#1722, Codex): what each slayer tier really paid you, at Maddox. An estimate from drop chances is left out: the tables come from a wiki whose licence does not allow bundling them.
 - 2026-12-30 19:45: landed loadout-worn (#1669) in PR #1684; local gate 16,161 tests, CI and all game test parts green on GitHub. The Accessory Power check now asks for 15 rows, since its fixed prices give 17 (same line as in PRs #1673 and #1679). The chat line of a renamed loadout is not checked live. Nothing started, no row ready.
 - 2026-12-30 18:45: loadout-worn (#1669) reviewed, PR #1684 open, not merged. Local gate green after merging main (16,141 tests). In its last CI run game test part 1 failed on one check of the Accessory Power page (`the button opens the page`, from PR #1682: more than 20 rows). PR #1662 failed on the same check, and the picture shows the page open, so it is not the loadout change; its first CI run, before main was merged in, was fully green. PRs #1673 and #1679 already carry a fix for that check. Next run: once it is on main, merge main into the branch, wait for green CI, merge. Nothing started: no row is ready.
 - 2026-12-30 16:06: nothing to land. Started loadout-worn (#1669, Codex): in the live game no loadout icon loses `Left-click to equip!`, so ours (and SkyHanni's rule) never sees the worn one; three swaps in Marc's silent recordings show the chat line that says it.
@@ -717,6 +720,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-focus | Fades what stands between you and your boss | SH | missing | med | M | done | #1411, `combat.slayer_focus`, off by default. |
 | slayer-full-names | No name tags on unhurt quest mobs | SH | missing | low | S | done | #1411, `combat.quest_cleanup`, off by default. |
 | slayer-spawn-puffs | Fewer spawn particles around your kills | SH | missing | low | S | done | #1411, since 2026-12-30 `combat.spawn_effects`, on by default. |
+| slayer-tier-worth | What each slayer tier really paid per boss, fee included, in Maddox's boss menu | own | missing | med | S | done | #1722, PR #1724. From 10 tracked bosses on, own results only. An estimate for tiers not played needs drop chances we may bundle. Live check pending. |
 
 ### Combat & mobs
 
@@ -800,7 +804,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-party-commands | Party chat `!feesh` style commands | Feesh/Odin | missing | low | M | skip | Hypixel rules: the mod answers in chat on its own when others type. |
 | fish-clean-marks | Hide particles behind totem, wormhole and hotspot marks | SH/SO | done | low | S | done | PR #1144, #1126. Hide particles for totem, wormhole and hotspot, wormhole fill. All off by default. |
 | fish-air | Warning before you run out of breath | Feesh | done | high | M | done | PR #1144, #1137. `fishing.air`, measured air loss, also used by `everyday.extra_stats`. Live check pending. |
-| fish-notices | Returned Chum Bucket, day and night change, quieter Banshee | SH/Feesh | done | med | M | done | PR #1169, #1157. `fishing.notices`, Banshee in `fishing.mute`. The bait default is silent with 0.28 baits, `always` works; kept quiet on purpose. Chumcap line UNVERIFIED. Live check pending. |
+| fish-notices | Returned Chum Bucket, day and night change, quieter Banshee | SH/Feesh | done | med | M | done | PR #1169, #1157. `fishing.notices`, Banshee in `fishing.mute`. No bait advice since 0.28 (no bait depends on the time any more), `light` = `always` says day and night. Chumcap line UNVERIFIED. Live check pending. |
 | fish-flay-effects | Fewer Flay and Whip dust trails nearby | SH | done | med | M | done | PR #1192, #1183. `performance.whip_trails`, off by default; adds api `RenderLimits.hideWhipTrails`. Colours and swing density UNVERIFIED. Live check pending. |
 | fish-party-catches | Party members' rare catches | Feesh | missing | med | M | done | #1387. Needs a recording: party lines. |
 | fish-slug-timer | Slugfish timer | SH/Feesh | missing | med | S | done | #1387, `fishing.slugfish`. Needs a recording: when the clock starts. |
@@ -1289,6 +1293,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-graph | Ways around walls on islands you have not walked yet | SH | done | high | M | done | PR #1301 (#1296). `world.walked_paths.mapped`: ready-made ways on 15 islands from SkyHanni-REPO's island graphs (MIT), dashed; own ground wins. Not walked live. Left: Crystal Hollows, Lotus Atoll and Safari, and no way between the Mines and the Glacite Base Camp. |
 | nav-graph-collect | Collectible guides that lead around walls | SH | done | med | S | done | PR #1303 (#1302). One place at a time, held on a detour (`collect/Lead`). Not walked live. Behind: SkyHanni plans the whole round by walking distance. No ready-made way to 12 of 52 Enigma Souls and relic 24. |
 | nav-new-player-guides | Step-by-step guides for new players | own | done | high | M | done | `world.guides`, ten guides (#54, #1490), [guides-menu.md](guides-menu.md). Not walked live. New players hear of it once, with a button (#1549). |
+| nav-quests | Hypixel's quests and island chapters, step by step | own | done | high | M | done | #1687, `world.quests`, [quests.md](quests.md). 267 tasks, 50 quests. The page of a single chapter is not proven live. |
 | nav-area | Island and area navigation guide | SH | missing | high | L | done | #1051, PR #1062. `world.areas`, `/sbu area`, learned from the own walk; no path around walls. Needs recording. |
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
 | nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
