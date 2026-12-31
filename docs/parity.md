@@ -133,7 +133,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 108 | prestige-or-buy | Kuudra armor: raise the piece you have or buy the next tier, in one line. features/items. Brief: prestige-or-buy.md | #1563 | done: PR #1564 |
 | 109 | flash-own-calls | The taskbar switch also flashes for your own timers and reminders, party invites and private messages. features/everyday. Brief: flash-own-calls.md | #1565 | done: PR #1566 |
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
-| 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | codex, 2026-12-30 16:06 |
+| 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | review: PR #1684, waits for a game test fix on main |
 
 ## Milestones
 
@@ -198,6 +198,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-30 18:45: loadout-worn (#1669) reviewed, PR #1684 open, not merged. Local gate green after merging main (16,141 tests). In its last CI run game test part 1 failed on one check of the Accessory Power page (`the button opens the page`, from PR #1682: more than 20 rows). PR #1662 failed on the same check, and the picture shows the page open, so it is not the loadout change; its first CI run, before main was merged in, was fully green. PRs #1673 and #1679 already carry a fix for that check. Next run: once it is on main, merge main into the branch, wait for green CI, merge. Nothing started: no row is ready.
 - 2026-12-30 16:06: nothing to land. Started loadout-worn (#1669, Codex): in the live game no loadout icon loses `Left-click to equip!`, so ours (and SkyHanni's rule) never sees the worn one; three swaps in Marc's silent recordings show the chat line that says it.
 - 2026-12-30 12:30: PR #1645 merged: pet-real-price (#1644, Codex): Kat with items or buy the finished pet, the cheapest set of steps to the next Pet Score reward, and the level 100 offer beside Fann. Local gate (16,062 tests), GitHub CI and its full client game test green; not checked on Hypixel. Nothing started: no row is ready, and what is left of the pets guide's ideas waits for a recording or George's menu. 620 parity features merged.
 - 2026-12-30 11:47: nothing to land. Started pet-real-price (#1644, Codex): the pets guide of PR #1643 shows that Kat's materials often cost more than the finished pet, and that the next Pet Score reward is far cheaper as a set of crafts and short Kat steps than one step at a time.
@@ -500,7 +501,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-cookie-ending | Say when the Booster Cookie runs out soon | SkyCofl | missing | med | S | done | #1463. `everyday.bits.cookie_ending`: a day and an hour before, once each per Cookie, with the price of a new one; waits while you are in a run or slayer fight. |
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | done | PR #592 (#576). #576, started 2026-12-17 21:18. Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
-| drops-collection-log | Collection log of every rare drop with kill counts and unlock banners | RDT (Rare Drops Tracker) | missing | high | L | marc | Built by hand for Marc (2026-12-19, docs/collection-log.md): 542 slots in 39 sources from the NEU drop tables, kill counts from our triggers, reward-chest loot, a Discovered tab for everything else, banner, `/sbu log` screen. Needs a live recording. |
+| drops-collection-log | Collection log of every rare drop with kill counts and unlock banners | RDT (Rare Drops Tracker) | missing | high | L | marc | Built by hand for Marc (2026-12-19, docs/collection-log.md): 554 slots in 39 sources from the NEU drop tables, kill counts from our triggers, reward-chest loot, a Discovered tab for everything else, banner, `/sbu log` screen. Needs a live recording. |
 | chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
