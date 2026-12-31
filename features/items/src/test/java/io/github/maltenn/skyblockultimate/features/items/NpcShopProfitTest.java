@@ -147,7 +147,7 @@ class NpcShopProfitTest {
         assertTrue(text.indexOf("Junk Talisman") < text.indexOf("Junk Artifact"));
         assertEquals(1L, game.session().values().get(PRICED).orElseThrow());
         assertTrue(mark(shop).isEmpty());
-        assertTrue(lines(artifact, false).contains("Resale 2.1M · no price for Old Leather Boot"));
+        assertTrue(lines(artifact, false).stream().noneMatch(l -> l.contains("no price")), "the line per boot says it");
         assertTrue(lines(artifact, true).contains("Old Leather Boot: no price"));
     }
 
@@ -320,7 +320,7 @@ class NpcShopProfitTest {
         assertTrue(events.isEmpty());
         game.prices().name("BOOT", "Old Leather Boot");
         var boot = trade("CANDY_RING", "Ring", "Old Leather Boot");
-        assertTrue(lines(boot, false).contains("Resale 696k · no price for Old Leather Boot"));
+        assertTrue(lines(boot, false).stream().anyMatch(l -> l.startsWith("Per Old Leather Boot: ")));
         panel(menu(Menu.UNKNOWN, "Shop", boot));
         assertTrue(game.session().values().get(BEST_PROFIT).isEmpty());
         assertTrue(mark(shop).isEmpty());

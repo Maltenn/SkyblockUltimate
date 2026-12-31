@@ -89,7 +89,8 @@ final class ExperimentCard {
         long attempts = v.get(ATTEMPTS_TOTAL).orElse(0L), dry = v.get(DRY_ATTEMPTS).orElse(0L);
         if (attempts > 0) rows.add(Ui.row("Attempts", attempts + v.get(STAKE).orElse("")));
         if (dry > 0) rows.add(Ui.row("Since rare drop", attempts(dry) + " · " + number(v.get(DRY_XP).orElse(0L)) + " XP"));
-        if (rows.isEmpty()) return Element.EMPTY;
+        // The time alone, before anything was won, is no news.
+        if (rows.isEmpty() || rows.size() == 1 && seconds > 0) return Element.EMPTY;
         return Ui.card("Experiments", rows.toArray(Element[]::new));
     }
 }

@@ -3910,7 +3910,7 @@ TODO for platform after #267 — add `hud.fishing.species` (“Species”) to th
 The Crimson Isle fishing card shows the next Odger rank, the easiest missing fish by base
 chance (special conditions last), and the nearest guarantee among fish already caught. Green
 letters mark caught tiers and the warning colour marks the tier to aim for. The card appears
-while fishing is active or the bobber is in lava. The full 18 × 4 grid beside Trophy Fish
+while fishing is active or the bobber is in lava. The panel beside Trophy Fish names the six likeliest fish that still count for the next rank and
 also works through the Abiphone. The panel appears on menus with a Fillet Trophy Fish button too.
 
 Slot marks and the panel share one menu check until a new snapshot arrives or the title or

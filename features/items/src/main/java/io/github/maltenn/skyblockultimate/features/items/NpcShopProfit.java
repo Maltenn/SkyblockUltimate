@@ -302,8 +302,8 @@ public final class NpcShopProfit implements Feature {
                     profit >= minimum ? TooltipLine.GREEN : profit <= -minimum ? TooltipLine.RED : TooltipLine.GRAY));
         } else if (q.value().isEmpty()) {
             lines.add(new TooltipLine("Resale: no price", TooltipLine.GRAY));
-        } else if (!q.missing().isEmpty() && (q.perUnit().isEmpty() || q.trade().costs().stream()
-                .anyMatch(c -> c instanceof ShopTrade.Material m && m.key().isPresent()))) {
+        } else if (!q.missing().stream().allMatch(name -> q.perUnit().filter(per -> per.name().equals(name)).isPresent())) {
+            // Where the one without a price is the one below, that line says what it brings.
             lines.add(new TooltipLine("Resale " + resale + " · no price for " + String.join(", ", q.missing()),
                     TooltipLine.GRAY));
         }

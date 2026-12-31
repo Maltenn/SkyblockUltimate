@@ -90,6 +90,10 @@ Every activity was played in a test game with all defaults on, and compared with
 - **One panel per menu says one thing.** Menu value is for storage only: with `every_menu` it added up the icons of shops, crop milestones and plots as if the
   player owned them, and the preset Everything had that on. Where a feature knows a shop better, the general shop panel steps aside (Garden shops, coupons). Beside Garden shops it still lists what costs coins alone and earns something, because that card has no coin trades.
 - **The best few.** A panel beside a menu lists about five and says "+8 more"; the thing the player works on always stays in. No rows that only say "Open SkyMart".
+- **Not what the game's own tooltip beside it says.** The party finder card no longer lists the members and the note, a pet no XP to the next level (only the
+  time, for the pet you are leveling), a shop item no "no price for Bronze medal" above the line that says what a medal brings.
+- **No choice nobody makes, no advert.** Slayer levels count the two highest open tiers and the cheapest, not 24,692 Tier I bosses. No row that only names a command of ours or a widget to turn on.
+- **Lists start on the left.** A long name in a narrow panel goes on below its own start; a value on the right wraps into a ragged column (Loadouts).
 - **Nothing to act on in a fight.** Server lag is on the details key of the F7 timers and in the run summary. A countdown has one unit.
 
 The game test section `in_play` plays the scenes and fails when one has too many cards, names in the world or lines of ours in chat, a card over the crosshair, off the screen or over
