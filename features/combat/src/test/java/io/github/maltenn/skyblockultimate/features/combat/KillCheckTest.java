@@ -63,10 +63,33 @@ class KillCheckTest {
             check.progress(50, 3000);
             assertEquals(0, check.streak());
             for (int i = 0; i < 3; i++) check.kill("Zombie", Set.of(ZOMBIE), 6000 + i);
-            var warning = check.settle(9000);
+            assertTrue(check.settle(9000).isEmpty(), "the sidebar may still count them");
+            var warning = check.settle(12100);
             if (text.startsWith("4.2")) assertTrue(warning.isEmpty());
             else assertEquals(KillCheck.Kind.UNCOUNTED, warning.orElseThrow().kind());
         }
+    }
+
+    /** Live capture 2026-12-31: the count jumped from 6 to 14 up to 2 s after our warning. */
+    @Test
+    void aLateJumpOfTheSidebarIsProgress() {
+        quest("6/26 Kills");
+        for (int i = 0; i < 8; i++) check.kill("Crypt Ghoul", Set.of(ZOMBIE), 1000 + i * 100);
+        assertTrue(check.settle(4500).isEmpty());
+        check.progress(14, 5000);
+        assertTrue(check.settle(8000).isEmpty());
+        assertEquals(0, check.streak());
+    }
+
+    /** Same capture: the goal went from 51 to 26 and the count stayed. */
+    @Test
+    void aNewGoalIsProgress() {
+        check.quest(Optional.of(ZOMBIE), "6/51 Kills", 0);
+        check.progress(6, 0);
+        for (int i = 0; i < 3; i++) check.kill("Crypt Ghoul", Set.of(ZOMBIE), 1000 + i);
+        check.quest(Optional.of(ZOMBIE), "6/26 Kills", 1500);
+        check.progress(6, 1500);
+        assertTrue(check.settle(20_000).isEmpty());
     }
 
     @Test

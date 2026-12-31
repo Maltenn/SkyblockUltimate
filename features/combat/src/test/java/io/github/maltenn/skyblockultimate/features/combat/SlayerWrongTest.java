@@ -161,7 +161,7 @@ class SlayerWrongTest {
         advance(3);
         assertTrue(events.isEmpty());
         kill(ZOMBIE, 3, true);
-        advance(3);
+        advance(7);
         assertTrue(harness.alerts().contains("title Kills not counting"));
         assertEquals(Optional.of(3L), values.get(SlayerWrong.STREAK));
         quest(300);

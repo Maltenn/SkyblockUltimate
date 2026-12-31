@@ -67,6 +67,18 @@ class MonolithHuntTest {
         assertEquals(b, hunt.next(mid));
     }
 
+    /** Live capture 2026-12-31: the place changed 213 times in 22 minutes, and back 50 times. */
+    @Test void onePlaceStaysUntilItIsCheckedOrFarOff() {
+        var b = hunt.book.learn(p.add(60, 0, 0), "B");
+        assertEquals(spot, hunt.next(p.add(28, 0, 0)));
+        assertEquals(spot, hunt.next(p.add(35, 0, 0)), "a little nearer to the other");
+        assertEquals(spot, hunt.unchecked(p.add(35, 0, 0)).getFirst(), "and its mark stays");
+        assertEquals(b, hunt.next(p.add(50, 0, 0)));
+        assertEquals(b, hunt.next(p.add(28, 0, 0)));
+        hunt.checked.put(b, 1L);
+        assertEquals(spot, hunt.next(p.add(58, 0, 0)));
+    }
+
     @Test void savedAndConfirmed() {
         hunt.touch(p.add(8, 0, 0), 10);
         assertNull(hunt.find(p, "Test", 3011));

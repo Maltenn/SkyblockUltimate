@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.combat.MinibossRoster.Quest;
 import io.github.maltenn.skyblockultimate.features.combat.MinibossRoster.SlayerKind;
@@ -66,6 +67,12 @@ public final class SlayerMinibosses implements Feature {
             "SLAYER MINI-BOSS Voidcrazed Maniac has spawned!", "SLAYER MINI-BOSS Revenant Sycophant has spawned!",
             "SLAYER MINIBOSS! The Revenant Sycophant spawned!", "SLAYER MINIBOSS! The Kindleheart Demon spawned!");
 
+    /** How long the tag of a dead one stays, with some room, and how far it can float from where the body was. */
+    private static final long TAG_MS = 2000;
+    private static final double TAG_BLOCKS = 4;
+
+    private record Body(String name, Vec3 position, long at) {}
+
     private record Spawn(String name, long at) {}
 
     private static final class Sighting {
@@ -81,6 +88,7 @@ public final class SlayerMinibosses implements Feature {
 
     private final Map<Integer, Sighting> seen = new HashMap<>();
     private final List<Spawn> pending = new ArrayList<>();
+    private final Map<Integer, Body> bodies = new HashMap<>();
     private Quest quest;
     private Settings settings;
     private Alerts alerts;
@@ -116,6 +124,7 @@ public final class SlayerMinibosses implements Feature {
             quest = values.get(SlayerTracker.BOSS).flatMap(MinibossRoster::quest)
                     .filter(q -> !MinibossRoster.names(q.kind(), q.tier()).isEmpty()).orElse(null);
             seen.clear();
+            bodies.clear();
             pending.clear();
             boxes.set(List.of());
             near.clear();
@@ -183,6 +192,7 @@ public final class SlayerMinibosses implements Feature {
         }
         long now = clock.millis();
         pending.removeIf(line -> now - line.at() > WINDOW_MS);
+        bodies.values().removeIf(body -> now - body.at() > TAG_MS);
         var player = mobs.player();
         long range = settings.get(RANGE);
         boolean others = settings.get(OTHERS);
@@ -199,9 +209,11 @@ public final class SlayerMinibosses implements Feature {
                 continue;
             }
             // A name tag stays about a second after its body is gone, under an id of its own: that one is dead, not new.
-            if (mob.box().isEmpty() && mob.health().orElse(1) <= 0) continue;
-            Sighting sight = seen.computeIfAbsent(mob.id(), id -> new Sighting(now));
+            // It shows its old health for up to 4 ticks more, so where the body was counts too.
             String name = mob.name().strip();
+            if (mob.box().isEmpty() && (mob.health().orElse(1) <= 0 || leftOver(name, mob.position()))) continue;
+            if (mob.box().isPresent()) bodies.put(mob.id(), new Body(name, mob.position(), now));
+            Sighting sight = seen.computeIfAbsent(mob.id(), id -> new Sighting(now));
             if (mob.box().isEmpty()) {
                 // Preserve the original one-time alert for a standalone tag with no attributable body.
                 if (!sight.announced && pending.stream().noneMatch(line -> line.name().equalsIgnoreCase(name))) {
@@ -264,6 +276,13 @@ public final class SlayerMinibosses implements Feature {
         } else {
             distance.clear();
         }
+    }
+
+    private boolean leftOver(String name, Vec3 tag) {
+        for (Body body : bodies.values()) {
+            if (body.name().equalsIgnoreCase(name) && body.position().distanceTo(tag) <= TAG_BLOCKS) return true;
+        }
+        return false;
     }
 
     private void alert(String name) {

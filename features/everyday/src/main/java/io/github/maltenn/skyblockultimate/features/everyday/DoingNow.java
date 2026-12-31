@@ -55,8 +55,9 @@ public final class DoingNow implements Feature, ModCommands.Command {
     public static final Setting<Boolean> REST = Setting.toggle(ID + ".rest", true);
     public static final Setting<Boolean> PROFIT = Setting.toggle(ID + ".profit", true);
 
-    /** Before that, an hourly rate says nothing. */
     static final long MINUTE = 60_000;
+    /** Before that one good drop makes a wild hourly rate, so the card says the coins themselves. */
+    static final long ENOUGH_MINUTES = 10;
     /** Cutting and breaking there is building. */
     private static final Set<String> HOMES = Set.of("private_island", "garden", "dungeon", "kuudra", "");
     private static final Set<String> SPADES = Set.of("ANCESTRAL_SPADE", "ARCHAIC_SPADE", "DEIFIC_SPADE");
@@ -89,8 +90,10 @@ public final class DoingNow implements Feature, ModCommands.Command {
         }
 
         Element draw(boolean details) {
-            return Ui.card(Ui.header(activity.title(), Ui.key(Format.shortNumber(hourly()) + "/h")),
-                    details ? List.of(Ui.row("Profit", Format.shortNumber(coins)), Ui.row("Time", minutes + "m")) : List.of());
+            String coinsNow = Format.shortNumber(coins);
+            return Ui.card(Ui.header(activity.title(), Ui.key(minutes < ENOUGH_MINUTES ? "+" + coinsNow
+                    : Format.shortNumber(hourly()) + "/h")),
+                    details ? List.of(Ui.row("Profit", coinsNow), Ui.row("Time", minutes + "m")) : List.of());
         }
     }
 

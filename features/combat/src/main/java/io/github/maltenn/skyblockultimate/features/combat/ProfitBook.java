@@ -33,6 +33,8 @@ final class ProfitBook {
     private static final long REMEMBERED = 60_000;
     /** Short, as a compactor takes items away too, and what follows then is new. */
     private static final long THROWN = 15_000;
+    /** Three Slayers at level VII take off 4%, the Bartender's Brewery project 5%, both together 8.8%. */
+    private static final double[] PRICES = {0.912, 0.95, 0.96, 1};
     private record Payment(long coins, boolean bank) { }
 
     private static final class Quest {
@@ -50,12 +52,12 @@ final class ProfitBook {
         boolean inBatch;
         double profit;
 
-        Quest(String key, long start, long full, boolean half) {
+        Quest(String key, long start, long full, double price) {
             this.key = key;
             this.family = key.substring(0, key.lastIndexOf('_'));
             this.start = start;
             this.full = full;
-            this.expected = half ? full / 2 : full;
+            this.expected = Math.round(full * price);
         }
 
         Entry add(long count, double amount) {
@@ -117,7 +119,8 @@ final class ProfitBook {
     private final List<Payment> pending = new ArrayList<>();
     private Long started;
     private Quest lastKill;
-    private boolean learnedHalf;
+    /** The part of the full price the last quests cost, half price included. */
+    private double learned = 1;
     private boolean newLoot;
 
     void questStarted(long now) {
@@ -136,7 +139,9 @@ final class ProfitBook {
         if (current != null && current.key.equals(key)) {
             return;
         }
-        current = new Quest(key, started == null ? now : started, full, half || learn && learnedHalf);
+        double price = learn ? learned : 1;
+        if (half && price > 0.6) price /= 2;
+        current = new Quest(key, started == null ? now : started, full, price);
         if (learn) {
             pending.forEach(this::apply);
         }
@@ -160,15 +165,21 @@ final class ProfitBook {
             return;
         }
         double ratio = (double) payment.coins / current.full;
-        boolean half = ratio >= 0.475 && ratio <= 0.525;
-        boolean full = ratio >= 0.95 && ratio <= 1.05;
+        boolean half = ratio >= 0.45 && ratio <= 0.525;
+        boolean full = ratio >= 0.9 && ratio <= 1.05;
         if (payment.bank || half || full) {
             current.actual = payment.coins;
             // A bank withdrawal only describes this payment. Learn discounts from purse losses.
             if (!payment.bank && (half || full)) {
-                learnedHalf = half;
+                learned = half ? price(ratio * 2) / 2 : price(ratio);
             }
         }
+    }
+
+    /** Coins of a mob can come in the same moment, so what left the purse is the price or a little less. */
+    private static double price(double paid) {
+        for (double price : PRICES) if (paid <= price + 0.001) return price;
+        return 1;
     }
 
     boolean canCountMob(long now) {

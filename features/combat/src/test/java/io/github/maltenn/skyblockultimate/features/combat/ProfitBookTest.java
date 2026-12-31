@@ -15,7 +15,7 @@ class ProfitBookTest {
     void purseBoundsFirstPaymentAndFallback() {
         for (long cost : new long[]{47_500, 52_500, 23_750, 26_250}) {
             start();
-            book.fee(23_749, false, 1);
+            book.fee(22_499, false, 1);
             book.fee(cost, false, 5000);
             book.fee(7000, true, 5000);
             assertEquals(-cost, book.questEnded(true, 6000, true).amount());
@@ -26,6 +26,20 @@ class ProfitBookTest {
         assertNull(book.questEnded(false, 6200, true));
         book.questStarted("sven_4", 7000, 50_000, false, false);
         assertEquals(-50_000, book.questEnded(false, 7100, false).amount());
+    }
+
+    /** Live capture 2026-12-31: 45,600 left the purse for a quest of 100,000, and we counted 50,000. */
+    @Test
+    void theDiscountIsLearnedAndUsedWhenThePaymentIsNotSeen() {
+        book.questStarted("revenant_5", 0, 100_000, true, true);
+        assertEquals(-50_000, book.questEnded(true, 1, true).amount());
+        for (long paid : new long[]{45_600, 45_570}) {
+            book.questStarted("revenant_5", 10, 100_000, true, true);
+            book.fee(paid, false, 11);
+            assertEquals(-paid, book.questEnded(true, 12, true).amount());
+            book.questStarted("revenant_5", 20, 100_000, true, true);
+            assertEquals(-45_600, book.questEnded(true, 21, true).amount());
+        }
     }
 
     @Test
