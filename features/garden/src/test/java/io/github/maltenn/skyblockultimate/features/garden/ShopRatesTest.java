@@ -55,6 +55,14 @@ class ShopRatesTest {
         return ShopRates.price(book, prices, offer ? "offer" : "auto", 125, .01).rows().getFirst().rate().orElseThrow();
     }
 
+    /** The card said 235.5k per Silver medal for Anita's Ring where Resale beside it said 266.2k. */
+    @Test void materialsCountAtWhatSellingThemPays() {
+        var book = new ShopBook();
+        book.put(Kind.SKYMART, "Tools", List.of(new ShopBook.Entry("A", "Same", 1, Unit.BRASS, 1, 0,
+                List.of(new Material("A", Optional.of("A"), 1)), true)), 0);
+        assertEquals(0, ShopRates.price(book, prices, "auto", 500, .01).rows().getFirst().rate().orElseThrow(), 1e-9);
+    }
+
     @Test void whatSellingPays() {
         prices.lowestBin("AXE", 6_000_000);
         assertEquals(118.5, rate(false, "A", 2), 1e-6);

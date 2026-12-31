@@ -42,12 +42,20 @@ public final class PetSkills {
 
     /** @param pet a type such as {@code BLACK_CAT} or the name the game shows, such as {@code Black Cat} */
     public static Optional<String> of(String pet) {
+        return Optional.ofNullable(SKILLS.get(typeOf(pet)));
+    }
+
+    /**
+     * The type an item gives a pet, such as {@code BLACK_CAT}, from the name the game shows. Three names do not spell
+     * their type: Iron Golem, T-Rex and Montezuma (NotEnoughUpdates-REPO items). A type stays as it is.
+     */
+    public static String typeOf(String pet) {
         String type = pet.strip().toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
-        // Two pets keep an older id: see Part.petType in the items module.
-        return Optional.ofNullable(SKILLS.get(switch (type) {
+        return switch (type) {
             case "IRON_GOLEM" -> "GOLEM";
             case "T_REX" -> "TYRANNOSAURUS";
+            case "MONTEZUMA" -> "FRACTURED_MONTEZUMA_SOUL";
             default -> type;
-        }));
+        };
     }
 }

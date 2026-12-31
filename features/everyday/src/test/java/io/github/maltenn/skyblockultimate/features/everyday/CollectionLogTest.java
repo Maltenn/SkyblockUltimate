@@ -537,6 +537,34 @@ class CollectionLogTest {
         assertEquals(0, item("revenant", "Paragon Shard").count());
     }
 
+    /** Order and gap of the recording of 2026-12-30: the drop first, the end of the quest five ticks later. */
+    @Test
+    void aSlayerDropBelongsToTheBossItCameFrom() {
+        fight("Slay the boss!");
+        chat("VERY RARE DROP! (3x Revenant Shard) (+146\uE01A Magic Find)");
+        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror V", "seconds", 30));
+        assertEquals(1, kills("revenant"));
+        assertEquals(1, item("revenant", "Revenant Shard").firstKc(), "the first boss, not before it");
+        later(400);
+        chat("RARE DROP! Undead Catalyst"); // the sidebar still says fight, but this boss is counted
+        assertEquals(1, item("revenant", "Undead Catalyst").firstKc());
+    }
+
+    @Test
+    void aLowerCountTakesItsDropsWithIt() {
+        var book = new CollectionBook();
+        book.setKills("water", 3000);
+        book.record("water/A", 1, 500, 100);
+        book.record("water/A", 1, 600, 2900);
+        book.setKills("water", 800);
+        assertEquals(100, book.slot("water/A").orElseThrow().firstKc());
+        assertEquals(800, book.slot("water/A").orElseThrow().lastKc());
+        book.correctKills("water", 700);
+        assertEquals(0, book.slot("water/A").orElseThrow().firstKc());
+        assertEquals(700, book.slot("water/A").orElseThrow().lastKc());
+        assertEquals(book.save(), CollectionBook.load(book.save()).orElseThrow().save());
+    }
+
     @Test
     void whatAnOlderVersionFiledWrongIsPutRight() {
         var saved = new CollectionBook();

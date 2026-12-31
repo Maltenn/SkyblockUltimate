@@ -2,7 +2,9 @@
 
 One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Two people work on it
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
-context for every assistant and every person working here; keep it current.
+context for every assistant and every person working here. **The newest notes are in [docs/notes/](docs/notes/README.md): read them too
+(`cat docs/notes/2*.md`), and write yours there, one file per piece of work, not here.** Lines added here put every open pull request in
+conflict; a review round moves notes into this file.
 
 ## Start here (every session, every assistant)
 
@@ -45,7 +47,8 @@ Read the last one before picking up anything the other side started.
 
 1. **Pull before you start**: `git pull --rebase`.
 2. **Write findings down as you go**, in `docs/`, not only in a chat or a private memory.
-   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
+   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`, and what the next session
+   must know in a new file in `docs/notes/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
 4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
@@ -378,8 +381,9 @@ Read the last one before picking up anything the other side started.
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
 
-- **F3 screen (Marc, 2026-12-30, #1663):** F3 opens one small board in the scoreboard's style; Shift shows everything, Shift + Ctrl locks it
-  ([how](docs/design/f3.md)). A thing of ours that is drawn at a screen edge asks `DebugView.covers` and rests under its boards. Never list lines of other mods: they come through the game's groups.
+- **Review rounds (Marc, 2026-12-30):** existing features checked again and again against real recordings; pages in [docs/audits/2026-12-30/](docs/audits/2026-12-30/). Rules from round 1: an `observe`
+  only hears changes, so read the value once at the start too; `Mob.lines()` starts with whatever floats on top (`BOSS`, a speech bubble), and a dungeon attribute ("Healthy ") or a corrupted mark stays in
+  `Mob.name()`; remember an item by the experimental `Prices.copyKey` and value it with `valueOf` or `usualBin`, never a raw `lowestBin` (one absurd listing); a pet's type comes from `PetSkills.typeOf`.
 
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
@@ -404,6 +408,10 @@ Read the last one before picking up anything the other side started.
   `features/items` says what a stat, book, gem, star or reforge does for the job of a piece, in percent: ask it before ranking gear upgrades anywhere, never sort them by price alone.
   A new book needs its row in `enchant_worth.tsv`, or `UpgradeWorthTest` stops the build.
 
+- **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
+  ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
+  experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
+
 - **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
   A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).
 
@@ -412,6 +420,10 @@ Read the last one before picking up anything the other side started.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
+
+- **Quests and island chapters (#1687, 2026-12-30):** `world.quests`, `/sbu quests` ([how](docs/quests.md)): Hypixel's own chapters and Quest Log, the step to do now and the way.
+  A feature with steps uses `StepWay` (mark and line), `GuideCard` and `StepList` in `features/world`. Who wants to know what is done reads `skyblock.chapters`: unknown is not open,
+  and an id in `quest_ids.txt` never changes. The page of a single chapter was never recorded.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
@@ -445,7 +457,7 @@ Read the last one before picking up anything the other side started.
 
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
-  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py` in review rounds; for new unproven text add a row to its table and leave the page alone). Ids of renamed books and shards:
   `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
   SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 
@@ -457,7 +469,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 503 steps in 13 areas, 65 of them
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 501 steps in 13 areas, 65 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

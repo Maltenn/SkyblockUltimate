@@ -7,17 +7,12 @@ import io.github.maltenn.skyblockultimate.features.fishing.SeaCreatureCatalog.Sp
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /** Chooses which creatures fade. One you fight, or that may be fighting you, never does. */
 final class CommonCrowd {
-    private static final Map<String, Species> NAMES = SeaCreatureCatalog.all().stream()
-            .collect(Collectors.toUnmodifiableMap(s -> normalize(s.name()), Function.identity()));
     static final long SOLID_MS = 5000;
     /** Reach of a melee attack. */
     static final double NEAR = 5;
@@ -25,13 +20,9 @@ final class CommonCrowd {
     static final double RANGED = 20;
     private static final double SAME_SPOT = 1.5;
 
-    private final TextMemo<Species> names = new TextMemo<>(name -> NAMES.get(normalize(name)));
+    private final TextMemo<Species> names = new TextMemo<>(SeaCreatureCatalog::ofMob);
     private final Map<Integer, Long> solidUntil = new HashMap<>();
     private boolean crowded;
-
-    private static String normalize(String name) {
-        return name.strip().toLowerCase(Locale.ROOT);
-    }
 
     void clear() {
         names.clear();

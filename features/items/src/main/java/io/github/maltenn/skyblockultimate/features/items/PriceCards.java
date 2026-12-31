@@ -74,8 +74,10 @@ final class PriceCards implements Tooltips.PriceProvider {
             FairPrice.ageNote(prices, clock.instant()).ifPresent(notes::add);
         }
         item.pet().ifPresent(pet -> {
-            boolean withSkin = !key.equals(prices.priceKey(item));
-            notes.add(withSkin ? "Price with this skin, any level" : "Price for any level");
+            boolean withSkin = key.contains("@");
+            int plus = key.lastIndexOf('+');
+            String level = plus < 0 ? "any level" : "level " + key.substring(plus + 1) + (key.endsWith("+200") ? "" : " or higher");
+            notes.add(withSkin ? "Price with this skin, " + level : "Price for " + level);
             if (!withSkin) pet.skin().ifPresent(skin -> row(rows, "Skin", "not counted",
                     prices.lowestBin("PET_SKIN_" + skin.toUpperCase(Locale.ROOT)), 1));
         });

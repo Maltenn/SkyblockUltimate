@@ -356,8 +356,9 @@ public final class CommissionRoute implements Feature {
         Vec3 here = veins.here(material).orElse(null);
         if (here == null || worth.stream().anyMatch(s -> s.pos().distanceTo(here) <= settings.get(RADIUS))) {
             // While another guide leads nobody asks for ways.
-            unmeasured = ground.waits();
-            return origin == null || unmeasured ? worth : walk.of(name, worth, Spot::pos, origin, goal);
+            boolean waits = ground.waits();
+            unmeasured |= waits;
+            return origin == null || waits ? worth : walk.of(name, worth, Spot::pos, origin, goal);
         }
         // Busy at a vein no list knows.
         return List.of(new Spot(here, CommissionPlaces.Source.LEARNED));
@@ -365,6 +366,7 @@ public final class CommissionRoute implements Feature {
 
     private void plan() {
         origin = feet();
+        unmeasured = false;
         stock = VeinStock.READING.running(values).map(VeinStock::changes).orElse(0L);
         List<Need> needs = new ArrayList<>();
         Map<String, List<String>> gaps = new LinkedHashMap<>();

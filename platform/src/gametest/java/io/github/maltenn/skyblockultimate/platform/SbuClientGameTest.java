@@ -257,9 +257,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("practice", 18, () -> new PracticeGameTest(context, world, mod, this::check).run()),
                 new Section("profile", 1, () -> new ProfileGameTest(context, mod, this::check).run()),
                 new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
+                new Section("quests", 6, () -> new QuestsGameTest(context, mod, this::check).run()),
                 new Section("accessory_power", 7, () -> new AccessoryPowerGameTest(context, world, mod, this::check).run()),
                 new Section("bingo", 6, () -> new BingoGameTest(context, world, mod, this::check).run()),
                 new Section("skill_goal", 6, () -> new SkillGoalGameTest(context, world, mod, this::check).run()),
+                new Section("slayer_kills", 12, () -> new SlayerKillsGameTest(context, world, mod, this::check).run()),
                 new Section("shard_goal", 6, () -> new ShardGoalGameTest(context, world, mod, this::check).run()),
                 new Section("fish_view", 6, () -> FishViewGameTest.run(context, world, mod, this::check)),
                 new Section("see_through", 6, () -> seeThrough(context, world, mod)),
@@ -576,6 +578,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         check("HUD draws in the world", mod.hud().frames() > framesBefore);
         report.add("item list: " + mod.items().status());
+        report.add("downloads: " + FixedDownloads.status());
+        check("the item list is the kept copy, nothing is downloaded", mod.items().catalog().size() > 5000);
         check("SkyBlock item read from a stack's custom data",
                 context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
     }

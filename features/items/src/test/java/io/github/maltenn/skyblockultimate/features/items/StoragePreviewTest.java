@@ -238,6 +238,20 @@ class StoragePreviewTest {
         assertTrue(values.get(StorageStock.STOCK).orElseThrow().pages().isEmpty());
     }
 
+    @Test
+    void aTrainedPetIsWorthMoreThanOneOfLevelOne() {
+        start();
+        profile("Apple", 1);
+        game.prices().lowestBin("BEE;4", 500).lowestBin("BEE;4+100", 9_000);
+        var trained = new SlotItem(10, "minecraft:bone", "PET", 1, GameText.of("[Lvl 100] Bee"), List.of());
+        open("Small Backpack (Slot #4)", 18, trained);
+        details(full("PET", "own-id", Optional.of(new PetInfo("BEE", Rarity.LEGENDARY, OptionalInt.of(100), 0, Optional.empty(),
+                Optional.empty()))));
+        assertEquals("BEE;4", entries().getFirst().priceKey(), "what it is counted by");
+        assertEquals("BEE;4+100", entries().getFirst().copyKey());
+        assertEquals(9_000.0, values.get(StoragePreview.BASE).orElseThrow());
+    }
+
     private List<StorageStock.Entry> entries() {
         return values.get(StorageStock.STOCK).orElseThrow().pages().getFirst().entries();
     }

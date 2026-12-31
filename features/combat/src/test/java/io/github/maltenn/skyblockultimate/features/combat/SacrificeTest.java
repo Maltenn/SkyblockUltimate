@@ -56,6 +56,16 @@ class SacrificeTest {
         game.warp("mini1A", "combat_3", "Apple", PROFILE);
     }
 
+    @Test void aRecombobulatedPieceIsNotSoldLikeAPlainOne() {
+        var prices = new io.github.maltenn.skyblockultimate.testkit.FixedPrices().bazaar("ESSENCE_DRAGON", 20, 10)
+                .lowestBin("WISE_DRAGON_HELMET", 100).lowestBin("WISE_DRAGON_HELMET+RECOMB", 9_000);
+        var plain = item("WISE_DRAGON_HELMET", "Wise Dragon Helmet");
+        var better = new SkyblockItem(plain.id(), plain.uuid(), plain.name(), plain.lore(), 1, plain.rarity(), plain.type(),
+                true, plain.reforge(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        assertEquals(150, AltarEstimate.of(plain, OptionalDouble.empty(), prices).net().orElseThrow());
+        assertEquals(-8_750, AltarEstimate.of(better, OptionalDouble.empty(), prices).net().orElseThrow());
+    }
+
     @Test void estimateBeforeThePieceIsGone() {
         var at = new Vec3[]{new Vec3(-595, 5, -270)};
         game.services().setPlayerPosition(new PlayerPosition() {

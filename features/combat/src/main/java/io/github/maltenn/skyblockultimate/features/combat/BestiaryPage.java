@@ -105,7 +105,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
             try {
                 var read = reader.item(item, category, variants, now);
                 var lore = read.read;
-                evidence |= lore.evidence;
+                evidence |= lore.proof;
                 hidden |= lore.hidden;
                 if (lore.area) {
                     areas.add(new Area(item.name(), lore.found, lore.completed, lore.total));
@@ -158,7 +158,11 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
     }
 
     private static final class Lore {
-        private boolean evidence, area, hidden, locked, max, overall, exact = true;
+        /**
+         * {@code proof}: only the Bestiary says this. "Progress to Tier" alone is also on the goals of the SkyBlock Guide,
+         * whose title has the same shape ("Guide ➜ Professional").
+         */
+        private boolean evidence, proof, area, hidden, locked, max, overall, exact = true;
         private OptionalLong found = OptionalLong.empty();
         private OptionalLong completed = OptionalLong.empty();
         private long total = -1;
@@ -174,7 +178,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 String line = lines.get(i).strip();
                 Matcher m;
                 if ((m = p.counts.match(line)) != null) {
-                    evidence = area = true;
+                    evidence = proof = area = true;
                     var f = fraction(m.group("count") == null ? following(lines, i) : m.group("count"), p);
                     if (f != null) {
                         total = f.needed.value();
@@ -193,12 +197,12 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                     full = fraction(following(lines, i), p);
                     max = m.group("max") != null && Double.parseDouble(m.group("percent").replace("%", "")) == 100;
                 } else if ((m = p.count.match(line)) != null) {
-                    evidence = true;
+                    evidence = proof = true;
                     var n = BestiaryNumber.amount(m.group("kills"));
                     kills = n.value();
                     exact &= n.exact();
                 } else if ((m = p.locked.match(line)) != null) {
-                    evidence = locked = true;
+                    evidence = proof = locked = true;
                 } else if ((m = p.hidden.match(line)) != null) {
                     hidden = true;
                 } else if ((m = p.limit.match(line)) != null) {

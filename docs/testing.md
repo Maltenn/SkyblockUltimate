@@ -104,6 +104,11 @@ balances the parts; the log prints `TIME <name>`). Rules that keep it steady:
 - **Put back what you changed** in `finally`: settings (overrides, not `set`), game mode, items, key bindings.
 - **Try it in another order:** `-Dsbu.gametest.shuffle=<any number>`. A section that fails only there leans on an earlier one.
 
+**No live downloads** (since 2026-12-30): a changed Bazaar price once turned every open pull request red. In a game test the mod
+gets a kept copy of Hypixel's item list and nothing else (`FixedDownloads`), as if the player were offline. A check that
+needs prices sets them with `TooltipGameTest.prices`. New items for a check: download the list again and run
+`python3 tools/gametest/items_fixture.py items.json`.
+
 **Without Minecraft's skin servers** (a cloud container) a drawn skin stands in (`StandInSkins`); the report says how many.
 No failure is expected there any more: a red check is a real one.
 

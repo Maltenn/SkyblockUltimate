@@ -180,6 +180,22 @@ class PriceServiceTest {
         assertEquals(1.5, prices.npcSell(prices.idForName("Cactus").orElseThrow()).getAsDouble());
     }
 
+    /** Real pairs of Hypixel's list on 2026-12-30. Our menu recording of 2026-12-14 shows a God Potion as GOD_POTION_2. */
+    @Test
+    void aNameMeansThePlainItemThatCanBeTraded() throws DataFormatException {
+        String items = "{\"success\":true,\"items\":[" + String.join(",",
+                entry("STARRED_TERMINATOR", "Terminator", 0), entry("TERMINATOR", "Terminator", 0),
+                entry("STARRED_WARDEN_HELMET", "Warden Helmet", 0), entry("WARDEN_HELMET", "Warden Helmet", 0),
+                entry("STARRED_THORNS_BOOTS", "Spirit Boots", 100000), entry("THORNS_BOOTS", "Spirit Boots", 100000),
+                entry("BONZO_MASK", "Bonzo's Mask", 0), entry("STARRED_BONZO_MASK", "Bonzo's Mask", 0),
+                entry("GOD_POTION", "God Potion", 0).replace("}", ",\"soulbound\":\"COOP\"}"),
+                entry("GOD_POTION_2", "God Potion", 0)) + "]}";
+        var catalog = ItemCatalog.parse(items.getBytes(StandardCharsets.UTF_8));
+        Map.of("Terminator", "TERMINATOR", "Warden Helmet", "WARDEN_HELMET", "Spirit Boots", "THORNS_BOOTS",
+                "Bonzo's Mask", "BONZO_MASK", "God Potion", "GOD_POTION_2")
+                .forEach((name, id) -> assertEquals(Optional.of(id), catalog.idForName(name), name));
+    }
+
     /** Hypixel moved Looting to a new product and left the old one listed without orders. */
     @Test
     void lootingMeansTheProductThatIsTraded() {

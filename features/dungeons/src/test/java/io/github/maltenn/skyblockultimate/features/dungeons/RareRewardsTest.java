@@ -86,6 +86,15 @@ class RareRewardsTest {
         assertTrue(filter.decide(PARTY_LINE).keeps());
     }
 
+    /** Without a market the price is what a shop pays, which says nothing about how rare a drop is. */
+    @Test
+    void greatDropsOfOthersStayNewsOnIronman() {
+        var filter = game.services().chatFilter();
+        game.prices().valuation(Valuation.NPC).name("NECRON_HANDLE", "Necron's Handle").npc("NECRON_HANDLE", 50_000);
+        assertTrue(filter.decide("RARE REWARD! [MVP+] Leebys found a Necron's Handle in their Bedrock Chest!").keeps());
+        assertFalse(filter.decide(PARTY_LINE).keeps());
+    }
+
     @Test
     void preservedIndentOneNoticeAndOneTriggerAcrossEchoes() {
         List<String> received = new ArrayList<>();

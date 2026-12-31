@@ -157,7 +157,8 @@ public final class MenuValue implements Feature {
                 continue;
             }
             long count = count(item);
-            String key = prices.priceKey(item);
+            // A level 1 and a level 100 pet of one kind are two lines.
+            String key = prices.copyKey(item);
             Line before = merged.get(key);
             double value = each.getAsDouble() * count;
             merged.put(key, before == null ? new Line(item.iconId(), item.name(), count, value, unknown)

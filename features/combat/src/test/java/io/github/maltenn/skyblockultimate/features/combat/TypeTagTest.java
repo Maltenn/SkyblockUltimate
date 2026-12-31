@@ -31,6 +31,16 @@ class TypeTagTest {
         return plain(TypeTag.rewrite(tag(text), options, unknown).orElseThrow().spans());
     }
 
+    /** Both stacks are from the F5 run of 2026-12-29. */
+    @Test
+    void aLineAboveTheNameHidesNoTypes() {
+        var types = java.util.List.of(MobType.HUMANOID, MobType.SUBTERRANEAN);
+        assertEquals(types, TypeTag.types(java.util.List.of("MINIBOSS", "\uE07B\uE083 Angry Archaeologist 5.7M❤")));
+        assertEquals(java.util.List.of(MobType.HUMANOID, MobType.ARCANE),
+                TypeTag.types(java.util.List.of("This Orb you see, is Thorn, or what is left of him.", "BOSS", "\uE07B\uE073 Livid 7M❤")));
+        assertEquals(java.util.List.of(), TypeTag.types(java.util.List.of()));
+    }
+
     @Test
     void optionsAndMerging() {
         assertEquals("[Lv1] Undead Graveyard Zombie 100/100❤", rewrite(ZOMBIE, LONG));
