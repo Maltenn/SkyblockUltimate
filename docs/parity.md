@@ -135,6 +135,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 110 | launcher-java-args | The launcher starts Java with Mojang's own memory settings (`default-user-jvm`): one collector only, the player's arguments win. launcher/core. Brief: launcher-java-args.md | #1595 | done: PR #1600 |
 | 111 | loadout-worn | The worn loadout is marked again: the chat line says it, the menu no longer does. features/items. Brief: loadout-worn.md | #1669 | done: PR #1684 |
 | 112 | slayer-tier-worth | What each slayer tier really paid you per boss, fee included, beside the boss in Maddox's menu. features/combat. Brief: slayer-tier-worth.md | #1722 | done: PR #1724 |
+| 113 | rivals-1230 | What six mods changed since 2026-12-25: SkyMart pages, Beach Ball count, ritual flag, recipes, Restless Cave, `/sbu area spot`, burrow frequency and all chains first, quiet lynx, rare Diana mobs in "In boss fights", hidden Jellybeans ([list](audits/2026-12-30/rivals.md)). features/world, garden, everyday, combat | #1699 | done: PR #1708 |
 
 ## Milestones
 
@@ -478,6 +479,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-pet-level-ping | Pet level gains from a chosen level | Feesh | done | low | S | done | PR #1214 (#1207), `items.pet_leveling.levels`, off by default. Also fixes a false maxed notice for unhatched dragons. |
 | hud-chicken | Chicken Head egg cooldown | SH | done | low | S | done | PR #1214 (#1210), a row in `everyday.cooldowns`; `hide_egg_chat` off by default. |
 | qol-dice-ledger | Archfiend Dice costs and payouts | Feesh | done | low | M | done | PR #1230 (#1218), `everyday.dice_ledger`, card hidden by default. Needs a recording of the 6 and 7 lines; the exact roll cost is inferred from rounded lore. |
+| drop-odds | Drop chances with your own Magic Find, in kills and time | own | missing | high | M | done | PR #1708 (#1712), `everyday.drop_odds`, no card. Recipe book, collection log, pins; shared with Dyes and Diana odds. |
+| qol-dyes | Every dye with its odds, what is left and its price | DyeAddons | missing | med | M | done | PR #1708 (#1697), `everyday.dyes`, `/sbu dyes`, no card. Vincent's two menus need a live check. |
 | qol-helmet-ledger | What the Archfiend Helmet doubled and deleted | SBO | partial | low | M | done | #1504, `everyday.helmet_ledger`, card hidden by default. |
 
 ### Chat
@@ -507,7 +510,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | done | PR #592 (#576). #576, started 2026-12-17 21:18. Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
 | drops-collection-log | Collection log of every rare drop with kill counts and unlock banners | RDT (Rare Drops Tracker) | missing | high | L | marc | Built by hand for Marc (2026-12-19, docs/collection-log.md): 554 slots in 39 sources from the NEU drop tables, kill counts from our triggers, reward-chest loot, a Discovered tab for everything else, banner, `/sbu log` screen. Needs a live recording. |
-| chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
+| chat-translate | SkyBlock text in the player's language | SH | done | low | M | done | PR #1708 (#1721). `everyday.game_language`, `/sbu language`: fixed phrases in German, Spanish and French from files on the PC ([languages.md](languages.md)). Free chat is not translated: that needs an online service. |
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | done | #627, PR #628; needs recording. Persistent checklists with reusable task templates. |
@@ -551,12 +554,16 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | done | #926, [PR #931](https://github.com/Maltenn/SkyblockUltimate/pull/931), merged 2026-12-22 06:57: `items.accessories`, adds the experimental `api.item.CatalogFacts` and accessory-upgrades.json from NEU (MIT). Manager fix: bag buttons and page detail through patterns. Lore patterns UNVERIFIED (playtest step `accessories`). Batch 10 (#1557): with a full bag upgrades first, new ones under "Needs a slot". |
 | item-pet-xp | Pet XP and level progress tooltip | SH | missing | high | S | done | PR #239 (#227). Shared api PetLeveling; next level, to max, overflow, active-pet XP/h and ETA. Needs in-game check. |
 | item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | done | #541, PR #549 (batch, local gate + CI). Needs recording (Croesus/AH data, starring). A gold M7 on sought-after armor since #1490 (`items.dungeon_quality.sought`, off by default). |
+| item-compare | Compare a hovered item with worn or pinned gear | SS | missing | high | M | done | PR #1708 (#1698). `items.compare`. Hold V, Shift+V pins. Skysoft has it for Ravengard only; also beats the Item Compare mod. Needs a live check. |
 | item-obtained | Obtained date and item age | SB | done | low | S | done | PR #1039 (#1029). `items.details`; adds `candyUsed` to api `PetInfo`. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | done | #1066, PR #1062. `items.armor_color`, adds `Tooltips.rewriteColored`. Live check pending. |
+| item-color-list | Collector's list of exotic, palette and Seymour colors | own | missing | low | M | done | PR #1708 (#1720), `/sbu colors` in `items.armor_color`, no card. Live check pending. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | done | #615, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:13. Promoted 2026-12-17 21:00 to keep 10 queued. Show remaining actions and expected completion. |
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | done | high | L | done | #946 (rival gaps round 8). `items.storage`, `/sbu storage`; adds api `MenuSearch`. Needs recording: `/backpack n`, `/enderchest n`. |
+| item-clean-out | Everything you own by value, with what to sell, donate, salvage or keep | none | missing | high | L | done | PR #1708 (#1711). `items.clean_out`, `/sbu clean`; storage pages keep upgrades of gear. No new game text; needs a live check. |
+| item-kits | Named kits of carried items: what is missing and where it lies | none | missing | high | M | done | PR #1708 (#1696). `items.kits`, `/sbu kit`; adds api `SavedKits`. No new game text; needs a live check. |
 | item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | done | PR #396. Experimental MenuPanels.addHover; needs recording. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | done | PR #655 (#642). Compactor on/off flag shows as unknown until recorded. Needs recording. The six skill compactors show what their own menu showed (#1454); its text is from SkyHanni PR 6633 and needs a recording. |
 | item-compact-recipe | Key from a material to the recipe of its compact form | SH PR 5937 | missing | low | S | done | #1454. `items.compact_recipe`, unbound key. The command over a sack row needs a live check. |
@@ -613,6 +620,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-sack-key | One key to sack and fetch what you point at | SH/SO | missing | med | S | done | #1406, `items.sack_key`. |
 | item-supercraft-loss | Warns before Supercraft loses coins | SO | missing | med | S | done | #1406, `items.supercraft_loss`. Needs a recording: the Supercraft lore. |
 | item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
+| item-crafts-pay | Recipes by profit after tax, limited by what sells a day; Forge by the hour | own | missing | med | M | done | PR #1708 (#1714), `@profit` in `items.recipe_book`. No new game text. "Buy a finished copy" was looked at and left out: our prices do not count upgraded listings. |
 | item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
 | item-pet-score | Pet Score: what is left to the next Magic Find | own | missing | med | M | done | #1490, in `items.kat_upgrade` (`score`). |
 | pet-real-price | Kat with materials or buy it, the cheapest set of steps to the next Pet Score reward, level 100 offers beside Fann | own | missing | med | M | done | PR #1645 (#1644), in `items.kat_upgrade` and the Fann card. From the pets guide of PR #1643. Not checked live. |
@@ -650,6 +658,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | done | PR #670 (#656). `items.bazaar_reorder`. Needs recording. |
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | done | PR #742 (issue #732), merged 2026-12-21: `items.bazaar_limit`. Needs recording. #732, worker started 2026-12-21 14:15. Issue #732 open (unclaimed); waits for farm-visitor-stock, which also edits features/items. Promoted 2026-12-17 21:00 to keep 10 queued. Track observed spending and reset time. Brief ready (G:\sbu-manager\briefs\bz-limit.md). |
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | done | PR #979 (#966), merged 2026-12-22 11:42 (`items.shopping_list`; sign input checks pass in the game test). |
+| bz-material-sources | Where each missing material comes from, sorted into trips, for players without a market | own | missing | med | M | done | PR #1708 (#1719). `/sbu buy sources` in `items.shopping_list`, places in `data/items/gather.tsv`. Live check pending. |
 | bz-refresh | Bazaar price refresh countdown | SH | done | low | S | done | PR #1023 (#1020). In `items.bazaar_graph`; adds the experimental `Prices.bazaarRefresh`. |
 | bz-flip-tax | Flip after tax on the product page | own | missing | med | S | done | #1490, in `items.bazaar_graph`. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | done | PR #998 (#981), merged 2026-12-22 as `items.ah_browser` (cross-page ranking, seller/tier/BIN dim filters, Shift-hover market comparison; reads only). Needs recording: bids, filters, buy cooldown. |
@@ -1374,6 +1383,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
 | perf-full-bright | Full bright without an effect, on a key | Marc | missing | med | S | done | Asked for by Marc on 2026-12-29, `performance.full_bright`, off by default. Hypixel allows brightness and gamma changes. |
+| qol-skill-buyer | Alchemy and Carpentry levels: brews and crafts by net coins for each XP | own | missing | med | M | done | PR #1708 (#1713), `items.skill_buyer`, `/sbu skill alchemy 50`, no card. Gemstone crafts stand apart until a live check; Enchanted Cookie brews are left out until one is recorded. |
+| qol-minion-planner | Every minion ranked by coins a day, payback, skill XP and next slot | own | missing | med | L | done | PR #1708 (#1710), `items.minion_planner`, `/sbu minions`, no card. Second drops of the 0.28 minions need a live check. |
 | qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |
 | qol-sound-list | Your own list of sounds to mute | SH/SS | missing | med | M | done | #1395, `everyday.mute_sounds`, `/sbu mute`. |
 | qol-clock-check | Warns when the PC clock is wrong | SH | missing | low | S | done | #1403. |
@@ -1407,6 +1418,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | events-paper | New mayor at login, Hitman filled by missed eggs, collect tax under Quad Taxes, quieter event reminders | own | missing | high | M | done | From sessions played on paper (round 10). `everyday.mayor.news`, `api.skyblock.MissedEggs`, `AuctionFees.CLAIM_PERCENT`. Needs a Hunt with `/cf` before and after, and a Derpy term. |
 | facts-0-28 | Numbers and items that patches 0.24 to 0.28 changed | own | missing | high | M | done | #1490. Stacking goals, Mining pet XP, Bingo tips, Fishing Minion, golem pet and Abiphone prices, HotM tiers of the Forge, Diana sources, upgrade audit, Mole Problems, Galatea lobby cap. Kept by overrides in `tools/recipes`, `tools/bingo` and `tools/world`, with tests. |
 | earnings-gathering | Wood, Tree Gifts, shards and treasure chests in Earnings | own | missing | med | M | done | #1549, `everyday.earnings`. Adds the experimental `CountedOnce`: one shard in one row. |
+| earnings-rate | What pays you best: coins an hour by activity, and a savings goal | own | missing | high | M | done | #1709, PR #1708. `/sbu earned`, `everyday.earnings`. Its own clock beside the 23 counters ([why](everyday.md#what-pays-you-best)). Live check pending. |
 | one-voice-gathering | One message per contest, worm, shard and rare sea creature | own | missing | med | S | done | #1549. Clock and Garden contest reminder, `mining.scatha`, `foraging.shard_goals`, `fishing.rare_highlight`. |
 | mining-friend-shaft | A friend in the party opens a mineshaft | own | missing | low | M | blocked | #1549. Not built: no recording or mod shows what a party member sees, how to join, or when the minute starts. Needs one shaft recorded by the friend who follows. |
 | every-calm-news | News waits for the end of a run or boss fight, lines wait their turn | own | missing | high | M | done | #1549. `Alerts.hold`, `Alerts.urgent`, `InFight` (`player.fight`). Fight time after every kill is off by default; a sale and Kat's call are not repeated beside Hypixel's own line. |

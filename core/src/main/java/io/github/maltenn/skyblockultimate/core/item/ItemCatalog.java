@@ -72,6 +72,7 @@ public final class ItemCatalog {
     private final long lastUpdated;
     private final int skipped;
     private volatile Map<String, List<String>> byName;
+    private volatile Map<String, Integer> colors;
     private final Comparator<String> likelier = Comparator.comparing(
                     (String id) -> id.startsWith("BUILDER_") || id.startsWith("STARRED_"))
             .thenComparing(id -> npcSellPrice(id).orElse(0) <= 0).thenComparing(id -> flag(id, SOLO | COOP))
@@ -105,6 +106,20 @@ public final class ItemCatalog {
         gear = Map.copyOf(upgrades.gear);
         previous = Map.copyOf(upgrades.previous);
         this.skipped = skipped + upgrades.skipped;
+    }
+
+    /** The usual color of every leather piece, by id. Collected when somebody asks, which few do. */
+    Map<String, Integer> colors() {
+        var known = colors;
+        if (known == null) {
+            var all = new HashMap<String, Integer>();
+            // The list also names a color for a few pieces of chain and diamond, which never show it.
+            items.forEach((id, look) -> look.dyeColor().ifPresent(rgb -> {
+                if (look.item().startsWith("minecraft:leather_")) all.put(id, rgb);
+            }));
+            colors = known = Map.copyOf(all);
+        }
+        return known;
     }
 
     public static ItemCatalog parse(byte[] json) throws DataFormatException {

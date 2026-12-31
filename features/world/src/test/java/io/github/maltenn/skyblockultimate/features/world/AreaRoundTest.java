@@ -152,6 +152,37 @@ class AreaRoundTest {
         assertTrue(game.services().waypoints().on("safari").isEmpty());
     }
 
+    /** He runs to his next place once clicked, so the nearest one is no use. */
+    @Test
+    void spotIsFollowedInHisOwnOrder() {
+        warp("mining_1");
+        var places = AreaPlaces.on("gold_mine").stream().filter(p -> p.name().equals("Spot's Places")).findFirst().orElseThrow()
+                .points().stream().map(AreaRoundTest::middle).toList();
+        assertEquals(10, places.size());
+        assertEquals(new Vec3(14.5, 88, -282.5), places.getFirst());
+        // Beside the sixth one: it neither counts nor comes first.
+        feet = places.get(5);
+        assertEquals("All 10, one after the other. /sbu area skip, back or off", run("spot"));
+        assertEquals(List.of(), lines);
+        var seen = new ArrayList<Vec3>();
+        for (int i = 0; i < 10; i++) {
+            tick();
+            var marks = game.services().waypoints().on("mining_1");
+            assertEquals(1, marks.size(), () -> seen + " " + lines);
+            var mark = marks.getFirst();
+            seen.add(feet = new Vec3(mark.x() + .5, mark.y(), mark.z() + .5));
+            if (i == 3) {
+                // Went on too early: back to the one before.
+                game.ticks(1);
+                run("skip");
+                run("back");
+                tick();
+            } else game.ticks(1);
+        }
+        assertEquals(places, seen);
+        assertEquals("Spot's Places · all 10 visited", lines.getLast());
+    }
+
     @Test
     void theEndIsSaidWithoutArrivedNotices() {
         settings.set(GuideLine.NOTIFY, false);

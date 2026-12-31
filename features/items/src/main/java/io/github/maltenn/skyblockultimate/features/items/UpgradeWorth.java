@@ -248,6 +248,56 @@ final class UpgradeWorth {
         }
     }
 
+    /** How much an outcome of the job changes, in percent; negative for a loss. */
+    record Change(double percent, String outcome) {
+        /** As players read it, such as {@code −1.2% defense}. */
+        String text() {
+            return (percent < 0 ? "−" : "+") + UpgradeWorth.percent(Math.abs(percent)) + "% " + outcome;
+        }
+    }
+
+    /** What another set of stats does to each outcome of the job, losses too, what counts most first. */
+    List<Change> changes(Map<String, Double> more) {
+        var raw = new HashMap<String, Double>();
+        var weighted = new HashMap<String, Double>();
+        for (var stat : more.entrySet()) {
+            boolean all = stat.getKey().equals("combat");
+            for (String name : all ? COMBAT_STATS : List.of(stat.getKey())) {
+                Use use = uses.get(name);
+                if (use == null) continue;
+                double percent = all ? stat.getValue() : stat.getValue() * 100 / use.total();
+                raw.merge(use.outcome(), percent, Double::sum);
+                weighted.merge(use.outcome(), percent * use.weight(), Double::sum);
+            }
+        }
+        return raw.entrySet().stream().filter(entry -> Math.abs(entry.getValue()) >= 0.05)
+                .sorted(java.util.Comparator.comparingDouble(entry -> -Math.abs(weighted.get(entry.getKey()))))
+                .map(entry -> new Change(entry.getValue(), entry.getKey())).toList();
+    }
+
+    boolean counts(String stat) {
+        return uses.containsKey(stat);
+    }
+
+    /** Effects that no stat line of the lore holds: more damage to some or all mobs, more of what is gathered. */
+    private static final Set<String> UNSEEN = Set.of("hit", "any", "extra", "combat");
+    /** Books whose stats only come up while they work, so the lore does not add them up either. */
+    private static final Set<String> AT_TIMES = Set.of("ferocious_mana", "hardened_mana", "strong_mana", "counter_strike");
+
+    /** What a book adds beyond the stat lines of the piece, by stat. Empty for a book the table does not know yet. */
+    static Optional<Map<String, Double>> unseen(String id, int from, int to) {
+        var effects = Data.BOOKS.get(id);
+        if (effects == null) return Optional.empty();
+        boolean whole = id.startsWith("ultimate_") || AT_TIMES.contains(id);
+        var more = new HashMap<String, Double>();
+        for (Effect effect : effects) {
+            if (whole || UNSEEN.contains(effect.stat())) {
+                more.merge(effect.stat(), effect.at(to) - effect.at(from), Double::sum);
+            }
+        }
+        return Optional.of(more);
+    }
+
     /** Several of the same. */
     Gain times(Gain one, double count) {
         if (frame != null) {

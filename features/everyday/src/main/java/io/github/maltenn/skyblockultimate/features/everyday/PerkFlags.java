@@ -29,6 +29,13 @@ final class PerkFlags {
                 .forEach(this::register);
     }
 
+    /**
+     * Unknown until proven: the election's data can lag behind a new term, and while Jerry is mayor it never lists what
+     * he borrowed. The Diana helpers work while this is not known, and rest only when it is known to be off. Nobody without
+     * a ritual notices: each waits for a spade, a dug burrow or a mythological creature (DianaUnknownMayorTest).
+     */
+    private static final String RITUAL = "mythological_ritual";
+
     private static final Map<String, Perk> KNOWN = new HashMap<>();
 
     /** A perk's id, empty when its name has no letter or digit, and the value that says whether it is active. */
@@ -69,6 +76,10 @@ final class PerkFlags {
             ElectionReadings.BORROWED.getOrDefault(borrowed, List.of()).stream().filter(p -> !p.equals("Grand Feast"))
                     .forEach(p -> active.add(register(p)));
         }
-        publishers.forEach((key, value) -> value.set(active.contains(key)));
+        boolean known = data != null && (!borrowed.isEmpty() || !data.name().equalsIgnoreCase("Jerry"));
+        publishers.forEach((key, value) -> {
+            if (!known && key.equals(RITUAL) && !active.contains(key)) value.clear();
+            else value.set(active.contains(key));
+        });
     }
 }

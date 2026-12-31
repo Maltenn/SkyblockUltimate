@@ -29,7 +29,9 @@ public final class PackPolicy {
             // Goes as its own part, with the look the player had kept.
             "appearance.",
             // Follows the kind of profile, which is the player's own.
-            "prices.");
+            "prices.",
+            // How rich the player is and how often they are on.
+            "items.minion_planner.", "items.skill_buyer.wisdom");
     /** The last word of a setting that does something once, or remembers something. */
     private static final Pattern ONCE = Pattern.compile("forget|record|measure|jump|(reset|clear)(_.*)?|.*_here|pin_start|learned|import|saved|seen");
     /** Where a message goes, whether a key sends it without asking, and what stops a wrong click. */

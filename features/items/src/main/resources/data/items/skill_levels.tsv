@@ -1,0 +1,65 @@
+# What buying Alchemy and Carpentry levels rests on. Built by tools/recipes/build_skill_levels.py: edit that, not this.
+# xp	level	XP for that level	coins it pays	source
+# brew	potion	ingredient	added to	XP a bottle	first level	an NPC pays for three of that level and the next, - unknown	levels whose price two sources give	source
+#   One ingredient serves three bottles. Glowstone raises the level and adds no XP.
+# glow	levels it adds	item	source
+# rule	name	value	source
+xp	1	50	100	Hypixel skills 0.28.0.15
+xp	2	125	250	Hypixel skills 0.28.0.15
+xp	3	200	500	Hypixel skills 0.28.0.15
+xp	4	300	750	Hypixel skills 0.28.0.15
+xp	5	500	1000	Hypixel skills 0.28.0.15
+xp	6	750	2000	Hypixel skills 0.28.0.15
+xp	7	1000	3000	Hypixel skills 0.28.0.15
+xp	8	1500	4000	Hypixel skills 0.28.0.15
+xp	9	2000	5000	Hypixel skills 0.28.0.15
+xp	10	3500	7500	Hypixel skills 0.28.0.15
+xp	11	5000	10000	Hypixel skills 0.28.0.15
+xp	12	7500	15000	Hypixel skills 0.28.0.15
+xp	13	10000	20000	Hypixel skills 0.28.0.15
+xp	14	15000	25000	Hypixel skills 0.28.0.15
+xp	15	20000	30000	Hypixel skills 0.28.0.15
+xp	16	30000	40000	Hypixel skills 0.28.0.15
+xp	17	50000	50000	Hypixel skills 0.28.0.15
+xp	18	75000	65000	Hypixel skills 0.28.0.15
+xp	19	100000	80000	Hypixel skills 0.28.0.15
+xp	20	200000	100000	Hypixel skills 0.28.0.15
+xp	21	300000	125000	Hypixel skills 0.28.0.15
+xp	22	400000	150000	Hypixel skills 0.28.0.15
+xp	23	500000	175000	Hypixel skills 0.28.0.15
+xp	24	600000	200000	Hypixel skills 0.28.0.15
+xp	25	700000	225000	Hypixel skills 0.28.0.15
+xp	26	800000	250000	Hypixel skills 0.28.0.15
+xp	27	900000	275000	Hypixel skills 0.28.0.15
+xp	28	1000000	300000	Hypixel skills 0.28.0.15
+xp	29	1100000	325000	Hypixel skills 0.28.0.15
+xp	30	1200000	350000	Hypixel skills 0.28.0.15
+xp	31	1300000	375000	Hypixel skills 0.28.0.15
+xp	32	1400000	400000	Hypixel skills 0.28.0.15
+xp	33	1500000	425000	Hypixel skills 0.28.0.15
+xp	34	1600000	450000	Hypixel skills 0.28.0.15
+xp	35	1700000	475000	Hypixel skills 0.28.0.15
+xp	36	1800000	500000	Hypixel skills 0.28.0.15
+xp	37	1900000	550000	Hypixel skills 0.28.0.15
+xp	38	2000000	600000	Hypixel skills 0.28.0.15
+xp	39	2100000	650000	Hypixel skills 0.28.0.15
+xp	40	2200000	700000	Hypixel skills 0.28.0.15
+xp	41	2300000	750000	Hypixel skills 0.28.0.15
+xp	42	2400000	800000	Hypixel skills 0.28.0.15
+xp	43	2500000	850000	Hypixel skills 0.28.0.15
+xp	44	2600000	900000	Hypixel skills 0.28.0.15
+xp	45	2750000	1000000	Hypixel skills 0.28.0.15
+xp	46	2900000	1000000	Hypixel skills 0.28.0.15
+xp	47	3100000	1000000	Hypixel skills 0.28.0.15
+xp	48	3400000	1000000	Hypixel skills 0.28.0.15
+xp	49	3700000	1000000	Hypixel skills 0.28.0.15
+xp	50	4000000	1000000	Hypixel skills 0.28.0.15
+brew	Speed	ENCHANTED_SUGAR_CANE	Awkward Potion	15000	5	-,17499	6	Fandom Potions/Alchemy Experience 458749; price also SkyKings alchemy guide 2026-12-20, by docs/game/guides/cookies-bits-potions.md
+brew	Weakness	ENCHANTED_FERMENTED_SPIDER_EYE	Water Bottle	15000	5	-,38700	6	Fandom Potions/Alchemy Experience 458749; price also SkyKings alchemy guide 2026-12-20, by docs/game/guides/cookies-bits-potions.md
+brew	Absorption	ENCHANTED_GOLD_BLOCK	Awkward Potion	15000	5	-,26001	-	Fandom Potions/Alchemy Experience 458749
+brew	Rabbit	ENCHANTED_RABBIT_FOOT	Awkward Potion	600	3	279	-	Fandom Potions/Alchemy Experience 458749
+brew	Healing	ENCHANTED_MELON	Awkward Potion	250	3	66	-	Fandom Potions/Alchemy Experience 458749
+glow	1	GLOWSTONE_DUST	Fandom Speed Potion 438699
+rule	step_seconds	20	Fandom Brewing Stand 618680: one step of three bottles
+rule	carpentry_percent	3	Fandom Carpentry 562697: of what an NPC pays for the ingredients
+rule	cookie_wisdom	25	NEU BOOSTER_COOKIE ac01500e

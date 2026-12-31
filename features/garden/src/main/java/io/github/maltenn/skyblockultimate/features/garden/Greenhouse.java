@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -26,6 +27,7 @@ import java.time.InstantSource;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Uses only the Crop Diagnostics menu the player opened for the timer and crop states.
@@ -39,12 +41,15 @@ public final class Greenhouse implements Feature {
     public static final Setting<Boolean> HIGHLIGHT_WATER = Setting.toggle(PREFIX + "highlight_water", true);
     public static final Setting<Long> READY_HOURS = Setting.wholeNumber(PREFIX + "ready_hours", 4, 1, 24);
 
+    public static final Setting<Boolean> HIDE_JELLYBEANS = Setting.toggle(PREFIX + "hide_jellybeans", false).more();
+
     public static final ValueKey<Long> NEXT_STAGE = ValueKey.of("garden.greenhouse_next_stage", Long.class);
     public static final ValueKey<Boolean> READY = ValueKey.of("garden.greenhouse_ready", Boolean.class);
     public static final ValueKey<String> STATUS = ValueKey.of("garden.greenhouse_status", String.class);
     public static final ValueKey<Boolean> HARVESTABLE = ValueKey.of("garden.greenhouse_harvestable", Boolean.class);
     public static final ValueKey<String> WATER = ValueKey.of("garden.greenhouse_water", String.class);
 
+    static final String JELLYBEAN = "c526a56b80f56a6870f891d1d46fa7f8c71494cad24e94326da84b3829417b81";
     private static final int GREEN = 0x8056DF94;
     private static final int AMBER = 0x80FFAC42;
     private static final int RED = 0x60F7768E;
@@ -82,6 +87,10 @@ public final class Greenhouse implements Feature {
         context.own(settings.onChange(HIGHLIGHT_HARVEST, ignored -> renewMarks(context)));
         context.own(settings.onChange(HIGHLIGHT_WATER, ignored -> renewMarks(context)));
         renewMarks(context);
+        var limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
+        context.own(settings.onChange(HIDE_JELLYBEANS, ignored -> jellybeans(limits)));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> jellybeans(limits)));
+        jellybeans(limits);
         load();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.on(ProfileChanged.class, ignored -> load());
@@ -91,6 +100,16 @@ public final class Greenhouse implements Feature {
         });
         context.service(SkyblockState.class).menu().ifPresent(this::diagnose);
         context.scheduler().every(20, this::tick);
+    }
+
+    /**
+     * They stand for days between crops of a few hours and hide them. Only the drawing: the plant is there as before.
+     * Idea: SkyHanni #6423. Its head is the one of the layout's picture, greenhouse_crops.csv.
+     */
+    private void jellybeans(RenderLimits.Handle limits) {
+        boolean hide = settings.get(HIDE_JELLYBEANS) && values.get(SkyblockValues.ISLAND).filter("garden"::equals).isPresent();
+        limits.set(!hide ? RenderLimits.Limits.NONE : RenderLimits.Limits.of(
+                new RenderLimits.Props(Set.of(), Set.of(JELLYBEAN), Set.of(), Set.of())));
     }
 
     private void closeMarks() {

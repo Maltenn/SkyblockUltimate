@@ -1,5 +1,10 @@
-The minion speeds, storage sizes and products in minions.tsv come from the NotEnoughUpdates item data repository
-(https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under this licence:
+The minion speeds, storage sizes and products in minions.tsv, and in minion_facts.tsv the recipes, item lore, slayer
+levels and every drop whose source says NEU, and in skill_levels.tsv the row whose source says NEU, come from the NotEnoughUpdates item data repository
+(https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under the licence below.
+
+The other rows of minion_facts.tsv and skill_levels.tsv name their own source: Hypixel's public collections and skills lists and patch notes, a rule of
+Minecraft, or "Fandom", a single fact stated on that page of the Hypixel SkyBlock Wiki
+(https://hypixel-skyblock.fandom.com, CC BY-SA). No text or table was copied from the wiki.
 
 MIT License
 

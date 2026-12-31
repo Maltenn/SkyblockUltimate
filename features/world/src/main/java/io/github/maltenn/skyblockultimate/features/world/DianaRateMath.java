@@ -3,15 +3,13 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.DianaRateTable.TABLE;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
 /** Probabilities are fractions until publication or display. */
 record DianaRateMath(Map<RareKind, Double> rares, Map<DianaMagicReward, Double> kills) {
-    /** More does nothing since patch 0.27.3, before that it was 900. Source: docs/game/guides/diana.md. */
-    static final double MAGIC_FIND_CAP = 500;
-
     static DianaRateMath calculate(Rarity griffin, double tracking, double magicFind) {
         var weights = new EnumMap<RareKind, Double>(RareKind.class);
         double total = 0;
@@ -28,7 +26,7 @@ record DianaRateMath(Map<RareKind, Double> rares, Map<DianaMagicReward, Double> 
         for (var drop : TABLE.drops()) {
             Double base = drop.base().get(griffin);
             if (base != null && drop.creature().unlocked(griffin))
-                kills.put(drop.reward(), Math.min(1, base / 100 * (1 + Math.min(MAGIC_FIND_CAP, magicFind) / 100)));
+                kills.put(drop.reward(), DropOdds.chance(base / 100, magicFind));
         }
         return new DianaRateMath(Collections.unmodifiableMap(weights), Collections.unmodifiableMap(kills));
     }
@@ -38,7 +36,7 @@ record DianaRateMath(Map<RareKind, Double> rares, Map<DianaMagicReward, Double> 
     }
 
     static OptionalDouble dry(double chance, long since) {
-        return since > 1 / chance ? OptionalDouble.of(Math.pow(1 - chance, since)) : OptionalDouble.empty();
+        return since > 1 / chance ? OptionalDouble.of(DropOdds.none(chance, since)) : OptionalDouble.empty();
     }
 
     static String percent(double p) {

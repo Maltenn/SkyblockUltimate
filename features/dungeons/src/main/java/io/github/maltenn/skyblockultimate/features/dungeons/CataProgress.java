@@ -16,7 +16,7 @@ import java.util.Optional;
  */
 record CataProgress(int level, double xp, int cleared, String floor, double perClear, int bonus, String opened) {
     static final ValueKey<CataProgress> KEY = ValueKey.of("dungeon.cata_progress", CataProgress.class);
-    /** Source: Minecraft Wiki, Catacombs (899876); Skyblocker's profile viewer counts the same five, per UTC day. */
+    /** Skyblocker's profile viewer counts five, per UTC day; the wiki, where we first read it, says the same. */
     static final int DAILY = 5;
     private static final int MOST = 999;
 

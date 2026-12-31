@@ -225,6 +225,52 @@
           "optional": true
         },
         {
+          "id": "drop_odds",
+          "title": "Your drop chances",
+          "where": "Dwarven Mines, with Magic Find in the tab list",
+          "todo": [
+            "Record with /sbu record and open Stats & Equipment once",
+            "Type /sbu recipe ghost and hover Sorrow",
+            "Kill ten Ghosts, or ten of another mob with a rare drop",
+            "Type /sbu log, find a drop of that mob and hover it"
+          ],
+          "judge": [
+            "The Magic Find is the one in your stats",
+            "The kills in the log are the ones you made",
+            "Slayer and dungeon drops do not say how far along you are"
+          ],
+          "features": [
+            "drop-odds"
+          ],
+          "enable": [
+            "everyday.drop_odds"
+          ],
+          "optional": true
+        },
+        {
+          "id": "dyes",
+          "title": "Dyes",
+          "where": "Vincent in the Hub",
+          "todo": [
+            "Record with /sbu record and open Vincent's dye shop",
+            "Hover a dye that is more common this year",
+            "Open his Dye Guide and hover a dye you had",
+            "Type /sbu dyes and look at both dyes"
+          ],
+          "judge": [
+            "The year line names the same three dyes",
+            "The dye you had is in the last group, with its count",
+            "Counts fit what you did since the mod is installed"
+          ],
+          "features": [
+            "qol-dyes"
+          ],
+          "enable": [
+            "everyday.dyes"
+          ],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",
@@ -293,6 +339,31 @@
           ],
           "enable": [
             "everyday.scoreboard_lines"
+          ],
+          "optional": true
+        },
+        {
+          "id": "game_language",
+          "title": "SkyBlock in my language",
+          "where": "Hub",
+          "todo": [
+            "Set Minecraft to German, Spanish or French",
+            "Hover a weapon, a Bazaar item and Go Back in a menu",
+            "Hold Left Alt while you hover them",
+            "Click an ability twice so that it is on cooldown",
+            "Warp and hover the weapon again"
+          ],
+          "judge": [
+            "Stats, rarity, prices and click hints are translated",
+            "Item names stay English, and Left Alt shows all in English",
+            "The cooldown line in chat shows English under the mouse",
+            "Nothing is cut off or half translated"
+          ],
+          "features": [
+            "chat-translate"
+          ],
+          "enable": [
+            "everyday.game_language"
           ],
           "optional": true
         },
@@ -933,14 +1004,19 @@
             "Do one slayer, a few catches or a visitor",
             "Click the card with chat open, then try /sbu earned week",
             "Farm a minute, or open one dungeon chest",
+            "Do two activities for 30 minutes each, then /sbu earned",
+            "Type /sbu earned goal Hyperion, then /sbu earned",
             "The next day, try /sbu earned days"
           ],
           "judge": [
             "Each activity adds the same amount as its own card",
-            "A dungeon chest counts once, and only when you open it"
+            "A dungeon chest counts once, and only when you open it",
+            "The time of each activity is about what a watch says",
+            "The goal takes off your purse and bank"
           ],
           "features": [
-            "hud-tracker-periods"
+            "hud-tracker-periods",
+            "earnings-rate"
           ],
           "enable": [
             "everyday.earnings"
@@ -1355,6 +1431,64 @@
           "optional": true
         },
         {
+          "id": "clean-out",
+          "title": "Clean out",
+          "where": "Your Private Island",
+          "todo": [
+            "Open Storage and each page in it once",
+            "Open your Accessory Bag and Wardrobe",
+            "Type /sbu clean and read every row in Can go",
+            "Press Keep on one, Don't need it on one in Your call",
+            "Type /sbu clean mark, then open a marked page"
+          ],
+          "judge": [
+            "Nothing in Can go is something you would miss",
+            "Prices fit what the Auction House and Bazaar show",
+            "Upgraded gear, pets and event items are in Your call",
+            "Kits, wardrobe sets and locked items are in Keep",
+            "Marked slots are outlined in gold"
+          ],
+          "features": [
+            "item-clean-out"
+          ],
+          "enable": [
+            "items.clean_out",
+            "items.storage",
+            "items.wardrobe"
+          ],
+          "optional": true
+        },
+        {
+          "id": "kits",
+          "title": "Kits",
+          "where": "Your Private Island",
+          "todo": [
+            "Carry and wear what you fish with",
+            "Type /sbu kit save fishing",
+            "Put the rod in a backpack, the bait in a sack",
+            "Change your armor in the Wardrobe",
+            "Type /sbu kit fishing, then open Storage",
+            "Take each marked item back",
+            "Type /sbu kit and leave one item out"
+          ],
+          "judge": [
+            "It names each missing item and the right place",
+            "Tools and gear are in, loot is left out",
+            "The page and then the slot are outlined in blue",
+            "One line says you have it all, then it is quiet",
+            "Nothing is called missing that you have with you"
+          ],
+          "features": [
+            "item-kits"
+          ],
+          "enable": [
+            "items.kits",
+            "items.storage",
+            "items.wardrobe"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage-search",
           "title": "Storage search",
           "where": "Anywhere, then the Rift Storage in the Rift",
@@ -1530,6 +1664,32 @@
           ]
         },
         {
+          "id": "item_compare",
+          "title": "Item comparison",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Wear armor and keep a weapon and a tool in the hotbar",
+            "Hold V over other armor in the Auction House",
+            "Hold V over another sword, then a tool",
+            "Open the Equipment menu, then hold V over another belt",
+            "Press Shift+V on one ring, then hold V over a second"
+          ],
+          "judge": [
+            "Plus and minus fit the lore of both items",
+            "Dungeon numbers stand in brackets",
+            "The auction price stays under the comparison",
+            "The belt is compared with the worn one",
+            "The second ring is compared with the pinned one"
+          ],
+          "features": [
+            "item-compare"
+          ],
+          "enable": [
+            "items.compare"
+          ],
+          "optional": true
+        },
+        {
           "id": "item_details",
           "title": "Item details",
           "where": "Anywhere, Auction House for samples",
@@ -1568,16 +1728,20 @@
             "Hover a normal colored armor piece, then hold Shift",
             "Hover a dyed piece and hold Shift",
             "Search the Auction House for exotic armor and hover it",
-            "Hover Crystal and Fairy armor"
+            "Hover Crystal and Fairy armor",
+            "Open storage, wardrobe and chests with colored armor",
+            "Type /sbu colors"
           ],
           "judge": [
             "Normal pieces show nothing extra without Shift",
             "The hex matches the color you see",
             "An exotic piece names its kind, Shift shows the original",
-            "Normal Crystal and Fairy pieces are not called exotic"
+            "Normal Crystal and Fairy pieces are not called exotic",
+            "The page shows each rare piece in its color and right place"
           ],
           "features": [
-            "item-exotic"
+            "item-exotic",
+            "item-color-list"
           ],
           "enable": [
             "items.armor_color"
@@ -2586,6 +2750,55 @@
           "enable": [
             "items.minion_helper",
             "items.minion_storage"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_planner",
+          "title": "Minion planner",
+          "where": "Private Island, with a minion emptied about a day ago",
+          "todo": [
+            "Type /sbu minions and pick a minion you have",
+            "Set How often and its fuel to what yours has",
+            "Compare its items with what the minion holds",
+            "Click its cost and compare with the Bazaar",
+            "Look at Next slot beside the Crafted Minions menu"
+          ],
+          "judge": [
+            "A day's items are within a tenth, second drops too",
+            "What you can't unlock yet stands under Unlock first",
+            "The next slot needs as many crafts as the menu says"
+          ],
+          "features": [
+            "qol-minion-planner"
+          ],
+          "enable": [
+            "items.minion_planner"
+          ],
+          "optional": true
+        },
+        {
+          "id": "skill_buyer",
+          "title": "Buying skill levels",
+          "where": "Hub, with a Crafting Table and a Brewing Stand near",
+          "todo": [
+            "Open /skills and Equipment and Stats once",
+            "Type /sbu skill carpentry 30 and pick a Flawless gemstone",
+            "Craft one and look at the Carpentry XP it gives",
+            "Type /sbu skill alchemy 50 and brew three as row one says",
+            "Brew three from Enchanted Cookie and Glowstone, sell to NPC"
+          ],
+          "judge": [
+            "Level and Wisdom on the page are yours",
+            "The craft gives the XP the page says",
+            "The first round gives the XP and coins the page says",
+            "XP and coins of the Enchanted Cookie potions are recorded"
+          ],
+          "features": [
+            "qol-skill-buyer"
+          ],
+          "enable": [
+            "items.skill_buyer"
           ],
           "optional": true
         },
@@ -8923,13 +9136,15 @@
           "todo": [
             "Use the Plant Diagnostics Tool on a growing crop",
             "Check a harvestable crop and a dry one if available",
-            "Use it on a second crop and compare Next Stage"
+            "Use it on a second crop and compare Next Stage",
+            "Turn on Hide Magic Jellybeans beside one"
           ],
           "judge": [
             "Panel Greenhouse row = Next Stage in the menu",
             "Beacon: green harvestable, amber drops only, red growing",
             "Bucket green if watered or no water needed. Log dry lore",
-            "Same Next Stage on both crops, or a timer per crop?"
+            "Same Next Stage on both crops, or a timer per crop?",
+            "Only the Jellybean heads are gone, other plants stay"
           ],
           "features": [
             "farm-greenhouse"
@@ -11977,7 +12192,7 @@
           ],
           "judge": [
             "Nothing shows before the throw",
-            "Bounces match the number in chat",
+            "Bounces match the action bar and the number in chat",
             "The ring sits where the ball comes down",
             "The ring follows your ball, not another one",
             "Session treats match your inventory",
@@ -12142,7 +12357,8 @@
             "No guess after a failed use",
             "Treasure burrows still show as Treasure",
             "Note how many trail particles one use sends",
-            "Cast hint names a place that really helps"
+            "Cast hint names a place that really helps",
+            "Find all chains: each guess stays, ends at seven"
           ],
           "features": [
             "diana-spade"
@@ -12222,6 +12438,7 @@
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
             "Note the three arrow colors and their distances",
+            "The Guess with the highest percent is mostly right",
             "Near, Medium or Far over the arrow fits the real distance"
           ],
           "features": [
@@ -13192,12 +13409,14 @@
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
             "Click Add to shopping list and check the list",
-            "Type zealot in the box above the menu and open a mob"
+            "Type zealot in the box above the menu and open a mob",
+            "Run /sbu recipe @profit, compare two with the Bazaar"
           ],
           "judge": [
             "Check cost and net profit. Unknown prices show ?",
             "Readiness agrees with inventory and sacks",
-            "Back restores Hyperion. The list gains one Hyperion"
+            "Back restores Hyperion. The list gains one Hyperion",
+            "Crafts that pay: cost, price and unlock are right"
           ],
           "features": [
             "item-recipes"
@@ -13233,6 +13452,30 @@
           ],
           "features": [
             "bz-materials"
+          ],
+          "enable": [
+            "items.shopping_list",
+            "items.sack_contents"
+          ],
+          "optional": true
+        },
+        {
+          "id": "material_sources",
+          "title": "Where to get it",
+          "where": "Any island, best on an Ironman profile",
+          "todo": [
+            "Type /sbu buy Enchanted Coal Block, then /sbu buy sources",
+            "Open /craftedminions once and look at the page again",
+            "Pick two rows, press Warp, then Show the way"
+          ],
+          "judge": [
+            "Rows of one island stand under one heading",
+            "The minion has the tier you crafted",
+            "The warp lands on that island and the way ends at the place",
+            "The shop sells it at that price and says what is left today"
+          ],
+          "features": [
+            "bz-material-sources"
           ],
           "enable": [
             "items.shopping_list",

@@ -222,6 +222,19 @@ public final class CommandTable {
                     .form("tag <words>", "Your own words for the held item", "tag fishing set")
                     .form("tag", "Clear the held item's words")
                     .form("tags", "Edit your item tags"),
+            cmd("clean", Group.FIND, "What you own by value, and what can go").also("cleanout", "declutter", "junk")
+                    .needs("items.clean_out", SKYBLOCK)
+                    .form("", "Sell, donate, salvage or keep, with the reason")
+                    .form("mark", "Outline what can go in your menus").form("stop", "No more marks in menus"),
+            cmd("kit", Group.FIND, "Sets of what you carry, and where the missing things are").also("kits", "outfit", "gear")
+                    .needs("items.kits", SKYBLOCK).same(Map.of("remove", "delete"))
+                    .form("", "Look through your kits and change them")
+                    .form("<kit>", "What you miss and where it is", "fishing")
+                    .form("save <name>", "Save what you carry and wear", "save fishing")
+                    .form("add <kit>", "Add the held item", "add fishing")
+                    .form("stop", "No more marks in menus")
+                    .form("rename <kit> to <name>", "Another name", "rename fishing to lava fishing")
+                    .form("delete <kit>", "Delete it", "delete fishing"),
             cmd("damage", Group.FIND, "What would raise your damage most").also("dps", "dmg")
                     .needs("items.damage", SKYBLOCK)
                     .form("", "Every upgrade, the most for your coins first")
@@ -233,10 +246,23 @@ public final class CommandTable {
                     .form("<item>", "Its recipes", "aspect of the end")
                     .form("uses:<item>", "What it is needed for", "uses:diamond")
                     .form("@forge <item>", "Only one kind: @craft, @forge, @npc, @kat or @drop", "@forge drill")
-                    .form("@now", "What you can craft now"),
+                    .form("@now", "What you can craft now")
+                    .form("@profit", "Crafts that earn coins, @profit @forge for the Forge"),
             cmd("ap", Group.FIND, "What gives you more Accessory Power").also("mp", "accessories", "talismans", "magical power")
                     .needs("items.accessories", SKYBLOCK)
                     .form("", "Every accessory and upgrade, best value first"),
+            cmd("dyes", Group.FIND, "Every dye, its odds and what is left").also("dye", "vincent")
+                    .needs("everyday.dyes", SKYBLOCK)
+                    .form("", "Every dye, the closest first"),
+            cmd("colors", Group.FIND, "Rare armor colors you have, and those you miss").also("exotic", "exotics", "seymour", "hex")
+                    .needs("items.armor_color", SKYBLOCK)
+                    .form("", "Your exotic, Crystal, Fairy, Spook and Seymour pieces"),
+            cmd("minions", Group.FIND, "Which minion earns you most, and what it costs").also("minion")
+                    .needs("items.minion_planner", SKYBLOCK)
+                    .form("", "Every minion, most coins a day first")
+                    .form("<days>", "How often you empty them: 12h, 1d, 3d, 7d or 14d", "3d")
+                    .form("<coins>", "The most one minion may cost", "20m")
+                    .form("auto", "Back to your purse and bank"),
             cmd("fee", Group.FIND, "What the auction house keeps").also("fees", "tax")
                     .needs("items.ah_undercut", SKYBLOCK)
                     .form("<price>", "What you keep of a Buy It Now price", "12.5m")
@@ -357,7 +383,9 @@ public final class CommandTable {
                     .form("<collection> <amount>", "Follow it to an amount", "Wheat 500k").form("off", "Follow none"),
             cmd("skill", Group.TRACK, "Set a skill level as your goal").also("skill goal", "level")
                     .needs("everyday.skill_tracker", SKYBLOCK)
-                    .form("", "Your goals and what is left").form("<skill> <level>", "Set one, or off", "farming 60"),
+                    .form("", "Your goals and what is left").form("<skill> <level>", "Set one, or off", "farming 60")
+                    .form("alchemy <level>", "And the brews that buy it", "alchemy 50")
+                    .form("carpentry <level>", "And the crafts that buy it", "carpentry 30"),
             cmd("shard", Group.TRACK, "Shards you want to collect").also("shards", "attribute", "attributes")
                     .needs("foraging.shard_goals", SKYBLOCK)
                     .form("", "Open the editor").form("edit", "Open the editor").form("list", "Show your goals")
@@ -365,12 +393,13 @@ public final class CommandTable {
                     .form("add <shard> <amount>", "Only so many", "add Grove 10")
                     .form("remove <shard>", "Take one away", "remove Grove").form("clear", "Remove all; it asks first")
                     .form("clear confirm", "Really remove all"),
-            cmd("earned", Group.TRACK, "Coins you earned, all features together").also("earnings", "income", "made")
+            cmd("earned", Group.TRACK, "What you earned and what pays you best").also("earnings", "income", "made", "coins per hour")
                     .needs("everyday.earnings", SKYBLOCK)
-                    .form("", "For the time the card shows").form("session", "Since you joined")
+                    .form("", "Coins an hour by activity, and your goal").form("session", "Since you joined")
                     .form("today", "Today").form("week", "This week").form("month", "This month")
                     .form("mayor", "Under this mayor").form("total", "In all")
-                    .form("days", "Each of the past days"),
+                    .form("days", "Each of the past days").form("goal", "How far your goal is")
+                    .form("goal <amount or item>", "Save for something", "goal 500m").form("goal off", "Remove the goal"),
             cmd("today", Group.TRACK, "What is ready, idle and open today").also("waiting", "ready", "idle", "claim", "agenda")
                     .needs("everyday.waiting", SKYBLOCK)
                     .form("", "Show the card for a minute, or hide it"),
@@ -434,6 +463,7 @@ public final class CommandTable {
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")
                     .form("<item> <amount>", "How many you need", "Enchanted Iron 128")
+                    .form("sources", "Where to get it, trip by trip")
                     .form("copy", "Copy what is left").form("clear", "Empty the list"),
             cmd("corpses", Group.TRACK, "What your Mineshaft corpses gave").also("corpse")
                     .needs("mining.corpse_profit", "in the Dwarven Mines")
@@ -564,6 +594,12 @@ public final class CommandTable {
                     .form("where <rule number> <places>", "Chat, sidebar, tab, tooltip, nametag or all",
                             "where 1 chat,tooltip")
                     .form("test <text>", "See what becomes of it", "test red apple"),
+            cmd("language", Group.LISTS, "SkyBlock's short texts in your language").also("lang", "translate", "translation")
+                    .needs("everyday.game_language", SKYBLOCK)
+                    .form("", "What is translated, and where your file is")
+                    .form("add <English> = <your words>", "Translate one more text", "add Click to view! = Klick: ansehen")
+                    .form("remove <English>", "Take one of yours away", "remove Click to view!")
+                    .form("reload", "Read your file again"),
             cmd("pack", Group.LISTS, "Share your whole setup, or take a friend's").also("packs", "setup", "backup")
                     .form("", "Choose what goes in").form("import", "Look at the code you copied")
                     .form("featured", "Setups to try").form("<name>", "Look at a featured one", "farming_day"),

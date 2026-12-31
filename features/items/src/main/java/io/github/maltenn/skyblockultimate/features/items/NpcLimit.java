@@ -29,7 +29,7 @@ import java.util.Objects;
 @RegisterFeature(id = "items.npc_limit")
 public final class NpcLimit implements Feature {
     private static final String ID = "items.npc_limit";
-    private static final long LIMIT = 500_000_000L;
+    static final long LIMIT = 500_000_000L;
     private static final long DAY = 86_400L;
     public static final Setting<Long> WARN = Setting.wholeNumber(ID + ".warn_percent", 90, 0, 100);
     public static final ValueKey<Long> USED = ValueKey.of(ID + "_used", Long.class);

@@ -93,7 +93,9 @@ class CollectionLogTest {
             game.ticks(20);
             var pin = values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst();
             assertEquals(340, pin.since());
-            assertTrue(pin.chance() > 0 && pin.chance() < 100);
+            // It has an RNG meter: how far along the player is depends on that, so nothing is claimed.
+            assertEquals(-1, pin.byNow());
+            assertEquals("1 in 500", pin.rate());
             assertTrue(values.get(CollectionPins.VIEW).orElseThrow().content().toString().contains("340 kills"));
             chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
             assertEquals(0, values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst().since(), "counts from the last one");
@@ -374,7 +376,7 @@ class CollectionLogTest {
         assertEquals(1, copy.slot("f7/NECRON_HANDLE").orElseThrow().count());
         assertEquals(2, copy.discovered().values().iterator().next().count());
         assertTrue(CollectionBook.load("{broken").isEmpty());
-        assertEquals(Optional.of(1000L), Optional.of(new CollectionCatalog.Item("X", "X", OptionalDouble.of(0.1)).oneIn().orElseThrow()));
+        assertEquals(Optional.of(1000L), Optional.of(new CollectionCatalog.Item("X", "X", OptionalDouble.of(0.1), List.of()).oneIn().orElseThrow()));
     }
 
     @Test

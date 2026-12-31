@@ -40,7 +40,11 @@ final class ShopRead {
         if (PHILLIP_MENU.test(title)) return Optional.of(new Page(Kind.PESTHUNTER, ""));
         if (!SKY_MENU.test(title)) return Optional.empty();
         var sky = SKY.compiled().matcher(title);
-        return sky.matches() ? Optional.of(new Page(Kind.SKYMART, sky.group("page"))) : Optional.empty();
+        if (!sky.matches()) return Optional.empty();
+        // Each further page of a category is a sheet of its own, or it would replace the first one.
+        String number = sky.group("number");
+        return Optional.of(new Page(Kind.SKYMART, sky.group("page")
+                + (number == null || number.equals("1") ? "" : " " + number)));
     }
 
     /** No reference has the title of the Grand Bakery's shop. Its prices say what it is. */

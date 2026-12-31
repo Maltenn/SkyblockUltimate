@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -29,6 +30,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -76,6 +78,7 @@ final class StorageStore {
     /** The open menu's title and its page: every icon that changes asks again, twice. */
     private String title;
     private Optional<PageId> page = Optional.empty();
+    private final Map<SkyblockItem, String> facts = new IdentityHashMap<>();
 
     private StorageStore() {}
 
@@ -255,6 +258,7 @@ final class StorageStore {
     private void closed() {
         // Read the next menu's title anew: a corrected pattern may have arrived.
         title = null;
+        facts.clear();
         emptied();
     }
 
@@ -303,7 +307,7 @@ final class StorageStore {
                 if (!slot.skyblockId().get().equals(item.id())) return;
                 String key = prices.priceKey(item);
                 if (!key.isBlank()) known.put(slot.slot(), new Details(key,
-                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint)));
+                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint), facts(item)));
             }
             if (full.hasNext() || known.isEmpty()) return;
             var before = get(id).map(StoragePage::details).orElse(Map.of());
@@ -311,6 +315,16 @@ final class StorageStore {
             if (!before.equals(known)) capture(menu, id, known);
         });
         return Element.EMPTY;
+    }
+
+    /** Asked every second for every item of an open page, which are the same ones until something changes. */
+    private String facts(SkyblockItem item) {
+        String known = facts.get(item);
+        if (known != null) return known;
+        if (facts.size() > StorageLayout.MOST_SLOTS * 4) facts.clear();
+        String now = ItemFacts.of(item);
+        facts.put(item, now);
+        return now;
     }
 
     private void capture(Menu menu, PageId id, Map<Integer, Details> details) {

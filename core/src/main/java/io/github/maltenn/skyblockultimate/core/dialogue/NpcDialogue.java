@@ -113,8 +113,14 @@ public final class NpcDialogue {
 
     /** One NPC chat line. Returns true when it is (or will be) shown in the box. */
     public boolean offer(String who, String said, double now) {
+        return offer(who, said, said, now);
+    }
+
+    /** @param words what the box shows of it, such as {@code said} in another language */
+    public boolean offer(String who, String said, String words, double now) {
         Objects.requireNonNull(who);
         String line = said.strip();
+        String shown = words.strip();
         if (line.isEmpty()) {
             return false;
         }
@@ -129,7 +135,7 @@ public final class NpcDialogue {
         }
         boolean goesOn = !replied && who.equals(speaker) && (now - lastLineAt <= CONTINUE_MS || asking()) && (open || waiting);
         if (goesOn) {
-            String more = line.startsWith(PHONE) ? line.substring(PHONE.length()).strip() : line; // one call, one sign
+            String more = shown.startsWith(PHONE) ? shown.substring(PHONE.length()).strip() : shown; // one call, one sign
             text += (sentence(text) ? " " : "\n") + more;
             lines.add(line);
             readAt = Double.NaN;
@@ -141,7 +147,7 @@ public final class NpcDialogue {
             answers = List.of();
             replied = false;
             speaker = who;
-            text = line;
+            text = shown;
             typed = read = 0;
             readAt = Double.NaN;
             if (open || hold <= 0) {

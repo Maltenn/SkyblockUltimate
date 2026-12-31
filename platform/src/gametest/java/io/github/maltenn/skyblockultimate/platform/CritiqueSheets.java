@@ -147,6 +147,11 @@ final class CritiqueSheets {
         });
         SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_GARDEN);
         var taken = new HashMap<String, Integer>();
+        if (!CritiquePages.ONLY.isEmpty()) {
+            new CritiquePages(context, world, mod, this::shot).run(this::wear);
+            wear("overhaul");
+            return;
+        }
         for (String each : Looks.LEVELS) {
             wear(each);
             hud(world);

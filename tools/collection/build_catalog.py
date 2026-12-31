@@ -15,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recipes"))  # python3 -I leaves our own folders out
+from build_sources import PLACES, plain  # noqa: E402
+
 SPECIES = Path(__file__).parents[2] / "features/fishing/src/main/resources/data/fishing/sea_creatures.csv"
 MAX_CHANCE = 5.0  # percent; commoner drops are left out of the catalogue
 
@@ -229,19 +232,20 @@ def main():
     for path in sorted((repo / "items").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         items[data["internalname"]] = data
-    tables = []  # (internal name, drops)
+    tables = []  # (internal name, drops, name in the game, place)
     for name, data in sorted(items.items()):
         for recipe in data.get("recipes", []):
             if recipe.get("type") == "drops":
-                tables.append((name, recipe.get("drops", [])))
+                place = "Fishing" if name.endswith("_SC") and recipe.get("panorama") == "hub" else PLACES.get(recipe.get("panorama"), "")
+                tables.append((name, recipe.get("drops", []), plain(recipe["name"]).split(" (Sea Creature)")[0], place))
     shards = shard_ids(repo)
     species = species_of(SPECIES)
     taken = set()
     sources = []
     for tab, sid, sname, pattern, count, where in GROUPS:
         rx = re.compile(pattern)
-        best = {}
-        for index, (mob, drops) in enumerate(tables):
+        best, mobs = {}, {}
+        for index, (mob, drops, called, place) in enumerate(tables):
             if index in taken or not rx.fullmatch(mob):
                 continue
             taken.add(index)
@@ -250,6 +254,7 @@ def main():
                 if not item_id or item_id.startswith("SKYBLOCK_COIN"):
                     continue
                 pct = chance(drop.get("chance"))
+                mobs.setdefault(shards.get(item_id, item_id), []).append(None if pct is None else f"{called}|{place}|{pct:g}")
                 if pct is not None and pct >= MAX_CHANCE:
                     continue
                 if pct is None and not re.search(r"(?<!MINI)BOSS$|GIFTS?$|TREAT_BAG$", mob):
@@ -268,6 +273,10 @@ def main():
                 old = best.get(item_id)
                 if old is None or (pct is not None and (old["chance"] is None or pct < old["chance"])):
                     best[item_id] = {"id": item_id, "name": shown, "chance": pct}
+        for item_id, entry in best.items():
+            # Only when the table says it for every mob of this source; what they are together is in docs/drop-chances.md.
+            if None not in mobs[item_id]:
+                entry["mobs"] = ";".join(dict.fromkeys(mobs[item_id]))
         ordered = sorted(best.values(), key=lambda e: -(e["chance"] if e["chance"] is not None else 100))
         sources.append((tab, sid, sname, count, where, ordered))
     tab, sid, sname, count, where, ids = KUUDRA

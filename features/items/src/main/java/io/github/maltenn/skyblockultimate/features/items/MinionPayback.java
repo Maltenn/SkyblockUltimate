@@ -45,13 +45,7 @@ record MinionPayback(int tier, double cost, double perDay, int now, OptionalDoub
 
     private static OptionalDouble another(MinionTable.Minion minion, int tier, double coinsPerHour,
                                           MinionUpgrades upgrades) {
-        double total = 0;
-        for (int i = 1; i <= tier; i++) {
-            var cost = upgrades.upgrade(minion.name(), i).flatMap(u -> box(u.coins()));
-            // The first tier asks for a wooden tool and a few raw items. A missing price there changes nothing.
-            if (cost.isEmpty() && (i > 1 || tier == 1)) return OptionalDouble.empty();
-            total += cost.orElse(0.0);
-        }
+        var total = upgrades.total(minion, tier).filter(all -> !all.found()).map(MinionUpgrades.Total::coins).orElse(0.0);
         return total > 0 ? OptionalDouble.of(total / (24 * coinsPerHour)) : OptionalDouble.empty();
     }
 

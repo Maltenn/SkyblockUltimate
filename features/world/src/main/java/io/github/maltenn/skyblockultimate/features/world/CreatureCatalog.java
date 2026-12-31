@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 final class CreatureCatalog {
     record Species(String key, String name, boolean rare, String minGriffin) {
@@ -35,6 +36,8 @@ final class CreatureCatalog {
     private final Set<String> extras;
     private final Set<String> bundled;
     private final List<Species> rares;
+    /** The first word of every name that counts: a tag without one of them is of another mob. */
+    private final String[] words;
 
     CreatureCatalog(Set<String> extras) {
         this.extras = extras;
@@ -51,6 +54,8 @@ final class CreatureCatalog {
                 register(new Species(key(name), name, true, ""));
         }
         rares = species.values().stream().filter(Species::rare).toList();
+        words = Stream.concat(names.keySet().stream(), extras.stream())
+                .map(name -> name.split(" ", 2)[0]).distinct().toArray(String[]::new);
     }
 
     private static Row row(String text) {
@@ -74,6 +79,21 @@ final class CreatureCatalog {
         species.put(entry.key, entry);
         names.put(entry.name.toLowerCase(Locale.ROOT), entry);
         aliases.put(entry.key, new LinkedHashSet<>(List.of(entry.key)));
+    }
+
+    /**
+     * Whether a name tag could be of a Diana mob: a known name, a type icon or a hit counter. Every
+     * other mob in the Hub is ruled out here, because a pattern match per change of health is dear.
+     */
+    boolean possible(String tag) {
+        for (int i = 0; i < tag.length(); i++) {
+            char at = tag.charAt(i);
+            if (at == '✿' || at == '❀' || at == '❁' || at == '\uE07E' || tag.regionMatches(true, i, "hit", 0, 3)) return true;
+            for (String word : words) {
+                if (tag.regionMatches(true, i, word, 0, word.length())) return true;
+            }
+        }
+        return false;
     }
 
     Collection<Species> all() { return species.values(); }

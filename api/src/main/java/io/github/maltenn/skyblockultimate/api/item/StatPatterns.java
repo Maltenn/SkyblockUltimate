@@ -18,4 +18,14 @@ public final class StatPatterns {
             "Bonus Attack Speed: +50% (+77.5%)", "Farming Fortune: +73 (+30) (+8)", "Bonus Pest Chance: +2%",
             "Mining Speed: +1,810 [+50] (+60) (+100)", "Farming Fortune: +88.5 (+8)", "Wheat Fortune: +4",
             "Crit Chance: +15% (+15%)", "Health Regen: +10");
+
+    /** The first line of a pickaxe, drill or gauntlet. Source: live recording 2026-12-14; OBSERVED */
+    public static final TextPattern BREAKING_POWER = TextPattern.of("item.lore.breaking_power",
+            "Breaking Power (?<value>[0-9]{1,3})", "Breaking Power 10", "Breaking Power 3");
+
+    /** Source: Skyblocker ItemUtilsTest.java, SkyHanni FarmingFortuneDisplay.kt; OBSERVED */
+    public static final TextPattern SET_BONUS = TextPattern.of("item.lore.set_bonus",
+            "(?<kind>Full Set|Tiered) Bonus: (?<name>.+?)(?: \\((?<worn>[0-9])/(?<total>[0-9])\\))?",
+            "Full Set Bonus: Witherborn (0/4)", "Tiered Bonus: Arcane Vision (0/4)", "Tiered Bonus: Dominus (0/4)",
+            "Tiered Bonus: Hydra Strike (0/4)");
 }

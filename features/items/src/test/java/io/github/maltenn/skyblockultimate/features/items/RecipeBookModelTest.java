@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
@@ -173,6 +175,52 @@ class RecipeBookModelTest {
         assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@now bla").contains("@now Blade"));
     }
 
+    private void trade(String key, double offer, double order) {
+        game.prices().bazaar(key, offer, order).bazaarBook(key, new BazaarBook(List.of(new BazaarBook.Level(order, 1_000_000, 9)),
+                List.of(new BazaarBook.Level(offer, 1_000_000, 9)), 7_000_000, 7_000_000, Instant.EPOCH));
+    }
+
+    @Test void craftsThatPaySwitchBetweenForgeAndOrders() {
+        game.prices().bazaarUpdated(Instant.EPOCH);
+        open("@profit");
+        assertEquals("Nothing pays now", slot(22).name());
+        trade("GEM", 100, 90);
+        trade("ORE", 10, 9);
+        trade("BLADE", 50_000, 40_000);
+        open("@profit");
+        assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
+        assertEquals(1, listed());
+        assertEquals("At the crafting table", slot(48).name());
+        assertEquals("Buy and sell at once", slot(46).name());
+        menu.click(46, 0);
+        assertEquals("order", settings.get(RecipeBook.PRICE));
+        assertEquals("Buy orders, sell offers", slot(46).name());
+        assertTrue(slot(0).lore().getFirst().startsWith("Profit up to "), slot(0).lore().toString());
+        menu.click(48, 0);
+        assertEquals("In the Forge", slot(48).name());
+        assertTrue(slot(0).lore().getFirst().endsWith(" an hour"), slot(0).lore().toString());
+        menu.click(0, 0);
+        assertEquals("Forge", slot(40).name());
+        // The page counts as the list did: one's own offer, after tax.
+        assertTrue(slot(40).lore().contains("Sells for 50k"), slot(40).lore().toString());
+        menu.click(51, 0);
+        assertEquals("In the Forge", slot(48).name());
+        menu.search("nothing like it");
+        assertEquals("Nothing pays now", slot(22).name());
+        game.prices().bazaarUpdated(Instant.EPOCH.minusSeconds(7200));
+        open("@profit");
+        assertEquals("Bazaar prices 2h old", slot(22).name(), "a margin of two hours ago is none");
+        game.prices().bazaarUpdated(Instant.EPOCH);
+        open("@profit");
+        menu.click(50, 0);
+        assertEquals("Crafts that pay", slot(50).name());
+        game.prices().valuation(Valuation.NPC);
+        open("@profit");
+        assertEquals("No market on this profile", slot(22).name());
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@profit bla").contains("@profit Blade"));
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@profit @forge bla").contains("@profit @forge Blade"));
+    }
+
     @Test void aNewMinionTierGoesFirstAndALockedRecipeIsLeftOut() {
         var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
@@ -240,6 +288,36 @@ class RecipeBookModelTest {
         menu.click(51, 0);
         assertEquals("Sources", menu.title());
         assertTrue(viewed.isEmpty());
+    }
+
+    @Test void theChancesOfAMobWithThePlayersMagicFind() {
+        game.prices().name("SORROW", "Sorrow").bazaar("SORROW", 1_000_000, 1_000_000).name("SCYTHE_BLADE", "Scythe Blade");
+        details = new RecipeBookDetails(recipes, game.prices(), details.costs(), settings, game.session().values(), match -> false,
+                game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class));
+        open("ghost");
+        assertTrue(slot(48).lore().contains("Open your stats once for your own chances"), slot(48).lore().toString());
+        assertEquals(List.of("0.4%", "About 1 in 250", "~4k coins per kill"), slot(find("Sorrow")).lore());
+        settings.set(MagicFind.YOURS, 150.0);
+        // The feature is on, so what is typed in is what counts.
+        assertEquals(150, game.session().values().get(MagicFind.TOTAL).orElseThrow());
+        open("ghost");
+        assertTrue(slot(48).lore().contains("With your 150 Magic Find"), slot(48).lore().toString());
+        assertEquals(List.of("About 1 in 100 with your 150 Magic Find", "Base 0.4%, 1 in 250", "50% after 69 kills, 90% after 230",
+                "+25 Magic Find saves about 9 kills", "~10k coins per kill"), slot(find("Sorrow")).lore());
+        open("revenant horror v");
+        assertEquals("The RNG meter is not counted", slot(find("Scythe Blade")).lore().getLast());
+        open("ashfang");
+        assertTrue(menu.items().stream().anyMatch(i -> i.lore().contains("Magic Find does not help here")));
+        settings.set(io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.SHOWN, false);
+        open("ghost");
+        assertEquals(List.of("0.4%", "About 1 in 250", "~4k coins per kill"), slot(find("Sorrow")).lore());
+    }
+
+    @Test void theTimeAtThePlayersOwnPace() {
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        assertEquals(0, io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.pace(trackers, "Ghost"));
+        for (int i = 0; i < 9; i++) trackers.tracker(Id.of("mob_kills")).add("ghost", 1);
+        assertEquals(0, io.github.maltenn.skyblockultimate.api.skyblock.DropOdds.pace(trackers, "Ghost"), "too few");
     }
 
     @Test void mobsAreFoundByNameAndHaveTheirOwnFilter() {

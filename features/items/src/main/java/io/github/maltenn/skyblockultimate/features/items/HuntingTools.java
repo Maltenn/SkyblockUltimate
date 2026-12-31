@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
@@ -36,6 +37,8 @@ final class HuntingTools {
 
     /** Things that lie in every such menu and are no tool. */
     private static final List<String> BUTTONS = List.of("HUNTING_TOOLKIT", "SKYBLOCK_MENU");
+    /** Named after the feature that first kept them; whoever looks for items reads and writes the same labels. */
+    private static final Id TRACKER = Id.of("items.storage");
     private static final long STEP = 60_000;
     private static final int MOST = 54;
 
@@ -47,7 +50,7 @@ final class HuntingTools {
     private String profile;
 
     HuntingTools(FeatureContext context) {
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        tracker = context.service(Trackers.class).tracker(TRACKER);
         game = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
         context.on(ProfileChanged.class, event -> {

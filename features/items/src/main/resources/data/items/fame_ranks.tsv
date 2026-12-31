@@ -1,5 +1,6 @@
 # Fame ranks: fame needed, Fame Rank bits multiplier (without Museum), election votes.
-# Source: docs/game/economy-minions.md (community Fandom wiki "Fame Ranks/Table", 2026-12-14). Never copy from other mods.
+# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/FameRank.json, commit 0ef140b4d96d80c5a61759e56622d483d2de324a,
+# MIT, Copyright (c) 2022 hannibal2 (fame_ranks.LICENSE.txt). Changed: our own format. The Fandom wiki, where we first read it, has the same.
 rank	fame	multiplier	votes
 New Player	0	1.0	1
 Settler	20000	1.1	1

@@ -13,8 +13,19 @@ class HubTerrainTest {
         assertNotNull(HubTerrain.class.getResource("/data/world/hub_terrain.LICENSE.txt"));
         var hub = HubTerrain.hub();
         assertNotSame(HubTerrain.NONE, hub);
-        // The first two rows of the file, and one block above the first.
-        assertEquals(List.of(new Fit(-21, 70, -21)), hub.spots(List.of(new Fit(-21, 70, -21), new Fit(-21, 71, -21))));
+        // The first rows of the file, one of its odd blocks, and one block above the first.
+        Fit first = new Fit(-62, 74, -204), next = new Fit(-55, 79, -197), odd = new Fit(-186, 75, -8), air = new Fit(-62, 75, -204);
+        assertEquals(97, hub.frequency(first));
+        assertEquals(96, hub.frequency(next));
+        assertEquals(0, hub.frequency(odd));
+        assertEquals(0, hub.frequency(air));
+        assertEquals(List.of(first), hub.spots(List.of(first, odd, air)));
+        assertEquals(50, hub.chance(List.of(next, first)));
+        assertEquals(100, hub.chance(List.of(first, odd)));
+        assertEquals(0, hub.chance(List.of(first)));
+        assertEquals(0, hub.chance(List.of(odd, air)));
+        int cells = hub.cells().stream().mapToInt(HubTerrain.Cell::weight).sum();
+        assertTrue(cells > 18_000 * 11 && cells < 18_079 * 97, "every block once: " + cells);
     }
 
     @Test void highGroundAndTreesTakeLonger() {
@@ -47,13 +58,16 @@ class HubTerrainTest {
 
     @Test void blocksOffTheMapComeLast() {
         var hub = HubTerrain.hub();
-        Fit grass = new Fit(-21, 70, -21), other = new Fit(-21, 75, -21);
+        Fit grass = new Fit(-62, 74, -204), other = new Fit(-62, 79, -204);
         assertFalse(hub.spot(other));
-        var chain = ArrowChain.onGrass(List.of(other, grass), hub);
+        var chain = ArrowChain.likely(List.of(other, grass), hub);
         assertEquals(List.of(grass), chain.blocks());
         assertEquals(List.of(other), chain.rest().blocks());
+        // The one burrows are on most often is tried first, whatever is nearer.
+        Fit rare = new Fit(192, 72, 112), often = grass;
+        assertEquals(List.of(often, rare), ArrowChain.likely(List.of(rare, often), hub).blocks());
         assertTrue(chain.holds(grass) && chain.holds(other));
         assertEquals(List.of(other), chain.intersect(List.of(other), null).blocks());
-        assertNull(ArrowChain.onGrass(List.of(other), hub).rest());
+        assertNull(ArrowChain.likely(List.of(other), hub).rest());
     }
 }

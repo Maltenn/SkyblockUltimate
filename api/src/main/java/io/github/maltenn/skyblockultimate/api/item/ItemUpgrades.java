@@ -90,6 +90,12 @@ public interface ItemUpgrades {
         return OptionalInt.empty();
     }
 
+    /** The {@link #defaultColor} of every leather piece, by id. Empty until the item list is there. */
+    @Experimental
+    default Map<String, Integer> defaultColors() {
+        return Map.of();
+    }
+
     List<List<UpgradeCost>> starCosts(String id);
 
     Optional<Prestige> prestige(String id);

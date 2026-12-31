@@ -32,6 +32,28 @@ class TooltipRegistryTest {
     }
 
     @Test
+    void theFirstComparisonWithAnAnswerCountsAndABrokenOneIsReportedOnce() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> errors.add(owner));
+        assertEquals(List.of(), registry.comparison(item));
+        var expected = List.of(LoreLine.of(new LoreSpan("Health: 300 +20", TooltipLine.GREEN, false)));
+        var broken = registry.compare(Id.of("test.broken"), i -> { throw new IllegalStateException("test"); });
+        var silent = registry.compare(Id.of("test.silent"), i -> List.of());
+        var good = registry.compare(Id.of("test.good"), i -> expected);
+        assertFalse(registry.isEmpty());
+        assertEquals(expected, registry.comparison(item));
+        assertEquals(expected, registry.comparison(item));
+        assertEquals(List.of(Id.of("test.broken")), errors);
+        good.close();
+        assertEquals(List.of(), registry.comparison(item));
+        silent.close();
+        broken.close();
+        assertTrue(registry.isEmpty());
+    }
+
+    @Test
     void menuLoreFiltersAddUpAndRejectBadIndices() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

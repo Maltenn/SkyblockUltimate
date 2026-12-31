@@ -75,7 +75,7 @@ public final class SpecialMobs implements Feature {
     static final Id TRACKER = Id.of("special_mobs");
     private static final int MAX = 30;
     private static final long WINDOW = 10_000;
-    private record Sighting(long first, long last, SpecialKind kind, String name, boolean killed) {}
+    private record Sighting(long first, long last, SpecialKind kind, String name, OptionalInt level, boolean killed) {}
     private record Nearby(Special special, double distance) {}
     /** A mob that may be special, with what its lines and its tag's colour say. */
     private record Candidate(Mob mob, OptionalInt rgb, Optional<Matcher> mark) {}
@@ -275,7 +275,7 @@ public final class SpecialMobs implements Feature {
                 corrupted++;
             }
             Sighting old = seen.get(s.id());
-            seen.put(s.id(), new Sighting(old == null ? now : old.first(), now, s.kind(), s.baseName(),
+            seen.put(s.id(), new Sighting(old == null ? now : old.first(), now, s.kind(), s.baseName(), s.level(),
                     old != null && old.killed()));
             if (old == null) {
                 spotted(s, Math.round(entry.distance()), now);
@@ -357,14 +357,16 @@ public final class SpecialMobs implements Feature {
             kind = SpecialKind.BOTH;
         }
         String name = mark.isPresent() ? mark.get().group("name") : sight.name();
+        OptionalInt level = recent ? sight.level() : mark.get().group("level") == null ? OptionalInt.empty()
+                : OptionalInt.of(Integer.parseInt(mark.get().group("level")));
         // A lingering corrupted line can also match the first-read fallback.
-        seen.put(death.id(), new Sighting(recent ? sight.first() : now, now, kind, name, true));
+        seen.put(death.id(), new Sighting(recent ? sight.first() : now, now, kind, name, level, true));
         count(kind, "_kills");
         if (kind.runic()) {
             lastRunicKill = now;
         }
         refresh.run();
-        triggers.fire(Id.of("combat.special_killed"), Map.of("kind", kind.id(), "name", name));
+        triggers.fire(Id.of("combat.special_killed"), Map.of("kind", kind.id(), "name", name, "level", level.orElse(-1)));
     }
 
     static Element content(ValueReader values) {

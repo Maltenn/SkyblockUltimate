@@ -259,6 +259,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
                 new Section("quests", 6, () -> new QuestsGameTest(context, mod, this::check).run()),
                 new Section("accessory_power", 7, () -> new AccessoryPowerGameTest(context, world, mod, this::check).run()),
+                new Section("kits", 6, () -> new KitsGameTest(context, world, mod, this::check).run()),
+                new Section("clean_out", 5, () -> new CleanOutGameTest(context, world, mod, this::check).run()),
                 new Section("bingo", 6, () -> new BingoGameTest(context, world, mod, this::check).run()),
                 new Section("skill_goal", 6, () -> new SkillGoalGameTest(context, world, mod, this::check).run()),
                 new Section("slayer_kills", 12, () -> new SlayerKillsGameTest(context, world, mod, this::check).run()),
@@ -871,12 +873,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> mod.kernel().features().refresh());
         }
         var sheets = new CritiqueSheets(context, mod, scale);
-        sheets.title();
+        if (CritiquePages.ONLY.isEmpty()) sheets.title();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             sheets.world(world);
         }
-        if (scale == 2) {
+        if (scale == 2 && CritiquePages.ONLY.isEmpty()) {
             // In a world of its own: the first one is still on the server the pictures above were made with.
             try (TestSingleplayerContext world = context.worldBuilder().create()) {
                 context.waitTicks(60);

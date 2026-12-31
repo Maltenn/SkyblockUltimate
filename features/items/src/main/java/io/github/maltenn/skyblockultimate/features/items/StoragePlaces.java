@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.item.HuntingBoxStock;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Chest;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -71,9 +73,15 @@ final class StoragePlaces {
      * @param page the menu page it lies on, from 1
      * @param armor in the wardrobe: armor, not equipment
      * @param chest the chest it lies in, else null
+     * @param color as {@link PieceColor} writes it
      */
     record Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
-                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest) {}
+                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest, int color) {
+        private Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
+                String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint) {
+            this(kind, icon, priceKey, name, tip, count, exact, spot, page, armor, seenMillis, fingerprint, null, PieceColor.NONE);
+        }
+    }
 
     /** Equal items in one spot. */
     static final class Match {
@@ -249,7 +257,8 @@ final class StoragePlaces {
             var tip = new ArrayList<>(List.of(item.name()));
             tip.addAll(item.lore());
             things.add(new Thing(Kind.CARRIED, item.iconId(), prices.priceKey(item), item.name(), tip, item.count(), true,
-                    spot, 1, false, NOW, item.uuid().filter(id -> !id.isBlank()).map(StorageStock::fingerprint), null));
+                    spot, 1, false, NOW, item.uuid().filter(id -> !id.isBlank()).map(StorageStock::fingerprint), null,
+                    PieceColor.of(item)));
         }
         if (equipment != null) things.addAll(kept(Kind.CARRIED, equipment.items()));
         return things;
@@ -262,7 +271,7 @@ final class StoragePlaces {
             if (entry.amount() <= 0) continue;
             String id = entry.itemId().or(() -> prices.idForName(entry.name())).orElse("");
             things.add(new Thing(Kind.SACKS, id, id, entry.name(), List.of(entry.name()), entry.amount(), entry.exact(),
-                    entry.sack(), 1, false, entry.readMillis(), Optional.empty(), null));
+                    entry.sack(), 1, false, entry.readMillis(), Optional.empty()));
         }
         return things;
     }
@@ -270,7 +279,7 @@ final class StoragePlaces {
     private static Thing shard(HuntingBoxStock.Entry entry) {
         String name = entry.name() + " Shard";
         return new Thing(Kind.HUNTING_BOX, entry.itemId(), entry.itemId(), name, List.of(name), entry.amount(), entry.exact(),
-                "Hunting Box", 1, false, entry.readMillis(), Optional.empty(), null);
+                "Hunting Box", 1, false, entry.readMillis(), Optional.empty());
     }
 
     private List<Thing> wardrobe(Dressed clothes) {
@@ -283,7 +292,7 @@ final class StoragePlaces {
         return items.stream().map(item -> {
             String name = item.name().isEmpty() ? ShoppingListBook.name(prices, item.id()) : item.name();
             return new Thing(kind, item.id(), item.id(), name, item.tip().isEmpty() ? List.of(name) : item.tip(), 1, true,
-                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null);
+                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null, item.color());
         }).toList();
     }
 
@@ -293,7 +302,7 @@ final class StoragePlaces {
         for (var chest : stock.chests()) {
             for (var entry : chest.entries()) {
                 things.add(new Thing(Kind.CHESTS, entry.id(), entry.id(), entry.name(), List.of(entry.name()),
-                        entry.count(), true, "", 1, false, chest.seenMillis(), Optional.empty(), chest));
+                        entry.count(), true, "", 1, false, chest.seenMillis(), Optional.empty(), chest, entry.color()));
             }
         }
         return things;
@@ -303,6 +312,33 @@ final class StoragePlaces {
     boolean moved(PageId page, StoragePage.Slot slot) {
         var id = slot.details().flatMap(StoragePage.Details::fingerprint);
         return id.isPresent() && !page.equals(latest().getOrDefault(id.get(), page));
+    }
+
+    /** Everything known by now, each item with an id of its own only where it was seen last. */
+    List<Thing> things() {
+        return shelves.values().stream().flatMap(shelf -> shelf.items.stream()).flatMap(same -> same.things.stream())
+                .filter(thing -> !moved(thing)).toList();
+    }
+
+    /**
+     * What opens the place a thing lies in. The commands are those of quick navigation, the wardrobe's page buttons and
+     * the equipment card. Empty for what the player has at hand, for chests, and for the Huntaxe, which opens from its own menu.
+     */
+    static Optional<MenuButton> open(Thing thing) {
+        return switch (thing.kind) {
+            case SACKS -> open("Sacks", "MENU_SACKS", "sacks");
+            case ACCESSORIES -> open("Accessory Bag", "MENU_ACCESSORY_BAG", "accessories");
+            case TOOLKIT -> open("Hunting Toolkit", "minecraft:iron_hoe", "huntingtoolkit");
+            case HUNTING_BOX -> open("Hunting Box", "minecraft:chest", "huntingbox");
+            case WARDROBE -> thing.armor ? open("Wardrobe page " + thing.page, "minecraft:leather_chestplate", "wd " + thing.page)
+                    : open("Equipment", "minecraft:iron_chestplate", "equipment");
+            case CARRIED -> thing.seenMillis == NOW ? Optional.empty() : open("Equipment", "minecraft:iron_chestplate", "equipment");
+            case HUNTAXE, CHESTS -> Optional.empty();
+        };
+    }
+
+    private static Optional<MenuButton> open(String label, String icon, String command) {
+        return Optional.of(new MenuButton("open_place", "Open " + label, icon, command, MenuButtons.State.NORMAL, false));
     }
 
     private boolean moved(Thing thing) {

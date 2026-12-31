@@ -134,6 +134,8 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
   What our features draw beside and on SkyBlock's menus is in it too (`panel-*` and twelve `tip-*` pictures): the sample menus
   stand in `platform/src/gametest/resources/critique/menus.txt`, so a new panel gets its menu there. The log has one
   `CRITIQUE` line for each picture with what was drawn; `NOTHING` means that no feature recognised the sample.
+- **Only some of our pages:** add `-PsbuPages=dyes,storage` to `-PsbuCritique` (3 minutes instead of half an hour), in the cloud
+  `tools/cloud/gametest.sh -Dsbu.gametest.critique=0 -Dsbu.gametest.pages=dyes`. The names stand in `CritiquePages.groups`; a wrong one lists them.
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
   them. Cards beside a menu are handed to JEI, REI and Reliable Recipe Viewer (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.
