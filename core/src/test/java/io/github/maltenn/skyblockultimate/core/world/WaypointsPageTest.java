@@ -99,7 +99,7 @@ class WaypointsPageTest {
         store.onChange(() -> changes[0]++);
         page.select(1);
         assertEquals("outline", page.marks().value());
-        assertEquals("FF0000", named("Colour").valueText());
+        assertEquals("FF0000", named("Color").valueText());
         page.select(0);
         draw();
         assertEquals(0, changes[0]);
@@ -229,7 +229,7 @@ class WaypointsPageTest {
     void whatWasCopiedComesBackOnAnyIsland() {
         for (int stop = 1; stop <= 3; stop++) store.put("hub", new Waypoint("Vein " + stop, stop, 60, 0, 0xFF112233));
         click(named("Export"));
-        assertEquals("Export from Hub, Keeps names, colours and islands", panel().label());
+        assertEquals("Export from Hub, Keeps names, colors and islands", panel().label());
         press("Waypoints, 2 points");
         press("Copy");
         assertEquals("Copied 3 waypoints for SBU", panel().line());

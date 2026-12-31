@@ -33,7 +33,7 @@ record RoomMarkLook(int rgb, String shape, String size) {
     static int color(String hex) {
         String digits = hex.startsWith("#") ? hex.substring(1) : hex;
         if (digits.isEmpty()) return -1;
-        if (!digits.matches("[0-9a-fA-F]{6}")) throw new IllegalArgumentException("Not a colour: " + hex);
+        if (!digits.matches("[0-9a-fA-F]{6}")) throw new IllegalArgumentException("Not a color: " + hex);
         return Integer.parseInt(digits, 16);
     }
 

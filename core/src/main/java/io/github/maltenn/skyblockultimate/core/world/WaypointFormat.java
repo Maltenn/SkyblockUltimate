@@ -4,10 +4,10 @@ import java.util.Locale;
 
 /** Clipboard formats. Legacy versions are accepted by their current reader. */
 public enum WaypointFormat {
-    SBU("SBU", "Keeps names, colours and islands"),
-    SKYBLOCKER("Skyblocker", "Keeps names, colours and islands"),
-    SKYTILS("Skytils", "Keeps names, colours and islands"),
-    COLEWEIGHT("Coleweight", "One numbered route. Keeps colours, not names"),
+    SBU("SBU", "Keeps names, colors and islands"),
+    SKYBLOCKER("Skyblocker", "Keeps names, colors and islands"),
+    SKYTILS("Skytils", "Keeps names, colors and islands"),
+    COLEWEIGHT("Coleweight", "One numbered route. Keeps colors, not names"),
     TEXT("Text", "Places as plain lines, for anyone to read");
 
     private final String label, keeps;
