@@ -54,7 +54,7 @@ try {
   }
 
   Copy-Item $PromptFile (Join-Path $dir "prompt.md") -Force
-  $brief = Get-Content -Raw $PromptFile
+  $brief = Get-Content -Raw -Encoding UTF8 $PromptFile
   $preamble = @"
 You are a worker on Skyblock Ultimate, a Hypixel SkyBlock client mod. Read AGENTS.md and
 CLAUDE.md in this folder first, then docs/architecture.md before writing code.
@@ -63,10 +63,10 @@ You are in a git worktree on branch $branch. Rules for this run:
   docs/better-than.md if the verdict changes). Do not edit docs/parity.md: the manager owns it.
 - Commit to this branch in small commits with clear messages. Do NOT push, open PRs, merge,
   touch GitHub issues, or run tools/todo.mjs: the manager does that after review.
-- Build and test: on Windows use `.\gradlew.bat` with
+- Build and test: on Windows use ``.\gradlew.bat`` with
   -Dorg.gradle.java.home=G:\sbu-manager\jdk25 (JAVA_HOME is already set to it)
-  Prefer `:features:<area>:build` or `build -PskipPlatform`; warnings are errors. Fix what fails.
-- Features use `api` only and never import Minecraft (net.minecraft) or Fabric. If you need
+  Prefer ``:features:<area>:build`` or ``build -PskipPlatform``; warnings are errors. Fix what fails.
+- Features use ``api`` only and never import Minecraft (net.minecraft) or Fabric. If you need
   something from the game that api does not offer, add it to api/platform following the
   existing patterns, or stop and say so in your final message.
 - Other mods' code for study (read only, not in this worktree): G:\SkyblockUltimate\sources\ (SkyHanni-9.8.0, Skyblocker-main, SBO-dev, vanilla-26.4). Study only. Never copy their code into ours; SkyHanni is
