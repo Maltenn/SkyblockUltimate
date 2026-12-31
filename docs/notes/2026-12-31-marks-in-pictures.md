@@ -7,3 +7,5 @@
 - Hypixel's own text is there already: a Vanquisher and a ready hive have an outline and no second name.
 - One beam at a time leads: only the next burrow has one (`world.diana_burrows.beams_all` for all).
 - A warning whose card is on screen gets no chat line as well (`GriffinCheck`, `ComposterCost`): ask `Hud.switchedOn`.
+- A right click anywhere on a chat line copies it (`ChatCopy`), also between two letters. A game test that passes alone can fail
+  after others: replay the sections before it in the same order.

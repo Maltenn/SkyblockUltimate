@@ -70,7 +70,8 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
         // Windows keeps its own line ends on the clipboard.
         check.accept("Alt adds the hover text \"" + hover.replace("\r", "\\r").replace("\n", "\\n") + "\"",
                 hover.replace("\r\n", "\n").equals("Copper kettle\n\nBoils water"));
-        check.accept("a wrapped message is copied whole", clicked("the quick", 0, false).equals(words));
+        String whole = clicked("the quick", 0, false);
+        check.accept("a wrapped message is copied whole \"" + whole + "\" " + spot("the quick"), whole.equals(words));
         String line = clicked("the quick", InputConstants.MOD_CONTROL, false);
         check.accept("Ctrl copies the one line under the pointer \"" + line + "\"", !line.isEmpty() && line.length() < words.length()
                 && words.startsWith(line));
@@ -168,6 +169,14 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
             double scale = c.getWindow().getGuiScale();
             return found.at == null ? null : new double[] {found.at.x * scale, found.at.y * scale};
         });
+    }
+
+    /** What decides whether a click finds the text, for the report. */
+    private String spot(String text) {
+        double[] at = place(text);
+        return context.computeOnClient(c -> (at == null ? "nowhere" : Math.round(at[0]) + "," + Math.round(at[1])) + " of "
+                + c.getWindow().getWidth() + "x" + c.getWindow().getHeight() + " scale " + c.getWindow().getGuiScale() + " on " + c.gui.screen()
+                + " lines " + ((ChatStyle.View) c.gui.hud.getChat()).sbu$lines().stream().map(l -> ChatStyle.plain(l.content())).toList());
     }
 
     private static final class Finder extends ActiveTextCollector.ClickableStyleFinder {
