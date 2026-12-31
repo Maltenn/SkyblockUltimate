@@ -174,8 +174,7 @@ final class MissingUpgrades {
         }
         stone(item, worth, prices, mining, out);
         // Only the line says so: accessories, wands and some gear take none.
-        if (item.reforge().isEmpty() && item.lore().stream()
-                .anyMatch(line -> ReforgePatterns.CAN_REFORGE.compiled().matcher(line.strip()).matches())) {
+        if (reforges(item)) {
             out.add(new Missing("Reforge", OptionalDouble.of(ReforgeTable.ROLL_COST), Kind.FEE, Map.of(), ""));
         }
         if (weapon || armor) {
@@ -224,6 +223,12 @@ final class MissingUpgrades {
         after(out, "Hot Potato", "Fuming Potato");
         after(out, STAR, MORE_STARS);
         return out;
+    }
+
+    /** Whether it could have a reforge and has none. */
+    static boolean reforges(SkyblockItem item) {
+        return item.reforge().isEmpty() && item.lore().stream()
+                .anyMatch(line -> ReforgePatterns.CAN_REFORGE.compiled().matcher(line.strip()).matches());
     }
 
     private static void after(List<Missing> steps, String first, String second) {
@@ -313,7 +318,7 @@ final class MissingUpgrades {
 
     /** Ten percent of its own stats in the Catacombs for a dungeon item, two everywhere for others, five for a master star. */
     private static Missing rated(Missing stars, int count, SkyblockItem item, UpgradeWorth worth, boolean master) {
-        var gain = worth.own(count * (master ? 5 : item.isDungeonItem() ? 10 : 2));
+        var gain = worth.own(count * worth.star(master ? 5 : item.isDungeonItem() ? 10 : 2));
         return (master && gain.isEmpty() ? stars.as(Kind.LAST) : stars).worth(gain);
     }
 

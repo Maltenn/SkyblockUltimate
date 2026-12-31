@@ -222,6 +222,11 @@ public final class CommandTable {
                     .form("tag <words>", "Your own words for the held item", "tag fishing set")
                     .form("tag", "Clear the held item's words")
                     .form("tags", "Edit your item tags"),
+            cmd("damage", Group.FIND, "What would raise your damage most").also("dps", "dmg")
+                    .needs("items.damage", SKYBLOCK)
+                    .form("", "Every upgrade, the most for your coins first")
+                    .form("<what you fight>", "For one fight", "voidgloom")
+                    .form("<melee, arrows, abilities or auto>", "For one way to fight", "arrows"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")

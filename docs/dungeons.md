@@ -3687,6 +3687,7 @@ marks permanent group or voice chat notes. Both marks can appear together.
 
 Rules read `dungeons.party_finder_open`, `dungeons.party_finder_matches`,
 `dungeons.selected_class` and `dungeons.class_level_<class>` (lowercase class id).
+`dungeons.catacombs_level` is your Catacombs level as the menu shows it.
 `dungeons.party_finder_match` supplies `floor` and `leader` for a newly matching leader
 on refresh. Opening and island changes establish a quiet baseline. No default alert or sound.
 

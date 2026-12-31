@@ -112,6 +112,11 @@ public interface RankedPage {
         return List.of();
     }
 
+    /** Buttons beside the title that change the whole page, with what is chosen as their label. */
+    default List<Action> options() {
+        return List.of();
+    }
+
     /** The tab and row to begin with, empty for the first. */
     default Optional<String> start() {
         return Optional.empty();

@@ -872,6 +872,7 @@ dungeons.breaker_charges	Charges
 dungeons.breaker_empty_tool	Dungeonbreaker without charges
 dungeons.breaker_full_seconds	Time until all charges are there
 dungeons.breaker_max	Most charges
+dungeons.catacombs_level	Catacombs level
 dungeons.cleanup_end	The run is over
 dungeons.cleanup_hidden	Things hidden
 dungeons.party_finder_matches	Parties that fit you
@@ -2703,6 +2704,11 @@ server.state	New server or known one
 server.visits	Times you were on this server
 share.channel	Channel the share key writes to
 share.label	What the share key would send
+skill.alchemy.level	Alchemy level
+skill.combat.level	Combat level
+skill.enchanting.level	Enchanting level
+skill.fishing.level	Fishing level
+skill.foraging.level	Foraging level
 skill.goal_actions_left	Actions left to your skill goal
 skill.goal_level	Skill level you aim for
 skill.goal_seconds	Time to your skill goal
