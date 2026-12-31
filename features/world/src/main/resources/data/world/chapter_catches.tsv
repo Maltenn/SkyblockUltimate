@@ -1,0 +1,21 @@
+# What chat says when one of these is hooked. The same lines as data/fishing/sea_creatures.csv (ChapterCatchesTest compares).
+creature	lines
+Sea Archer	You reeled in a Sea Archer.
+Trash Gobbler	A Trash Gobbler is attracted to the trash you're fishing.|The Trash Gobbler is hungry for you!
+Dumpster Diver	A Dumpster Diver has emerged from the swamp!
+Banshee	A Banshee screams from the depths!|The desolate wail of a Banshee breaks the silence.
+Bayou Sludge	A swampy mass of slime emerges, the Bayou Sludge!
+Alligator	A long snout breaks the surface of the water. It's an Alligator!
+Titanoboa	A massive Titanoboa surfaces. Its body stretches as far as the eye can see.|A massive Titanoboa surfaces. It's body stretches as far as the eye can see.
+Atoll Croaker	An inquisitive Atoll Croaker takes the bait!
+Lotus Guardian	A Lotus Guardian emerges, ready to protect the Atoll.
+gorF	What even is that?! A... gorF?
+Drowned Captain	A Drowned Captain takes hold of your bobber!
+Puddle Jumper	A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!
+Frog Prince	Bow down before the Frog Prince... or pay the hefty price!
+Haggard	A Haggard stumbles to the shore, ready for a fight!
+Brineling	A Brineling interrupts you with a stream of bubbles!
+Sprawl	A Sprawl emerges from the blue, and it's looking for you!
+Torrid	The laughter of a Torrid echoes through the air.
+Silkbreeze	Something zips through the air - it's a Silkbreeze!
+Giant Isopod	A Giant Isopod was dredged up from the depths!

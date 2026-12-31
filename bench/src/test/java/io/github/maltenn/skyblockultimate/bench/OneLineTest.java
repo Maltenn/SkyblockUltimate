@@ -230,6 +230,12 @@ class OneLineTest {
         });
     }
 
+    /** A quest whose giver is in the Hub. */
+    private Guide quest() {
+        return guide("world.quests", "Quests", Rank.STARTED, 0xE0AF68,
+                () -> game.services().modCommands().run("quests library card"));
+    }
+
     /** The guides whose line is drawn now. */
     private List<Guide> drawn(List<Guide> guides) {
         var colors = new HashSet<Integer>();
@@ -352,7 +358,7 @@ class OneLineTest {
         // During Hoppity's Hunt.
         now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg(), pig());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), quest(), egg(), pig());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }
