@@ -89,7 +89,7 @@ public final class KuudraFresh implements Feature {
         publish(now);
         if (!started) return;
         triggers.fire(STARTED, Map.of("self", self, "seconds", duration));
-        if (self && settings.get(ALERT_SELF)) context.service(Alerts.class).line("Fresh Tools · " + duration + "s", 1.5);
+        if (self && settings.get(ALERT_SELF)) context.service(Alerts.class).asked("Fresh Tools · " + duration + "s", 1.5);
     }
 
     private void tick() {

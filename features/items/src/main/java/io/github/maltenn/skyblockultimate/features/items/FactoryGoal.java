@@ -251,12 +251,12 @@ final class FactoryGoal {
             setShop(null);
             if (reached.milestone() && settings.get(HoppityRabbits.MILESTONE_LINE) && rabbits.label("announced")
                     .filter(keys -> List.of(keys.split(",")).contains("factory:" + reached.amount())).isPresent()) return;
-            alerts.line(reached.milestone() ? reached.name() + " reached · /cf"
+            alerts.asked(reached.milestone() ? reached.name() + " reached · /cf"
                     : "You can buy " + reached.name() + " · /cf", 4);
         }
         if (goal == null || goal.told || menuOpen || !on() || clock.instant().getEpochSecond() < goal.due) return;
         set(new Goal(goal.name, goal.level, goal.target, goal.due, true));
-        alerts.line("You can buy " + goal.target + " · /cf", 4);
+        alerts.asked("You can buy " + goal.target + " · /cf", 4);
     }
 
     /** The other marks with a gold frame around the goal. */

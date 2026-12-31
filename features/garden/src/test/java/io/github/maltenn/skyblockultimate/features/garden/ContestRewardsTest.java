@@ -39,7 +39,7 @@ class ContestRewardsTest {
 
     @BeforeEach void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().settings();
         values = game.session().values();
         game.accept(new Facts.HypixelHello("PRODUCTION"));

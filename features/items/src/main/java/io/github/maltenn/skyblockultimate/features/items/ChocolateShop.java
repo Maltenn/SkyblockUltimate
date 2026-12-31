@@ -227,7 +227,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.S
         long visited = year("hoppity_year");
         if (visited == 0 || visited >= year || year("hoppity_told") >= year) return;
         tracker.setLabel("hoppity_told", Long.toString(year));
-        alerts.line("Hoppity's shop in the Hub has new rabbits", 4);
+        alerts.asked("Hoppity's shop in the Hub has new rabbits", 4);
     }
 
     private long year(String label) {

@@ -49,7 +49,7 @@ class FlowstateTest {
         var module = new GeneratedModule().modules().iterator().next();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
-                        .filter(f -> f.id().value().equals("mining.flowstate")).toList()));
+                        .filter(f -> f.id().value().equals("mining.flowstate")).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         tracker = game.services().trackers().tracker(Id.of("mining.flowstate"));
         game.services().setBlockChanges(new BlockChanges() {

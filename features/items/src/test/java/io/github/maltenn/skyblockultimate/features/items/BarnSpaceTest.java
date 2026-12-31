@@ -45,7 +45,7 @@ class BarnSpaceTest {
     void start() {
         var module = new GeneratedModule().modules().iterator().next();
         var features = module.features().stream().filter(f -> f.id().value().equals("items.chocolate_factory")).toList();
-        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features));
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features)).showNotices();
         values = game.session().values();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
