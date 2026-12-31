@@ -92,14 +92,28 @@ class VanquisherTest {
     }
 
     private void read() {
+        read(-4.5);
+    }
+
+    private void read(double x) {
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
-                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, -4.5, 64, 0, 0.6, 2.9),
+                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, x, 64, 0, 0.6, 2.9),
                 new Facts.SeenEntity(101, Facts.SeenEntity.NAME_TAG, "[Lv100] Vanquisher 3.2M/5M❤",
-                        -4.5, 66.5, 0, 0.1, 0.1))));
+                        x, 66.5, 0, 0.1, 0.1))));
     }
 
     private Optional<TextInputs.Hint> hint(String text) {
         return game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, text, List.of(), -1));
+    }
+
+    @Test
+    void theOutlineFollowsAMobWithinOneBlock() {
+        line();
+        read(-4.9);
+        read(-4.9);
+        read(-4.1);
+        var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertEquals(-4.1, outline.box().center().x(), 0.001);
     }
 
     @Test
