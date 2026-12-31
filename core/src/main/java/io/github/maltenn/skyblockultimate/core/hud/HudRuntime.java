@@ -178,6 +178,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** Our own scoreboard at its own place, in GUI pixels, or null. */
     private Rect board;
     private float dockRight;
+    private float boardFoot = Float.POSITIVE_INFINITY;
     /** The widest gap between two cards of one joined panel; further apart they are separate cards. */
     private static final float JOIN_REACH = 40;
 
@@ -412,6 +413,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             board = place;
             placementsDirty = true;
         }
+    }
+
+    /**
+     * How low our scoreboard may reach, in GUI pixels, so that the cards that belong under it have room there; infinite
+     * when it may stand where it wants.
+     */
+    public float boardFoot() {
+        return dock == null || board == null || focus != null ? Float.POSITIVE_INFINITY : boardFoot;
     }
 
     /** How wide the docked cards make the right side, in GUI pixels, for the scoreboard to match; 0 without a dock. */
@@ -1430,10 +1439,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             };
             List<Rect> fixed = Stream.concat(Stream.of(CardFlow.sight(screen)),
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull)).toList();
-            List<Rect> kept = reserved.stream().map(space::toLayout).toList();
-            Dock.Scene scene = new Dock.Scene(settled, this::placementOf, docked,
-                    id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed, kept, hang,
+            Dock.Scene asked = new Dock.Scene(settled, this::placementOf, docked,
+                    id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed,
+                    reserved.stream().map(space::toLayout).toList(), hang,
                     board == null ? null : space.toLayout(board), screen);
+            if (hovered == null) { // a card that opens under the pointer moves nothing
+                float low = Dock.foot(rects, asked);
+                boardFoot = Float.isInfinite(low) ? low : space.toGui(low);
+            }
+            float foot = Float.isInfinite(boardFoot) ? boardFoot : space.toLayout(boardFoot);
+            // The board follows within a tick; the cards already stand where they will hang.
+            Dock.Scene scene = Dock.lifted(asked, rects, foot, asleep.contains(NEWS) ? null : rects.get(NEWS));
+            List<Rect> kept = scene.reserved();
+            Dock.aside(rects, scene);
             java.util.function.UnaryOperator<Map<Id, Rect>> again =
                     known -> PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla, known);
             List<List<Id>> runs = docked.isEmpty() ? null : Dock.flow(rects, scene, again, false);

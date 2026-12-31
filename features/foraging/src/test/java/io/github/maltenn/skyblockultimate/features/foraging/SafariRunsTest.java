@@ -92,6 +92,15 @@ class SafariRunsTest {
         assertEquals("Safari visits: 1 · about 2 kinds each\nJust now: 2 kinds (1 yours) in 12m 4s, shards worth 23k\nFinch caught Areita", history());
     }
 
+    @Test void aShortLookSaysNothing() {
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        pass(13);
+        warp("mini3B", "foraging_3", PROFILE);
+        assertEquals(List.of(), lines());
+        assertEquals(1L, values.get(VISITS).orElseThrow());
+    }
+
     /** The shard tracker is another feature: without it the visits still count, and nothing of it shows. */
     @Test void aVisitCountsWithTheShardTrackerOff() {
         game.kernel().settings().set(Setting.toggle("foraging.shards.enabled", true), false);

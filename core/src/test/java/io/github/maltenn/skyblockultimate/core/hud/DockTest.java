@@ -161,6 +161,52 @@ class DockTest {
         assertEquals(new Rect(830, 60, 122, at(A).height()), at(A));
     }
 
+    /** What the platform does each tick: the board goes up for its cards when there is room over it. */
+    private Rect follow(Rect board) {
+        float up = board.bottom() - hud.boardFoot();
+        if (up <= 0 || board.y() - up < 8) {
+            return board;
+        }
+        Rect at = board.translate(0, -up);
+        Map<Id, Rect> before = Map.copyOf(hud.drawnRects());
+        hud.setBoard(at);
+        frame();
+        assertEquals(before, hud.drawnRects(), "the cards already stood under the board's new place");
+        return at;
+    }
+
+    /** A dungeon at Minecraft's Auto GUI scale: the score stands under the scoreboard, not in the middle of the view (#1703). */
+    @Test
+    void theBoardGoesUpWhenItsCardsHaveNoRoom() {
+        for (float[] size : new float[][] {{480, 270}, {426, 240}}) {
+            start(null);
+            space = new HudSpace(size[0], size[1], 4, 1);
+            add(A, right(60), "Score", "Secrets", "Crypts", "Blood");
+            add(B, new Placement(Placement.Target.SCREEN, Anchor.TOP_CENTER, Anchor.TOP_CENTER, 0, 8, 1), "Next: Terminal 8 m");
+            Rect board = new Rect(size[0] - 8 - 172, Math.round(size[1] / 2 - 126 * 2 / 3f), 172, 126);
+            Rect bars = VanillaLayout.bottomZone((int) size[0], (int) size[1]);
+            hud.setBoard(board);
+            hud.setReserved(List.of(bars, new Rect(board.x(), board.y(), 180, 126)));
+            frame();
+            Rect up = follow(board);
+            assertEquals(up.bottom() + 1, at(A).y());
+            assertEquals(up.x(), at(A).x());
+            assertTrue(at(A).bottom() <= size[1] - 44, "over the health bar: " + at(A));
+            assertTrue(up.y() >= 8, up::toString);
+            assertTrue(at(B).y() < 20 && !at(B).intersects(up), "the card at the top steps aside, never down: " + at(B));
+        }
+        // With room under it, it stays.
+        start(null);
+        space = new HudSpace(960, 540, 2, 1);
+        add(A, right(60), "One");
+        hud.setBoard(new Rect(822, 150, 130, 140));
+        frame();
+        assertTrue(hud.boardFoot() > 290);
+        hud.setBoard(null);
+        frame();
+        assertEquals(Float.POSITIVE_INFINITY, hud.boardFoot());
+    }
+
     /** With no room to open where it is, a card the pointer opens still never jumps away from the pointer. */
     @Test
     void aCardOpensUnderThePointer() {
@@ -224,6 +270,7 @@ class DockTest {
                     hud.setBoard(board);
                 }
                 frame();
+                board = follow(board);
                 List<Rect> all = new ArrayList<>(hud.drawnRects().values());
                 assertEquals(10, all.size());
                 if (boards == 1) {

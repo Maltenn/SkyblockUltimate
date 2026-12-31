@@ -29,6 +29,8 @@ public final class VanillaLayout {
     static final int TYPICAL_SIDEBAR_LINES = 10;
     /** From the screen's bottom to just over the action bar's row. */
     private static final int BOTTOM_ZONE = 76;
+    /** The upper part of that zone, as a share of its height: the action bar's row and the held item's name, down to the bars. */
+    static final float EMPTY_ROWS = 32f / BOTTOM_ZONE;
 
     /**
      * What the platform measured this tick. Widths are in unscaled GUI pixels; 0 means "not
