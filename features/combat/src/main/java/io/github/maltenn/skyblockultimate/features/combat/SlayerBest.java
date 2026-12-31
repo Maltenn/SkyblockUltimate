@@ -15,11 +15,14 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -89,8 +92,10 @@ public final class SlayerBest implements Feature {
     private FightRecords book;
     private Tracker kills;
     private Tracker ledger;
+    private Tracker levels;
     private Prices prices;
     private SlayerLevels shownLine;
+    private Optional<SlayerTierEstimate> shownEstimate = Optional.empty();
     private Element shownTiers;
     private final TitleMatch bossMenu = new TitleMatch(SlayerLevelMenus.TITLE);
     private InstantSource source;
@@ -115,6 +120,7 @@ public final class SlayerBest implements Feature {
     public void activate(FeatureContext context) {
         context.own(context.service(Mobs.class).need());
         SlayerKills.READING.join(context);
+        MagicFind.READING.join(context);
         source = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -124,7 +130,9 @@ public final class SlayerBest implements Feature {
         book = new FightRecords(context.service(Trackers.class).tracker(TRACKER));
         kills = context.service(Trackers.class).tracker(SlayerKills.TRACKER);
         ledger = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
+        levels = context.service(Trackers.class).tracker(SlayerLevel.TRACKER);
         prices = context.service(Prices.class);
+        context.on(PricesUpdated.class, ignored -> shownLine = null);
         context.on(MenuChanged.class, event -> {
             if (event.opened() || event.menu().isEmpty()) shownLine = null;
         });
@@ -402,9 +410,13 @@ public final class SlayerBest implements Feature {
         if (menu.type().equals("slayer")) return allKills();
         var line = bossMenu.test(menu.title()) ? SlayerLevels.fromBoss(menu.title()) : null;
         if (line == null) return Element.EMPTY;
-        if (line != shownLine) {
-            shownTiers = tierKills(line);
+        // The boss's menu itself may be what tells the slayer level, a moment after it opens.
+        var estimate = prices.valuation() == Valuation.NPC ? Optional.<SlayerTierEstimate>empty()
+                : SlayerTierEstimate.of(line, levels, values);
+        if (line != shownLine || !estimate.equals(shownEstimate)) {
+            shownTiers = tierKills(line, estimate);
             shownLine = line;
+            shownEstimate = estimate;
         }
         return shownTiers;
     }
@@ -430,7 +442,7 @@ public final class SlayerBest implements Feature {
                 : Ui.header("Bosses killed", Ui.value(SlayerTracker.grouped(total))), rows);
     }
 
-    private Element tierKills(SlayerLevels line) {
+    private Element tierKills(SlayerLevels line, Optional<SlayerTierEstimate> estimate) {
         var rows = new ArrayList<Element>();
         var worth = line == SlayerLevels.VAMPIRE ? null : new SlayerTierWorth(ledger, source.instant());
         for (int n = 1; n <= line.maxTier(); n++) {
@@ -446,11 +458,33 @@ public final class SlayerBest implements Feature {
             rows.add(worth == null ? Ui.columns(label, killsCell, fight, questTime)
                     : Ui.columns(label, killsCell, fight, questTime, worth.profit(tier)));
         }
-        if (rows.isEmpty()) return Element.EMPTY;
+        var guess = estimate.map(each -> estimated(each, worth)).orElse(List.of());
+        if (rows.isEmpty()) return guess.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Coins per boss"), guess);
         rows.addFirst(worth == null ? Ui.columnNames("Kills", "Boss", "Quest")
                 : Ui.columnNames("Kills", "Boss", "Quest", "Profit"));
+        rows.addAll(guess);
         boolean npc = worth != null && prices.valuation() == Valuation.NPC;
         return Ui.card(Ui.header(npc ? "Kills and best times · NPC prices" : "Kills and best times"), rows);
+    }
+
+    /** The tiers from III on that the player has too few bosses of to know: an average, and what it rests on. */
+    private List<Element> estimated(SlayerTierEstimate estimate, SlayerTierWorth worth) {
+        var names = new ArrayList<String>();
+        var cells = new ArrayList<Element>();
+        var fees = SaleFees.of(values);
+        for (int n = 3; n <= estimate.line().maxTier(); n++) {
+            Tier tier = new Tier(estimate.line(), n);
+            if (worth.known(tier)) continue;
+            estimate.profit(tier, prices, fees).ifPresent(coins -> {
+                names.add(tier.roman());
+                cells.add(Ui.value(SlayerProfit.signed(Math.round(coins / 1000) * 1000)));
+            });
+        }
+        if (cells.isEmpty()) return List.of();
+        String luck = estimate.magicFind().isPresent()
+                ? "At " + SlayerTracker.grouped(Math.round(estimate.magicFind().getAsDouble())) + " Magic Find" : "Without Magic Find";
+        return List.of(Ui.columnNames(names.toArray(String[]::new)), Ui.columns("Estimate", cells.toArray(Element[]::new)),
+                Ui.hint(luck + ", rare drops in, RNG meter not"));
     }
 
     private void widget() {
