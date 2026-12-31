@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 /**
  * Which drop on an RNG meter page is worth choosing. A full meter gives the chosen drop for sure and takes its XP goal
- * off the stored XP, so one XP is worth the price divided by the goal. The better chance on the way there is not in the
+ * off the stored XP, so one XP is worth the price divided by the goal. A boss gives one sure drop at most. The better chance on the way there is not in the
  * numbers: how it works together with Magic Find is unproven. It leaves the order as it is, because every goal is the
  * same number divided by the drop's chance.
  */
@@ -58,7 +58,7 @@ final class MeterChoice {
                     : SlayerLevels.bossesNeeded(offer.goal() - offer.stored(), xpPerBoss) + 1;
             var price = coins && amount > 0 ? prices.worthOf(key) : OptionalDouble.empty();
             var pick = new Pick(offer, bosses, price.isEmpty() ? price : OptionalDouble.of(
-                    fees.after(prices, key, price.getAsDouble()) * amount * xpPerBoss / offer.goal()));
+                    fees.after(prices, key, price.getAsDouble()) * amount * Math.min(1, (double) xpPerBoss / offer.goal())));
             if (offer.selected()) chosen = pick;
             if (amount == 0) higher++;
             else if (coins && price.isEmpty()) unpriced++;

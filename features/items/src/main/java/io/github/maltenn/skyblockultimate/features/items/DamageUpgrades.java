@@ -125,6 +125,9 @@ public final class DamageUpgrades implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             gear = GEAR.of(values);
             version++;
+            // What is worn and held can come before the profile is known, and comes no second time.
+            armor();
+            values.get(SkyblockValues.HELD_ITEM).ifPresent(this::held);
         }));
         context.on(MenuChanged.class, event -> {
             if (event.contentsArrived()) event.menu().ifPresent(this::read);

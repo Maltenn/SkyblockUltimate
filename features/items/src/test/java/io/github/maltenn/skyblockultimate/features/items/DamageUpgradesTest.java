@@ -89,6 +89,16 @@ class DamageUpgradesTest {
     }
 
     @Test
+    void whatIsWornBeforeTheProfileIsKnownCounts() {
+        carry(SWORD, CHEST);
+        type("damage");
+        var before = page.rows(1).stream().map(RankedPage.Row::id).toList();
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        type("damage");
+        assertEquals(before, page.rows(1).stream().map(RankedPage.Row::id).toList());
+    }
+
+    @Test
     void farmingInBetweenDoesNotChangeIt() {
         carry(SWORD, CHEST);
         type("damage");

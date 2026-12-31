@@ -125,6 +125,13 @@ class MeterChoiceTest {
     }
 
     @Test
+    void aBossGivesOneSureDropAtMost() {
+        quest("Revenant Horror V");
+        String full = page(TITLE, drop(10, "FOUL_FLESH", "Foul Flesh", "1,500"), DROPS[1]);
+        assertEquals(full.replace("1,500", ""), page(TITLE, drop(10, "FOUL_FLESH", "Foul Flesh", "150"), DROPS[1]).replace("150", ""));
+    }
+
+    @Test
     void longNamesFit() {
         assertEquals("Smite VI", MeterChoice.shortName("Enchanted Book (Smite VI)"));
         assertEquals("Exceedingly Rare Ende…", MeterChoice.shortName("Exceedingly Rare Ender Artifact Upgrade"));
