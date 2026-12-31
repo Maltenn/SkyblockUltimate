@@ -1016,7 +1016,8 @@
             "Each tooltip shows lowest BIN",
             "Over- or underpriced is marked",
             "Slot labels in the Browser stay readable, no overlap",
-            "The bid shows in Your auctions with you as leader"
+            "The bid shows in Your auctions with you as leader",
+            "Overpriced BIN: the buy button says how much too much"
           ],
           "features": [
             "price-bin",
@@ -1444,16 +1445,16 @@
             "Offer George (Hub) a pet, hold Shift on it; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
-            "If you can, rename a loadout and reopen Loadouts",
+            "Rename a loadout, left-click it and record the chat line",
             "Check worn equipment in /stats",
             "In /stats click a stat and open every page behind it"
           ],
           "judge": [
-            "Loadouts card lists your sets",
+            "Loadouts ticks the last loadout equipped",
             "Worn equipment stands between player and crafting grid",
             "Hovering a worn piece shows its lore",
             "After a loadout swap the inventory shows the new pieces",
-            "A renamed loadout keeps its number",
+            "The name matches the icon and its tick stays on reopen",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
             "Magical Power matches the bag",
@@ -1768,6 +1769,33 @@
           "enable": [
             "items.inventory_tidy"
           ]
+        },
+        {
+          "id": "most_used_pets",
+          "title": "Most used pets",
+          "where": "Hub, with more than one page of pets",
+          "todo": [
+            "Open Pets, summon a pet, open Pets again and summon another",
+            "Open Pets, click a pet in the Most used list",
+            "Turn the page, click a pet of page 1 in the list",
+            "Double click a pet in the list"
+          ],
+          "judge": [
+            "No letters on pets, a small level, none on maxed pets",
+            "The list shows both pets, the one you used more first",
+            "One click summons a pet on this page",
+            "Another page: one click turns to it, the next summons",
+            "A double click does not put the pet away"
+          ],
+          "features": [
+            "pet-most-used",
+            "item-slot-facts"
+          ],
+          "enable": [
+            "items.frequent_pets",
+            "items.slot_text"
+          ],
+          "optional": true
         },
         {
           "id": "page_keys",
@@ -4375,7 +4403,7 @@
             "No bolt, no white sky, no XP orbs; sounds stay",
             "Flames sit low and faint; hide removes them",
             "Boss death and damage numbers still show",
-            "Your boss is highlighted, HP shown",
+            "No box on your boss, its HP shown",
             "Kill time and profit are logged",
             "XP per kill ignores nearby player names",
             "Drops worth 50k or more have a name and price"
@@ -4993,7 +5021,7 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
-            "Boss and demon boxes match the tag's colour",
+            "With the box on, colors match the tag",
             "Box fills lightly once the dagger matches",
             "Other players' demons stay unmarked",
             "Fire pillars warned in time",
@@ -5132,7 +5160,7 @@
           "judge": [
             "Pups row counts your pups; note their name tag",
             "A line says when the last pup is dead",
-            "Follower and Primal Soul are outlined as yours",
+            "One line for Follower and for Primal Soul",
             "The card names the tier V boss and its health",
             "Profit takes off 100,000 coins for tier V",
             "Kill time and level count under Sven"
@@ -5270,6 +5298,7 @@
           "title": "Mob type names",
           "where": "Hub Graveyard, Spider's Den, The End, a fishing spot",
           "todo": [
+            "Turn on Write the type above mobs",
             "Look at zombies, spiders, endermen and a sea creature",
             "Turn the SkyBlock resource pack off and on once",
             "Hit a mob and open the Types card"
@@ -5293,6 +5322,7 @@
           "title": "New mob types",
           "where": "Anywhere after talking to Ike, then the Spider's Den",
           "todo": [
+            "Turn on Write the type above mobs",
             "In /mobtypes hover an open, a claimed and a waiting type",
             "Kill a mob that has (new) behind its type",
             "Open /mobtypes again and claim it"
@@ -8068,7 +8098,7 @@
             "On the Safari follow the line to two places"
           ],
           "judge": [
-            "A box sits on the drop block, hidden behind walls",
+            "An outline without a name, hidden behind walls",
             "The box clears when you pick it up",
             "No box where no drop is (other green sparkles)",
             "Box stays while the drop lies there quietly",
@@ -10244,6 +10274,7 @@
             "Hear accepted clicks, one finish and gate and Core notes",
             "Melody: purple column right, button green when to click",
             "Marks move on with each click and never jump back",
+            "A slot flashes red only when that click did nothing",
             "Section time restarts when the counter is full"
           ],
           "features": [
@@ -10260,6 +10291,7 @@
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
             "dungeons.arrow_align",
+            "dungeons.wasted_clicks",
             "dungeons.term_sounds",
             "dungeons.term_times",
             "dungeons.tick_timers"
@@ -12104,7 +12136,8 @@
             "No guess after the last burrow of a chain",
             "Spade use makes the guess exact when they agree",
             "Note whether arrow dust comes before or after the dug line",
-            "Note the three arrow colors and their distances"
+            "Note the three arrow colors and their distances",
+            "Near, Medium or Far over the arrow fits the real distance"
           ],
           "features": [
             "diana-arrow"

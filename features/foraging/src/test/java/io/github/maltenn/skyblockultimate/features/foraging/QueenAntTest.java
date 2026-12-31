@@ -178,7 +178,7 @@ class QueenAntTest {
         settings.set(OUTLINE, false);
         assertEquals(2, shapes().size());
         assertInstanceOf(Shape.Label.class, shapes().getFirst());
-        settings.set(LABEL, false);
+        settings.set(MARK, "outline");
         assertEquals(1, shapes().size());
         assertInstanceOf(Shape.Guide.class, shapes().getFirst());
         settings.set(LINE, false);

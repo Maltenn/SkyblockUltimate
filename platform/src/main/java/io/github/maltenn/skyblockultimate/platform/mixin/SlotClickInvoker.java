@@ -6,7 +6,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** The screen's own click on a slot. Only {@code MenuKeyHost} may use it, from inside a key press of the player. */
+/** The screen's own click on a slot. Only {@code SlotPress} may use it, from inside a key press or click of the player. */
 @Mixin(AbstractContainerScreen.class)
 public interface SlotClickInvoker {
     @Invoker("slotClicked")

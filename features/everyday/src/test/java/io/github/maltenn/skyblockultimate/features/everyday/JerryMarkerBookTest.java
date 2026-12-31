@@ -33,7 +33,7 @@ class JerryMarkerBookTest {
         assertEquals(4, book.entries().size());
         assertEquals(List.of(new Shape.Line(new Vec3(0, 1, 0), new Vec3(0, .5, 1), 0xFF55FF55, false),
                 new Shape.Label(new Vec3(0, 1.2, 1), "Green Jerry", 0xFF55FF55, false, true),
-                new Shape.Outline(Box.around(new Vec3(0, 0, 2), .3, 5), 0x59FFAA00, true, false)), book.shapes(FEET, true, true, true, true));
+                new Shape.Outline(Box.around(new Vec3(0, 0, 2), .3, 5), 0x59FFAA00, true, false)), book.shapes(FEET, true, true, true));
     }
 
     @Test

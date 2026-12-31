@@ -30,6 +30,8 @@ class RiftBlobbercystsTest {
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_blobbercysts"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules);
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(RiftBlobbercysts.MARK, "name");
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listen(RiftBlobbercysts.APPEARED, appeared::add);
         game.services().triggers().listen(RiftBlobbercysts.CLEARED, cleared::add);
@@ -69,7 +71,7 @@ class RiftBlobbercystsTest {
         assertTrue(outlines.stream().noneMatch(Shape.Outline::throughWalls), "never through walls");
         assertNotEquals(outlines.get(0).argb(), outlines.get(1).argb(), "the nearest one stands out");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Blobbercyst · 2 left")));
-        game.kernel().settings().set(RiftBlobbercysts.LABEL, false);
+        game.kernel().settings().set(RiftBlobbercysts.MARK, "outline");
         assertTrue(shapes().stream().noneMatch(Shape.Label.class::isInstance));
         read(1, "Blobbercyst ", 4);
         read(2, "Bacte", 6);

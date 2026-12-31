@@ -26,6 +26,7 @@ public final class Monoliths implements Feature {
     public static final Setting<Long> HUNT_MINUTES = Setting.wholeNumber(ID + ".hunt_minutes", 10, 1, 60).onlyIf(SHOW, "hunting");
     public static final Setting<Long> RECHECK = Setting.wholeNumber(ID + ".recheck", 5, 1, 30);
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
+    public static final Setting<String> MARK = MarkStyle.place(ID + ".mark", MarkStyle.WALLS).onlyIf(MARKERS);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 14).onlyIf(MARKERS);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(ALERT);
@@ -87,6 +88,7 @@ public final class Monoliths implements Feature {
         tracker = c.service(Trackers.class).tracker(Id.of("mining_monolith"));
         time = c.service(InstantSource.class);
         shapes = c.own(c.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         distance = publish(c, DISTANCE);
         checked = publish(c, CHECKED);

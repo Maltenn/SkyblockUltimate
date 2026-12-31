@@ -126,3 +126,5 @@ how often to click temple blocks > foraging.terracotta
 safari history > foraging.safari_runs
 how much did my last safari make > foraging.safari_runs
 safari run time > foraging.safari_runs
+remove floor drop labels > foraging.floor_drops
+critter names > foraging.critters

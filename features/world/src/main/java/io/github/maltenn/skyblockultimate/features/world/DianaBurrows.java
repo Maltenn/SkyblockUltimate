@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
@@ -56,13 +57,12 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false).more();
     public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64).onlyIf(BEAMS);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.NAME);
     public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true).more();
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Boolean> RARE_FOCUS = Setting.toggle(PREFIX + "rare_focus", false).more();
     public static final Setting<Boolean> ARROW_OTHERS = Setting.toggle(PREFIX + "arrow_others", false).more();
     public static final Setting<Boolean> PARTICLE_HINT = Setting.toggle(PREFIX + "particle_hint", true).more();
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false).more();
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 10, 1, 30);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
@@ -73,6 +73,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<String> COLOR_UNKNOWN = Setting.color(PREFIX + "color_unknown", "FFC0CAF5");
 
     public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).more();
+    public static final Setting<Boolean> ARROW_WORDS = Setting.toggle(PREFIX + "arrow_words", true).more().onlyIf(ARROW);
+    static final ValueKey<String> ARROW_RANGE = ValueKey.of("diana.arrow_range", String.class);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<String> GUESS_COLOR = Setting.color(PREFIX + "guess_color", "FFB18CFF").onlyIf(GUESS);
 
@@ -148,7 +150,8 @@ public final class DianaBurrows implements Feature {
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, start, mob, treasure, distance;
-    private ValuePublisher<String> next;
+    private ValuePublisher<String> next, arrowRange;
+    private SpadeGuesser.Arrow arrow;
     private String hint;
     public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks").more();
     public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true).more();
@@ -211,6 +214,7 @@ public final class DianaBurrows implements Feature {
         chains = kept.chains;
         tracker = kept.tracker;
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.DIANA);
         faces = new BurrowFaces(context, values);
         drawn = List.of();
@@ -229,6 +233,7 @@ public final class DianaBurrows implements Feature {
         mob = context.own(values.publish(MOB));
         treasure = context.own(values.publish(TREASURE));
         next = context.own(values.publish(NEXT));
+        arrowRange = context.own(values.publish(ARROW_RANGE));
         distance = context.own(values.publish(DISTANCE));
         guesser = new SpadeGuesser(context, values, particles, position, chains, kept.guesses);
         count = context.own(values.publish(CHAINS_ACTIVE));
@@ -339,8 +344,8 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
-        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS, THROUGH_WALLS,
-                CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
+        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, MARK, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS,
+                CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, ARROW_WORDS, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
@@ -552,6 +557,8 @@ public final class DianaBurrows implements Feature {
             treasure.clear();
             next.clear();
             distance.clear();
+            arrow = null;
+            arrowRange.clear();
             clearRoute();
             draw(List.of(), null);
             return;
@@ -592,7 +599,10 @@ public final class DianaBurrows implements Feature {
                 : advice.place(player, all.stream().map(Burrow::centre).toList(), landings);
         if (place == null) castFrom.clear();
         else castFrom.set(place);
-        boolean needed = failed || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
+        arrow = player == null ? null : guesser.arrowAt(player, now);
+        if (arrow == null) arrowRange.clear();
+        else arrowRange.set(arrow.band().value);
+        boolean needed = failed || arrow != null || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::pulse);
         if (!needed && timer != null) {
             timer.close();
@@ -661,7 +671,7 @@ public final class DianaBurrows implements Feature {
         } else faces.clear();
         draw(order, player);
         // The marks in the world carry number, kind, step and distance. The card is up when they cannot tell what to do.
-        boolean speaks = !settings.get(LABELS) || failed || !available || order.isEmpty() && values.get(CAST_FROM).isPresent();
+        boolean speaks = !MarkStyle.named(settings.get(MARK)) || failed || !available || order.isEmpty() && values.get(CAST_FROM).isPresent();
         updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)), speaks,
                 failed ? "Use the spade" : !available ? "Spade particles cannot be read" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }
@@ -819,7 +829,7 @@ public final class DianaBurrows implements Feature {
     private void draw(List<Burrow> order, Vec3 player) {
         if (rare()) order = List.of();
         List<Shape> output = new ArrayList<>(3 * order.size() + 1);
-        boolean walls = settings.get(THROUGH_WALLS);
+        boolean walls = MarkStyle.throughWalls(settings.get(MARK));
         int number = 0;
         for (Burrow b : order) {
             number++;
@@ -835,7 +845,7 @@ public final class DianaBurrows implements Feature {
             }
             if (settings.get(BEAMS) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
                 output.add(new Shape.Beam(top, colour));
-            if (settings.get(LABELS)) {
+            if (MarkStyle.named(settings.get(MARK))) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
                 if (guess) label += guesser.suffix(b);
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
@@ -849,6 +859,8 @@ public final class DianaBurrows implements Feature {
                 for (var other : guesser.others(b)) output.add(new Shape.Outline(
                         Box.block(other.x(), other.y(), other.z()).grow(.02), OTHER_COLOUR, false, false));
         }
+        if (arrow != null && settings.get(ARROW_WORDS) && !rare())
+            output.add(new Shape.Label(arrow.top(), arrow.band().words, colour(BurrowKind.GUESS, false), false, false));
         if (!drawn.equals(output)) {
             drawn = List.copyOf(output);
             shapes.set(drawn);

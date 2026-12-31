@@ -90,6 +90,7 @@
     "NameTagWidthMixin",
     "TextLettersMixin",
     "WorldFontMixin",
+    "TextDisplayFontMixin",
     "TextCopiesMixin",
     "CulledNameMixin",
     "EntityFireMixin",

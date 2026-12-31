@@ -470,6 +470,7 @@ diana.griffin_ok	You have the right Griffin out
 diana.griffin_rarity	Rarity of your Griffin
 diana.guess_distance	Distance to the guess in blocks
 diana.guess_radius	How far off the guess may be in blocks
+diana.arrow_range	How far the arrow points (near, medium, far)
 diana.info_frozen_seconds	Freeze time left
 diana.info_health	Health
 diana.info_hits	Hits left in this phase

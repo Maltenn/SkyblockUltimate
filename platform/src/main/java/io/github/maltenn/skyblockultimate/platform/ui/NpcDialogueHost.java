@@ -365,15 +365,15 @@ public final class NpcDialogueHost {
     }
 
     /** Over the hotbar, or from the top of the screen where the chat leaves no room there. */
-    private DialogueView.Place place = DialogueView.Place.OVER_HOTBAR;
+    private DialogueView.Screen screen = DialogueView.Screen.overHotbar(427, 240, 1);
 
     private void findPlace(int guiWidth, int guiHeight) {
         HudHost host = hud.get();
         var places = host == null ? java.util.Map.<VanillaElement, Rect>of() : host.places(guiWidth, guiHeight);
         Rect bars = places.get(VanillaElement.BOSS_BAR), board = places.get(VanillaElement.SIDEBAR);
         boolean chat = Minecraft.getInstance().options.chatVisibility().get() != ChatVisiblity.HIDDEN;
-        place = DialogueView.Place.beside(chat ? ChatStyle.reach() : 0, bars == null ? 0 : bars.bottom(),
-                board == null || board.x() < guiWidth / 2f ? 0 : board.x(), guiWidth, guiHeight);
+        screen = DialogueView.Screen.of(guiWidth, guiHeight, Sizes.of(Sizes.NPC_DIALOGUE), chat ? ChatStyle.reach() : 0,
+                bars == null ? 0 : bars.bottom(), board == null || board.x() < guiWidth / 2f ? 0 : board.x());
     }
 
     /** Whether the dialogue box is on screen now. */
@@ -390,7 +390,8 @@ public final class NpcDialogueHost {
         if (!showing()) {
             return null;
         }
-        return DialogueView.Layout.of(guiWidth, guiHeight, instance.place, instance.page).all();
+        var screen = instance.screen;
+        return screen.real(DialogueView.Layout.of(screen.width(), screen.height(), screen.place(), instance.page).all());
     }
 
     /** A screen has the player's attention. With the chat open they can click an answer. */
@@ -486,9 +487,8 @@ public final class NpcDialogueHost {
 
     /** Where the answers stand, in GUI pixels. */
     public List<Rect> answerPlaces() {
-        var window = Minecraft.getInstance().getWindow();
-        return DialogueView.answers(DialogueView.Layout.of(window.getGuiScaledWidth(), window.getGuiScaledHeight(), place, page),
-                model.answers(), measurer);
+        return DialogueView.answers(DialogueView.Layout.of(screen.width(), screen.height(), screen.place(), page),
+                model.answers(), measurer).stream().map(screen::real).toList();
     }
 
     /** A left click with the chat open. Returns whether it was on an answer. */
@@ -627,7 +627,7 @@ public final class NpcDialogueHost {
         model.setInstant(hud.get() != null && hud.get().clock().reducedMotion());
         if (model.open()) {
             findPlace(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
-            model.setRoom(DialogueView.room(client.getWindow().getGuiScaledWidth(), measurer, page));
+            model.setRoom(DialogueView.room(screen.width(), measurer, page));
         }
         boolean hurt = player.hurtTime > 0;
         if (hurt) {
@@ -740,10 +740,10 @@ public final class NpcDialogueHost {
                     client.mouseHandler.getScaledXPos(client.getWindow()), client.mouseHandler.getScaledYPos(client.getWindow())));
             String key = nextKey == null ? "Enter" : nextKey.getTranslatedKeyMessage().getString();
             var faded = alpha.wrap(painter, fade);
-            faded.pushTransform(0, rise, 1);
+            faded.pushTransform(0, screen.down() + rise, screen.size());
             double now = clock + Math.min((System.nanoTime() - lastNanos) / 1e6, 50);
             layout = DialogueView.paint(faded, host.runtime().theme(), measurer, model, page,
-                    graphics.guiWidth(), graphics.guiHeight(), place, key, now, motion);
+                    screen.width(), screen.height(), screen.place(), key, now, motion);
             faded.popTransform();
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -757,7 +757,7 @@ public final class NpcDialogueHost {
                 var painter = host.painter().begin(graphics);
                 try {
                     var faded = alpha.wrap(painter, fade);
-                    faded.pushTransform(0, rise, 1);
+                    faded.pushTransform(0, screen.down() + rise, screen.size());
                     DialogueView.paintPortraitOverlay(faded, host.runtime().theme(), layout);
                     faded.popTransform();
                 } finally {
@@ -802,7 +802,7 @@ public final class NpcDialogueHost {
         state.outlineColor = 0;
         state.displayFireAnimation = false;
         state.shadowPieces.clear();
-        var p = layout.portrait();
+        var p = screen.real(layout.portrait());
         int x0 = Math.round(p.x());
         int y0 = Math.round(p.y() + rise);
         if (state instanceof HumanoidRenderState humanoid) {
@@ -812,7 +812,7 @@ public final class NpcDialogueHost {
         bustCamera.identity();
         bustRotation.identity().rotateZ((float) Math.PI + pose.lean() * Mth.DEG_TO_RAD);
         bustTranslation.set(0, BUST_CENTRE + pose.lift(), 0);
-        graphics.entity(state, BUST_SCALE, bustTranslation, bustRotation, bustCamera, x0, y0,
+        graphics.entity(state, BUST_SCALE * screen.size(), bustTranslation, bustRotation, bustCamera, x0, y0,
                 x0 + Math.round(p.width()), y0 + Math.round(p.height()));
     }
 

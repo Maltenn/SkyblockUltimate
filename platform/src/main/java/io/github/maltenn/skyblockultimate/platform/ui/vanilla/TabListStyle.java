@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.domain.tab.TabSheet;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.List;
@@ -168,6 +169,11 @@ public final class TabListStyle {
         TabStrip.way = TabStrip.sample(way);
     }
 
+    /** A place on the screen in the pixels of the list as it is drawn now. */
+    private static Rect unsized(Rect r) {
+        return r == null || size == 1 ? r : new Rect(r.x() / size, r.y() / size, r.width() / size, r.height() / size);
+    }
+
     /** Whether our list is asking for the rows right now; it draws the marks behind names itself. */
     public static boolean drawing() {
         return drawing;
@@ -281,7 +287,7 @@ public final class TabListStyle {
             // The list comes down its last pixels as the key goes down; it is readable at once.
             float there = VanillaStyle.host() == null ? 1 : ARRIVAL.time(VanillaStyle.host().clock(), Motion.POP_MS);
             if (there >= 1) {
-                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+                return sized(graphics, overlay, screenWidth, VanillaStyle.theme());
             }
             graphics.pose().pushMatrix();
             try {
@@ -292,7 +298,7 @@ public final class TabListStyle {
                 float far = strip ? TabStrip.SLIDE : Motion.SLIDE_MENU;
                 graphics.pose().translate(Motion.px(style.x(way, far, strip ? -1 : 0), pixel),
                         Motion.px(style.y(way, Math.min(far, Motion.SLIDE_PANEL), strip ? 0 : -1), pixel));
-                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+                return sized(graphics, overlay, screenWidth, VanillaStyle.theme());
             } finally {
                 graphics.pose().popMatrix();
             }
@@ -302,7 +308,44 @@ public final class TabListStyle {
         }
     }
 
-    private static boolean layoutAndDraw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
+    /** The largest size the list had room in, and what for; asked again once a second. */
+    private static float fits;
+    private static Object fitsFor;
+
+    /** In the player's size, or the largest under it that the screen has room for. */
+    private static boolean sized(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth, Theme theme) {
+        float wanted = Sizes.of(Sizes.TAB_LIST);
+        size = 1;
+        if (wanted == 1) {
+            return layoutAndDraw(graphics, overlay, screenWidth, graphics.guiHeight(), theme);
+        }
+        var now = List.of(wanted, screenWidth, graphics.guiHeight(), System.nanoTime() / 1_000_000_000L);
+        float from = now.equals(fitsFor) ? fits : wanted;
+        for (float scale = from; ; scale = wanted < 1 ? 1 : Math.max(1, scale - 0.1f)) {
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().scale(scale);
+                size = scale;
+                if (layoutAndDraw(graphics, overlay, (int) (screenWidth / scale), (int) (graphics.guiHeight() / scale), theme)) {
+                    Rect drawn = TabHalves.panel;
+                    TabHalves.panel = new Rect(drawn.x() * scale, drawn.y() * scale, drawn.width() * scale, drawn.height() * scale);
+                    fits = scale;
+                    fitsFor = now;
+                    return true;
+                }
+            } finally {
+                graphics.pose().popMatrix();
+            }
+            if (scale == 1) {
+                return false;
+            }
+        }
+    }
+
+    /** The size the list is being drawn in. */
+    private static float size = 1;
+
+    private static boolean layoutAndDraw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth, int screenHeight,
             Theme theme) {
         PlayerTabOverlayAccessor access = (PlayerTabOverlayAccessor) overlay;
         List<PlayerInfo> infos = access.sbu$playerInfos();
@@ -314,7 +357,7 @@ public final class TabListStyle {
         StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, smooth ? TextStyle.BODY : null,
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
 
-        if (halves(graphics, overlay, screenWidth, theme, infos, font, look)) {
+        if (halves(graphics, overlay, screenWidth, screenHeight, theme, infos, font, look)) {
             VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
             return true;
         }
@@ -390,7 +433,7 @@ public final class TabListStyle {
         int headerHeight = 0;
         int footerHeight = 0;
         float sheetHeight = 0;
-        int room = graphics.guiHeight() - 8 - 4;
+        int room = screenHeight - 8 - 4;
         for (int candidate : narrow ? new int[] {LINE_COMPACT} : new int[] {LINE, LINE_COMPACT}) {
             line = candidate;
             contentHeight = columnHeight(columns, candidate);
@@ -452,7 +495,7 @@ public final class TabListStyle {
     }
 
     /** Hypixel's usual SkyBlock list, sorted into our two halves; {@code false} for any other list. */
-    private static boolean halves(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth, Theme theme,
+    private static boolean halves(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth, int screenHeight, Theme theme,
             List<PlayerInfo> infos, Font font, StyledText.Look look) {
         if (sheet == null || VanillaStyle.setting(VanillaStyle.TAB_HEADER)) {
             return false; // with Hypixel's header and footer on, its own columns stay under them
@@ -488,15 +531,15 @@ public final class TabListStyle {
         boolean bare = VanillaStyle.tabChoice().hidden().contains(TabChoice.STRIP);
         String design = VanillaStyle.choice(VanillaStyle.TAB_DESIGN);
         // A design without room for all of the list leaves it to the two halves, which hold the most.
-        if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(),
-                        theme, narrow, bare, bars())
+        if (design.equals("strip") && TabStrip.draw(graphics, shown.plan(), rows, screenWidth, screenHeight,
+                        theme, narrow, bare, unsized(bars()))
                 || design.equals("numbers") && TabNumbers.draw(graphics, shown.plan(), shown.figures(), rows, screenWidth,
-                        graphics.guiHeight(), theme, narrow, bare)) {
+                        screenHeight, theme, narrow, bare)) {
             drawnDesign = design;
             return true;
         }
         drawnDesign = "halves";
-        return TabHalves.draw(graphics, shown.plan(), rows, screenWidth, graphics.guiHeight(), theme, narrow,
+        return TabHalves.draw(graphics, shown.plan(), rows, screenWidth, screenHeight, theme, narrow,
                 "right".equals(VanillaStyle.choice(VanillaStyle.TAB_PLAYERS)), bare);
     }
 

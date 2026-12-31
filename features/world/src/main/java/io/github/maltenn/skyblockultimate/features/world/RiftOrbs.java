@@ -26,7 +26,7 @@ import java.util.*;
 public final class RiftOrbs implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber("world.rift_orbs.range", 32, 8, 48);
     public static final Setting<Double> SIZE = Setting.number("world.rift_orbs.size", 1, .5, 2);
-    public static final Setting<Boolean> LABEL = Setting.toggle("world.rift_orbs.label", true);
+    public static final Setting<String> MARK = MarkStyle.seen("world.rift_orbs.mark", MarkStyle.OUTLINE);
     public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("world.rift_orbs.hide_particles", false);
     public static final Setting<Boolean> FILLED = Setting.toggle("world.rift_orbs.filled", false);
     public static final ValueKey<Long> VISIBLE = ValueKey.of("world.rift_orbs_visible", Long.class);
@@ -37,7 +37,7 @@ public final class RiftOrbs implements Feature {
     private final OrbWatch watch = new OrbWatch();
     private final Map<OrbWatch.Track, Box> current = new LinkedHashMap<>();
     private Map<OrbWatch.Track, Box> drawn = Map.of();
-    private boolean filled, label;
+    private boolean filled;
     private Subscription packets;
     private WorldShapes.Handle shapes;
     private RenderLimits.Handle limits;
@@ -60,6 +60,7 @@ public final class RiftOrbs implements Feature {
         count = context.own(values.publish(VISIBLE));
         nearest = context.own(values.publish(NEAREST));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
         context.own(settings.onChange(HIDE_PARTICLES, ignored -> filter()));
@@ -149,16 +150,14 @@ public final class RiftOrbs implements Feature {
         count.set((long) current.size());
         nearest.set(current.keySet().iterator().next().distance());
         boolean fill = settings.get(FILLED);
-        boolean show = settings.get(LABEL);
-        if (drawn.equals(current) && filled == fill && label == show) return;
+        if (drawn.equals(current) && filled == fill) return;
         filled = fill;
-        label = show;
         List<Shape> next = new ArrayList<>();
         current.forEach((track, box) -> {
             Box from = drawn.get(track);
             if (from == null || from.equals(box)) next.add(new Shape.Outline(box, PURPLE, filled, false));
             else next.add(new Shape.Slide(from, box, now, 100, PURPLE, filled));
-            if (label) next.add(new Shape.Label(track.center().add(0, size / 2 + .2, 0), "Motes", PURPLE, false, true));
+            next.add(new Shape.Label(track.center().add(0, size / 2 + .2, 0), "Motes", PURPLE, false, true));
         });
         drawn = Map.copyOf(current);
         shapes.set(next);

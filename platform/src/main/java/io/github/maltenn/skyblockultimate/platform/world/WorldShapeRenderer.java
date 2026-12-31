@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.DebugView;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.Sizes;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
@@ -279,7 +280,7 @@ public final class WorldShapeRenderer {
 
     /** How wide a line is: thin beside dots, where it only says the direction. */
     private float leadWidth(Ground ground) {
-        return dotsNow && ground == Ground.LEAP ? THIN_WIDTH : LEAD_WIDTH;
+        return (dotsNow && ground == Ground.LEAP ? THIN_WIDTH : LEAD_WIDTH) * Sizes.of(Sizes.GUIDE_LINE);
     }
 
     private static void guide(Shape.Guide guide, int color, float width, boolean throughWalls) {
@@ -343,6 +344,7 @@ public final class WorldShapeRenderer {
             sight.picture(facing.focal, facing.height);
             look(context.levelState());
             dots.frame();
+            GroundDots.size(Sizes.of(Sizes.GUIDE_LINE));
             rims(all);
             int left = 0;
             for (int i = 0; i < all.size(); i++) {
