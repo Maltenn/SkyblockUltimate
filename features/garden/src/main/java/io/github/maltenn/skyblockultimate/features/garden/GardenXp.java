@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 /** A raw menu reading has no trustworthy total (-1). Never extrapolate from one. */
 record GardenXp(int level, long total, String raw) {
-    // docs/game/guides/garden.md, Garden levels (Minecraft Wiki, 2026-10-15).
+    // XP of each level: NotEnoughUpdates-REPO (MIT), constants/garden.json, commit ac01500e.
     private static final int[] STEP = {0, 70, 70, 140, 240, 600, 1500, 2000, 2500, 3000,
             10000, 10000, 10000, 10000, 10000};
     private static final List<String> ROMAN = List.of("", "I", "II", "III", "IV", "V", "VI", "VII",

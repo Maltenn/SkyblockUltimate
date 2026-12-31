@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 
-/** Candy points for each reward of a Spooky Festival. From the Minecraft Wiki only (docs/game/guides/events-calendar.md). */
+/** Candy points for each reward of a Spooky Festival. The same on both wikis (Fandom, Spooky Festival, revision 623901); not checked live. */
 enum SpookyBracket {
     WOOD("Wood", 100), STONE("Stone", 1_000), IRON("Iron", 1_500), GOLD("Gold", 1_750), DIAMOND("Diamond", 2_000),
     EMERALD("Emerald", 5_000);

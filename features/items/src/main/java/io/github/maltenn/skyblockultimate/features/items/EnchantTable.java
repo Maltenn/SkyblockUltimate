@@ -16,9 +16,9 @@ final class EnchantTable {
     }
 
     // Top levels come from the books (EnchantBooks). These are only what the books lack or put lower: SkyHanni-REPO
-    // constants/Enchants.json (MIT, notice in data/items/enchant_levels.LICENSE.txt). Counters of the stacking ones:
-    // docs/game/items-gear.md. Cultivating got shorter in spring 2026 and Absorb with 0.27.1 (wiki, both pages);
-    // SkyHanni-REPO still has Absorb's old one.
+    // constants/Enchants.json (MIT, notice in data/items/enchant_levels.LICENSE.txt). Counters of the stacking ones
+    // are in the same file (STACKING); it still has the old ones of Absorb, shorter since 0.27.1: a single fact from its page
+    // on the Minecraft Wiki.
     private static final Map<String, Integer> CAPS = new HashMap<>();
     private static final List<Integer> COMBAT = List.of(50000, 100000, 250000, 500000, 1000000,
             1500000, 2000000, 2500000, 3000000);
