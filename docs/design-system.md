@@ -294,6 +294,7 @@ own drawing for the session and `/sbu status` and the game test report it.
   wrapped last line never holds a single word. Item tooltips attach 12 gp right of the hovered
   slot (left when there is no room); keyboard-focus tooltips keep the game's positioner. Very
   tall lore drops the tray first, then closes lines up to 10 gp.
+- **F3** (Clean): one board in the scoreboard's style, everything on Shift ([f3.md](design/f3.md)).
 - **Panel behind chat** (on): one `hud_background` rect, radius 3, lit only, behind the visible lines
   and as wide as the longest of them, at the player's chat background opacity, instead of a black
   bar per line. The plain grey "System" tag bar that every Hypixel line carries is not drawn (it

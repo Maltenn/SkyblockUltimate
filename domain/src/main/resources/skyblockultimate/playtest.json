@@ -4400,6 +4400,25 @@
           ]
         },
         {
+          "id": "f3",
+          "title": "F3 screen",
+          "where": "Anywhere, with Sodium and Iris",
+          "todo": [
+            "Press F3, then hold Shift",
+            "Press Ctrl while Shift is held, twice",
+            "Walk and sprint with F3 open"
+          ],
+          "judge": [
+            "One small board, and everything with Shift",
+            "Nothing lies over the scoreboard or hotbar",
+            "Ctrl locks it open and closes it again"
+          ],
+          "optional": true,
+          "features": [
+            "ui-f3"
+          ]
+        },
+        {
           "id": "held_still",
           "title": "Still hand",
           "where": "Dwarven Mines or Garden",
@@ -11089,7 +11108,7 @@
             "Beam marks the right agent",
             "Card shows the tier and the stop",
             "Capture sends the guide back to stop 1",
-            "Beam at the start, stops lead to the hostage",
+            "Beam at the start, the trail leads to the hostage",
             "Line to the start: did a guard catch you on it?",
             "Line comes back after the capture",
             "Barbarian S: note which layout fits",
@@ -11110,8 +11129,10 @@
           "title": "Faction reputation and quests",
           "todo": [
             "Turn on Reputation and Faction Quests in /tab",
-            "Finish one quest and follow the line to the Town Board",
-            "Claim it, then follow the line to the next quest",
+            "Open a page of the Town Board, hover the quests in our list",
+            "Click one and follow the line",
+            "Do it, then follow the line to the next quest",
+            "Finish and follow the line back to the board",
             "Hover the Miniboss page"
           ],
           "judge": [
@@ -11119,7 +11140,8 @@
             "Quest rows and progress match the board",
             "Ready line once, not after a warp",
             "No line on arrival, one place at a time, gone once there",
-            "Note where the line ends: board, Dojo, boss, fish",
+            "Note where the line ends: board, Dojo, boss, fish, item",
+            "Card says what is missing, and it is true",
             "Note Town Board area name and Dojo and Kuudra quest lines"
           ],
           "features": [

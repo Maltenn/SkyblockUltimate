@@ -5,12 +5,14 @@ import static io.github.maltenn.skyblockultimate.features.combat.FactionQuest.St
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -35,7 +37,9 @@ public final class CrimsonQuests implements Feature {
     public static final Setting<Boolean> TITLE_LINE = Setting.toggle(ID + ".title_line", true);
     public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true).onlyIf(HUD);
     public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
-    public static final Setting<Boolean> OTHERS = Setting.toggle(ID + ".others", true);
+    public static final Setting<Boolean> PLAN = Setting.toggle(ID + ".plan", true).onlyIf(LEAD);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(ID + ".others", false);
 
     public static final ValueKey<String> FACTION = ValueKey.of("combat.crimson_faction", String.class);
     public static final ValueKey<Long> REPUTATION = ValueKey.of("combat.crimson_reputation", Long.class);
@@ -51,6 +55,10 @@ public final class CrimsonQuests implements Feature {
     public static final ValueKey<Long> DAILY_MINIBOSSES_LEFT = ValueKey.of("combat.crimson_daily_minibosses_left", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("combat.crimson_quests_card", Element.class);
     public static final ValueKey<Boolean> RECENT = ValueKey.of("combat.crimson_quests_recent", Boolean.class);
+    static final ValueKey<QuestPlan> NEXT = ValueKey.of("combat.crimson_quests_next", QuestPlan.class);
+    private static final ValueKey<String> GUSHER = ValueKey.of("fishing.gusher_window", String.class);
+    private static final ValueKey<Long> GUSHER_SECONDS = ValueKey.of("fishing.gusher_seconds", Long.class);
+    private static final ValueKey<String> BAIT = ValueKey.of("fishing.bait_type", String.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
     static final ValueKey<String> LAST = ValueKey.of("fishing.trophy_last", String.class);
 
@@ -68,6 +76,8 @@ public final class CrimsonQuests implements Feature {
     private static final double BESIDE = 12;
     /** Seconds after walking away from him in which 50 reputation are still his. Short: a quest at the board gives 50 too. */
     private static final int LINGER = 10;
+    /** Blocks around a Town Board in which a menu can be its own. */
+    private static final double AT_BOARD = 8;
 
     private ValuePublisher<String> factionOut;
     private ValuePublisher<Long> reputationOut;
@@ -83,6 +93,7 @@ public final class CrimsonQuests implements Feature {
     private ValuePublisher<Long> dailyMinibossesLeftOut;
     private ValuePublisher<Element> questsCardOut;
     private ValuePublisher<Boolean> questsRecentOut;
+    private ValuePublisher<QuestPlan> nextOut;
     private final Set<String> unknown = new HashSet<>();
     private Values values;
     private Settings settings;
@@ -99,6 +110,10 @@ public final class CrimsonQuests implements Feature {
     private FactionQuestBook book;
     private InstantSource clock;
     private QuestLead lead;
+    private QuestPanel panel;
+    /** The quest marked as next beside the Town Board. */
+    private String shown;
+    private MenuPanels panels;
     private final FactionQuestCard card = new FactionQuestCard();
     private boolean isle, hollow, active, questsSeen, profileKnown;
     private KeyFaction baseline;
@@ -122,7 +137,20 @@ public final class CrimsonQuests implements Feature {
         player = context.service(PlayerPosition.class);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
-        lead = new QuestLead(context);
+        nextOut = context.own(values.publish(NEXT));
+        lead = new QuestLead(context, quest -> QuestNeeds.later(quest, now(quest)), this::next);
+        panel = new QuestPanel(this::pick);
+        panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), contents -> beside(contents), panel::part));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "faction", new ModCommands.Command() {
+            @Override public String run(String input) { return command(input); }
+            @Override public List<String> suggest(String typed) {
+                var words = new ArrayList<>(List.of("next", "stop"));
+                if (book != null && questsSeen) for (var quest : book.quests.values())
+                    if (quest.state() == TODO) words.add(quest.name());
+                return words;
+            }
+        }));
         factionOut = context.own(values.publish(FACTION));
         reputationOut = context.own(values.publish(REPUTATION));
         titleOut = context.own(values.publish(TITLE));
@@ -143,16 +171,24 @@ public final class CrimsonQuests implements Feature {
                         || r.get(QUESTS_READY).orElse(0L) > 0)
                 .content(r -> r.get(CARD).orElse(Element.EMPTY))
                 .preview(CARD, FactionQuestCard.preview()).preview(RECENT, true).build()));
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.quest_plan").name("Next faction quest")
+                .placement(Placement.below(Id.of("combat.crimson_npcs"), 4)).show(Show.WHEN_ACTIVE)
+                .happening(r -> r.get(NEXT).isPresent())
+                .content(r -> r.get(NEXT).map(QuestPlan::render).orElse(Element.EMPTY))
+                .preview(NEXT, QuestPlan.preview()).build()));
         var state = context.service(SkyblockState.class);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> arrive()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             boolean first = !profileKnown && id.isPresent() && isle;
             boolean late = first && (questsSeen || baseline != null);
+            boolean led = first && lead.leading();
             // The name of the profile comes seconds after the items, and they are not sent again.
             var held = first ? inventory : null;
             reload();
             inventory = held;
             if (late) tab(state);
+            // A quest got ready in those seconds, so its way to the board began already.
+            if (led && !lead.leading() && settings.get(LEAD)) lead.ready(book);
         }));
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) reload();
@@ -179,8 +215,9 @@ public final class CrimsonQuests implements Feature {
         for (var setting : List.of(HUD, HIDE_CLAIMED, DAILY_ROWS))
             context.own(settings.onChange(setting, ignored -> card()));
         context.own(settings.onChange(LEAD, on -> {
-            if (!on) lead.end();
+            if (!on) lead.stop();
         }));
+        context.own(settings.onChange(PLAN, ignored -> next()));
         context.own(scheduler.every(20, this::beside));
         reload();
         if (isle) tab(state);
@@ -263,15 +300,19 @@ public final class CrimsonQuests implements Feature {
                 baseline = side;
             }
         }
-        if (reset) lead.end();
+        if (reset) lead.stop();
         if (live && !reset) transitions(before);
         save();
         if (!live && questsSeen) back();
     }
 
-    /** From the Hollow with a finished quest. */
+    /** From the Hollow with a finished quest, or on with the plan. */
     private void back() {
         var finished = FINISHED.of(values);
+        if (lead.resume(book)) {
+            finished.at = null;
+            return;
+        }
         if (finished.at == null || !finished.profile.equals(profile())) return;
         boolean lately = !clock.instant().isAfter(finished.at.plus(BACK));
         finished.at = null;
@@ -362,9 +403,7 @@ public final class CrimsonQuests implements Feature {
     }
 
     private void menu(Menu menu) {
-        if (!isle || !questsSeen) return;
-        String area = values.get(SkyblockValues.AREA).orElse("");
-        if (!area.equals("Community Center") && !area.equals("Dragontail")) return;
+        if (!isle || !questsSeen || !atBoard()) return;
         menu.item(22).ifPresent(item -> {
             var before = Map.copyOf(book.quests);
             if (book.board(menu.title(), item.lore())) {
@@ -372,8 +411,80 @@ public final class CrimsonQuests implements Feature {
                 transitions(before);
                 save();
             }
-            if (settings.get(LEAD) && book.page(menu.title())) lead.page(book);
         });
+        if (settings.get(LEAD) && book.page(menu.title())) lead.board(book);
+    }
+
+    private boolean atBoard() {
+        var feet = player.feet().orElse(null);
+        if (feet != null) return Arrays.stream(KeyFaction.values())
+                .anyMatch(side -> feet.distanceTo(QuestPlace.board(side).point()) <= AT_BOARD);
+        String area = values.get(SkyblockValues.AREA).orElse("");
+        return area.equals("Community Center") || area.equals("Dragontail");
+    }
+
+    /** The day's quests beside the Town Board. */
+    private Element beside(MenuContents contents) {
+        var menu = contents.menu().orElse(null);
+        if (!isle || menu == null || !settings.get(PANEL) || !atBoard()
+                || !FactionQuestPatterns.PAGE.compiled().matcher(menu.title()).matches()) return Element.EMPTY;
+        return panel.draw(questsSeen ? book.quests.values().stream().map(this::plan).toList() : List.of(), lead.quest());
+    }
+
+    private QuestPlan plan(FactionQuest quest) {
+        return new QuestPlan(quest, QuestNeeds.of(quest, now(quest)), book.count(TODO));
+    }
+
+    private QuestNeeds.Now now(FactionQuest quest) {
+        // Said when it matters: on the way they need it.
+        boolean armor = quest.category() == FactionQuest.Category.Dojo && lead.there() && lead.quest() == quest && (values.get(SkyblockValues.ARMOR_HELMET).isPresent() || values.get(SkyblockValues.ARMOR_CHESTPLATE).isPresent()
+                || values.get(SkyblockValues.ARMOR_LEGGINGS).isPresent() || values.get(SkyblockValues.ARMOR_BOOTS).isPresent());
+        Double buy = null;
+        if (quest.open(FactionQuest.Category.Fetch) && prices.valuation() != Valuation.NPC) {
+            var each = prices.idForName(quest.name()).map(prices::bazaarBuy).orElse(OptionalDouble.empty());
+            if (each.isPresent()) buy = each.getAsDouble() * (quest.amount() - quest.progress());
+        }
+        return new QuestNeeds.Now(inventory, armor, values.get(SkyblockValues.MAX_MANA).orElse(null),
+                values.get(BAIT).orElse(""), values.get(GUSHER).orElse(""), values.get(GUSHER_SECONDS).orElse(null),
+                values.get(SkyblockValues.TIME).orElse(""), boss -> values.get(CrimsonMinibosses.state(boss)).orElse(""),
+                boss -> values.get(CrimsonMinibosses.seconds(boss)).orElse(null), buy);
+    }
+
+    /** The small card on the way: only while a quest is led to, and never beside the card of a rescue mission. */
+    private void next() {
+        var quest = lead.quest();
+        if (!Objects.equals(shown, quest == null ? null : quest.name())) {
+            shown = quest == null ? null : quest.name();
+            panels.refresh();
+        }
+        if (quest == null || !settings.get(PLAN) || values.get(Rescue.ACTIVE).orElse(false)) nextOut.clear();
+        else {
+            var plan = plan(quest);
+            if (!plan.equals(values.get(NEXT).orElse(null))) nextOut.set(plan);
+        }
+    }
+
+    private void pick(FactionQuest quest) {
+        lead.pick(book, quest.name());
+        panels.refresh();
+    }
+
+    private String command(String input) {
+        if (!isle) throw new IllegalArgumentException("Only on the Crimson Isle");
+        if (!questsSeen) throw new IllegalArgumentException("Turn on Faction Quests in /tab first");
+        String word = input.strip().toLowerCase(Locale.ROOT);
+        if (word.equals("stop")) {
+            lead.stop();
+            return "No more way to faction quests";
+        }
+        if (word.isEmpty()) {
+            if (!lead.planning()) lead.board(book);
+        } else if (word.equals("next")) lead.skip(book);
+        else pick(book.quests.values().stream().filter(q -> q.state() == TODO && q.name().toLowerCase(Locale.ROOT).contains(word))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("No open quest \"" + input.strip() + "\"")));
+        if (book.count(TODO) == 0) return book.count(READY) > 0 ? "All done, claim them at the Town Board" : "No faction quests left today";
+        var quest = lead.quest();
+        return quest == null ? book.count(TODO) + " faction quests open" : "Next: " + quest.requirement();
     }
 
     private void change(Runnable mutation) {
@@ -422,6 +533,7 @@ public final class CrimsonQuests implements Feature {
     private void save() {
         tracker.setLabel("book", book.encode());
         lead.update();
+        panels.refresh();
         offerFetch("");
         if (isle && book.faction != null) publish();
     }

@@ -62,6 +62,8 @@ public final class TooltipStyle {
      * for it.
      */
     private static final String HYPIXEL = "hypixel_skyblock";
+    /** Detexturify swaps Hypixel's frame, and a missing one, for its own style that looks like the game's: nobody's design. */
+    private static final String DETEXTURIFY = "detexturify";
     /** How far the game's tooltip frame reaches past its text. */
     private static final int GAME_FRAME = 4;
 
@@ -209,7 +211,7 @@ public final class TooltipStyle {
 
     private static boolean ours(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
             int mouseY, ClientTooltipPositioner positioner, Identifier style) {
-        if (style != null && !HYPIXEL.equals(style.getNamespace()) || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+        if (foreign(style) || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
             return false;
         }
         try {
@@ -241,6 +243,11 @@ public final class TooltipStyle {
             VanillaStyle.fail(VanillaStyle.Area.TOOLTIPS, e);
             return false;
         }
+    }
+
+    /** A frame somebody designed, which stays as it is. */
+    static boolean foreign(Identifier style) {
+        return style != null && !style.getNamespace().equals(HYPIXEL) && !style.getNamespace().equals(DETEXTURIFY);
     }
 
     // ---- SkyBlock items ----

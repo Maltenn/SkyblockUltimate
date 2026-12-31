@@ -82,6 +82,7 @@ final class ItemCardPartsGameTest {
         context.runOnClient(c -> {
             mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
             mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
+            TooltipGameTest.prices(mod); // the drill's card shows its price in parts, whichever section ran before
             c.options.guiScale().set(SCALE);
             c.resizeGui();
         });

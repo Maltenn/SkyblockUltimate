@@ -29,6 +29,8 @@ import io.github.maltenn.skyblockultimate.api.time.ClockFormat;
 import io.github.maltenn.skyblockultimate.api.time.PcClock;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.overlap.DoubledFeatures;
+import io.github.maltenn.skyblockultimate.core.overlap.Overlaps;
 import io.github.maltenn.skyblockultimate.core.pack.FeaturedPack;
 import io.github.maltenn.skyblockultimate.core.pack.Packs;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
@@ -141,6 +143,7 @@ import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.terrain.FarTerrainHook;
+import io.github.maltenn.skyblockultimate.platform.ui.DoubledScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpWipe;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -294,6 +297,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
+    private DoubledFeatures doubled;
     private ItemCatalogService items;
     private PriceService prices;
     private final ValuationPolicy valuation = new ValuationPolicy();
@@ -722,6 +726,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 dispatcher.register(SbuCommands.build(this)));
         UpdateCommand.register(notifier, kernel.services().get(Links.class), () -> openPage = () ->
                 Minecraft.getInstance().gui.setScreen(new ReleasesScreen(hud, notifier, () -> null)));
+        DoublesCommand.register(() -> openPage = () ->
+                Minecraft.getInstance().gui.setScreen(new DoubledScreen(hud, doubled, () -> null)));
         PicturesCommand.register(newest -> openPage = () -> Minecraft.getInstance().gui.setScreen(
                 new PicturesScreen(hud, kernel.settings().get(ClockFormat.STYLE), ImageClipboard.detect(), newest, () -> null)));
         DiagnosticsCommand.register(this);
@@ -912,7 +918,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 loader.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString(),
                 loader.isDevelopmentEnvironment());
         notifier = UpdateNotifier.create(() -> data == null ? GameData.EMPTY : data.data(), environment);
-        modules.add(notifier.module());
+        doubled = new DoubledFeatures(() -> kernel, () -> Overlaps.read(loader.getConfigDir(), loader::isModLoaded), io,
+                (text, button, command) -> services.alerts().button(DoubledFeatures.FEATURE, text, button, command),
+                card -> hud.runtime().cardShown(card));
+        modules.add(notifier.module(doubled.feature()));
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
             modules.addAll(provider.modules());

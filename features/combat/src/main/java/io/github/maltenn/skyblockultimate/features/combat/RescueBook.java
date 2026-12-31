@@ -1,7 +1,10 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 final class RescueBook {
@@ -32,6 +35,14 @@ final class RescueBook {
     /** The first stop is still ahead: after the briefing, and again after a capture. */
     boolean approaching() { return phase == Phase.ROUTE && index == 0 && target() != null; }
     Vec3 target() { return stops().isEmpty() ? null : stops().get(index); }
+
+    /** The stops that are left, for a trail over the ground. The player walked them, or they come with the mod. */
+    Route left() {
+        if (phase != Phase.ROUTE || target() == null) return Route.NONE;
+        var ahead = stops().subList(index, stops().size()).stream().map(p -> p.add(.5, 0, .5)).toList();
+        return new Route(ahead, true, ahead.getLast(),
+                Collections.nCopies(ahead.size(), source().equals("bundled") ? Ground.MAPPED : Ground.WALKED));
+    }
 
     /** From the middle of a stop's block, where the player stands. A stop itself is the block's corner. */
     static double away(Vec3 feet, Vec3 stop) { return feet.distanceTo(stop.add(.5, 0, .5)); }

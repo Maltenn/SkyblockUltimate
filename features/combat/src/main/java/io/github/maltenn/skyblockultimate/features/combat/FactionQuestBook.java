@@ -140,9 +140,10 @@ final class FactionQuestBook {
         });
     }
 
+    /** A quest takes every higher tier as well (docs/game/guides/crimson-isle.md). */
     void finish(KeyTier tier) {
         runs.add(tier);
-        quests.replaceAll((name, q) -> q.category() == Kuudra && q.tier() == tier ? q.advance(1, q.amount()) : q);
+        quests.replaceAll((name, q) -> q.category() == Kuudra && tier.compareTo(q.tier()) >= 0 ? q.advance(1, q.amount()) : q);
     }
 
     void completed(String type) {
