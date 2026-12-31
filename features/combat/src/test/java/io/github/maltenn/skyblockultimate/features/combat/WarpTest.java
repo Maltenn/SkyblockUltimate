@@ -42,7 +42,7 @@ class WarpTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         warp("mini1A", "hub");
@@ -102,6 +102,7 @@ class WarpTest {
 
     @Test
     void aQuestAlreadyPastTheLimitGivesNoSpawnWarning() {
+        game.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         quest(BOSS, "(950/1,000) Combat XP");
         assertEquals(List.of(), game.alerts());
         quest(BOSS, "(960/1,000) Combat XP");
@@ -114,6 +115,7 @@ class WarpTest {
 
     @Test
     void aWarpDoesNotRepeatTheSpawnWarning() {
+        game.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         quest(BOSS, "(0/1,000) Combat XP");
         quest(BOSS, "(950/1,000) Combat XP");
         assertEquals(1, lines("Boss in"));

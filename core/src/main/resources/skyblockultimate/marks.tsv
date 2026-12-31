@@ -1,0 +1,74 @@
+# What /sbu marks shows (docs/marks.md): an area with its island modes, then its marks.
+# > id <tab> name <tab> modes
+# setting <tab> name <tab> picture <tab> color <tab> the name in the preview
+> everywhere	Everywhere	
+world.hoppity_eggs.mark	Hoppity egg places	minecraft:egg	FFAA00	Egg
+world.hoppity_eggs.guess_mark	Egg the Egglocator points to	minecraft:egg	55FF55	Egg
+world.fairy_souls.mark	Fairy Souls	minecraft:pink_stained_glass	FF55FF	Soul
+combat.special_mobs.mark	Runic and corrupted mobs	minecraft:zombie_head	AA55FF	Runic
+everyday.jerry_marker.mark	Hidden Jerry	minecraft:villager_spawn_egg	55FF55	Jerry
+fishing.rare_highlight.mark	Rare sea creatures	minecraft:prismarine	FFAA00	Yeti
+> hub	Hub	hub
+world.diana_burrows.mark	Diana's burrows	minecraft:grass_block	55FF55	Start
+world.diana_rare.mark	Rare Diana mobs	minecraft:player_head	FF55FF	Inquisitor
+> farming	The Barn	farming_1,farming_islands
+combat.trevor.mark	Trevor's animal	minecraft:pig_spawn_egg	FFAA00	Elusive
+> garden	Garden	garden
+garden.pest_finder.pest_mark	Pests	minecraft:mycelium	FFAA00	Fly
+garden.farm_start.mark	Farm start and last stop	minecraft:hay_block	55FF55	Start
+> galatea	Galatea and Torrhus	foraging_2,galatea,foraging_3,torrhus_canyon,lotus_atoll
+foraging.floor_drops.mark	Floor Drops	minecraft:honeycomb_block	55FFFF	Drop
+foraging.critters.mark	Critters	minecraft:frog_spawn_egg	55FF55	Birrie
+foraging.critters.spot_mark	Places where critters live	minecraft:moss_block	AAAAAA	Birrie?
+foraging.plants.mark	Rare plants	minecraft:sea_pickle	55FFFF	Lumies
+foraging.honeyhive.mark	Honeyhives not checked yet	minecraft:bee_nest	AAAAAA	Hive?
+foraging.invisibug.mark	Invisibugs	minecraft:glass	FF55FF	Bug
+foraging.queen_ant.mark	Queen Ant	minecraft:spider_spawn_egg	FF5555	Queen
+> safari	Critter Safari	safari
+foraging.safari.thing_mark	Critters, nests and walls	minecraft:rabbit_spawn_egg	55FF55	Bloodbat
+foraging.safari.spot_mark	Places Hideyho may be	minecraft:mossy_cobblestone	AAAAAA	Hideyho?
+foraging.capsule.mark	Your Critter Capsules	minecraft:barrel	55FFFF	12s
+foraging.floor_drops.mark	Floor Drops	minecraft:honeycomb_block	55FFFF	Drop
+> dwarven	Dwarven Mines	mining_3,dwarven_mines
+mining.tunnel_gems.mark	Glacite gem veins	minecraft:purple_stained_glass	AA55FF	Amethyst
+mining.commission_target.mark	Mobs of your commission	minecraft:skeleton_skull	FFD54F	Goblin
+mining.goblins.mark	Goblin Raid	minecraft:creeper_head	FFAA00	Raid
+mining.treasure_chests.mark	Treasure chests	minecraft:chest	FFAA00	42s
+mining.puzzler.mark	Puzzler block	minecraft:crimson_hyphae	55FF55	Mine
+mining.monolith.mark	Dark Monolith places	minecraft:obsidian	AA55FF	Monolith
+> mineshaft	Glacite Mineshafts	mineshaft
+mining.mineshaft_marks.mark	Corpses and the exit	minecraft:player_head	55AAFF	Lapis
+mining.commission_target.mark	Mobs of your commission	minecraft:skeleton_skull	FFD54F	Glacite
+mining.goblins.mark	Goblin Raid	minecraft:creeper_head	FFAA00	Raid
+> hollows	Crystal Hollows	crystal_hollows
+mining.treasure_chests.mark	Treasure chests	minecraft:chest	FFAA00	42s
+mining.compass.mark	Where the compass points	minecraft:lodestone	55FF55	Compass
+mining.metal.mark	Metal Detector chest	minecraft:chest	55FFFF	Chest
+mining.hollows_veins.mark	Gem veins you mined before	minecraft:red_stained_glass	FF5555	Ruby
+mining.commission_target.mark	Mobs of your commission	minecraft:skeleton_skull	FFD54F	Sludge
+mining.goblins.mark	Goblin Raid	minecraft:creeper_head	FFAA00	Raid
+> spiders_den	Spider's Den	combat_1,spiders_den
+world.relics.mark	Relics	minecraft:chest	FF55FF	Relic
+> the_end	The End	combat_3,the_end
+combat.void_glyph.skull_mark	Voidgloom's skulls	minecraft:wither_skeleton_skull	FFAA00	Skull
+> crimson	Crimson Isle	crimson_isle
+combat.vanquisher.mark	Vanquishers	minecraft:wither_skeleton_skull	F7768E	Vanq
+combat.ashfang.mark	Ashfang's blazes and orbs	minecraft:blaze_spawn_egg	55FFFF	Orb
+combat.atoms.mark	Atoms	minecraft:magenta_stained_glass	55FF55	Exe
+fishing.trophy_spots.mark	Trophy Fish spots	minecraft:magma_block	FFAA00	Geyser
+fishing.thunder_sparks.mark	Thunder Sparks	minecraft:sea_lantern	55FFFF	Spark
+> rift	The Rift	rift,the_rift
+world.enigma_souls.mark	Enigma Souls	minecraft:purple_stained_glass	AA55FF	Soul
+world.montezuma.mark	Pieces of Montezuma	minecraft:cat_spawn_egg	FFAA00	Piece
+world.rift_buttons.mark	Wooden buttons	minecraft:oak_planks	55FF55	Button
+world.rift_berberis.mark	Wilted Berberis	minecraft:dead_bush	FF55FF	1
+world.rift_blobbercysts.mark	Blobbercysts	minecraft:slime_block	FF5555	3 left
+world.rift_orbs.mark	Motes orbs	minecraft:magenta_glazed_terracotta	FF55FF	Orb
+> dungeon	Dungeons	dungeon
+dungeons.room_marks.mark	Secrets in this room	minecraft:chest	55FF55	Chest
+dungeons.secret_tracker.mark	Where the Secret Tracker points	minecraft:chest	55FFFF	Secret
+dungeons.door_keys.mark	Doors and keys	minecraft:coal_block	5B8CFF	Open
+dungeons.starred.mark	Starred mobs	minecraft:zombie_head	FFAA00	Zombie
+dungeons.livid.mark	The real Livid	minecraft:player_head	FF5555	Livid
+> lobby	Lobby	lobby
+world.lobby_hunt.mark	Presents in the lobby	minecraft:red_wool	FF5555	Present

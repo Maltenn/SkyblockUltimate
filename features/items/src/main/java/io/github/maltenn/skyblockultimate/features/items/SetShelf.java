@@ -124,11 +124,20 @@ final class SetShelf {
         if (kind == null || menu.items().isEmpty()) return;
         var change = book.read(kind, menu);
         if (book.known(kind).isEmpty()) return;
+        update(change, false);
+    }
+
+    void equipLoadout(int number) {
+        update(book.equipLoadout(number), true);
+    }
+
+    private void update(SetBook.Change change, boolean confirmed) {
+        Kind kind = change.kind();
         if (book.modified()) {
             save();
             changed.run();
         }
-        if (observed.add(kind) || !change.changed()) return;
+        if ((observed.add(kind) && !confirmed) || !change.changed()) return;
         int to = change.nowEquipped().orElseThrow();
         Map<String, Object> fields = new HashMap<>();
         fields.put("from", (long) change.previousEquipped().orElse(-1));
@@ -162,7 +171,8 @@ final class SetShelf {
         if (kind == null) return Optional.empty();
         var info = SetBook.parse(kind, menu, item, SetBook.page(menu), false);
         if (info == null || info.state() == State.LOCKED || info.state() == State.UNUSED) return Optional.empty();
-        boolean worn = info.state() == State.EQUIPPED && settings.get(highlight);
+        boolean worn = settings.get(highlight) && (kind == Kind.LOADOUTS
+                ? book.lastLoadout(info.number()) : info.state() == State.EQUIPPED);
         if (!settings.get(numbers)) {
             return worn ? Optional.of(SlotDecoration.highlight(WORN_TINT)) : Optional.empty();
         }

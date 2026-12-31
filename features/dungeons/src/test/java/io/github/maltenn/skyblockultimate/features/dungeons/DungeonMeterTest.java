@@ -37,7 +37,7 @@ class DungeonMeterTest {
         var module = new GeneratedModule().modules().getFirst();
         var id = Id.of("dungeons.rng_meter");
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new ModuleDescriptor(module.id(),
-                module.dependsOn(), module.features().stream().filter(f -> f.id().equals(id)).toList()));
+                module.dependsOn(), module.features().stream().filter(f -> f.id().equals(id)).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         tracker = game.kernel().services().get(Trackers.class).tracker(id);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));

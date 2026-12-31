@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -36,6 +37,7 @@ import java.util.Map;
 public final class Puzzler implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle("mining.puzzler.chat", true);
     public static final Setting<Boolean> WAYPOINT = Setting.toggle("mining.puzzler.waypoint", true);
+    public static final Setting<String> MARK = MarkStyle.place("mining.puzzler.mark", MarkStyle.BOTH).onlyIf(WAYPOINT);
     public static final Setting<Boolean> BEAM = Setting.toggle("mining.puzzler.beam", false);
     public static final Setting<Boolean> PATH = Setting.toggle("mining.puzzler.path", false);
     public static final Setting<Long> TIMEOUT_MINUTES = Setting.wholeNumber("mining.puzzler.timeout_minutes", 10, 0, 60);
@@ -84,6 +86,7 @@ public final class Puzzler implements Feature {
         active = ctx.own(values.publish(ACTIVE));
         active.set(false);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) this::clear);
         profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);

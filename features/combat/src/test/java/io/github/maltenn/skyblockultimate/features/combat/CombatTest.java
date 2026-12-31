@@ -44,6 +44,7 @@ class CombatTest {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now, modules.toArray(ModuleDescriptor[]::new));
         lines = Lines.of(harness);
+        harness.kernel().settings().set(BossHighlight.BOX, true);
         harness.prices().name("SCYTHE_BLADE", "Scythe Blade").lowestBin("SCYTHE_BLADE", 18_200_000)
                 .name("FOUL_FLESH", "Foul Flesh").bazaar("FOUL_FLESH", 30_000, 25_000);
         values = harness.kernel().services().get(Values.class);
@@ -59,6 +60,14 @@ class CombatTest {
 
     private static Facts.Chat chat(String text) {
         return new Facts.Chat(GameText.of(text), false);
+    }
+
+    /** Marc, 2026-12-30: hitboxes of slayer mobs only for who asks for them. */
+    @Test
+    void slayerMobsStartWithoutBoxes() {
+        for (var box : List.of(BossHighlight.BOX, SlayerMinibosses.BOX, BlazeDaggers.BOX, Bloodfiend.OUTLINE, Tarantula.OUTLINE)) {
+            assertFalse(box.defaultValue(), box.id().toString());
+        }
     }
 
     @Test
@@ -181,7 +190,9 @@ class CombatTest {
                 .preview(SlayerTracker.SESSION, 3L).preview(SlayerProfit.PROFIT_SESSION, 50_000L)
                 .preview(SlayerTracker.KILLS_LEFT, 40L);
         assertEquals(Element.EMPTY, SlayerTracker.content(quest.build().previewReader()));
-        String near = SlayerTracker.content(quest.preview(SlayerTracker.KILLS_LEFT, 5L).build().previewReader()).toString();
+        quest.preview(SlayerTracker.KILLS_LEFT, 5L);
+        assertEquals(Element.EMPTY, SlayerTracker.content(quest.build().previewReader()), "kills left only on request");
+        String near = SlayerTracker.content(quest.build().previewReader(), true, 2, 1).toString();
         assertTrue(near.contains("Boss in") && !near.contains("Bosses killed"), near);
         quest.preview(SlayerTracker.KILLS_LEFT, 0L).preview(BossHighlight.HEALTH, 2_000_000L).preview(BossHighlight.TIMER, "02:41");
         assertEquals(Element.EMPTY, SlayerTracker.content(quest.build().previewReader()));
@@ -216,6 +227,7 @@ class CombatTest {
 
     @Test
     void warningSurvivesFlickerAndRearmsOnQuestBoundaries() {
+        harness.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         List<Map<String, Object>> warnings = new ArrayList<>();
         harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
         progress("84/100 Combat XP");
@@ -260,7 +272,7 @@ class CombatTest {
         assertEquals(Optional.of(1200L), values.get(SlayerTracker.XP_CURRENT));
         progress("Slay the boss!");
         assertSpawnValuesHidden();
-        assertEquals(List.of("title Boss spawned!", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("card Boss spawned: Revenant Horror IV", "sound WARNING"), harness.alerts());
     }
 
     @Test
@@ -285,6 +297,7 @@ class CombatTest {
 
     @Test
     void learnsPositiveStepsAcrossQuestsAndRoundsKillsUp() {
+        harness.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         progress("0/100 Combat XP");
         progress("20/100 Combat XP");
         harness.accept(sidebar("Slayer Quest", "Revenant Horror IV", "20/100 Combat XP", "Extra"));
@@ -305,6 +318,7 @@ class CombatTest {
 
     @Test
     void etaThresholdUsesRecentPaceAndExpiresWhileIdle() {
+        harness.kernel().settings().set(SlayerTracker.SPAWN_SOON, true);
         harness.kernel().services().get(Settings.class).set(SlayerTracker.SPAWN_SOON_KILLS, 0L);
         List<Map<String, Object>> warnings = new ArrayList<>();
         harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
@@ -359,7 +373,7 @@ class CombatTest {
         now = now.plusSeconds(100);
         harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph III", "Slay the boss!"));
         harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph III", "Slay the boss!", "Purse: 1,001"));
-        assertEquals(List.of("title Boss spawned!", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("card Boss spawned: Voidgloom Seraph III", "sound WARNING"), harness.alerts());
         now = now.plusSeconds(20);
         harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
         assertEquals(1, slain.size());
@@ -646,6 +660,7 @@ class CombatTest {
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
                 "combat.slayer_cleanup.enabled", false), true);
+        settings.set(MobTypes.TAGS, true);
         settings.set(SlayerCleanup.WHEN, "quest");
         harness.kernel().features().refresh();
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));

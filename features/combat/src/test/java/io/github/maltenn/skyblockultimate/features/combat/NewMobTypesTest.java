@@ -54,6 +54,7 @@ class NewMobTypesTest {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
+        game.kernel().services().get(Settings.class).set(MobTypes.TAGS, true);
     }
 
     @AfterEach

@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -36,7 +37,7 @@ public final class FarmStart implements Feature {
     private static final Setting<Boolean> ON = Setting.toggle(PREFIX + "enabled", true);
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "both", "both", "start", "last_stop");
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", true).more();
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALL_PLOTS = Setting.toggle(PREFIX + "all_plots", false).more();
     public static final Setting<Boolean> PIN_START = Setting.toggle(PREFIX + "pin_start", false);
@@ -115,6 +116,7 @@ public final class FarmStart implements Feature {
         position = ctx.service(PlayerPosition.class);
         mobs = ctx.service(Mobs.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         shapes.category(MarkerLook.HELPERS);
         crop = new Output<>(ctx, CROP);
         plot = new Output<>(ctx, PLOT);
@@ -136,7 +138,7 @@ public final class FarmStart implements Feature {
         ctx.own(values.observe(FarmingRate.CROP, ignored -> hold()));
         ctx.own(values.observe(PlotBorders.NAME, ignored -> dirty = true));
         ctx.own(values.observe(PlotBorders.NUMBER, ignored -> dirty = true));
-        for (var key : List.of(SHOW, BEAM, THROUGH_WALLS, HUD, ALL_PLOTS, MIN_BLOCKS, NEAR_BLOCKS,
+        for (var key : List.of(SHOW, BEAM, HUD, ALL_PLOTS, MIN_BLOCKS, NEAR_BLOCKS,
                 KEEP_HOURS, BlocksPerSecond.RUN_GAP)) {
             ctx.own(settings.onChange(key, ignored -> refresh()));
         }
@@ -409,6 +411,6 @@ public final class FarmStart implements Feature {
                 .stream().map(f -> book.start(f).feet()).filter(point -> point.distanceTo(p) > near)
                 .sorted(Comparator.comparingDouble(p::distanceTo)).limit(6).toList();
         shapes.set(FarmStartCard.shapes(held, starts, visible == null ? null : visible.feet(),
-                settings.get(THROUGH_WALLS), settings.get(BEAM)));
+                settings.get(BEAM)));
     }
 }

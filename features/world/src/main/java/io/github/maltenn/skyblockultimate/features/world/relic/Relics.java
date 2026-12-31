@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -50,6 +51,7 @@ public final class Relics implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 28);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<String> MARK = MarkStyle.place(PREFIX + "mark", MarkStyle.WALLS);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
@@ -171,7 +173,7 @@ public final class Relics implements Feature {
         });
         context.service(Triggers.class).fire(RELIC_FOUND, Map.copyOf(fields));
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-        if (!complete(before) && settings.get(FIND_LINE)) alerts.line("Relic " + book.found() + "/" + book.total(), 3);
+        if (!complete(before) && settings.get(FIND_LINE)) alerts.asked("Relic " + book.found() + "/" + book.total(), 3);
     }
 
     /** The game says we have this relic, or all of them. That is no news, it only corrects the list. */
@@ -186,7 +188,7 @@ public final class Relics implements Feature {
     private boolean complete(boolean before) {
         if (before || !book.done()) return false;
         context.service(Triggers.class).fire(ALL_FOUND, Map.of("total", (long) book.total()));
-        if (settings.get(FIND_LINE)) alerts.line("All relics found", 3);
+        if (settings.get(FIND_LINE)) alerts.asked("All relics found", 3);
         return true;
     }
 

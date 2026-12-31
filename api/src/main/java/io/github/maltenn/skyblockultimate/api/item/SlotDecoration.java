@@ -14,10 +14,16 @@ import java.util.OptionalInt;
  * @param corner a second, smaller text in the top left corner (at most 3 characters is best); left out when
  *               the slot holds a stack, because the main text then needs that corner
  * @param cornerRgb its colour, 0xRRGGBB
+ * @param small whether the text is drawn at half its size, so that the item under it stays readable
  */
 @Experimental
 public record SlotDecoration(Optional<String> text, int textRgb, OptionalInt highlight,
-                             Optional<String> corner, int cornerRgb, OptionalInt outline) {
+                             Optional<String> corner, int cornerRgb, OptionalInt outline, boolean small) {
+    public SlotDecoration(Optional<String> text, int textRgb, OptionalInt highlight,
+                          Optional<String> corner, int cornerRgb, OptionalInt outline) {
+        this(text, textRgb, highlight, corner, cornerRgb, outline, false);
+    }
+
     public SlotDecoration(Optional<String> text, int textRgb, OptionalInt highlight,
                           Optional<String> corner, int cornerRgb) {
         this(text, textRgb, highlight, corner, cornerRgb, OptionalInt.empty());
@@ -45,7 +51,7 @@ public record SlotDecoration(Optional<String> text, int textRgb, OptionalInt hig
     }
 
     public SlotDecoration withCorner(String corner, int rgb) {
-        return new SlotDecoration(text, textRgb, highlight, Optional.of(corner), rgb, outline);
+        return new SlotDecoration(text, textRgb, highlight, Optional.of(corner), rgb, outline, small);
     }
 
     /** Whether the second corner is all there is. */
@@ -55,6 +61,12 @@ public record SlotDecoration(Optional<String> text, int textRgb, OptionalInt hig
 
     public static SlotDecoration text(String text, int rgb) {
         return new SlotDecoration(Optional.of(text), rgb, OptionalInt.empty());
+    }
+
+    /** A text at half size, for a number that matters less than the picture under it. */
+    public static SlotDecoration small(String text, int rgb) {
+        return new SlotDecoration(Optional.of(text), rgb, OptionalInt.empty(), Optional.empty(), 0xFFFFFF,
+                OptionalInt.empty(), true);
     }
 
     public static SlotDecoration highlight(int argb) {

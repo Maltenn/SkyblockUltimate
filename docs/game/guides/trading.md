@@ -232,6 +232,8 @@ The video suggests short visits between other activities, and the free order slo
 - **Buying:** most shops sell 640 of an item per day, new at midnight GMT. Two different shops can both have the item. Builder has no limit on most blocks.
 - Examples with a fixed price: Packed Ice 9 coins (Builder; SkyCofl saw 12 at the Bazaar), Grand Experience Bottle 5,000 (Mage Emissary), Viper Shard 100,000 (Kiara, 10 a day).
 - **Selling:** Enchanted Snow Block had a best buy order of 565.6 on 2026-12-24 and an NPC pays 600. That is 34 coins each, about 2.5M for a full order of 71,680 *(ours)*. SkyCofl's older example left only 8 each.
+- **On 2026-12-31** *(ours, best buy order against the NPC, 00:23 UTC)*: Enchanted Snow Block 552 against 600, Flawed Onyx 433 against 480, Enchanted Glacite 1,798 against 1,920, Fine Topaz 30,870 against 32,000, Fine Peridot, Aquamarine and Citrine 37,300 against 38,400, Enchanted Ancient Claw 30,990 against 32,000.
+  A full order of 71,680 Enchanted Glacite leaves 8.7M for 129M put in. With the dearer gems the daily limit stops you first: 500M sold at 3% is 14M to 15M. Others outbid you, so orders fill slowly.
 - **500 million coins a day** is the most NPCs pay you. NPC prices never move, so only the buying side can surprise you.
 
 ### Craft, book and forge flips

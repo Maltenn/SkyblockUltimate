@@ -342,8 +342,8 @@ When no explicit owner line exists, MobReader reads the owner from the parsed na
 it to your full username ignoring case. A leading `a` is stripped only for the `Jerrya` ending.
 The mob's name stays intact. The nearest four matching Jerries fit on the board.
 
-Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
-default on. Each body gets its colour outline and Golden gets a short column that walls hide. The line and label guide
+Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `golden_beam` and `hud`
+default on, `mark` ([marks](marks.md)) can add the name. Each body gets its colour outline and Golden gets a short column that walls hide. The line and label guide
 you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ahead left, plus up or
 down at four blocks of height difference, positive Hits and a count of additional Jerries.
 It uses compass words without a view angle. Turn on `others` for other players' outlines only.
@@ -762,8 +762,8 @@ pet fires `pet.level_up` with `name`, `previous` and `level`. Reaching the cap a
 
 ### Where the numbers come from
 
-The newest changed Pet widget, summon, Autopet or despawn message, or active Pets menu slot
-wins. Partial readings keep details for the same name. A different name clears the old
+The newest changed Pet widget, summon, Autopet or despawn message, active Pets menu slot, or active pet in Loadouts slot 21
+wins. Reopening Loadouts after a swap updates the pet card independently of the saved loadout icon. Partial readings keep details for the same name. A different name clears the old
 fields. Missing widgets and pages without the active slot provide no update. The captured
 text cannot reliably tell two pets with the same name apart.
 

@@ -59,3 +59,9 @@ bounce animation > appearance.style
 symbols only > appearance.game_ui
 icons instead of words > appearance.game_ui
 sowdust symbol > appearance.game_ui
+smaller numbers on the health bar > appearance.size
+bigger hotbar > appearance.size
+scoreboard size > appearance.size
+size of the boss bar > appearance.size
+resize the tab list > appearance.size
+thicker guide line > appearance.size

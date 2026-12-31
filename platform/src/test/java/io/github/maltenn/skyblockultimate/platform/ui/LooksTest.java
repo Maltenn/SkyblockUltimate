@@ -74,6 +74,7 @@ class LooksTest {
         all.remove(Appearance.SAFE_COLORS.id().value());
         all.remove(DungeonCopilot.STYLE.id().value()); // belongs to its feature
         Looks.INVENTORY_SETTINGS.forEach(setting -> all.remove(setting.id().value())); // a feature, not a style
+        Sizes.TOUR.forEach(setting -> all.remove(setting.id().value())); // the player's screen, not a style
         MenuSounds.SETTINGS.forEach(setting -> all.remove(setting.id().value()));
         assertEquals(all, new HashSet<>(Styles.table().settings()));
         assertEquals(all.size(), Styles.table().settings().size());

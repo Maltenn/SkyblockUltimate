@@ -55,6 +55,7 @@ import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
+import io.github.maltenn.skyblockultimate.core.world.MarkCatalog;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
@@ -122,6 +123,7 @@ import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryColumnHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
@@ -163,6 +165,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.MarksScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WarpMapScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
@@ -439,6 +442,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         SettingsScreen.installRecent(back -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, PlayerLists.recent(this), back)));
+        SettingsScreen.installMarks(back -> Minecraft.getInstance().gui.setScreen(marks(back)));
         SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
@@ -832,6 +836,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // After the slot overlays, so the search fades out decorated slots too.
         menuButtons = new MenuButtonsHost(services.menuButtons(),
                 commandKeys.sender, () -> session.context().onSkyblock());
+        InventoryColumnHook.install(services.inventoryColumn(), hud);
         menuExtras = new MenuExtras(services.menuSearch(), menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
@@ -985,6 +990,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             UnseenWork.tick(client);
             ZoomHook.tick(client);
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
+            InventoryColumnHook.tick(client, session.context().onSkyblock());
             CameraViewHook.tick();
             TeleportHook.tick();
             FarTerrainHook.tick(client);
@@ -1296,6 +1302,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Opens it on the next tick with what a code holds, asking whether to add it. */
     void requestShared(boolean rules, String code) {
         openPage = () -> Minecraft.getInstance().gui.setScreen(studio(rules, () -> null).with(code));
+    }
+
+    /** How things in the world are marked, opened at the island the player is on. */
+    private MarksScreen marks(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new MarksScreen(hud, kernel.settings(), MarkCatalog.of(kernel.modules()),
+                session.values().get(SkyblockValues.LOBBY).isPresent() ? "lobby" : session.values().get(SkyblockValues.ISLAND).orElse(""), back);
+    }
+
+    void requestMarks() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(marks(() -> null));
     }
 
     /** Opens the editor for one of the player's own lists on the next tick. */

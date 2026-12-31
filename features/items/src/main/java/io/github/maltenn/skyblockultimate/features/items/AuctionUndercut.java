@@ -237,11 +237,12 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         // Nobody sells one like it with this skin: then the price without a skin is the nearest.
         if (prices.lowestBin(trained).isEmpty()) trained = prices.priceKey(item) + step;
         boolean known = level >= 100 && prices.lowestBin(trained).isPresent();
-        String key = known ? trained : prices.exactKey(item);
+        var like = ListingPrice.of(item, prices, upgrades);
+        String key = known ? trained : like.key();
         // The lowest BIN of a pet is one of level 1, far below what a trained one brings.
         boolean anyLevel = level > 1 && !known;
         var unit = prices.lowestBin(key);
-        var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),
+        var q = ListingQuote.quote(unit, known ? unit : like.ask(), prices.averageBin(key, 3), prices.npcSell(item.id()),
                 item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
                 settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT), timeFee, claim());
         String label = bin ? "List for" : "Start at";
@@ -277,6 +278,8 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
         }
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Lowest BIN", Format.coins(q.lowest())));
+        ListingPrice.words(key).ifPresent(words -> rows.add(Ui.hint("Cheapest one " + words)));
+        FairPrice.ageNote(prices, clock.instant()).ifPresent(note -> rows.add(Ui.hint(note)));
         boolean warning = q.flag().equals("low_outlier") || q.flag().equals("above_usual");
         if (q.usual() > 0) rows.add(Ui.row("Usual", Format.coins(q.usual()),
                 warning ? Tone.WARNING : Tone.NEUTRAL));
@@ -300,14 +303,14 @@ public final class AuctionUndercut implements Feature, ItemGuard.Guard {
             case "npc_cap" -> rows.add(Ui.hint("Capped at 5x NPC for Common items"));
             default -> { }
         }
-        if (item.stars() > 0 || item.hotPotatoBooks() > 0 || item.recombobulated() || item.artOfWar()
-                || !item.enchantments().isEmpty() || !item.gems().isEmpty()) {
-            var estimate = ItemValue.estimate(item, prices, upgrades);
-            if (estimate.isPresent() && estimate.getAsDouble() * item.count() > q.lowest()) {
-                rows.add(Ui.row("Est. value", Format.coins(estimate.getAsDouble() * item.count())));
+        if (!q.flag().equals("npc_cap")) {
+            switch (like.basis()) {
+                case UPGRADES -> rows.add(Ui.hint("Priced by what its upgrades are worth"));
+                case BUILD -> rows.add(Ui.hint("Any higher, building one is cheaper"));
+                case LOWEST -> { }
             }
-            rows.add(Ui.hint("Upgrades not counted"));
         }
+        if (ItemValue.partial(item, prices, upgrades)) rows.add(Ui.hint("Some upgrades have no price"));
         if (anyLevel) rows.add(Ui.hint("Lowest BIN is for any level, yours is level " + level));
         gemRows(rows, removal);
         if (settings.get(SIGN) && !anyLevel) {

@@ -24,7 +24,8 @@ public final class RoomMarks implements Feature {
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Boolean> HIDE_TAKEN = Setting.toggle(PREFIX + "hide_taken", true);
     public static final Setting<Boolean> LOCKED = Setting.toggle(PREFIX + "locked", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    /** What you placed and named yourself keeps its name. */
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.OUTLINE);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64).more();
     public static final Setting<Boolean> BUILT_IN = Setting.toggle(PREFIX + "built_in", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
@@ -182,7 +183,7 @@ public final class RoomMarks implements Feature {
                         (line, button, input) -> commands.offer(context.featureId(), line, button, "room", input))));
         context.own(() -> live = false);
         context.own(this::release);
-        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, LABELS, RANGE, ROUTE, BUILT_IN, BREAK_WALLS))
+        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, MARK, RANGE, ROUTE, BUILT_IN, BREAK_WALLS))
             context.own(settings.onChange(setting, _ -> refresh()));
         context.own(values.observe(DungeonRooms.INFO, _ -> updateRoom()));
         context.own(values.observe(DungeonMap.ROOM_STATE, _ -> updateRoom()));
@@ -570,7 +571,7 @@ public final class RoomMarks implements Feature {
             return;
         }
         var options = new RoomMarkShapes.Options(settings.get(PLACED), settings.get(SECRETS),
-                settings.get(LABELS), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue(), warping);
+                MarkStyle.named(settings.get(MARK)), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue(), warping);
         // Nothing in a boss room is a secret that can be taken.
         shapes.set(boss != null ? RoomMarkShapes.draw(book.inRoom(boss.room()).stream().filter(this::fits).toList(),
                 BossRoom.FRAME, feet, options, Set.of(), false, book::shown, null)

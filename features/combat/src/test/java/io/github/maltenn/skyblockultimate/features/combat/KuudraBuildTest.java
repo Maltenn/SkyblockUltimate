@@ -36,9 +36,10 @@ class KuudraBuildTest {
     @BeforeEach
     void setup(@TempDir Path dir) {
         game = ReplayHarness.withServices(dir, () -> Instant.ofEpochSecond(seconds),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(DONE_ALERT, true);
         game.services().triggers().listen(Id.of("combat.kuudra_build"), events::add);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.accept(new Facts.HypixelHello("PRODUCTION"));

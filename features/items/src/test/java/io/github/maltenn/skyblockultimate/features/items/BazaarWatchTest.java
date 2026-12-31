@@ -35,7 +35,7 @@ class BazaarWatchTest {
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         game.prices().name("WHEAT", "Wheat");
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

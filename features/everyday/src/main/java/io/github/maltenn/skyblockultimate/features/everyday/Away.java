@@ -106,7 +106,7 @@ public final class Away implements Feature {
             else triggers.fire(Id.of("everyday.away_ended"), Map.of("kind", stay.kind(),
                     "seconds", stay.seconds(), "count", stay.count()));
         }
-        if (!skyblock && book.retry(now) && settings.get(RETRY)) alerts.line("Try SkyBlock again", 4);
+        if (!skyblock && book.retry(now) && settings.get(RETRY)) alerts.asked("Try SkyBlock again", 4);
     }
 
     private void profile() {

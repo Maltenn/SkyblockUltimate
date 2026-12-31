@@ -311,7 +311,7 @@ public final class BazaarFill implements Feature {
             entry.alerted = true;
             recentUntil = now + 60000;
             if (alerts.hold("fill/" + FillHistory.key(o), "Probably filled: " + o.product, settings.get(SOUND))) return;
-            alerts.line("Probably filled · " + o.product, 3);
+            alerts.asked("Probably filled · " + o.product, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

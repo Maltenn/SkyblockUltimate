@@ -336,6 +336,10 @@ final class SbuCommands {
                     return 1;
                 })))
                 .then(ClientCommands.literal("notes").executes(ctx -> notes(ctx, mod)))
+                .then(ClientCommands.literal("marks").executes(ctx -> {
+                    mod.requestMarks();
+                    return 1;
+                }))
                 .then(ClientCommands.literal("recent").executes(ctx -> {
                     mod.requestList(PlayerLists.recent(mod));
                     return 1;
@@ -1436,7 +1440,8 @@ final class SbuCommands {
                 ? "registered" : "missing, use guard is off"));
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
         say(ctx, "Smart skip: " + io.github.maltenn.skyblockultimate.platform.render.UnseenWork.status());
-        say(ctx, "Names in the world: " + io.github.maltenn.skyblockultimate.platform.world.WorldFont.status());
+        say(ctx, "Names in the world: " + io.github.maltenn.skyblockultimate.platform.world.WorldFont.status()
+                + "; floating text: " + io.github.maltenn.skyblockultimate.platform.world.FloatingFont.status());
         say(ctx, "Marks through walls: " + io.github.maltenn.skyblockultimate.platform.world.ThroughWalls.status());
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.cleanupStatus());
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.localStatus());

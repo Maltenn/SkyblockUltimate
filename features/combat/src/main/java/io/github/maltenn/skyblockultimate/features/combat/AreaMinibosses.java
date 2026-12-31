@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /**
  * Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist and Millennia-Aged Blaze: an outline in plain
- * sight, and at each place one died the seconds until the next. Quiet until the player has a slayer quest or
+ * sight, and when asked for, the seconds until the next at each place one died. Quiet until the player has a slayer quest or
  * killed one. Places and times are learned from what the player sees.
  */
 @RegisterFeature(id = "combat.area_minibosses", islands = {"hub", "foraging_1", "the_park", "combat_3", "the_end",
@@ -33,7 +33,7 @@ import java.util.Optional;
 public final class AreaMinibosses implements Feature {
     private static final String PREFIX = "combat.area_minibosses.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<Boolean> TIMER = Setting.toggle(PREFIX + "timer", true);
+    public static final Setting<Boolean> TIMER = Setting.toggle(PREFIX + "timer", false);
     public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFAA00");
     public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "").more();
     /** How long one own kill counts as farming them. */

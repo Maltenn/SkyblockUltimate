@@ -151,6 +151,7 @@ public final class Looks {
             known.put(setting.id().value(), setting);
         }
         INVENTORY_SETTINGS.forEach(setting -> known.put(setting.id().value(), setting));
+        Sizes.TOUR.forEach(setting -> known.put(setting.id().value(), setting));
         return known;
     }
 

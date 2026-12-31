@@ -33,7 +33,7 @@ class RareRoomTest {
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, InstantSource.system(), withoutRoomReader());
+        game = ReplayHarness.withServices(folder, InstantSource.system(), withoutRoomReader()).showNotices();
         values = game.kernel().services().get(Values.class);
         var catalog = new HashMap<Integer, RoomCatalog.Room>();
         for (int i = 0; i < NAMES.size(); i++) catalog.put(RoomCore.read(column(i).ids().reversed()).orElseThrow().hash(),

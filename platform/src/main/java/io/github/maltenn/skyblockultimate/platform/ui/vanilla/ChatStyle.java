@@ -352,7 +352,7 @@ public final class ChatStyle {
 
     /** How wide the chat can be beside the hotbar, in GUI pixels. */
     static float room(float guiWidth, float inset) {
-        return guiWidth / 2 - 91 - BESIDE_GAP - TEXT_ROOM - inset;
+        return guiWidth / 2 - io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.halfBars() - BESIDE_GAP - TEXT_ROOM - inset;
     }
 
     /** What the panel takes beside the chat's own width. */
@@ -371,7 +371,7 @@ public final class ChatStyle {
         return beside(guiWidth) ? DROP : 0;
     }
 
-    /** Whether the player wants Skill XP and drill fuel over the hotbar. */
+    /** Whether the player wants XP, drill fuel, armor stacks and other small stats over the hotbar. */
     static boolean gains() {
         return setting(GAINS);
     }

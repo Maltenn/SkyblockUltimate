@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Comparator;
 
@@ -22,7 +23,7 @@ record CopilotPlace(Vec3 at, boolean mark, boolean walls) {
         return switch (step) {
             case "open_wither_door", "open_blood_door" -> !step.contains(s.door()) || s.door().isEmpty() ? null
                     : v.get(DoorKeys.DOOR_AT).map(at -> new CopilotPlace(at.add(0, 2.5, 0),
-                    !settings.get(DoorKeys.DOORS) || !settings.get(DoorKeys.LABELS), true)).orElse(null);
+                    !settings.get(DoorKeys.DOORS) || !MarkStyle.named(settings.get(DoorKeys.MARK)), true)).orElse(null);
             case "solve_puzzle" -> room(v, feet, MapColors.Kind.PUZZLE, CopilotRules.named(s));
             case "back_fairy" -> room(v, feet, MapColors.Kind.FAIRY, "");
             case "your_terminal" -> GoldorPlaces.ALL.stream().filter(p -> p.section() == s.mine().section()

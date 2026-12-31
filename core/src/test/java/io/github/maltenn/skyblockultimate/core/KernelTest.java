@@ -275,6 +275,8 @@ class KernelTest {
         assertThrows(IllegalArgumentException.class, () -> Id.of(""));
         assertThrows(IllegalArgumentException.class,
                 () -> new FeatureDescriptor(GARDEN_TIMER, Scope.always(), RulesRating.GREY, true, () -> ctx -> { }));
+        // The one exception, by name.
+        new FeatureDescriptor(Id.of("items.frequent_pets"), Scope.always(), RulesRating.GREY, true, () -> ctx -> { });
         assertThrows(IllegalArgumentException.class, () -> new GameContext(false, true, null));
     }
 }
