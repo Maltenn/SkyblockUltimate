@@ -29,6 +29,8 @@ class RiftOrbsTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(RiftOrbs.MARK, "name");
         game.services().setParticles(new Particles() {
             public boolean available() { return true; }
             public Subscription watch(Set<String> ids) { return () -> {}; }
@@ -146,7 +148,7 @@ class RiftOrbsTest {
         settings.set(RiftOrbs.RANGE, 48L);
         settings.set(RiftOrbs.SIZE, 2.);
         settings.set(RiftOrbs.FILLED, true);
-        settings.set(RiftOrbs.LABEL, false);
+        settings.set(RiftOrbs.MARK, "outline");
         game.ticks(2);
         var shapes = game.services().worldShapes().shapes();
         assertEquals(1, shapes.size());

@@ -389,7 +389,7 @@ public final class SackWatch implements Feature {
         String message = message(news);
         switch (settings.get(ALERT)) {
             case "off" -> { return; }
-            case "line" -> alerts.line(message, 3);
+            case "line" -> alerts.asked(message, 3);
             case "chat" -> {
                 var detail = new StringJoiner("\n");
                 for (var n : news) {

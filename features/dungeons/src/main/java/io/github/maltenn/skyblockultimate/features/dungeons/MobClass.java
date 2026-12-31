@@ -21,13 +21,20 @@ final class MobClass {
         if (MobKinds.FEL.compiled().matcher(name).matches()) return Kind.FEL;
         return Kind.NONE;
     });
-    private LineMatcher starred = new LineMatcher(MobKinds.STARRED);
-    private final TextMemo<Boolean> stars = new TextMemo<>(line -> starred.matches(line));
+    /** Made for the first line with a star in a read: most rooms have none. */
+    private LineMatcher starred;
+    private boolean corrected;
+    private final TextMemo<Boolean> stars = new TextMemo<>(line -> {
+        if (!corrected && line.indexOf('✯') < 0 && line.indexOf('\uE01A') < 0) return false;
+        if (starred == null) starred = new LineMatcher(MobKinds.STARRED);
+        return starred.matches(line);
+    });
 
     void begin() {
         names.begin(MobKinds.MINIBOSS.compiled(), MobKinds.FEL.compiled());
         stars.begin(MobKinds.STARRED.compiled());
-        starred = new LineMatcher(MobKinds.STARRED);
+        starred = null;
+        corrected = !MobKinds.STARRED.compiled().pattern().equals(MobKinds.STARRED.regex());
     }
 
     Kind read(Mob mob, Rules rules) {

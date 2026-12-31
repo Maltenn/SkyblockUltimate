@@ -49,7 +49,7 @@ class SackContentsTest {
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.kernel().services().register(CommandCompletions.class, (command, source) -> {
             commands.put(command, source);
             return () -> commands.remove(command);

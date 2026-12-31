@@ -13,7 +13,7 @@ import java.util.List;
 /** Immutable poll inputs. Identical snapshots can keep the previous draw list. */
 record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, long wither, boolean blood,
                  Vec3 player, Options options, boolean done) {
-    record Options(boolean doors, boolean keys, boolean labels, boolean line, long range,
+    record Options(boolean doors, boolean keys, boolean line, long range,
                    String ready, String locked, String key) {}
 
     /** Every locked door, those from the map last. */
@@ -53,12 +53,10 @@ record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, l
                 boolean map = mapped.contains(door);
                 // Only the faint box for a door from the map: nobody has seen its blocks yet.
                 if (!map) shapes.add(new Shape.Outline(box, argb, false, true));
-                if (options.labels()) {
-                    Vec3 center = door.box().center();
-                    Vec3 above = new Vec3(center.x(), door.box().max().y() + 0.6, center.z());
-                    String prefix = door.kind() == Kind.BLOOD ? "Blood · " : "";
-                    shapes.add(new Shape.Label(above, prefix + (open ? "Open" : "Need key") + (map ? " · map" : ""), argb, true, true));
-                }
+                Vec3 center = door.box().center();
+                Vec3 above = new Vec3(center.x(), door.box().max().y() + 0.6, center.z());
+                String prefix = door.kind() == Kind.BLOOD ? "Blood · " : "";
+                shapes.add(new Shape.Label(above, prefix + (open ? "Open" : "Need key") + (map ? " · map" : ""), argb, true, true));
             }
         }
         if (options.keys()) {

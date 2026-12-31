@@ -44,7 +44,7 @@ class GoldenFishTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island("crimson_isle");
         values = game.kernel().services().get(Values.class);

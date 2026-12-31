@@ -46,6 +46,10 @@ class SafariWaysTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
                 module.dependsOn(), module.features().stream().filter(f -> FEATURES.contains(f.id().value())).toList()));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(SafariHelper.THING_MARK, "name");
+        game.kernel().settings().set(SafariHelper.SPOT_MARK, "both");
+        game.kernel().settings().set(FloorDrops.MARK, "name");
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -315,7 +319,7 @@ class SafariWaysTest {
         assertEquals(List.of(), marks());
         settings.set(FloorDrops.PLACES, true);
         place();
-        settings.set(FloorDrops.LABEL, false);
+        settings.set(FloorDrops.MARK, "outline");
         assertTrue(leads(AMBER));
         assertEquals(List.of(), labels("Look for drops"));
     }

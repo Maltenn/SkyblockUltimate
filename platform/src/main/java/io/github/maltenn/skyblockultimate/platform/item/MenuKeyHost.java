@@ -18,24 +18,17 @@ import net.minecraft.client.InputType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.item.ItemStack;
 import org.slf4j.LoggerFactory;
 
 /**
- * Hears the menu keys and clicks for them: the only place in the mod that clicks a slot of a server's menu, and only from
- * inside the player's key press. One press is one ordinary left click through the screen's own method, so
- * {@link ItemGuardHook} and every other hook on clicks answers as for the mouse.
+ * Hears the menu keys and clicks for them through {@link SlotPress}, only from inside the player's key press. One press is
+ * one click.
  */
 public final class MenuKeyHost {
-    private static final int LEFT_BUTTON = 0;
     /** How long a key waits for the next page to arrive before the game may use it again. */
     private static final long TURNING_NANOS = 1_000_000_000L;
 
@@ -128,16 +121,9 @@ public final class MenuKeyHost {
         client.setLastInputType(InputType.MOUSE);
         if (event.repeat() || choice.slot().isEmpty() || !screen.getMenu().getCarried().isEmpty()) return true;
 
-        int index = choice.slot().getAsInt();
-        var item = open.item(index).orElse(null);
-        SlotWidget widget = SlotWidgets.of(screen).stream().filter(slot -> slot.slot().index == index).findFirst().orElse(null);
-        if (item == null || widget == null || !widget.slot().isActive() || widget.slot().container instanceof Inventory) return true;
-        ItemStack stack = widget.slot().getItem();
-        // What the feature read may be a moment old. The click goes only to that very button.
-        if (!item.itemId().equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())
-                || !item.name().equals(ItemBridge.plain(stack).name())) return true;
-        clicked = System.nanoTime();
-        ((SlotClickInvoker) screen).sbu$slotClicked(widget, index, LEFT_BUTTON, ContainerInput.PICKUP);
+        open.item(choice.slot().getAsInt()).ifPresent(item -> {
+            if (SlotPress.click(screen, item)) clicked = System.nanoTime();
+        });
         return true;
     }
 

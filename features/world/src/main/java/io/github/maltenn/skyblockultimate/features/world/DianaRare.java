@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -65,7 +66,7 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> SOUND_OTHER = Setting.toggle(PREFIX + "sound_other", false).more().onlyIf(ALERT_OTHER);
     public static final Setting<Boolean> ALERT_END = Setting.toggle(PREFIX + "alert_end", false).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "mark", MarkStyle.NAME);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64);
@@ -165,6 +166,7 @@ public final class DianaRare implements Feature {
         triggers = context.service(Triggers.class);
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.style(MARK);
         crowd = new RoomPlayers(context, HIDE_PLAYERS, PLAYERS_LOOK, PLAYERS_OPACITY);
         common = new CommonMarks(context, hunter);
         kind = context.own(values.publish(KIND));
@@ -217,7 +219,7 @@ public final class DianaRare implements Feature {
         context.own(settings.onChange(HIDE_PLAYERS, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, COMMON, COLOR_COMMON, LOOTSHARE, LOOTSHARE_PARTY, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, MARK, OTHERS, RANGE, HUD, COMMON, COLOR_COMMON, LOOTSHARE, LOOTSHARE_PARTY, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
@@ -279,7 +281,7 @@ public final class DianaRare implements Feature {
         book.dug(type, position.feet().orElse(player), clock.millis());
         if (settings.get(ALERT_OWN)) {
             if (settings.get(TITLE)) alerts.notice("minecraft:golden_shovel", type.word + "!", 2.5);
-            else alerts.line(type.word + "!", 3);
+            else alerts.asked(type.word + "!", 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         triggers.fire(DUG, Map.of("kind", type.value));
@@ -324,7 +326,7 @@ public final class DianaRare implements Feature {
                     triggers.fire(ENDED, fields);
                     if (settings.get(ALERT_END) && e.owner() != Owner.OTHER && e.outcome() != Outcome.RESET) {
                         String word = e.kind() == RareKind.INQUISITOR ? "Inquisitor" : e.kind().word;
-                        alerts.line(word + (e.outcome() == Outcome.KILLED ? " killed" : " gone"), 2);
+                        alerts.asked(word + (e.outcome() == Outcome.KILLED ? " killed" : " gone"), 2);
                     }
                 }
             }
@@ -465,7 +467,7 @@ public final class DianaRare implements Feature {
             Encounter e = book.get(mob.id());
             if (e == null || mob.position().distanceTo(player) > settings.get(RANGE)) continue;
             if (e.owner() == Owner.OTHER && settings.get(ALERT_OTHER) && hunter.present() && alerted.add(mob.id())) {
-                alerts.line(e.kind().word + " nearby", 2);
+                alerts.urgent(e.kind().word + " nearby", 2);
                 if (settings.get(SOUND_OTHER)) alerts.sound(Alerts.Sound.PING);
             }
             if (shown(e)) mark(e, mob);
@@ -535,7 +537,7 @@ public final class DianaRare implements Feature {
 
     private void mark(Encounter e, Mob mob) {
         Box box = settings.get(OUTLINE) ? mob.box().orElse(null) : null;
-        boolean label = settings.get(LABELS);
+        boolean label = MarkStyle.named(settings.get(MARK));
         if (box == null && !label) return;
         int colour = switch (e.owner()) {
             case OWN -> colour(COLOR_OWN);

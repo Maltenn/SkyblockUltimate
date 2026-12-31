@@ -55,7 +55,7 @@ class BarnCluesTest {
                     () -> new BarnClues(table), feature.settings());
         }
         game = ReplayHarness.withServices(folder, () -> now,
-                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature))).showNotices();
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.ofNullable(feet); }

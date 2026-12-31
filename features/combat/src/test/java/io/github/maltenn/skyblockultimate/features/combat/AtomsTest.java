@@ -37,6 +37,8 @@ class AtomsTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
                 m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("combat.atoms"))).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(Atoms.MARK, "name");
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         held = values.publish(SkyblockValues.HELD_ITEM);
@@ -122,7 +124,7 @@ class AtomsTest {
         assertSame(snapshot, shapes());
         settings.set(Atoms.GIVES, false);
         assertEquals("Exe", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
-        settings.set(Atoms.LABELS, false);
+        settings.set(Atoms.MARK, "outline");
         read(6.1);
         absent();
         assertEquals(1, shapes().size());

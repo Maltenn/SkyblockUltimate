@@ -38,7 +38,7 @@ class RiftEffigiesTest {
     @BeforeEach
     void boot(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
         game.services().setOutput(new ClientOutput() {

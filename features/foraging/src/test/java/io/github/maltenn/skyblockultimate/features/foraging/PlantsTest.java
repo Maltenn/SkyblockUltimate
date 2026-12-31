@@ -34,6 +34,8 @@ class PlantsTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.plants"))).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(Plants.MARK, "name");
         game.services().setBlockChanges(new BlockChanges() {
             @Override public boolean available() { return true; }
             @Override public Subscription watch(Set<String> ids) {

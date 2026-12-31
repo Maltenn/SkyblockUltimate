@@ -217,7 +217,7 @@ public final class Stonks implements Feature {
         // A reading that only corrects an estimate names the same round again.
         if (before == 0 || now < before || now - before > 600) return;
         triggers.fire(Id.of(ID + "_started"), Map.of("seconds", end - now));
-        if (settings.get(NEW_ROUND) && !alerts.hold("round", "New Stonks round", false)) alerts.line("New Stonks round", 3);
+        if (settings.get(NEW_ROUND) && !alerts.hold("round", "New Stonks round", false)) alerts.asked("New Stonks round", 3);
     }
 
     /** One press or click warps there, for as long as a bid can still be placed. */

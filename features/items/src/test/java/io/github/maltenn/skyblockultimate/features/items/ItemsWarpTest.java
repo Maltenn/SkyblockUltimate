@@ -41,7 +41,7 @@ class ItemsWarpTest {
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         game.prices().name("COAL", "Coal").bazaar("COAL", 6, 4).lowestBin("POTION", 5_000_000);
         values = game.session().values();
         settings = game.kernel().settings();

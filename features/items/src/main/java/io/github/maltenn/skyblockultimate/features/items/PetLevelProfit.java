@@ -405,7 +405,7 @@ public final class PetLevelProfit implements Feature {
         gains.put(type, new Gain(name + " " + level, now.plusSeconds(LINE_SECONDS)));
         String text = gains.values().stream().map(Gain::text).collect(Collectors.joining(" · "));
         // What is left fits only beside a single pet.
-        alerts.line(gains.size() == 1 ? text + toMax(type, level, active) : text, LINE_SECONDS);
+        alerts.asked(gains.size() == 1 ? text + toMax(type, level, active) : text, LINE_SECONDS);
     }
 
     /** XP to the maximum, with the time for the active pet; empty while the rarity is not certain. */

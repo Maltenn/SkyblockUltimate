@@ -327,7 +327,7 @@ public final class MiningDailies implements Feature {
                 && state.lastCultStart() != meeting.start().getEpochSecond()) {
             stampCult(meeting.start());
             if (remind > 0) {
-                alerts.line("Star Cult meeting in " + countdown(until), 5);
+                alerts.asked("Star Cult meeting in " + countdown(until), 5);
                 ping();
             }
             triggers.fire(Id.of("mining.cult_soon"), Map.of("seconds", until));

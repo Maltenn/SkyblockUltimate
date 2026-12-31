@@ -177,7 +177,7 @@ public final class DianaSphinx implements Feature {
             if (waiting && round.answer() != null) {
                 publish();
                 var found = round.answer();
-                if (settings.get(LINE)) alerts.line("Sphinx ✔ " + found.display(), 5);
+                if (settings.get(LINE)) alerts.asked("Sphinx ✔ " + found.display(), 5);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 triggers.fire(Id.of("diana.sphinx_answer"), Map.of("question", round.slug(),
                         "letter", found.letter(), "text", found.text()));

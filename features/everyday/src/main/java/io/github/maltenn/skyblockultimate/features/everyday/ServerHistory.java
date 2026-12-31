@@ -202,7 +202,7 @@ public final class ServerHistory implements Feature {
         String text = (restarted ? name + " again" : "Back on " + name)
                 + " · left " + ServerCard.age(gap) + " ago · " + (restarted ? "looks restarted" : "visit " + count);
         switch (settings.get(NOTICE)) {
-            case "line" -> alerts.line(text, 4);
+            case "line" -> alerts.asked(text, 4);
             case "chat" -> alerts.chat(text);
             default -> { return; }
         }

@@ -115,7 +115,7 @@ final class PerkGoals implements ModCommands.Command {
                 publisher.set(new Goal(goal.name(), goal.level(), goal.price(), false));
             }));
         } else if (gain && before < goal.price()) {
-            context.service(Alerts.class).line("You can afford " + goal.title(), 3);
+            context.service(Alerts.class).asked("You can afford " + goal.title(), 3);
         }
     }
 

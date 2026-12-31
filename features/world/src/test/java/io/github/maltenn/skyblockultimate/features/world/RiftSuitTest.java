@@ -35,7 +35,7 @@ class RiftSuitTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("world.rift_suit"))).toList()))
                 .toArray(ModuleDescriptor[]::new);
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules);
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, modules).showNotices();
         game.showEveryCard();
         values = game.kernel().services().get(Values.class);
         helmet = values.publish(SkyblockValues.ARMOR_HELMET);

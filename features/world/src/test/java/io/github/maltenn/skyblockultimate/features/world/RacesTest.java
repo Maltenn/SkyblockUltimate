@@ -43,7 +43,7 @@ class RacesTest {
                 .findFirst().orElseThrow();
         assertTrue(feature.enabledByDefault());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
-                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature))).showNotices();
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(feet); }

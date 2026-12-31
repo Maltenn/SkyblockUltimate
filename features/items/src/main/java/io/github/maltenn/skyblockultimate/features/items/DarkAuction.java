@@ -236,7 +236,7 @@ public final class DarkAuction implements Feature {
         refresh();
         triggers.fire(Id.of(ID + "_won"), Map.of("item", result.item(), "bid", result.bid()));
         if (settings.get(WIN_LINE)) {
-            alerts.line("Won " + result.item() + " · " + DarkAuctionCard.coins(result.bid()), 3);
+            alerts.asked("Won " + result.item() + " · " + DarkAuctionCard.coins(result.bid()), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

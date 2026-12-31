@@ -30,7 +30,7 @@ class NextRunTest {
     @BeforeEach void start(@TempDir Path folder) {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.next_run"))).toList()));
+                module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.next_run"))).toList())).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));

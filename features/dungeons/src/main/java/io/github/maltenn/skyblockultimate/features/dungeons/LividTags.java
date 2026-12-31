@@ -16,7 +16,8 @@ final class LividTags {
             return Optional.empty();
         }
         for (Span span : tag.spans()) {
-            if (span.text().isBlank()) continue;
+            // The icons before the name have colours of their own.
+            if (!span.text().contains("Livid")) continue;
             if (!decision.signal.accepted().contains(LividColors.fromRgb(span.rgb()))) {
                 return hideWrong && decision.state == LividPick.State.FOUND
                         ? Optional.of(Edit.hide()) : Optional.empty();

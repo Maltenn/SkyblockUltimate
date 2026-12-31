@@ -34,7 +34,7 @@ class InvincibilityTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.invincibility"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only).showNotices();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

@@ -122,6 +122,19 @@ class SetBookTest {
         }
     }
     @Test
+    void earlyChatKeepsSavedLabelsWhenTheProfileArrives() {
+        book.read(LOADOUTS, recorded());
+        var pending = new SetBook();
+        pending.equipLoadout(1);
+        pending.equipLoadout(2);
+        book.merge(pending);
+        assertTrue(book.lastLoadout(2));
+        assertEquals("Scatha", book.pet(2).orElseThrow());
+        assertEquals("Jade Dragon", book.pet(1).orElseThrow());
+        assertEquals("Jaded Helmet of Divan · Scatha", book.known(LOADOUTS).get(2).label());
+    }
+
+    @Test
     void renamedLoadoutsUseTheirSlot() {
         // A loadout renamed through "Rename Loadout" keeps its icon slot; page 2 starts at number 13.
         book.read(LOADOUTS, menu("loadouts", 2,

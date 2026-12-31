@@ -45,7 +45,7 @@ class CommissionCallsTest {
     private Settings settings;
 
     @BeforeEach void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new)).showNotices();
         values = game.session().values();
         settings = game.kernel().settings();
         game.services().setPlayerPosition(new PlayerPosition() {

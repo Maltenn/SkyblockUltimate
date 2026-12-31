@@ -165,7 +165,7 @@ public final class Zealots implements Feature {
             refresh.run();
             triggers.fire(Id.of("zealots.special_spawned"), Map.of());
             if (settings.get(SPAWN_ALERT)) {
-                alerts.title("Special Zealot!", 3);
+                alerts.toast("Special Zealot", "Nearby", 4);
                 alerts.sound(Alerts.Sound.RARE);
             }
         }));

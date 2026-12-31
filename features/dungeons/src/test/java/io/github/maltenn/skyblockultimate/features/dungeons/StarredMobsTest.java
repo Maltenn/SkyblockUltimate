@@ -34,7 +34,9 @@ class StarredMobsTest {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("dungeons.starred"))).toList());
-        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH), only);
+        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH), only).showNotices();
+        // Everything the marks can say. The defaults are in SettingsWordsTest.
+        game.kernel().settings().set(StarredMobs.MARK, "name");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -82,20 +84,15 @@ class StarredMobsTest {
     @Test
     void visibleOnlyAndLiveSettings() {
         scan(0, body(1), tag(1));
-        assertEquals(2, shapes().size());
+        assertEquals(1, shapes().size(), "the game writes star and health over him itself");
         var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
         assertEquals(0xffe0af68, outline.argb());
-        var label = assertInstanceOf(Shape.Label.class, shapes().getLast());
-        assertEquals("✯ · 450k HP", label.text());
-        assertFalse(label.throughWalls());
-        assertFalse(label.showDistance());
-        assertEquals(66.9, label.position().y());
-        settings.set(OUTLINE, false);
-        assertEquals(List.of(label), shapes());
         settings.set(COLOR_STARRED, "112233");
-        assertEquals(0xff112233, ((Shape.Label) shapes().getFirst()).argb());
+        assertEquals(0xff112233, ((Shape.Outline) shapes().getFirst()).argb());
+        settings.set(OUTLINE, false);
+        assertEquals(List.of(), shapes());
         settings.set(Setting.toggle("dungeons.starred.enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(shapes().isEmpty());

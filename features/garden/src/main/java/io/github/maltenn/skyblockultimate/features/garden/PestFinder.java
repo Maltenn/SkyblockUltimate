@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -72,6 +73,8 @@ public final class PestFinder implements Feature {
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24).onlyIf(MARKERS);
     public static final Setting<String> PLOT_COLOR = Setting.color(PREFIX + "plot_color", "FFFF5555").onlyIf(MARKERS);
     public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
+    /** Their name tags show the name already, so with a name this adds how far they are. */
+    public static final Setting<String> MARK = MarkStyle.seen(PREFIX + "pest_mark", MarkStyle.OUTLINE).onlyIf(PEST_OUTLINES);
     public static final Setting<String> PEST_COLOR = Setting.color(PREFIX + "pest_color", "FFFFAA00").onlyIf(PEST_OUTLINES);
     public static final Setting<String> WANTED_COLOR = Setting.color(PREFIX + "wanted_color", "FF55FF55");
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
@@ -117,8 +120,8 @@ public final class PestFinder implements Feature {
     private Mobs mobs;
     private PlayerPosition position;
     private Particles particles;
-    private WorldShapes.Handle shapes;
-    private List<Shape> drawn = List.of();
+    private WorldShapes.Handle shapes, bodies;
+    private List<Shape> drawn = List.of(), drawnBodies = List.of();
     private Subscription scanning, watching;
     private TrailSolver trail = new TrailSolver();
     private TrailSolver.Guess guess;
@@ -160,7 +163,12 @@ public final class PestFinder implements Feature {
         position = ctx.service(PlayerPosition.class);
         particles = ctx.service(Particles.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        bodies = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        bodies.category(MarkerLook.HELPERS);
+        bodies.living();
+        bodies.style(MARK);
         shapes.meaning(0xFF5555, Tone.DANGER);
+        bodies.meaning(0xFFAA00, Tone.WARNING);
         shapes.meaning(0xFFAA00, Tone.WARNING);
         shapes.category(MarkerLook.HELPERS);
         shapes.living();
@@ -261,7 +269,7 @@ public final class PestFinder implements Feature {
     }
 
     private void clearValues() {
-        setShapes(List.of());
+        setShapes(List.of(), List.of());
         plot.clear();
         plotPests.clear();
         infested.clear();
@@ -560,16 +568,17 @@ public final class PestFinder implements Feature {
                 plotMarker(output, target, target == next, red, walls);
             }
         }
+        List<Shape> seen = new ArrayList<>();
         if (settings.get(PEST_OUTLINES)) {
             String wanted = wanted();
             int special = ColorCode.of(settings.get(WANTED_COLOR), WANTED_COLOR);
             for (Mob mob : pests) {
                 int tint = mob.name().equalsIgnoreCase(wanted) ? special : color;
                 Box box = mob.box().orElseGet(() -> Box.around(mob.position(), 0.8, 0.8)).grow(0.1);
-                output.add(new Shape.Outline(box, tint, false, false));
+                seen.add(new Shape.Outline(box, tint, false, false));
                 Vec3 top = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
                 // Its name already stands over it, so only how far, and above that name.
-                output.add(new Shape.Label(top, "", tint, false, true));
+                seen.add(new Shape.Label(top, "", tint, false, true));
             }
         }
         if (guess != null) {
@@ -585,7 +594,7 @@ public final class PestFinder implements Feature {
             if (destination != null) mobs.player().ifPresent(p ->
                     output.add(new Shape.Line(p.add(0, 1.62, 0), destination, color, false)));
         }
-        setShapes(output);
+        setShapes(output, seen);
     }
 
     /** The pest worth going for first: it drops the crop of your contest, or else the one your disc calls. */
@@ -594,7 +603,8 @@ public final class PestFinder implements Feature {
         return contest.isPresent() ? contest.get().pest() : values.get(GardenStereo.PEST).orElse("");
     }
 
-    private void setShapes(List<Shape> output) {
+    private void setShapes(List<Shape> output, List<Shape> pests) {
+        if (!drawnBodies.equals(pests)) bodies.set(drawnBodies = List.copyOf(pests));
         if (drawn.equals(output)) return;
         drawn = List.copyOf(output);
         shapes.set(drawn);

@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.world.MarkStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -63,7 +64,59 @@ final class SettingMoves {
     /** Names that the old limit left alone and the new one would not. */
     private static final String KEEP = "[lv, slayer";
 
+    /** One choice of how a thing is marked, in place of a switch for its name and one for walls ({@code api.world.MarkStyle}). */
+    private record Mark(String id, String standard, String name, boolean named, String walls, boolean through) {
+        static Mark named(String id, String standard, String name, boolean was) {
+            return new Mark(id, standard, name, was, null, false);
+        }
+
+        Mark walls(String old, boolean was) {
+            return new Mark(id, standard, name, named, old, was);
+        }
+    }
+
+    /** The old switches with their old defaults, and the choice with its new one. */
+    private static final List<Mark> MARKS = marks();
+    private static final String PLANTS = "foraging.plants.";
+    /** Switches of an outline, with the old switch of the name beside it. */
+    private static final Map<String, String> NAME_ALONE = Map.of(
+            "dungeons.starred.outline", "dungeons.starred.labels",
+            "everyday.jerry_marker.outline", "everyday.jerry_marker.label",
+            "fishing.trophy_spots.sulphur_box", "fishing.trophy_spots.labels");
+
     private final Map<Id, JsonElement> saved;
+
+    private static List<Mark> marks() {
+        var out = new ArrayList<Mark>();
+        for (String was : List.of("combat.atoms.labels", "dungeons.room_marks.labels", "dungeons.starred.labels",
+                "everyday.jerry_marker.label", "fishing.thunder_sparks.labels", "fishing.trophy_spots.labels", "foraging.capsule.label",
+                "foraging.critters.labels", "foraging.floor_drops.label", "foraging.invisibug.labels", "mining.commission_target.labels",
+                "world.rift_blobbercysts.label", "world.rift_orbs.label")) {
+            out.add(Mark.named(mark(was), MarkStyle.OUTLINE, was, true));
+        }
+        for (String was : List.of("combat.vanquisher.labels", "dungeons.livid.label", "fishing.rare_highlight.label",
+                "foraging.queen_ant.label", "world.diana_rare.labels")) {
+            out.add(Mark.named(mark(was), MarkStyle.NAME, was, true));
+        }
+        out.add(Mark.named("combat.special_mobs.mark", MarkStyle.OUTLINE, "combat.special_mobs.label", false));
+        out.add(Mark.named("dungeons.door_keys.mark", MarkStyle.BOTH, "dungeons.door_keys.labels", true));
+        out.add(Mark.named("mining.treasure_chests.mark", MarkStyle.NAME, "mining.treasure_chests.label", true)
+                .walls("mining.treasure_chests.through_walls", false));
+        out.add(Mark.named("mining.tunnel_gems.mark", MarkStyle.OUTLINE, "mining.tunnel_gems.labels", true)
+                .walls("mining.tunnel_gems.through_walls", false));
+        out.add(Mark.named("world.diana_burrows.mark", MarkStyle.NAME, "world.diana_burrows.labels", true)
+                .walls("world.diana_burrows.through_walls", false));
+        out.add(new Mark("foraging.safari.spot_mark", MarkStyle.WALLS, null, false, "foraging.safari.spots_through_walls", true));
+        out.add(new Mark("garden.farm_start.mark", MarkStyle.WALLS, null, false, "garden.farm_start.through_walls", true));
+        out.add(new Mark("mining.mineshaft_marks.mark", MarkStyle.BOTH, null, false, "mining.mineshaft_marks.through_walls", true));
+        out.add(new Mark("mining.hollows_veins.mark", MarkStyle.OUTLINE, null, false, "mining.hollows_veins.through_walls", false));
+        out.add(new Mark("world.hoppity_eggs.mark", MarkStyle.OUTLINE, null, false, "world.hoppity_eggs.through_walls", false));
+        return List.copyOf(out);
+    }
+
+    private static String mark(String old) {
+        return old.substring(0, old.lastIndexOf('.')) + ".mark";
+    }
 
     private static Map<String, String> toFilter() {
         var out = new LinkedHashMap<String, String>();
@@ -122,11 +175,12 @@ final class SettingMoves {
         moves.shoppingList();
         moves.oneBitsCard();
         moves.chatFilter();
+        moves.oneMarkChoice();
         moves.spawnPuffs();
     }
 
     /** The last change of defaults in {@link #once}. */
-    static final int DEFAULTS = 3;
+    static final int DEFAULTS = 5;
 
     /**
      * Defaults that changed under something the player had set up. Only for the settings file, and only once: afterwards the
@@ -138,6 +192,8 @@ final class SettingMoves {
         var moves = new SettingMoves(saved);
         if (number(done) < 2) moves.calmGuards();
         if (number(done) < 3) moves.fewerGuards();
+        if (number(done) < 4) moves.keptNames();
+        if (number(done) < 5) moves.chosenWarnings();
         if (number(done) >= 1) return;
         moves.reminders();
         // The chat's look hid lines on its own. It does so through Chat filter now.
@@ -167,6 +223,19 @@ final class SettingMoves {
         }
         if (number(saved.get(id("items.protection.sell_min_loss"))) == 100_000) take("items.protection.sell_min_loss");
         if ("Recombobulator 3000, Booster Cookie".equals(text("items.bulk_sell.keep"))) take("items.bulk_sell.keep");
+    }
+
+    /**
+     * The warnings before a slayer boss and before a new egg became off (Marc, 2026-12-30). Whoever had set one up keeps it;
+     * a choice that is saved stays what it is.
+     */
+    private void chosenWarnings() {
+        String soon = "combat.slayer.spawn_soon", egg = "world.hoppity_eggs.warn";
+        for (String on : List.of(soon, egg)) {
+            if (saved.keySet().stream().anyMatch(id -> id.value().startsWith(on + "_"))) {
+                saved.putIfAbsent(id(on), new JsonPrimitive(true));
+            }
+        }
     }
 
     /**
@@ -320,6 +389,16 @@ final class SettingMoves {
         TO_FILTER.forEach((before, now) -> {
             if (old.containsKey(id(before)) && !old.containsKey(id(now))) take(now);
         });
+        for (Mark mark : MARKS) {
+            boolean name = mark.name() != null && old.containsKey(id(mark.name()));
+            boolean walls = mark.walls() != null && old.containsKey(id(mark.walls()));
+            // Only the half that the pack changed goes back.
+            if ((name || walls) && !old.containsKey(id(mark.id()))) {
+                String now = now(mark);
+                mark(mark, name ? MarkStyle.named(mark.standard()) : MarkStyle.named(now),
+                        walls ? MarkStyle.throughWalls(mark.standard()) : MarkStyle.throughWalls(now));
+            }
+        }
         if (old.containsKey(id(OLD_TROPHY))) take(TROPHY);
         if (old.containsKey(id(OLD_PUFFS)) && !old.containsKey(id(SPAWN)) && is(saved.get(id(SPAWN)), false)) take(SPAWN);
         if (old.containsKey(id(OLD_GOLD)) && on("fishing.tracker.enabled", true)) take(GOLD);
@@ -564,6 +643,47 @@ final class SettingMoves {
             JsonElement value = take(old);
             if (value != null) saved.putIfAbsent(id(now), value);
         });
+    }
+
+    /**
+     * A name or an outline through walls was a switch each, mostly on. Most things have only an outline now (Marc,
+     * 2026-12-30), so a switch that was never touched, or that says what was the default anyway, asks for nothing. One that
+     * the player had turned the other way still counts.
+     */
+    private void oneMarkChoice() {
+        for (Mark mark : MARKS) {
+            JsonElement name = mark.name() == null ? null : take(mark.name());
+            JsonElement walls = mark.walls() == null ? null : take(mark.walls());
+            String now = now(mark);
+            boolean named = MarkStyle.named(now), through = MarkStyle.throughWalls(now);
+            if (is(name, !mark.named())) named = !mark.named();
+            if (is(walls, !mark.through())) through = !mark.through();
+            if (named != MarkStyle.named(now) || through != MarkStyle.throughWalls(now)) mark(mark, named, through);
+        }
+    }
+
+    /** Names went off by default. Who had asked for them, or had nothing else to see, keeps them. */
+    private void keptNames() {
+        // The nearest three plants had a name. A number of their own says that the player wanted names, or none.
+        long plants = number(saved.get(id(PLANTS + "labels")));
+        if (plants > 0 && plants != 3) saved.putIfAbsent(id(PLANTS + "mark"), new JsonPrimitive(MarkStyle.NAME));
+        NAME_ALONE.forEach((box, name) -> {
+            // With the outline off the name was all there was, and the new default would draw nothing.
+            if (is(saved.get(id(box)), false) && !is(saved.get(id(name)), false)) {
+                saved.putIfAbsent(id(mark(name)), new JsonPrimitive(MarkStyle.NAME));
+            }
+        });
+    }
+
+    private String now(Mark mark) {
+        String now = text(mark.id());
+        return now == null ? mark.standard() : now;
+    }
+
+    private void mark(Mark mark, boolean named, boolean through) {
+        String style = MarkStyle.of(named, through);
+        if (style.equals(mark.standard())) take(mark.id());
+        else put(mark.id(), new JsonPrimitive(style));
     }
 
     /** Whoever had Chat filter off keeps chat as it was: it goes on, and none of its own kinds hides anything. */

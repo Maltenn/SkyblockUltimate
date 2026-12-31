@@ -227,7 +227,7 @@ public final class Wormholes implements Feature {
         publish();
         triggers.fire(CLOSED, Map.of());
         if (settings.get(CLOSED_LINE)) {
-            alerts.line("Your wormhole closed", 4);
+            alerts.asked("Your wormhole closed", 4);
             alerts.sound(Alerts.Sound.PING);
         }
     }

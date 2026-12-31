@@ -29,7 +29,7 @@ class ShoppingListReplayTest {
         var selected = module.features().stream().filter(f -> Set.of(Id.of("items.shopping_list"),
                 Id.of("items.bazaar_quantity")).contains(f.id())).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
-                new ModuleDescriptor(module.id(), module.dependsOn(), selected));
+                new ModuleDescriptor(module.id(), module.dependsOn(), selected)).showNotices();
         game.prices().name("WHEAT", "Wheat").bazaar("WHEAT", 2, 1);
         location("dynamic");
         game.services().triggers().listen(READY.id(), events::add);
