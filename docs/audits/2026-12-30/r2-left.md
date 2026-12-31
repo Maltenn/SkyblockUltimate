@@ -134,6 +134,16 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Read without a fault: #1740, #1746, #1750, #1751; Masks and Phoenix, area bosses, End Stone Protector, Crystal Nucleus, goblins, the chocolate shop, Bits,
   Frozen Treasure, sack watch, dragon profit.
 
+## Round 11, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `combat` `EnderNodes`, `Trevor`; `fishing` `TreasureTracker`; `foraging` `TreeProgress`; `items` `SackChanges` | "Pause all trackers" did not hold them: nodes, treasure, pelts, trees and sack value went on counting, and with them the coins per hour | `EnderNodesTest.pausedTrackersCountNoNode`, `TreasureTrackerTest.aPauseHoldsTheGainsAndNotTheStreak`; the other three by reading |
+| `everyday` `CollectionTiers` | The other way round: a collection and its goal stood still during a pause, so the amount was too low until its menu was opened again | `CollectionTiersTest.aPauseOfTheTrackersKeepsTheCollectionRight` |
+
+- Read without a fault: contest rewards, Ghosts, Kuudra records, Nucleus profit, slayer rewards and best times, Goldor tasks, the Livid finder, rare
+  Diana mobs, carries, the Minion helper, Hoppity rabbits, auction search, sea creature kinds, F7 tick timers, races; #1754 after its merge.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
