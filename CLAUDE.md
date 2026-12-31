@@ -173,8 +173,6 @@ Read the last one before picking up anything the other side started.
   drops, held items, steps, the players around, the dungeon map, and when our cards, alerts and guide lines follow. `python tools/capture/analyze.py` finds where we wait too long; findings and how to read them: [docs/guides/capture.md](docs/guides/capture.md). Look there
   before a feature waits for the tab list: it changes in steps of 3 seconds, while chat and menus say the same at once. Raw captures never leave the PC.
   First read (2026-12-30, 47 minutes of mining): a guide needs slack at its goal and keeps the last way for a moment, or its line blinks; news can come before the first tab list of an island, so a chat line counts alone.
-  Second read (2026-12-30, 175 minutes, mostly slayer): a name tag stays about a second at 0 health after its body is gone, with an id of its own, so it is no new mob. A grind repeats every notice each
-  15 seconds: say it once. A card opened without its subject is empty, never the numbers for the HUD editor (`MadeUpCardsTest`).
 
 - **Batch #1535 (2026-12-26):** Crystal Hollows lobby age (`mining.hollows_lobby`), gems worth taking out before a listing, cheaper menu panels. The day behind F3 is
   `ConnectionSample.defaultClockTicks` divided by 24,000, never `gameTime`. A menu panel is asked again on every changed icon: remember what the title means.
