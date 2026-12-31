@@ -34,6 +34,12 @@ NEU is NotEnoughUpdates-REPO at `ac01500e`, SH is SkyHanni-REPO at `0ef140b4`; b
 
 Rebuilt in earlier rounds the same way: `minion_facts.tsv`, the dyes and `skill_levels.tsv` name a source per row.
 
+## One list whose names were read there
+
+`world/chapters.tsv` (tasks of Hypixel's island chapters, #1687): the task names are the game's own menu text, but the list was read on the wiki's
+pages, because the page of a single chapter was never recorded. The hints, the order and the places are ours. Replace the names from a recording
+of `/chapters` as soon as there is one; until then nothing else may be added from those pages.
+
 ## Single facts read on the Minecraft Wiki
 
 Replace one when open data or a recording has it.

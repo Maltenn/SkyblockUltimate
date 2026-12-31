@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 /** Tables in the jar are not taken from a wiki under a non-commercial licence: docs/research/data-sources.md. */
 class DataSourcesTest {
     private static final Pattern WIKI = Pattern.compile("minecraft\\.wiki|Minecraft Wiki|\\bMCW\\b");
-    /** Tables with single facts from there, each named in its own file and in the doc. */
+    /** Tables with single facts from there, each named in its own file and in the doc, and the game's own task names. */
     private static final Set<String> SINGLE_FACTS =
-            Set.of("area_places.csv", "fossil_muncher.csv", "inferno_minion.tsv", "reforge_jobs.tsv");
+            Set.of("area_places.csv", "chapters.tsv", "fossil_muncher.csv", "inferno_minion.tsv", "reforge_jobs.tsv");
 
     @Test
     void tablesNameNoNonCommercialWiki() throws IOException {
