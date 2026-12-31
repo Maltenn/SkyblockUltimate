@@ -253,6 +253,54 @@
 48 arrow: §aGo Back
 | §7To Pets
 49 barrier: §cClose
+== autopet | Autopet | hover=12
+4 player_head: §cAutopet
+| §7Define custom rules to automatically
+| §7equip your pets.
+|
+| §7Rules used: §c4/4
+10 gray_dye: §aOn Throw Fishing Hook
+| §8Autopet Rule #1
+|
+| §cRULE IS DISABLED!
+|
+| §aWhen:
+| §7You throw a fishing hook.
+|
+| §aEquip: §7[Lvl 100] §6Flying Fish
+| §aHeld Item: §6Snake Eyes
+|
+| §eClick to edit rule!
+11 packed_ice: §aOn Enter Glacite Tunnels
+| §8Autopet Rule #2
+|
+| §aWhen:
+| §7You enter §bGlacite Tunnels§7.
+|
+| §aEquip: §7[Lvl 100] §6Scatha
+|
+| §eClick to edit rule!
+12 player_head: §aOn Start Slayer Quest
+| §8Autopet Rule #3
+|
+| §aWhen:
+| §7You start a slayer quest.
+|
+| §aEquip: §7[Lvl 100] §6Ghoul
+|
+| §eClick to edit rule!
+13 player_head: §aOn Start Slayer Quest
+| §8Autopet Rule #4
+|
+| §aWhen:
+| §7You start a slayer quest.
+|
+| §aEquip: §7[Lvl 100] §6Golden Dragon
+|
+| §eClick to edit rule!
+48 arrow: §aGo Back
+| §7To Pets
+49 barrier: §cClose
 == george | Offer Pets | hover=13
 13 player_head #PET {pet:LION,EPIC,900000}: §7[Lvl 52] §5Lion
 | §8Foraging Pet

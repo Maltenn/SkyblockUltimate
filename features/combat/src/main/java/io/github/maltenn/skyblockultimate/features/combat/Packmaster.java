@@ -62,7 +62,7 @@ public final class Packmaster implements Feature {
     static final List<Sounds.Exact> REPELLENT = List.of(pitched("minecraft:item.trident.riptide_1", 113),
             pitched("minecraft:entity.generic.extinguish_fire", 100));
 
-    private final PackFight fight = new PackFight();
+    private PackFight fight;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -88,6 +88,7 @@ public final class Packmaster implements Feature {
         clock = context.service(InstantSource.class);
         mobs = context.service(Mobs.class);
         crosshair = new CrosshairLine(context);
+        fight = new PackFight(crosshair::inSight);
         sounds = context.service(Sounds.class);
         particles = context.service(Particles.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));

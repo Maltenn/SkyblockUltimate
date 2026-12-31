@@ -2720,7 +2720,7 @@ right-click outside the ritual to confirm the inactive reply.
 ## Wrong pet still out (`everyday.pet_check`)
 
 One line when a pet for gathering is still out from before:
-`Elephant is still out · your usual dungeon pet: Ender Dragon`. On by default, its switch is the only setting.
+`Elephant is still out · your usual dungeon pet: Ender Dragon`. On by default.
 
 - **When:** 8 seconds into a dungeon or Kuudra, 8 seconds after the first Slayer quest of a stretch, and after a steady minute of XP
   in Farming, Mining, Foraging or Fishing (at least four gains, never more than 40 seconds apart). Autopet and your own swap come first.
@@ -2736,6 +2736,27 @@ The skill of each pet is `api.item.PetSkills`. Nothing is switched for you.
 
 **Not verified yet.** The pet is read from the lines, menu and tab widget the [pet card](#active-pet) uses. How long Autopet takes on entering a run was not
 measured: 8 seconds is a guess on the safe side.
+
+### Autopet rules (`everyday.pet_check.rules`)
+
+Beside the Autopet page (Pets → Autopet) stands a small panel, only when something is certainly wrong or missing. We never change a rule or a pet.
+
+| Row | When |
+| --- | --- |
+| `#1 Flying Fish` · Off | The page says `RULE IS DISABLED!`. Marked when it is your usual pet somewhere |
+| `#1 Squid` · Not in your Pets | Every page of the Pets menu was read in the last 10 minutes, in one order and without a search, and none has a pet of that name |
+| `#1, #3` · Same trigger | Two rules that are on, with the same trigger and different pets: both swap, one right after the other. Only without exceptions, because those can make them take turns |
+| `#1 Squid` · Exceptions cancel it | "Not in" two islands on one rule (each must be true, says the wiki), or "in" and "not in" the same one. Not for the Glacite Tunnels, which lie inside the Dwarven Mines |
+| `Fishing: Flying Fish` · No rule | Your usual pet in at least three of the last ten noted rounds, and no rule has it. Only when you use different pets, and there is room for a rule or one above to replace |
+| `Ghoul, Squid` · Undone at once ×6 | Autopet swapped between these two within a second, five times or more in the last 30 minutes |
+
+- **Unknown triggers are never judged.** A recording has four kinds: a fishing hook, an area entered, a slayer quest and a slayer boss. Two rules
+  on the same skill's XP are not named until a recording shows that text: then add it to `AutopetPatterns` and `Rule.known()`.
+- We say that rules clash, never which one wins. Which rule made a swap is not in the plain chat line, so the last row names pets.
+- **The line above names the rule** when that is certain: `· Autopet rule #1 is off`, or for a fishing hook and a slayer quest `did not swap` or
+  `has exceptions`. The rules are those of your last look at the page, per profile.
+
+**Not verified yet.** The page with four rules is from a live recording. The words of an exception are not: if ours are wrong, that row never shows.
 
 ## SkyBlock XP (#415)
 

@@ -23,13 +23,6 @@ import java.util.regex.Matcher;
 /** Read only changed widgets and explicitly active slots. An absent widget or another page says nothing. */
 public final class PetReader {
     private static final Id OWNER = Id.of("domain.pet");
-    /**
-     * A repeated line can carry a count after the button. Source: Skyblocker AutopetFilterTest.java,
-     * SkyHanni PetStoragePatterns.kt; OBSERVED
-     */
-    private static final TextPattern AUTO = TextPattern.anchored("chat.pet.autopet", "Autopet equipped your ",
-            "Autopet equipped your " + PET + "(?: VIEW RULE(?: \\(\\d+\\))?)?", "Autopet equipped your [Lvl 85] Tiger! VIEW RULE",
-            "Autopet equipped your [Lvl 100] Rabbit ✦! VIEW RULE", "Autopet equipped your [Lvl 200] [335✦] Golden Dragon! VIEW RULE");
     /** Source: SkyHanni CurrentPetApi.kt; OBSERVED */
     private static final TextPattern SUMMON = TextPattern.anchored("chat.pet.summon", "You summoned your ",
             "You summoned your " + PET, "You summoned your Rabbit ✦!", "You summoned your Golden Dragon!");
@@ -69,7 +62,7 @@ public final class PetReader {
     public PetReader(PatternCatalog patterns, SimpleEventBus events, ChatPatterns chat, Supplier<Facts.TabList> tab) {
         this.patterns = patterns;
         this.events = events;
-        patterns.observed("Skyblocker AutopetFilterTest.java", AUTO);
+        patterns.observed("Skyblocker AutopetFilterTest.java", AUTOPET);
         patterns.observed("SkyHanni CurrentPetApi.kt", SUMMON);
         patterns.observed("SkyHanni TabWidget.kt", HEADER);
         patterns.observed("SBO PetReader.kt", DESPAWN, NONE);
@@ -77,7 +70,7 @@ public final class PetReader {
         patterns.observed("SkyHanni PetStoragePatterns.kt, live recording 2026-12-17", LABEL);
         patterns.observed("SkyHanni PetStoragePatterns.kt", ITEM, MAX, XP, PROGRESS);
         patterns.unverified(TIER);
-        for (TextPattern pattern : List.of(AUTO, SUMMON, DESPAWN)) {
+        for (TextPattern pattern : List.of(AUTOPET, SUMMON, DESPAWN)) {
             chat.on(OWNER, pattern, match -> {
                 String level = match.group("level");
                 events.post(PetReading.identity(match.group("name"), level == null ? 0 : Integer.parseInt(level.replace(",", "")),
