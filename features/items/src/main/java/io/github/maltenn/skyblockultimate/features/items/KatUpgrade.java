@@ -416,7 +416,7 @@ public final class KatUpgrade implements Feature {
         }
         if (rows.isEmpty()) return Element.EMPTY;
         rows.sort(Comparator.comparing(Row::plan, KatPlan.BEST));
-        long limit = settings.get(ROWS);
+        long limit = Ui.shown(rows.size(), settings.get(ROWS).intValue());
         var shown = new ArrayList<Element>();
         rows.stream().limit(limit).map(Row::render).forEach(shown::add);
         if (rows.size() > limit) shown.add(Ui.hint("+" + (rows.size() - limit) + " more"));

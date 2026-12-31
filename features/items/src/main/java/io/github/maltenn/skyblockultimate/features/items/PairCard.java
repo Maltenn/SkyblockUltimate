@@ -24,12 +24,13 @@ final class PairCard {
         if (board.collected() > 0) rows.add(Ui.row("Collected", Integer.toString(board.collected())));
         if (board.powerups() > 0) rows.add(Ui.row("Powerups", Long.toString(board.powerups())));
         var pairs = worth.ranked(board);
-        for (Card card : pairs.stream().limit(PAIRS).toList()) {
+        int shown = Ui.shown(pairs.size(), PAIRS);
+        for (Card card : pairs.subList(0, shown)) {
             String value = worth.of(card).text();
             String letter = board.letter(card.slot());
             rows.add(Ui.itemColumns(card.itemId(), card.label(), Ui.value(value), Ui.value(letter)));
         }
-        if (pairs.size() > PAIRS) rows.add(Ui.hint("+" + (pairs.size() - PAIRS) + " more"));
+        if (pairs.size() > shown) rows.add(Ui.hint("+" + (pairs.size() - shown) + " more"));
         if (advice) rows.add(Ui.hint(hint(board, shortBudget, pairs)));
         return Ui.card(Ui.header("Superpairs", Ui.chip(board.tier().label(), Tone.ACCENT)), rows);
     }
