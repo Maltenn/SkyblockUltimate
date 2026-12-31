@@ -262,7 +262,7 @@ final class UpgradeWorth {
         var weighted = new HashMap<String, Double>();
         for (var stat : more.entrySet()) {
             boolean all = stat.getKey().equals("combat");
-            for (String name : all ? COMBAT : List.of(stat.getKey())) {
+            for (String name : all ? COMBAT_STATS : List.of(stat.getKey())) {
                 Use use = uses.get(name);
                 if (use == null) continue;
                 double percent = all ? stat.getValue() : stat.getValue() * 100 / use.total();
