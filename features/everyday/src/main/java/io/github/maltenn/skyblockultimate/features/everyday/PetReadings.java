@@ -109,6 +109,12 @@ public final class PetReadings implements Feature {
 
     private void identify(String key) {
         if (observed) {
+            // The tab list says no held item. What this profile's last reading knew of the same pet stays.
+            PetReading last = history.last(key).filter(p -> !p.dismissed()).orElse(null);
+            if (active != null && last != null && last.name().equals(active.name()) && !another(last, active)) {
+                active = PetProgress.merge(last, active);
+                publish();
+            }
             profile = key;
             save();
         } else {
