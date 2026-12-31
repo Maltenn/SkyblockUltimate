@@ -109,17 +109,19 @@ final class QuietScreenGameTest {
         }
         world.getServer().runCommand("title @a actionbar \"§c1,234/1,234❤     §3+18.2 Mining (40.2%)     §b300/300✎ Mana     §22,345/10k Drill Fuel     §610\u1750     §b-20 Mana (Wither Impact)\"");
         context.waitTicks(6);
+        // Known for 100 ms after a frame. A busy machine can take longer for the next one, so take it as soon as it is there.
+        var seen = new Rect[1];
+        context.waitFor(c -> (seen[0] = ChatBacking.lines()) != null, 100);
+        Rect lines = seen[0];
         String where = context.computeOnClient(c -> {
-            Rect lines = ChatBacking.lines();
             float hotbar = c.getWindow().getGuiScaledWidth() / 2f - 91;
             int bottom = c.getWindow().getGuiScaledHeight();
-            if (lines == null) return "no chat drawn";
             return lines.right() <= hotbar && lines.bottom() <= bottom && lines.bottom() > bottom - 25 ? "" : lines + ", hotbar from " + hotbar;
         });
         check.accept("chat stands left of the hotbar at GUI scale " + scale + " " + where, where.isEmpty());
         String covered = context.computeOnClient(c -> {
             Rect bag = mod.hud().runtime().drawnRects().get(BAG);
-            return bag != null && !bag.intersects(ChatBacking.lines()) ? "" : bag + " on " + ChatBacking.lines();
+            return bag != null && !bag.intersects(lines) ? "" : bag + " on " + lines;
         });
         check.accept("the inventory card is there and not on the chat at GUI scale " + scale + " " + covered, covered.isEmpty());
         String bar = context.computeOnClient(c -> ActionBarStyle.lastText());

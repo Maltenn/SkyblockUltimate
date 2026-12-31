@@ -235,6 +235,11 @@ public final class CommandTable {
                     .form("stop", "No more marks in menus")
                     .form("rename <kit> to <name>", "Another name", "rename fishing to lava fishing")
                     .form("delete <kit>", "Delete it", "delete fishing"),
+            cmd("damage", Group.FIND, "What would raise your damage most").also("dps", "dmg")
+                    .needs("items.damage", SKYBLOCK)
+                    .form("", "Every upgrade, the most for your coins first")
+                    .form("<what you fight>", "For one fight", "voidgloom")
+                    .form("<melee, arrows, abilities or auto>", "For one way to fight", "arrows"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")

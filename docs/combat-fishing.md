@@ -2620,7 +2620,7 @@ On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a 
 left-click until the hit count reaches zero. The usual target is eight hits in seven seconds.
 The card reads hits from the tag, so a Wisp helping with hits should count too. Each new
 whole-second reading starts a clock that advances at most one second. Repeated tags and changes
-to hits alone keep that clock running. The card prioritizes your most urgent pillar by time
+to hits alone keep that clock running. Without a pillar or a pit the card is empty, also when the details key opens it. The card prioritizes your most urgent pillar by time
 left, then other players' pillars if enabled, then pits.
 
 Ownership is an estimate. A tag within `link_range` (16 blocks) of your boss counts as yours.
@@ -3088,8 +3088,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Gummy bear.** With Active effects enabled, open /effects to establish whether Smoldering
   Polarization is missing. Attack with a Slayer weapon in the quest area to get one chat
   reminder on a Blaze quest or while wearing Habanero Tactics on another non-Vampire quest.
-  It mentions a bear in your bag. Warps preserve the reminder. A new quest or another
-  expiry makes it eligible again. Turn off Include Habanero Tactics for Blaze only.
+  It mentions a bear in your bag. It comes once per Slayer until the effect
+  ran again, not with every quest of a grind. Warps preserve that. Turn off Include Habanero Tactics for Blaze only.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,

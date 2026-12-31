@@ -1,11 +1,13 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.GearFacts;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -90,6 +92,16 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     @Override
     public Optional<CatalogFacts> facts(String id) {
         return Optional.ofNullable(catalog.get().facts.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public Optional<GearFacts> gear(String id) {
+        return Optional.ofNullable(catalog.get().gear.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public Collection<GearFacts> allGear() {
+        return catalog.get().gear.values();
     }
 
     @Override

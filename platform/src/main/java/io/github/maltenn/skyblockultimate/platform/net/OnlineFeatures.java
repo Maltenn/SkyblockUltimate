@@ -44,6 +44,14 @@ public final class OnlineFeatures {
         settings.set(SWITCH, false);
     }
 
+    /** Off and on again: a button under the terms also ends the hold after a delete. */
+    static void agree(Settings settings, String place) {
+        settings.set(SWITCH, false);
+        settings.set(DELETING, false);
+        settings.set(AGREED, place);
+        settings.set(SWITCH, true);
+    }
+
     /**
      * Switching off is the player's own way out of the hold after a delete. A pause leaves the switch as it is, and
      * the kill switch only covers it.
@@ -56,15 +64,17 @@ public final class OnlineFeatures {
         });
     }
 
-    public static ModuleDescriptor module(Supplier<BackendClient> backend) {
+    public static ModuleDescriptor module(Supplier<BackendClient> backend, Supplier<PartyLink> parties) {
         Feature feature = context -> {
             BackendClient client = backend.get();
             var settings = context.service(Settings.class);
-            var listings = context.own(context.service(Values.class).publish(PartyFinder.LISTINGS));
-            context.own(client.start(listings::set));
+            PartyLink link = parties.get();
+            context.own(client.start(link::listed));
             client.deletes(settings.get(DELETING), () -> settings.set(DELETING, true));
             client.agreed(settings.get(AGREED));
             context.own(settings.onChange(AGREED, client::agreed));
+            var board = context.own(context.service(Values.class).publish(PartyFinder.BOARD));
+            context.own(link.start(board::set));
             client.lookups(settings.get(COSMETICS));
             context.own(settings.onChange(COSMETICS, client::lookups));
         };

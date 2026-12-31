@@ -2,12 +2,13 @@
 // does to open listings and sockets, and the limits that keep one player from flooding everybody.
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOBBY } from '../src/activities.js';
 import { housekeeping } from '../src/app.js';
 import { forgetEverywhere, moderateEverywhere } from '../src/party.js';
 import { admin, call, env, player, setDiscord, signIn } from './helpers.js';
 
 const body = (extra = {}) => ({ tier: 'Voidgloom T4', slotsMax: 4, slotsFilled: 1, ...extra });
-const stubOf = (activity) => env.LOBBIES.get(env.LOBBIES.idFromName(activity));
+const stubOf = (activity) => env.LOBBIES.get(env.LOBBIES.idFromName(LOBBY));
 const post = (activity, token, extra) => call('POST', `/v1/party/${activity}/listings`, { token, body: body(extra) });
 const list = async (activity, token) => (await call('GET', `/v1/party/${activity}/listings`, { token })).body.listings;
 const drop = (activity, token) => call('DELETE', `/v1/party/${activity}/listings/mine`, { token });
@@ -213,15 +214,18 @@ describe('limits', () => {
   it('stops at 200 open listings per activity', async () => {
     const leader = await someone();
     await sql('fishing', `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200)
-      INSERT INTO listings (id, leader_uuid, leader_name, tier, slots_max, slots_filled, tags, requirements, note, voice, created, expires)
-      SELECT 'full' || i, 'full' || i, 'x', 'x', 4, 1, '[]', '{}', '', NULL, 1, ? FROM n`, Date.now() + 60000);
+      INSERT INTO listings (id, leader_uuid, leader_name, tier, slots_max, slots_filled, tags, requirements, note, voice, created, expires, activity)
+      SELECT 'full' || i, 'full' || i, 'x', 'x', 4, 1, '[]', '{}', '', NULL, 1, ?, 'fishing' FROM n`, Date.now() + 60000);
     expect((await post('fishing', leader.token)).body.error).toBe('lobby_full');
+    // A busy activity takes no room from the others.
+    expect((await post('diana', leader.token)).status).toBe(201);
+    await drop('diana', leader.token);
     await sql('fishing', "DELETE FROM listings WHERE id LIKE 'full%'");
     expect((await post('fishing', leader.token)).status).toBe(201);
     await drop('fishing', leader.token);
   });
 
-  it('lets a player wait in at most five parties of an activity, and withdraw', async () => {
+  it('lets a player wait in at most five parties, and withdraw', async () => {
     const joiner = await someone();
     const leaders = [];
     for (let i = 0; i < 6; i++) leaders.push(await someone());
@@ -238,16 +242,21 @@ describe('limits', () => {
     for (const l of leaders) await drop('rift', l.token);
   });
 
-  it('asking, withdrawing and asking again does not ring the leader again', async () => {
+  it('the leader sees who asks, withdraws and asks again', async () => {
     const [leader, joiner] = [await someone(), await someone()];
     const { listing } = (await post('rift', leader.token)).body;
     const sock = await open('rift', leader.token);
-    for (let i = 0; i < 3; i++) {
-      await call('POST', joinPath('rift', listing.id), { token: joiner.token });
-      await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
-    }
-    await pause(); // time for a second ring, should there be one
-    await soon(() => expect(sock.seen.filter((m) => m.type === 'join.request')).toHaveLength(1));
+    const said = () => sock.seen.filter((m) => m.type.startsWith('join.')).map((m) => m.type);
+    await call('POST', joinPath('rift', listing.id), { token: joiner.token });
+    await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
+    await call('DELETE', joinPath('rift', listing.id), { token: joiner.token }); // nothing left to say
+    await call('POST', joinPath('rift', listing.id), { token: joiner.token });
+    await soon(() => expect(said()).toEqual(['join.request', 'join.withdrawn', 'join.request']));
+    expect(sock.seen.find((m) => m.type === 'join.withdrawn')).toMatchObject({ listingId: listing.id, uuid: joiner.uuid });
+    // A player whose account is deleted is no longer there to invite either.
+    await stubOf('rift').forget(joiner.uuid);
+    await soon(() => expect(said()).toHaveLength(4));
+    expect(said()[3]).toBe('join.withdrawn');
     sock.ws.close();
     await drop('rift', leader.token);
   });
@@ -272,6 +281,92 @@ describe('limits', () => {
     await sql('rift', 'UPDATE requests SET at = at - 11 * 60 * 1000');
     expect((await call('GET', '/v1/party/rift/listings/mine/requests', { token: leader.token })).body.requests).toHaveLength(0);
     await drop('rift', leader.token);
+  });
+});
+
+describe('a leader who goes away', () => {
+  const away = (id) => sql('rift', 'SELECT away FROM listings WHERE id = ?', id).then((rows) => rows[0]?.away);
+
+  it('takes the listing along a few minutes after the last socket closed', async () => {
+    const [leader, viewer] = [await someone(), await someone()];
+    const [one, two] = [await open('all', leader.token), await open('all', leader.token)];
+    const { id } = (await post('rift', leader.token)).body.listing;
+    one.ws.close();
+    await pause();
+    expect(await away(id)).toBe(0);
+    two.ws.close();
+    await soon(async () => expect(await away(id)).toBeGreaterThan(Date.now() + 60_000));
+    await sql('rift', 'UPDATE listings SET away = 1 WHERE id = ?', id);
+    expect((await list('all', viewer.token)).some((l) => l.id === id)).toBe(false);
+    // The next listing does not wait for the old one's time, only for the short grace of a claim.
+    await env.DB.prepare('UPDATE party_open SET claimed = 1 WHERE uuid = ?1').bind(leader.uuid).run();
+    expect((await post('rift', leader.token)).status).toBe(201);
+    await drop('rift', leader.token);
+  });
+
+  it('keeps it when they connect again, and when they never had a socket', async () => {
+    const [leader, plain] = [await someone(), await someone()];
+    const s = await open('all', leader.token);
+    const { id } = (await post('rift', leader.token)).body.listing;
+    const other = (await post('rift', plain.token)).body.listing.id;
+    s.ws.close();
+    await soon(async () => expect(await away(id)).toBeGreaterThan(0));
+    const again = await open('all', leader.token);
+    expect([await away(id), await away(other)]).toEqual([0, 0]);
+    await drop('rift', leader.token);
+    await drop('rift', plain.token);
+    again.ws.close();
+  });
+
+  it('keeps the listing while the leader still fetches the list, and not longer', async () => {
+    const [leader, viewer] = [await someone(), await someone()];
+    const { id } = (await post('rift', leader.token)).body.listing;
+    const over = Date.now() + 5000;
+    await sql('rift', 'UPDATE listings SET away = ? WHERE id = ?', over, id);
+    await list('all', viewer.token);
+    expect(await away(id)).toBe(over);
+    await list('all', leader.token);
+    expect(await away(id)).toBeGreaterThan(over + 60_000);
+    await drop('rift', leader.token);
+  });
+});
+
+describe('one lobby for every activity', () => {
+  it('shows all of them, or the one that was asked for', async () => {
+    const [a, b, viewer] = [await someone(), await someone(), await someone()];
+    const all = await open('all', viewer.token);
+    const rift = await open('rift', viewer.token);
+    const fishing = (await post('fishing', a.token)).body.listing;
+    const inRift = (await post('rift', b.token)).body.listing;
+    expect([fishing.activity, inRift.activity]).toEqual(['fishing', 'rift']);
+    const got = (s) => s.seen.filter((m) => m.type === 'listing.upsert').map((m) => m.listing.id);
+    await soon(() => expect(got(all)).toEqual([fishing.id, inRift.id]));
+    await soon(() => expect(got(rift)).toEqual([inRift.id]));
+    expect((await list('all', viewer.token)).map((l) => l.activity).sort()).toEqual(['fishing', 'rift']);
+    expect((await list('rift', viewer.token)).map((l) => l.id)).toEqual([inRift.id]);
+    const again = await open('fishing', viewer.token);
+    expect(again.seen[0].listings.map((l) => l.id)).toEqual([fishing.id]);
+    await drop('fishing', a.token);
+    await soon(() => expect(all.seen.some((m) => m.type === 'listing.remove' && m.id === fishing.id)).toBe(true));
+    expect(rift.seen.some((m) => m.id === fishing.id)).toBe(false);
+    await drop('rift', b.token);
+    for (const s of [all, rift, again]) s.ws.close();
+  });
+
+  it('"all" is only for looking, and a listing answers under its own activity alone', async () => {
+    const [leader, joiner] = [await someone(), await someone()];
+    expect((await post('all', leader.token)).body.error).toBe('unknown_activity');
+    const { id } = (await post('garden', leader.token)).body.listing;
+    const status = async (method, path, who, body) => (await call(method, path, { token: who.token, body })).status;
+    for (const wrong of ['rift', 'all']) {
+      expect(await status('POST', joinPath(wrong, id), joiner)).toBe(404);
+      expect(await status('PATCH', `/v1/party/${wrong}/listings/mine`, leader, { note: 'x' })).toBe(404);
+      expect(await status('DELETE', `/v1/party/${wrong}/listings/mine`, leader)).toBe(404);
+      expect(await status('GET', `/v1/party/${wrong}/listings/${id}/voice`, leader)).toBe(404);
+      expect(await status('POST', `/v1/party/${wrong}/listings/${id}/report`, joiner, { reason: 'other' })).toBe(404);
+    }
+    expect(await status('POST', joinPath('garden', id), joiner)).toBe(202);
+    await drop('garden', leader.token);
   });
 });
 
@@ -317,6 +412,9 @@ describe('sockets', () => {
     const p = await someone();
     await post('other', p.token);
     await drop('other', p.token);
+    // Left behind by the tests before this one.
+    await sql('other', 'DELETE FROM listings');
+    await runInDurableObject(stubOf('other'), (_o, state) => state.getWebSockets().forEach((ws) => ws.serializeAttachment({ until: 1 })));
     // The kept copy for reports and the counters run out, then the lobby sleeps for good.
     await sql('other', 'UPDATE ended SET until = 1');
     await sql('other', 'UPDATE budget SET until = 1');
@@ -541,9 +639,25 @@ describe('what stays in the database', () => {
       const again = new obj.constructor(state, env);
       // Real calls wait for the constructor's setup; this direct one has to wait itself.
       await pause(10);
-      expect((await again.requests('someone')).body.requests).toHaveLength(1);
+      expect((await again.requests('someone', 'other')).body.requests).toHaveLength(1);
     });
     expect((await list('other', p.token)).map((l) => l.id)).toEqual(['aaaaaaaaaaaaaaaa']);
     await sql('other', 'DELETE FROM listings');
+  });
+});
+
+describe('ordinary goals', () => {
+  it('pass the filter', async () => {
+    const { cleanNote } = await import('../src/filter.js');
+    const goals = ['Revenant V', 'Tarantula V', 'Sven V', 'Voidgloom IV', 'Inferno IV', 'Bloodfiend V', 'Burrows', 'Inquisitors', 'Rare mobs',
+      'Sea creatures', 'Lava fishing', 'Thunder and Jawbus', 'Trophy fish', 'Hotspots', 'Fishing Festival', 'Commissions', 'Mineshafts', 'Powder',
+      'Crystal Nucleus', 'Gemstones', 'Pests', 'Jacob contest', 'Visitors', 'Trees', 'Shard hunting', 'Starlyn contest', 'Ender Dragons',
+      'End Stone Protector', 'Zealots', 'Magma Boss', 'Crimson minibosses', 'Ghosts', 'Bestiary', 'Rift quests', 'Motes', 'Bacte', 'Spooky Festival',
+      'Jerry Workshop', 'Hoppity eggs', 'Great Spook', 'Carnival', 'Bingo', 'Slayer carry', 'Dungeon carry', 'Kuudra carry', 'Hanging out',
+      'Help for new players', 'Making coins'];
+    for (const goal of goals) {
+      expect(goal).toMatch(/^[A-Za-z0-9_ .-]{1,24}$/);
+      expect([goal, cleanNote(goal).error]).toEqual([goal, undefined]);
+    }
   });
 });

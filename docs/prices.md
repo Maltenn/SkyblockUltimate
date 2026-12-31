@@ -244,6 +244,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level (small, none on a maxed pet), dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: the next upgrades for gear, most gain per coin first with today's cost and what the purse covers. **Gear upgrades** beside the inventory: the same for all worn gear at once | `upgrade_audit.enchants`, `.panel` (on) |
+| [`items.damage`](#more-damage-itemsdamage) | `/sbu damage`: everything that raises your damage as a whole on one page, most for the coins first | `damage.style`, `.target` |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before an NPC sale far under the worth, and before anything happens to a locked item. Salvage and trades only when turned on. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.drop`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Off by default. Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -492,6 +493,23 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 "recombobulated" and "with stars", but not how many are listed, nor which books are on it: on 2026-12-31 in 140 of 175 items with both, that price was the
 same single listing (Hyperion: recombobulated, five stars and both, all 531M). Averages and counts exist for bare copies only. It needs the data
 repository to count listings per upgrade and to say which dear books they carry.
+
+## More damage (`items.damage`)
+
+`/sbu damage` (also `dps`, `dmg`) opens one page with every upgrade that raises your damage as a whole: gear, enchantments, another weapon or set,
+attributes, Accessory Power, powers and tuning, pets, essence shop perks and skills. Each line says how many percent more
+damage it brings and what it costs, the most for the coins first; what is free stands on top, what needs a level first at the end.
+A need nobody has seen yet, such as a floor, says "Check …". What lies in your wardrobe or storage is free.
+How it is worked out, with sources and limits: [damage-page.md](research/damage-page.md).
+
+- **For what:** the two buttons at the top choose melee, arrows or abilities, and the fight (anything, Catacombs, a slayer, Kuudra, dragons, Diana,
+  sea creatures). `/sbu damage voidgloom` or `/sbu damage arrows` does the same.
+- **For better numbers** names the one menu to open next. **Counted with** shows the stats behind the list, to compare with your own menu.
+- **With your purse:** how far your coins go down the list, and what all of that brings together.
+- A line says what to buy, puts it on the [shopping list](#shopping-list-itemsshopping_list) or searches for it when you press the button. Nothing is sent by itself.
+- Without a market the order is by damage alone. The page works things out when you open it, never while you play.
+
+Every accessory by itself is on `/sbu ap`; here they come in bundles.
 
 ## Wardrobe and loadouts (#337)
 

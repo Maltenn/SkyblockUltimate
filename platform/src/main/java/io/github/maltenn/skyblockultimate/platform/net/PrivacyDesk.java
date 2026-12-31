@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -53,11 +54,16 @@ public final class PrivacyDesk {
         }
     }
 
+    static List<String> terms(String place) {
+        return List.of("Our server " + place + " gets your Minecraft name and account id, the account ids of players"
+                        + " near you when their cosmetics are shown, and what you ask it for. It also sees your IP address.",
+                "When you list a party or ask to join one, other players see your Minecraft name.",
+                "Your game asks Mojang to vouch for you, as when joining a server. Your login token goes only to"
+                        + " Mojang, never to us.");
+    }
+
     private void explain(String place) {
-        say.accept("Our server " + place + " gets your Minecraft name and account id, the account ids of players"
-                + " near you when their cosmetics are shown, and what you ask it for. It also sees your IP address.");
-        say.accept("Your game asks Mojang to vouch for you, as when joining a server. Your login token goes only to"
-                + " Mojang, never to us.");
+        terms(place).forEach(say);
         if (backend.needsConsent()) {
             say.accept("Nothing is sent until you agree: /sbu privacy agree");
         }

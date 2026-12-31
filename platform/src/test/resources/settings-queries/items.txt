@@ -395,3 +395,6 @@ remind me when i can afford a rabbit upgrade > items.chocolate_factory
 how many crops for carrolyn > items.carrolyn
 what did i buy from the npc > items.npc_history
 shop history > items.npc_history
+how do i do more damage > items.damage
+best damage upgrade for my coins > items.damage
+raise my damage as a whole > items.damage

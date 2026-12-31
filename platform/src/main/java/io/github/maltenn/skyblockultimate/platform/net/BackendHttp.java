@@ -6,16 +6,23 @@ import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.core.data.RetryAfter;
 import io.github.maltenn.skyblockultimate.platform.net.BackendException.Kind;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.net.http.WebSocket;
+import java.net.http.WebSocketHandshakeException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 /**
  * One JSON request at a time to the backend. Blocks, so only on the backend's own thread. The time limit is
@@ -24,6 +31,8 @@ import java.util.concurrent.TimeoutException;
 final class BackendHttp {
     private static final int MAX_BYTES = 4 * 1024 * 1024;
     private static final Duration LONGEST_ASKED = Duration.ofHours(1);
+    /** The close code of a connection that ended without one. */
+    static final int BROKEN = 1006;
 
     /**
      * @param body empty when the answer had none or it was no JSON object; the latter only with an error status
@@ -75,6 +84,124 @@ final class BackendHttp {
             pending.cancel(true);
             throw new BackendException(Kind.AWAY);
         }
+    }
+
+    /** An open WebSocket. Any thread; what it hears comes on a thread of the network. */
+    interface Socket {
+        void send(String text);
+
+        /** Without a goodbye, so that it never waits. */
+        void drop();
+    }
+
+    /** What opening a socket gave: the socket, or the status the server refused it with. */
+    record Opened(Socket socket, Answer refused) {
+    }
+
+    /**
+     * @param heard each whole message
+     * @param closed once at the end, with the close code, or 1006 when the connection just broke
+     */
+    Opened open(String path, String token, Consumer<String> heard, IntConsumer closed) throws BackendException {
+        var ears = new Ears(heard, closed);
+        URI uri = origin.resolve(path);
+        try {
+            uri = new URI(uri.toString().replaceFirst("^http", "ws"));
+            var socket = client.newWebSocketBuilder().connectTimeout(timeout).header("User-Agent", userAgent)
+                    .header("Authorization", "Bearer " + token).buildAsync(uri, ears)
+                    .get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            return new Opened(new Socket() {
+                @Override
+                public void send(String text) {
+                    socket.sendText(text, true).exceptionally(broken -> {
+                        ears.end(BROKEN);
+                        return null;
+                    });
+                }
+
+                @Override
+                public void drop() {
+                    ears.end(BROKEN);
+                    socket.abort();
+                }
+            }, null);
+        } catch (InterruptedException e) {
+            ears.end(BROKEN);
+            Thread.currentThread().interrupt();
+            throw new BackendException(Kind.STOPPED);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof WebSocketHandshakeException refused && refused.getResponse() != null) {
+                var response = refused.getResponse();
+                return new Opened(null, new Answer(response.statusCode(), new JsonObject(),
+                        RetryAfter.read(response.headers(), Instant.now(), LONGEST_ASKED).toSeconds()));
+            }
+            throw new BackendException(Kind.AWAY);
+        } catch (TimeoutException | URISyntaxException | IllegalArgumentException e) {
+            ears.end(BROKEN);
+            throw new BackendException(Kind.AWAY);
+        }
+    }
+
+    /** Puts messages together. After the end, whoever said it, nothing more is told. */
+    private static final class Ears implements WebSocket.Listener {
+        private final Consumer<String> heard;
+        private final IntConsumer closed;
+        private final StringBuilder message = new StringBuilder();
+        private final AtomicBoolean over = new AtomicBoolean();
+
+        Ears(Consumer<String> heard, IntConsumer closed) {
+            this.heard = heard;
+            this.closed = closed;
+        }
+
+        void end(int code) {
+            if (over.compareAndSet(false, true)) {
+                closed.accept(code);
+            }
+        }
+
+        @Override
+        public void onOpen(WebSocket socket) {
+            if (over.get()) {
+                socket.abort(); // it took too long and nobody waits any more
+            } else {
+                socket.request(1);
+            }
+        }
+
+        @Override
+        public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
+            message.append(data);
+            if (message.length() > MAX_BYTES) {
+                end(BROKEN);
+                socket.abort();
+                return null;
+            }
+            if (last && !over.get()) {
+                heard.accept(message.toString());
+            }
+            if (last) {
+                message.setLength(0);
+            }
+            socket.request(1);
+            return null;
+        }
+
+        @Override
+        public CompletionStage<?> onClose(WebSocket socket, int code, String reason) {
+            end(code);
+            return null;
+        }
+
+        @Override
+        public void onError(WebSocket socket, Throwable error) {
+            end(BROKEN);
+        }
+    }
+
+    /** Null when it is no JSON object. */
+    static JsonObject json(String text) {
+        return json(text.getBytes(StandardCharsets.UTF_8));
     }
 
     /** Null when it is no JSON object. */

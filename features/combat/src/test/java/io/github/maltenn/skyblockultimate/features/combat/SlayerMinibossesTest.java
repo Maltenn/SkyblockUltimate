@@ -213,6 +213,20 @@ class SlayerMinibossesTest {
         assertEquals(true, spawns.getFirst().get("own"));
     }
 
+    /** Recording 2026-12-30: the tag stays for 16 ticks at 0 health, and 167 of 184 minibosses were announced twice. */
+    @Test
+    void theTagOfADeadMinibossIsNoNewOne() {
+        quest("Revenant Horror V");
+        spawn("Atoned Champion");
+        read("Atoned Champion", 4);
+        int before = harness.alerts().size();
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(104, Facts.SeenEntity.NAME_TAG, "[Lv271] Atoned Champion 0/1M❤",
+                        4, 67, 0, 0.5, 1.975))));
+        assertEquals(before, harness.alerts().size());
+        assertEquals(1, spawns.size());
+    }
+
     @Test
     void chatAloneAlertsOnceAndLaterBodyDoesNotRepeatIt() {
         quest(QUEST);

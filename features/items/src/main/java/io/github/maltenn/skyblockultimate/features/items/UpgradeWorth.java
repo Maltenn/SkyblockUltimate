@@ -21,10 +21,15 @@ final class UpgradeWorth {
     /**
      * @param percent the gain, weighted by how much it counts for the job: only for comparing
      * @param shown the largest part of it, without that weight
+     * @param stats what it adds, only when judged for one player
      * @param outcome what that part is of, such as {@code damage}; empty when it does nothing
      */
-    record Gain(double percent, double shown, String outcome) {
+    record Gain(double percent, double shown, String outcome, Map<String, Double> stats) {
         static final Gain NONE = new Gain(0, 0, "");
+
+        Gain(double percent, double shown, String outcome) {
+            this(percent, shown, outcome, Map.of());
+        }
 
         /** As players read it, such as {@code +1.2% damage}. */
         String text() {
@@ -41,14 +46,30 @@ final class UpgradeWorth {
     }
 
     private static final String MUST = "must-have";
+    static final String DAMAGE = "damage";
     /** Worn pieces say what they are for by their stats. Without any nobody knows. */
     private static final Set<String> WORN = Set.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "NECKLACE", "CLOAK", "BELT",
             "GLOVES", "BRACELET");
 
-    private record Use(double total, double weight, String outcome) {
+    /** @param total what the stat adds up to: one more point is {@code 100 / total} percent of the outcome */
+    record Use(double total, double weight, String outcome) {
     }
 
-    private record Effect(String stat, double share, double[] levels) {
+    /**
+     * Judges by one player's own stats in place of a finished player's, for one kind of damage and one target.
+     *
+     * @param shares how often an enchantment counts there, where that is not what the table says
+     * @param dungeon whether it is about the Catacombs, where stars and the Catacombs level do more
+     * @param catacombs the player's level, 0 when unknown
+     */
+    record Frame(DamageModel model, Map<String, Double> shares, boolean dungeon, int catacombs) {
+        Frame {
+            shares = Map.copyOf(shares);
+        }
+    }
+
+    /** One line of what a book does. */
+    record Effect(String stat, double share, double[] levels) {
         double at(int level) {
             return level < 1 ? 0 : levels[Math.min(level, levels.length) - 1] * share;
         }
@@ -58,7 +79,7 @@ final class UpgradeWorth {
             "ETHERWARP_CONDUIT", "WITHER_CLOAK", "INK_WAND", "FIRE_FREEZE_STAFF", "RAGNAROCK_AXE", "BOUQUET_OF_LIES",
             "FLOWER_OF_TRUTH", "LEAPING_SWORD", "SILK_EDGE_SWORD", "ZOMBIE_SWORD",
             "ORNATE_ZOMBIE_SWORD", "FLORID_ZOMBIE_SWORD");
-    private static final List<String> COMBAT = List.of("strength", "crit_damage", "health", "defense", "intelligence");
+    static final List<String> COMBAT_STATS = List.of("strength", "crit_damage", "health", "defense", "intelligence");
     /** The Catacombs level of a player with nearly everything, where the player's own is not known. */
     private static final int CATACOMBS = 45;
 
@@ -97,17 +118,31 @@ final class UpgradeWorth {
     private final SkyblockItem item;
     private final String job;
     private final Map<String, Use> uses;
+    /** Whose damage it is, {@code null} for a finished player's of the tables. */
+    private final Frame frame;
     /** Its own stats, read from the lore once somebody asks. */
     private Map<String, Double> own;
 
-    private UpgradeWorth(SkyblockItem item, String job) {
+    private UpgradeWorth(SkyblockItem item, String job, Map<String, Use> uses, Frame frame) {
         this.item = item;
         this.job = job;
-        uses = Data.JOBS.getOrDefault(job, Map.of());
+        this.uses = uses;
+        this.frame = frame;
     }
 
     static UpgradeWorth of(SkyblockItem item, String type) {
-        return new UpgradeWorth(item, job(item, type));
+        String job = job(item, type);
+        return new UpgradeWorth(item, job, Data.JOBS.getOrDefault(job, Map.of()), null);
+    }
+
+    /** The same for one player. Knows nothing about a piece that is not for fighting. */
+    static UpgradeWorth of(SkyblockItem item, String type, Frame frame) {
+        String job = job(item, type);
+        return new UpgradeWorth(item, job, Map.of(), fights(job) ? frame : null);
+    }
+
+    static boolean fights(String job) {
+        return job.equals("damage") || job.equals("mage") || job.equals("tank");
     }
 
     /** What the piece is for. Empty for an accessory, which is for the Accessory Power alone. */
@@ -151,13 +186,20 @@ final class UpgradeWorth {
 
     /** Whether anything can be said about this piece. */
     boolean known() {
-        return !uses.isEmpty();
+        return frame != null || !uses.isEmpty();
     }
 
     Gain stats(Map<String, Double> more) {
+        if (frame != null) return own(more);
         var sum = new Sum();
         for (var stat : more.entrySet()) sum.add(stat.getKey(), stat.getValue());
         return sum.gain();
+    }
+
+    /** Exact for this player, caps and all. */
+    private Gain own(Map<String, Double> more) {
+        double percent = frame.model().gain(more);
+        return percent <= 0 ? Gain.NONE : new Gain(percent, percent, DAMAGE, Map.copyOf(more));
     }
 
     /** Adds up what several stats do, by what they are of. This runs for every line of a tooltip: no maps. */
@@ -169,7 +211,7 @@ final class UpgradeWorth {
 
         void add(String stat, double amount) {
             if (stat.equals("combat")) {
-                for (String each : COMBAT) {
+                for (String each : COMBAT_STATS) {
                     Use use = uses.get(each);
                     if (use != null) add(use, use.total() * amount / 100);
                 }
@@ -258,6 +300,11 @@ final class UpgradeWorth {
 
     /** Several of the same. */
     Gain times(Gain one, double count) {
+        if (frame != null) {
+            var more = new HashMap<String, Double>();
+            one.stats().forEach((stat, amount) -> more.put(stat, amount * count));
+            return own(more);
+        }
         return new Gain(one.percent() * count, one.shown() * count, one.outcome());
     }
 
@@ -267,6 +314,7 @@ final class UpgradeWorth {
     }
 
     Gain stat(String stat, double amount) {
+        if (frame != null) return own(Map.of(stat, amount));
         var sum = new Sum();
         sum.add(stat, amount);
         return sum.gain();
@@ -276,9 +324,29 @@ final class UpgradeWorth {
     Optional<Gain> book(String id, int from, int to) {
         var effects = Data.BOOKS.get(id);
         if (effects == null || !known()) return Optional.empty();
+        if (frame != null) {
+            // Its bonus is on fish, not on hits.
+            if (id.equals("ultimate_bobbin_time")) return Optional.of(Gain.NONE);
+            var more = new HashMap<String, Double>();
+            for (Effect effect : effects) {
+                more.merge(effect.stat(), counted(effect, id, to, frame.shares()) - counted(effect, id, from, frame.shares()),
+                        Double::sum);
+            }
+            return Optional.of(own(more));
+        }
         var sum = new Sum();
         for (Effect effect : effects) sum.add(effect.stat(), effect.at(to) - effect.at(from));
         return Optional.of(sum.gain());
+    }
+
+    /** What a level gives where a target says how often it counts. */
+    static double counted(Effect effect, String id, int level, Map<String, Double> shares) {
+        Double share = shares.get(id);
+        return share == null ? effect.at(level) : effect.at(level) / effect.share() * share;
+    }
+
+    static List<Effect> effects(String id) {
+        return Data.BOOKS.getOrDefault(id, List.of());
     }
 
     static Set<String> books() {
@@ -321,7 +389,7 @@ final class UpgradeWorth {
     }
 
     Gain reforge(Optional<Reforge> from, Reforge to, int catacombs) {
-        int level = catacombs > 0 ? catacombs : CATACOMBS;
+        int level = catacombs > 0 ? catacombs : frame != null ? frame.catacombs() : CATACOMBS;
         var more = reforge(to, rarity(), level);
         from.ifPresent(old -> reforge(old, rarity(), level).forEach((stat, amount) -> more.merge(stat, -amount, Double::sum)));
         return stats(more);
@@ -354,6 +422,11 @@ final class UpgradeWorth {
                     - gemAmount(gem.type(), gem.quality(), now)), Double::sum);
         });
         return Optional.of(stats(more));
+    }
+
+    /** What a star gives in percent of the piece's own stats. A dungeon item gets two outside of the Catacombs. */
+    double star(double inside) {
+        return frame != null && !frame.dungeon() ? Math.min(2, inside) : inside;
     }
 
     /** More of what the piece has of its own, as a star gives. Empty when its stats are not known. */

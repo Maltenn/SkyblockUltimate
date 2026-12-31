@@ -379,7 +379,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && !java.nio.file.Files.exists(AtomicFiles.backupOf(hudFile)),
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         kernel.services().register(io.github.maltenn.skyblockultimate.api.online.Cosmetics.class, online.backend());
-        kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.backend());
+        kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.parties());
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
@@ -727,7 +727,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 OwnChat::mod, kernel.settings(), () -> {
                     OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
-                }));
+                }, kernel.features()::refresh));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
@@ -903,7 +903,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
         modules.add(ChatCopy.module());
         modules.add(CursorKeeper.module());
-        modules.add(OnlineFeatures.module(online::backend));
+        modules.add(OnlineFeatures.module(online::backend, online::parties));
         FabricLoader loader = FabricLoader.getInstance();
         var environment = new UpdateNotifier.Environment(
                 loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),

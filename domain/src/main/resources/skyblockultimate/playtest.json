@@ -3300,6 +3300,32 @@
           "optional": false
         },
         {
+          "id": "more_damage",
+          "title": "More damage",
+          "where": "Anywhere",
+          "todo": [
+            "Open the Attribute Menu, Accessory Bag and /pets, every page",
+            "Open /equipment with nothing in your hand",
+            "Hold your weapon, type /sbu damage",
+            "Compare Counted with to your stats",
+            "Click the fight at the top, pick another",
+            "Click three lines and read the side"
+          ],
+          "judge": [
+            "Counted with is close to your own stats",
+            "The first lines are what you would buy next",
+            "Nothing you own already is in the list",
+            "The fight changes the order"
+          ],
+          "features": [
+            "item-modified-mark"
+          ],
+          "enable": [
+            "items.damage"
+          ],
+          "optional": true
+        },
+        {
           "id": "accessory_power_page",
           "title": "Accessory Power page",
           "where": "Anywhere, /accessorybag",

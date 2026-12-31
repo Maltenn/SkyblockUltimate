@@ -94,6 +94,40 @@ class RareDropsTest {
         assertTrue(game.hovers().getLast().contains("Lifetime 1"));
     }
 
+    private long heard(String drop) {
+        long before = game.alerts().stream().filter(line -> line.startsWith("sound")).count();
+        chat(drop);
+        return game.alerts().stream().filter(line -> line.startsWith("sound")).count() - before;
+    }
+
+    /** Marc's recording 2026-12-30: 96 notices for two cheap drops in 85 minutes of Revenant Horror. */
+    @Test
+    void aCheapDropOfAGrindIsNewsOnce() {
+        game.prices().name("FOUL_FLESH", "Foul Flesh").lowestBin("FOUL_FLESH", 20_000)
+                .name("DEAR_FLESH", "Dear Flesh").lowestBin("DEAR_FLESH", 900_000);
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        now = now.plusSeconds(60);
+        assertEquals(0, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        assertEquals(2, drops.size(), "rules and the log still count it");
+        assertEquals(1, heard("VERY RARE DROP! Dear Flesh"));
+        assertEquals(1, heard("VERY RARE DROP! Dear Flesh"), "worth a word every time");
+        assertEquals(1, heard("VERY RARE DROP! Odd Flesh"));
+        assertEquals(1, heard("VERY RARE DROP! Odd Flesh"), "without a price nobody knows");
+        now = now.plusSeconds(16 * 60);
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        settings.set(ALWAYS, "Foul Flesh");
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        settings.set(ALWAYS, "");
+        settings.set(DROP_LEVEL, "rare");
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"));
+        settings.set(DROP_LEVEL, "very_rare");
+        settings.set(LINE, true);
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"), "a player who set the alert up gets it");
+        settings.set(LINE, false);
+        settings.set(TITLE_TEXT, "Got {name}");
+        assertEquals(1, heard("VERY RARE DROP! (2x Foul Flesh)"), "own words too");
+    }
+
     @Test
     void lootshareWindow() {
         settings.set(LINE, true);

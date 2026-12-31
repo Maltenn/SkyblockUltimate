@@ -1,5 +1,6 @@
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
+import { LOBBY } from '../src/activities.js';
 import { cleanNote } from '../src/filter.js';
 import { housekeeping } from '../src/app.js';
 import { admin, call, env, player, setDiscord, gateway, setHost, signIn } from './helpers.js';
@@ -140,7 +141,7 @@ describe('party finder', () => {
   it('expires listings with the alarm', async () => {
     const token = await signIn(player());
     const { listing } = (await call('POST', '/v1/party/garden/listings', { token, body: listingBody() })).body;
-    const stub = env.LOBBIES.get(env.LOBBIES.idFromName('garden'));
+    const stub = env.LOBBIES.get(env.LOBBIES.idFromName(LOBBY));
     await runInDurableObject(stub, (_obj, state) => {
       state.storage.sql.exec('UPDATE listings SET expires = 1 WHERE id = ?', listing.id);
     });

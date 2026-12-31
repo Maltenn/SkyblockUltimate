@@ -75,12 +75,13 @@ class GummyTest {
         hit(1);
         seconds.set(0L);
         hit(2);
+        game.accept(new Facts.Chat(GameText.of("SLAYER QUEST COMPLETE!"), false));
         game.accept(new Facts.Chat(GameText.of("SLAYER QUEST STARTED!"), false));
-        hit(3);
+        hit(2); // Marc's recording 2026-12-30: 178 bosses, 178 times the same line
         game.accept(new Facts.Chat(GameText.of("SLAYER QUEST COMPLETE!"), false));
         seconds.set(1L);
         seconds.set(0L);
-        hit(3);
+        hit(2);
     }
 
     @Test

@@ -2516,6 +2516,7 @@ your last ten gains), the next level and session XP. On reaching the goal one sm
 | `skill.level` | Hypixel's level of the skill trained last |
 | `skill.hunting.level` | Your Hunting level, the same way. [Attribute levels](foraging.md#attribute-levels-foragingattributes) use it |
 | `skill.mining.level` | Your Mining level, whatever you trained last; absent until known. The [reforge helper](prices.md) uses it |
+| `skill.combat.level`, `skill.foraging.level`, `skill.enchanting.level`, `skill.alchemy.level`, `skill.fishing.level` | The same for these skills. [More damage](prices.md#more-damage-itemsdamage) uses them |
 | `skill.goal_level`, `skill.goal_xp_left` | The goal and the XP to it, absent without one |
 | `skill.goal_seconds`, `skill.goal_actions_left` | Time and actions left |
 
@@ -3139,7 +3140,9 @@ All settings below start with `everyday.chat_alerts.`. Set `drops` to `off`, `ra
 `very_rare` (default) or `crazy_rare`. Pets have their own `pets` switch (on).
 `always` and `never` take comma-separated exact item names, ignoring case. Both start
 empty. With the feature off, the Collection log and Diana still count every drop.
-A name on both lists stays silent. These settings gate the title, sound and
+A name on both lists stays silent. With `very_rare`, a VERY RARE item that also
+dropped in the last 15 minutes and is known to be worth under 500,000 coins stays silent: a slayer grind gave a notice
+and a sound every minute. `rare`, `always`, pets, dyes and CRAZY RARE or higher are not held back. Nothing is held back with `line` on or your own `title_text`. These settings gate the title, sound and
 local line together. Rules still receive every drop.
 
 - `title_text` defaults to `{name}{doubled_text}`. The title lasts three seconds. Pets and CRAZY RARE

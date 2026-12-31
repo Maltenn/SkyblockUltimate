@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.GearFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
@@ -64,6 +65,7 @@ public final class ItemCatalog {
     final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
+    final Map<String, GearFacts> gear;
     final Map<String, String> previous;
     final List<MuseumEntry> memberships;
     final Map<String, MuseumEntry> museum;
@@ -100,6 +102,7 @@ public final class ItemCatalog {
         }
         museum = Map.copyOf(index);
         facts = Map.copyOf(upgrades.facts);
+        gear = Map.copyOf(upgrades.gear);
         previous = Map.copyOf(upgrades.previous);
         this.skipped = skipped + upgrades.skipped;
     }
@@ -192,6 +195,7 @@ public final class ItemCatalog {
         final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
+        final Map<String, GearFacts> gear = new HashMap<>();
         final Map<String, String> previous = new HashMap<>();
         int skipped;
 
@@ -331,6 +335,7 @@ public final class ItemCatalog {
                         Optional.ofNullable(string(item, "origin")), bool(item, "rift_transferrable"),
                         Optional.ofNullable(string(item, "can_recombobulate")).map(Boolean::valueOf))));
             }
+            GearList.read(key, item, needs.getOrDefault(key, List.of())).ifPresent(known -> gear.put(key, known));
             JsonElement levels = item.get("upgrade_costs");
             if (levels != null && levels.isJsonArray()) {
                 List<List<UpgradeCost>> rows = new ArrayList<>();

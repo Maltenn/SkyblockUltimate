@@ -1,0 +1,228 @@
+# Pets that raise damage, at their top level: pet, rarity, stats, perks, bound to its owner, what is not counted.
+# Built by tools/pets/build_damage_pets.py.
+# Stats from constants/petnums.json, NotEnoughUpdates-REPO ac01500ee3e51691b5de136768edfd2aa11437b4 (MIT, see damage_pets.LICENSE.txt).
+LION	COMMON	ferocity=5,strength=50	damage=3,strength=3	-	-
+LION	UNCOMMON	ferocity=5,strength=50	damage=5,strength=5	-	-
+LION	RARE	ferocity=5,strength=50	damage=10,strength=10	-	-
+LION	EPIC	ferocity=5,strength=50	damage=15,strength=15	-	-
+LION	LEGENDARY	ferocity=5,strength=50	damage=20,strength=20	-	150% more damage to mobs that hit you
+TIGER	COMMON	crit_chance=5,crit_damage=50,ferocity=25,strength=15	ferocity=2.5	-	-
+TIGER	UNCOMMON	crit_chance=5,crit_damage=50,ferocity=25,strength=15	ferocity=5	-	-
+TIGER	RARE	crit_chance=5,crit_damage=50,ferocity=25,strength=15	ferocity=5	-	-
+TIGER	EPIC	crit_chance=5,crit_damage=50,ferocity=25,strength=15	ferocity=7.5	-	-
+TIGER	LEGENDARY	crit_chance=5,crit_damage=50,ferocity=25,strength=15	ferocity=7.5,any@boss=100	-	-
+ENDER_DRAGON	EPIC	crit_chance=10,crit_damage=50,strength=50	any@ender=200,damage#ASPECT_OF_THE_DRAGON=50,strength#ASPECT_OF_THE_DRAGON=30	-	-
+ENDER_DRAGON	LEGENDARY	crit_chance=10,crit_damage=50,strength=50	any@ender=200,combat=10,damage#ASPECT_OF_THE_DRAGON=50,strength#ASPECT_OF_THE_DRAGON=30	-	-
+GOLDEN_DRAGON	LEGENDARY	attack_speed=50,strength=50	bank=0.25	-	Strength for your Gold collection, up to 5% Strength for Magic Find
+SKELETON	COMMON	crit_chance=15,crit_damage=30	arrows=15,arrows@dungeon=15	-	-
+SKELETON	UNCOMMON	crit_chance=15,crit_damage=30	arrows=20,arrows@dungeon=20	-	-
+SKELETON	RARE	crit_chance=15,crit_damage=30	arrows=35,arrows@dungeon=35	-	-
+SKELETON	EPIC	crit_chance=15,crit_damage=30	arrows=50,arrows@dungeon=50	-	-
+SKELETON	LEGENDARY	crit_chance=15,crit_damage=30	arrows=75,arrows@dungeon=75,arrow_strength=30	-	the arrows it shoots itself
+ZOMBIE	COMMON	crit_damage=30	-	-	-
+ZOMBIE	UNCOMMON	crit_damage=30	-	-	-
+ZOMBIE	RARE	crit_damage=30	any@undead=150	-	-
+ZOMBIE	EPIC	crit_damage=30	any@undead=150	-	-
+ZOMBIE	LEGENDARY	crit_damage=30	any@undead=150	-	25% better undead armor
+SPIDER	COMMON	crit_chance=10,strength=50	any@arthropod=100	-	-
+SPIDER	UNCOMMON	crit_chance=10,strength=50	any@arthropod=125	-	-
+SPIDER	RARE	crit_chance=10,strength=50	any@arthropod=150	-	-
+SPIDER	EPIC	crit_chance=10,strength=50	any@arthropod=150	-	-
+SPIDER	LEGENDARY	crit_chance=10,strength=50	any@arthropod=150	-	-
+SPIDER	MYTHIC	crit_chance=10,strength=50	any@arthropod=150	-	up to 60 Strength while mobs die
+BLAZE	COMMON	intelligence=100	combat@infernal=5	-	-
+BLAZE	UNCOMMON	intelligence=100	combat@infernal=7	-	-
+BLAZE	RARE	intelligence=100	combat@infernal=7	-	40% better Blaze Armor
+BLAZE	EPIC	intelligence=100	combat@infernal=10	-	40% better Blaze Armor
+BLAZE	LEGENDARY	intelligence=100	combat@infernal=10	-	40% better Blaze Armor, double Hot Potato Books
+GRIFFIN	COMMON	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	-	-	better Diana mobs with a higher rarity
+GRIFFIN	UNCOMMON	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	-	-	better Diana mobs with a higher rarity
+GRIFFIN	RARE	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	strength_percent=10	-	better Diana mobs with a higher rarity
+GRIFFIN	EPIC	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	strength_percent=15	-	better Diana mobs with a higher rarity
+GRIFFIN	LEGENDARY	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	strength_percent=15	-	better Diana mobs with a higher rarity
+GRIFFIN	MYTHIC	attack_speed=25,crit_chance=10,crit_damage=50,strength=50	strength_percent=15	-	better Diana mobs with a higher rarity
+WITHER_SKELETON	COMMON	crit_chance=5,crit_damage=25,intelligence=25,strength=25	-	-	-
+WITHER_SKELETON	UNCOMMON	crit_chance=5,crit_damage=25,intelligence=25,strength=25	-	-	-
+WITHER_SKELETON	RARE	crit_chance=5,crit_damage=25,intelligence=25,strength=25	any@wither=100	-	-
+WITHER_SKELETON	EPIC	crit_chance=5,crit_damage=25,intelligence=25,strength=25	any@wither=125	-	-
+WITHER_SKELETON	LEGENDARY	crit_chance=5,crit_damage=25,intelligence=25,strength=25	any@wither=100	-	its wither effect
+PIGMAN	COMMON	ferocity=5,strength=50	-	-	-
+PIGMAN	UNCOMMON	ferocity=5,strength=50	-	-	-
+PIGMAN	RARE	ferocity=5,strength=50	damage#PIGMAN_SWORD=30,strength#PIGMAN_SWORD=15	-	-
+PIGMAN	EPIC	ferocity=5,strength=50	damage#PIGMAN_SWORD=40,strength#PIGMAN_SWORD=25	-	-
+PIGMAN	LEGENDARY	ferocity=5,strength=50	any=50,damage#PIGMAN_SWORD=40,strength#PIGMAN_SWORD=25	-	-
+MAGMA_CUBE	COMMON	strength=20	-	-	-
+MAGMA_CUBE	UNCOMMON	strength=20	-	-	-
+MAGMA_CUBE	RARE	strength=20	any@cubic=20	-	-
+MAGMA_CUBE	EPIC	strength=20	any@cubic=25	-	-
+MAGMA_CUBE	LEGENDARY	strength=20	any@cubic=25	-	50% better Rekindled Ember Armor
+BABY_YETI	COMMON	strength=50	damage#YETI_SWORD=50,intelligence#YETI_SWORD=50	-	-
+BABY_YETI	UNCOMMON	strength=50	damage#YETI_SWORD=75,intelligence#YETI_SWORD=75	-	-
+BABY_YETI	RARE	strength=50	damage#YETI_SWORD=75,intelligence#YETI_SWORD=75	-	more stats on Jerry's Workshop
+BABY_YETI	EPIC	strength=75	damage#YETI_SWORD=100,intelligence#YETI_SWORD=100	-	more stats on Jerry's Workshop
+BABY_YETI	LEGENDARY	strength=75	damage#YETI_SWORD=100,intelligence#YETI_SWORD=100	-	more stats on Jerry's Workshop
+BABY_YETI	MYTHIC	strength=75	damage#YETI_SWORD=100,intelligence#YETI_SWORD=100	-	more stats on Jerry's Workshop
+ANKYLOSAURUS	LEGENDARY	-	-	-	half your Defense as Strength, up to 500, damage around you
+BEE	COMMON	intelligence=50,strength=30	-	-	Strength for players nearby
+BEE	UNCOMMON	intelligence=50,strength=30	-	-	Strength for players nearby
+BEE	RARE	intelligence=50,strength=30	-	-	Strength for players nearby
+BEE	EPIC	intelligence=50,strength=30	-	-	Strength for players nearby
+BEE	LEGENDARY	intelligence=50,strength=30	-	-	Strength for players nearby
+BEE	MYTHIC	intelligence=50,strength=30	-	-	Strength for players nearby
+BINGO	COMMON	strength=25	-	-	-
+BINGO	UNCOMMON	strength=25	-	-	-
+BINGO	RARE	strength=35	-	-	-
+BINGO	EPIC	strength=35	-	-	-
+BINGO	LEGENDARY	strength=35	-	-	-
+BINGO	MYTHIC	strength=35	-	-	Strength for Bingo goals
+BLACK_CAT	LEGENDARY	attack_speed=40	-	-	-
+BLACK_CAT	MYTHIC	attack_speed=40	-	-	-
+CROW	COMMON	ability_damage=20,intelligence=150	-	-	-
+CROW	UNCOMMON	ability_damage=20,intelligence=150	-	-	-
+CROW	RARE	ability_damage=20,intelligence=150	-	-	-
+CROW	EPIC	ability_damage=20,intelligence=150	-	-	-
+CROW	LEGENDARY	ability_damage=20,intelligence=150	-	-	-
+DROPLET_WISP	UNCOMMON	-	damage=10	-	-
+EERIE	COMMON	intelligence=50	-	bound	-
+EERIE	RARE	intelligence=50	-	bound	more damage to spooky mobs
+EERIE	LEGENDARY	intelligence=50	-	bound	more damage to spooky mobs
+ELEPHANT	COMMON	intelligence=75	-	-	-
+ELEPHANT	UNCOMMON	intelligence=75	-	-	-
+ELEPHANT	RARE	intelligence=75	-	-	-
+ELEPHANT	EPIC	intelligence=75	-	-	-
+ELEPHANT	LEGENDARY	intelligence=75	-	-	-
+ELEPHANT	MYTHIC	intelligence=75	-	-	-
+ENDERMAN	COMMON	crit_damage=75	-	-	-
+ENDERMAN	UNCOMMON	crit_damage=75	-	-	-
+ENDERMAN	RARE	crit_damage=75	-	-	40 to 50 Damage after a teleport
+ENDERMAN	EPIC	crit_damage=75	-	-	40 to 50 Damage after a teleport
+ENDERMAN	LEGENDARY	crit_damage=75	-	-	40 to 50 Damage after a teleport
+ENDERMAN	MYTHIC	crit_damage=75	-	-	40 to 50 Damage after a teleport
+ENDERMITE	COMMON	intelligence=150	-	-	-
+ENDERMITE	UNCOMMON	intelligence=150	-	-	-
+ENDERMITE	RARE	intelligence=150	-	-	-
+ENDERMITE	EPIC	intelligence=150	-	-	-
+ENDERMITE	LEGENDARY	intelligence=150	-	-	-
+ENDERMITE	MYTHIC	intelligence=150	-	-	-
+FLYING_FISH	COMMON	strength=50	-	-	-
+FLYING_FISH	UNCOMMON	strength=50	-	-	-
+FLYING_FISH	RARE	strength=50	-	-	100 Strength near water
+FLYING_FISH	EPIC	strength=50	-	-	100 Strength near water
+FLYING_FISH	LEGENDARY	strength=50	-	-	100 Strength near water
+FLYING_FISH	MYTHIC	strength=50	-	-	100 Strength near water
+FROST_WISP	RARE	intelligence=50	damage=15	-	-
+GHOUL	COMMON	ferocity=5,intelligence=75	-	-	-
+GHOUL	UNCOMMON	ferocity=5,intelligence=75	-	-	-
+GHOUL	RARE	ferocity=5,intelligence=75	-	-	-
+GHOUL	EPIC	ferocity=5,intelligence=75	-	-	-
+GHOUL	LEGENDARY	ferocity=5,intelligence=75	-	-	-
+GIRAFFE	COMMON	crit_chance=5	-	-	-
+GIRAFFE	UNCOMMON	crit_chance=5	-	-	-
+GIRAFFE	RARE	crit_chance=5	-	-	more with a longer Swing Range
+GIRAFFE	EPIC	crit_chance=5	-	-	more with a longer Swing Range
+GIRAFFE	LEGENDARY	crit_chance=5	-	-	100% more melee damage from over 3 blocks away, more with a longer Swing Range
+GLACIAL_WISP	EPIC	intelligence=125	damage=20	-	-
+GOLEM	COMMON	strength=50	-	-	double stats on mining islands
+GOLEM	UNCOMMON	strength=50	-	-	double stats on mining islands
+GOLEM	RARE	strength=50	-	-	double stats on mining islands
+GOLEM	EPIC	strength=50	-	-	double stats on mining islands
+GOLEM	LEGENDARY	strength=50	-	-	double stats on mining islands
+GRANDMA_WOLF	COMMON	strength=25	-	bound	-
+GRANDMA_WOLF	UNCOMMON	strength=25	-	bound	-
+GRANDMA_WOLF	RARE	strength=25	-	bound	-
+GRANDMA_WOLF	EPIC	strength=25	-	bound	-
+GRANDMA_WOLF	LEGENDARY	strength=25	-	bound	-
+GUARDIAN	COMMON	intelligence=100	-	-	its laser
+GUARDIAN	UNCOMMON	intelligence=100	-	-	its laser
+GUARDIAN	RARE	intelligence=100	-	-	its laser
+GUARDIAN	EPIC	intelligence=100	-	-	its laser
+GUARDIAN	LEGENDARY	intelligence=100	-	-	its laser
+GUARDIAN	MYTHIC	intelligence=100	-	-	its laser
+HORSE	COMMON	intelligence=50	-	-	-
+HORSE	UNCOMMON	intelligence=50	-	-	-
+HORSE	RARE	intelligence=50	-	-	up to 100 Strength while you kill
+HORSE	EPIC	intelligence=50	-	-	up to 100 Strength while you kill
+HORSE	LEGENDARY	intelligence=50	-	-	up to 100 Strength while you kill
+HOUND	COMMON	attack_speed=25,ferocity=5,strength=40	-	-	-
+HOUND	UNCOMMON	attack_speed=25,ferocity=5,strength=40	-	-	-
+HOUND	RARE	attack_speed=25,ferocity=5,strength=40	-	-	-
+HOUND	EPIC	attack_speed=25,ferocity=5,strength=40	-	-	-
+HOUND	LEGENDARY	attack_speed=25,ferocity=5,strength=40	-	-	-
+JADE_DRAGON	LEGENDARY	strength=100	-	-	-
+KUUDRA	COMMON	strength=40	-	bound	-
+KUUDRA	UNCOMMON	strength=40	-	bound	-
+KUUDRA	RARE	strength=40	-	bound	-
+KUUDRA	EPIC	strength=40	-	bound	-
+KUUDRA	LEGENDARY	strength=40	-	bound	-
+MAMMOTH	LEGENDARY	-	-	-	10% more stats in the Mineshafts
+MEGALODON	COMMON	ferocity=10,strength=75	-	-	double stats in the Fishing Festival
+MEGALODON	UNCOMMON	ferocity=10,strength=75	-	-	double stats in the Fishing Festival
+MEGALODON	RARE	ferocity=10,strength=75	-	-	double stats in the Fishing Festival
+MEGALODON	EPIC	ferocity=10,strength=75	-	-	double stats in the Fishing Festival
+MEGALODON	LEGENDARY	ferocity=10,strength=75	-	-	double stats in the Fishing Festival
+MITHRIL_GOLEM	RARE	-	-	-	more stats on mining islands
+MITHRIL_GOLEM	EPIC	-	-	-	more stats on mining islands
+MITHRIL_GOLEM	LEGENDARY	-	-	-	more stats on mining islands
+MITHRIL_GOLEM	MYTHIC	-	-	-	more stats on mining islands
+MOLE	LEGENDARY	intelligence=100	-	-	-
+MONKEY	COMMON	intelligence=50	-	-	-
+MONKEY	UNCOMMON	intelligence=50	-	-	-
+MONKEY	RARE	intelligence=50	-	-	-
+MONKEY	EPIC	intelligence=50	-	-	-
+MONKEY	LEGENDARY	intelligence=50	-	-	-
+OCELOT	COMMON	ferocity=10	-	-	-
+OCELOT	UNCOMMON	ferocity=10	-	-	-
+OCELOT	RARE	ferocity=10	-	-	-
+OCELOT	EPIC	ferocity=10	-	-	-
+OCELOT	LEGENDARY	ferocity=10	-	-	-
+PARROT	EPIC	crit_damage=10,intelligence=100	-	-	-
+PARROT	LEGENDARY	crit_damage=10,intelligence=100	-	-	30 Strength for players nearby
+PHOENIX	SPECIAL	intelligence=150,strength=60	-	-	its fire on every fourth hit
+PHOENIX	VERY_SPECIAL	intelligence=150,strength=60	-	-	its fire on every fourth hit
+RAT	LEGENDARY	crit_damage=25,strength=60	-	-	-
+RAT	MYTHIC	crit_damage=25,strength=60	-	-	-
+ROCK	LEGENDARY	-	-	-	1.3 times the damage while you sit on it
+SHEEP	COMMON	ability_damage=20,intelligence=100	-	-	-
+SHEEP	UNCOMMON	ability_damage=20,intelligence=100	-	-	-
+SHEEP	RARE	ability_damage=20,intelligence=100	-	-	-
+SHEEP	EPIC	ability_damage=20,intelligence=100	-	-	-
+SHEEP	LEGENDARY	ability_damage=20,intelligence=100	-	-	-
+SKELETON_HORSE	LEGENDARY	intelligence=75	-	-	up to 200 Strength and 20 Attack Speed while you kill
+SLUG	COMMON	intelligence=25	-	-	-
+SLUG	UNCOMMON	intelligence=25	-	-	-
+SLUG	RARE	intelligence=25	-	-	-
+SLUG	EPIC	intelligence=25	-	-	-
+SLUG	LEGENDARY	intelligence=25	-	-	-
+SNAIL	COMMON	intelligence=100	-	-	-
+SNAIL	UNCOMMON	intelligence=100	-	-	-
+SNAIL	RARE	intelligence=100	-	-	-
+SNAIL	EPIC	intelligence=100	-	-	-
+SNAIL	LEGENDARY	intelligence=100	-	-	-
+SNOWMAN	LEGENDARY	crit_damage=25,strength=25	damage=25	-	its snowballs
+SNOWMAN	MYTHIC	crit_damage=25,strength=25	damage=25	-	its snowballs
+SPINOSAURUS	LEGENDARY	-	-	-	more stats in any weather
+SPIRIT	EPIC	intelligence=100	-	-	-
+SPIRIT	LEGENDARY	intelligence=100	-	-	-
+SQUID	COMMON	intelligence=50	-	-	-
+SQUID	UNCOMMON	intelligence=50	-	-	-
+SQUID	RARE	intelligence=50	-	-	-
+SQUID	EPIC	intelligence=50	-	-	-
+SQUID	LEGENDARY	intelligence=50	-	-	-
+SUBZERO_WISP	LEGENDARY	intelligence=250	damage=25	-	-
+TARANTULA	COMMON	crit_chance=10,crit_damage=30,strength=10	-	-	-
+TARANTULA	UNCOMMON	crit_chance=10,crit_damage=30,strength=10	-	-	-
+TARANTULA	RARE	crit_chance=10,crit_damage=30,strength=10	-	-	-
+TARANTULA	EPIC	crit_chance=10,crit_damage=30,strength=10	-	-	-
+TARANTULA	LEGENDARY	crit_chance=10,crit_damage=30,strength=10	-	-	-
+TARANTULA	MYTHIC	crit_chance=10,crit_damage=30,strength=10	-	-	up to 60 Strength while mobs die
+TYRANNOSAURUS	LEGENDARY	crit_chance=5,ferocity=25,strength=75	-	-	100% more damage right beside a mob, double stats from its pet item
+WITCH	COMMON	intelligence=100	-	-	-
+WITCH	UNCOMMON	intelligence=100	-	-	-
+WITCH	RARE	intelligence=100	-	-	-
+WITCH	EPIC	intelligence=100	-	-	-
+WITCH	LEGENDARY	intelligence=100	-	-	-
+WOLF	COMMON	crit_damage=10	-	-	-
+WOLF	UNCOMMON	crit_damage=10	-	-	-
+WOLF	RARE	crit_damage=10	-	-	Crit Damage for wolves around you
+WOLF	EPIC	crit_damage=10	-	-	Crit Damage for wolves around you
+WOLF	LEGENDARY	crit_damage=10	-	-	Crit Damage for wolves around you
