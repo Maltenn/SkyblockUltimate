@@ -258,7 +258,7 @@ public final class HotmCost implements Feature {
             rows.add(Ui.row("You can afford", affords.equals("1") ? "1 level" : affords + " levels", Tone.SUCCESS));
         }
         if (!plan.mismatch().isEmpty()) {
-            rows.add(Ui.hint("Not the price we know · the rest is an estimate"));
+            rows.add(Ui.hint("The game asks another price · the rest is an estimate"));
         } else if (!plan.known() && HotmCosts.RULES.containsKey(plan.name())) {
             rows.add(Ui.hint("Level not known yet"));
         }

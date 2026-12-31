@@ -230,6 +230,25 @@ class DockTest {
         assertTrue(at(A).x() > 200, () -> "" + at(A));
     }
 
+    /** A new drop's door leaves most of a small screen free, and keeps the size the player gave it. */
+    @Test
+    void aDoorIsSmallerOnASmallScreen() {
+        float[][] screens = {{640, 360, 3, 1}, {480, 270, 4, 0.75f}, {426, 240, 3, 2 / 3f}, {426, 240, 6, 4 / 6f}};
+        for (float[] at : screens) {
+            start(null);
+            space = new HudSpace(at[0], at[1], at[2], 1);
+            content.put(A, new Element.Reveal(Element.Reveal.Scene.DOOR, "HYPERION", "Hyperion", "Necron", 0xFFAA00, 0));
+            hud.add(HudWidget.builder(A.value()).show(Show.ALWAYS)
+                    .placement(new Placement(Placement.Target.SCREEN, Anchor.TOP_CENTER, Anchor.TOP_CENTER, 0, 8, 1))
+                    .content(v -> content.get(A)).build());
+            frame();
+            assertEquals(Element.Reveal.HEIGHT * at[3], at(A).height(), 0.01f, at[1] + " at " + at[2]);
+        }
+        layout.put(null, A, WidgetLayout.byDefault(new Placement(Placement.Target.SCREEN, Anchor.TOP_CENTER, Anchor.TOP_CENTER, 0, 8, 1)).withSize(1));
+        frame();
+        assertEquals(Element.Reveal.HEIGHT, at(A).height(), 0.01f);
+    }
+
     /** With no room to open where it is, a card the pointer opens still never jumps away from the pointer. */
     @Test
     void aCardOpensUnderThePointer() {
