@@ -37,6 +37,9 @@ final class DianaLootBook {
         }
     }
 
+    /** Before ten minutes one Chimera would be shown as six or more an hour. */
+    static final long ENOUGH = 600_000;
+
     Summary summary(Function<String, OptionalDouble> prices, boolean includeCrown) {
         double profit = coins + (includeCrown ? crown : 0);
         long unknown = 0;
@@ -52,7 +55,7 @@ final class DianaLootBook {
             rows.add(new Row(id, count, shared, price.isEmpty() ? -1 : Math.round(value)));
         }
         rows.sort(Comparator.comparingLong(Row::value).reversed());
-        return new Summary(Math.round(profit), millis == 0 ? 0 : Math.round(profit * 3600000 / millis),
+        return new Summary(Math.round(profit), millis < ENOUGH ? 0 : Math.round(profit * 3600000 / millis),
                 burrows == 0 ? 0 : Math.round(profit / burrows), unknown, List.copyOf(rows));
     }
 

@@ -269,7 +269,10 @@ class CustomProfitTest {
         assertEquals(6, coins("coins"));
         now = now.plusSeconds(30);
         game.ticks(20);
-        assertEquals(720, coins("per_hour"));
+        assertEquals(0, coins("per_hour"), "half a minute says nothing about an hour");
+        now = now.plusSeconds(30);
+        game.ticks(20);
+        assertEquals(360, coins("per_hour"));
         run("reset Mine");
         assertEquals(6, coins("total"));
         assertEquals(0, coins("coins"));

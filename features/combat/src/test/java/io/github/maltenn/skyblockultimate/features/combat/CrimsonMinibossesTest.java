@@ -91,6 +91,21 @@ class CrimsonMinibossesTest {
         return values.get(Id.of("crimson_miniboss." + suffix)).orElse(null);
     }
 
+    /** The tag stays about a second after the body, first with the old health and then with none. */
+    @Test
+    void theTagOfTheDeadOneIsNotANewBoss() {
+        read("Bladesoul", 2);
+        assertEquals("alive", value("bladesoul_state"));
+        chat(DOWN);
+        for (String health : List.of("50M", "0")) {
+            game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new Facts.SeenEntity(101, Facts.SeenEntity.NAME_TAG,
+                    "[Lv500] ☠ Bladesoul " + health + "/50M❤", 2, 66.5, 0, 0.1, 0.1))));
+            assertEquals("waiting", value("bladesoul_state"), health);
+        }
+        assertEquals(1, spawned.size());
+        assertEquals(300L, value("bladesoul_seconds"));
+    }
+
     @Test
     void fullCycle() {
         chat(DOWN);

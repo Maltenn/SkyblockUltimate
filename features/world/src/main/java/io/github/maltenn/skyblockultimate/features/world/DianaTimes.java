@@ -151,7 +151,8 @@ public final class DianaTimes implements Feature {
         visible.clear();
         names.begin(extras);
         names.retain(id -> timers.tracks(id) || rare.remembers(id));
-        for (Mob mob : read) if (names.visible(mob)) visible.add(mob);
+        for (Mob mob : read)
+            if (names.visible(mob) && (rare.get(mob.id()) != null || !mobs.leftOver(mob))) visible.add(mob);
         // RareBook needs the initial snapshot even when the Hub is empty.
         if (!first && visible.isEmpty() && !rare.busy() && !timers.busy()) return;
         long now = clock.millis();

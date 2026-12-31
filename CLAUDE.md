@@ -402,6 +402,9 @@ Read the last one before picking up anything the other side started.
   Before the profile id (PR #1740, [measured](docs/audits/2026-12-31/before-the-profile.md)): a known profile has its id 0.7 s after a warp, a new one after 3.4 s. Tab list, sidebar, worn, held and pet come
   before that and only once: keep the last one and use it again when `PROFILE_ID` comes; start with `null`, not with an empty map. What a menu left open to doubt lives in `Kept`. `ProfileOrderTest` in `bench` plays both orders.
 
+- **From his play on alpha 48 (2026-12-31):** ask the experimental `Mobs.leftOver(mob)` before calling a mob new: a name tag outlives its body by a second. The sidebar lags up to 4 s: nothing is "not counted"
+  before 6 s. A suggested place stays unless another is less than half as far. Luck-driven coins per hour show after 10 minutes, before that the coins.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 

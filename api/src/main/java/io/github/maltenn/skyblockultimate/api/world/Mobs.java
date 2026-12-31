@@ -391,6 +391,15 @@ public interface Mobs {
         return nameTags().stream().filter(tag -> tag.id() == entityId).map(NameTag::position).findFirst();
     }
 
+    /**
+     * Whether this is only the name tag of a mob that just died. The tag stays for about a second under an id of its
+     * own, first with the old health and then with none. Ask before you call a mob new.
+     */
+    @Experimental
+    default boolean leftOver(Mob mob) {
+        return false;
+    }
+
     /** Your own slayer boss, if one is near. */
     default Optional<Mob> ownBoss() {
         return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();

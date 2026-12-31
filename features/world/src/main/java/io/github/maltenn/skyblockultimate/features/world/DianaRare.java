@@ -268,7 +268,8 @@ public final class DianaRare implements Feature {
         visible.clear();
         names.begin(extras);
         names.retain(book::remembers);
-        for (Mob mob : read) if (names.visible(mob)) visible.add(mob);
+        for (Mob mob : read)
+            if (names.visible(mob) && (book.get(mob.id()) != null || !mobs.leftOver(mob))) visible.add(mob);
         long now = clock.millis();
         var changes = book.seen(visible, player, now);
         readDamage(now);

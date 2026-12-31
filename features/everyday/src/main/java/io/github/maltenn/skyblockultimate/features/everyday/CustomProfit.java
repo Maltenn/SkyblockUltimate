@@ -439,7 +439,7 @@ public final class CustomProfit implements Feature {
     }
 
     private static double hourly(double coins, long seconds) {
-        return seconds < 20 ? 0 : coins * 3600 / seconds;
+        return seconds < 60 ? 0 : coins * 3600 / seconds;
     }
 
     private final class Account {
