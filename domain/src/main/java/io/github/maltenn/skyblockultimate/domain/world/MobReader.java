@@ -204,7 +204,7 @@ public final class MobReader {
         return read(seen, new HashMap<>());
     }
 
-    /** Adds available top-line colours to colors under the resulting mob ids. */
+    /** Adds the available colours of the name lines to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
         begin(seen.self());
         forgetEntities(); // a read that failed half-way leaves some
@@ -277,7 +277,7 @@ public final class MobReader {
                 Mob mob = mob(body.id(), own, body, true, seen.self());
                 if (mob != null) {
                     mobs.add(mob);
-                    captureColor(mob.id(), own.getFirst(), colors);
+                    captureColor(mob.id(), nameLine(own), colors);
                 } else {
                     keepOwnerLines(own);
                 }
@@ -305,7 +305,7 @@ public final class MobReader {
             if (mob != null && (mob.health().isPresent() || mob.level().isPresent() || mob.boss()
                     || patterns.match(KEEPER, mob.name()) != null)) {
                 mobs.add(mob);
-                captureColor(mob.id(), top, colors);
+                captureColor(mob.id(), nameLine(stack), colors);
             } else {
                 keepOwnerLines(stack);
             }
@@ -432,6 +432,30 @@ public final class MobReader {
         }
     }
 
+    /** The tag that names the mob. What floats over it ("BOSS", a speech bubble) has a color of its own. */
+    private SeenEntity nameLine(List<SeenEntity> tags) {
+        SeenEntity line = tags.getFirst();
+        if (tags.size() == 1) {
+            return line;
+        }
+        Label name = null;
+        for (SeenEntity tag : tags) {
+            Label label = labels.get(tag.name().strip());
+            if (names(label, name)) {
+                name = label;
+                line = tag;
+            }
+        }
+        return line;
+    }
+
+    /** Whether this line names the mob better than the best one above it. */
+    private static boolean names(Label label, Label best) {
+        return label.spawnedBy() == null && label.name() != null && (best == null || !best.detailed() && label.detailed()
+                // A Packmaster Soul inside a chief floats its own tags over the wolf's.
+                || best.chief() && !label.chief() && label.detailed());
+    }
+
     private static void captureColor(int id, SeenEntity top, Map<Integer, Integer> colors) {
         String key = top.texture();
         if (key == null || key.length() != 12 || !key.startsWith("color:")) return;
@@ -536,9 +560,7 @@ public final class MobReader {
             boss |= label.boss();
             if (label.spawnedBy() != null) {
                 spawnedBy = Optional.of(label.spawnedBy());
-            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed()
-                    // A Packmaster Soul inside a chief floats its own tags over the wolf's.
-                    || name.chief() && !label.chief() && label.detailed())) {
+            } else if (names(label, name)) {
                 name = label;
             }
         }

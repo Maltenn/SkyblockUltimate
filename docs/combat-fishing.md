@@ -2263,7 +2263,7 @@ All keys below use `combat.fire_freeze.` and take effect immediately.
 | `radius`, `height` | 5, 5 | Horizontal radius (2–10 blocks) and tolerance above or below the centre (1–10) |
 | `cooldown_seconds`, `confirm_ms` | 10, 1500 | Fallback cooldown (1–60 s) and mana confirmation window (0–5000 ms) |
 | `again_seconds`, `again_alert` | 5, on | Remind once per batch at 0–15 seconds left (0 disables). Toggle the local “Freeze again” alert. |
-| `immune` | `Manticore` | Comma-separated names, case-insensitive. Bosses count unless listed. |
+| `immune` | `Manticore` | Comma-separated names, case-insensitive, also with a word before them ("Empyrean Manticore"). Bosses count unless listed. |
 | `professor`, `professor_seconds`, `professor_alert` | on, 3.0, on | Dungeon cue, delay in tenths (0–15 s) and “Cast Fire Freeze” alert |
 | `title`, `sound` | off, on | Use a title instead of a line and play a ping |
 

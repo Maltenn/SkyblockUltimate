@@ -20,7 +20,7 @@ Each has a test that failed before the fix.
 #1593, #1596, #1598, #1599, #1601, #1604, #1606, #1609, #1611, #1615, #1617, #1619, #1620, #1624, #1627, #1628, #1629,
 #1631, #1634, #1635, #1640, #1645, #1647, #1648, #1651, #1653, #1654, #1655, #1656, #1667, #1671, #1675, #1676, #1677, #1682.
 
-Only in part, so a fault can still sit there:
+Only in part, so a fault can still sit there (#1599, #1601, #1613 and #1623 were read on 2026-12-31, [round 5](r2-left.md)):
 
 - #1606: card places and the HUD runtime skimmed. #1593 without `SprintKeyHost`. #1596 without the light shader hook.
 - #1611 and #1620 without the end of `GroundDots` and the marker categories. #1682 without the drawing of `RankedScreen`.

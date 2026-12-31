@@ -31,6 +31,7 @@ class FreezeCircleTest {
         assertFalse(circle.confirm(1500, 1500));
         circle.observe(List.of(zombie, new Candidate(2, "Bat", feet.add(0, 0, 5.1)),
                 new Candidate(3, "Bat", feet.add(0, 5.1, 0)), new Candidate(4, "Manticore", feet),
+                new Candidate(6, "Empyrean Manticore", feet), new Candidate(7, "aCorrupted Manticorea", feet),
                 new Candidate(5, "Guardian", feet.add(3, -5, 4))), 4000);
         assertEquals(Set.of(1, 5), circle.insideNow());
         circle.observe(List.of(zombie), 5100);

@@ -90,13 +90,14 @@ public final class Zealots implements Feature {
             "Kills: (?<kills>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})", "Kills: 12,345");
     /** Source: no reference; UNVERIFIED (no reference mod tells Bruisers apart by name; SkyHanni MobHighlight.kt uses max health) */
     static final TextPattern BRUISER = TextPattern.of("mob.combat.zealot_bruiser",
-            "(?i).*\\bZealot Bruiser\\b.*", "Zealot Bruiser");
+            "(?i).*\\bZealot Bruisera?\\b.*", "Zealot Bruiser", "aCorrupted Zealot Bruisera");
     /** Source: no reference; UNVERIFIED (the name is in the spawn line that Skyblocker TheEnd.java reads) */
     static final TextPattern SPECIAL = TextPattern.of("mob.combat.special_zealot",
-            "(?i).*\\bSpecial Zealot\\b.*", "Special Zealot");
+            "(?i).*\\bSpecial Zealota?\\b.*", "Special Zealot");
+    // A corrupted mob's name stands between two marks that read as the letter a (SpecialPatterns.CORRUPTED).
     /** Source: Skyblocker TheEnd.java (any name tag containing "zealot", Bruisers included); OBSERVED */
-    static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealot\\b.*",
-            "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser");
+    static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealota?\\b.*",
+            "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser", "aCorrupted Zealota");
 
     @Override
     public void activate(FeatureContext context) {
