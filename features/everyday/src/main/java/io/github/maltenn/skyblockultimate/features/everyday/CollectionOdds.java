@@ -46,16 +46,21 @@ public final class CollectionOdds {
         var mobs = slot.item().mobs();
         var lucks = lucks(slot);
         if (lucks.equals(Set.of(Luck.IGNORED))) return List.of("Magic Find does not help here");
-        if (!known(lucks)) return List.of();
+        var meter = mobs.stream().flatMap(mob -> DropOdds.meter(values, mob.name(), slot.item().id(), slot.item().name()).stream())
+                .findFirst();
+        if (!known(lucks)) return meter.stream().toList();
         var find = values.get(MagicFind.TOTAL);
-        if (find.isEmpty()) return List.of("Open your stats once for your own chance");
+        if (find.isEmpty()) {
+            String prompt = "Open your stats once for your own chance";
+            return meter.map(line -> List.of(prompt, line)).orElse(List.of(prompt));
+        }
         double low = lowest(mobs), high = highest(mobs);
         var lines = new ArrayList<String>();
         lines.add(DropOdds.yours(low, high, find.get()));
         String milestones = low == high ? DropOdds.milestones(DropOdds.chance(low, find.get()), "kills") : "";
         if (!milestones.isEmpty()) lines.add(milestones);
         if (lucks.contains(Luck.METER)) {
-            lines.add("The RNG meter is not counted");
+            lines.add(meter.orElse(DropOdds.METER_EXCLUDED));
         } else if (values.get(CollectionView.VIEW).stream().noneMatch(view -> obtained(view, slot))) {
             var luck = luck(slot, find.get());
             String now = DropOdds.byNow(luck.kills(), luck.none());

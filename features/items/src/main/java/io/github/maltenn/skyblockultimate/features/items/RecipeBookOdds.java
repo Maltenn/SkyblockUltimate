@@ -32,7 +32,7 @@ record RecipeBookOdds(Settings settings, Values values, Trackers trackers) {
     }
 
     /** @param all also what it means in kills and time, for the mob's own page */
-    void chance(Mob mob, Drop drop, List<String> lore, boolean all) {
+    void chance(Mob mob, Drop drop, String name, List<String> lore, boolean all) {
         double base = drop.perKill().orElse(0);
         var find = magicFind();
         boolean mine = base > 0 && find.isPresent() && counts(mob, drop);
@@ -42,16 +42,21 @@ record RecipeBookOdds(Settings settings, Values values, Trackers trackers) {
         else if (!drop.chance().isEmpty()) lore.add(drop.chance());
         if (drop.count() > 1) lore.add("Amount " + drop.count());
         if (!mine && !plain.isEmpty()) lore.add("About " + plain);
-        if (base <= 0 || !all || !settings.get(DropOdds.SHOWN)) return;
+        if (!settings.get(DropOdds.SHOWN)) return;
+        var meter = DropOdds.meter(values, mob.name(), drop.key(), name);
         var luck = DropOdds.luck(mob.name(), mob.place(), drop.key());
-        if (luck == Luck.IGNORED) lore.add("Magic Find does not help here");
-        if (!mine) return;
+        if (all && base > 0 && luck == Luck.IGNORED) lore.add("Magic Find does not help here");
+        if (!all || !mine) {
+            meter.ifPresent(lore::add);
+            return;
+        }
         double chance = DropOdds.chance(base, find.get());
         for (String line : List.of(DropOdds.milestones(chance, "kills"), DropOdds.more(base, find.get(), WHAT_IF),
                 trackers == null ? "" : DropOdds.time(chance, DropOdds.pace(trackers, mob.name())))) {
             if (!line.isEmpty()) lore.add(line);
         }
-        if (luck == Luck.METER && chance < .2) lore.add("The RNG meter is not counted");
+        if (meter.isPresent()) lore.add(meter.get());
+        else if (luck == Luck.METER && chance < .2) lore.add(DropOdds.METER_EXCLUDED);
     }
 
     private PlayerProgress progress() { return values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE); }

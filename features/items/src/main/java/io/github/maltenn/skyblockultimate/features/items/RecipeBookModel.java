@@ -346,7 +346,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         for (int i = start; i < Math.min(start + PAGE, size); i++) {
             if (i < from.size()) {
                 var lore = new ArrayList<String>();
-                details.odds().chance(index.sources.mobs.get(from.get(i).mob()), from.get(i).drop(), lore, false);
+                details.odds().chance(index.sources.mobs.get(from.get(i).mob()), from.get(i).drop(), index.name(page.key), lore, false);
                 mob(i - start, RecipeBookSearch.mob(from.get(i).mob()), lore);
             } else {
                 var cost = trades.get(i - from.size()).cost();
@@ -361,7 +361,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         for (int i = start; i < Math.min(start + PAGE, mob.drops().size()); i++) {
             var drop = mob.drops().get(i);
             var lore = new ArrayList<String>();
-            details.odds().chance(mob, drop, lore, true);
+            details.odds().chance(mob, drop, index.name(drop.key()), lore, true);
             double worth = details.worth(mob, drop);
             if (worth > 0) lore.add("~" + Format.coins(worth) + " coins per kill");
             item(i - start, drop.key(), drop.count(), lore, openable(drop.key()));
