@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -38,6 +39,7 @@ import io.github.maltenn.skyblockultimate.features.items.CleanStock.Held;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -89,6 +91,7 @@ public final class CleanOut implements Feature {
     private Tracker tracker;
     private RankedPages pages;
     private MenuPanels panels;
+    private SkyblockState game;
     private SlotOverlays overlays;
     private ChestMarks chests;
     private StorageStore store;
@@ -97,6 +100,11 @@ public final class CleanOut implements Feature {
     private CleanDays days;
     private Map<String, Said> said = new LinkedHashMap<>();
     private Map<Integer, SkyblockItem> inventory = Map.of();
+    private boolean carriedKnown;
+    /** What was last noted: gear on the storage pages and with the player, each by what {@link CleanDays} calls it. */
+    private Map<String, Integer> stored = Map.of(), carried = Map.of();
+    private long storedVersion;
+    private KeptItems wardrobe;
     private String profile;
     private long edits;
     private Object seen;
@@ -111,6 +119,7 @@ public final class CleanOut implements Feature {
         EquipmentReading.READING.join(context);
         SackCounts.READING.join(context);
         AccessoryStore.READING.join(context);
+        MuseumReading.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
@@ -122,13 +131,17 @@ public final class CleanOut implements Feature {
         tracker = trackers.tracker(context.featureId());
         pages = context.service(RankedPages.class);
         panels = context.service(MenuPanels.class);
+        game = context.service(SkyblockState.class);
         overlays = context.service(SlotOverlays.class);
         chests = ChestMarks.of(values);
         store = StorageStore.open(context, () -> { });
         places = new StoragePlaces(context, store, context.service(MenuSearch.class));
         marks = MARKS.open(context);
         inventory = Map.of();
-        context.on(InventorySnapshot.class, event -> inventory = event.slots());
+        context.on(InventorySnapshot.class, event -> {
+            inventory = event.slots();
+            carriedKnown = true;
+        });
         context.on(PricesUpdated.class, event -> {
             places.repriced();
             edits++;
@@ -161,6 +174,9 @@ public final class CleanOut implements Feature {
         if (id.equals(profile)) return;
         profile = id;
         days = new CleanDays(tracker);
+        // Noted anew: these belong to the profile before.
+        stored = carried = Map.of();
+        storedVersion = -1;
         said = new LinkedHashMap<>();
         for (String line : tracker.label(SAID).orElse("").split("\n")) {
             if (line.startsWith("+")) said.put(line.substring(1), Said.KEEP);
@@ -172,13 +188,49 @@ public final class CleanOut implements Feature {
 
     private void tick() {
         if (days == null) return;
-        days.note(clock.millis() / DAY, use -> {
-            for (var key : IN_USE) values.get(key).flatMap(SkyblockItem::uuid).filter(id -> !id.isBlank())
-                    .map(StorageStock::fingerprint).ifPresent(use);
-            values.get(KeptItems.EQUIPMENT).ifPresent(worn -> worn.items().forEach(item -> item.fingerprint().ifPresent(use)));
-        });
+        // An item on its way from a page to the inventory lies in both or in neither.
+        if (game.menu().isEmpty()) watch();
         if (!marks.rows.isEmpty() && clock.millis() > marks.until) stop();
     }
+
+    /** Notes which gear there is and which of it is in use. The Rift has things of its own, so it counts for nothing. */
+    private void watch() {
+        if (values.get(SkyblockValues.ISLAND).isEmpty() || inRift()) return;
+        boolean fresh = days.day(clock.millis() / DAY);
+        var kept = values.get(KeptItems.WARDROBE).orElse(null);
+        if (storedVersion != store.version() || kept != wardrobe) {
+            storedVersion = store.version();
+            wardrobe = kept;
+            stored = stored();
+            fresh = true;
+        }
+        var now = new HashMap<String, Integer>();
+        for (var item : inventory.values()) CleanDays.key(item).ifPresent(key -> CleanDays.add(now, key, item.count()));
+        if (fresh || !now.equals(carried)) {
+            carried = Map.copyOf(now);
+            stored.forEach((key, count) -> CleanDays.add(now, key, count));
+            days.see(now, carriedKnown);
+        }
+        var used = new HashSet<String>();
+        for (var key : IN_USE) values.get(key).flatMap(CleanDays::key).ifPresent(used::add);
+        values.get(KeptItems.EQUIPMENT).ifPresent(worn -> worn.items().forEach(item -> used.add(CleanDays.worn(item.id()))));
+        days.use(used);
+    }
+
+    private Map<String, Integer> stored() {
+        var all = new HashMap<String, Integer>();
+        if (store.ready()) for (var page : store.pages()) {
+            if (page.id().kind() == StorageLayout.Kind.RIFT) continue;
+            for (var slot : page.slots()) if (slot.skyblockId().isPresent()) {
+                CleanDays.key(slot.details().flatMap(StoragePage.Details::fingerprint),
+                        ItemFacts.plain(slot.skyblockId().get(), slot.name(), slot.tip(), 1)).ifPresent(key -> CleanDays.add(all, key, slot.count()));
+            }
+        }
+        if (wardrobe != null) wardrobe.items().forEach(item -> item.fingerprint().ifPresent(key -> CleanDays.add(all, key, 1)));
+        return all;
+    }
+
+    CleanDays.Age age(Held held) { return days == null ? CleanDays.Age.NEW : days.age(CleanDays.key(held.print(), held.words()), held.id()); }
 
     // The command.
 
@@ -209,7 +261,8 @@ public final class CleanOut implements Feature {
         if (profile == null) return;
         // In the Rift the player carries other things, and what they left behind stays as it was.
         places.look(!inRift(), inRift());
-        var now = List.of(places.version(), store.version(), edits, recipes.version(), prices.valuation(), clock.millis() / DAY,
+        watch();
+        var now = List.of(places.version(), store.version(), edits, recipes.version(), prices.valuation(), days.version(),
                 shopping(), kits(), settings.get(ItemLocks.LOCKED), inventory,
                 values.get(MuseumNeeds.KEY).map(System::identityHashCode).orElse(0), coop());
         if (now.equals(seen)) return;
@@ -220,13 +273,11 @@ public final class CleanOut implements Feature {
                 ? trackers.tracker(Id.of("items.slot_lock")).label("slots").orElseGet(() -> settings.get(SlotLock.SLOTS))
                 : settings.get(SlotLock.SLOTS));
         var reserved = new CleanReserved(settings, prices, recipes, KitBook.load(kits()).kits(), shopping(), slots, inventory, all);
-        long today = clock.millis() / DAY;
         var bag = values.get(KeptItems.ACCESSORIES).filter(kept -> kept.unread() == 0)
                 .map(kept -> kept.items().stream().map(KeptItems.Item::id).collect(Collectors.toSet())).orElse(null);
         var rules = new CleanRules(new CleanRules.Known(prices, upgrades, SaleFees.of(values), settings.get(BulkSell.MIN_GAIN_PERCENT),
                 DungeonSalvage.rules(settings), settings.get(Museum.RESALE), values.get(MuseumNeeds.KEY).orElse(null), bag, coop(),
-                days.played(), held -> Optional.ofNullable(said.get(held.row())), reserved::of,
-                held -> held.print().flatMap(print -> days.since(print, today))), all);
+                held -> Optional.ofNullable(said.get(held.row())), reserved::of, this::age), all);
         lines = all.stream().map(held -> new Line(held, rules.judge(held)))
                 .sorted(Comparator.comparingDouble((Line line) -> -line.verdict.coins())
                         .thenComparing(line -> line.held.spots().getFirst().place().label()).thenComparing(line -> line.held.name())).toList();
@@ -332,6 +383,5 @@ public final class CleanOut implements Feature {
     boolean coop() { return values.get(SkyblockValues.COOP).orElse(false); }
     long now() { return clock.millis(); }
     long old() { return StorageBrowser.stale(settings); }
-    int played() { return days == null ? 0 : days.played(); }
     int neverOpened() { return store.unseen().size(); }
 }

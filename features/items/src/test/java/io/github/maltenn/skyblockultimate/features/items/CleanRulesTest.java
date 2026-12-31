@@ -86,9 +86,9 @@ class CleanRulesTest {
 
     private CleanRules rules(List<Held> all) {
         return new CleanRules(new CleanRules.Known(prices, upgrades, new SaleFees(true, 0.0125, 0.01), MIN_GAIN,
-                new SalvageVerdict.Rules(50, 100_000, true, true), 1_000_000, needs, bag, coop, played,
+                new SalvageVerdict.Rules(50, 100_000, true, true), 1_000_000, needs, bag, coop,
                 held -> Optional.ofNullable(said.get(held.row())), held -> Optional.ofNullable(reserved.get(held.id())),
-                held -> held.print().map(used::get)), all);
+                held -> new CleanDays.Age(played, held.print().map(used::get))), all);
     }
 
     private void is(Group group, String reason, Verdict verdict) {
@@ -105,7 +105,7 @@ class CleanRulesTest {
         played = 3;
         is(CHECK, "No use seen yet", judge(sword));
         used.put("ASPECT_OF_THE_END", 4L);
-        is(KEEP, "Used 4d ago", judge(sword));
+        is(KEEP, "Last used 4 days of playing ago", judge(sword));
         used.put("ASPECT_OF_THE_END", 90L);
         played = 60;
         is(LIST, "Not used in 60 days of playing", judge(sword));

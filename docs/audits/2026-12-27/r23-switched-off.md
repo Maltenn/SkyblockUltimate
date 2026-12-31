@@ -47,6 +47,12 @@ The same check on batch 10 (#1559), which came in beside these fixes:
 | Kuudra supplies | "Load the Ballista" on the Kuudra overview with a Fuel Cell in hand | `KuudraPhase` |
 | Hoppity eggs | "6 free" Hitman slots all Hunt long, though missed eggs may have filled them | The count says `at least` and no free slots once an egg was replaced |
 
+And from the review of Clean out (PR #1708):
+
+| Switched off | What the player lost | Fixed by |
+| --- | --- | --- |
+| Museum donations | Clean out no longer named what the Museum misses, dungeon salvage no longer kept it | `MuseumReading` |
+
 Two older faults, found in earlier reports and fixed here:
 
 - After an update over a skipped version, chat named that version's change as this one's and never told the real one. It now waits until its own notes are listed.

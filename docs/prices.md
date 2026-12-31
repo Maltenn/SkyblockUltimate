@@ -2678,11 +2678,17 @@ its pieces are free. `CleanRules` holds the order of the questions, `CleanRulesT
 | On the shopping list, or a material any craft on it needs | Three or more pieces of one armor |
 | Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
 | Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
-| Held or worn in the last 30 days, gear in your inventory, consumables | A price that rests on fewer than 3 listings, or 1.5x over the usual one |
+| Held or worn in the last 30 days of playing, gear in your inventory, consumables | A price that rests on fewer than 3 listings, or 1.5x over the usual one |
 | Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
 
 Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
-wearing it. Days count from the first start with this feature; only gear with an id of its own is noticed, as a one-way fingerprint.
+wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
+yet". Only days on which you play count, and the Rift, where you carry other things, does not. An item is known by a one-way
+fingerprint of its own id, so it keeps its days through upgrades and from page to page; without an id it goes by its name, and
+another copy starts all of them over. What lies nowhere we can see for more than 3 days of playing is forgotten and starts over too.
+Whatever is unclear, an older or a damaged save included, makes an item younger, never older.
+
+What the Museum misses comes from `MuseumReading`, so it is known with Museum donations switched off as well.
 
 **Your word** wins: **Keep** and **Don't need it** hold per profile, **Undo** takes them back. Not even *Don't need it* lets go of
 something worn, locked, in a kit or on a list. **Mark in menus**, or `/sbu clean mark` for all of *Can go*, outlines slots in

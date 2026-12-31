@@ -31,7 +31,8 @@ final class PerkFlags {
 
     /**
      * Unknown until proven: the election's data can lag behind a new term, and while Jerry is mayor it never lists what
-     * he borrowed. The Diana helpers work while this is not known, and rest only when it is known to be off.
+     * he borrowed. The Diana helpers work while this is not known, and rest only when it is known to be off. Nobody without
+     * a ritual notices: each waits for a spade, a dug burrow or a mythological creature (DianaUnknownMayorTest).
      */
     private static final String RITUAL = "mythological_ritual";
 
