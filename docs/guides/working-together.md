@@ -8,7 +8,7 @@ goes through the repo and the GitHub issues**, never only through a chat:
 | --- | --- | --- |
 | What to do, who is on it | GitHub issues (`node tools/todo.mjs`; Discord `#board`) | everyone |
 | Progress and handoff notes | a comment on the issue (`node tools/todo.mjs note <n> "..."`) | the next one to pick it up |
-| Findings, research, how things work | `docs/` (and CLAUDE.md's Status) | every future session |
+| Findings, research, how things work | `docs/`, and a short file in [docs/notes/](../notes/README.md) | every future session |
 | Decisions | `docs/decisions.md`, one dated entry | everyone |
 | Code and data changes | a branch and a pull request | the other person reviews when it touches their area |
 | Live recordings | scrubbed, in `testkit/src/test/resources/recordings/live/` | the tests and both assistants |

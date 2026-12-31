@@ -91,6 +91,35 @@ class DoorKeysTest {
         assertTrue(values.get(NEAREST_DOOR_DISTANCE).isEmpty());
     }
 
+    private void board(int seconds, String keys) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F7)"),
+                GameText.of(keys), GameText.of("Time Elapsed: " + seconds + "s"))));
+        game.ticks(5);
+    }
+
+    @Test
+    void theSidebarKnowsTheKeysAfterARejoin() {
+        board(50, "Keys: ■ ✗ ■ 0x");
+        game.accept(chat("[VIP] Player1 has obtained Wither Key!"));
+        board(51, "Keys: ■ ✗ ■ 0x");
+        assertEquals(1L, values.get(WITHER_KEYS).orElseThrow(), "the sidebar is a moment behind chat");
+        board(52, "Keys: ■ ✗ ■ 1x");
+        assertEquals(1L, values.get(WITHER_KEYS).orElseThrow());
+
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+        board(70, "Keys: ■ ✗ ■ 1x");
+        scan(0, true, false);
+        assertEquals(1L, values.get(WITHER_KEYS).orElseThrow());
+        assertEquals("open_wither_door", values.get(KEY_STEP).orElseThrow());
+
+        // Opened out of hearing, and the Blood Key picked up there.
+        board(80, "Keys: ■ ✓ ■ 0x");
+        assertEquals(0L, values.get(WITHER_KEYS).orElseThrow());
+        assertTrue(values.get(BLOOD_KEY).orElseThrow());
+    }
+
     @Test
     void pickupsDoorAndBloodEnd() {
         var opened = listen("dungeon.door_opened");

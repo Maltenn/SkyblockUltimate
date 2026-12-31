@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.item;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +35,23 @@ public record StorageStock(List<Page> pages) {
      * @param fingerprint tells this very item from others of its kind, see {@link #fingerprint(String)}
      */
     @Experimental
-    public record Entry(String priceKey, Optional<String> fingerprint, String name, int count, boolean soulbound) {}
+    public record Entry(String priceKey, Optional<String> fingerprint, String name, int count, boolean soulbound) {
+        /** What to ask {@code Prices} for its worth: {@link #priceKey}, for a trained pet with its level. */
+        public String copyKey() { return StorageStock.copyKey(priceKey, name); }
+    }
+
+    /**
+     * The key of a stored item's price as {@code Prices.copyKey} writes it, as far as its name tells: a pet shows its level
+     * ({@code [Lvl 100] Bee} is {@code BEE;4+100}), but not its skin. Anything else keeps its key.
+     */
+    @Experimental
+    public static String copyKey(String priceKey, String name) {
+        if (priceKey.indexOf(';') < 0) return priceKey;
+        var pet = PetPatterns.LABEL.compiled().matcher(name);
+        if (!pet.matches()) return priceKey;
+        int level = Integer.parseInt(pet.group("level").replace(",", ""));
+        return priceKey + (level >= 200 ? "+200" : level >= 100 ? "+100" : "");
+    }
 
     /** A short one-way form of an item's own id, so that the id itself is never stored. */
     public static String fingerprint(String uuid) {

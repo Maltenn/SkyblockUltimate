@@ -28,6 +28,12 @@ class HighlightNamesTest {
         assertTrue(MobHighlight.Wanted.of("\"King Minos\"").matches("Empyrean King Minos"));
         assertTrue(MobHighlight.Wanted.of("spider").matches("Cave Spider"), "plain names still match a part");
         assertTrue(MobHighlight.Wanted.of("\"Enderman|Nest Enderman\"").matches("Nest Enderman"));
+        // Names as in the F5 run of 2026-12-29, where most of a family carries an attribute.
+        var dreadlord = MobHighlight.Wanted.of("\"Crypt Dreadlord\"");
+        for (String attribute : List.of("Flaming", "Fortified", "Healing", "Healthy", "Speedy", "Stormy"))
+            assertTrue(dreadlord.matches(attribute + " Crypt Dreadlord"), attribute);
+        assertFalse(dreadlord.matches("Healthy Crypt Lurker"));
+        assertFalse(MobHighlight.Wanted.of("\"Worm\"").matches("Flaming Worm"));
         assertTrue(MobHighlight.Wanted.of(" , ").isEmpty());
     }
 }

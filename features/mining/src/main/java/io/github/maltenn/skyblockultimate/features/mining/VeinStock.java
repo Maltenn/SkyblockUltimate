@@ -40,6 +40,8 @@ final class VeinStock implements Feature {
     private static final int MOST_LEFT = 12;
     /** So many more than that have to be in sight again before the vein counts as good again. */
     private static final int BACK = 6;
+    /** Empty places looked at in one go. */
+    private static final int LOOKS = 3;
     private static final long PACE_MILLIS = 20_000;
     /** How long a vein that is back is still known as one that was empty. */
     private static final long REMEMBER_MILLIS = 60_000;
@@ -186,15 +188,18 @@ final class VeinStock implements Feature {
                 pocket.low = low;
             });
         }
-        // An empty place the player comes past again: blocks in sight prove that it is back.
-        for (Empty e : empty) {
+        // Empty places the player comes past again: blocks in sight prove that one is back. Two veins can lie side by side,
+        // so one that is still empty must not hide the next.
+        int looks = 0;
+        for (var places = empty.iterator(); places.hasNext() && looks < LOOKS;) {
+            Empty e = places.next();
             if (e.at.distanceTo(feet) > NEAR || pocket != null && pocket.material.equals(e.material)
                     && pocket.last.distanceTo(e.at) <= 2 * NEAR) continue;
+            looks++;
             if (count(e.material, e.at, FEW + 2).orElse(0) == FEW + 2) {
-                empty.remove(e);
+                places.remove();
                 changes++;
             }
-            break;
         }
     }
 

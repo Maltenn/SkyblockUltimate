@@ -2,7 +2,9 @@
 
 One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Two people work on it
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
-context for every assistant and every person working here; keep it current.
+context for every assistant and every person working here. **The newest notes are in [docs/notes/](docs/notes/README.md): read them too
+(`cat docs/notes/2*.md`), and write yours there, one file per piece of work, not here.** Lines added here put every open pull request in
+conflict; a review round moves notes into this file.
 
 ## Start here (every session, every assistant)
 
@@ -45,7 +47,8 @@ Read the last one before picking up anything the other side started.
 
 1. **Pull before you start**: `git pull --rebase`.
 2. **Write findings down as you go**, in `docs/`, not only in a chat or a private memory.
-   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
+   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`, and what the next session
+   must know in a new file in `docs/notes/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
 4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
@@ -382,6 +385,10 @@ Read the last one before picking up anything the other side started.
 - **Hoppity egg places clear on sight (Marc, 2026-12-30, #1650):** a place the player looked at without an egg loses its mark and its line until the next egg comes out
   ([how](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs)). Anything new that marks or leads to an egg asks `EggLooks.empty` first. An empty `Mobs.heads()` only proves something while `headsAvailable()`.
 
+- **Review rounds (Marc, 2026-12-30):** existing features checked again and again against real recordings; pages in [docs/audits/2026-12-30/](docs/audits/2026-12-30/). Rules from round 1: an `observe`
+  only hears changes, so read the value once at the start too; `Mob.lines()` starts with whatever floats on top (`BOSS`, a speech bubble), and a dungeon attribute ("Healthy ") or a corrupted mark stays in
+  `Mob.name()`; remember an item by the experimental `Prices.copyKey` and value it with `valueOf` or `usualBin`, never a raw `lowestBin` (one absurd listing); a pet's type comes from `PetSkills.typeOf`.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
@@ -454,7 +461,7 @@ Read the last one before picking up anything the other side started.
 
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
-  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py` in review rounds; for new unproven text add a row to its table and leave the page alone). Ids of renamed books and shards:
   `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
   SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 

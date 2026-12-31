@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -7,9 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Stable profile keys, independent of display names and chat wording. */
 final class SeaCreatureCatalog {
@@ -61,6 +64,28 @@ final class SeaCreatureCatalog {
 
     static Optional<Species> byName(String name) {
         return ALL.stream().filter(species -> species.name().equalsIgnoreCase(name.strip())).findFirst();
+    }
+
+    /**
+     * A corrupted creature carries its mark on both sides of the name: {@code [Lv1] <icons> aCorrupted Squida 300/300❤}.
+     * Source: Feesh EntityUtils.kt (a captured tag); OBSERVED
+     */
+    static final TextPattern CORRUPTED = TextPattern.of("mob.fishing.corrupted",
+            "\\SCorrupted (?<name>\\S(?:.*\\S)?)\\S", "aCorrupted Squida", "aCorrupted Sea Guardiana");
+    private static final Map<String, Species> MOBS = ALL.stream().collect(
+            Collectors.toUnmodifiableMap(species -> species.name().toLowerCase(Locale.ROOT), species -> species));
+
+    /** A mob's name without the marks of a corrupted one. */
+    static String plain(String mobName) {
+        String name = mobName.strip();
+        if (!name.startsWith("Corrupted ", 1)) return name;
+        var corrupted = CORRUPTED.compiled().matcher(name);
+        return corrupted.matches() ? corrupted.group("name") : name;
+    }
+
+    /** The creature a mob's name tag names, also when it is corrupted, or null. */
+    static Species ofMob(String mobName) {
+        return MOBS.get(plain(mobName).toLowerCase(Locale.ROOT));
     }
 
     static Optional<Species> byKey(String key) {

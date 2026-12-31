@@ -53,15 +53,15 @@ final class NetWorthPrices implements NetWorth.Pricer {
             case "npc" -> prices.valuation() == Valuation.NPC ? prices.worthOf(key) : prices.npcSell(key);
             case "instant_sell" -> {
                 var price = prices.bazaarSell(key);
-                if (price.isEmpty()) price = prices.lowestBin(key);
+                if (price.isEmpty()) price = prices.usualBin(prices.exactKey(key));
                 yield price.isPresent() ? price : prices.npcSell(key);
             }
             case "sell_order" -> {
                 var price = prices.bazaarBuy(key);
-                yield price.isPresent() ? price : prices.lowestBin(key);
+                yield price.isPresent() ? price : prices.usualBin(prices.exactKey(key));
             }
             case "lowest_bin" -> {
-                var price = prices.lowestBin(key);
+                var price = prices.lowestBin(prices.exactKey(key));
                 yield price.isPresent() ? price : prices.bazaarSell(key);
             }
             default -> prices.worthOf(key);

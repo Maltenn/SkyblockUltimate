@@ -7,7 +7,7 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 90 texts, 48 of them among the 72 that most players meet.
+14 stops, about 67 minutes. It can settle 91 texts, 48 of them among the 72 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -211,7 +211,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (225, 10 off by default)
+### Regulars of one activity (224, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -373,7 +373,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Clean dungeon view | What follows DAMAGE, ABILITY DAMAGE or DEFENSE on a healer orb | Play a run with a Healer who drops orbs (`dungeons.cleanup`) | Healer orbs stay visible |
 | Dungeon room name | Blue terracotta in a roof corner of 1x2, 1x3, 1x4 and 2x2 rooms (Odin takes one fixed way without looking) | Enter a long room and a 2x2 and check that the marks sit on real secrets (`dungeons.room-marks`) | Secret marks and lines in long and square rooms stand mirrored or are missing |
 | Class milestone | Healer Milestone ❶: You have healed ..., the ending "this run!", and a time such as 1m 7s after "so far!" | Play Healer until the first milestone (`dungeons.class_milestone`) | A Healer sees no step, or the time is missing |
-| Class milestone | Your Milestone: ☠❸ and Team Damage Dealt: 1.2M❤ | Open the tab list after a milestone (`dungeons.class_milestone`) | No team share, and no step after rejoining |
 | Class milestone | Damage and healing needed per step and floor | Compare the next target on the card with the next milestone line (`dungeons.class_milestone`) | The next target on the card is wrong |
 | Dungeon quiz | The real spiders and dragons in the two "which is not" questions | Meet a "does not spawn" or "not a dragon" question in Quiz (`dungeons.puzzles`) | The question stays unsure instead of answered |
 | Blaze puzzle | Player1 killed a Blaze in the wrong order! | Fail the Blaze puzzle once (`dungeons.puzzles`) | The Blaze puzzle is not marked as failed from chat |
@@ -441,7 +440,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (84, 6 off by default)
+### Rare or end-game (85, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -464,6 +463,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Stonks Auction | Your current position: None | Open the Stonks Auction before bidding (`hub.stonks`) | Having no bid is not told apart from an unreadable position |
 | Ironman and Bingo icons | A sun icon after a Stranded player's name | Look at the tab list with a Stranded player in it (`hub.profile_icons`) | No icon for Stranded |
 | Slayer minibosses | Follower Soul and Primal Soul from Tier IV on | Do a Tier IV or V Wolf quest and see whether every miniboss gets an outline (`combat.slayer_fight`) | No alert and no outline for these two |
+| Boss highlight | Conjoined Brood V 2.4M❤ on the name tag of the Tier V spider boss | Fight a Tarantula Broodfather Tier V (`combat.slayer_fight`) | The Tier V spider is not known as a slayer boss |
 | Boss highlight | Vulnerable (2s) 1 03:18 above Packmaster Soul | Fight a Tier V Wolf boss and see whether Time left stays on the card (`combat.slayer_fight`) | No time left on the slayer card in a Tier V Wolf fight |
 | Wrong Slayer quest | Restless Cave as an area name | Start a wolf quest and stand in the Restless Cave on Galatea (`combat.slayer_wrong`) | A wolf quest there is called the wrong area |
 | Arachne fight | Arachne is bored with your feeble attempt! | Let an Arachne fight run past ten minutes (`combat.arachne`) | The fight card stays until the time limit |

@@ -152,7 +152,7 @@ public final class RiftButtons implements Feature {
         context.own(chat.on(context.featureId(), ButtonPatterns.ALL_HIT, m -> all((int) m.number("total"))));
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> soul()));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> soul()));
-        for (var setting : List.of(MARKERS, BEAM)) context.own(settings.onChange(setting, ignored -> refresh()));
+        for (var setting : List.of(MARKERS, BEAM, MARK)) context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(settings.onChange(HUD, ignored -> card()));
         card();
     }
@@ -324,6 +324,9 @@ public final class RiftButtons implements Feature {
             if (stand != next || away <= AT) continue;
             String text = stand.name() + (buttons.isEmpty() ? "" : " · " + buttons.size());
             marks.add(new Shape.Label(stand.place().add(0, 1.5, 0), text, COLOR, true, true));
+            // Without the name, an outline where to stand says where to go.
+            if (!MarkStyle.named(settings.get(MARK)))
+                marks.add(new Shape.Outline(Box.around(stand.place(), 1, 2), COLOR, false, true));
             if (settings.get(BEAM)) marks.add(new Shape.Beam(stand.place(), COLOR));
         }
         return marks;

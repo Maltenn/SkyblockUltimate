@@ -3223,6 +3223,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `pet.dungeon.phoenix` | unverified | no reference |
 | `sidebar.dungeon.cleared` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
+| `sidebar.dungeon.keys` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
@@ -3859,6 +3860,8 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
 | `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Level-prefixed variant and its name |
 | `mob.combat.name_modifier` | OBSERVED | Skysoft SkyBlockMobNames.kt | Modifier before a mob's name, for whole-name highlights |
+| `mob.combat.dungeon_attribute` | VERIFIED | live recording 2026-12-29 (F5) | Attribute before a dungeon mob's name, for whole-name highlights: `Healthy Crypt Dreadlord` |
+| `mob.fishing.corrupted` | OBSERVED | Feesh EntityUtils.kt (captured tag) | Name of a corrupted creature between its marks: `aCorrupted Squida` |
 | `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
 | `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
 | `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
@@ -4184,7 +4187,7 @@ Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dunge
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
 | `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
-| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`, `☠⓿` and `☠❷` to `☠❾` in the recording of 2026-12-29. |
 | `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
 | `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
 | `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |

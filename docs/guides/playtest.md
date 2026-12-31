@@ -200,7 +200,8 @@ handled as in [recording.md](recording.md), section 3). Lucas: the same with you
   warnings, what a feature finds), never opinions on looks; `PlaytestTest` fails on an unknown row or on a line longer than
   60 characters. When a feature lands that needs a live check, add it to a step.
 - Texts nobody could prove are rows of `docs/audits/2026-12-24/text/unproven.tsv`; `tools/playtest/unproven.py` builds the page from
-  them (`--add`, `--settle`, `--settled`) and its test fails when a row names a step that is gone. Run it after renaming a step or feature.
+  them (`--add`, `--settle`, `--settled`) and its test fails when a row names a step that is gone. A pull request
+  changes the table only; a review round builds the page.
 - Code: `domain.playtest` (`PlaytestScript`, `Playtest`, `PlaytestLog`), `platform/PlaytestHost`
   (panel, keys, marker file; it sets `HudRuntime.setFocus` to the panel plus the step's `enable` ids,
   which shows only those cards, never folded, in non-overlapping columns from the top left) and `platform/MicRecorder` (Java Sound API, header rewritten every

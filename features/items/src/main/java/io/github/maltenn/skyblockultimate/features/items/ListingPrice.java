@@ -21,13 +21,17 @@ record ListingPrice(String key, OptionalDouble lowest, OptionalDouble ask, Basis
         /** Its upgrades are worth more than the cheapest copy says. */
         UPGRADES,
         /** Copies like it cost more than putting the upgrades on a plain one. */
-        BUILD
+        BUILD,
+        /** Copies like it cost far more than the parts with a price, and one part has none: nobody can tell which is right. */
+        DOUBT
     }
 
     /** A copy that is ready may cost this much more than building it. */
     private static final double READY = 1.1;
     /** An estimate this close to the lowest BIN is no reason to ask for more. */
     private static final double CLOSE = 1.05;
+    /** With a part that has no price, a copy this many times dearer than the others together is no price to go by. */
+    private static final double DOUBTED = 2;
     /** A "copy like it" above this many times the estimate is one seller's hope, or carries far more. */
     private static final double BELIEVED = 1.25;
 
@@ -47,7 +51,8 @@ record ListingPrice(String key, OptionalDouble lowest, OptionalDouble ask, Basis
         if (!estimate.get().partial() && like > build) {
             return new ListingPrice(key, lowest, OptionalDouble.of(build), Basis.BUILD);
         }
-        return new ListingPrice(key, lowest, lowest, Basis.LOWEST);
+        boolean doubt = estimate.get().partial() && like > build * DOUBTED;
+        return new ListingPrice(key, lowest, lowest, doubt ? Basis.DOUBT : Basis.LOWEST);
     }
 
     /** The key to judge a price by: copies like it, unless what those ask is far above what the upgrades are worth. */
