@@ -27,6 +27,7 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
             rows.add(Ui.row("Time", SkyblockCalendar.countdown(seconds) + " left"));
         }
         if (pelts > 0) rows.add(Ui.symbolRow("Pelts", "+" + pelts + Ui.perHour(rate, Long.toString(rate)), Tone.SUCCESS));
+        if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(rarity.isEmpty() ? Ui.header("Trevor hunt")
                 : Ui.header("Trevor hunt", rarityWord()), rows);
     }
