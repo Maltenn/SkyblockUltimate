@@ -2,7 +2,9 @@
 
 One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Two people work on it
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
-context for every assistant and every person working here; keep it current.
+context for every assistant and every person working here. **The newest notes are in [docs/notes/](docs/notes/README.md): read them too
+(`cat docs/notes/2*.md`), and write yours there, one file per piece of work, not here.** Lines added here put every open pull request in
+conflict; a review round moves notes into this file.
 
 ## Start here (every session, every assistant)
 
@@ -45,7 +47,8 @@ Read the last one before picking up anything the other side started.
 
 1. **Pull before you start**: `git pull --rebase`.
 2. **Write findings down as you go**, in `docs/`, not only in a chat or a private memory.
-   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
+   Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`, and what the next session
+   must know in a new file in `docs/notes/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
 4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
@@ -454,7 +457,7 @@ Read the last one before picking up anything the other side started.
 
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
-  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py` in review rounds; for new unproven text add a row to its table and leave the page alone). Ids of renamed books and shards:
   `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
   SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 

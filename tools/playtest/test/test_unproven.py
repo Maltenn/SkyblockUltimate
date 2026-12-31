@@ -16,8 +16,8 @@ def row(**values):
 
 
 class UnprovenTest(unittest.TestCase):
-    def test_page_and_steps_are_up_to_date(self):
-        """Fails after a change of the table, a feature name or the playtest route: run tools/playtest/unproven.py."""
+    def test_table_is_sound(self):
+        """Fails when a row names a playtest step or stop that is gone, or a key stands in two rows."""
         self.assertEqual(0, unproven.main(["--check"]))
 
     def test_settled_keys_leave_and_the_last_one_takes_the_row(self):
@@ -36,6 +36,12 @@ class UnprovenTest(unittest.TestCase):
             self.assertEqual(0, unproven.add(rows, [file], ["hub.bazaar", "rift.time"]))
         self.assertEqual("chat.c", rows[1]["key"])
         self.assertEqual("hub.bazaar", rows[1]["step"])
+
+    def test_a_new_row_stands_beside_its_feature(self):
+        rows = [row(key="k1") | {"feature": "a.b"}, row(key="k2") | {"feature": "a.c"}, row(key="k3") | {"feature": "d.e"}]
+        self.assertEqual(1, unproven.place(rows, {"feature": "a.b"}))
+        self.assertEqual(2, unproven.place(rows, {"feature": "a.z"}))
+        self.assertEqual(3, unproven.place(rows, {"feature": "x.y"}))
 
     def test_common_and_on_by_default_come_first(self):
         rows = [row(key="k1") | {"text": "Rare", "who": "few"}, row(key="k2") | {"text": "Off", "default": "no"}, row(key="k3") | {"text": "On"}]

@@ -36,8 +36,7 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 
 - #1693 (collection log), fixed here: after the sea creature repair "since last" stood at 0 until the old, too high count was reached; a drop of
   a slayer boss got the count before its boss, because the drop line comes 5 ticks before "SLAYER QUEST COMPLETE!".
-  Open: with the Slayer card off (`combat.slayer`) the log counts no slayer kills; `slayer.boss_slain` belongs in a `SharedReading`
-  (after #1673, which rewrites that class).
+  With the Slayer card off (`combat.slayer`) the log counted no slayer kills: fixed on 2026-12-31, the shared reading `SlayerKills` tells of them.
 - Findings in 1670, 1673, 1679, 1681, 1683, 1684, 1691, 1695, 1702 and 1704 went to those who build them.
 - Taken after #1679 merged: "Through walls" now holds at any distance for Montezuma, relics and the lobby hunt, and the next Rift button stand gets an
   outline there when names are off. The buttons themselves stay hidden behind walls on purpose. Enigma Souls and Dark Monoliths were right already.
