@@ -130,6 +130,32 @@ class DropChancesTest {
         }
     }
 
+    private static final String SINEW = "revenant/SHARD_OF_THE_SHREDDED";
+
+    private void slayer(int level) {
+        var saved = tracker("skyblock.progress");
+        saved.setLabel("slayers", "Zombie\t" + level);
+        profile("Banana", 2);
+        profile("Apple", 1);
+    }
+
+    @Test void aSlayerDropSaysWhichTierAndLevel() {
+        assertEquals("From Tier IV, may need a Slayer level", odds.all(BLADE).getFirst());
+        assertEquals("From Tier V, needs Zombie Slayer 7", odds.all(SINEW).getFirst());
+        assertEquals(odds.lines(SORROW), odds.all(SORROW));
+        stats("150");
+        // What a pin of it says.
+        var slot = CollectionCatalog.bundled().slot(SINEW).orElseThrow();
+        assertTrue(odds.rate(slot).startsWith("About 1 in "), "nobody has seen the level: " + odds.rate(slot));
+        slayer(3);
+        assertEquals("Needs Zombie Slayer 7", odds.rate(slot));
+        slayer(7);
+        assertTrue(odds.rate(slot).startsWith("About 1 in "), odds.rate(slot));
+        assertEquals("From Tier V", odds.all(SINEW).getFirst());
+        settings.set(DropOdds.SHOWN, false);
+        assertEquals(List.of("From Tier V"), odds.all(SINEW));
+    }
+
     @Test void onlyMobsOfTheLogAreCountedAndNothingWhileItIsOff() {
         kill("Somebody", 3);
         assertEquals(0, tracker("mob_kills").total("somebody"));

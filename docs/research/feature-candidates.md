@@ -164,7 +164,7 @@ Found by reading the code on 2026-12-31, none of it played or tested.
 | --- | --- |
 | `ReforgeAdvice`, `ReforgeCard` (items) | The tank focus adds Health and Defense. At 1,000 Health and 500 Defense, 10 Defense are worth about 17 Health, not 10 |
 | `DropOdds` (api), `RecipeBookOdds` | A chosen RNG meter drop only gets "not counted", though `RngMeter` knows XP and goal |
-| The same odds | Drops that need a slayer level carry no such note: the catalogue has no field for it. A new player may be told a chance they do not have. Not checked on screen |
+| The same odds | The log and the recipe book say from which tier a slayer drop comes and that Tier V needs Slayer 7 (#1732). The level of each single drop is still missing: our tables do not have it |
 | `SlayerTierWorth` (combat) | Says nothing before 10 bosses of your own. By our guide Revenant V loses money below about 145 Magic Find without the meter, which is what a new player should hear first |
 
 ## Watch, do not build yet

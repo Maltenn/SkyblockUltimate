@@ -371,15 +371,19 @@ final class RecipeBookModel implements ClientMenus.Model {
         if (total > 0) lore.add("~" + Format.coins(total) + " coins per kill");
         String basis = details.odds().basis(mob);
         if (!basis.isEmpty()) lore.add(basis);
+        String held = details.odds().heldBack(mob);
+        if (!held.isEmpty()) lore.add(held);
         items.add(new MenuItem(48, icon(mob), Optional.empty(), 1, mob.name(), lore));
         return Math.max(1, Math.ceilDiv(mob.drops().size(), PAGE));
     }
 
-    private static List<String> about(ItemSources.Mob mob) {
+    private List<String> about(ItemSources.Mob mob) {
         var lore = new ArrayList<String>();
         if (!mob.place().isEmpty()) lore.add(mob.place());
         if (mob.level() > 0) lore.add("Level " + mob.level());
         lore.addAll(mob.needs());
+        String needs = details.odds().needs(mob);
+        if (!needs.isEmpty()) lore.add(needs);
         return lore;
     }
 
