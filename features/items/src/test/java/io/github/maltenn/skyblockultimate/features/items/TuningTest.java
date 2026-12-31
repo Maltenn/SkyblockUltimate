@@ -220,6 +220,17 @@ class TuningTest {
         assertEquals(List.of("  +334 Intelligence"), lines(14));
     }
 
+    @Test void reopenedLoadoutsReplacesTheCurrentSplit() {
+        open(SetBookTest.menu("loadouts", 1, item(36, "Stats Tuning", "Your tuning:", "+50.1 Attack Speed")));
+        assertEquals("~+50.1 Attack Speed", values.get(BONUS).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of("(1/3) Loadouts"), 54));
+        game.accept(new Facts.Chat(GameText.of("You equipped Loadout 2!"), false));
+        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(36, "minecraft:stone", null, 1,
+                GameText.of("Stats Tuning"), List.of(GameText.of("Your tuning:"), GameText.of("+334 Intelligence"))))));
+        assertEquals("~+334 Intelligence", values.get(BONUS).orElseThrow());
+    }
+
     private List<String> lines(int slot) {
         return game.services().tooltips().menuLines(current(), current().item(slot).orElseThrow()).stream()
                 .map(line -> line.line().text()).toList();

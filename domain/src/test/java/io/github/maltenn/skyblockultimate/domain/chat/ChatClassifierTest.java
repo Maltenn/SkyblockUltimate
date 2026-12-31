@@ -79,7 +79,7 @@ class ChatClassifierTest {
     @Test
     void registersEveryKey() {
         assertEquals(Set.of("chat.format.prefix", "chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
-                "chat.piggy.damage", "chat.minion.picked_up",
+                "chat.piggy.damage", "chat.minion.picked_up", "chat.loadout.equipped", "chat.loadout.renamed",
                 "chat.fishing.dye_drop", "chat.drop.dye_lootshared",
                 "chat.drop.helmet_doubled", "chat.drop.helmet_deleted", "chat.drop.helmet_dye",
                 "chat.world.rift_race_start", "chat.world.rift_race_finish", "chat.world.rift_race_cancel",

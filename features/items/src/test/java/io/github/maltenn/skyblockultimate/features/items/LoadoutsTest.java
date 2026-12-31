@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.command.Completion;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
 import io.github.maltenn.skyblockultimate.api.command.CompletionSource;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 class LoadoutsTest {
     @TempDir Path folder;
     private ReplayHarness game;
+    private Instant now = Instant.EPOCH;
     private Values values;
     private Loadouts loadouts;
     private Wardrobe wardrobe;
@@ -43,7 +45,7 @@ class LoadoutsTest {
     private final List<Map<String, Object>> swaps = new ArrayList<>();
 
     private void start(boolean completions) {
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+        game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().stream().map(this::watched).toArray(ModuleDescriptor[]::new));
         if (completions) {
             game.kernel().services().register(CommandCompletions.class, (command, source) -> {
@@ -84,9 +86,110 @@ class LoadoutsTest {
     }
 
     private void contents(List<MenuItem> items) {
-        game.accept(new Facts.MenuContents(1, items.stream().map(i -> new SlotItem(i.slot(), i.itemId(),
+        contents(1, items);
+    }
+
+    private void contents(int window, List<MenuItem> items) {
+        game.accept(new Facts.MenuContents(window, items.stream().map(i -> new SlotItem(i.slot(), i.itemId(),
                 i.skyblockId().orElse(null), 1, GameText.of(i.name()), i.lore().stream().map(GameText::of).toList()))
                 .toList()));
+    }
+
+    private void confirm(String name) {
+        String line = "You equipped " + name + "!";
+        game.accept(new Facts.Chat(new GameText(line, "§a" + line), false));
+    }
+
+    @Test
+    void recordedSwapSurvivesReadyIconsReopenWarpAndFeatureRestart() {
+        start(false);
+        var list = SetBookTest.recorded();
+        open(list);
+        confirm("Loadout 1");
+        game.kernel().events().post(new MenuClick(15, 0, 0));
+        now = Instant.ofEpochMilli(110);
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of(list.title()), 54));
+        now = Instant.ofEpochMilli(150);
+        confirm("Loadout 2");
+        contents(2, list.items());
+        game.accept(new Facts.MenuClosed(2));
+        open(list);
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        assertEquals("Scatha", values.get(Loadouts.LOADOUT_PET).orElseThrow());
+        assertTrue(loadouts.panel(new MenuContents(Optional.of(list), List.of())).toString().contains("2 ✓"));
+        var marks = game.services().slotOverlays();
+        assertTrue(marks.menuSlotDecoration(list.item(15).orElseThrow(), list).orElseThrow().highlight().isPresent());
+        assertTrue(marks.menuSlotDecoration(list.item(14).orElseThrow(), list).orElseThrow().highlight().isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+        confirm("Loadout 2");
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        enable("items.loadouts", false);
+        confirm("Loadout 3");
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        enable("items.loadouts", true);
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        profile("Banana", 2);
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        confirm("Loadout 3");
+        profile("Apple", 1);
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        profile("Banana", 2);
+        assertEquals(3L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        assertEquals(List.of(Map.of("from", 1L, "to", 2L, "pet", "Scatha",
+                "label", "Jaded Helmet of Divan · Scatha")), swaps);
+    }
+
+    @Test
+    void chatAloneSurvivesRestartAndDetailsArriveSilently() {
+        start(false);
+        game.accept(new Facts.Chat(GameText.of("You equipped Loadout 1!"), true));
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        confirm("Loadout 2");
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        assertTrue(values.get(Loadouts.LOADOUT_LABEL).isEmpty());
+        assertTrue(values.get(Loadouts.LOADOUT_PET).isEmpty());
+        game.services().flush();
+        healthy();
+        start(false);
+        assertEquals(2L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        open(menu("loadouts", 1, item(15, "Loadout 2", "Helmet: Empty", "Pet: [Lvl 100] Scatha ✦",
+                "Left-click to equip!", "Right-click to edit")));
+        assertEquals("Scatha", values.get(Loadouts.LOADOUT_LABEL).orElseThrow());
+        assertEquals("Scatha", values.get(Loadouts.LOADOUT_PET).orElseThrow());
+        assertTrue(swaps.isEmpty());
+        confirm("Loadout 3");
+        assertEquals(1, swaps.size());
+        contents(List.of(item(16, "Loadout 3 Locked")));
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        confirm("Loadout 2");
+        contents(List.of(item(15, "Loadout 2", "You must customize this loadout first!")));
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        assertEquals(1, swaps.size());
+    }
+
+    @Test
+    void renamedNeedsTheExactRecentLeftClickEvenAcrossClose() {
+        start(false);
+        open(menu("loadouts", 2, item(15, "Mining", "Left-click to equip!", "Right-click to edit"),
+                item(16, "an Implosion Belt", "Left-click to equip!", "Right-click to edit")));
+        confirm("Mining");
+        game.kernel().events().post(new MenuClick(16, 0, 0));
+        confirm("an Implosion Belt");
+        game.kernel().events().post(new MenuClick(15, 1, 0));
+        confirm("Mining");
+        game.kernel().events().post(new MenuClick(15, 0, 0));
+        confirm("mining");
+        now = Instant.ofEpochMilli(2001);
+        confirm("Mining");
+        assertTrue(values.get(Loadouts.LOADOUT_SLOT).isEmpty());
+        game.kernel().events().post(new MenuClick(15, 0, 2001));
+        game.accept(new Facts.MenuClosed(1));
+        now = Instant.ofEpochMilli(4001);
+        confirm("Mining");
+        assertEquals(14L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
+        assertTrue(swaps.isEmpty());
     }
 
     private void equip(int n) {
@@ -105,7 +208,7 @@ class LoadoutsTest {
         equip(3);
         assertEquals(3L, values.get(Loadouts.LOADOUT_SLOT).orElseThrow());
         assertTrue(swaps.isEmpty());
-        assertEquals(Ui.card(Ui.row("Loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
+        assertEquals(Ui.card(Ui.row("Last loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
         equip(4);
         equip(4);
         assertEquals(List.of(Map.of("from", 3L, "to", 4L, "pet", "Golden Dragon",
@@ -128,7 +231,7 @@ class LoadoutsTest {
         assertEquals(2L, values.get(Wardrobe.PAGE).orElseThrow());
         assertEquals(1L, values.get(Wardrobe.KNOWN).orElseThrow());
         assertEquals(Ui.card(Ui.row("Armor set", "13 · Necron", Tone.NEUTRAL),
-                Ui.row("Loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
+                Ui.row("Last loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
     }
 
     @Test
@@ -141,6 +244,8 @@ class LoadoutsTest {
         var panel = feature.panel(new MenuContents(Optional.of(recorded), List.of()));
         assertTrue(panel.toString().contains("Ancient Sorrow Helmet"));
         assertTrue(panel.toString().contains("+5 more"));
+        confirm("Loadout 7");
+        assertTrue(feature.panel(new MenuContents(Optional.of(recorded), List.of())).toString().contains("7 ✓"));
         var registry = game.services().slotOverlays();
         var seven = recorded.item("Loadout 7").orElseThrow();
         assertEquals("7", registry.menuSlotDecoration(seven, recorded).orElseThrow().text().orElseThrow());
@@ -152,6 +257,7 @@ class LoadoutsTest {
         assertTrue(registry.menuSlotDecoration(item(16, "Loadout 11", "You must customize this loadout first!"),
                 recorded).isEmpty());
         var equipped = item(14, "Loadout 1", "Right-click to edit");
+        contents(List.of(equipped));
         game.kernel().settings().set(Loadouts.NUMBERS, false);
         assertTrue(registry.menuSlotDecoration(equipped, recorded).orElseThrow().highlight().isPresent());
         game.kernel().settings().set(Loadouts.HIGHLIGHT, false);

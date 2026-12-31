@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.github.maltenn.skyblockultimate.api.skyblock.LoadoutChatPatterns;
 import org.junit.jupiter.api.Test;
 
 class LoadoutPatternsTest {
@@ -12,6 +13,20 @@ class LoadoutPatternsTest {
             assertTrue(pattern.anchor().isPresent());
             for (var example : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(example).matches(), example);
+            }
+        }
+    }
+
+    @Test
+    void confirmationsAreDisjoint() {
+        var loadout = LoadoutChatPatterns.EQUIPPED;
+        var renamed = LoadoutChatPatterns.RENAMED;
+        var equipment = EquipmentPatterns.EQUIPPED;
+        for (var pattern : java.util.List.of(loadout, renamed, equipment)) {
+            for (var example : pattern.examples()) {
+                assertEquals(pattern == equipment, equipment.compiled().matcher(example).matches(), example);
+                assertEquals(pattern == loadout, loadout.compiled().matcher(example).matches(), example);
+                assertEquals(pattern == renamed, renamed.compiled().matcher(example).matches(), example);
             }
         }
     }
