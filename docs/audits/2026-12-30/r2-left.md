@@ -109,6 +109,18 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
   Weather, Mineshaft marks, M7 dragons, Blood room, minion storage, own profit lists, Honeyhives, the lasso, Kuudra profit, experiment profit,
   Auctions, Park quests, pest profit, mining breakpoints, Slayer profit, Pest finder's route, Hoppity eggs, the commission route, rare Diana mobs' loot share; before their merge the code of #1738 (at 81d91edc0) and #1740 (at d3b290f26); #1742 after its merge.
 
+## Round 9, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `everyday` `EventTimers` | An event reminder, which is off until the player turns it on, was one gray line in chat | `EverydayTest.moreReminderTimesPerEvent` |
+| `everyday` `TimeTower`, `Weather`; `combat` `Bestiary`; `world` `RiftEffigies`; `fishing` `GoldenFish` | The same for a charge of the Time Tower, weather that starts soon or ends, kills left to a tier, an effigy that comes back and "no lava cast for": all off until set, then hardly to be seen | they call `Alerts.asked`; found by a search for `line` and `notice` beside settings that are off or 0 |
+| `foraging` `HotfPerk`, `HotfCosts` | A perk of Tiers 4 to 8 showed no price for its next level, because only Forest Whispers were read. The Desert price is now shown and never set against Forest Whispers | `HotfCostsTest.desertWhispersAreShownButNeverCountedAsForestOnes`; the wording follows the guide, not seen live |
+
+- Read without a fault: deployables, ordered routes, Tunnels gems, gem profit, farm guide, farming rate, tree timers, shard goals, the ready-to-fish
+  check, trophy frogs, Enigma Souls, the room walk, the storage browser, auction comparison, Greenhouse layouts, event timers apart from the above;
+  #1744, #1745 and #1748 after their merge.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

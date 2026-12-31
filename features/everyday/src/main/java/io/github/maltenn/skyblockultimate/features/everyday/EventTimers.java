@@ -359,7 +359,7 @@ public final class EventTimers implements Feature {
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event)) && AuctionEntry.open(event, reader)) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
                     ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.errand(event, left, reader);
-            alerts.notice(icon(event), name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            alerts.asked(icon(event), name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
             // The cake counter would send the player to the Baker a minute later.
             if (AuctionEntry.cake(event, reader)) voice.tell(OneVoice.NEW_YEAR_CAKE);
