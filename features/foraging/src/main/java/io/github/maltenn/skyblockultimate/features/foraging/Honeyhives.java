@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -84,6 +86,7 @@ public final class Honeyhives implements Feature {
     private ValuePublisher<String> scan;
     private ValuePublisher<HiveCard> card;
     private Settings settings;
+    private Doing doing;
     private Values values;
     private Mobs mobs;
     private PlayerPosition player;
@@ -155,6 +158,7 @@ public final class Honeyhives implements Feature {
         queens = context.own(values.publish(QUEENS));
         scan = context.own(values.publish(SCAN));
         card = context.own(values.publish(HiveCard.KEY));
+        doing = context.service(Doing.class);
         context.own(context.service(Hud.class).add(HiveCard.widget()));
         context.own(() -> {
             release();
@@ -182,6 +186,7 @@ public final class Honeyhives implements Feature {
         context.on(BlockUsed.class, click -> {
             if (watch == null || !NEST.equals(click.block())) return;
             pending = click;
+            doing.did(Activity.HIVES, Doing.SURE);
             context.scheduler().after(60, () -> expire(click));
         });
         context.on(FeatureKeyPressed.class, key -> {
@@ -190,6 +195,7 @@ public final class Honeyhives implements Feature {
             update();
         });
         context.scheduler().every(20, this::update);
+        context.own(doing.onChange(this::update));
         context.scheduler().every(10, this::follow);
         profile(false);
         changeIsland();
@@ -409,6 +415,7 @@ public final class Honeyhives implements Feature {
             dirty = true;
         }
         tracker.add("looted", 1);
+        doing.did(Activity.HIVES, Doing.SURE);
         var fields = coordinates(position);
         fields.put("matched", matched);
         fields.put("since_last", previous < 0 ? -1L : (now - previous) / 1000);
@@ -497,6 +504,8 @@ public final class Honeyhives implements Feature {
                 timers.add(timer);
             }
         }
+        // A trail begins with the first hive of this visit or with the player's pick, never with an old loot (Marc, 2026-12-30).
+        collecting = doing.is(Activity.HIVES) || collecting && doing.begun(Activity.HIVES);
         // What is ready comes first. Without a loot lately nobody asked, so there is nothing to show.
         var listed = here == null || detached || !showUnknown && !collecting ? List.<Vec3>of() : places.left(book);
         // Beam, line, card and value all follow this one choice. Without a known way it is the nearest.

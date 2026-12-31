@@ -576,6 +576,10 @@ public final class CommandTable {
             cmd("pause", Group.PLAY, "Stop the whole mod for a while").also("disable", "stop", "off", "toggle", "resume")
                     .form("", "Pause, or go on").form("<minutes>", "Go on by itself after 1 to 240", "15")
                     .form("off", "Go on now"),
+            cmd("doing", Group.PLAY, "Say what you are doing").also("activity", "task", "mode")
+                    .needs("everyday.activity", SKYBLOCK)
+                    .form("", "Pick from a menu").form("<activity>", "Pick it; Tab lists them", "trees")
+                    .form("auto", "Go by what you do again"),
             cmd("zoom", Group.PLAY, "Zoom in and out").needs("everyday.zoom", SKYBLOCK).form("", "Zoom, or stop"),
             cmd("mouselock", Group.PLAY, "Hold the camera still while farming").also("lock", "mouse", "camera")
                     .needs("garden.mouse_lock", "in the Garden").form("", "Lock, or unlock"),

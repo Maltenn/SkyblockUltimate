@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static io.github.maltenn.skyblockultimate.features.mining.TunnelGems.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -132,6 +134,23 @@ class TunnelGemsTest {
         feet = pos(0);
         game.ticks(10);
         assertEquals(2, arrived);
+    }
+
+    @Test
+    void aGemToFarmNeedsNoFirstOreButOtherVeinsDo() {
+        aim();
+        aim();
+        assertFalse(shapes().isEmpty());
+        var doing = game.kernel().services().get(Doing.class);
+        doing.follow();
+        game.ticks(10);
+        assertTrue(shapes().isEmpty());
+        settings.set(TunnelGems.GEM, "onyx");
+        assertFalse(shapes().isEmpty());
+        settings.set(TunnelGems.GEM, "none");
+        assertTrue(shapes().isEmpty());
+        doing.did(Activity.MINING, Doing.LIKELY);
+        assertFalse(shapes().isEmpty());
     }
 
     @Test
