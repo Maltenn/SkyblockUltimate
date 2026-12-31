@@ -9,11 +9,13 @@ Which sources exist, how they are grouped into tabs, their kill counts and their
 (GROUPS below). Items that drop at 5 % or more are left out: the log is for rare drops, and the
 "Discovered" tab in the game still records everything else. docs/collection-log.md explains the format.
 """
+import csv
 import json
 import re
 import sys
 from pathlib import Path
 
+SPECIES = Path(__file__).parents[2] / "features/fishing/src/main/resources/data/fishing/sea_creatures.csv"
 MAX_CHANCE = 5.0  # percent; commoner drops are left out of the catalogue
 
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
@@ -37,20 +39,28 @@ PEST = "garden.pest_kill"
 DIANA = "diana.creature_dug"
 AREA_BOSS = "area_boss.killed"
 
+
+
+def slayer(names):
+    """Kill count and place of a slayer. The quest is named with its tier: "Revenant Horror V"."""
+    match = f"(?:{names})(?: [IVX]+)?"
+    return kc(SLAYER, "boss", match), {"slayer": match}
+
+
 # (tab, source id, source name, NEU id regex, kill count, where). Order is the order in the log.
 GROUPS = [
     ("Slayers", "revenant", "Revenant Horror", r"REVENANT_HORROR_\d_BOSS",
-     kc(SLAYER, "boss", "Revenant Horror|Atoned Horror"), {"slayer": "Revenant Horror|Atoned Horror"}),
+     *slayer("Revenant Horror|Atoned Horror")),
     ("Slayers", "tarantula", "Tarantula Broodfather", r"TARANTULA_BROODFATHER_\d_BOSS",
-     kc(SLAYER, "boss", "Tarantula Broodfather|Conjoined Brood"), {"slayer": "Tarantula Broodfather|Conjoined Brood"}),
+     *slayer("Tarantula Broodfather|Conjoined Brood")),
     ("Slayers", "sven", "Sven Packmaster", r"SVEN_PACKMASTER_\d_BOSS",
-     kc(SLAYER, "boss", "Sven Packmaster|Packmaster Soul"), {"slayer": "Sven Packmaster|Packmaster Soul"}),
+     *slayer("Sven Packmaster|Packmaster Soul")),
     ("Slayers", "voidgloom", "Voidgloom Seraph", r"VOIDGLOOM_SERAPH_\d_BOSS",
-     kc(SLAYER, "boss", "Voidgloom Seraph"), {"slayer": "Voidgloom Seraph"}),
+     *slayer("Voidgloom Seraph")),
     ("Slayers", "inferno", "Inferno Demonlord", r"INFERNO_DEMONLORD_\d_BOSS",
-     kc(SLAYER, "boss", "Inferno Demonlord"), {"slayer": "Inferno Demonlord"}),
+     *slayer("Inferno Demonlord")),
     ("Slayers", "bloodfiend", "Riftstalker Bloodfiend", r"RIFTSTALKER_BLOODFIEND_\d_BOSS",
-     kc(SLAYER, "boss", "Riftstalker Bloodfiend|Bloodfiend"), {"slayer": "Riftstalker Bloodfiend|Bloodfiend"}),
+     *slayer("Riftstalker Bloodfiend|Bloodfiend")),
     ("Slayers", "slayer_minibosses", "Slayer minibosses",
      r"(REVENANT_SYCOPHANT|REVENANT_CHAMPION|DEFORMED_REVENANT|ATONED_CHAMPION|ATONED_REVENANT|TARANTULA_VERMIN|"
      r"TARANTULA_BEAST|MUTANT_TARANTULA|PACK_ENFORCER|SVEN_FOLLOWER|SVEN_ALPHA|VOIDLING_DEVOTEE|VOIDLING_RADICAL|"
@@ -149,6 +159,27 @@ KUUDRA = ("Kuudra", "kuudra", "Kuudra", kc("kuudra.run_done", label="Runs"), {"i
            "ULTIMATE_FATAL_TEMPO;1", "ULTIMATE_INFERNO;1"])
 
 
+def species_of(path):
+    """Our sea creature keys by the first fishing group that names them, so that a catch counts only where it belongs."""
+    with open(path, encoding="utf-8") as rows:
+        keys = [row["key"] for row in csv.DictReader(rows)]
+    groups = [(sid, re.compile(pattern)) for tab, sid, _, pattern, _, _ in GROUPS if tab == "Fishing"]
+    found = {}
+    for key in keys:
+        names = [key.upper() + "_SC", "THE_" + key.upper() + "_SC"]
+        if key.endswith("_mithril_grubber"):
+            names = ["MITHRIL_GRUBBER_SC"]
+        sid = next(sid for sid, rx in groups if any(rx.fullmatch(name) for name in names))
+        found.setdefault(sid, []).append(key)
+    return found
+
+
+def shard_ids(repo):
+    """NEU names a shard by its attribute, the game's item list and the Bazaar by an id of its own."""
+    rows = json.loads((repo / "constants/attribute_shards.json").read_text(encoding="utf-8"))["attributes"]
+    return {row["internalName"]: row["bazaarName"] for row in rows if row["bazaarName"].strip()}
+
+
 def strip(text):
     return re.sub("§.", "", text).strip()
 
@@ -203,6 +234,8 @@ def main():
         for recipe in data.get("recipes", []):
             if recipe.get("type") == "drops":
                 tables.append((name, recipe.get("drops", [])))
+    shards = shard_ids(repo)
+    species = species_of(SPECIES)
     taken = set()
     sources = []
     for tab, sid, sname, pattern, count, where in GROUPS:
@@ -214,7 +247,7 @@ def main():
             taken.add(index)
             for drop in drops:
                 item_id = str(drop.get("id", "")).split(":")[0]
-                if not item_id or item_id.startswith("SKYBLOCK_COIN") or item_id.startswith("ATTRIBUTE_SHARD"):
+                if not item_id or item_id.startswith("SKYBLOCK_COIN"):
                     continue
                 pct = chance(drop.get("chance"))
                 if pct is not None and pct >= MAX_CHANCE:
@@ -228,6 +261,10 @@ def main():
                 shown = display(items, item_id)
                 if shown is None:
                     continue
+                if item_id.startswith("ATTRIBUTE_SHARD"):
+                    if item_id not in shards or pct is None:
+                        continue  # without a rate it is caught in a hunt, not dropped
+                    item_id = shards[item_id]
                 old = best.get(item_id)
                 if old is None or (pct is not None and (old["chance"] is None or pct < old["chance"])):
                     best[item_id] = {"id": item_id, "name": shown, "chance": pct}
@@ -244,6 +281,8 @@ def main():
         if not tabs or tabs[-1]["name"] != tab:
             tabs.append({"name": tab, "sources": []})
         source = {"id": sid, "name": sname}
+        if tab == "Fishing":
+            count = kc(SC, "species", "|".join(species[sid]), "Catches")
         if count:
             source["kc"] = count
         if where:
