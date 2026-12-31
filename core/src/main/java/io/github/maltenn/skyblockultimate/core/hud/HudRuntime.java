@@ -178,6 +178,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** Our own scoreboard at its own place, in GUI pixels, or null. */
     private Rect board;
     private float dockRight;
+    private float boardFoot = Float.POSITIVE_INFINITY;
+    /** Whether the cards that belong under the scoreboard stand at the left, and how much room brings them back. */
+    private boolean leftOfBoard;
+    private static final float BACK_AGAIN = 12;
     /** The widest gap between two cards of one joined panel; further apart they are separate cards. */
     private static final float JOIN_REACH = 40;
 
@@ -412,6 +416,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             board = place;
             placementsDirty = true;
         }
+    }
+
+    /**
+     * How low our scoreboard may reach, in GUI pixels, so that the cards that belong under it have room there; infinite
+     * when it may stand where it wants.
+     */
+    public float boardFoot() {
+        return dock == null || board == null || focus != null ? Float.POSITIVE_INFINITY : boardFoot;
     }
 
     /** How wide the docked cards make the right side, in GUI pixels, for the scoreboard to match; 0 without a dock. */
@@ -1430,10 +1442,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             };
             List<Rect> fixed = Stream.concat(Stream.of(CardFlow.sight(screen)),
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull)).toList();
-            List<Rect> kept = reserved.stream().map(space::toLayout).toList();
-            Dock.Scene scene = new Dock.Scene(settled, this::placementOf, docked,
-                    id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed, kept, hang,
+            Dock.Scene asked = new Dock.Scene(settled, this::placementOf, docked,
+                    id -> seat(id) != null && seat(id).slot.dockable(), dockWidths, free, bars, loose, fixed,
+                    reserved.stream().map(space::toLayout).toList(), hang,
                     board == null ? null : space.toLayout(board), screen);
+            if (hovered == null) { // a card that opens under the pointer moves nothing
+                float low = Dock.foot(rects, asked);
+                boardFoot = Float.isInfinite(low) ? low : space.toGui(low);
+            }
+            float foot = Float.isInfinite(boardFoot) ? boardFoot : space.toLayout(boardFoot);
+            // The board follows within a tick; the cards already stand where they will hang.
+            Dock.Scene scene = Dock.lifted(asked, rects, foot, asleep.contains(NEWS) ? null : rects.get(NEWS));
+            List<Rect> kept = scene.reserved();
+            Dock.aside(rects, scene);
             java.util.function.UnaryOperator<Map<Id, Rect>> again =
                     known -> PlacementResolver.resolve(this::placementOf, sizes, asleep, screen, vanilla, known);
             List<List<Id>> runs = docked.isEmpty() ? null : Dock.flow(rects, scene, again, false);
@@ -1574,6 +1595,18 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     && !CardFlow.docked(seat.entry.placement())
                     && CardFlow.untouched(seat.entry.placement(), defaultPlacement(id));
         });
+        leftOfBoard = noRoomUnderBoard(space);
+        if (leftOfBoard) {
+            docked.replaceAll((id, side) -> Dock.Side.LEFT);
+            // The card in the middle of the top goes there too: between both sides nothing is left for it but the view.
+            for (int i = 0; i < seats.size(); i++) {
+                Seat seat = seats.get(i);
+                if (Dock.topMiddle(seat.entry.placement()) && !alert(seat.slot) && !seat.slot.widget.system()
+                        && !seat.entry.sized() && CardFlow.untouched(seat.entry.placement(), defaultPlacement(seat.id))) {
+                    docked.put(seat.id, Dock.Side.LEFT);
+                }
+            }
+        }
         Map<Dock.Side, Float> widest = new java.util.EnumMap<>(Dock.Side.class);
         for (int i = 0; i < seats.size(); i++) {
             Seat seat = seats.get(i);
@@ -1596,6 +1629,27 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             dockWidths = Dock.widths(widest, dock, layout.cardScale(), board == null ? 0 : space.toLayout(board).width());
             dockRight = space.toGui(Dock.width(Dock.Side.RIGHT, dock, widest.getOrDefault(Dock.Side.RIGHT, 0f), layout.cardScale()));
         }
+    }
+
+    /**
+     * Whether the cards under the scoreboard have to go to the left side: the screen is too low for all of them, and
+     * the rows over the bars, which they may use otherwise, hold the game's own line of health and mana.
+     */
+    private boolean noRoomUnderBoard(HudSpace space) {
+        Rect text = lastVanilla.get(VanillaElement.ACTION_BAR);
+        if (board == null || text == null || text.width() < VanillaLayout.STATS_WIDTH) {
+            return false;
+        }
+        float tall = 0;
+        for (int i = 0; i < seats.size(); i++) {
+            Seat seat = seats.get(i);
+            if (docked.get(seat.id) == Dock.Side.RIGHT && !seat.slot.gone && seat.slot.placedAwake) {
+                tall += seat.slot.natural.height() * seat.entry.placement().scale() + Dock.LINE;
+            }
+        }
+        Rect bars = space.toLayout(VanillaLayout.bottomZone(Math.round(space.guiWidth()), Math.round(space.guiHeight())));
+        float room = bars.y() - space.screen().y() - CardFlow.MARGIN - space.toLayout(board).height();
+        return tall > 0 && tall > room - (leftOfBoard ? BACK_AGAIN : 0);
     }
 
     /** Whether the player left the card a group is named after where it starts, also while it is not here. */

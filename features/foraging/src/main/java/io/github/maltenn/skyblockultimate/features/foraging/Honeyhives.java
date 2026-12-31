@@ -622,7 +622,7 @@ public final class Honeyhives implements Feature {
             if (timer.ready() && tagged.contains(hive.position())) {
                 // Outline and beam are enough.
             } else if (settings.get(LABELS)) {
-                String text = !hive.confirmed() ? timer.empty() ? "Empty" : "Not checked" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
+                String text = !hive.confirmed() ? timer.empty() ? "Empty" : "Not checked" : timer.ready() ? "Ready" : "in " + HiveCard.minutes(timer.seconds);
                 marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), timer.ready()));
             } else if (timer.ready()) {
                 words.add(Shape.Label.over(box, "Ready", argb));

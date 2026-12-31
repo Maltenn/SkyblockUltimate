@@ -98,6 +98,102 @@ public final class Dock {
                 && p.at().fx() == 1 && p.self().fx() == 1 && p.at().fy() + p.self().fy() == 1;
     }
 
+    /** Whether a card stands in the middle of the screen's top edge. */
+    static boolean topMiddle(Placement p) {
+        return p.target() instanceof Placement.Target.Screen && p.at().fx() == 0.5f && p.self().fx() == 0.5f
+                && p.at().fy() == 0 && p.self().fy() == 0;
+    }
+
+    /**
+     * Where the foot of our scoreboard has to be, so that all cards of the right column fit under it, over the bars at
+     * the bottom of the screen where they reach that far. Infinite when nothing hangs there.
+     *
+     * <p>On the smallest screens the cards may use the rows over those bars, which are empty most of the time (the held
+     * item's name, the action bar): better than a card in the middle of the view.
+     *
+     * @param rects the cards' sizes; one that takes no space has size zero
+     */
+    public static float foot(Map<Id, Rect> rects, Scene s) {
+        float tall = tall(rects, s);
+        if (tall == 0 || s.board() == null) {
+            return Float.POSITIVE_INFINITY;
+        }
+        float foot = floor(s, 0) - tall;
+        if (foot - s.board().height() < s.screen().y() + CardFlow.MARGIN) {
+            foot = floor(s, VanillaLayout.EMPTY_ROWS) - tall;
+        }
+        return (float) Math.floor(foot);
+    }
+
+    /** How much height the cards of the right column take under the scoreboard. */
+    private static float tall(Map<Id, Rect> rects, Scene s) {
+        float tall = 0;
+        for (Map.Entry<Id, Side> card : s.sides().entrySet()) {
+            Rect r = rects.get(card.getKey());
+            if (card.getValue() == Side.RIGHT && r != null && solid(r)) {
+                tall += r.height() + (s.joins().test(card.getKey()) ? LINE : CardFlow.GAP);
+            }
+        }
+        return tall;
+    }
+
+    /** How far down the right column may go. */
+    private static float floor(Scene s, float share) {
+        float least = s.screen().bottom() - CardFlow.MARGIN;
+        for (Rect place : s.reserved()) {
+            if (bars(place, s)) {
+                least = Math.min(least, place.y() + place.height() * share);
+            }
+        }
+        return least;
+    }
+
+    /** Whether a reserved place is the bars at the bottom, and the right column reaches over it. */
+    private static boolean bars(Rect place, Scene s) {
+        return place.right() > s.screen().right() - CardFlow.MARGIN - s.widths().getOrDefault(Side.RIGHT, 0f)
+                && place.bottom() >= s.screen().bottom() - 2 * CardFlow.MARGIN;
+    }
+
+    /**
+     * The scene once the scoreboard went up for its cards ({@link #foot}). It stays when even the top of the screen is too
+     * low for them, or when news is in the way.
+     *
+     * @param news what lies at the top right for some seconds, or null
+     */
+    public static Scene lifted(Scene s, Map<Id, Rect> rects, float foot, Rect news) {
+        if (s.board() == null || Float.isInfinite(foot)) {
+            return s;
+        }
+        Rect board = s.board();
+        float up = Math.min(0, foot - board.bottom());
+        Rect at = board.translate(0, up);
+        if (at.y() < s.screen().y() + CardFlow.MARGIN || up < 0 && news != null && solid(news) && news.intersects(at)) {
+            return s;
+        }
+        float low = foot + tall(rects, s);
+        List<Rect> reserved = s.reserved().stream().map(r -> r.contains(board.centerX(), board.centerY()) ? r.translate(0, up)
+                : bars(r, s) && r.y() < low ? new Rect(r.x(), low, r.width(), Math.max(0, r.bottom() - low)) : r).toList();
+        return new Scene(s.order(), s.placements(), s.sides(), s.joins(), s.widths(), s.free(), s.bars(), s.loose(), s.fixed(),
+                reserved, s.hang(), at, s.screen());
+    }
+
+    /** A card in the middle of the top that reaches under the scoreboard steps aside when half its width is enough, never down. */
+    public static void aside(Map<Id, Rect> rects, Scene s) {
+        if (s.board() == null) {
+            return;
+        }
+        for (Id id : s.free()) {
+            Rect r = rects.get(id);
+            if (r != null && solid(r) && !s.sides().containsKey(id) && !s.loose().contains(id) && r.intersects(s.board())
+                    && r.y() < s.screen().y() + 2 * CardFlow.MARGIN) {
+                float left = s.board().x() - CardFlow.GAP - r.width();
+                if (left < r.x() && r.x() - left <= r.width() / 2 && left >= s.screen().x()) {
+                    rects.put(id, r.withPosition(left, r.y()));
+                }
+            }
+        }
+    }
+
     private static boolean under(Placement p) {
         return p.at().fy() == 1 && CardFlow.stacked(p);
     }

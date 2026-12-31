@@ -36,6 +36,8 @@ public final class SafariRuns implements Feature, ModCommands.Command {
     private static final long SAME_VISIT = 30 * 60_000;
     /** Leaving takes a loading screen. Whoever quit the game there needs no line about it the next day. */
     private static final long STILL_NEWS = 60_000;
+    /** Who only looks in and leaves again needs no result in chat. The visit still counts. */
+    private static final long A_VISIT = 60;
 
     private static final class Now {
         private boolean loaded;
@@ -142,7 +144,9 @@ public final class SafariRuns implements Feature, ModCommands.Command {
         tracker.add("visits", 1);
         triggers.fire(Id.of("foraging.safari_ended"), Map.of("kinds", (long) visit.kinds().size(),
                 "own", (long) visit.own().size(), "seconds", visit.seconds(), "value", visit.coins()));
-        if (settings.get(SUMMARY) && time - visit.end() < STILL_NEWS) alerts.line("Safari: " + SafariLog.result(visit), 6);
+        if (settings.get(SUMMARY) && visit.seconds() >= A_VISIT && time - visit.end() < STILL_NEWS) {
+            alerts.line("Safari: " + SafariLog.result(visit), 6);
+        }
     }
 
     private void show() {

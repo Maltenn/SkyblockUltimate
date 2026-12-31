@@ -71,6 +71,7 @@ public final class SidebarStyle {
     /** The HUD's own margin, so the board and the cards over and under it end at one line. */
     public static final float MARGIN = 8;
     private static final float NEWS_GAP = 4;
+    private static final long LIFT_NANOS = 4_000_000_000L;
     private static final Id NEWS = Id.of("sbu.alert.toast");
     /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
     private static Rect placed;
@@ -216,7 +217,8 @@ public final class SidebarStyle {
             float top = Math.max(MARGIN, Math.round(height / 2f - tall * 2 / 3f));
             if (live) {
                 float x = Math.round(right - laid.want());
-                float under = underNews(top, drawn.height(), height);
+                float up = lift(top, drawn.height());
+                float under = underNews(top - up, drawn.height(), height) - up;
                 slid = under;
                 float stands = top + under;
                 if (placed == null || placed.x() != x || placed.y() != stands || placed.height() != drawn.height()
@@ -263,9 +265,41 @@ public final class SidebarStyle {
         return placed != null && placed.right() == guiWidth ? placed : null;
     }
 
-    /** How far of {@link #place} is the step down under news: a board the player moved is moved from above it. */
+    /**
+     * How far {@link #place} is under where the board belongs: down under news, or up (less than 0) for its cards. A board the
+     * player moved is moved from where it belongs.
+     */
     public static float slide() {
         return placed == null ? 0 : slid;
+    }
+
+    /** How far up the board is for the cards under it, and since when less would do. */
+    private static float lift;
+    private static long lessSince;
+
+    /**
+     * How far up the board goes, so that the cards that belong under it fit between it and the bars. It goes at once and comes
+     * back only after a while: a card that comes and goes does not move the scoreboard each time.
+     */
+    private static float lift(float top, float tall) {
+        var host = VanillaStyle.host();
+        var part = io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR;
+        float want = 0;
+        if (host != null && !io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.moved(part)) {
+            float size = io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.size(part);
+            float middle = top + tall / 2;
+            float need = (float) Math.ceil((middle + tall * size / 2 - host.runtime().boardFoot()) / size);
+            float room = (middle - tall * size / 2 - MARGIN) / size;
+            want = need > 0 && need <= room ? need : 0;
+        }
+        long now = System.nanoTime();
+        if (want >= lift) {
+            lessSince = now;
+        }
+        if (want > lift || now - lessSince > LIFT_NANOS || want == 0 && lift > top - MARGIN) {
+            lift = want;
+        }
+        return lift;
     }
 
     /** How far down the board belongs while news at the top right would lie on it. */
