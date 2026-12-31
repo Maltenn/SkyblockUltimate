@@ -45,6 +45,7 @@ class CommandTableTest {
     void register() {
         dispatcher.register(SbuCommands.build(null));
         dispatcher.register(UpdateCommand.build(null, null, () -> { }));
+        dispatcher.register(DoublesCommand.build(() -> { }));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
     }

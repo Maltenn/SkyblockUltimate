@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.data.ModRelease.Channel;
 import io.github.maltenn.skyblockultimate.core.update.UpdateCheck.Result;
 import io.github.maltenn.skyblockultimate.core.update.UpdateCheck.State;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -73,10 +74,13 @@ public final class UpdateNotifier {
         return create(data, env).module();
     }
 
-    public ModuleDescriptor module() {
+    /** @param more other features of the mod itself */
+    public ModuleDescriptor module(FeatureDescriptor... more) {
         var feature = new FeatureDescriptor(Id.of("sbu.update_check"), Scope.always(), RulesRating.SAFE, true,
                 () -> context -> new Activation(context).start(), () -> List.of(CHANNEL, CHAT, OTHER, WHATS_NEW));
-        return new ModuleDescriptor(Id.of("sbu"), Set.of(), List.of(feature, io.github.maltenn.skyblockultimate.core.PauseReminder.feature()));
+        var all = new ArrayList<>(List.of(feature, io.github.maltenn.skyblockultimate.core.PauseReminder.feature()));
+        all.addAll(List.of(more));
+        return new ModuleDescriptor(Id.of("sbu"), Set.of(), all);
     }
 
     public Result result() {
