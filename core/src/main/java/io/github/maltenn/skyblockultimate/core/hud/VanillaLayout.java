@@ -24,6 +24,8 @@ public final class VanillaLayout {
     static final int LINE = 9;
     /** Width used for text that is not showing, so attached widgets have a stable target. */
     static final int TYPICAL_ACTION_BAR_WIDTH = 120;
+    /** An action bar this wide (the hotbar's width) is SkyBlock's line of health, defense and mana, there all the time. */
+    static final int STATS_WIDTH = 182;
     static final int TYPICAL_TITLE_WIDTH = 50;
     static final int TYPICAL_SIDEBAR_WIDTH = 120;
     static final int TYPICAL_SIDEBAR_LINES = 10;

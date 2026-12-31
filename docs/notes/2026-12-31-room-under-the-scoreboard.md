@@ -7,3 +7,5 @@
   rows over the health bar. It comes back down after 4 seconds without need. A scoreboard the player moved never moves by itself.
 - A card in the middle of the top steps aside for the scoreboard, never down over the crosshair (`Dock.aside`).
 - A time on a mark says "in 60m": "60m" alone reads like a distance. No chat line after a Safari visit under a minute.
+- Lite and Classic keep the game's own line of health, defense and mana over the bars, so those rows are not free there. When the
+  cards do not fit over it, they and the card at the top middle go to the left side, over the chat (`HudRuntime.noRoomUnderBoard`).

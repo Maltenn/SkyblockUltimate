@@ -98,6 +98,12 @@ public final class Dock {
                 && p.at().fx() == 1 && p.self().fx() == 1 && p.at().fy() + p.self().fy() == 1;
     }
 
+    /** Whether a card stands in the middle of the screen's top edge. */
+    static boolean topMiddle(Placement p) {
+        return p.target() instanceof Placement.Target.Screen && p.at().fx() == 0.5f && p.self().fx() == 0.5f
+                && p.at().fy() == 0 && p.self().fy() == 0;
+    }
+
     /**
      * Where the foot of our scoreboard has to be, so that all cards of the right column fit under it, over the bars at
      * the bottom of the screen where they reach that far. Infinite when nothing hangs there.

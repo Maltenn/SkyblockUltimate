@@ -207,6 +207,29 @@ class DockTest {
         assertEquals(Float.POSITIVE_INFINITY, hud.boardFoot());
     }
 
+    /** Where the game writes health and mana over the bars, the cards go to the left instead, and come back later. */
+    @Test
+    void cardsLeaveTheLineOfHealthAndManaFree() {
+        var line = io.github.maltenn.skyblockultimate.api.hud.VanillaElement.ACTION_BAR;
+        space = new HudSpace(426, 240, 3, 1);
+        add(A, right(60), "Score", "Secrets", "Crypts", "Blood");
+        add(B, new Placement(Placement.Target.SCREEN, Anchor.TOP_CENTER, Anchor.TOP_CENTER, 0, 8, 1), "Next: Terminal 8 m");
+        Rect board = new Rect(426 - 8 - 172, 36, 172, 126);
+        hud.setBoard(board);
+        hud.setReserved(List.of(VanillaLayout.bottomZone(426, 240), new Rect(board.x(), board.y(), 180, 126)));
+        Rect stats = new Rect(75, 168, 276, 9);
+        hud.frame(new RecordingPainter(), space, Map.of(line, stats), null);
+        assertEquals(8, at(A).x());
+        assertEquals(8, at(B).x());
+        assertEquals(8, at(B).y());
+        assertEquals(1, hud.panels());
+        assertTrue(at(A).bottom() < stats.y(), () -> "" + at(A));
+        assertEquals(Float.POSITIVE_INFINITY, hud.boardFoot());
+        // A short line is no line of stats.
+        hud.frame(new RecordingPainter(), space, Map.of(line, new Rect(153, 168, 120, 9)), null);
+        assertTrue(at(A).x() > 200, () -> "" + at(A));
+    }
+
     /** With no room to open where it is, a card the pointer opens still never jumps away from the pointer. */
     @Test
     void aCardOpensUnderThePointer() {
@@ -295,7 +318,7 @@ class DockTest {
         add(B, under(Id.of("test.absent")), "Two");
         add(C, under(B), "Three");
         frame();
-        assertEquals(8, at(B).x());
+        assertEquals(8, at(B).x(), () -> at(A) + " " + at(B) + " " + hud.panels());
         assertEquals(1, hud.panels());
         HudEditor editor = editor();
         assertEquals(hud.drawnRects(), Map.of(A, editor.rects().get(A), B, editor.rects().get(B), C, editor.rects().get(C)));
