@@ -1767,6 +1767,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return own.size() == 1 ? java.util.Optional.of(now(own.getFirst())) : java.util.Optional.empty();
     }
 
+    /** Whether the player has this card on the screen anywhere, also while its feature sleeps. */
+    public boolean cardShown(Id widget) {
+        boolean start = known.containsKey(widget) ? !known(widget).layout().hidden() : startsShown(widget, false);
+        return layout.at(null, widget).map(own -> !own.hidden()).orElse(start) || layout.overrides().entrySet().stream()
+                .anyMatch(e -> !HeldLayer.is(e.getKey()) && e.getValue().containsKey(widget) && !e.getValue().get(widget).hidden());
+    }
+
     Known known(Id widget) {
         return now(known.get(widget));
     }

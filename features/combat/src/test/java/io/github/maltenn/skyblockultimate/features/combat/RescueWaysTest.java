@@ -77,6 +77,18 @@ class RescueWaysTest {
                 .flatMap(g -> g.shapes().stream()).toList();
     }
 
+    /** From the player over every stop that is left, as a trail on the ground. */
+    private void assertStops() {
+        var values = game.kernel().services().get(Values.class);
+        var stops = RescueRoutes.parse(settings.get(Rescue.LEARNED)).get(values.get(Rescue.FACTION).orElseThrow() + "_"
+                + values.get(Rescue.TIER).orElseThrow(), settings.get(Rescue.BUNDLED), settings.get(Rescue.LAYOUT)).stops();
+        var way = way();
+        var next = stops.get((int) stop() - 1).add(.5, 0, .5);
+        assertEquals(0, assertInstanceOf(Shape.Guide.class, way.getFirst()).to().add(0, -.6, 0).distanceTo(next), 1e-6);
+        assertEquals(Math.min(48, stops.size() - stop() + 1), way.stream().filter(s -> s instanceof Shape.Line l
+                && l.ground() != WalkedPaths.Ground.LEAP).count() + 1);
+    }
+
     private boolean beam() {
         return game.services().worldShapes().shapes().stream().anyMatch(Shape.Beam.class::isInstance);
     }
@@ -225,7 +237,7 @@ class RescueWaysTest {
             assertTrue(round[1] > 3, row + " passes at " + round[1]);
             assertTrue(toStart() > 3, row);
             assertEquals(Long.parseLong(parts[4]), stop(), row);
-            assertEquals(List.of(), way(), "the stops lead on: " + row);
+            assertStops();
             assertFalse(beam());
             hear(RescuePatterns.LEFT);
         }
@@ -249,13 +261,13 @@ class RescueWaysTest {
         assertTrue(way().stream().anyMatch(s -> s instanceof Shape.Line l && l.argb() == 0xFF123456));
         toStart();
         assertEquals(2, stop());
-        assertEquals(List.of(), way());
+        assertStops();
         hear(RescuePatterns.CAUGHT);
         feet = RescuePlaces.agent("barbarian").point();
         game.ticks(20);
         assertWay();
         assertTrue(toStart() > 3);
-        assertEquals(List.of(), way());
+        assertStops();
         // Caught in the middle of a guard place: out of it, then as before.
         hear(RescuePatterns.CAUGHT);
         feet = GUARDS.get(0).add(1, 0, 1.5);
@@ -278,7 +290,7 @@ class RescueWaysTest {
     void aLearnedRouteHasItsOwnStart() {
         settings.set(Rescue.LEARNED, "barbarian_C=-15,93,-845;-14,93,-840;-10,93,-835;-5,93,-830");
         brief("Barbarian", "Ⓒ");
-        assertEquals(List.of(), way(), "it began where the player stands");
+        assertStops();
         settings.set(Rescue.LEARNED, "barbarian_C=-44,114,-873;-45,114,-884;-56,114,-885;-60,114,-890");
         assertTrue(way().size() > 2);
         assertFalse(beam(), "as before");

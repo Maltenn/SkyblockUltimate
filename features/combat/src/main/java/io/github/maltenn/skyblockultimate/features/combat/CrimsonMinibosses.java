@@ -320,12 +320,16 @@ public final class CrimsonMinibosses implements Feature {
         return ValueKey.of(PREFIX + boss.id() + "_state", String.class);
     }
 
+    static ValueKey<Long> seconds(CrimsonBoss boss) {
+        return ValueKey.of(PREFIX + boss.id() + "_seconds", Long.class);
+    }
+
     private void registerValues(FeatureContext context) {
         for (var boss : BOSSES) {
             String base = PREFIX + boss.id();
             bind(context, state(boss),
                     now -> clock.reading(boss, now).state().name().toLowerCase(Locale.ROOT));
-            bind(context, ValueKey.of(base + "_seconds", Long.class), now -> {
+            bind(context, seconds(boss), now -> {
                 var r = clock.reading(boss, now);
                 return r.state() == State.WAITING ? left(now, r.latest()) : null;
             });

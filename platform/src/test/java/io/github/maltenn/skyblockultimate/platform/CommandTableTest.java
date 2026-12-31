@@ -45,6 +45,7 @@ class CommandTableTest {
     void register() {
         dispatcher.register(SbuCommands.build(null));
         dispatcher.register(UpdateCommand.build(null, null, () -> { }));
+        dispatcher.register(DoublesCommand.build(() -> { }));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
     }
@@ -139,7 +140,7 @@ class CommandTableTest {
             boolean hypixel = scope.matches(new GameContext(true, false, Optional.empty()));
             boolean skyblock = scope.matches(GameContext.skyblock("nowhere_special"));
             String place = anywhere ? "" : hypixel ? "on Hypixel" : skyblock ? "on SkyBlock" : "one island";
-            if (place.equals("one island") ? !entry.place().startsWith("in ") : !place.equals(entry.place())) {
+            if (place.equals("one island") ? !entry.place().matches("(in|on the) .+") : !place.equals(entry.place())) {
                 wrong.add(entry.word() + " works " + place);
             }
         }

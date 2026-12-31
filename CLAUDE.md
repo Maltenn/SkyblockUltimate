@@ -418,6 +418,13 @@ Read the last one before picking up anything the other side started.
 - **Calm particles (Marc, 2026-12-30):** `combat.spawn_effects` and `combat.armor_effects`, both on by default: next to no particles where a boss or miniboss spawns and around a player in
   Crimson armor ([how](docs/combat-fishing.md#calm-boss-spawns-combatspawn_effects)). `ClearView.aroundPlayer` counts in third person too. Which kinds the game uses is unproven: silent recordings now hold a `particles` line, read it there.
 
+- **Triggers come from readings (2026-12-31):** `slayer.boss_slain` is fired by `SlayerKills`, so it is heard while any slayer card is on. A trigger that another feature needs
+  is fired by a `SharedReading`, never by a card. For new unproven game text add a row to `unproven.tsv` and leave `docs/unproven-text.md` to the review rounds.
+
+- **Party finder (#100, Marc 2026-12-30):** server and live connection (`tools/backend`, `PartyLink`, experimental `api.online.PartyFinder`) are here, not deployed; the screen is closed client
+  code and never enters this repository. One key press of the leader sends one `/party invite`, nothing invites, accepts or kicks by itself ([backend.md](docs/backend.md#party-finder-live-2026-12-30-issue-100)).
+  A new activity also goes into `tools/discord/src/backend-admin.js`.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

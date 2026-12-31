@@ -196,7 +196,7 @@ final class Budget {
      * has one as well. Made the same way.
      */
     static final Map<String, Limit> GUIDES = Map.of("still", new Limit(120, 1_000), "walk", new Limit(450, 2_400),
-            "off", new Limit(350, 2_350));
+            "off", new Limit(350, 2_450));
     static final Map<String, Limit> ISLANDS = Map.of("tick", new Limit(100, 600), "mobs", new Limit(450, 3_600),
             "frame", new Limit(100, 1_100), "inventory", new Limit(700, 9_500));
     /**

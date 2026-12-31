@@ -1,1 +1,3 @@
 # words a player types > feature id
+skyhanni does it too > sbu.other_mods
+conflict with skyblocker > sbu.other_mods

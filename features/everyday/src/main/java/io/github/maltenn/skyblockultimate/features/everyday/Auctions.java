@@ -268,11 +268,14 @@ public final class Auctions implements Feature {
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
             String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
-            double bin = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
-            if (bin > 0 && Double.isFinite(bin)) {
-                long percent = Math.round((bid.top / bin - 1) * 100);
+            double lowest = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
+            // One absurd listing would make every bid look cheap.
+            double bin = key.isEmpty() ? 0 : prices.usualBin(key).orElse(0);
+            long percent = bin > 0 ? Math.round((bid.top / bin - 1) * 100) : 0;
+            // The price is of the cheapest copy: a starred one costs more, so "over" says nothing about it.
+            if (bin > 0 && Double.isFinite(bin) && (percent <= 0 || item.indexOf('✪') < 0)) {
                 alerts.chat(bidder + " bid " + coins(by) + " more · top bid " + coins(bid.top) + " · " + Math.abs(percent)
-                        + (percent < 0 ? "% under" : "% over") + " lowest BIN");
+                        + (percent < 0 ? "% under" : "% over") + (bin < lowest ? " the usual price" : " lowest BIN"));
             }
         }
         alerts.sound(bid.end > 0 && bid.slack == 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);

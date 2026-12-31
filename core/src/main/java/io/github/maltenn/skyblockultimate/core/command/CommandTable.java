@@ -463,6 +463,10 @@ public final class CommandTable {
             cmd("bosses", Group.TRACK, "Your fastest Slayer fights").also("slayer", "records", "pb")
                     .needs("combat.slayer_best", SKYBLOCK)
                     .form("", "All records").form("forget <boss> <tier>", "Start one again", "forget revenant 4"),
+            cmd("faction", Group.FIND, "The way to your next faction quest").also("commissions", "townboard", "reputation")
+                    .needs("combat.crimson_quests", "on the Crimson Isle")
+                    .form("", "Begin, or say which is next").form("next", "Another quest first")
+                    .form("<quest>", "This one next", "ashfang").form("stop", "No more way"),
             cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("pause", "Stop counting, or go on")
@@ -623,6 +627,8 @@ public final class CommandTable {
                     .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link").form("notes", "What the last updates changed"),
+            cmd("doubles", Group.TROUBLE, "What another SkyBlock mod does too").also("overlap", "conflict", "conflicts", "duplicate", "skyhanni", "skyblocker", "mods")
+                    .form("", "Open the list, with switches to turn ours off"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")
                     .form("", "Show them").form("clear", "Hide them"),
             cmd("privacy", Group.TROUBLE, "What our online service keeps about you").also("online", "account", "data")

@@ -297,6 +297,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("playtest", 15, () -> new PlaytestGameTest(context, mod, this::check).run()),
                 new Section("sounds_hook", 10, () -> new SoundsHookGameTest(context, world, mod, this::check).run()),
                 new Section("render_limits", 20, () -> new RenderLimitsGameTest(context, world, mod, this::check).run()),
+                new Section("other_mods", 5, () -> new OtherModsGameTest(context, world, mod, this::check).run()),
                 new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
                 new Section("activity", 12, () -> new ActivityGameTest(context, mod, this::check).run()),
                 new Section("marks_screen", 14, () -> new MarksScreenGameTest(context, mod, this::check).run()),
@@ -308,6 +309,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("walked_path", 100, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
                 new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
                 new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
+                new Section("crimson_quests", 30, () -> new CrimsonQuestGameTest(context, world, mod, this::check).run()),
                 new Section("figures", 20, () -> new FigureGameTest(context, world, mod, this::check).run()),
                 new Section("mouse_lock", 4, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
                 new Section("farm_keys", 4, () -> new FarmKeysGameTest(context, world, mod, this::check).run()),
@@ -394,7 +396,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards. */
+    /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards, fixed prices. */
     private void scene(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         context.setScreen(() -> null);
         for (String command : List.of("title @a clear", "gamemode creative @a", "effect clear @a",
@@ -414,6 +416,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // Not the editor's first open: its hint and drawer would lie over the cards.
             mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
             mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+            // Nothing is downloaded, so prices would only be there after another section had set them.
+            TooltipGameTest.prices(mod);
             usualCards(mod);
             mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
             mod.hud().runtime().wake();
