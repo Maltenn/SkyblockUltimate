@@ -48,8 +48,6 @@ public final class WitchStew implements Feature {
 
     private static final SlotDecoration EATEN_MARK = new SlotDecoration(Optional.of("✔"), 0x55FF88, OptionalInt.of(0x3355FF88));
     private static final SlotDecoration READY_MARK = SlotDecoration.highlight(0x88FFD34D);
-    /** Letters that fit in one line of a 120 pixel card. */
-    private static final int LINE = 17;
 
     private Settings settings;
     private Values values;
@@ -164,7 +162,7 @@ public final class WitchStew implements Feature {
             unknown |= item.state() == StewStock.State.UNKNOWN;
             if (left-- > 0) add(rows, item);
         }
-        for (String line : stews.unread()) if (left-- > 0) wrap(rows, line);
+        for (String line : stews.unread()) if (left-- > 0) rows.add(Ui.line(line));
         if (left < 0) rows.add(Ui.hint("+" + -left + " more"));
         if (unknown) rows.add(Ui.hint("Open your sacks"));
         return Ui.card(Ui.header("Stews eaten", Ui.value(stews.eaten() + "/" + (stews.eaten() + stews.open()))), rows);
@@ -177,22 +175,6 @@ public final class WitchStew implements Feature {
             case COVERED -> Tone.SUCCESS;
             case UNKNOWN, UNMATCHED -> Tone.NEUTRAL;
         };
-        // Values are a pixel wider per letter than labels, and eight pixels part the two.
-        if (item.name().length() * 6 + amount.length() * 7 <= 100) {
-            rows.add(Ui.row(item.name(), amount, tone));
-            return;
-        }
-        wrap(rows, item.name());
-        rows.add(Ui.row("", amount, tone));
-    }
-
-    private static void wrap(List<Element> rows, String text) {
-        while (text.length() > LINE) {
-            int end = text.lastIndexOf(' ', LINE);
-            if (end <= 0) end = LINE;
-            rows.add(Ui.line(text.substring(0, end)));
-            text = text.substring(end).stripLeading();
-        }
-        rows.add(Ui.line(text));
+        rows.add(Ui.row(item.name(), amount, tone));
     }
 }

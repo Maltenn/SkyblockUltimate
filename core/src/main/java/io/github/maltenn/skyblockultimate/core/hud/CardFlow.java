@@ -50,6 +50,32 @@ public final class CardFlow {
         }
     }
 
+    /**
+     * On a narrow screen a wide card at the top reaches under the news at the top right: it steps aside when half its width
+     * is enough, else below the news. Without room for that it stays, because the news is gone in a few seconds.
+     */
+    static void clearNews(Map<Id, Rect> rects, Set<Id> free, Set<Id> asleep, Id top, Rect screen) {
+        Rect news = rects.get(top);
+        if (!solid(news)) {
+            return;
+        }
+        // Twice: the first card to move may make room for another.
+        for (Id id : java.util.stream.Stream.concat(free.stream(), free.stream()).toList()) {
+            Rect r = rects.get(id);
+            if (r == null || !solid(r) || asleep.contains(id) || !r.intersects(news)) {
+                continue;
+            }
+            float left = news.x() - GAP - r.width();
+            Rect to = r.x() - left <= r.width() / 2 && left >= screen.x() ? r.withPosition(left, r.y())
+                    : r.withPosition(r.x(), news.bottom() + GAP);
+            boolean clear = to.bottom() <= screen.bottom() && !to.intersects(sight(screen)) && rects.entrySet().stream()
+                    .noneMatch(o -> !o.getKey().equals(id) && !asleep.contains(o.getKey()) && solid(o.getValue()) && o.getValue().intersects(to));
+            if (clear) {
+                rects.put(id, to);
+            }
+        }
+    }
+
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;

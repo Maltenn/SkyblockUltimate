@@ -156,7 +156,9 @@ final class ReforgeCard {
             // From the left, and in one line where nothing stands on the right.
             if (!cost.isEmpty()) choice(rows, Ui.row(name, cost), option, parts);
             else spans.addFirst(Span.of(name + "  "));
-            choice(rows, Ui.flat(spans.toArray(Span[]::new)), option, parts);
+            // A stone such as Withered has no stats of its own, only what it does.
+            if (spans.isEmpty()) choice(rows, Ui.hint(option.extra()), option, parts);
+            else choice(rows, Ui.flat(spans.toArray(Span[]::new)), option, parts);
         }
     }
 

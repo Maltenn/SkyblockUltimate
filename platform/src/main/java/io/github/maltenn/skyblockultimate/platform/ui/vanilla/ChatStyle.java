@@ -347,8 +347,12 @@ public final class ChatStyle {
         }
         int guiWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int wanted = settings.get(WIDTH).intValue();
-        return beside(guiWidth) ? Math.min(wanted, (int) room(guiWidth, ChatBacking.inset())) : wanted;
+        return beside(guiWidth) ? Math.min(wanted, (int) room(guiWidth, ChatBacking.inset()))
+                : Math.min(wanted, Math.max(LEAST, (int) (guiWidth / 2f - SIGHT - TEXT_ROOM - ChatBacking.inset())));
     }
+
+    /** On a small screen the chat ends before the crosshair: with a few lines it stands as high as that. */
+    private static final int SIGHT = 14, LEAST = 160;
 
     /** How wide the chat can be beside the hotbar, in GUI pixels. */
     static float room(float guiWidth, float inset) {

@@ -90,7 +90,7 @@ final class DungeonCard {
         values.get(ClassMilestone.STEP).filter(n -> n < 3 && boss).flatMap(n -> values.get(ClassMilestone.CARD))
                 // No warning tone: it would hold the card up for the whole fight, and the line at the portal said it.
                 .ifPresent(c -> out.add(fact("Milestone ", c.glyph(), Tone.NEUTRAL)));
-        if (values.get(BLOOD_DONE).orElse(false)) {
+        if (!boss && values.get(BLOOD_DONE).orElse(false)) {
             out.add(fact("", "Blood done", Tone.SUCCESS));
         }
         return out.isEmpty() ? Element.EMPTY : new Element.Flow(true, out, 7, Align.CENTER);

@@ -60,9 +60,9 @@ class CityProjectTest {
 
     private String draw() {
         var panels = game.services().menuPanels();
-        panels.update(new MenuContents(Optional.of(menu()), List.of()), Themes.MODERN,
-                new ElementLayout(new FixedWidthMeasurer()));
-        assertTrue(panels.naturalWidth() <= 120, "" + panels.naturalWidth());
+        var size = panels.update(new MenuContents(Optional.of(menu()), List.of()), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()), 120);
+        assertTrue(size.width() <= 120, size + "");
         var canvas = new TextCanvas(120, 200);
         panels.drawList().replay(canvas);
         return canvas.toString();
