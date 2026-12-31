@@ -12,8 +12,8 @@ import java.util.zip.GZIPInputStream;
 /**
  * What the mod's own downloads bring in a game test: always the same. A live price, a new item or a server that is down
  * must never decide whether a pull request is green. The item list is a kept copy ({@code tools/gametest/items_fixture.py}
- * makes a new one); everything else is not there, as for a player who is offline. A test that needs prices sets its own
- * with {@link TooltipGameTest#prices}.
+ * makes a new one); everything else is not there, as for a player who is offline. Every section starts with the prices of
+ * {@link TooltipGameTest#prices}; one that needs others sets its own.
  */
 public final class FixedDownloads {
     private static final Set<String> REFUSED = ConcurrentHashMap.newKeySet();

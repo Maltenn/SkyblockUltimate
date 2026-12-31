@@ -394,7 +394,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards. */
+    /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards, fixed prices. */
     private void scene(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         context.setScreen(() -> null);
         for (String command : List.of("title @a clear", "gamemode creative @a", "effect clear @a",
@@ -414,6 +414,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             // Not the editor's first open: its hint and drawer would lie over the cards.
             mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
             mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+            // Nothing is downloaded, so prices would only be there after another section had set them.
+            TooltipGameTest.prices(mod);
             usualCards(mod);
             mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
             mod.hud().runtime().wake();

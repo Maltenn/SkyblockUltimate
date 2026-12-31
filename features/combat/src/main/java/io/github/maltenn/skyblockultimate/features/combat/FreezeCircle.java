@@ -38,6 +38,17 @@ final class FreezeCircle {
         immune = Set.copyOf(lowerCaseNames);
     }
 
+    /** Also with a word before the name: an "Empyrean Manticore" is a Manticore. */
+    private boolean immune(String mob) {
+        if (immune.isEmpty()) return false;
+        if (immune.contains(mob.toLowerCase(Locale.ROOT))) return true;
+        for (var prefix : List.of(SpecialPatterns.CORRUPTED, HighlightPatterns.MODIFIER, HighlightPatterns.ATTRIBUTE)) {
+            var match = prefix.compiled().matcher(mob);
+            if (match.matches() && immune.contains(match.group("name").toLowerCase(Locale.ROOT))) return true;
+        }
+        return false;
+    }
+
     boolean click(Vec3 feet, long now, long readyAt) {
         if (pending() || now < readyAt) return false;
         centre = feet;
@@ -68,7 +79,7 @@ final class FreezeCircle {
         inside.clear();
         for (var mob : mobs) {
             if (!pending() && !until.containsKey(mob.id())) continue;
-            if (immune.contains(mob.name().toLowerCase(Locale.ROOT))) {
+            if (immune(mob.name())) {
                 until.remove(mob.id());
                 continue;
             }

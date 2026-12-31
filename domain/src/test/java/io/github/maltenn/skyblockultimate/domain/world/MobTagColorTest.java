@@ -46,6 +46,16 @@ class MobTagColorTest {
     }
 
     @Test
+    void whatFloatsOverTheNameHasNoSay() {
+        var body = new SeenEntity(1, SeenEntity.MOB, null, 0, 64, 0, .6, 2);
+        for (String above : List.of("BOSS", "MINIBOSS", "You will regret this!")) {
+            read(body, tag("color:aa00aa"),
+                    new SeenEntity(3, SeenEntity.NAME_TAG, above, 0, 67.3, 0, 0, 0, "color:ff5555", 1L));
+            assertEquals(0xaa00aa, state.tagColor(1).orElseThrow(), above);
+        }
+    }
+
+    @Test
     void looseStackUsesHighestTag() {
         read(new SeenEntity(3, SeenEntity.NAME_TAG, "Timer", 0, 66, 0, 0, 0, "color:ffffff", null),
                 tag("color:0000aa"));

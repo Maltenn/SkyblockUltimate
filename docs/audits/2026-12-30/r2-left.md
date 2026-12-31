@@ -54,6 +54,21 @@ Barn, wormhole or beacon line, so whether their text still matches the game is n
 - Read again after their merge: the repairs of #1673, #1679, #1681, #1683 and #1695. All findings are solved.
 - Read without a fault: active effects, contest calendar, Beacon tuner, the Sprint key's host, card places and the dock.
 
+## Round 5, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `combat` `FreezeCircle` | An "Empyrean Manticore" was counted and labelled as frozen, though a Manticore cannot be | `FreezeCircleTest.onlyThoseInsideAtImpactFreeze` |
+| `combat` `Zealots` | A corrupted Zealot would not count: its name ends in the mark that reads as the letter a. Not seen live | examples of `mob.combat.zealot` |
+| `everyday` `Auctions` | "99% under lowest BIN" when the only listing was absurd, and "over lowest BIN" for a starred item against a plain copy | `AuctionsTest.oneAbsurdListingIsNoLowestPrice`, `aStarredItemIsNotCalledDearAgainstAPlainOne` |
+| `domain` `MobReader` | The color of a mob came from what floats on top (`BOSS`, `MINIBOSS`, a speech bubble), so a runic mob could go unseen for a moment | `MobTagColorTest.whatFloatsOverTheNameHasNoSay` |
+| game test | A section that needs prices failed alone or in another order. Every section now starts with the fixed ones | six price sections run on their own |
+
+- Pet skills: Wisps gain no skill XP, so their missing rows are right.
+- Read without a fault: Safari, its visits and encounters, capsules, critters; what #1599, #1601, #1613 and #1623 had left unread, without the setup
+  tour's own drawing (`TourStage`, `MotionShow`, `Confetti`); #1718, #1723, #1724; later changes of #1670, #1691, #1701, #1702, #1704, #1705, #1708.
+- Next: puzzles and the menu helpers.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

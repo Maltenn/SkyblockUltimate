@@ -117,6 +117,26 @@ class AuctionsTest {
     }
 
     @Test
+    void oneAbsurdListingIsNoLowestPrice() {
+        game.prices().lowestBin("HYPERION", 90_000_000).averageBin("HYPERION", 3, 1_000_000);
+        menu("Auction View", "Top bid: 900,000 coins", "Bidder: [VIP] Sky", "Ends in: 1m 59s");
+        chat(BID);
+        chat(OUT);
+        assertTrue(game.alerts().contains(
+                "chat [SBU] Alex bid 100,000 more · top bid 1,100,000 · 10% over the usual price"), game.alerts().toString());
+    }
+
+    @Test
+    void aStarredItemIsNotCalledDearAgainstAPlainOne() {
+        game.prices().lowestBin("HYPERION", 1_000_000);
+        menu("Auction View", "Top bid: 900,000 coins", "Bidder: [VIP] Sky", "Ends in: 1m 59s");
+        chat(BID.replace("Hyperion", "Hyperion ✪✪✪✪✪"));
+        chat(OUT.replace("Hyperion", "Hyperion ✪✪✪✪✪"));
+        assertEquals(1L, value("outbid"));
+        assertTrue(game.alerts().stream().noneMatch(line -> line.startsWith("chat ")), game.alerts().toString());
+    }
+
+    @Test
     void unknownBidDoesNotInventAPriceAndCardSleepsAfterOneMinute() {
         chat(OUT);
         assertEquals(0L, events.getFirst().fields.get("top_bid"));
