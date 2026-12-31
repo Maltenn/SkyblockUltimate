@@ -64,6 +64,9 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     private Prices prices;
     private Recipes recipes;
     private CraftSteps steps;
+    private MaterialSources sources;
+    /** Opens the page of sources, only where there is no market. */
+    private final Element where = Ui.chip("Where to get it", Tone.NEUTRAL);
     /** Beside a recipe while the list is empty: only what the player asked to see there. */
     private Element small = Element.EMPTY;
     private ShoppingListPanel.Extras smallOf;
@@ -121,8 +124,9 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         panels = context.service(MenuPanels.class);
         steps = new CraftSteps(context, this::list, () -> dirty = baseline = true);
         recipes = steps.recipes();
+        sources = new MaterialSources(context, recipes, () -> previous);
         context.own(panels.add(context.featureId(), contents -> menuPanel(contents.menu().orElse(null)),
-                element -> element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey)))
+                element -> element == where ? Optional.of(PanelPart.local(sources::open)) : element == toggle ? Optional.of(PanelPart.local(() -> toggle(toggleKey)))
                         : settings.get(CLICK) ? steps.bazaar().part(element) : Optional.empty()));
         context.own(context.service(ModCommands.class).add(context.featureId(), "buy", this));
         context.on(ItemKeyPressed.class, event -> {
@@ -270,6 +274,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             return clipboard.write(previous.leaves().stream().map(l -> l.units() + "x " + l.name())
                     .collect(java.util.stream.Collectors.joining("\n"))) ? "Shopping list copied" : "Clipboard unavailable";
         }
+        if (input.equalsIgnoreCase("sources")) return sources.open();
         if (input.equalsIgnoreCase("clear")) {
             settings.set(ITEMS, "");
             return "Shopping list cleared";
@@ -304,7 +309,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     }
 
     @Override public List<String> suggest(String typed) {
-        if (typed.length() < 2) return List.of("clear", "copy");
+        if (typed.length() < 2) return List.of("clear", "copy", "sources");
         return RecipeBook.suggestions(recipes, prices, typed);
     }
 
@@ -375,13 +380,14 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
                 key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key),
                 settings.get(MAKE).equals("craft"));
-        var plan = inputs.plan(book);
+        var plan = sources.placed(inputs.plan(book));
         if (plan.targets().isEmpty()) {
             clear();
             previous = plan;
             return;
         }
-        panel = new ShoppingListPanel(inputs, plan);
+        panel = new ShoppingListPanel(inputs, plan, sources::placed,
+                plan.npc() && !plan.leaves().isEmpty() ? where : Element.EMPTY);
         sign.update(plan, settings.get(SIGN));
         if (settings.get(SIGN) && !plan.leaves().isEmpty()) offer.set(sign);
         else offer.clear();
