@@ -701,6 +701,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | done | PR #426. #416. Worker started 2026-12-17 13:10. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | done | #338, PR #344. Needs recording. Priced chat drops minus quest fees. Sack tokens remain uncounted. Beyond this: docs/mods/Skysoft.md. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
+| slayer-rng-choice | RNG Meter: which drop is worth choosing | own | missing | high | M | done | PR #TBD (#1730). Ranked by coins per boss after fees. The rising chance is unproven and left out. |
+| slayer-tier-estimate | What a slayer tier would bring before ten own bosses | own | missing | med | S | done | PR #TBD (#1730). In Maddox's boss menu, marked as an estimate. |
 | slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | done | PR #435 (#430). |
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | done | #570, PR #575 (batch). Needs recording (live area spellings). |

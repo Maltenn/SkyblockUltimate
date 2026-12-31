@@ -1212,6 +1212,108 @@ tab: [201] Corvid (Healer XXXI)
 34 gold_nugget: §aRNG Meter
 | §eClick to view!
 49 barrier: §cClose
+== slayer-meter | Revenant Horror RNG Meter | hover=13
+side: §7⏣ §bVillage
+side: §fSlayer Quest
+side: §4Revenant Horror V
+side: §7 (§e1,200§7/§c2,400§7) Combat XP
+10 rotten_flesh #FOUL_FLESH: §9Foul Flesh
+| §7Minimum: §aTier II
+|
+| §7Odds: §9Rare §7(10%)
+|
+| §7Slayer XP: §d63,250§5/§d5,000
+|
+| §eClick to select!
+11 gray_dye #UNDEAD_CATALYST: §9Undead Catalyst
+| §7Minimum: §aTier II
+|
+| §7Odds: §5Extraordinary §7(1%)
+|
+| §7Slayer XP: §d63,250§5/§d50,000
+|
+| §eClick to select!
+12 enchanted_book #ENCHANTED_BOOK: §9Enchanted Book (Smite VI)
+| §7Minimum: §aTier III
+|
+| §7Odds: §5Extraordinary §7(0.25%)
+|
+| §7Slayer XP: §d63,250§5/§d200,000
+|
+| §eClick to select!
+13 player_head #BEHEADED_HORROR: §5Beheaded Horror
+| §7Minimum: §aTier III
+|
+| §7Odds: §dPray RNGesus §7(0.1%)
+|
+| §7Slayer XP: §d63,250§5/§d500,000
+|
+| §eClick to select!
+14 player_head #FESTERING_MAGGOT: §5Festering Maggot
+| §7Minimum: §aTier IV
+|
+| §7Odds: §dPray RNGesus §7(0.1%)
+|
+| §7Slayer XP: §d63,250§5/§d500,000
+|
+| §eClick to select!
+15 diamond #SCYTHE_BLADE: §6Scythe Blade
+| §7Minimum: §aTier IV
+|
+| §7Odds: §dPray RNGesus §7(0.2%)
+|
+| §7Progress: §d25.3%
+|               §d63,250§5/§d250k
+|
+| §a§lSELECTED
+16 player_head #REVENANT_VISCERA: §5Revenant Viscera
+| §7Minimum: §aTier V
+|
+| §7Odds: §9Rare §7(10%)
+|
+| §7Slayer XP: §d63,250§5/§d5,000
+|
+| §eClick to select!
+19 player_head #SHARD_OF_THE_SHREDDED: §6Shredded Sinew
+| §7Minimum: §aTier V
+|
+| §7Odds: §dPray RNGesus §7(0.1%)
+|
+| §7Slayer XP: §d63,250§5/§d500,000
+|
+| §eClick to select!
+20 rotten_flesh #SEVERED_HAND: §6Severed Hand
+| §7Minimum: §aTier V
+|
+| §7Odds: §dPray RNGesus §7(0.075%)
+|
+| §7Slayer XP: §d63,250§5/§d666,667
+|
+| §eClick to select!
+21 player_head #WARDEN_HEART: §6Warden Heart
+| §7Minimum: §aTier V
+|
+| §7Odds: §dPray RNGesus §7(0.02%)
+|
+| §7Slayer XP: §d63,250§5/§d2,500,000
+|
+| §eClick to select!
+22 lime_dye #DYE_MATCHA: §6Matcha Dye
+| §7Minimum: §aTier I
+|
+| §7Odds: §dPray RNGesus §7(0.001%)
+|
+| §7Slayer XP: §d63,250§5/§d25,000,000
+|
+| §eClick to select!
+35 gold_nugget: §aRevenant Horror RNG Meter
+| §7Selected Drop
+| §6Scythe Blade
+|
+| §7Progress: §d25.3%
+|               §d63,250§5/§d250k
+48 arrow: §aGo Back
+49 barrier: §cClose
 == slayer-rewards | Wolf Slayer LVL Rewards |
 10 lime_stained_glass_pane: §aWolf Slayer LVL I
 | §aClaimed

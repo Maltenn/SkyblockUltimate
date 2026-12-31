@@ -89,6 +89,7 @@ public final class SlayerTracker implements Feature {
     /** One line after a boss while a menu has shown that this meter has no drop selected. */
     public static final Setting<Boolean> RNG_EMPTY = Setting.toggle("combat.slayer.rng_empty", true);
     /** Hides the stored XP line while the card shows the same meter. */
+    public static final Setting<Boolean> RNG_PANEL = Setting.toggle("combat.slayer.rng_panel", true);
     public static final Setting<Boolean> RNG_HIDE_CHAT = Setting.toggle("combat.slayer.rng_hide_chat", false);
 
     public static final TextPattern STARTED = SlayerQuestPatterns.STARTED;

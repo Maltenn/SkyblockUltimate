@@ -14,6 +14,7 @@ import java.util.List;
 /** One menu's reading of the shared slayer ledger, even when profit tracking is off. */
 final class SlayerTierWorth {
     private static final int MIN_BOSSES = 10;
+    private static final Element UNKNOWN = Ui.value("–");
     private final Tracker ledger;
     private final List<TrackPeriod> periods;
 
@@ -24,6 +25,11 @@ final class SlayerTierWorth {
         periods = Election.Term.at(now).start().isAfter(month)
                 ? List.of(TrackPeriod.MAYOR, TrackPeriod.MONTH, TrackPeriod.TOTAL)
                 : List.of(TrackPeriod.MONTH, TrackPeriod.MAYOR, TrackPeriod.TOTAL);
+    }
+
+    /** Whether enough bosses of this tier were counted to say what the player really made. */
+    boolean known(Tier tier) {
+        return !profit(tier).equals(UNKNOWN);
     }
 
     Element profit(Tier tier) {
@@ -38,6 +44,6 @@ final class SlayerTierWorth {
             String text = prefix + SlayerProfit.signed(Math.round(average));
             return average < 0 ? Ui.value(text, Tone.DANGER) : Ui.value(text);
         }
-        return Ui.value("–");
+        return UNKNOWN;
     }
 }

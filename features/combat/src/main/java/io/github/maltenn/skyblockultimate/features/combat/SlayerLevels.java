@@ -16,6 +16,8 @@ enum SlayerLevels {
     BLAZE("Inferno Demonlord", 10, 30, 250, 1500),
     VAMPIRE("Riftstalker Bloodfiend", 20, 75, 240, 840);
 
+    /** All three at level VII take 4% off every quest. Source: docs/game/guides/slayers.md. */
+    static final List<SlayerLevels> CHEAPER = List.of(ZOMBIE, SPIDER, WOLF);
     private static final List<String> ROMAN = List.of("", "I", "II", "III", "IV", "V");
     private static final int[] NORMAL = {0, 5, 25, 100, 500, 1500};
     private static final int[] RIFT = {0, 10, 25, 60, 120, 150};

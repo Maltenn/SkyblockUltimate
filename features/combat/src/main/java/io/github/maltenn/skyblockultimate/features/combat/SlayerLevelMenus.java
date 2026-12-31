@@ -81,7 +81,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         values = context.service(Values.class);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
+                contents -> contents.menu().isEmpty() ? Element.EMPTY : panel(contents.menu().get())));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
     }
 
@@ -180,9 +180,8 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         return best;
     }
 
-    /** Zombie, Spider and Wolf at level VII take 4% off every quest. Source: docs/game/guides/slayers.md. */
     private boolean cheaper() {
-        for (var line : List.of(SlayerLevels.ZOMBIE, SlayerLevels.SPIDER, SlayerLevels.WOLF)) {
+        for (var line : SlayerLevels.CHEAPER) {
             var state = feature.state(line);
             if (state == null || state.level() < 7) return false;
         }
