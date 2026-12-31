@@ -348,7 +348,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 }
                 walk(wish.goal, leg);
                 // What the last step asks for was said when it began.
-                if (!leg.last) alerts.line(step(leg), 3);
+                if (!leg.last) alerts.asked(step(leg), 3);
             }
             return;
         }

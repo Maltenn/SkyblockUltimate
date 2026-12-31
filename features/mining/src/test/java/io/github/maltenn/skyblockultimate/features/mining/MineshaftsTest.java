@@ -267,6 +267,7 @@ class MineshaftsTest {
         now = now.plusSeconds(600);
         shaft("mini21A", "FAIR_1");
         assertTrue(harness.alerts().contains("sound RARE"));
+        assertEquals(List.of(), harness.newsInChat(), "asked for by name, so it shows");
         shaft("mini22A", "TOPA_1");
         assertEquals(1L, values.get(Mineshafts.KIND_SINCE).orElseThrow());
         assertTrue(hud().contains("Topaz 1 · last 2 shafts ago"), hud());

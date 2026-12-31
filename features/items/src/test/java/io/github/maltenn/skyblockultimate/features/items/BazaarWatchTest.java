@@ -204,6 +204,19 @@ class BazaarWatchTest {
     }
 
     @Test
+    void whatWasTurnedOnShowsWithoutSmallNotices() {
+        game.kernel().settings().set(Setting.toggle("appearance.notices.show", false), false);
+        profile(1);
+        menu(false);
+        chat("[Bazaar] Your Buy Order for 64x Wheat was filled!");
+        assertEquals("", game.lastLine());
+        game.kernel().settings().set(ALERT_FILLED, true);
+        chat("[Bazaar] Buy Order Setup! 10x Coal for 44 coins.");
+        chat("[Bazaar] Your Buy Order for 10x Coal was filled!");
+        assertEquals("Buy order filled · Coal ×10", game.lastLine());
+    }
+
+    @Test
     void menuOnlyFillAndJoinReminder() {
         profile(1);
         menu(false);

@@ -359,7 +359,8 @@ public final class Hotspots implements Feature {
         Vec3 p = spot.position;
         long metres = metres(p);
         String name = spot.bonus == HotspotRead.Bonus.UNKNOWN ? "Hotspot" : spot.bonus.name() + " hotspot";
-        alerts.line(name + (spawn ? " · " + metres + " m" : " is gone"), 3);
+        if (spawn) alerts.asked(name + " · " + metres + " m", 3);
+        else alerts.line(name + " is gone", 3);
         Map<String, Object> fields = new HashMap<>();
         fields.put("stat", spot.bonus.stat());
         fields.put("bonus", spot.bonus.label());
