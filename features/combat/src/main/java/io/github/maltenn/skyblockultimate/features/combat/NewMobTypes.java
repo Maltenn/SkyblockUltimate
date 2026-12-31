@@ -270,10 +270,11 @@ public final class NewMobTypes implements Feature {
         long combat = number("combat");
         var spots = TypeSpot.of(book.open(), combat);
         List<Element> rows = new ArrayList<>();
-        for (var spot : spots.subList(0, Math.min(ROWS, spots.size()))) {
+        int shown = Ui.shown(spots.size(), ROWS);
+        for (var spot : spots.subList(0, shown)) {
             rows.add(Ui.row(spot.type().longName(), spot.where(combat)));
         }
-        if (spots.size() > ROWS) rows.add(Ui.hint((spots.size() - ROWS) + " more"));
+        if (spots.size() > shown) rows.add(Ui.hint("+" + (spots.size() - shown) + " more"));
         return Ui.card(Ui.header("Easiest next"), rows);
     }
 }

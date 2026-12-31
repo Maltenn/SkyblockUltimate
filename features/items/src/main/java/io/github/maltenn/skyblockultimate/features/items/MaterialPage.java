@@ -136,8 +136,9 @@ final class MaterialPage implements RankedPage {
         var together = trips.together(pick);
         if (!together.isEmpty()) {
             AccessoryDetails.section(body, "On the same trip");
-            together.stream().limit(TOGETHER).forEach(other -> body.add(Ui.itemRow(other.leaf().key(), other.leaf().name(), what(other))));
-            if (together.size() > TOGETHER) body.add(Ui.hint("+" + (together.size() - TOGETHER) + " more"));
+            int shown = Ui.shown(together.size(), TOGETHER);
+            together.stream().limit(shown).forEach(other -> body.add(Ui.itemRow(other.leaf().key(), other.leaf().name(), what(other))));
+            if (together.size() > shown) body.add(Ui.hint("+" + (together.size() - shown) + " more"));
         }
         return body;
     }

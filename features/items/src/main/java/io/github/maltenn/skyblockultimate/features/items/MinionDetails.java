@@ -121,12 +121,13 @@ final class MinionDetails {
 
     private void made(List<Element> body, Plan plan) {
         AccessoryDetails.section(body, "Makes in a day");
+        int shown = Ui.shown(plan.day().items().size(), ITEMS);
         plan.day().items().entrySet().stream()
                 .sorted(Comparator.comparingDouble((Map.Entry<String, Double> item) -> -item.getValue() * plans.unit(item.getKey()))
-                        .thenComparing(item -> -item.getValue())).limit(ITEMS)
+                        .thenComparing(item -> -item.getValue())).limit(shown)
                 .forEach(item -> body.add(Ui.itemRow(item.getKey(), count(item.getValue()) + "× " + name(item.getKey()),
                         plans.unit(item.getKey()) > 0 ? Format.coins(item.getValue() * plans.unit(item.getKey())) : "No price")));
-        if (plan.day().items().size() > ITEMS) body.add(Ui.hint("+" + (plan.day().items().size() - ITEMS) + " more"));
+        if (plan.day().items().size() > shown) body.add(Ui.hint("+" + (plan.day().items().size() - shown) + " more"));
         MinionPlans.xp(plan.day()).entrySet().stream().sorted(Map.Entry.comparingByKey()).filter(xp -> xp.getValue() >= 1)
                 .forEach(xp -> body.add(Ui.row(xp.getKey() + " XP", "+" + Format.shortNumber(xp.getValue()))));
         double all = plan.day().unlimited(plan.setup().compacts(), plans::unit);

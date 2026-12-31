@@ -196,7 +196,8 @@ public final class NpcShopProfit implements Feature {
         var next = new HashMap<Integer, SlotDecoration>();
         long minimum = settings.get(MIN_PROFIT);
         boolean showSlots = settings.get(SLOT_TEXT);
-        TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) -> {
+        // A menu without one SkyBlock item, such as a terminal, repaints often and has nothing to assign.
+        if (!contents.items().isEmpty()) TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) -> {
             if (ChocolateRead.paysChocolate(item)) return;
             quote(pricer, item).ifPresent(q -> {
                 ranked.add(q);
@@ -212,6 +213,10 @@ public final class NpcShopProfit implements Feature {
         icons = own ? icons(menu, next) : Map.of();
         if (!(ranked.isEmpty() && icons.isEmpty()) && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
+        if (ranked.isEmpty()) {
+            clearValues();
+            return card = Element.EMPTY;
+        }
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
                 .thenComparingDouble(q -> q.perUnit().map(ShopPricer.PerUnit::coins).orElse(Double.NEGATIVE_INFINITY))
                 .reversed());

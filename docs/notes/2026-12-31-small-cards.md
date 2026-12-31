@@ -7,3 +7,5 @@
   later it no longer silences a notice.
 - New scene `critters`: outlines only, no names of ours. Hideonleaf is dye `green` (13), not lime.
 - Names on marks further than 32 blocks are small on purpose (Marc, 2026-12-29). Do not "fix" that.
+- Round 7: scene `login` (10 hours away, forge, auction and Bazaar waiting): nothing for the first seconds, then the one card "Waiting for you",
+  gone after its 20 seconds. Lists no longer end with "+1 more" (`Ui.shown`); a new list uses it.

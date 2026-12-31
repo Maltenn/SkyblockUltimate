@@ -104,8 +104,9 @@ final class VisitorStockCard {
     static Element hud(Result result, int limit, boolean cost, boolean guess) {
         if (result.shopping().isEmpty()) return Element.EMPTY;
         List<Element> lines = new ArrayList<>();
+        int shown = Ui.shown(result.shopping().size(), limit);
         for (Row row : result.shopping()) {
-            if (lines.size() == limit) break;
+            if (lines.size() == shown) break;
             String value = (row.flag().isEmpty() ? "" : "~") + "×" + grouped(row.missing());
             lines.add(Ui.columns(row.name(), Ui.value(value, row.flag().isEmpty() ? Tone.NEUTRAL : Tone.WARNING),
                     Ui.value(cost && Math.round(row.cost()) > 0 ? GardenHud.compact(Math.round(row.cost())) : "")));
@@ -118,9 +119,10 @@ final class VisitorStockCard {
         if (ready > 0) lines.add(Ui.chip("Craft for " + ready + (ready == 1 ? " visitor" : " visitors"), Tone.SUCCESS));
         if (!result.raw().isEmpty()) {
             lines.add(Ui.header("Missing for crafting"));
-            result.raw().entrySet().stream().limit(limit)
+            int raw = Ui.shown(result.raw().size(), limit);
+            result.raw().entrySet().stream().limit(raw)
                     .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + grouped(e.getValue()))));
-            if (result.raw().size() > limit) lines.add(Ui.hint("+" + (result.raw().size() - limit) + " more"));
+            if (result.raw().size() > raw) lines.add(Ui.hint("+" + (result.raw().size() - raw) + " more"));
         }
         if (cost && result.complete() && result.craftCost() >= 0)
             savings(lines, result.cost() - result.craftCost());
