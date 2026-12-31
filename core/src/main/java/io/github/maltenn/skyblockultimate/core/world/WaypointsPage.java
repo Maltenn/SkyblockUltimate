@@ -398,7 +398,7 @@ public final class WaypointsPage extends ListPage {
                             new Field("place", "Place", Type.LINE, at, "x y z"),
                             new Field("marker", "Marker", Type.CHOICE, p.mark().name().toLowerCase(Locale.ROOT), MARKERS),
                             new Field("opacity", "Opacity", Type.PERCENT, "" + Math.round((p.argb() >>> 24) / 2.55)),
-                            new Field("color", "Colour", Type.COLOR, String.format(Locale.ROOT, "%06X", p.argb() & 0xFFFFFF)),
+                            new Field("color", "Color", Type.COLOR, String.format(Locale.ROOT, "%06X", p.argb() & 0xFFFFFF)),
                             Field.onOff("shown", "Shown", p.shown())));
         }
 
@@ -418,7 +418,7 @@ public final class WaypointsPage extends ListPage {
             return List.of(new Field("name", "Name", Type.TEXT, here ? free(host.area(), waypoints.savedOn(island)) : "", "Name"),
                     new Field("place", "Place", Type.TEXT, here ? host.feet().map(f -> (int) Math.floor(f.x()) + " "
                             + (int) Math.floor(f.y()) + " " + (int) Math.floor(f.z())).orElse("") : "", "x y z"),
-                    new Field("color", "Colour", Type.COLOR, String.format(Locale.ROOT, "%06X", USUAL & 0xFFFFFF)));
+                    new Field("color", "Color", Type.COLOR, String.format(Locale.ROOT, "%06X", USUAL & 0xFFFFFF)));
         }
 
         @Override

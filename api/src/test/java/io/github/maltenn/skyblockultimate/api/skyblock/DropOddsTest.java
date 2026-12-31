@@ -10,6 +10,16 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class DropOddsTest {
+    @Test void meterKnowsTheSameProductUnderBothCatalogs() {
+        var book = RngMeter.EMPTY.select("Enchanted Book (Smite VI)", "ENCHANTED_BOOK", 300, 500);
+        assertTrue(book.chosen("SMITE;6", "Smite VI"));
+        assertTrue(book.chosen("ENCHANTMENT_SMITE_6", "Smite VI"));
+        assertFalse(book.chosen("ENCHANTMENT_SMITE_7", "Smite VII"));
+        assertTrue(RngMeter.EMPTY.select("Snake Rune I", "", 30, 50).chosen("SNAKE_RUNE;1", "◆ Snake Rune I"));
+        assertTrue(RngMeter.EMPTY.select("Paragon Shard", "", 30, 50).chosen("SHARD_PARAGON", "Paragon"));
+        assertFalse(RngMeter.EMPTY.select("Scythe Blade", "WARDEN_HEART", 30, 50).chosen("SCYTHE_BLADE", "Scythe Blade"));
+    }
+
     @Test void magicFindMultipliesUpToItsCap() {
         assertEquals(2.5, factor(150));
         assertEquals(6, factor(500));

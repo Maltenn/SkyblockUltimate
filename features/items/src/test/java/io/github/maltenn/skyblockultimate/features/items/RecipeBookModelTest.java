@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
+import io.github.maltenn.skyblockultimate.api.skyblock.RngMeter;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
@@ -288,6 +289,16 @@ class RecipeBookModelTest {
         menu.click(51, 0);
         assertEquals("Sources", menu.title());
         assertTrue(viewed.isEmpty());
+    }
+
+    @Test void theSameMeterAsTheCollectionLog() {
+        game.prices().name("SCYTHE_BLADE", "Scythe Blade");
+        settings.set(MagicFind.YOURS, 150.0);
+        try (var live = game.session().values().publish(RngMeter.current("zombie"))) {
+            live.set(new RngMeter("Scythe Blade", "", 6200, 10000, 280, 1));
+            open("revenant horror v");
+            assertEquals("RNG meter 62%, full in about 14 bosses like your last", slot(find("Scythe Blade")).lore().getLast());
+        }
     }
 
     @Test void theChancesOfAMobWithThePlayersMagicFind() {

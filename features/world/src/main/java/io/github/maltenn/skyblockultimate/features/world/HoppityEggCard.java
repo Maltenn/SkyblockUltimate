@@ -70,7 +70,10 @@ record HoppityEggCard(List<Egg> eggs, EggMeal next, long ends, Hitman hitman, Ma
     List<String> details() {
         List<String> details = new ArrayList<>();
         for (var egg : eggs) {
-            String status = egg.state == EggBook.State.UNKNOWN ? "not seen" : egg.state.name().toLowerCase(Locale.ROOT);
+            String status = switch (egg.state) {
+                case UNKNOWN -> "Not seen";
+                default -> egg.state.name().charAt(0) + egg.state.name().substring(1).toLowerCase(Locale.ROOT);
+            };
             details.add(egg.meal.label + " · " + status + (egg.last ? " · last one" : " · next " + time(egg.left)));
         }
         details.add("Hunt ends · in " + time(ends));

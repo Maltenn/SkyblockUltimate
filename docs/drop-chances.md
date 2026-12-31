@@ -5,7 +5,7 @@ Asked for in #1712. Drop tables give the chance without any luck. Wherever the m
 
 - **Recipe book** (`/sbu recipe ghost`, or an item without a recipe): on a mob's page each drop has your chance, the base
   chance, the kills after which half and nine in ten players have one, what 25 more Magic Find would save, and how long one
-  takes at the pace of this session. Coins per kill count your Magic Find. The list of sources has the first two only.
+  takes at the pace of this session. Coins per kill count your Magic Find. The list of sources has the first two and the chosen meter when known.
 - **[Collection log](collection-log.md)** (`/sbu log`, hover a slot): your chance, the kills for 50% and 90%, and for a drop you
   do not have yet how many players would have it after the kills we counted. Pinned drops say the same in one line.
 - **[Dyes](dyes.md)** and **[Diana odds](combat-fishing.md)** use the same math and the same Magic Find.
@@ -33,15 +33,27 @@ kind of mob (Bestiary, slayer level, some gear) is in no menu, so the real chanc
 | Drop | Said |
 | --- | --- |
 | Most mobs, sea creatures and Diana mobs | Everything above |
-| Slayer bosses from Tier III on | Your chance and the kills, then "The RNG meter is not counted". Never how far along you are |
+| Slayer bosses from Tier III on | The chosen drop shows meter progress separately. Other drops keep "The RNG meter is not counted" where shown |
 | Bladesoul, Ashfang, Barbarian Duke X, Mage Outlaw, Magma Boss, slayer minibosses, the Special Zealot's Summoning Eye, the Vanquisher's Nether Star | "Magic Find does not help here" |
-| Dungeon and Kuudra chests, dragons, corpses, gifts, pests, the Rift, dyes, shards outside slayers | The base chance only: weights, score or another stat decide. Dyes have `/sbu dyes` |
+| Dungeon and Kuudra chests, dragons, corpses, gifts, pests, the Rift, dyes, shards outside slayers | The base chance only. A chosen slayer dye or Rift drop can still show its meter. Dyes have `/sbu dyes` |
 
 "Would have it by now" multiplies over every mob of that source, each with its own chance and its own kills. The kills are the
 player's own by name (`KillCredited`), counted from the version that brought this, only for mobs of the log, and shown from ten
 on. They count at the Magic Find of today, another reason for "about". Two mobs of one name with different chances cannot be
 told apart, so nothing is said there. Seen live yet: no (playtest step `hub.drop_odds`, that a mob dies with the name of the
 drop table).
+
+### The chosen slayer drop
+
+Open the RNG Meter page or a menu that shows the chosen drop and its XP while Slayer tracking is on.
+From Tier III, the recipe book and collection log show the percentage even before you know your Magic Find.
+After a measured boss, "RNG meter 62%, full in about 14 bosses like your last" uses only that boss's XP.
+The boss that fills the meter and the next boss that can drop the item are separate. At full, that next
+eligible boss guarantees the drop. How the rising chance combines with Magic Find is unknown, so the
+chance and kill estimates stay unchanged.
+
+A warp keeps the reading. Switching profiles, changing the selection or turning Slayer tracking off
+withdraws it until a menu confirms the selection again. Saved XP alone cannot say what is selected.
 
 ## What a slayer drop asks for (#1732)
 
@@ -62,6 +74,7 @@ table of ours**, so the lines say "may". The Fandom wiki has them (CC BY-SA, col
 
 - `api.skyblock.DropOdds` is the one place for the formula, the rules in the table above and the words. A page that shows a drop
   chance asks it; none multiplies by Magic Find itself.
+- `api.skyblock.RngMeter` reads the tracker for Slayer and Dyes. For odds use `DropOdds.meter`, which checks the live selection.
 - `api.skyblock.MagicFind` reads the stat. Join `MagicFind.READING` and read `magic_find.total`, also usable in widgets and rules.
 - Kills by mob name are in the tracker `mob_kills`; slayer bosses in `slayer`.
 - `collection_log.json` has the mobs of a slot under `mobs` (name, island and percent), written by

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.RngMeter;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -109,6 +110,10 @@ final class SlayerRng {
     private final ValuePublisher<Long> left;
     private final ValuePublisher<String> drop;
     private final ValuePublisher<String> xp;
+    /** Carry only menu confirmation across a transfer. XP and the goal come from the new profile tracker. */
+    private static final WarpMemory<Set<String>> CONFIRMED = new WarpMemory<>(HashSet::new, WarpMemory.TRANSFER_MILLIS);
+    private Set<String> confirmed;
+    private final Map<String, ValuePublisher<RngMeter>> live = new HashMap<>();
     private final Map<String, RngMeter> meters = new HashMap<>();
     private final Set<String> observed = new HashSet<>();
     /** What a menu proved since we started: true for no drop selected. Without an entry the profile's label counts. */
@@ -132,6 +137,11 @@ final class SlayerRng {
         alerts = context.service(Alerts.class);
         kills = trackers.tracker(SlayerKills.TRACKER);
         triggers = context.service(Triggers.class);
+        for (String type : TYPES.values()) live.put(type, context.own(values.publish(RngMeter.current(type))));
+        confirmed = CONFIRMED.open(context, fresh -> {
+            confirmed = fresh;
+            live.values().forEach(ValuePublisher::clear);
+        });
         percent = context.own(values.publish(PERCENT));
         left = context.own(values.publish(LEFT));
         drop = context.own(values.publish(DROP));
@@ -142,6 +152,7 @@ final class SlayerRng {
         });
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> reset()));
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        if (identified) restoreConfirmed();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent() && !identified) {
                 attachProfile();
@@ -156,6 +167,7 @@ final class SlayerRng {
                 RngMeter next = previous.afterBoss(number(match.group("xp")), observed.contains(quest));
                 observed.add(quest);
                 store(quest, next);
+                if (confirmed.contains(quest)) live.get(quest).set(next);
                 show(quest);
                 crossed(quest, previous, next);
                 remind(quest);
@@ -164,6 +176,7 @@ final class SlayerRng {
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CHANGED, match -> {
             String type = type(match.group("boss") + " RNG Meter");
             if (type != null) {
+                forget(type);
                 selection(type, false);
             }
         }));
@@ -215,6 +228,7 @@ final class SlayerRng {
             meters.put(type, merged);
             merged.save(tracker(type));
         }
+        restoreConfirmed();
         Map.copyOf(none).forEach(this::selection);
         told.forEach((type, at) -> tracker(type).setLabel(TOLD_LABEL, Long.toString(at)));
         if (displayed != null) {
@@ -335,6 +349,10 @@ final class SlayerRng {
         return null;
     }
 
+    private void restoreConfirmed() {
+        for (String type : confirmed) live.get(type).set(meter(type));
+    }
+
     private boolean select(String type, String name, String id, Matcher progress) {
         long goal = number(progress.group("goal"));
         if (goal <= 0) {
@@ -343,12 +361,21 @@ final class SlayerRng {
         RngMeter old = meter(type);
         String known = id.isEmpty() && old.drop().equals(name) ? old.itemId() : id;
         observed.add(type);
-        store(type, old.select(name, known, number(progress.group("xp")), goal));
+        RngMeter next = old.select(name, known, number(progress.group("xp")), goal);
+        store(type, next);
+        confirmed.add(type);
+        live.get(type).set(next);
         selection(type, false);
         return true;
     }
 
+    private void forget(String type) {
+        confirmed.remove(type);
+        live.get(type).clear();
+    }
+
     private void unselected(String type) {
+        forget(type);
         store(type, meter(type).unselected());
         selection(type, true);
     }

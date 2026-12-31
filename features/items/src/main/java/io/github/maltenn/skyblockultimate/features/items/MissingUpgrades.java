@@ -248,7 +248,7 @@ final class MissingUpgrades {
     }
 
     /** Hypixel's item list names those that never take one, such as the Book of Progression and the Voter's Badges. */
-    private static boolean recombobulates(SkyblockItem item, ItemUpgrades upgrades) {
+    static boolean recombobulates(SkyblockItem item, ItemUpgrades upgrades) {
         var rarity = item.rarity().orElse(Rarity.COMMON);
         // Nothing stands above Very Special. An accessory is recombobulated for its Accessory Power, and one that is
         // Mythic already gains none: Special ones count for nothing (0.27.3).
@@ -285,17 +285,32 @@ final class MissingUpgrades {
                 id.map(part -> Map.of(part, 1L)).orElse(Map.of()), name, Optional.of(gain)));
     }
 
+    static List<Missing> wetBooks(SkyblockItem item, UpgradeWorth worth, Prices prices) {
+        var out = new ArrayList<Missing>();
+        for (Extra extra : EXTRAS) {
+            if (extra.type().equals("FISHING ROD")) extra(item, extra, worth, prices, out, true);
+        }
+        return out;
+    }
+
     private static void extra(SkyblockItem item, Extra extra, UpgradeWorth worth, Prices prices, List<Missing> out) {
+        extra(item, extra, worth, prices, out, false);
+    }
+
+    private static void extra(SkyblockItem item, Extra extra, UpgradeWorth worth, Prices prices, List<Missing> out, boolean partial) {
         for (var row : UpgradeTable.load().rows()) {
             if (!row.label().equals(extra.label())) continue;
             Object value = row.value(item);
             int have = value == null ? 0 : UpgradeParts.number(value, row.read().equals("flag"));
             if (have < extra.full()) {
-                int lacks = extra.full() - Math.max(0, have);
-                var more = new HashMap<String, Double>();
-                GIVES.getOrDefault(extra.label(), Map.of()).forEach((stat, amount) -> more.put(stat, amount * lacks));
-                String id = extra.label().equals("Divan coating") ? "DIVAN_POWDER_COATING" : prices.idForName(row.item()).orElse("");
-                out.add(part(row.item(), lacks, id, prices).worth(worth, worth.stats(more)));
+                int max = extra.full() - Math.max(0, have);
+                for (int lacks = partial ? 1 : max; lacks <= max; lacks++) {
+                    int copies = lacks;
+                    var more = new HashMap<String, Double>();
+                    GIVES.getOrDefault(extra.label(), Map.of()).forEach((stat, amount) -> more.put(stat, amount * copies));
+                    String id = extra.label().equals("Divan coating") ? "DIVAN_POWDER_COATING" : prices.idForName(row.item()).orElse("");
+                    out.add(part(row.item(), lacks, id, prices).worth(worth, worth.stats(more)));
+                }
             }
         }
     }
@@ -312,12 +327,12 @@ final class MissingUpgrades {
      * of that step: the Catacombs level it gives some of them is missing on others (Arack, the Zombie Sword), and
      * the Axe of the Shredded has a level and takes stars as it is.
      */
-    private static boolean unconverted(SkyblockItem item, ItemUpgrades upgrades) {
+    static boolean unconverted(SkyblockItem item, ItemUpgrades upgrades) {
         return !item.isDungeonItem() && item.stars() == 0 && upgrades.dungeonConvertible(item.id());
     }
 
     /** Ten percent of its own stats in the Catacombs for a dungeon item, two everywhere for others, five for a master star. */
-    private static Missing rated(Missing stars, int count, SkyblockItem item, UpgradeWorth worth, boolean master) {
+    static Missing rated(Missing stars, int count, SkyblockItem item, UpgradeWorth worth, boolean master) {
         var gain = worth.own(count * worth.star(master ? 5 : item.isDungeonItem() ? 10 : 2));
         return (master && gain.isEmpty() ? stars.as(Kind.LAST) : stars).worth(gain);
     }
@@ -347,7 +362,7 @@ final class MissingUpgrades {
         if (cheap < normal) out.add(rated(stars("more star", cheap, normal, levels, prices), normal - cheap, item, worth, false));
     }
 
-    private static Missing stars(String what, int from, int to, List<List<UpgradeCost>> levels, Prices prices) {
+    static Missing stars(String what, int from, int to, List<List<UpgradeCost>> levels, Prices prices) {
         var costs = levels.subList(from, to);
         var totals = EssenceCosts.totals(costs);
         var only = totals.size() == 1 ? totals.entrySet().iterator().next() : null;

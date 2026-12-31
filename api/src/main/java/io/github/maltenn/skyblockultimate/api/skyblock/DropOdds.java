@@ -4,10 +4,12 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -31,7 +33,7 @@ public final class DropOdds {
     public enum Luck {
         /** Magic Find counts. */
         MAGIC_FIND,
-        /** Magic Find counts, and an RNG meter for the drop the player picked: never say how far along they are. */
+        /** Magic Find counts, and an RNG meter for the drop the player picked: show it separately. */
         METER,
         /** Magic Find is known not to count. */
         IGNORED,
@@ -78,6 +80,25 @@ public final class DropOdds {
         if (IMMUNE.contains(name) || SINGLES.contains(name + "/" + item) || item.equals("RUNEBOOK")) return Luck.IGNORED;
         // The meter fills from Tier III on.
         return tier >= 3 ? Luck.METER : Luck.MAGIC_FIND;
+    }
+
+    public static final String METER_EXCLUDED = "The RNG meter is not counted";
+
+    /** Separate from the chance, even for drops whose Magic Find rules are unknown (dyes and the Rift). */
+    public static Optional<String> meter(Values values, String mob, String id, String name) {
+        String boss = mob.toLowerCase(Locale.ROOT);
+        if (tier(boss, LINES) < 3) return Optional.empty();
+        return values.get(RngMeter.current(line(boss).toLowerCase(Locale.ROOT)))
+                .filter(m -> m.goal() > 0 && m.xp() >= 0 && m.chosen(id, name))
+                .map(DropOdds::meterLine);
+    }
+
+    private static String meterLine(RngMeter meter) {
+        if (meter.xp() >= meter.goal()) return "RNG meter full, guaranteed on the next boss that can drop it";
+        String line = "RNG meter " + Math.min(99, (int) meter.percent()) + "%";
+        long left = meter.bossesLeft();
+        if (left < 1) return line;
+        return line + String.format(Locale.ROOT, ", full in about %,d %s like your last", left, left == 1 ? "boss" : "bosses");
     }
 
     /** Of a slayer boss, 0 for any other mob. */

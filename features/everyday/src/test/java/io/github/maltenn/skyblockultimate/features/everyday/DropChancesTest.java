@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DropOdds;
 import io.github.maltenn.skyblockultimate.api.skyblock.MagicFind;
+import io.github.maltenn.skyblockultimate.api.skyblock.RngMeter;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
@@ -108,6 +109,41 @@ class DropChancesTest {
         assertEquals(100, tracker("mob_kills").total("ghost"));
         game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Sorrow", "count", 1L));
         assertEquals(2, odds.lines(SORROW).size(), "it dropped");
+    }
+
+    @Test void onlyTheSelectedDropGetsTheMeter() {
+        stats("150");
+        var original = odds.lines(BLADE);
+        try (var live = values.publish(RngMeter.current("zombie"))) {
+            var meter = new RngMeter("Scythe Blade", "SCYTHE_BLADE", 6200, 10000, 280, 1);
+            live.set(new RngMeter("Scythe Blade", "", 6200, 10000, 280, 0));
+            assertEquals("RNG meter 62%", odds.lines(BLADE).getLast());
+            meter.save(tracker("rng.slayer.zombie"));
+            live.set(RngMeter.load(tracker("rng.slayer.zombie")));
+            assertEquals("RNG meter 62%, full in about 14 bosses like your last", odds.lines(BLADE).getLast());
+            assertEquals(original.getFirst(), odds.lines(BLADE).getFirst());
+            for (String mob : List.of("Revenant Horror I", "Revenant Horror II", "Sven Packmaster IV")) {
+                assertTrue(DropOdds.meter(values, mob, "SCYTHE_BLADE", "Scythe Blade").isEmpty());
+            }
+            live.set(meter.select("Scythe Blade", "WARDEN_HEART", 100, 100));
+            assertEquals(original, odds.lines(BLADE));
+            live.set(meter.select("Scythe Blade", "", 100, 100));
+            String full = "RNG meter full, guaranteed on the next boss that can drop it";
+            assertEquals(full, odds.lines(BLADE).getLast());
+            live.set(meter.select("Scythe Blade", "", 101, 100));
+            assertEquals(full, odds.lines(BLADE).getLast());
+            for (long goal : List.of(-1L, 0L)) {
+                live.set(meter.select("Scythe Blade", "", 10, goal));
+                assertEquals(original, odds.lines(BLADE));
+            }
+            live.set(meter.unselected());
+            assertEquals(original, odds.lines(BLADE));
+            live.set(RngMeter.EMPTY.select("Enchanted Book (Smite VI)", "ENCHANTMENT_SMITE_6", 999, 1000));
+            assertEquals("RNG meter 99%", odds.lines("revenant/SMITE;6").getLast());
+            live.set(RngMeter.EMPTY.select("Matcha Dye", "DYE_MATCHA", 1, 2));
+            assertEquals(List.of("RNG meter 50%"), odds.lines("revenant/DYE_MATCHA"));
+        }
+        assertEquals(original, odds.lines(BLADE));
     }
 
     @Test void aMeterOrAnotherLuckPromisesNothing() {

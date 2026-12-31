@@ -30,7 +30,7 @@ public interface ItemLooks {
             colors = List.copyOf(colors);
             if (colors.isEmpty() || colors.size() > 6 || colors.stream().anyMatch(c -> c < 0 || c > 0xffffff)
                     || (colors.size() == 1 ? millis != 0 || bounce : millis < 100 || millis > 3600000)) {
-                throw new IllegalArgumentException("Use 2-6 colours and 0.1-3600 seconds.");
+                throw new IllegalArgumentException("Use 2-6 colors and 0.1-3600 seconds.");
             }
         }
 
