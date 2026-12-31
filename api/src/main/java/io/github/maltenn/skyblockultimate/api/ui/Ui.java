@@ -43,6 +43,14 @@ public final class Ui {
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
 
+    /**
+     * How many of {@code all} rows a list shows that has room for {@code most} and then says "+3 more". One hidden row
+     * needs as much room as saying so, so nothing ever ends with "+1 more".
+     */
+    public static int shown(int all, int most) {
+        return all <= most + 1 ? all : most;
+    }
+
     /** The item id of a coin: draws our own coin wherever an item icon goes. Use it for anything counted in coins. */
     public static final String COIN = "sbu:coin";
     /** Sowdust's own sign, the dark green flower Hypixel writes before its name; for {@link Element.ItemIcon} too. */

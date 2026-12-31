@@ -51,10 +51,11 @@ final class PartyCard {
 
         Element content() {
             var lines = new ArrayList<Element>();
+            int shown = Ui.shown(rows.size(), (int) max);
             rows.stream().sorted(Comparator.comparing(Row::need).thenComparing((Row r) -> r.role() != PartyRole.LEADER)
                     .thenComparing(Row::mark).thenComparing(Row::name, String.CASE_INSENSITIVE_ORDER))
-                    .limit(max).forEach(row -> lines.add(row.element(lootshare)));
-            if (rows.size() > max) lines.add(Ui.hint("+" + (rows.size() - max) + " more"));
+                    .limit(shown).forEach(row -> lines.add(row.element(lootshare)));
+            if (rows.size() > shown) lines.add(Ui.hint("+" + (rows.size() - shown) + " more"));
             return Ui.card(Ui.header("Party", Ui.value(size + (size == 1 ? " player" : " players"))), lines);
         }
     }

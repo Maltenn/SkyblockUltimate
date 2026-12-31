@@ -152,7 +152,10 @@ final class WaitingRows {
     private void idle() {
         long free = many(FORGE_FREE);
         if (free > 0 && habits.within("forge", now, 14 * DAY)) {
-            add(Group.IDLE, "", "Forge", free + (free == 1 ? " free slot" : " free slots"), Place.FORGE);
+            // One place, one row: what is ready there already leads the player to it.
+            int ready = rows.stream().map(Row::news).toList().indexOf(SessionCard.FORGE);
+            if (ready < 0) add(Group.IDLE, "", "Forge", free + (free == 1 ? " free slot" : " free slots"), Place.FORGE);
+            else rows.set(ready, new Row(Group.READY, SessionCard.FORGE, "Forge", many(FORGE_READY) + " ready · " + free + " free", Place.FORGE));
         }
         if (many(SHOP_FREE) > 0 && habits.within("shop", now, 30 * DAY)) {
             add(Group.IDLE, "", "Community Shop", many(SHOP_FREE) == 1 ? "1 upgrade can start" : "2 upgrades can start",

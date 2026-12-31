@@ -269,7 +269,7 @@ public final class GeorgeSale implements Feature {
                     q.best().equals("george") ? Tone.SUCCESS : Tone.NEUTRAL)));
             rows.add(Ui.line(amounts(q)));
         }
-        long limit = settings.get(ROWS);
+        long limit = Ui.shown(inventory.size(), settings.get(ROWS).intValue());
         inventory.stream().map(item -> new Row(item, quote(item, false)))
                 .sorted(Comparator.comparingLong(Row::difference).reversed()).limit(limit)
                 .map(Row::render).forEach(rows::add);

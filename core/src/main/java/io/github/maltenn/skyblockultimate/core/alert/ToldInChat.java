@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.alert;
 
+import io.github.maltenn.skyblockultimate.api.text.ChatSenderPatterns;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Locale;
@@ -66,7 +67,9 @@ final class ToldInChat {
                 // A line of the feature itself: one word in common is enough to know it is about the same thing.
                 case OWN -> age < JUST_NOW && line.feature().equals(feature) && shared(about, line) > 0;
                 case SERVER -> age < STILL_THERE && !about.isEmpty()
-                        && (age < JUST_NOW ? shared(about, line) * 2 > about.size() : shared(about, line) == about.size());
+                        && (age < JUST_NOW ? shared(about, line) * 2 > about.size()
+                        // What another player wrote is the news itself (a shared Inquisitor), or it has nothing to do with it.
+                        : shared(about, line) == about.size() && ChatSenderPatterns.sender(line.text()) == null);
             };
             if (said) {
                 return false;

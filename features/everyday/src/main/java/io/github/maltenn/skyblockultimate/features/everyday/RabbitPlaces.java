@@ -120,8 +120,9 @@ final class RabbitPlaces {
     static Element card(Place place) {
         var lines = new ArrayList<Element>();
         lines.add(Ui.hint(place.details()));
-        for (String name : place.rabbits.subList(0, Math.min(NAMES, place.rabbits.size()))) lines.add(Ui.line(name));
-        if (place.rabbits.size() > NAMES) lines.add(Ui.hint("+" + (place.rabbits.size() - NAMES) + " more"));
+        int shown = Ui.shown(place.rabbits.size(), NAMES);
+        for (String name : place.rabbits.subList(0, shown)) lines.add(Ui.line(name));
+        if (place.rabbits.size() > shown) lines.add(Ui.hint("+" + (place.rabbits.size() - shown) + " more"));
         return Ui.card(Ui.header(place.name), lines);
     }
 }
