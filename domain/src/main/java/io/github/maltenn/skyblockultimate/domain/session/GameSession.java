@@ -94,6 +94,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -390,6 +391,11 @@ public final class GameSession {
     /** Turns a profile's id into the key its readings are kept under, or null to be asked again. Set it before the first join. */
     public void profileKeys(UnaryOperator<String> keys) {
         profile.keys(keys, again -> kernel.scheduler().scopedTo(ProfileState.OWNER).after(20, again));
+    }
+
+    /** Where the last id of each profile name is kept, so that a warp to a known profile need not wait for the chat line. */
+    public void profileMemory(UnaryOperator<String> recall, BiConsumer<String, String> save) {
+        profile.memory(recall, save);
     }
 
     /** Applies one fact. Must run on the client thread. */

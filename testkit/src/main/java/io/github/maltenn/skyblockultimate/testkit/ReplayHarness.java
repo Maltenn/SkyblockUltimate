@@ -66,6 +66,7 @@ public final class ReplayHarness {
     private final List<String> said = new ArrayList<>();
     private final List<String> newsInChat = new ArrayList<>();
     private int profileFrom;
+    private boolean profilesForgotten;
     private long tick;
 
     public ReplayHarness(ModuleDescriptor... modules) {
@@ -119,6 +120,7 @@ public final class ReplayHarness {
             standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
                     ReplayHarness::background, problem -> errors.add("problem: " + problem));
             session.profileKeys(standard::profileKey);
+            session.profileMemory(name -> profilesForgotten ? null : standard.profileId(name), standard::profileId);
             standard.setOutput(new ClientOutput() {
                 @Override
                 public void chat(String text) {
@@ -281,6 +283,15 @@ public final class ReplayHarness {
     /** Time enough to read up to three lines above the action bar, one after the other. */
     public ReplayHarness readLines() {
         return ticks(90);
+    }
+
+    /**
+     * With true, no profile name in the tab list tells its id any more, as on the first visit to a profile: the id then
+     * comes with the chat line, seconds later.
+     */
+    public ReplayHarness forgetProfiles(boolean forget) {
+        profilesForgotten = forget;
+        return this;
     }
 
     /** Where in {@link #said()} the current profile starts. */

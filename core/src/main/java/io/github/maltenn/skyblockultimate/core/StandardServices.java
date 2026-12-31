@@ -217,6 +217,7 @@ import java.util.function.Consumer;
  * activate.
  */
 public final class StandardServices {
+    private static final Id PROFILES = Id.of("core.profiles");
     private static final Id OWNER = Id.of("core.services");
 
     private final TriggerRegistry triggers;
@@ -967,6 +968,16 @@ public final class StandardServices {
         owners.account(id);
         trackers.setAccount(id);
         if (other) AcrossWarps.accountChanged(values);
+    }
+
+    /** The id this profile name had last for the account that plays, or null. */
+    public String profileId(String name) {
+        return trackers.account(PROFILES).label(name).orElse(null);
+    }
+
+    /** Remembers it over a restart of the game too. */
+    public void profileId(String name, String id) {
+        if (!id.equals(profileId(name))) trackers.account(PROFILES).setLabel(name, id);
     }
 
     /**

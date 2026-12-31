@@ -49,6 +49,7 @@ All through `api`, never by reading Minecraft or raw text:
   `SkyblockValues.PROFILE_ID` immediately. Use `Profiles.key(values)` for a profile-name fallback
   with the same prefix while waiting for the ID. A second Minecraft account on the same profile gets
   `<uuid>_<12 hex digits>` (`ProfileOwners`), so everything kept by this key is its own. `Profiles.uuid(key)` gives the plain id.
+  The id a profile's name had last is taken as soon as the tab list names it, seconds before the `Profile ID:` line, which still wins.
 - **Co-op** (`SkyblockValues.COOP`, `skyblock.coop`): true after `You are playing on profile: Banana (Co-op)`, false when
   the line has no brackets, absent for a mode such as Ironman, which hides whether others play there. The `(Co-op)` form is in
   the live recordings beside the `Coop (3)` tab header.

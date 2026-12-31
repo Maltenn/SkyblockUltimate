@@ -52,7 +52,10 @@ final class LateProfile {
             return;
         }
         var again = game.scene().again();
+        // The latest there is: a profile whose name was never seen with an id.
+        game.forgetProfiles(true);
         new LateProfile(game).compare();
+        game.forgetProfiles(false);
         again.forEach(game::accept);
     }
 

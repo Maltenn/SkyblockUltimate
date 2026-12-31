@@ -284,6 +284,7 @@ class ProfileViewerTest {
 
     /** Readings kept under the bare name from an earlier join must not replace newer ones at each warp. */
     @Test void anOldNameOnlySheetDoesNotReturn() {
+        game.forgetProfiles(true); // between the name and the id
         game.accept(new Facts.Chat(GameText.of("Profile ID: " + ID), false));
         game.accept(new Facts.Connection(true));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

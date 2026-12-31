@@ -11,8 +11,10 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 /**
  * The SkyBlock profile: its name from the join message or the tab list, and its UUID from the
@@ -20,6 +22,10 @@ import java.util.function.UnaryOperator;
  *
  * <p>The join messages arrive before the Hypixel Mod API reports the SkyBlock location, so the
  * profile is remembered at once and published as a value when SkyBlock is entered.
+ *
+ * <p>On a warp the {@code Profile ID:} line comes about 3.4 seconds after the connection, the name in the tab list after
+ * less than one (live recordings of 2026-12-14 and 2026-12-29). So the id a name had last is taken until the line says
+ * it: a menu opened right after a warp then counts. A name that never had an id waits for the line, as before.
  */
 public final class ProfileState {
     /** Owner id for chat registrations and error reports. */
@@ -37,6 +43,7 @@ public final class ProfileState {
             "Profile ID: (?<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
             "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
 
+    private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
     private final PublishedValues values;
     private final SimpleEventBus events;
     private String name;
@@ -48,6 +55,8 @@ public final class ProfileState {
     private UnaryOperator<String> keys = UnaryOperator.identity();
     private Consumer<Runnable> later = again -> { };
     private boolean asking;
+    private UnaryOperator<String> remembered = name -> null;
+    private BiConsumer<String, String> remember = (name, id) -> { };
 
     public ProfileState(PublishedValues values, SimpleEventBus events) {
         this.values = Objects.requireNonNull(values);
@@ -91,6 +100,18 @@ public final class ProfileState {
             values.set(SkyblockValues.PROFILE, name);
         }
         events.post(new ProfileChanged(previous, name));
+        if (id == null) {
+            String last = remembered.apply(rememberedName());
+            if (last != null && UUID.matcher(last).matches()) {
+                id = last;
+                publishId();
+            }
+        }
+    }
+
+    /** A profile copied to the Alpha network keeps its name, one made there may have a name of the main network. */
+    private String rememberedName() {
+        return alpha ? Profiles.ALPHA_PREFIX + name : name;
     }
 
     public Optional<String> name() {
@@ -115,6 +136,16 @@ public final class ProfileState {
     public void keys(UnaryOperator<String> next, Consumer<Runnable> soon) {
         keys = Objects.requireNonNull(next);
         later = Objects.requireNonNull(soon);
+    }
+
+    /**
+     * Where the id of each profile name is kept, for the account that plays.
+     *
+     * @param recall gives null for a name without one
+     */
+    public void memory(UnaryOperator<String> recall, BiConsumer<String, String> save) {
+        remembered = Objects.requireNonNull(recall);
+        remember = Objects.requireNonNull(save);
     }
 
     private void publishCoop() {
@@ -146,6 +177,8 @@ public final class ProfileState {
     }
 
     public void leaveSkyblock() {
+        // Not when the line comes: the sidebar may name the Alpha network after it.
+        if (onSkyblock && name != null && id != null) remember.accept(rememberedName(), id);
         onSkyblock = false;
         values.withdrawAll();
     }

@@ -157,6 +157,7 @@ class DamageUpgradesTest {
 
     @Test
     void theStatsOfTheNextProfileDoNotGoToTheLastOne() {
+        game.forgetProfiles(true); // the id says it, not the name
         carry(SWORD, CHEST);
         statsMenu("1,000");
         game.warp("mini3C", "hub", "Apple", null);
