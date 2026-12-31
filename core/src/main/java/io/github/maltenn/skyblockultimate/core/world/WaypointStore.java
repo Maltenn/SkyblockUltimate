@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -14,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.PerFeature;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,10 +30,11 @@ import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /** The {@link Waypoints} service, stored in {@code waypoints.json}, saved a moment after each change. */
-public final class WaypointStore implements Waypoints {
+public final class WaypointStore implements Waypoints, PerFeature<Waypoints> {
     private static final int SAVE_DELAY_TICKS = 40;
     /** {@code TOPA_1} in front names the layout already, so world.ordered_route can find it in the shared list. */
     private static final Pattern CODED = Pattern.compile("(?i)[a-z]{4}_[a-z\\d](?=[\\s#:]|$)");
@@ -41,8 +44,9 @@ public final class WaypointStore implements Waypoints {
     private final Consumer<String> problems;
     private final Map<String, List<Waypoint>> islands = new LinkedHashMap<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
-    private record Temporary(String island, Waypoint waypoint) {}
+    private record Temporary(Id feature, String island, Waypoint waypoint) {}
     private final List<Temporary> temporary = new ArrayList<>();
+    private Predicate<Id> shown = feature -> true;
     private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
@@ -62,15 +66,85 @@ public final class WaypointStore implements Waypoints {
         if (temporary.isEmpty()) return savedOn(island);
         List<Waypoint> all = new ArrayList<>(savedOn(island));
         for (Temporary entry : temporary) {
-            if (entry.island.equals(island)) all.add(entry.waypoint);
+            if (entry.island.equals(island) && (entry.feature == null || shown.test(entry.feature))) all.add(entry.waypoint);
         }
         return List.copyOf(all);
     }
 
     @Override
     public Subscription temporary(String island, Waypoint waypoint) {
+        return temporary(null, island, waypoint);
+    }
+
+    /** Which features' temporary markers count. Call again whenever the answer may have changed. */
+    public void setShown(Predicate<Id> next) {
+        thread.check("Waypoints.setShown");
+        shown = Objects.requireNonNull(next);
+        if (!temporary.isEmpty()) notifyListeners();
+    }
+
+    @Override
+    public Waypoints forFeature(Id id) {
+        return new View(id);
+    }
+
+    /** The same store, which only remembers whose the temporary markers are. */
+    private final class View implements Waypoints {
+        private final Id feature;
+
+        View(Id feature) {
+            this.feature = feature;
+        }
+
+        @Override
+        public Subscription temporary(String island, Waypoint waypoint) {
+            return WaypointStore.this.temporary(feature, island, waypoint);
+        }
+
+        @Override
+        public List<Waypoint> on(String island) {
+            return WaypointStore.this.on(island);
+        }
+
+        @Override
+        public List<Waypoint> savedOn(String island) {
+            return WaypointStore.this.savedOn(island);
+        }
+
+        @Override
+        public void put(String island, Waypoint waypoint) {
+            WaypointStore.this.put(island, waypoint);
+        }
+
+        @Override
+        public boolean append(String island, List<Waypoint> additions) {
+            return WaypointStore.this.append(island, additions);
+        }
+
+        @Override
+        public boolean replace(String island, String name, Waypoint next) {
+            return WaypointStore.this.replace(island, name, next);
+        }
+
+        @Override
+        public List<String> islands() {
+            return WaypointStore.this.islands();
+        }
+
+        @Override
+        public boolean remove(String island, String name) {
+            return WaypointStore.this.remove(island, name);
+        }
+
+        @Override
+        public Subscription onChange(Runnable listener) {
+            return WaypointStore.this.onChange(listener);
+        }
+    }
+
+    private Subscription temporary(Id feature, String island, Waypoint waypoint) {
         thread.check("Waypoints.temporary");
-        Temporary entry = new Temporary(island, waypoint);
+        Temporary entry = new Temporary(feature, island, waypoint);
         temporary.add(entry);
         notifyListeners();
         return () -> {

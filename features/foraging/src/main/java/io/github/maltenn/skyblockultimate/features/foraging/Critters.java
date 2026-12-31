@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
+import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -119,6 +121,7 @@ public final class Critters implements Feature {
     private ValuePublisher<String> nearest;
     private ValuePublisher<Double> distance, next;
     private ValuePublisher<CritterCard> card;
+    private Doing doing;
 
     @Override
     public void activate(FeatureContext context) {
@@ -131,6 +134,7 @@ public final class Critters implements Feature {
         blocks = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        doing = context.service(Doing.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_critters"));
@@ -195,6 +199,7 @@ public final class Critters implements Feature {
             if (key.feature().equals(context.featureId())) skip();
         });
         context.scheduler().every(10, this::follow);
+        context.own(doing.onChange(() -> redraw(clock.millis())));
         changeIsland();
     }
 
@@ -398,6 +403,7 @@ public final class Critters implements Feature {
             String key = "caught_" + kind.id();
             tracker.add(key, amount.longValue());
             tracker.add("all", amount.longValue());
+            doing.did(Activity.CRITTERS, Doing.SURE);
             caughtUntil = now + 10_000;
             if (kind == CritterKind.LOTUM) followed = null;
             else feet().ifPresent(p -> spots.caught(island, kind, p, now));
@@ -461,8 +467,8 @@ public final class Critters implements Feature {
             int limit = settings.get(SPOT_MARKERS).intValue();
             long range = settings.get(SPOT_RANGE);
             // With the line switched off there is nothing to wait with.
-            boolean waits = settings.get(SPOT_BEAM) && ground.waits();
-            var places = here.isPresent() && settings.get(SPOTS) && limit > 0
+            boolean waits = beams() && ground.waits();
+            var places = here.isPresent() && settings.get(SPOTS) && limit > 0 && doing.begun(Activity.CRITTERS)
                     ? lead.order(here.get(), spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
                             range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now, waits)
                     : List.<Spot>of();
@@ -487,9 +493,14 @@ public final class Critters implements Feature {
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
     }
 
+    /** Whoever says that they hunt critters gets the way as well. */
+    private boolean beams() {
+        return settings.get(SPOT_BEAM) || doing.picked().filter(Activity.CRITTERS::equals).isPresent();
+    }
+
     /** The place marked first counts as checked, so the next one takes over. */
     private void skip() {
-        if (led == null || settings.get(SPOT_BEAM) && ground.waits()) return;
+        if (led == null || beams() && ground.waits()) return;
         long now = clock.millis();
         spots.checked(led, now);
         redraw(now);
@@ -513,7 +524,7 @@ public final class Critters implements Feature {
     private void follow(Spot first) {
         led = first;
         var next = first == null ? WalkedPaths.Route.NONE : feet().map(lead::follow).orElse(WalkedPaths.Route.NONE);
-        if (!settings.get(SPOT_BEAM)) {
+        if (!beams()) {
             next = WalkedPaths.Route.NONE;
             ground.rest();
         } else if (first != null) ground.lead(!next.isEmpty());
@@ -549,7 +560,7 @@ public final class Critters implements Feature {
         int color = colors.getOrDefault(s.kind(), s.kind().argb());
         Box box = Box.block(s.x(), s.y(), s.z());
         marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x80000000, false, true));
-        if (settings.get(SPOT_BEAM)) marks.add(new Shape.Beam(box.center(), color));
+        if (beams()) marks.add(new Shape.Beam(box.center(), color));
         marks.add(new Shape.Label(box.center().add(0, 1, 0), s.kind().display() + " spot", color, true, true));
     }
 }
