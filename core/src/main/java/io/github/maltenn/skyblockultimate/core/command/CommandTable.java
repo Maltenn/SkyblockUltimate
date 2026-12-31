@@ -368,7 +368,9 @@ public final class CommandTable {
                     .form("<collection> <amount>", "Follow it to an amount", "Wheat 500k").form("off", "Follow none"),
             cmd("skill", Group.TRACK, "Set a skill level as your goal").also("skill goal", "level")
                     .needs("everyday.skill_tracker", SKYBLOCK)
-                    .form("", "Your goals and what is left").form("<skill> <level>", "Set one, or off", "farming 60"),
+                    .form("", "Your goals and what is left").form("<skill> <level>", "Set one, or off", "farming 60")
+                    .form("alchemy <level>", "And the brews that buy it", "alchemy 50")
+                    .form("carpentry <level>", "And the crafts that buy it", "carpentry 30"),
             cmd("shard", Group.TRACK, "Shards you want to collect").also("shards", "attribute", "attributes")
                     .needs("foraging.shard_goals", SKYBLOCK)
                     .form("", "Open the editor").form("edit", "Open the editor").form("list", "Show your goals")
