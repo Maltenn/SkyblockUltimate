@@ -22,8 +22,9 @@ import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * Crafts that pay: what to buy, craft and sell again, both sides on the Bazaar, after tax. Only there somebody counts
- * what really changes hands: an Auction House price says what sellers hope for, not that anybody buys.
+ * Crafts that pay: what to buy, craft and sell again, sold on the Bazaar, after tax. Only there somebody counts
+ * what really changes hands: an Auction House price says what sellers hope for, not that anybody buys. So nothing here is
+ * sold at auction; a material may be bought there.
  *
  * <p>Bought and sold at once, the coins are what the open orders pay, level by level, so one odd offer counts for the few items
  * it holds. With orders and offers both sides wait for others, so a player gets a tenth of a day's trade, and a price
@@ -40,6 +41,8 @@ final class RecipeBookProfit {
     static final double LEAST = 10_000;
     /** An offer this many times above the best buy order is a hope, not a price. */
     static final double GAP = 2;
+    /** A material on the Auction House counts when at least so many are for sale. */
+    static final int LISTINGS = 4;
     /** What one player may buy of an item from NPCs in a day. */
     static final long SHOP = 640;
     /** Nobody comes back to the Forge every 30 seconds, as in its own advice. */
@@ -49,15 +52,17 @@ final class RecipeBookProfit {
 
     /**
      * @param times how many crafts at most: today's trade, or until the open orders stop paying
+     * @param daily how many a player's part of a day's trade allows
      * @param profit for all of them
      * @param cost of all of them
      * @param traded how many of the item change hands a day on the side it is sold to
      * @param seconds in the Forge, else 0
      * @param locked the player lacks a need, or the game said so on the recipe's page
      */
-    record Row(Recipe recipe, long times, double profit, double cost, double traded, long seconds,
+    record Row(Recipe recipe, long times, long daily, double profit, double cost, double traded, long seconds,
                List<AccessoryNeed> needs, boolean locked, boolean orders) implements RecipeBookNow.Listed {
-        double hourly() { return profit * 3600 / Math.max(SHORTEST, seconds); }
+        /** What a slot earns while it runs, and waits until one more can be sold. */
+        double hourly() { return profit * 3600 / Math.max(Math.max(SHORTEST, seconds), 86_400.0 / daily); }
 
         @Override public long shown() { return 1; }
 
@@ -68,11 +73,12 @@ final class RecipeBookProfit {
                 lore.add(Format.coins(profit) + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)));
                 lore.add("Costs " + Format.coins(cost));
             } else {
-                lore.add("Profit " + Format.coins(profit) + (times == 1 ? "" : " with " + times + " crafts"));
+                lore.add((orders ? "Profit up to " : "Profit ") + Format.coins(profit) + (times == 1 ? "" : " with " + times + " crafts"));
                 lore.add((times == 1 ? "Costs " : "Each costs ") + Format.coins(cost / times)
                         + (times == 1 ? "" : ", brings " + Format.coins(profit / times)));
             }
-            lore.add(Format.shortNumber(Math.floor(traded)) + (orders ? " bought a day" : " sold a day"));
+            lore.add(Format.shortNumber(Math.floor(traded)) + (orders ? " bought a day" : " sold a day")
+                    + (seconds > 0 && daily * Math.max(SHORTEST, seconds) < 86_400 ? ", about " + daily + " for you" : ""));
             boolean said = false;
             for (var need : needs) {
                 if (need.state() == AccessoryNeed.State.MET) continue;
@@ -158,7 +164,7 @@ final class RecipeBookProfit {
         long seconds = forge ? recipe.time().map(Duration::toSeconds).orElse(0L) : 0;
         if (forge && seconds <= 0) return null;
         var needs = CraftNeeds.of(recipe, progress, mountain);
-        return new Row(recipe, low, profit, cost, traded, seconds, needs,
+        return new Row(recipe, low, limit, profit, cost, traded, seconds, needs,
                 shut || AccessoryNeed.worst(needs) == AccessoryNeed.State.MISSING, orders);
     }
 
@@ -208,7 +214,10 @@ final class RecipeBookProfit {
             var levels = new ArrayList<Level>();
             var book = prices.bazaarBook(id).orElse(null);
             if (book != null && orders && !book.buyOrders().isEmpty()) {
-                levels.add(new Level(book.buyOrders().getFirst().pricePerUnit() + 0.1, book.instantSellsWeek() / 7.0 * SHARE));
+                // A lone low order far under the offers is a hope as well.
+                double least = prices.bazaarBuy(id).orElse(0) / GAP;
+                levels.add(new Level(Math.max(book.buyOrders().getFirst().pricePerUnit() + 0.1, least),
+                        book.instantSellsWeek() / 7.0 * SHARE));
             } else if (book != null && !orders) {
                 double day = book.instantBuysWeek() / 7.0 * SHARE;
                 for (var level : book.sellOffers()) {
@@ -217,6 +226,10 @@ final class RecipeBookProfit {
                     levels.add(new Level(level.pricePerUnit(), amount));
                     day -= amount;
                 }
+            } else if (book == null) {
+                // Bought at auction: only what several people sell, and at what it usually costs when that is more.
+                prices.cleanBin(id).filter(bin -> bin.listings() >= LISTINGS).ifPresent(bin -> levels.add(new Level(
+                        Math.max(bin.coins(), prices.averageBin(id, 1).orElse(0)), bin.listings() / 2)));
             }
             for (var shop : details.recipes().producing(id)) {
                 if (shop.kind() != RecipeKind.NPC_SHOP || !shop.inputs().isEmpty() || shop.coins() <= 0
