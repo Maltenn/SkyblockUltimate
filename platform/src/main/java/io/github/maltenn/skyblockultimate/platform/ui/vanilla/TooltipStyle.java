@@ -7,12 +7,14 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.item.PanelSpot;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.mixin.ClientTextTooltipAccessor;
@@ -253,7 +255,7 @@ public final class TooltipStyle {
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : kept != null ? kept : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, compare, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key((fingerprint(texts, stack) * 31 + GlossaryHook.revision()) * 2 + (ctrl ? 1 : 0), shift, compare, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -393,8 +395,13 @@ public final class TooltipStyle {
                 item ? -1 : theme.color(ThemeTokens.TEXT_SECONDARY) & 0xFFFFFF);
         StyledText.Look name = new StyledText.Look(ServerColors.Where.TOOLTIP, smooth ? TextStyle.CARD_TITLE : null, -1);
         List<Row> rows = new ArrayList<>();
+        boolean translate = item && GlossaryHook.tooltips();
+        boolean named = details != null && details.item() != null && details.name().equals(StyledText.plain(texts.getFirst()));
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence text = texts.get(i);
+            if (translate && text != null && !(i == 0 && named) && !is(text, TRAY)) {
+                text = StyledText.translated(text, i == 0 ? Glossary.Place.NAMES : Glossary.Place.LINES);
+            }
             if (text == null) {
                 ClientTooltipComponent image = lines.get(i);
                 rows.add(new Row(null, image, image.getWidth(font), image.getHeight(font)));

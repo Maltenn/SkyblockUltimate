@@ -376,4 +376,14 @@ class NpcDialogueTest {
         assertTrue(DialogueView.Layout.of(480, 270, place, 1).box().right() <= 346);
         assertEquals(105, DialogueView.Layout.of(480, 270, DialogueView.Place.beside(0, 22, 0, 480, 270), 1).box().x());
     }
+
+    @Test
+    void remembersTheGamesWordsWhateverTheBoxShows() {
+        var box = new NpcDialogue();
+        box.setInstant(true);
+        assertTrue(box.offer("Mort", "Good luck.", "Viel Glück.", 0));
+        assertEquals("Viel Glück.", box.text());
+        for (double at = 0; at < 20_000; at += 50) box.tick(at);
+        assertEquals(List.of("Good luck."), box.takeHeard());
+    }
 }

@@ -343,6 +343,31 @@
           "optional": true
         },
         {
+          "id": "game_language",
+          "title": "SkyBlock in my language",
+          "where": "Hub",
+          "todo": [
+            "Set Minecraft to German, Spanish or French",
+            "Hover a weapon, a Bazaar item and Go Back in a menu",
+            "Hold Left Alt while you hover them",
+            "Click an ability twice so that it is on cooldown",
+            "Warp and hover the weapon again"
+          ],
+          "judge": [
+            "Stats, rarity, prices and click hints are translated",
+            "Item names stay English, and Left Alt shows all in English",
+            "The cooldown line in chat shows English under the mouse",
+            "Nothing is cut off or half translated"
+          ],
+          "features": [
+            "chat-translate"
+          ],
+          "enable": [
+            "everyday.game_language"
+          ],
+          "optional": true
+        },
+        {
           "id": "text_replace",
           "title": "Private text replacements",
           "where": "Hub",

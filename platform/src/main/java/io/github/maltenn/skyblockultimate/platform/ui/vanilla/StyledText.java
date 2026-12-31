@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.capture.GlossaryHook;
 import io.github.maltenn.skyblockultimate.platform.ui.TextCopies;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.HashMap;
@@ -241,6 +243,14 @@ public final class StyledText {
             out.append(Component.literal(run.toString()).setStyle(current[0]));
         }
         return out;
+    }
+
+    /** {@code text} in the player's language, or itself. */
+    static FormattedCharSequence translated(FormattedCharSequence text, Glossary.Place place) {
+        if (startsWithBar(text)) return text;
+        Component line = component(text);
+        Component shown = GlossaryHook.draw(place, line);
+        return shown == line ? text : shown.getVisualOrderText();
     }
 
     /** The characters of {@code text} without styles. */

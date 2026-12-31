@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -104,7 +105,8 @@ public final class DisplayMaskHook {
     /** The message as the chat draws it: covered in streamer mode, with the player's own words and decorations. */
     public static GuiMessage shown(GuiMessage message) {
         boolean rewrite = TextRewriteHook.enabled(Place.CHAT) && message.source() != GuiMessageSource.SYSTEM_CLIENT;
-        if (!rewrite && !enabled() && (display == null || display.isEmpty())) return message;
+        boolean translate = GlossaryHook.enabled() && message.source() != GuiMessageSource.SYSTEM_CLIENT;
+        if (!rewrite && !translate && !enabled() && (display == null || display.isEmpty())) return message;
         Component original = message.content();
         String line = GameTexts.plain(original);
         boolean local = line.startsWith("[SBU] ");
@@ -128,6 +130,7 @@ public final class DisplayMaskHook {
             }
         }
         if (rewrite && !local) masked = rewrite(Surface.CHAT, Place.CHAT, line, masked);
+        if (translate && !local) masked = GlossaryHook.draw(Glossary.Place.CHAT, masked);
         return masked == original ? message : new GuiMessage(message.addedTime(), masked,
                 message.signature(), message.source(), message.tag());
     }

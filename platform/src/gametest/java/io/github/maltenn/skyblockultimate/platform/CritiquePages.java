@@ -41,6 +41,7 @@ import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.features.items.ShoppingList;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
@@ -62,11 +63,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -207,6 +210,7 @@ final class CritiquePages {
         groups.put("lists", this::lists);
         groups.put("studio", this::studio);
         groups.put("sounds", this::sounds);
+        groups.put("language", this::language);
         groups.put("look", this::itemLook);
         groups.put("auctions", this::auctions);
         groups.put("more", this::more);
@@ -679,6 +683,47 @@ final class CritiquePages {
         });
     }
 
+    /** SkyBlock in another language: an item's card, a menu button, both in English again, and the chat. */
+    private void language() {
+        var on = Setting.toggle("everyday.game_language.enabled", false);
+        var chest = new SimpleContainer(54);
+        chest.setItem(11, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "§dWithered Hyperion", "§7Damage: §c+295",
+                "§7Strength: §c+150", "§7Crit Damage: §c+70%", "§7Intelligence: §a+392", "", "§7Deals more damage to",
+                "§7withers.", "", "§8This item can be reforged!", "§d§lMYTHIC DUNGEON SWORD"));
+        chest.setItem(13, SbuClientGameTest.skyblockItem(Items.DIAMOND, "", "§aDiamond", "§7Buy price: §61,234.5 coins",
+                "§7Sell price: §61,200.1 coins", "", "§eClick to view details!", "§eRight-Click for stack!"));
+        chest.setItem(48, SbuClientGameTest.skyblockItem(Items.ARROW, "", "§aGo Back", "§7To SkyBlock Menu"));
+        try {
+            context.runOnClient(c -> {
+                settings().set(on, true);
+                mod.kernel().features().refresh();
+            });
+            for (String code : List.of("de", "es", "fr")) {
+                context.runOnClient(c -> {
+                    c.options.languageCode = code + "_" + code;
+                    for (String line : List.of("§cThis ability is on cooldown for 3s.", "§cThere are blocks in the way!",
+                            "§e[NPC] §bMort§f: You should find it useful if you get lost.")) {
+                        c.gui.hud.getChat().addServerSystemMessage(net.minecraft.network.chat.Component.literal(line));
+                    }
+                });
+                context.waitTicks(5);
+                shot.accept("language-" + code + "-chat");
+                menu("Bazaar", chest);
+                for (int slot : new int[] {11, 13, 48}) {
+                    hoverSlot(slot);
+                    shot.accept("language-" + code + "-" + slot);
+                }
+                close();
+            }
+        } finally {
+            context.runOnClient(c -> {
+                c.options.languageCode = "en_us";
+                settings().reset(on);
+                mod.kernel().features().refresh();
+            });
+        }
+    }
+
     private void rooms() {
         context.runOnClient(c -> {
             settings().set(ROOMS, false);
@@ -986,6 +1031,13 @@ final class CritiquePages {
         double scale = client(c -> (double) c.getWindow().getGuiScale());
         context.getInput().setCursorPos((at.x() + at.width() / 2) * scale, (at.y() + at.height() / 2) * scale);
         context.waitTicks(4);
+    }
+
+    private void hoverSlot(int slot) {
+        point(client(c -> SlotWidgets.of((AbstractContainerScreen<?>) c.gui.screen()).stream()
+                .filter(w -> !(w.slot().container instanceof Inventory) && w.slot().getContainerSlot() == slot)
+                .map(w -> new Rect(w.getX(), w.getY(), 16, 16)).findFirst().orElseThrow()));
+        context.waitTicks(6);
     }
 
     private void type(String letters) {

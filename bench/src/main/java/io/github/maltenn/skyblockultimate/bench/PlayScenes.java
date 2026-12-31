@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.studio.Examples;
+import io.github.maltenn.skyblockultimate.core.text.Glossary;
 import io.github.maltenn.skyblockultimate.core.text.TextRewriteStore;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -34,7 +35,8 @@ import java.util.stream.Stream;
  */
 final class PlayScenes {
     /** The player's own content belongs to no feature, so the scene names it. */
-    static final Id OWN = Id.of("core.custom"), REPLACE = Id.of("core.text_replace"), MARKS = Id.of("core.world_shapes");
+    static final Id OWN = Id.of("core.custom"), REPLACE = Id.of("core.text_replace"), TRANSLATE = Id.of("core.game_language"),
+            MARKS = Id.of("core.world_shapes");
     private static final int COPIES = 4, REPLACEMENTS = 100, GROUPS = 20, MARKS_EACH = 10;
     /** Colours of the dungeon map: the entrance, an opened room, a room nobody has been in, a Wither door, the check of a done room. */
     private static final int GREEN = 30, OPEN = 63, UNSEEN = 85, WITHER = 119, DONE = 34;
@@ -126,6 +128,12 @@ final class PlayScenes {
                 "Cleared: 10%", "[M] Ash 1,234❤", "[H] Oak 1,234❤"));
     }
 
+    private static final List<String> TOOLTIP = List.of("Damage: +295", "Strength: +150 (+30)", "Crit Damage: +70%", "Health: +100",
+            "Increases your damage by 5% for every", "nearby enemy.", "", "Ability: Instant Transmission RIGHT CLICK",
+            "Teleport 8 blocks ahead of you.", "Mana Cost: 50", "Cooldown: 1s", "", "Buy price: 1,234.5 coins",
+            "Sell price: 1,200.1 coins", "7d Avg. price: 1,210 coins", "Click to view details!", "Right-Click for stack!", "",
+            "LEGENDARY DUNGEON SWORD");
+
     /** Every example the editor offers, four times over, and as many text replacements as fit. */
     private void own() {
         CustomContent custom = game.services().custom();
@@ -145,6 +153,10 @@ final class PlayScenes {
         TextRewriteStore replacements = game.services().textRewrites();
         replacements.save(IntStream.range(0, REPLACEMENTS).mapToObj(i -> new TextRewrites.Rule("word" + i,
                 "&bother" + i, i % 2 == 0, i % 3 == 0, EnumSet.of(TextRewrites.Place.CHAT, TextRewrites.Place.TOOLTIP), true)).toList());
+        var words = game.services().glossaries();
+        words.language("de_de");
+        var translating = words.activate();
+        Set<Object> translated = new HashSet<>();
         Set<Object> lines = new HashSet<>();
         for (int step = 0; step < Scenes.STEPS; step++) {
             scenes.counted = step >= Scenes.SETTLE;
@@ -160,9 +172,17 @@ final class PlayScenes {
             }
             named("replace line", REPLACE, () -> lines.add(replacements.edits(TextRewrites.Place.CHAT,
                     "Party > Ash: word" + now % 100 + " and WORD" + (now + 7) % 100 + " are on the way to line " + now)));
+            // A tooltip under the mouse: twenty lines, one of them new.
+            named("translate tooltip", TRANSLATE, () -> {
+                for (String line : TOOLTIP) translated.add(words.line(Glossary.Place.LINES, line));
+                translated.add(words.line(Glossary.Place.LINES, "Requires Copper Ingot Collection " + now + "!"));
+            });
             scenes.frame("own frame");
         }
+        translating.close();
+        words.language("en_us");
         scenes.counted = false;
+        changed("Lines in another language", translated);
         changed("Text with replacements", lines);
         replacements.save(List.of());
         custom.widgets().forEach(widget -> custom.removeWidget(widget.id()));

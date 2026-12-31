@@ -22,6 +22,7 @@ public final class ItemViewKeys {
     private KeyMapping labels;
     private KeyMapping name;
     private KeyMapping compare;
+    private KeyMapping original;
 
     /** @param typing whether one of our own text fields has the keyboard */
     public ItemViewKeys(SlotOverlayRegistry overlays, BooleanSupplier typing) {
@@ -37,6 +38,9 @@ public final class ItemViewKeys {
         // Free in Minecraft 26.4 (only F3 + V), and in Iris, REI and JEI. Every other letter near it is taken.
         compare = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_compare",
                 InputConstants.KEY_V, category));
+        // Shift changes our tooltips already. Alt alone does nothing in Minecraft.
+        original = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.tooltip_original",
+                InputConstants.KEY_LALT, category));
         ClientTickEvents.END_CLIENT_TICK.register(client -> overlays.labelKey(onKeyboard(labels), onKeyboard(labels) && PressOnce.down(labels), usable()));
     }
 
@@ -47,6 +51,11 @@ public final class ItemViewKeys {
     /** Whether tooltips say what an item changes instead of what it is. */
     public boolean comparing() {
         return held(compare);
+    }
+
+    /** Whether tooltips show the game's own English words. */
+    public boolean original() {
+        return held(original);
     }
 
     /** Whether this press completes Shift and the compare key, in either order: that pins the item. */
