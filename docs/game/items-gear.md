@@ -51,7 +51,7 @@ Oddities: Jerry Barn Skin shows "LEGENJERRY" (equal to Legendary). Most Legendar
 - Chain: Common > Uncommon > Rare > Epic > Legendary > Mythic > Divine, and Special > Very Special. Divine to Special and Ultimate to Very Special exist only through a staff tool on the alpha server.
 - **Cannot be recombobulated:** pets, pet items (since 0.24.1), reforge stones (since 0.27.2), rod parts (since 0.27.1), and five accessory families that rise by playing ([list](guides/accessories.md#five-families-that-never-take-a-recombobulator)).
 - Stackable storage (sacks, Bazaar) drops the item data, so the rarity returns to the original.
-- Auto Recombobulator 3000 (Legendary dungeon accessory, F7 Bedrock chest, 10M coins, 0.57% per run): 1% chance to recombobulate weapons, armor, tools and accessories that mobs drop. Those items count as already recombobulated. It also works on Summoning Eyes from Special Zealots (a developer, quoted by the Minecraft Wiki).
+- Auto Recombobulator 3000 (Legendary dungeon accessory, F7 Bedrock chest, 10M coins, 0.57% per run): 1% chance to recombobulate weapons, armor, tools and accessories that mobs drop. Those items count as already recombobulated. It also works on Summoning Eyes from Special Zealots, Voidling Fanatics and Extremists and the Draconic Altar (a developer, quoted by the Minecraft Wiki).
 - Book of Progression takes no recombobulator: it rises with the SkyBlock Level (below).
 
 ### Reforging

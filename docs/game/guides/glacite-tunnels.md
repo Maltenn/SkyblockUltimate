@@ -71,7 +71,7 @@ How long until -100, without hits *(ours, from that formula)*:
 
 Chat warns at -25, -50, -75 and -90. **Getting warm:** the Base Camp campfire (20 per second), entering a shaft or
 changing island (back to 0), a Portable Campfire (50, one placed every 5 minutes, each usable once per player), the
-Tungsten Regulator drill part (1 per 500 drill fuel by its item text; MCW's Cold page still says 100), or a Penguin pet (1 to 6 per sea creature caught). Anywhere outside
+Tungsten Regulator drill part (1 per 500 drill fuel by its item text; MCW's Cold page says so too since 2026-12-30), or a Penguin pet (1 to 6 per sea creature caught). Anywhere outside
 the cold areas you regain 1 per second.
 
 ### What to bring
@@ -358,6 +358,6 @@ kill Maniacs, and Resourceful last unless you open many keys.
 ## Open questions
 
 - **Dr. Stone's powder:** 20,000 (MCW Fossil, 889426), 25,000 since 2026-04-27 (MCW Dr. Stone, 880721) or 30,000 (Fandom). Powder buffs apply to
-  donations, so the higher figures may be boosted ones. The HotM XP for all eight is 10,000 or 15,000. Only a recording can
+  donations, so the higher figures may be boosted ones. The HotM XP for all eight is 10,000 or 15,000: the Minecraft Wiki changed its number to 15,000 on 2026-12-30, still marked as unconfirmed. Only a recording can
   settle these; donating first is right either way.
 - **Dead Man's Chestplate from a Vanguard Corpse:** its weight is unknown, on MCW too.
