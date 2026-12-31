@@ -97,6 +97,8 @@ public final class IslandChests implements Feature {
     private final Set<Vec3> whole = new HashSet<>();
     private ChestVisit visit;
     private ChestLook look;
+    /** Tells {@link LostItems} which chest is open. */
+    private OpenChest shown;
 
     @Override
     public void activate(FeatureContext context) {
@@ -118,6 +120,7 @@ public final class IslandChests implements Feature {
             return look == null ? Element.EMPTY : look.card(clock.millis());
         }));
         context.own(ChestMarks.of(values).serve(this::mark));
+        shown = OpenChest.of(values);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
         known = context.own(values.publish(KNOWN));
@@ -257,6 +260,7 @@ public final class IslandChests implements Feature {
             }
             if (!"storage_chest".equals(menu.type()) || menu.slots() != (use.otherHalf().isPresent() ? 54 : 27)) return;
             open = use;
+            shown.show(ChestBook.corner(use));
             full = List.of();
             visit = new ChestVisit(mobs, before(use));
             if (marks.removeIf(hit -> hit.chest().includes(use.position()))) draw();
@@ -314,6 +318,7 @@ public final class IslandChests implements Feature {
         if (visit != null) visit.close();
         visit = null;
         look = null;
+        shown.close();
     }
 
     private void remember(Chest chest, boolean all) {
@@ -342,6 +347,9 @@ public final class IslandChests implements Feature {
         if (query.equalsIgnoreCase("clear")) return "Chest outlines removed.";
         if (query.isEmpty()) return "Type what you look for: /sbu find diamond. Remove the outlines: /sbu find clear";
         if (profile == null) return "Your SkyBlock profile is not known yet. Try again in a moment.";
+        if (query.equalsIgnoreCase("forget gone")) {
+            return LostSearch.of(values).forget() ? "Forgot where your valuable items were." : "Nothing is remembered about lost items.";
+        }
         boolean again = clock.millis() <= forgetUntil;
         forgetUntil = 0;
         if (query.equalsIgnoreCase("forget all")) {
@@ -361,10 +369,11 @@ public final class IslandChests implements Feature {
             return "Forgot this profile’s island chests.";
         }
         var pages = values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of());
-        var result = new ChestSearch(query, clock.millis(), settings.get(STALE))
-                .find(chests, pages, home() ? player.feet().orElse(null) : null);
+        var search = new ChestSearch(query, clock.millis(), settings.get(STALE));
+        var result = search.find(chests, pages, home() ? player.feet().orElse(null) : null);
         mark(result.marks());
-        String text = result.text() + (settings.get(VIEW) ? "\nEvery place: /sbu storage " + query : "");
+        String gone = LostSearch.of(values).text(search, values, values.get(SkyblockValues.COOP).orElse(false), clock.millis());
+        String text = result.text() + (settings.get(VIEW) ? "\nEvery place: /sbu storage " + query : "") + gone;
         if (!book.acknowledgeTrim()) return text;
         tracker.setLabel(LABEL, book.label());
         return text + "\nToo many chests to remember, so the oldest were forgotten.";

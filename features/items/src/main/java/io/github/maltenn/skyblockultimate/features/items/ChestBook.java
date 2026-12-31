@@ -32,6 +32,12 @@ final class ChestBook {
 
     static Chest snapshot(BlockUsed use, Menu menu, long now) { return snapshot(use, menu, now, List.of()); }
 
+    /** The lower corner of a chest, whichever half was clicked. */
+    static Vec3 corner(BlockUsed use) {
+        Vec3 a = use.position(), b = use.otherHalf().orElse(a);
+        return a.x() > b.x() || a.z() > b.z() ? b : a;
+    }
+
     /** @param full the items of the open chest, the only ones that know their color */
     static Chest snapshot(BlockUsed use, Menu menu, long now, List<SkyblockItem> full) {
         Vec3 a = use.position(), b = use.otherHalf().orElse(a);

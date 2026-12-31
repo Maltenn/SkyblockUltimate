@@ -357,6 +357,9 @@ bid on dark auction > items.dark_auction
 buy list > items.shopping_list
 which chest has my item > items.island_chests
 where did i put my item > items.island_chests
+what happened to my item > items.lost_items
+my sword disappeared > items.lost_items
+accidentally sold item to npc > items.lost_items
 something is gone from our chest > items.island_chests
 what changed in a co-op chest > items.island_chests
 preview sack > items.sack_contents
