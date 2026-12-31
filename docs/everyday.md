@@ -53,6 +53,11 @@ Each active place indexes literals by first code point and remembers 128 lines o
 offsets, without holding click or hover data. Lines over 4,096 UTF-16 units or edits
 exceeding 256 matches or 8,192 output units are left alone. No game pattern is needed.
 
+## SkyBlock in my language (`everyday.game_language`)
+
+Off by default. Shows SkyBlock's short, fixed texts in German, Spanish or French when Minecraft is set to it, and in any language from the
+player's own file. Display only, nothing leaves the PC: [languages.md](languages.md).
+
 ## Copy screenshots (`everyday.screenshots`)
 
 Turn on **Copy screenshots** in Settings on SkyBlock. Press your normal screenshot key
