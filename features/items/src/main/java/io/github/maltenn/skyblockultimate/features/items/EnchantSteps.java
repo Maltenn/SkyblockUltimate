@@ -194,7 +194,7 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
         });
     }
 
-    private static int top(Book book) {
+    static int top(Book book) {
         Cap cap = CAPS.get(book.id());
         return cap == null ? book.top() : Math.max(book.top(), cap.level());
     }
@@ -212,7 +212,14 @@ record EnchantSteps(List<Missing> steps, List<String> table) {
         return level + 1;
     }
 
-    private static Missing next(Book book, int level, Prices prices) {
+    /** For planning past the next level, compare a direct purchase with the route through the previous level. */
+    static Missing direct(Book book, int level, Prices prices) {
+        Offer offer = book(book, level, prices);
+        return offer == null ? new Missing(book.name() + " " + Format.roman(level), OptionalDouble.empty(), Kind.STEP,
+                Map.of(), "") : missing(book, level, offer);
+    }
+
+    static Missing next(Book book, int level, Prices prices) {
         if (prices.valuation() == Valuation.NPC) {
             // No market to compare ways on: the book of the next level, or the item that stands for it.
             String part = keys(book)[level + 1];

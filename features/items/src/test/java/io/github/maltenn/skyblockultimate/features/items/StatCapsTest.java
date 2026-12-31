@@ -5,12 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPage;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -117,8 +124,165 @@ class StatCapsTest {
 
     // ---- what the player has, from the stats menu ----
 
+    private RankedPage page;
+    private ValuePublisher<SkyblockItem> held;
+
+    private void open(ReplayHarness game) {
+        assertEquals("", game.services().modCommands().run("fishing").text());
+    }
+
+    private List<String> chosen() {
+        return page.rows(0).stream().filter(row -> row.group().endsWith("plan")).map(RankedPage.Row::name).toList();
+    }
+
+    @Test
+    void bothCapsUseOnlyTheActualMenuAndTheLastRod() {
+        var game = game("hub");
+        open(game);
+        assertTrue(page.summary().isEmpty() && page.rows(0).isEmpty());
+        assertTrue(page.nothing(0).contains("/equipment"));
+        stats(game, "99", "99");
+        assertEquals(List.of("Wet Book", "Angler VI"), chosen());
+        assertTrue(page.summary().toString().contains("99 / 100"));
+        assertTrue(page.rows(0).stream().allMatch(row -> !page.details(row.id()).isEmpty()));
+        long shown = page.version();
+        hold(game);
+        assertEquals(shown, page.version());
+        stats(game, "100", "99");
+        assertEquals(List.of("Angler VI"), chosen());
+        stats(game, "102", "100");
+        assertTrue(chosen().isEmpty());
+        assertTrue(page.summary().toString().contains("2 over"));
+        assertTrue(page.summary().toString().contains("Cap reached"));
+        page.options().getFirst().local().orElseThrow().run();
+        assertTrue(page.summary().toString().contains("102 / 200"));
+        assertEquals(List.of("Piscary VII", "5 Wet Books"), chosen());
+        assertTrue(page.summary().toString().contains("92 speed"));
+        held.set(item("OTHER", "", "EPIC SWORD"));
+        assertFalse(page.summary().isEmpty());
+        held.set(rod("Fishing Speed: +20"));
+        assertTrue(page.summary().isEmpty() && page.rows(0).isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void aCatchThatOnlyCountsUpOnTheRodKeepsTheReading() {
+        var game = game("hub");
+        stats(game, "99", "100");
+        open(game);
+        assertEquals(List.of("Wet Book"), chosen());
+        held.set(item("TEST_ROD", ",\"modifier\":\"pitchin\",\"rarity_upgrades\":1,\"expertise_kills\":51,"
+                + "\"enchantments\":{\"angler\":5,\"piscary\":6}", "Fishing Speed: +80", "Sea Creature Chance: +15%",
+                "51 kills", "LEGENDARY FISHING ROD"));
+        assertEquals(List.of("Wet Book"), chosen());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void oneStonePaysForBothAndOtherGearInvalidatesThePlan() {
+        var game = game("crimson_isle");
+        game.prices().bazaar("FROZEN_BAUBLE", 100, 90);
+        var boots = item("BOOTS", "", "LEGENDARY BOOTS");
+        game.kernel().events().post(new WornSnapshot(Map.of(36, boots)));
+        stats(game, "342", "99.8");
+        open(game);
+        assertEquals(List.of("Festive reforge"), chosen());
+        assertTrue(page.rows(0).getFirst().gain().contains("+0.2%"));
+        game.kernel().events().post(new WornSnapshot(Map.of()));
+        assertTrue(page.summary().isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void warpKeepsLastFishingIslandAndProfileSwitchForgetsIt() {
+        var game = game("fishing_1");
+        bobber = Optional.of(new Vec3(3, 62, 0));
+        game.ticks(120);
+        stats(game, "199", "100");
+        game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of("items.equipment"))
+                .setLabel("worn", "v1;main,CLOAK,WORN,TEST_CLOAK,broken");
+        game.warp("mini2B", "hub", "Apple", PROFILE);
+        hold(game);
+        open(game);
+        assertEquals("Backwater Bayou", page.options().getFirst().label());
+        assertEquals(List.of("Wet Book"), chosen());
+        game.warp("mini3C", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        hold(game);
+        open(game);
+        assertTrue(page.summary().isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void noSellPricesAndNoMarketPlanOnIronman() {
+        var game = game("hub");
+        stats(game, "99", "100");
+        open(game);
+        assertEquals(List.of("Wet Book"), chosen());
+        game.prices().bazaar("WET_BOOK", 0, 1);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(List.of("Piscary VII"), chosen());
+        assertTrue(page.rows(0).stream().anyMatch(row -> row.name().equals("Wet Book") && row.price().equals("No price")));
+        game.prices().valuation(Valuation.NPC);
+        assertTrue(chosen().isEmpty());
+        assertTrue(page.rows(0).stream().allMatch(row -> row.price().isEmpty()));
+        assertFalse(page.summary().toString().contains("coins"));
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void replacingPitchinLosesSpeedAndCanSpendOnlyRealSurplus() {
+        var game = game("hub");
+        game.prices().bazaar("HARDENED_WOOD", 100, 90);
+        stats(game, "108", "99");
+        open(game);
+        assertEquals(List.of("Stiff reforge"), chosen());
+        assertEquals("-8 speed  +1%", page.rows(0).getFirst().gain());
+        stats(game, "100", "99");
+        assertEquals(List.of("Angler VI"), chosen());
+    }
+
+    @Test
+    void aSlotCanOnlyTakeOneGemAndUsesTheFinalRarity() {
+        var game = game("hub");
+        game.prices().bazaar("RECOMBOBULATOR_3000", 50, 45).bazaar("FINE_AQUAMARINE_GEM", 10, 8)
+                .bazaar("FLAWED_AQUAMARINE_GEM", 8, 7);
+        var boots = item("BOOTS", ",\"gems\":{\"unlocked_slots\":[\"AQUAMARINE_0\"]}", "EPIC BOOTS");
+        game.kernel().events().post(new WornSnapshot(Map.of(36, boots)));
+        stats(game, "97.5", "100");
+        open(game);
+        assertEquals(List.of("Recombobulator", "Fine Aquamarine #1"), chosen());
+        assertEquals("+2.5 speed  0%", page.rows(0).get(1).gain());
+    }
+
+    @Test
+    void starPricesIncludeEarlierLevelsAndBoundStonesStayOut() {
+        var upgrades = new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) {
+                return List.of(List.of(new UpgradeCost(UpgradeCost.Kind.COINS, UpgradeCost.COINS, 500)),
+                        List.of(new UpgradeCost(UpgradeCost.Kind.COINS, UpgradeCost.COINS, 10)));
+            }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public Optional<Binding> soulbound(String id) {
+                return id.equals("FROZEN_BAUBLE") ? Optional.of(Binding.COOP) : Optional.empty();
+            }
+            @Override public Optional<Boolean> tradeable(String id) { return Optional.of(!id.equals("DEEP_SEA_ORB")); }
+        };
+        var prices = new FixedPrices().bazaar("FROZEN_BAUBLE", 1, 1).bazaar("DEEP_SEA_ORB", 1, 1);
+        var boots = item("BOOTS", "", "Fishing Speed: +50", "LEGENDARY BOOTS");
+        var groups = new FishingSteps(prices, upgrades, OptionalLong.empty()).choices(List.of(boots));
+        var plan = FishingPlan.solve(new FishingPlan.Gap(2000, 0), groups);
+        assertEquals(510, plan.cost());
+        assertEquals(1, plan.chosen().size());
+        assertEquals(0, plan.left().missing());
+        assertTrue(groups.stream().flatMap(List::stream).filter(step -> step.name().contains("reforge"))
+                .noneMatch(FishingPlan.Step::priced));
+    }
+
     private ReplayHarness game(String island) {
         var game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.services().installRankedPages(opened -> { page = opened; return true; });
         prices(game.prices()).name("WET_BOOK", "Wet Book");
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
@@ -129,7 +293,8 @@ class StatCapsTest {
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
         game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
-        game.kernel().services().get(Values.class).publish(SkyblockValues.HELD_ITEM).set(ROD);
+        held = game.kernel().services().get(Values.class).publish(SkyblockValues.HELD_ITEM);
+        held.set(ROD);
         hold(game);
         return game;
     }

@@ -84,6 +84,8 @@ Every activity was played in a test game with all defaults on, and compared with
   alarm and holds the card up. The Fire pillar card stood through whole Blaze quests like that. Samples belong in `.preview(...)`. `IdleCardsTest` in
   `bench` warps to every island, with and without a slayer quest, and expects no card.
 - **Not what the scoreboard above says.** The dungeon card lost the floor and the time, the Watcher takes one row, Kuudra's supplies say no "Recover supplies". The rest is on the details key.
+  `SaidTwiceTest` in `bench` plays 32 kinds of scoreboard (events, bosses, minigames) and fails when a row of a card has only numbers that stand there
+  already. A new scoreboard text gets a line in it.
 - **Not what the name tag says.** A rare sea creature is an outline; text over it only for a shield, for the seconds it takes no damage and for its last minute.
 - **Only near the edge.** The lootshare circle shows from 8 blocks inside its edge to 16 outside.
 - **Short rows.** A card in the scoreboard's column makes the whole column as wide as its longest row: a shared spot is what and which way, one row.

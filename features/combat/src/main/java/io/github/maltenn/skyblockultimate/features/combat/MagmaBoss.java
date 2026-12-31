@@ -76,7 +76,7 @@ public final class MagmaBoss implements Feature {
         soaked = context.own(values.publish(SOAKED));
         magmas = context.own(values.publish(MAGMAS));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 30)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 30).hiddenByDefault()
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -16, 1f))
                 .content(v -> v.get(CARD).map(Reading::card).orElse(Element.EMPTY)).activity(CARD)

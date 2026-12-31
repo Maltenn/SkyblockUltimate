@@ -78,8 +78,7 @@ class DojoReplayTest {
 
     @Test void liveAndResult() {
         start();
-        shows(Ui.row("Points", "590 · rank C"));
-        shows(Ui.row("To rank B", "10 points"));
+        shows(Ui.row("Rank", "C · 10 points to B"));
         assertEquals(70L, value("time_seconds"));
         mastery(622);
         assertEquals("B", value("rank"));

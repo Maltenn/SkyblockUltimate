@@ -1132,8 +1132,8 @@ learned countdown remain follow-ups.
 
 ### Magma Boss phases (`combat.magma_boss`)
 
-In the Magma Chamber on the Crimson Isle, one card takes the area boss slot ahead of the
-miniboss timer. It reads the fight from the sidebar. Boss health can appear alongside
+In the Magma Chamber on the Crimson Isle, one card (hidden until you show it with `/sbu hud`,
+because the scoreboard has the same bars) takes the area boss slot ahead of the miniboss timer. It reads the fight from the sidebar. Boss health can appear alongside
 Soaked or Magmas. Each bar shows its coloured fraction as a percentage. Empty bars
 add no number. During a split the card says **Kill the magmas**. Forming and reforming
 share one phase. The last phase shows the server's remaining health out of 10M.
@@ -9734,10 +9734,10 @@ the helper. Each objectives line starts a fresh test. The sidebar can start one 
 wins a disagreement. The first score is silent, including after a warp. Leaving, a protection
 departure message or five seconds with neither challenge nor points abandons the test.
 
-The HUD shows the test, points, current rank and gap to the next rank, remaining time, personal
-best and any unfinished Faction goal for this test. The quest turns green when met. A higher
+The HUD shows the test, current rank and gap to the next rank, personal best and any unfinished
+Faction goal for this test. Points, time and difficulty stay on the scoreboard. The quest turns green when met. A higher
 rank gives one short line per rank, replaced by the quest line when applicable. Hold details
-for difficulty, last gain, seven bests and the latest menu total and belt. Completion and failure
+for the seven bests (once one is known) and the latest menu total and belt. Completion and failure
 use the last score, update that profile's best and show the result for eight seconds. Abandonment
 saves nothing. Opening a menu hides the HUD card.
 

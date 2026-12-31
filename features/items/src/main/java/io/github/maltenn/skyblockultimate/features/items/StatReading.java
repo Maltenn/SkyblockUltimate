@@ -16,9 +16,13 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.Set;
 
 /**
@@ -45,11 +49,21 @@ final class StatReading {
     private static final int FISHES = 5;
 
     /** One look at the menu: the totals less what hand and armor gave, and the gear it holds for. */
-    private record Look(Map<String, Double> rest, Set<String> armor, Set<String> equipment, int unread, long at) {
+    private record Look(Map<String, Double> rest, Map<String, Double> shown, List<SkyblockItem> pieces, Set<String> armor, Set<String> equipment, int unread, long at) {
+    }
+
+    /** What decides the stats of a piece. Counters such as a rod's kills rise with every catch and change none. */
+    private record Same(String id, Optional<String> uuid, Optional<String> reforge, int stars, Map<String, Integer> enchantments,
+                        Map<String, String> gems, List<String> slots, Map<String, Double> stats) {
+        static List<Same> of(List<SkyblockItem> pieces) {
+            return pieces.stream().map(item -> new Same(item.id(), item.uuid(), item.reforge(), item.stars(), item.enchantments(),
+                    item.gems(), item.unlockedGemSlots(), DamageStats.full(item))).toList();
+        }
     }
 
     private static final class State {
         private Look look;
+        private SkyblockItem rod;
         private String pet;
         private String island = "";
         private FishingCaps caps = FishingCaps.KNOWN;
@@ -71,6 +85,8 @@ final class StatReading {
         player = context.service(PlayerPosition.class);
         state = STATES.open(context);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> state = STATES.of(values)));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, held -> held.filter(StatReading::rod).ifPresent(this::remember)));
+        values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
         context.on(WornSnapshot.class, event -> {
             worn = event.slots();
             state.version++;
@@ -87,6 +103,38 @@ final class StatReading {
     /** Changes with everything {@link #caps} depends on. */
     long version() {
         return state.look == null || expired() ? -1 - state.version : state.version;
+    }
+
+    private void remember(SkyblockItem rod) {
+        if (rod.equals(state.rod)) return;
+        state.rod = rod;
+        state.version++;
+    }
+
+    String fishingIsland() {
+        return state.island.isEmpty() ? island() : state.island;
+    }
+
+    FishingCaps fishingCaps() {
+        return state.caps;
+    }
+
+    private List<SkyblockItem> pieces(SkyblockItem rod) {
+        var items = new ArrayList<SkyblockItem>();
+        if (rod != null) items.add(rod);
+        items.addAll(new TreeMap<>(worn).values());
+        values.get(WornFacts.Gear.KEY).ifPresent(gear -> items.addAll(gear.pieces()));
+        return List.copyOf(items);
+    }
+
+    List<SkyblockItem> fishingGear() {
+        return pieces(state.rod);
+    }
+
+    /** The actual menu, before the audit's allowance for temporary buffs. Never project a different rod. */
+    StatCaps fishing(List<SkyblockItem> gear, String island) {
+        if (state.look == null || expired() || state.rod == null || !Same.of(gear).equals(Same.of(state.look.pieces()))) return StatCaps.UNREAD;
+        return StatCaps.of(state.look.shown(), state.caps.on(island));
     }
 
     private boolean expired() {
@@ -140,7 +188,11 @@ final class StatReading {
         totals.forEach((stat, amount) -> rest.put(stat, amount - gear.getOrDefault(stat, 0.0) - passing(stat, now)));
         // A page of the breakdown shows a part of them: the others stay as they were read with the same gear.
         if (state.look != null && same(state.look) && !expired()) state.look.rest().forEach(rest::putIfAbsent);
-        state.look = new Look(Map.copyOf(rest), ids(worn.values()), equipment(), unread(), now);
+        var pieces = pieces(held.filter(StatReading::rod).orElse(null));
+        if (state.look != null && !expired() && Same.of(pieces).equals(Same.of(state.look.pieces()))) {
+            state.look.shown().forEach(totals::putIfAbsent);
+        }
+        state.look = new Look(Map.copyOf(rest), Map.copyOf(totals), pieces, ids(worn.values()), equipment(), unread(), now);
         state.version++;
     }
 
