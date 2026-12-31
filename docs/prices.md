@@ -345,12 +345,41 @@ Wither glitches use another set's default for the same slot. Black requires an a
 date on or after 20 November 2020 UTC to count as glitched. This is a hover-only comparison
 with no values, triggers, alerts, history or price estimate.
 
+The line says more only when that is new: on Seymour's pieces the nearest named color with its distance, and on a
+Crystal, Fairy or Spook color "you have none", once every storage page there is was opened.
+
+### The list (`/sbu colors`, #1720)
+
+A page to look things up; no card and no alert. Three tabs:
+
+- **Rare:** the player's pieces by kind (Glitched, Crystal, Fairy, Spook, Exotic), each drawn in its own color, with the
+  hex, the place and the nearest named color. Pieces with a dye on them are left out.
+- **Seymour:** Velvet Top Hats, Cashmere Jackets, Satin Trousers and Oxford Shoes, the closest to a named color first.
+  Two pieces of one kind with the very same hex are "Duplicate". The details list the player's other pieces in a like color.
+- **To collect:** all 16 Crystal, 24 Fairy and 25 Spook colors from dark to light, owned or missing. The three armors
+  themselves do not count, because these colors are normal on them. Exotic and Seymour colors have no end, so they have no
+  such list.
+
+**Distance** is CIEDE2000, worked out in `ColorDistance` and tested against the reference pairs of Sharma, Wu and Dalal.
+Under 1 two pieces look the same, up to 6 is close, from 12 on it is another color and none is named. The plain difference
+of two hexes misleads: the eye sees less of a step in blue or in bright green than in gray.
+
+**Named colors** are the six full ones ("True red"), all dyes (`dye_colors.tsv`, NotEnoughUpdates-REPO, MIT, written by
+`tools/dyes/build_dyes.py`) and the usual color of all leather armor in Hypixel's item list. The Crystal, Fairy and Spook
+hexes are those of `ColorTables` (Skyblocker, LGPL-3.0-or-later). NotEnoughUpdates-REPO has no such list to compare with.
+
+**What it knows** is what the player opened: inventory, worn armor, storage pages, wardrobe and island chests. Only the
+item itself has its color, so the memory keeps it now: storage pages did already, the wardrobe and island chests note it
+from the next time they are opened (`PieceColor`: the hex, whether a dye made it, and whether black Wither armor is new
+enough to be Glitched). Saves from before still load, without colors. The Museum shows no colors to us and is not in the list.
+No prices: what an exotic color sells for is in none of our price data.
+
 ### Not verified yet
 
 Recordings omit stack components. Check live which pieces send a colour, whether dyed items
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
-advanced tooltips enabled.
+advanced tooltips enabled. For the list: whether pieces in the wardrobe and in chests carry their own color.
 
 ## Hide duplicate enchants
 

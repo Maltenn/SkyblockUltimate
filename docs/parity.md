@@ -554,6 +554,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-compare | Compare a hovered item with worn or pinned gear | SS | missing | high | M | done | PR #1708 (#1698). `items.compare`. Hold V, Shift+V pins. Skysoft has it for Ravengard only; also beats the Item Compare mod. Needs a live check. |
 | item-obtained | Obtained date and item age | SB | done | low | S | done | PR #1039 (#1029). `items.details`; adds `candyUsed` to api `PetInfo`. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | done | #1066, PR #1062. `items.armor_color`, adds `Tooltips.rewriteColored`. Live check pending. |
+| item-color-list | Collector's list of exotic, palette and Seymour colors | own | missing | low | M | done | PR #TBD (#1720), `/sbu colors` in `items.armor_color`, no card. Live check pending. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | done | #615, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:13. Promoted 2026-12-17 21:00 to keep 10 queued. Show remaining actions and expected completion. |
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |

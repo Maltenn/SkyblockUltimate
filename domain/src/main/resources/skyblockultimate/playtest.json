@@ -1703,16 +1703,20 @@
             "Hover a normal colored armor piece, then hold Shift",
             "Hover a dyed piece and hold Shift",
             "Search the Auction House for exotic armor and hover it",
-            "Hover Crystal and Fairy armor"
+            "Hover Crystal and Fairy armor",
+            "Open storage, wardrobe and chests with colored armor",
+            "Type /sbu colors"
           ],
           "judge": [
             "Normal pieces show nothing extra without Shift",
             "The hex matches the color you see",
             "An exotic piece names its kind, Shift shows the original",
-            "Normal Crystal and Fairy pieces are not called exotic"
+            "Normal Crystal and Fairy pieces are not called exotic",
+            "The page shows each rare piece in its color and right place"
           ],
           "features": [
-            "item-exotic"
+            "item-exotic",
+            "item-color-list"
           ],
           "enable": [
             "items.armor_color"
