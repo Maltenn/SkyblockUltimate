@@ -167,11 +167,20 @@ final class MaterialWays {
                     boolean known = e.getValue() > 0;
                     double kills = known ? Math.ceil(units / e.getValue()) : 0;
                     double pace = known ? player.pace.applyAsDouble(mob.name()) : 0;
-                    var facts = new ArrayList<String>(mob.needs().stream().filter(need -> !need.startsWith("Fished") && need.length() <= SHORT).toList());
+                    var facts = new ArrayList<String>(needs(mob));
                     if (pace > 0) facts.add("At your " + Format.shortNumber(pace) + " an hour");
                     ways.add(new MaterialWay(Kind.MOB, mob.name(), known ? (e.getValue() < 1 ? "About " : "") + times(mob, (long) kills) : "Chance not known",
                             MaterialWay.byName(mob.place()), "", key, pace > 0 ? kills / pace : Double.NaN, e.getValue(), true, false, List.copyOf(facts)));
                 });
+    }
+
+    /** What it takes, in short. Sentences of the tables come in pieces: one that is whole again and not long stays. */
+    private static List<String> needs(Mob mob) {
+        if (mob.needs().stream().anyMatch(need -> need.endsWith("."))) {
+            String whole = String.join(" ", mob.needs());
+            return whole.length() <= 60 ? List.of(whole) : List.of();
+        }
+        return mob.needs().stream().filter(need -> !need.startsWith("Fished") && need.length() <= SHORT).toList();
     }
 
     /** {@code 1,234 kills}, or what else is done with it. */

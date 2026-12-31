@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.core.ui.page.RankedListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TabRow;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -415,9 +416,9 @@ final class CritiquePages {
         menu("Ender Chest (9/9)", page);
         context.waitTicks(25);
         page("colors", "colors");
-        press("Seymour");
+        tab(1);
         shot.accept("colors-seymour");
-        press("To collect");
+        tab(2);
         shot.accept("colors-collect");
         close();
     }
@@ -985,6 +986,21 @@ final class CritiquePages {
     private static Component find(Minecraft client, String label) {
         return client.gui.screen() instanceof PageScreen<?> screen ? screen.page().uiRoot().focusOrder().stream()
                 .filter(c -> c.label().equals(label)).findFirst().orElse(null) : null;
+    }
+
+    /** Clicks a tab of a ranked page. */
+    private void tab(int index) {
+        context.runOnClient(c -> {
+            var tabs = ((PageScreen<?>) c.gui.screen()).page().uiRoot().focusOrder().stream().filter(TabRow.class::isInstance)
+                    .map(TabRow.class::cast).findFirst().orElseThrow();
+            var name = tabs.tab(index);
+            var at = new PointerEvent(name.centerX(), name.centerY(), PointerEvent.LEFT, 0);
+            var root = tabs.uiRoot();
+            root.pointerDown(at);
+            root.pointerUp(at);
+            if (tabs.open() != index) throw new AssertionError("Tab " + index + " did not open");
+        });
+        context.waitTicks(4);
     }
 
     private void press(String label) {
