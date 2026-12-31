@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.LevelBuyer;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
@@ -189,7 +190,7 @@ public final class SkillTracker implements Feature {
         context.scheduler().every(100, this::publish);
         context.own(settings.onChange(PAST_MAX, ignored -> publish()));
 
-        var goals = new SkillGoals(book, () -> {
+        var goals = new SkillGoals(book, () -> values.get(LevelBuyer.BUYER), () -> {
             publish();
             panels.refresh();
         });

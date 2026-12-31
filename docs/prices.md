@@ -3539,6 +3539,44 @@ the minion is picked up or the hopper is gone. Minion value also counts the coin
 Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [shopping list](#shopping-list-itemsshopping_list).
 
+## Buying skill levels (`/sbu skill alchemy 50`)
+
+`items.skill_buyer` (#1713) ranks what buys Alchemy and Carpentry levels, by coins for each XP at live prices. `/sbu skill alchemy 50`
+and `/sbu skill carpentry 30` open it and set the [goal](everyday.md#skill-goals); without a level it takes your goal, or 50. The card
+beside the skill's own menu has **Buy the levels**. Nothing shows by itself.
+
+A row says how many crafts or rounds of three bottles the level takes, how many days, and what you pay in the end: materials, minus what
+the items or potions bring, minus the coins of the levels. A plus means that you gain. The details list every material, the coins for
+the first day and, for potions, the time with ten Brewing Stands (20 seconds a step). **Add to list** puts the materials on the shopping list,
+only one day of them when the whole takes longer.
+
+| Group | What is in it |
+| --- | --- |
+| Best first | Done within a week. **Cheapest mix** leads when several ways together save over 1M coins, or when none does it alone |
+| Only one source for the price | Brews whose NPC price only one wiki gives. Sell three first |
+| Takes over a week | At daily limits; what takes over 30 days is left out |
+| Sales not known | No trade figures for a part or for what comes out |
+| Unlock first | The recipe page said that it is locked |
+
+**What limits a day.** A tenth of what the Bazaar trades of an item each day (the planner of minions uses the same share), 640 of an item from
+an NPC shop, and 500M coins that NPCs pay. A day's amount is bought through the offers that are there, not all at the first price, and
+sold into the orders until an NPC pays more. After tax. `items.skill_buyer.buy` counts with buy orders instead.
+
+**The numbers** are in `skill_levels.tsv`, one source per row: XP and coins of each level, 20 brews (XP a bottle, NPC price by level) and
+three rules. The ingredient alone decides the XP; Glowstone only raises the price, so the page picks the level that pays most among those
+two wikis agree on. Carpentry gives 3% of what an NPC pays for the ingredients. Wisdom comes from Equipment and Stats (`menu.skill_buyer.wisdom`)
+once you opened it, or from `items.skill_buyer.wisdom`; with the Cookie Buff known to be off, Your setup weighs a Booster Cookie.
+
+**Checked** (`SkillBuyerTest`) against [skills.md](game/guides/skills.md) and Fandom: 55,172,425 XP and 17,259,100 coins to level 50, 45,000 XP from one
+Enchanted Sugar Cane, 1,227 of them to Alchemy 50 (846 with 45 Wisdom, 26M before the level coins at the prices of 2026-12-24), and Carpentry
+ingredients worth 12,500 coins for level 3, 100.7M for 25 and 1.84B for 50.
+
+**On Ironman** (NPC prices) materials count at what an NPC would pay. Most crafts then lose nothing, so the fewest clicks lead.
+
+**Left out:** items that only sell in the Auction House, because nothing tells how many sell; more than 5,000 crafts or rounds, which also removes
+the crafts under 4 XP; the Brewing Stand itself. **Live checks pending:** that a Flawless gemstone follows the 3% rule, and the price of Adrenaline from
+Enchanted Cookies.
+
 ## Minion planner (`/sbu minions`)
 
 `items.minion_planner` (#1710) ranks every minion for you. Nothing shows until you type `/sbu minions`; `/sbu minions 3d` also

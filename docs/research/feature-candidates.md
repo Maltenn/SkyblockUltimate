@@ -70,7 +70,7 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
 ### 4. Buy a skill: Alchemy and Carpentry
 
 - **Evidence:** ["best way to level up Alchemy"](https://hypixel.net/threads/what-is-the-best-way-to-level-up-alchemy-skill.6134391/) (Aug 2026): four repliers, different answers. Outside pages for exactly this: [skykings.net/guides/alchemy](https://skykings.net/guides/alchemy), [Carpentry calculator](https://skyblocktools.dev/carpentry-xp-calculator). Carpentry also comes up in the minion thread of number 1.
-- **We have:** both skills only as progress (`SkillTracker`, `ProfilePatterns`). `docs/game/guides/skills.md` has checked numbers: 1,227 bottles to Alchemy 50, about 26M coins net on 2026-12-24, 17.3M of it back as level rewards. Carpentry gives 3% of the ingredients' NPC value.
+- **We have:** both skills only as progress (`SkillTracker`, `ProfilePatterns`). `docs/game/guides/skills.md` has checked numbers: 1,227 Enchanted Sugar Cane (3,681 bottles) to Alchemy 50, about 26M coins net on 2026-12-24, 17.3M of it back as level rewards. Carpentry gives 3% of the ingredients' NPC value.
 - **Build:**
   1. `/sbu skill alchemy 50`: bottles, ingredients, coins, minus potion sales and level rewards.
   2. Ranks the brews by coins per XP at live prices, with your Wisdom.
@@ -78,7 +78,8 @@ Research of 2026-12-30: questions players still answer with websites. **Built:**
   4. "Add to shopping list" for the materials.
   5. Later: the next ingredient at the Brewing Stand, with the trap of using the block before the lamp.
 - **Text:** Carpentry and the Alchemy skill menu are recorded. The Brewing Stand is **not**, so step 5 waits for a recording.
-- **Risk:** the NPC price of potions brewed with a Cookie active is unconfirmed. Thin sales on Carpentry crafts: limit by volume. A one-time job for each player, which is why it is not higher.
+- **Built** as `items.skill_buyer` (#1713), without step 5: [prices.md](../prices.md#buying-skill-levels-sbu-skill-alchemy-50).
+- **Risk:** the NPC price of Adrenaline brewed from an Enchanted Cookie is unconfirmed. Thin sales on Carpentry crafts: limit by volume. A one-time job for each player, which is why it is not higher.
 
 ### 5. Your real drop chances
 

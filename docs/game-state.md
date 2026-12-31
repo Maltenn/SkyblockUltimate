@@ -2960,6 +2960,14 @@ option with the given text. Surrounding spaces are allowed.
 | `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 | `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 
+## Buying skill levels
+
+`SkillBuyerPatterns` reads the icon named Wisdom Stats in Stats & Equipment.
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.skill_buyer.wisdom` | VERIFIED | 2026-12-14-menus, SkyHanni SkyblockStat.kt stats.menu.no-color.alchemy.wisdom | ` ☯ Alchemy Wisdom 49` |
+
 ## Diana odds
 
 `MagicFind` (api, shared by dyes and drop chances) and `DianaRatePatterns` read only Miscellaneous Stats in slot 25 of Stats & Equipment

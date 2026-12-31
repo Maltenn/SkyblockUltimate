@@ -100,6 +100,33 @@ class SkillGoalsTest {
         assertEquals(1, reached.size(), "told once, also after a warp");
     }
 
+    @Test void aLevelThatCanBeBoughtOpensItsPage() {
+        var opened = new ArrayList<String>();
+        try (var published = values.publish(LevelBuyer.BUYER)) {
+            published.set(new LevelBuyer() {
+                @Override public int highest(String skill) { return skill.equals("Alchemy") ? 50 : 0; }
+
+                @Override public boolean open(String skill, int level, java.util.function.Supplier<OptionalDouble> xp) {
+                    return opened.add(skill + " " + level + " from " + xp.get().orElse(-1));
+                }
+            });
+            assertEquals("", run("alchemy 50"));
+            assertEquals("", run("alchemy"));
+            assertTrue(run("").startsWith("Set a goal"), "nothing to count down yet");
+            menu("Alchemy XIX", "Progress to Level XX: 10%", "20,000/200k");
+            double xp = SkillLevels.total(19) + 20_000;
+            assertEquals("", run("alchemy 30"));
+            assertEquals("", run("alchemy"));
+            assertTrue(refuse("alchemy 19").contains("already"));
+            assertTrue(run("alchemy 60").startsWith("Alchemy 60: "), "past the maximum is a goal only");
+            assertEquals("", run("alchemy"));
+            assertEquals(List.of("Alchemy 50 from -1.0", "Alchemy 50 from -1.0", "Alchemy 30 from " + xp, "Alchemy 30 from " + xp,
+                    "Alchemy 50 from " + xp), opened);
+            assertTrue(refuse("farming").startsWith("Say which level"));
+        }
+        assertTrue(run("alchemy 40").startsWith("Alchemy 40: "), "without the page it is the goal it always was");
+    }
+
     @Test void breaksOtherSkillsAndWarpsDoNotSlowTheRate() {
         bar("+100 Mining (100/50,000)");
         wait(60);

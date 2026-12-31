@@ -147,6 +147,9 @@ chest value > items.menu_value
 how much is my backpack worth > items.menu_value
 total value of ender chest > items.menu_value
 cheapest minion to craft > items.minion_helper
+cheapest way to level alchemy > items.skill_buyer
+buy carpentry levels > items.skill_buyer
+what to brew for alchemy xp > items.skill_buyer
 best minion > items.minion_planner
 which minion makes most money > items.minion_planner
 minion profit ranking > items.minion_planner

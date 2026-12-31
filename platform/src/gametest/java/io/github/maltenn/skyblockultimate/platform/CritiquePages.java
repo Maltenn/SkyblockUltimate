@@ -170,6 +170,11 @@ final class CritiquePages {
         groups.put("dyes", this::dyes);
         groups.put("earned", this::paid);
         groups.put("minions", () -> { page("minions", "minions"); close(); });
+        groups.put("skills", () -> {
+            page("skill alchemy 50", "skill-alchemy");
+            page("skill carpentry 30", "skill-carpentry");
+            close();
+        });
         groups.put("areas", this::areas);
         groups.put("warps", this::warps);
         groups.put("waypoints", this::waypoints);
