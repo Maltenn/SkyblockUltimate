@@ -345,6 +345,7 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
   filled. See [hunting.md](hunting.md).
 - Which boss pays best changes with the market. What one boss is worth after its fee, line by line, is in
   [making-money.md](making-money.md#slayers-what-one-boss-is-worth-ours): Revenant IV and V and Tarantula IV mostly cost coins.
+  178 recorded Revenant V agree.
 
 ## What changed when (keep this current)
 
