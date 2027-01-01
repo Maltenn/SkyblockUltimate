@@ -19,7 +19,6 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.dungeons.RunLogBook.Run;
 import java.time.InstantSource;
@@ -62,7 +61,7 @@ public final class RunLog implements Feature {
     private SkyblockState state;
     private Party party;
     private Settings settings;
-    private ValuePublisher<PlayedBefore> before;
+    private PlayedBefore before;
 
     @Override
     public void activate(FeatureContext context) {
@@ -73,7 +72,8 @@ public final class RunLog implements Feature {
         state = context.service(SkyblockState.class);
         party = context.service(Party.class);
         settings = context.service(Settings.class);
-        before = context.own(values.publish(PlayedBefore.KEY));
+        PlayedBefore.ACTIVE.join(context);
+        before = PlayedBefore.ACTIVE.running(values).orElseThrow();
         context.own(settings.onChange(TOGETHER, ignored -> publish()));
         context.own(context.service(ChatFilter.class).add(context.featureId(), this::joined));
         var chat = context.service(ChatPatterns.class);
@@ -100,11 +100,13 @@ public final class RunLog implements Feature {
         context.on(ProfileChanged.class, change -> {
             if (change.previous().isEmpty()) return;
             profile = null;
+            before.reset();
             book = new RunLogBook();
             live = new Live();
             publish();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::load)));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.own(context.service(ModCommands.class).add(context.featureId(), "runs", new ModCommands.Command() {
             @Override
             public String run(String input) {
@@ -141,7 +143,9 @@ public final class RunLog implements Feature {
         if (id.equals(profile)) return;
         // The first id after a start belongs to the runs heard before it. Another one is another profile.
         var early = profile == null ? book : new RunLogBook();
+        if (profile != null) before.reset();
         profile = id;
+        before.load();
         book = RunLogBook.read(tracker.label(LABEL).orElse(""));
         publish();
         if (early.empty()) return;
@@ -150,9 +154,7 @@ public final class RunLog implements Feature {
     }
 
     private void publish() {
-        var known = new PlayedBefore(settings.get(TOGETHER) ? book.of("") : List.of());
-        if (known.empty()) before.clear();
-        else before.set(known);
+        before.update(settings.get(TOGETHER) ? book.of("") : List.of());
     }
 
     /** Who is in the run as it ends. Without the player's own name nobody can be told apart from them. */
@@ -169,7 +171,8 @@ public final class RunLog implements Feature {
     private ChatFilter.Decision joined(String line) {
         if (!settings.get(TOGETHER) || !line.startsWith(PartyFinderLines.JOINED.anchor().orElse(""))) return ChatFilter.Decision.KEEP;
         var match = PartyFinderLines.JOINED.compiled().matcher(line);
-        List<String> known = match.matches() ? PlayedBefore.chat(values, match.group("player")) : List.of();
+        List<String> known = match.matches() ? before.chat(values, match.group("player"),
+                match.group("detail").startsWith("Combat")) : List.of();
         return known.isEmpty() ? ChatFilter.Decision.KEEP : ChatFilter.Decision.insert(known.stream().map(text ->
                 new ChatFilter.Insert(line.length(), List.of(new ChatFilter.Span(text, GREY, false)), Optional.empty())).toList());
     }
@@ -206,6 +209,7 @@ public final class RunLog implements Feature {
             // The saved runs are not read yet, so their names would come back with them.
             if (profile == null) throw new IllegalArgumentException("Your profile is not known yet. Try again in a moment.");
             book.forgetMates();
+            before.forget();
             save();
             tracker.erase();
             return "Your teammates are forgotten on this profile. The runs stay.";
@@ -218,7 +222,7 @@ public final class RunLog implements Feature {
         long now = time.millis();
         // The newest is the lowest, right above the totals.
         for (var run : runs.stream().limit(SHOWN).toList().reversed()) {
-            if (run.mates().isEmpty() || PlayedBefore.hidden(values)) alerts.chat(line(run, now));
+            if (!settings.get(TOGETHER) || run.mates().isEmpty() || PlayedBefore.hidden(values)) alerts.chat(line(run, now));
             else alerts.chat(line(run, now), "With " + String.join(", ", run.mates()));
         }
         return totals(floor, runs);

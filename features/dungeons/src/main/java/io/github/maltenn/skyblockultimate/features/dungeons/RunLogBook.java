@@ -28,6 +28,7 @@ final class RunLogBook {
     record Run(long end, String floor, long seconds, long score, String rank, boolean won, long secrets, boolean exact,
                long deaths, String cls, List<String> mates) {
         Run { mates = List.copyOf(mates); }
+        @Override public String toString() { return floor + " " + end + " " + rank; }
         Run(long end, String floor, long seconds, long score, String rank, boolean won, long secrets, boolean exact,
             long deaths, String cls) {
             this(end, floor, seconds, score, rank, won, secrets, exact, deaths, cls, List.of());

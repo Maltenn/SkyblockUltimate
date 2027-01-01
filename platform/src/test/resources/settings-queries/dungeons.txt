@@ -188,3 +188,4 @@ mark a locked chest > dungeons.room_marks
 hide rare reward messages of others > dungeons.rare_rewards
 what are my teammates doing > dungeons.map
 dungeonbreaker shortcut > dungeons.room_marks
+kuudra teammates > dungeons.run_log

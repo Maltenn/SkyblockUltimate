@@ -6,14 +6,14 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
-import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayList;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 final class PartyFinderPanel {
     static Element render(PartyListing party, PartyVerdict verdict, OwnClasses own, Settings settings,
-            ValueReader values) {
+            Values values) {
         var rows = new ArrayList<Element>();
         long minimum = settings.get(PartyFinder.MIN_LEVEL);
         // The game's own tooltip beside this names everybody: only who is too low or known gets a line here.
