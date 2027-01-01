@@ -530,8 +530,16 @@ own to see it during the run. The F7 timers keep their own count for the boss ph
 
 ## Run history (`dungeons.run_log`, #1457)
 
-`/sbu runs` prints the last ten finished Catacombs runs of the profile in your own chat, newest at the bottom, then the
-totals. `/sbu runs f7` (or `7`, `m7`, `e`) does it for one floor, with best and typical time. No card, no alert.
+`/sbu runs` opens the profile's Catacombs history, newest first under each local day. Pick a run to see when it
+ended, your class, secrets, deaths, teammates and how its time compares with wins on that floor. Missing readings
+stay blank. `/sbu runs f7` (or `7`, `m7`, `e`) starts on one floor. The title button cycles the floors played.
+Totals include losses, S+ and runs per hour when known. One floor adds best and median win times.
+When the latest 20 wins all have times, the page compares the last ten with the previous ten by median.
+The list updates while open and keeps the selected run while it is still in the list.
+
+With both histories on, **By floor** compares win rates, best and typical times across floors and Kuudra tiers.
+Dungeon rates use the kept runs. Kuudra uses lifetime finishes and unfinished attempts. A single enabled history
+opens on its own. If the window cannot open, chat shows the last ten runs and totals as before.
 
 ```
 F7 6:12 · 305 S+ · Mage · 14 secrets · 1 death · 25m ago
@@ -548,7 +556,7 @@ F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
   between them. Queueing and Croesus count.
 - The newest 100 runs are kept per profile on this PC and sent nowhere. Best and typical time are over these runs;
   `dungeons.stats` keeps the lasting best.
-- **Played before** (`dungeons.run_log.together`, on): the names of your teammates at the end of each kept run. Hover a run in `/sbu runs`
+- **Played before** (`dungeons.run_log.together`, on): the names of your teammates at the end of each kept run. Pick a run in `/sbu runs`
   to see them. The [Party Finder](#party-finder-dungeonsparty_finder) hover shows `2 runs together · last F7 S+` under a name you know, with your own
   [tag](combat-fishing.md#player-tags-combatplayer_tags) in front, and a shorter `2 runs · last F7 S+` stands behind the line when someone joins through the Party Finder.
   Facts only, no rating. `/sbu runs forget` clears the names of this profile, on the disk and in the backup at once, and keeps the runs; the switch off stops noting them.
@@ -3541,7 +3549,8 @@ in the current listed players. This excludes unlisted players, unrelated tab ent
 three others. Missing party data, an unknown local name or an ambiguous group leaves the run anonymous. A departure after the
 line cannot change that snapshot. An untimed finish still has a tier. Abandoned attempts get no names.
 The local `mates1` through `mates5` labels attach names by finish timestamp to the newest 100 rows of each tier. Older versions
-still read the original rows. A damaged name line cannot change the times or totals. The command stays a single plain line.
+still read the original rows. A damaged name line cannot change the times or totals. Streamer mode, turning off
+Played before and `/sbu runs forget` also remove names from the open page.
 
 After Elle starts a run, another start, a new server, a fresh connection or 30 minutes
 without completion adds one **Not finished** for a known tier. Switching profiles drops
@@ -3550,8 +3559,13 @@ the attempt. The percentage uses finished and unfinished attempts together.
 **Kuudra history** shows the current or last tier, runs, last time, best and typical
 time (median of up to 20 recent timed runs). Expand for today's local count, the median
 of up to 20 known paid offers (after their cost), unfinished attempts, and the last five times and offers.
-`/sbu kuudra` (or `/sbu kuudra 5`) answers in one line with a tier's totals and its last ten runs.
-Trend compares the median of the last five times with the previous five. Green means faster.
+The card compares the median of the last five times with the previous five. Green means faster.
+
+`/sbu kuudra` opens [Run history](#run-history-dungeonsrun_log-1457) anywhere in SkyBlock, with finishes
+from all tiers together by local day. `/sbu kuudra 5` opens T5. The title button cycles tiers with finishes.
+Pick a finish for time against the tier's lifetime best and recent median, lag, paid offer and teammates when known.
+The page compares the last ten finishes with the ten before when all have times. Without a window the original
+one-line answer gives the selected tier's totals and last ten finishes.
 
 The first Paid Chest opened on the fight server supplies the offer from the first item
 with readable contents and cost. Missing prices leave it unknown. The amount subtracts

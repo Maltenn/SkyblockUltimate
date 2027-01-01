@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.UnaryOperator;
+import java.util.function.ToLongFunction;
 import java.util.regex.Pattern;
 
 /** Finished Catacombs runs of one profile, newest first. */
@@ -72,15 +73,20 @@ final class RunLogBook {
 
     /** Runs per hour over the latest runs without a long pause, from the start of the first. Empty for a single run. */
     static OptionalDouble perHour(List<Run> newestFirst) {
+        return perHour(newestFirst, Run::end, r -> r.seconds * 1000);
+    }
+
+    static <T> OptionalDouble perHour(List<T> newestFirst, ToLongFunction<T> end, ToLongFunction<T> duration) {
         int count = 0;
         long start = 0;
         for (var run : newestFirst) {
-            if (run.seconds <= 0 || count > 0 && (start - run.end > PAUSE_MILLIS || run.end > start + 60_000)) break;
-            start = run.end - run.seconds * 1000;
+            long at = end.applyAsLong(run), millis = duration.applyAsLong(run);
+            if (millis <= 0 || count > 0 && (start - at > PAUSE_MILLIS || at > start + 60_000)) break;
+            start = at - millis;
             count++;
         }
         if (count < 2) return OptionalDouble.empty();
-        return OptionalDouble.of(count * 3_600_000.0 / (newestFirst.getFirst().end - start));
+        return OptionalDouble.of(count * 3_600_000.0 / (end.applyAsLong(newestFirst.getFirst()) - start));
     }
 
     static long typical(List<Run> won) {

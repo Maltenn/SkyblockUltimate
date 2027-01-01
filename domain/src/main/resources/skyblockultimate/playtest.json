@@ -10005,7 +10005,7 @@
             "Nothing after the group was closed",
             "Runs stand under the right name and behind the join line",
             "About eight seconds into the run a line names your usual pet",
-            "/sbu runs: hover a run for the names"
+            "/sbu runs: pick a run to check the names"
           ],
           "features": [
             "party-full",
@@ -11391,6 +11391,7 @@
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
             "Open the Paid Chest before you leave",
+            "Type /sbu kuudra and cycle the tier button",
             "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
@@ -11407,7 +11408,7 @@
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
             "Run time is close to Hypixel's own time",
-            "Kuudra history shows the run and the chest value",
+            "Pick the finish and check its lag and paid offer",
             "Check the last tier when a teammate rejoins via finder"
           ],
           "features": [
@@ -13658,7 +13659,8 @@
             "If your party is fine with it, leave and rejoin once",
             "Open a reward chest at the end",
             "Croesus: hover every chest of one unopened run",
-            "Type /sbu runs"
+            "Type /sbu runs and cycle the floor button",
+            "Pick an older run and check By floor"
           ],
           "judge": [
             "Dungeon score against the end screen score",
@@ -13666,7 +13668,8 @@
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",
             "Chest profit against the lore",
-            "/sbu runs names the run with your class, secrets and deaths"
+            "Check class, secrets and deaths in the run details",
+            "Streamer mode hides teammates on the open page"
           ],
           "features": [
             "dungeon-croesus",

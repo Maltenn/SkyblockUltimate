@@ -87,6 +87,36 @@ class KuudraRecordsTest {
                 Arrays.stream(lines).map(GameText::of).toList());
     }
 
+    @Test void pageUpdatesOffersAndFiltersTiers() {
+        open(false, false);
+        profile(1);
+        tier(5);
+        cue(START);
+        finish();
+        var pages = new ArrayList<io.github.maltenn.skyblockultimate.api.ui.RankedPage>();
+        game.services().installRankedPages(pages::add);
+        assertEquals("", command("kuudra 5"));
+        var page = pages.getFirst();
+        long seen = page.version();
+        String id = page.rows(0).getFirst().id();
+        assertFalse(page.details(id).toString().contains("Paid offer"));
+        chest("Paid Chest", "Reward");
+        assertNotEquals(seen, page.version());
+        assertTrue(page.details(id).toString().contains("Paid offer 1k"));
+        tier(2);
+        finish();
+        assertEquals(1, page.rows(0).size());
+        page.options().getFirst().local().orElseThrow().run();
+        assertEquals(2, page.rows(0).size());
+        assertEquals("T2 won", page.rows(0).getFirst().name());
+        page.options().getFirst().local().orElseThrow().run();
+        assertEquals("T2", page.options().getFirst().label());
+        assertEquals(1, page.rows(0).size());
+        profile(2);
+        assertTrue(page.rows(0).isEmpty());
+        assertTrue(page.details(id).isEmpty());
+    }
+
     @Test void firstOrder() { timed(false); }
     @Test void secondOrder() { timed(true); }
 

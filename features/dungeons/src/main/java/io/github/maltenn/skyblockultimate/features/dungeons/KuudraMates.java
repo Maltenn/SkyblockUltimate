@@ -90,6 +90,13 @@ final class KuudraMates {
         for (int tier = 1; tier <= 5; tier++) tracker.removeLabel("mates" + tier);
     }
 
+    List<String> names(KuudraRecordRun run) {
+        for (var finish : tiers.getOrDefault(run.tier(), List.of())) {
+            if (finish.run.end() == run.end()) return finish.names;
+        }
+        return List.of();
+    }
+
     String summary(String player) {
         if (players.isEmpty()) {
             for (var tier : tiers.values()) {

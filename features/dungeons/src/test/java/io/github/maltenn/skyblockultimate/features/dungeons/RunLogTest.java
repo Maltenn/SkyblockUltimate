@@ -7,6 +7,19 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPage;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.page.RankedListPage;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.features.dungeons.RunLogBook.Run;
@@ -71,6 +84,156 @@ class RunLogTest {
         now += 355_000;
         side(floor, "06m 00s");
         chat(score);
+    }
+
+    private RankedPage page;
+
+    private void window() {
+        game.services().installRankedPages(opened -> {
+            page = opened;
+            return true;
+        });
+    }
+
+    private String detail(String id) {
+        var elements = page.details(id);
+        assertFalse(elements.toString().contains("Alex"));
+        var layout = new ElementLayout(new FixedWidthMeasurer()).forNarrowPanels();
+        for (var line : elements) {
+            var node = layout.layout(line, Constraints.loose(120, Float.POSITIVE_INFINITY));
+            assertTrue(node.width() <= 120 && node.height() > 0);
+        }
+        return elements.stream().map(Element.Text.class::cast).flatMap(t -> t.spans().stream())
+                .map(Span::text).collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    @Test void pageFollowsRunsAndProfiles() {
+        window();
+        assertEquals("No dungeon runs yet.", totals("runs"));
+        assertEquals("No Kuudra runs yet.", totals("kuudra"));
+        assertNull(page);
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)");
+        run("F7", WON);
+        assertEquals("No M7 runs yet.", totals("runs m7"));
+        assertNull(page);
+        assertEquals("", totals("runs 7"));
+        assertEquals(List.of("Dungeon", "Kuudra", "By floor"), page.tabs());
+        assertEquals("F7", page.options().getFirst().label());
+        var id = page.rows(0).getFirst().id();
+        assertTrue(detail(id).contains("Alex"));
+        assertFalse(page.rows(0).toString().contains("Alex"));
+        long version = page.version();
+        now += 1000;
+        assertEquals(version, page.version());
+        now += 60_000;
+        assertNotEquals(version, page.version());
+        page.options().getFirst().local().orElseThrow().run();
+        var list = new RankedListPage(page, ignored -> fail());
+        var root = new UiRoot(list, new UiContext(new FixedWidthMeasurer(), Themes.blocky(Themes.MODERN),
+                new AnimationClock(), new Clipboard.Memory()));
+        for (int width : List.of(480, 426)) {
+            int height = width == 480 ? 270 : 240;
+            root.resize(new Rect(0, 0, width, height));
+            root.layout();
+            assertTrue(list.sheetBounds().bottom() <= height);
+            assertTrue(list.optionButtons().getFirst().bounds().right() <= width);
+            assertTrue(list.optionButtons().getFirst().bounds().width() > 0);
+        }
+        run("M3", LOST);
+        list.refresh();
+        assertEquals(2, list.shown().size());
+        assertEquals(id, list.picked());
+        assertEquals("M3 lost", page.rows(0).getFirst().name());
+        assertEquals(2, page.rows(2).size());
+        assertTrue(page.summary(0).toString().contains("1 lost"));
+        var settings = game.kernel().services().get(Settings.class);
+        settings.set(RunLog.TOGETHER, false);
+        assertFalse(detail(id).contains("Alex"));
+        settings.set(RunLog.TOGETHER, true);
+        assertTrue(detail(id).contains("Alex"));
+        game.warp("mini3", "hub", "Banana", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        list.refresh();
+        assertEquals(id, list.picked());
+        assertTrue(detail(id).contains("Alex"));
+        profile(2);
+        list.refresh();
+        assertTrue(list.shown().isEmpty());
+        assertTrue(detail(id).isEmpty());
+        profile(1);
+        assertEquals(2, page.rows(0).size());
+    }
+
+    @Test void privateKuudraDetailsAndSwitches() {
+        hollow(true, "Alex");
+        down();
+        window();
+        assertEquals("No T4 runs yet.", totals("kuudra 4"));
+        assertNull(page);
+        assertEquals("", totals("kuudra t5"));
+        assertEquals(1, page.startTab());
+        assertEquals("T5", page.options().getFirst().label());
+        var row = page.rows(1).getFirst();
+        assertEquals("", row.gain());
+        assertTrue(detail(row.id()).contains("Alex"));
+        assertFalse(detail(row.id()).contains("Lag"));
+        var stream = game.session().values().publish(io.github.maltenn.skyblockultimate.api.text.DisplayMasks.STREAMER);
+        long version = page.version();
+        stream.set(true);
+        assertNotEquals(version, page.version());
+        assertFalse(detail(row.id()).contains("Alex"));
+        stream.close();
+        assertTrue(detail(row.id()).contains("Alex"));
+        var original = page;
+        assertTrue(totals("runs forget").contains("forgotten"));
+        assertSame(original, page);
+        assertFalse(detail(row.id()).contains("Alex"));
+        page.options().getFirst().local().orElseThrow().run();
+        assertEquals("All tiers", page.options().getFirst().label());
+        var settings = game.kernel().services().get(Settings.class);
+        settings.set(Setting.toggle("dungeons.run_log.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
+        assertEquals("", totals("kuudra"));
+        assertEquals(List.of("Kuudra"), page.tabs());
+        assertEquals(1, page.rows(0).size());
+    }
+
+    @Test void dungeonAloneAndChatFallback() {
+        game.kernel().services().get(Settings.class).set(Setting.toggle("dungeons.kuudra_records.enabled", true), false);
+        game.kernel().features().refresh();
+        run("F7", WON);
+        game.services().installRankedPages(ignored -> false);
+        assertEquals(1, lines("runs").size());
+        window();
+        assertEquals("", totals("runs"));
+        assertEquals(List.of("Dungeon"), page.tabs());
+    }
+
+    @Test void localCalendarAndFullBook() {
+        var zone = java.time.ZoneId.of("America/New_York");
+        now = Instant.parse("2026-03-09T04:05:00Z").toEpochMilli();
+        var books = new RunHistory.Books();
+        books.dungeon = new RunLogBook();
+        for (int i = 0; i < 99; i++) {
+            books.dungeon.add(new Run(now - 86_400_000 + i * 600_000, "F7", i >= 89 ? 300 : 320,
+                    305, "S+", true, 3, false, 1, "M"));
+        }
+        books.dungeon.add(new Run(now, "M3", 0, 180, "B", false, -1, false, -1, ""));
+        page = new RunsPage(books, game.session().values(), game.kernel().services().get(Settings.class),
+                () -> Instant.ofEpochMilli(now), zone, "", 0);
+        var rows = page.rows(0);
+        assertEquals(100, rows.size());
+        assertEquals("Today", rows.getFirst().group());
+        assertEquals("Yesterday", rows.get(1).group());
+        assertEquals("Mar 7, 2026", rows.getLast().group());
+        assertEquals("", rows.getFirst().gain());
+        assertEquals("Mar 9, 2026 00:05", detail(rows.getFirst().id()));
+        assertTrue(detail(rows.get(1).id()).contains("Mage ~3 secrets 1 death"));
+        assertTrue(page.summary(0).toString().contains("20.0s faster"));
+        page.options().getFirst().local().orElseThrow().run();
+        assertEquals(99, page.rows(0).size());
+        page.options().getFirst().local().orElseThrow().run();
+        assertEquals(1, page.rows(0).size());
     }
 
     @Test void oneLineForARun() {

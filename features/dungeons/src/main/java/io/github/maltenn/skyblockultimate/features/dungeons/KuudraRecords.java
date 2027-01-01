@@ -14,12 +14,13 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.*;
 import java.util.*;
 import java.util.function.Consumer;
 
-@RegisterFeature(id = "dungeons.kuudra_records", islands = {"kuudras_hollow", "kuudra", "crimson_isle"})
+@RegisterFeature(id = "dungeons.kuudra_records")
 public final class KuudraRecords implements Feature {
     private static final String ID = "dungeons.kuudra_records";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -58,10 +59,18 @@ public final class KuudraRecords implements Feature {
     private KuudraRecordRun pending;
     private Map<String, Object> timing;
     private LocalDate publishedDay;
+    private RunHistory.Books history;
 
     @Override
     public void activate(FeatureContext context) {
         this.context = context;
+        history = RunHistory.join(context);
+        history.kuudra = books;
+        history.revision++;
+        context.own(() -> {
+            history.kuudra = null;
+            history.revision++;
+        });
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
@@ -104,7 +113,7 @@ public final class KuudraRecords implements Feature {
         context.own(triggers.listen(Id.of("combat.kuudra_chest_value"), this::priced));
         context.on(SidebarChanged.class, e -> {
             if (started >= 0) readTier();
-            if (!day().equals(publishedDay)) refresh();
+            if (selected != 0 && !day().equals(publishedDay)) refresh();
         });
         context.on(MenuChanged.class, this::menu);
         context.on(ProfileChanged.class, e -> {
@@ -118,7 +127,7 @@ public final class KuudraRecords implements Feature {
         })));
         context.on(ConnectionSample.class, sample -> {
             if (sample.fresh()) leave();
-            ticks.accept(sample, clock.millis());
+            if (hollow()) ticks.accept(sample, clock.millis());
         });
         context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
@@ -151,10 +160,15 @@ public final class KuudraRecords implements Feature {
                 .orElse(Element.EMPTY);
     }
 
-    /** One tier in one line: totals first, then the newest runs with what their paid chest was worth after its cost. */
+    /** Browse every finish. Chat still gives one tier's totals and newest offers without a window. */
     private String history(String input) {
         if (!input.isEmpty() && !input.matches("[tT]?[1-5]")) throw new IllegalArgumentException("Type a tier: /sbu kuudra 5");
         int tier = input.isEmpty() ? selected : input.charAt(input.length() - 1) - '0';
+        int filter = input.isEmpty() ? 0 : tier;
+        boolean finished = filter == 0 ? books.values().stream().anyMatch(b -> b.latestDate() >= 0)
+                : book(filter).latestDate() >= 0;
+        if (finished && context.service(RankedPages.class).open(
+                new RunsPage(history, values, settings, clock, zone, "", filter == 0 ? -1 : filter))) return "";
         if (tier == 0 || book(tier).empty()) return tier == 0 ? "No Kuudra runs yet." : "No T" + tier + " runs yet.";
         return KuudraRecordCard.line(tier, book(tier).stats(clock.millis(), zone), book(tier).newest(NEWEST));
     }
@@ -164,6 +178,7 @@ public final class KuudraRecords implements Feature {
     }
 
     private void reset() {
+        history.revision++;
         started = lastDown = result = -1;
         attempt = selected = 0;
         timing = null;
@@ -175,6 +190,7 @@ public final class KuudraRecords implements Feature {
 
     private void load(String id) {
         if (profile != null && profile.equals(id)) return;
+        history.revision++;
         if (profile != null) reset();
         profile = id;
         if (id != null) {
@@ -202,6 +218,7 @@ public final class KuudraRecords implements Feature {
     }
 
     private void save(int tier) {
+        history.revision++;
         if (profile != null) tracker.setLabel("T" + tier, book(tier).encode());
     }
 
@@ -228,7 +245,7 @@ public final class KuudraRecords implements Feature {
     }
 
     private void start() {
-        if (isle()) return;
+        if (!hollow()) return;
         leave();
         requestParty();
         started = clock.millis();
@@ -252,7 +269,7 @@ public final class KuudraRecords implements Feature {
 
     private void down() {
         long now = clock.millis();
-        if (isle() || pending != null || (lastDown >= 0 && now - lastDown < 10000)) return;
+        if (!hollow() || pending != null || (lastDown >= 0 && now - lastDown < 10000)) return;
         int tier = sidebarTier();
         if (tier == 0) tier = attempt;
         long millis = started < 0 ? -1 : Math.max(0, now - started);
@@ -378,7 +395,7 @@ public final class KuudraRecords implements Feature {
 
     private void refresh() {
         publishedDay = day();
-        showingResult = settings.get(HUD) && showResult();
+        showingResult = settings.get(HUD) && showResult() && (hollow() || isle());
         if (started >= 0 || showingResult) {
             if (timer == null) timer = context.scheduler().every(1, this::tick);
         } else if (timer != null) {
