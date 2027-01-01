@@ -113,11 +113,11 @@ What the files must look like: `updated` in epoch milliseconds and never going b
 Everything is cached on disk (`.minecraft/skyblockultimate/prices/`), so prices show right after
 joining. `/sbu status` shows when each source last updated and, from one hour on, how old the lowest BINs are.
 `Prices.lowestBinUpdated()` is when the price job read the Auction House (`updated` in the file), not when
-the game downloaded it: GitHub starts the job only a few times a day (#1277). From one hour on, tooltips
+the game downloaded it. A Cloudflare timer starts the job every 15 minutes (#1277); without it GitHub does so only a few times a day. From one hour on, tooltips
 (Shift) and the auction price check say `Auction prices 5h old`.
 
 **Averages are medians.** For each hour it ran in, the job keeps one lowest BIN per item; the 1-day and 3-day
-figures are the median of those. Runs come hours apart, so each value counts for the hours until the next run,
+figures are the median of those. Runs can come hours apart (they did until 2027-01-01), so each value counts for the hours until the next run,
 6 at most; an average needs 3 values over 12 hours, or 6 over 36 (#1277, live since 2026-12-24). A mean, as other mods show,
 moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
 on the lowest BIN line: `Lowest BIN: 950M · usual 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
