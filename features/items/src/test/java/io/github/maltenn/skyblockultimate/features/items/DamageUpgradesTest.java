@@ -5,11 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.RankedPage;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
@@ -19,6 +24,7 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -247,6 +253,53 @@ class DamageUpgradesTest {
         carry(SWORD, CHEST);
         double known = strength();
         assertTrue(known > totals.get("strength"), "The sword comes on top: " + known);
+    }
+
+    private static SkyblockItem tiger(String id, boolean active) {
+        String json = """
+                {"id":"PET","petInfo":{"type":"TIGER","tier":"EPIC","heldItem":"%s","active":%s}}
+                """.formatted(id, active);
+        return ItemReader.read(ItemReader.parseJson(json), "[Lvl 85] Tiger", List.of(), 1).orElseThrow();
+    }
+
+    private void pets(SkyblockItem... pets) {
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        var menu = new Menu("pets", "Pets", Optional.empty(), 54, List.of());
+        panels.update(new MenuContents(Optional.of(menu), List.of(pets)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+    }
+
+    @Test
+    void activeCopyAndSavedItemSurviveWarpAndRestart() {
+        carry(SWORD, CHEST);
+        var share = tiger("PET_ITEM_EXP_SHARE", true);
+        pets(tiger("PET_ITEM_SPOOKY_CUPCAKE", false), share);
+        statsMenu("1,000");
+        double base = strength();
+        game.prices().lowestBin("CROCHET_TIGER_PLUSHIE", 1000);
+        type("damage");
+        var row = page.rows(4).stream().filter(r -> r.name().equals("Crochet Tiger Plushie")).findFirst().orElseThrow();
+        assertTrue(page.details(row.id()).toString().contains("Replaces Exp Share"));
+        page.actions(row.id());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, SWORD, 3, item("CROCHET_TIGER_PLUSHIE"))));
+        type("damage");
+        assertTrue(page.rows(4).stream().anyMatch(r -> r.id().equals(row.id()) && r.price().equals("Free")));
+        assertTrue(page.actions(row.id()).isEmpty());
+        pets(tiger("PET_ITEM_SPOOKY_CUPCAKE", true), tiger("PET_ITEM_EXP_SHARE", false));
+        assertEquals(base + 30, strength());
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        carry(SWORD, CHEST);
+        assertEquals(base + 30, strength());
+        pets(tiger("PET_ITEM_SPOOKY_CUPCAKE", true));
+        var tracker = game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of("items.damage"));
+        tracker.setLabel("pets", "bad;label," + tracker.label("pets").orElseThrow() + ",LION;EPIC;0;-");
+        game.services().flush();
+        healthy();
+        start();
+        carry(SWORD, CHEST);
+        game.accept(new Facts.Chat(GameText.of("Autopet equipped your [Lvl 85] Tiger! VIEW RULE"), false));
+        assertEquals(base + 30, strength());
     }
 
     private double strength() {

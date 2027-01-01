@@ -1,0 +1,21 @@
+# Pet item id, name, effect, amount. Built by tools/pets/build_damage_pet_items.mjs.
+# NotEnoughUpdates-REPO items/<id>.json 31a2df0261a91e70e323c96c43b9824da6f6b935 (MIT, see damage_pets.LICENSE.txt).
+PET_ITEM_IRON_CLAWS_COMMON	Iron Claws	crit	40
+GOLD_CLAWS	Gold Claws	crit	50
+PET_ITEM_SHARPENED_CLAWS_UNCOMMON	Sharpened Claws	crit_damage	15
+SERRATED_CLAWS	Serrated Claws	crit_damage	25
+PET_ITEM_BIG_TEETH_COMMON	Big Teeth	crit_chance	5
+BIGGER_TEETH	Bigger Teeth	crit_chance	10
+PET_ITEM_HARDENED_SCALES_UNCOMMON	Diamond Scales	defense	25
+REINFORCED_SCALES	Reinforced Scales	defense	40
+PET_ITEM_SPOOKY_CUPCAKE	Spooky Cupcake	strength	30
+ANTIQUE_REMEDIES	Antique Remedies	strength_percent	80
+HEPHAESTUS_REMEDIES	Hephaestus Remedies	strength_percent	100
+CROCHET_TIGER_PLUSHIE	Crochet Tiger Plushie	attack_speed	35
+HEPHAESTUS_PLUSHIE	Hephaestus Plushie	attack_speed	50
+MINOS_RELIC	Minos Relic	all	33.3
+HEPHAESTUS_RELIC	Hephaestus Relic	all	50
+PET_ITEM_TEXTBOOK	Textbook	intelligence_percent	100
+PET_ITEM_TIER_BOOST	Tier Boost	tier	1
+DWARF_TURTLE_SHELMET	Dwarf Turtle Shelmet	true_defense	10
+HEPHAESTUS_SHELMET	Hephaestus Shelmet	true_defense	20
