@@ -240,9 +240,9 @@ What changes a number of ours, and more of Hypixel's item list compared. Nothing
   because perk levels, Cold and fuel have no score. Such a drill gets no advice for its module now.
 - **Enchantments an item is made with:** only the Stonk was known. An Advanced Gardening Hoe or Axe counted its own Replenish as an upgrade (about 560,000 coins for the book), and Spring Boots or a Dragon
   Shortbow showed a book without a price. The eight items come from Hypixel's list (`value_weights.tsv`).
-- No fault: all 34 mayor perks against what reads them (fees, minions, medals, Forge, slayers, score, pets, NPC stock); odd input after every command is already in `TypedCommandsTest`; tiers and storage of the minions.
+- No fault: every mayor perk against what reads them (fees, minions, medals, Forge, slayers, score, pets, NPC stock); odd input after every command is already in `TypedCommandsTest`; tiers and storage of the minions.
 - Left open: Hypixel's list names a Tier XII of the Pufferfish, Salmon, Sponge, Squid and Tropical Fish Minion. Neither the recipes nor the wikis know a way to get one, so ours end at XI.
-- Read without a fault: net worth with upgrades (1788), Kat's materials and the Collections page (1794), Kuudra teammates (1796).
+- Read without a fault: net worth with upgrades (1788), Kat's materials and the Collections page (1794), Kuudra teammates (1796), the resource pack answer (1799).
 
 ## Game test
 

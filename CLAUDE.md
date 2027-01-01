@@ -480,6 +480,7 @@ Read the last one before picking up anything the other side started.
 
 - **Net worth, lists and teammates (2027-01-01):** what an item is worth with its upgrades is `ItemEstimate.resale` (`api.estimate`). Parts for an upgrade go on the shopping list through `UpgradeList` only. A new page of the profile
   viewer is stored in `extraRows`, or an older version loses the whole sheet. Names of teammates stay in private labels, never in a value. An upgrade never replaces something whose effect has no score.
+- **Joining a server (#1799, 2027-01-01):** take the `ServerData` from the saved `ServerList`, hidden entries included (`get(String)`), as `HypixelJoin.server` does, or Minecraft forgets the player's answer about the resource pack.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
