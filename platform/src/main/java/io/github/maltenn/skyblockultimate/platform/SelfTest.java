@@ -196,12 +196,13 @@ final class SelfTest {
                                 io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT));
         check("no part of the mod failed while ticking", mod.tickFailures().isEmpty());
         // None left is fine (#159): then there is nothing to list.
-        long unverified = mod.session().patterns().entries().stream()
-                .filter(e -> e.confidence() != io.github.maltenn.skyblockultimate.domain.text.Confidence.VERIFIED)
-                .map(e -> e.declared().key().value())
-                .filter(key -> !key.equals("sidebar.area") && !key.startsWith("mob."))
-                .count();
-        check("recording guide lists what is still unverified", mod.guide().guide().total() == unverified);
+        var verified = mod.session().patterns().entries().stream()
+                .filter(e -> e.confidence() == io.github.maltenn.skyblockultimate.domain.text.Confidence.VERIFIED)
+                .map(e -> e.declared().key()).collect(java.util.stream.Collectors.toSet());
+        check("recording guide lists only what is still unverified",
+                mod.guide().guide().items().stream().noneMatch(item -> verified.contains(item.key())));
+        check("recording guide says what to do for each of them " + mod.guide().guide().withoutHint(),
+                mod.guide().guide().withoutHint().isEmpty());
         check("recording guide panel on the HUD",
                 mod.hud().runtime().widgets().contains(Id.of("sbu.recording_guide")));
         check("data notices panel on the HUD",

@@ -1397,10 +1397,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void apply(Fact fact) {
+        boolean captured = false;
         try {
             recorder.record(tick, fact);
             notes.fact(tick, fact);
-            liveCapture.fact(tick, fact);
+            captured = liveCapture.fact(tick, fact);
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
                 LOG.error("Skyblock Ultimate could not record {}", fact.getClass().getSimpleName(), e);
@@ -1409,6 +1410,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         try {
             if (recorder.isRecording()) {
                 guide.recorded(fact);
+            } else if (captured) {
+                guide.captured(fact);
             }
             if (party != null) {
                 if (fact instanceof Facts.Connection) party.reset();
