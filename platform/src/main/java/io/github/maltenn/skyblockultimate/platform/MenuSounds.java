@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
+import io.github.maltenn.skyblockultimate.platform.menu.SkyblockMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import java.util.List;
 import java.util.Map;
@@ -280,6 +281,9 @@ public final class MenuSounds {
      * item there is a button the server puts straight back, so it clicks instead.
      */
     public static void slot(ItemStack before, ItemStack after, boolean button) {
+        if (SkyblockMenus.elsewhere()) {
+            return;
+        }
         if (button) {
             click();
         } else if (on(ITEMS)) {
@@ -312,7 +316,7 @@ public final class MenuSounds {
 
     /** Menus, not every screen: chat, the death screen and loading screens have no opening sound. */
     private static boolean counts(Screen screen) {
-        return screen instanceof AbstractContainerScreen<?> || screen instanceof PauseScreen
+        return screen instanceof AbstractContainerScreen<?> && !SkyblockMenus.theirs(screen) || screen instanceof PauseScreen
                 || screen != null && !(screen instanceof ChatScreen)
                 && screen.getClass().getName().startsWith("io.github.maltenn.skyblockultimate.");
     }
