@@ -21,6 +21,8 @@ import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -135,6 +137,7 @@ public final class Forge implements Feature {
         // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         HotmReading.READING.join(context);
+        ProgressReading.READING.join(context);
         Prices prices = context.service(Prices.class);
         Recipes recipes = context.service(Recipes.class);
         ValuePublisher<ForgeAdvice> jobs = context.own(values.publish(JOBS));
@@ -194,7 +197,7 @@ public final class Forge implements Feature {
                     tier.isPresent() ? OptionalLong.of(tier.get()) : OptionalLong.empty(),
                     speed(values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Quick Forge"))).orElse(null),
                             values.get(ForgeTime.MOLTEN).orElse(false)), ForgeAdvice.wait(waits),
-                    slots.values().stream().map(Slot::item).toList());
+                    slots.values().stream().map(Slot::item).toList(), values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE));
             if (advice.best().isEmpty()) {
                 jobs.clear();
                 best.clear();
@@ -296,7 +299,7 @@ public final class Forge implements Feature {
             advise.run();
         };
         context.on(PricesUpdated.class, ignored -> renew.run());
-        for (var key : List.of(Hotm.TIER, Hotm.TREE, ForgeTime.MOLTEN, BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
+        for (var key : List.of(PlayerProgress.VALUE, Hotm.TIER, Hotm.TREE, ForgeTime.MOLTEN, BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
             context.own(values.observe(key, ignored -> renew.run()));
         }
         context.own(settings.onChange(ADVICE, ignored -> renew.run()));
@@ -478,6 +481,8 @@ public final class Forge implements Feature {
     }
 
     private static String need(ForgeAdvice.Job job) {
-        return job.need() > 0 ? " · HotM " + job.need() : "";
+        String mountain = job.need() > 0 ? " · HotM " + job.need() : "";
+        if (job.collection().isEmpty()) return mountain;
+        return mountain + (mountain.isEmpty() ? " · " : ", ") + job.collection();
     }
 }

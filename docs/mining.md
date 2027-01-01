@@ -135,8 +135,10 @@ the job with the most coins per slot hour. With the details key it lists two mor
   for jobs started now. Each unknown perk gives no discount. The widget value `mining.quick_forge_level` comes from
   `/hotm` on this profile. It reads zero when locked or disabled and stays available while Heart of the Mountain,
   its cost planner, Mining Weight or the Forge is on.
-- **Heart of the Mountain tier:** used when the recipe data carries it. Jobs above your tier are left out. While your tier is unknown
-  the row says what it needs (`· HotM 7`). The collections some recipes need are not in the data and not checked.
+- **Recipe requirements** apply to both the hourly picks and the best single run. Jobs above your Heart of the Mountain
+  tier or collection tier drop out. Open Mining Collections to update the picks for this profile. A collection missing
+  from the full page counts as unstarted. Either the tier or the co-op amount can unlock a recipe. The card lists only
+  requirements it still needs to check (`HotM 7, Tungsten VI`). It uses the recipe book's table even with the book off.
 - Locked slots do not count. Empty slots are remembered per profile for the other islands.
 
 **Not verified yet:** the tier line of the `/hotm` page (`menu.mining.hotm_tier`), and that instant sells a week mean what we take them for.
