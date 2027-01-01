@@ -1425,13 +1425,17 @@ The feature never clicks, accepts or sells anything.
 George's menu lists the pets he still wants to raise your Taming cap from 50 to 60. A second card there
 shows each one with the cheapest way to it, cheapest first:
 
-- **have**: a copy of that exact rarity at level 30 or lower, in your inventory or on a page of the Pets menu
-  you opened. George keeps the pet, so a trained one does not count. The pages are remembered per profile.
-- The lowest BIN, or a lower rarity (yours or bought) with Kat's fee and materials: `10.1M · Kat ×2`.
-  Kat's fee is the one for a level 1 pet, so a trained pet pays less. The Rock is never upgraded: since
-  patch 0.28 Kat takes Andesite Chunks for it, which the catalogue does not know. The days Kat takes are not shown.
-- **no price** when nothing is known. Such a pet is never counted as free: the sum ends in `+`.
-  Without a market (Ironman, Stranded, Bingo) nothing is priced at the auction house.
+- **have** means a spare at level 30 or below in your inventory or on a Pets page opened on this profile.
+  George keeps the pet. The card prefers the exact rarity, then the lowest higher spare through Mythic.
+  It counts each spare once and names the starting rarity when it differs. Higher rarities still need a live check.
+- The card compares auction listings through Mythic, crafts and coin shops. It skips known locked crafts.
+  For material shops it counts only Oringo's confirmed Legendary during an active Traveling Zoo.
+  His other two offers vary. On Ironman, Stranded and Bingo, materials use NPC sell values and auctions stay out.
+- A lower copy can go through Kat. `Epic 10.1M · Kat ×2, 7d 1h` includes both full fees and materials.
+  Each total adds up the waits because Kat takes one pet at a time. Rock stays out of Kat's routes
+  until the catalogue has the Andesite Chunks required since patch 0.28.
+- An unpriced pet shows its shop source when known, such as **Rift** for Rift Ferret, or **no price**.
+  A `+` after the total means at least one cost is missing.
 
 Taming XP keeps counting above the cap. Your Skills tells how much, and the table of XP per level (4.3M for
 51, then 0.3M more each) gives the **levels waiting**. Hover Taming in Your Skills to see them and what the

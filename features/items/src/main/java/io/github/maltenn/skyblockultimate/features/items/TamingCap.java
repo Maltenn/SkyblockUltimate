@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.estimate.Part;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
@@ -9,9 +10,12 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
 import io.github.maltenn.skyblockultimate.api.item.PetSkills;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -23,7 +27,9 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -62,6 +68,17 @@ final class TamingCap {
         }
     }
 
+    private static final ValueKey<Boolean> ZOO = ValueKey.of("event.traveling_zoo.active", Boolean.class);
+    private static final ValueKey<String> ZOO_PET = ValueKey.of("event.traveling_zoo.pet", String.class);
+    private record Inputs(List<SkyblockItem> carried, long version, Valuation valuation, CraftPlanBook book,
+                          String zooPet) {}
+    private final Values values;
+    private Inputs inputs;
+    private List<Row> planned;
+    private Element card;
+    private KatTable table;
+    private long tableVersion;
+
     private final Settings settings;
     private final Prices prices;
     private final Recipes recipes;
@@ -74,6 +91,8 @@ final class TamingCap {
     /** Spare pets by page of the Pets menu, as price keys. */
     private final Map<String, Set<String>> pages = new TreeMap<>();
     private List<Wanted> wanted = List.of();
+    private List<String> lastLore = List.of();
+    private List<Wanted> lastPets = List.of();
     /** Taming levels the XP already pays for, 0 when unknown. */
     private int earned;
     private int cap;
@@ -86,7 +105,8 @@ final class TamingCap {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         panels = context.service(MenuPanels.class);
         owner = context.featureId();
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        context.on(PricesUpdated.class, ignored -> inputs = null);
         identify(values.get(SkyblockValues.PROFILE_ID).isPresent());
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.isPresent())));
         context.on(ProfileChanged.class, e -> {
@@ -104,6 +124,7 @@ final class TamingCap {
     }
 
     private void identify(boolean known) {
+        inputs = null;
         if (identified || !known) {
             pages.clear();
             wanted = List.of();
@@ -155,6 +176,7 @@ final class TamingCap {
     }
 
     private void save() {
+        inputs = null;
         hovering();
         if (!identified) return;
         var text = new ArrayList<String>();
@@ -177,11 +199,19 @@ final class TamingCap {
         return List.copyOf(pets);
     }
 
+    private List<Wanted> fromButton(MenuItem button) {
+        if (!lastLore.equals(button.lore())) {
+            lastLore = button.lore();
+            lastPets = parse(lastLore);
+        }
+        return lastPets;
+    }
+
     private void read(Menu menu) {
         if (GeorgeOffer.matches(menu)) {
             var button = menu.item(SLOT);
             if (button.isEmpty()) return;
-            var next = parse(button.get().lore());
+            var next = fromButton(button.get());
             if (next.isEmpty() || next.equals(wanted)) return;
             wanted = next;
             // Ten pets lift the cap from 50 to 60, one level each.
@@ -269,11 +299,58 @@ final class TamingCap {
     }
 
     private List<Row> rows() {
+        String zooPet = values.get(ZOO).orElse(false) ? values.get(ZOO_PET).map(PetSkills::typeOf).orElse("") : "";
+        var next = new Inputs(inventory.get(), recipes.version(), prices.valuation(), CraftSteps.observations(values), zooPet);
+        if (next.equals(inputs)) return planned;
+        if (table == null || tableVersion != next.version) {
+            table = KatTable.of(recipes.byKind(RecipeKind.KAT_UPGRADE));
+            tableVersion = next.version;
+        }
+        var search = new PetRoute.Search(prices, recipes, table, next.book, Long.MAX_VALUE, Long.MAX_VALUE);
         var spare = new HashSet<String>();
         pages.values().forEach(spare::addAll);
-        for (var item : inventory.get()) item.pet().filter(TamingCap::spare).ifPresent(pet -> spare.add(key(pet)));
-        return wanted.stream().map(pet -> new Row(pet, PetRoute.find(pet.type(), pet.tier(), spare, prices, recipes)))
-                .sorted(Comparator.comparingDouble(Row::order)).toList();
+        for (var item : next.carried) item.pet().filter(TamingCap::spare).ifPresent(pet -> spare.add(key(pet)));
+        var rows = new ArrayList<Row>();
+        // Reserve exact copies before any other request can take or upgrade them.
+        var order = Comparator.comparing((Wanted pet) -> !spare.contains(pet.type() + ";" + pet.tier.ordinal()))
+                .thenComparing(Wanted::tier, Comparator.reverseOrder());
+        for (var pet : wanted.stream().sorted(order).toList()) {
+            String type = pet.type();
+            var route = search.forGeorge(type, pet.tier(), spare, zooPet);
+            if (route.owned()) spare.remove(type + ";" + route.start().ordinal());
+            rows.add(new Row(pet, route));
+        }
+        rows.sort(Comparator.comparingDouble(Row::order));
+        inputs = next;
+        planned = rows;
+        card = null;
+        return planned;
+    }
+
+    private String source(Wanted pet) {
+        for (int i = pet.tier.ordinal(); i <= Rarity.MYTHIC.ordinal(); i++) {
+            for (var recipe : recipes.producing(pet.type() + ";" + i)) {
+                if (recipe.kind() != RecipeKind.NPC_SHOP || recipe.where().isEmpty()) continue;
+                String shop = recipe.where().get();
+                return shop.contains("(Rift NPC)") ? "Rift" : shop.replace(" (NPC)", "");
+            }
+        }
+        return "no price";
+    }
+
+    private String price(Row row) {
+        var route = row.route;
+        if (route.coins().isEmpty()) return source(row.pet);
+        String tier = route.start() == row.pet.tier ? "" : Part.name(route.start().name()) + " ";
+        if (route.ready()) return ("have " + tier).strip();
+        String way = switch (route.source()) {
+            case CRAFT -> "Craft ";
+            case NPC -> "Shop ";
+            case OWN -> "Own ";
+            case BUY -> "";
+        };
+        return way + tier + Format.coins(route.coins().getAsDouble())
+                + (route.kat() == 0 ? "" : " · Kat ×" + route.kat() + ", " + KatPlan.duration(route.time()));
     }
 
     private Element panel(MenuContents contents) {
@@ -284,19 +361,19 @@ final class TamingCap {
             return Element.EMPTY;
         }
         if (!settings.get(GeorgeSale.TAMING) || !GeorgeOffer.matches(menu) || wanted.isEmpty()
-                || menu.item(SLOT).filter(item -> parse(item.lore()).equals(wanted)).isEmpty()) return Element.EMPTY;
+                || menu.item(SLOT).filter(item -> fromButton(item).equals(wanted)).isEmpty()) return Element.EMPTY;
         var rows = rows();
+        if (card != null) return card;
         var lines = new ArrayList<Element>();
         if (waiting() > 0) lines.add(Ui.row("Levels waiting", Integer.toString(waiting()), Tone.SUCCESS));
         for (var row : rows) {
             var route = row.route;
-            String price = route.ready() ? "have" : route.coins().isEmpty() ? "no price"
-                    : Format.coins(route.coins().getAsDouble()) + (route.kat() > 0 ? " · Kat ×" + route.kat() : "");
-            lines.add(Ui.row(row.pet.label(), price, route.ready() ? Tone.SUCCESS
+            lines.add(Ui.row(row.pet.label(), price(row), route.ready() ? Tone.SUCCESS
                     : route.coins().isEmpty() ? Tone.WARNING : Tone.NEUTRAL));
         }
         total(lines, rows);
-        return Ui.card(Ui.header("Taming cap", Ui.value(MAX - rows.size() + "/" + MAX)), lines);
+        card = Ui.card(Ui.header("Taming cap", Ui.value(MAX - rows.size() + "/" + MAX)), lines);
+        return card;
     }
 
     /** What the levels already earned cost, then all of them. */
@@ -309,7 +386,9 @@ final class TamingCap {
     private static Element sum(String label, List<Row> rows) {
         double coins = rows.stream().mapToDouble(row -> row.route.coins().orElse(0)).sum();
         boolean unknown = rows.stream().anyMatch(row -> row.route.coins().isEmpty());
-        return Ui.row(label, Format.coins(coins) + (unknown ? "+" : ""));
+        Duration time = rows.stream().map(row -> row.route.time()).reduce(Duration.ZERO, Duration::plus);
+        return Ui.row(label, Format.coins(coins) + (unknown ? "+" : "")
+                + (time.isZero() ? "" : " · Kat " + KatPlan.duration(time)));
     }
 
     private Element hover(Menu menu, MenuItem hovered, boolean shift) {

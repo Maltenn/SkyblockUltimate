@@ -1647,10 +1647,12 @@
           "todo": [
             "Record with /sbu record, open every page of /pets",
             "Open George and read the Taming cap card",
+            "Offer him a higher rarity, do not confirm",
             "Hover Taming in Your Skills"
           ],
           "judge": [
             "The list matches what George wants",
+            "George takes the higher rarity for the cap",
             "Pets you have say have",
             "Levels waiting match your Taming XP"
           ],
