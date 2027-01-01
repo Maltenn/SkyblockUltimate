@@ -5904,6 +5904,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * with a search field) and Options from the title screen (the backdrop over the panorama).
      */
     private void titleScreen(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        io.github.maltenn.skyblockultimate.platform.ui.HypixelJoinGameTest.run(context, this::check);
         context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
         context.waitTicks(20);
         boolean restyled = context.computeOnClient(client -> VanillaMenus.restyledLayout(client.gui.screen()));

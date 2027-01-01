@@ -41,7 +41,11 @@ final class HypixelJoin {
         ConnectScreen.startConnecting(from, client, ServerAddress.parseString(server.ip), server, false, null);
     }
 
-    private static ServerData server(Minecraft client) {
+    /**
+     * The entry to join with. Minecraft writes the answer to "use the server's resource pack?" only into an entry
+     * that is already saved, so without one it asks at every login: we keep a hidden one, as Direct Connection does.
+     */
+    static ServerData server(Minecraft client) {
         ServerList saved = new ServerList(client);
         saved.load();
         for (int i = 0; i < saved.size(); i++) {
@@ -49,7 +53,17 @@ final class HypixelJoin {
                 return saved.get(i);
             }
         }
-        return new ServerData("Hypixel", ADDRESS, ServerData.Type.OTHER);
+        // size() and get(int) leave the hidden entries out, get(String) finds them.
+        ServerData server = saved.get(ADDRESS);
+        if (server == null) {
+            server = new ServerData("Hypixel", ADDRESS, ServerData.Type.OTHER);
+            saved.add(server, true);
+            saved.save();
+        } else if (server.getResourcePackStatus() == ServerData.ServerPackStatus.DISABLED) {
+            // No screen lists a hidden entry, so a No could never be taken back: ask again.
+            server.setResourcePackStatus(ServerData.ServerPackStatus.PROMPT);
+        }
+        return server;
     }
 
     /** Whether an address is Hypixel's own, not one that only contains its name. */
