@@ -16,6 +16,8 @@ class CraftGraphTest {
     private final Map<String, Double> buy = new HashMap<>();
     private Valuation mode = Valuation.MARKET;
     private int reads;
+    private int binReads;
+    private double lowest = 20;
     private final CraftGraph graph = new CraftGraph(recipes, new Prices() {
         public Valuation valuation() { return mode; }
         public OptionalDouble bazaarBuy(String key) {
@@ -24,7 +26,8 @@ class CraftGraphTest {
         }
         public OptionalDouble bazaarSell(String key) { return OptionalDouble.of(3); }
         public OptionalDouble lowestBin(String key) {
-            return key.equals("AH") ? OptionalDouble.of(20) : OptionalDouble.empty();
+            binReads++;
+            return key.equals("AH") ? OptionalDouble.of(lowest) : OptionalDouble.empty();
         }
         public Optional<CleanBin> cleanBin(String key) {
             return key.equals("AH") ? Optional.of(new CleanBin(30, 1)) : Optional.empty();
@@ -53,6 +56,59 @@ class CraftGraphTest {
         graph.configure(false, 6, true);
         assertEquals(Map.of("ENCHANTED_DIAMOND", 160L), graph.rawMaterials(key, 1));
         assertEquals(Route.INSTANT_BUY, graph.quote("ENCHANTED_DIAMOND").orElseThrow().route());
+    }
+
+    @Test void nestedAuctionChoiceAndPriceRefresh() {
+        recipes.load(() -> List.of(row("TOP", 1, "MID", 2), row("MID", 1, "AH", 3), row("AH", 1, "RAW", 2)));
+        buy.put("RAW", 12.0);
+        lowest = 2;
+        // Six copies at 2 beat making each for 2 * 12 or buying bare at 30.
+        assertEquals(12, graph.quote("TOP").orElseThrow().unitCost());
+        long version = graph.version();
+        int before = binReads;
+        lowest = 29;
+        assertEquals(Map.of("AH", 6L), graph.rawMaterials("TOP", 1));
+        assertEquals(12, graph.production("TOP").orElseThrow().unitCost());
+        assertEquals(before, binReads);
+        graph.invalidate();
+        assertTrue(graph.version() > version);
+        assertEquals(144, graph.quote("TOP").orElseThrow().unitCost()); // 12 raw at 12
+        assertEquals(Map.of("RAW", 12L), graph.rawMaterials("TOP", 1));
+        buy.put("AH", 1.0);
+        graph.invalidate();
+        assertEquals(6, graph.quote("TOP").orElseThrow().unitCost());
+        assertEquals(Route.INSTANT_BUY, graph.direct("AH").orElseThrow().route());
+    }
+
+    @Test void buyingTheOutputBackIsNeverProduction() {
+        recipes.load(() -> List.of(row("AH", 1, "AH", 1), row("AH", 1, "B", 1), row("B", 1, "AH", 1)));
+        // Paying 20 for the output cannot manufacture a bare copy worth 30.
+        assertTrue(graph.production("AH").isEmpty());
+        assertEquals(Route.AUCTION, graph.quote("AH").orElseThrow().route());
+        assertEquals(Map.of("AH", 1L), graph.rawMaterials("B", 1));
+        buy.put("B", 25.0);
+        graph.invalidate();
+        assertEquals(25, graph.production("AH").orElseThrow().unitCost());
+        assertEquals(20, graph.direct("AH").orElseThrow().unitCost());
+    }
+
+    @Test void aWayBackDoesNotMakeThePriceRough() {
+        // Nine gems make a block and a block gives nine gems: the way back is no unpriced alternative.
+        recipes.load(() -> List.of(row("BLOCK", 1, "GEM", 9), row("GEM", 9, "BLOCK", 1)));
+        buy.put("GEM", 2.0);
+        buy.put("BLOCK", 30.0);
+        var block = graph.quote("BLOCK").orElseThrow();
+        assertEquals(18, block.unitCost());
+        assertFalse(block.rough());
+        assertFalse(graph.quote("GEM").orElseThrow().rough());
+        // Without a market price for the block it is still only a way back.
+        buy.remove("BLOCK");
+        graph.invalidate();
+        assertFalse(graph.quote("GEM").orElseThrow().rough());
+        buy.remove("GEM");
+        graph.invalidate();
+        assertTrue(graph.quote("GEM").isEmpty());
+        assertTrue(graph.rawMaterials("GEM", 1).isEmpty());
     }
 
     @Test void batchesAndRepeatedSlots() {
@@ -96,7 +152,7 @@ class CraftGraphTest {
                 new Recipe("kat", RecipeKind.KAT_UPGRADE, List.of(), List.of(new RecipeStack("B", 1, 0)),
                         1, Optional.empty(), Optional.empty(), Optional.empty())));
         var q = graph.quote("B").orElseThrow();
-        assertEquals(110, q.unitCost());
+        assertEquals(90, q.unitCost()); // 50 coins + 2 at 20, even with bare copies at 30.
         assertEquals(Duration.ofHours(3), q.time().orElseThrow());
         assertEquals(Route.AUCTION, q.parts().getFirst().route());
         mode = Valuation.NPC;

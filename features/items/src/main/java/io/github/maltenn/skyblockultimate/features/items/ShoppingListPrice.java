@@ -23,10 +23,10 @@ record ShoppingListPrice(Route route, double instant, double order, boolean appr
             route = Route.BAZAAR;
             order = bid > 0 ? bid + 0.1 : sell > 0 ? sell + 0.1 : buy;
         } else {
-            double bin = valid(prices.lowestBin(key).orElse(-1));
+            double bin = prices.purchaseBin(key).orElse(-1);
             if (bin > 0) {
                 route = Route.AUCTION;
-                buy = prices.cleanBin(key).map(Prices.CleanBin::coins).filter(n -> valid(n) > 0).orElse(bin);
+                buy = bin;
             } else {
                 route = recipes.producing(key).stream().anyMatch(r -> r.kind() == RecipeKind.FORGE)
                         ? Route.FORGE : Route.GATHER;

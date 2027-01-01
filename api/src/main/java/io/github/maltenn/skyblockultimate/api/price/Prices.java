@@ -72,6 +72,19 @@ public interface Prices {
     }
 
     /**
+     * Cheapest listed copy for use, with or without upgrades. The feeds refresh separately, so
+     * either can be lower. Look up only the requested key, preserving any tier, level or year.
+     * For resale estimates use {@link #usualClean} or {@link #usualBin} instead.
+     */
+    @Experimental
+    default OptionalDouble purchaseBin(String priceKey) {
+        double any = lowestBin(priceKey).orElse(0);
+        double bare = cleanBin(priceKey).map(CleanBin::coins).orElse(0.0);
+        if (bare > 0 && Double.isFinite(bare) && (!(any > 0) || bare < any)) return OptionalDouble.of(bare);
+        return any > 0 && Double.isFinite(any) ? OptionalDouble.of(any) : OptionalDouble.empty();
+    }
+
+    /**
      * @param coins the lowest price
      * @param listings how many clean copies are listed
      */

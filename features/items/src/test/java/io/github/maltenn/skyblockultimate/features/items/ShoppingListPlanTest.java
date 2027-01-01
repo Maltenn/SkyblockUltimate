@@ -48,6 +48,14 @@ class ShoppingListPlanTest {
         assertTrue(plan("Bale; Bread").targets().getLast().plan().reserved().isEmpty());
     }
 
+    @Test void buyFinishedWithUpgrades() {
+        // 9 * 81 wheat at 2 = 1458 to craft, versus 2000 bare or 100 upgraded.
+        prices.cleanBin("BALE", 2000, 1).lowestBin("BALE", 100);
+        var plan = plan("Bale");
+        assertEquals(100, plan.cost());
+        assertEquals(1358, plan.targets().getFirst().saving());
+    }
+
     @Test void cheapestBranchAndRootComparison() {
         prices.bazaar("HAY", 160, 120);
         assertEquals(9, plan("Bale").find("HAY").units());
