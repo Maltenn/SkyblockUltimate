@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
@@ -51,6 +53,7 @@ final class SetupGameTest {
         newcomer();
         looks();
         parts();
+        realSizes();
         keys();
         styles();
         if (every) {
@@ -575,6 +578,49 @@ final class SetupGameTest {
         check.accept("setup: Reset puts every size back", own(Sizes.HOTBAR) == 100L && own(Sizes.SCOREBOARD) == 100L
                 && own(Appearance.CARD_SIZE) == 100L && own(Sizes.TOOLTIPS) == 1.0
                 && context.computeOnClient(c -> mod.hud().layout().at(null, VanillaMoves.id(VanillaElement.HOTBAR)).isEmpty()));
+    }
+
+    /** What the sample shows is as large as in play, at every GUI scale and size (Marc, 2027-01-01). */
+    private void realSizes() {
+        Id bag = Id.of("everyday.inventory_hud");
+        Id bar = VanillaMoves.id(VanillaElement.HOTBAR);
+        for (int gui : new int[] {2, 3, 4}) {
+            for (float size : new float[] {0.5f, 1, 1.5f}) {
+                scale(gui);
+                context.runOnClient(c -> {
+                    mod.kernel().settings().set(Looks.INVENTORY, true);
+                    mod.kernel().features().refresh();
+                    mod.kernel().events().post(new InventorySnapshot(Map.of()));
+                    PartSizes.set(mod.hud().layout(), bag, size);
+                    PartSizes.set(mod.hud().layout(), bar, size);
+                });
+                context.setScreen(() -> null);
+                context.waitTicks(12);
+                Rect[] game = context.computeOnClient(c -> new Rect[] {mod.hud().card(bag), mod.hud().vanilla().at(
+                        c.getWindow().getGuiScaledWidth(), c.getWindow().getGuiScaledHeight()).get(VanillaElement.HOTBAR)});
+                open();
+                click(tour(t -> t.hitRect("Customize")));
+                go("inventory");
+                Rect[] shown = tour(t -> new Rect[] {t.drawn("inventory"), t.drawn("hotbar")});
+                if (size == 1.5f) {
+                    shot("real-size-" + gui);
+                }
+                check.accept("setup: at GUI scale " + gui + " and " + size + " the sample is as large as in play, "
+                        + java.util.Arrays.toString(game) + " and " + java.util.Arrays.toString(shown), alike(game[0], shown[0])
+                        && alike(game[1], shown[1]));
+                key(InputConstants.KEY_ESCAPE);
+            }
+        }
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(Looks.INVENTORY, false);
+            PartSizes.set(mod.hud().layout(), bag, 1);
+            PartSizes.set(mod.hud().layout(), bar, 1);
+        });
+        scale(4);
+    }
+
+    private static boolean alike(Rect game, Rect shown) {
+        return game != null && Math.abs(game.width() - shown.width()) < 1.5f && Math.abs(game.height() - shown.height()) < 1.5f;
     }
 
     private void point(Rect at) {
