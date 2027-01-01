@@ -438,6 +438,7 @@ menu.mining.hotm_enabled	2027-01-01	lore	772
 menu.mining.hotm_level	2027-01-01	lore	1585
 menu.mining.hotm_price	2027-01-01	lore	1198
 menu.mining.hotm_refund	2027-01-01	lore	66
+menu.mining.hotm_selected	2027-01-01	lore	13
 menu.mining.hotm_tier	2027-01-01	item	330
 menu.mining.hotm_tokens	2027-01-01	lore	66
 menu.mining.sky_mall_bullet	2027-01-01	lore	100
