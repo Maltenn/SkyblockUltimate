@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -45,6 +47,7 @@ public final class UpgradeAudit implements Feature {
     private long read;
     /** The last tooltip: the game asks again every frame the pointer rests on the item. */
     private SkyblockItem last;
+    private Collection<SkyblockItem> carried = List.of();
     private long version;
     private Valuation valuation;
     private List<TooltipLine> lines = List.of();
@@ -61,6 +64,11 @@ public final class UpgradeAudit implements Feature {
             enchants = on;
             last = null;
         }));
+        carried = List.of();
+        context.on(InventorySnapshot.class, event -> {
+            carried = event.slots().values();
+            if (last != null && last.type().equals("DRILL")) last = null;
+        });
         context.on(PricesUpdated.class, ignored -> last = null);
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
                 shift ? cached(item) : List.of()));
@@ -77,7 +85,7 @@ public final class UpgradeAudit implements Feature {
             version = prices.catalogVersion();
             valuation = prices.valuation();
             read = stats.version();
-            lines = lines(item, prices, upgrades, enchants, purse, mining(values), stats.caps(item));
+            lines = lines(item, prices, upgrades, enchants, purse, mining(values), stats.caps(item), carried);
         }
         return lines;
     }
@@ -98,12 +106,17 @@ public final class UpgradeAudit implements Feature {
 
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants, long purse,
                                    OptionalLong mining, StatCaps caps) {
+        return lines(item, prices, upgrades, enchants, purse, mining, caps, List.of());
+    }
+
+    private static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades, boolean enchants,
+                                           long purse, OptionalLong mining, StatCaps caps, Collection<SkyblockItem> carried) {
         String type = MissingUpgrades.type(item);
         if (type.isEmpty()) return List.of();
         // Someone who cannot buy the parts has no use for what they cost on the market.
         boolean market = prices.valuation() != Valuation.NPC;
         var worth = UpgradeWorth.of(item, type, caps);
-        var missing = MissingUpgrades.unsorted(item, type, prices, upgrades, mining, worth);
+        var missing = MissingUpgrades.unsorted(item, type, prices, upgrades, mining, worth, carried);
         List<String> table = List.of();
         if (enchants) {
             var enchanting = EnchantSteps.of(item, type, prices, worth);

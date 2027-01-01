@@ -68,6 +68,31 @@ Bazaar and lowest BIN of 2026-12-30, about 2:15 PM ET, for pieces with a reforge
 
 Rebuild the gem amounts with `tools/recipes/build_gems.py`. After a patch adds a book, `UpgradeWorthTest` fails until `enchant_worth.tsv` judges it.
 
+## Tool parts
+
+One row per slot keeps alternatives out of the total and the purse calculation. The audit prefers a known price, then
+the greatest weighted gain per million coins. With no prices it picks the largest gain. A tank has no rated stat,
+so only an empty slot gets a choice. An unknown installed ID suppresses that slot. No drill-specific limits appeared
+in the item descriptions. The listed Heart of the Mountain tier never filters a purchase.
+
+For example, Titanium over Mithril adds 75 Mining Speed and 10 Mining Fortune. At the mining job's estimates that
+counts as 0.75 + 10/21 percentage points before caps. Sunny Side over Starfall gains 40 Fortune but loses 25 Speed.
+Only Starfall's permanent stats count. Fuel, ability cooldown, powder, extra perk levels and Cold have no score.
+Compare the finished part with one Forge recipe using Bazaar prices and typical BIN prices. Charge every ingredient,
+including any predecessor, unless a separate copy of that predecessor is in the inventory. If the only copy is
+mounted, quote the finished part alone. No recovery credit or removal fee is assumed. Missing input prices rule out
+that recipe. The shopping list gets exactly the priced inputs together.
+
+SkyHanni's SkyBlockItemModifierUtils and EstimatedItemValueCalculator read installed upgrades. Skyblocker's
+ItemUtilsTest shows lowercase module and tank IDs. No next-part comparison was found there or in SBO.
+SkyHanni FishingApi.getFishingRodPart reads `line.part`. Only an empty line is rated. Treat two extra percentage
+points of Double Hook Chance as two extra catches per hundred casts in the fishing job estimate. Only Fishing Speed
+from Speedy Line contributes to the two caps planned by `/sbu fishing`.
+
+Rebuild `tool_parts.tsv` with `python -I tools/recipes/build_tool_parts.py <NEU checkout>`. The item descriptions
+and Forge inputs in NotEnoughUpdates-REPO supply every row. `DRILL_ENGINE` is Drill Motor, `FUEL_TANK` is a
+canister and `TUNGSTEN_KEYCHAIN` is Tungsten Regulator. The five engine stat pairs agree with the Forge guide.
+
 ## Not settled
 
 - Caps are checked for each step alone: with 5 Fishing Speed left, two steps of 5 both count in full.
