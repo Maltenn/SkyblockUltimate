@@ -110,12 +110,14 @@ Marc holds both, set up at the first beta. Not now.
 
 ## 8. A steady timer for the price updates (#1277)
 
-**Marc set it up on 2026-12-28.** A Cloudflare Worker (`tools/prices-timer`) starts the price job every 15 minutes, because GitHub alone started
-it only every 4 to 7.5 hours. It costs nothing. Setup, if ever needed again: `npx wrangler@4 deploy` in `tools\prices-timer`, then the token below.
+**Marc set it up; it runs since 2027-01-01.** A Cloudflare Worker (`tools/prices-timer`) starts the price job every 15 minutes, because GitHub
+alone started it only every 4 to 8 hours. It costs nothing. Setup, if ever needed again: `npx wrangler@4 deploy` in `tools\prices-timer`, then the token below.
 
-- The GitHub token ends one day. Then prices fall back to GitHub's own schedule: make a new one (only `SkyblockUltimate-Data`, **Actions** read
-  and write) and run `npx wrangler@4 secret put GITHUB_TOKEN` in `tools\prices-timer`. Never send it to anyone, assistants included.
-- The [prices runs](https://github.com/Maltenn/SkyblockUltimate-Data/actions/workflows/prices.yml) show whether it works. In Cloudflare: the
-  Worker's **Settings**, **Trigger Events**, **View events**. A red one with 401 or 403 means that the token is wrong, has ended or lacks **Actions**.
+- The GitHub token ends one day. Then prices fall back to GitHub's own schedule. Make a new one (only `SkyblockUltimate-Data`, **Actions** read
+  and write; any name on GitHub). In Cloudflare open the Worker, **Settings**, **Runtime variables and secrets**, and save it as the secret named
+  exactly `GITHUB_TOKEN`: under any other name the timer runs without a token and nothing happens. Never send it to anyone, assistants included.
+- The [prices runs](https://github.com/Maltenn/SkyblockUltimate-Data/actions/workflows/prices.yml) show whether it works: the timer's runs are
+  marked `workflow_dispatch` and come at 11, 26, 41 and 56 past the hour. For the reason of a failure, run `npx wrangler@4 tail` in
+  `tools\prices-timer` and wait for the next start: 401 means a wrong or ended token, 403 one without **Actions**.
 
 To stop it: `npx wrangler@4 delete` in the same folder, and delete the token on GitHub.
