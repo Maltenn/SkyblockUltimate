@@ -178,6 +178,17 @@ The faults of Marc's last play (alpha 48), looked for in the whole mod. None of 
 - Read without a fault: PR 1763 and 1764, warp suggestions, Nukekubi heads, target health, Kuudra throws, lasso, Bazaar amounts, area minibosses,
   rare sea creatures, Barn timer, Queen Ant, goblins, Zealot marks.
 
+## Round 15, 2027-01-01
+
+Neither fix is tried live. Both have a test; the one for the minibosses was seen to fail without its fix.
+
+- **A killed dungeon miniboss was announced again.** Its name tag stays about a second after the body under an id of its own, so "Shadow Assassin
+  nearby" came a second time, with its sound if that is on. Dead starred mobs also stayed in the count, which held the "Last" hint back. `StarredMobs` now asks `Mobs.leftOver`.
+- **A dead summon was called weak first.** Its tag shows 0 health for a moment, and the urgent warning "Tank Zombie 0%" could come right before
+  "died". A summon at 0 is now gone.
+- Read without a fault: #1767 and #1768, Diana burrows, room marks, Water Board, Safari, critter capsules, kits, damage upgrades, Diana gear, chat filter,
+  Mining and Garden cards, Bits, chat alerts, wrong slayer quest, soul watch.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

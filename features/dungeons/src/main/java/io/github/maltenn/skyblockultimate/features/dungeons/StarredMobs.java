@@ -230,6 +230,7 @@ public final class StarredMobs implements Feature {
         classifier.begin();
         if (player != null) {
             for (Mob mob : current) {
+                if (mobs.leftOver(mob)) continue;
                 Kind kind = classifier.read(mob, rules);
                 if (kind == Kind.NONE) room.ignore(mob.id());
                 else entries.add(new Classified(mob, kind));
