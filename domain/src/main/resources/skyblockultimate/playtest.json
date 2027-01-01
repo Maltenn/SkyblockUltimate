@@ -532,12 +532,14 @@
           "optional": true,
           "todo": [
             "Open /skills, /wardrobe, /pets, /accessories",
+            "Open a category in /collection and an unfinished collection",
             "Run /sbu pv and open each tab",
             "Switch profile, play a minute, run /sbu pv",
             "Pick the first profile in the Profiles tab"
           ],
           "judge": [
             "Levels match Your Skills and the tab list",
+            "Collections shows maxed counts, closest tiers, amounts left and known rewards",
             "Each section shows when it was seen",
             "No empty sections or 0 rows",
             "Items, pets and your head show their own look",

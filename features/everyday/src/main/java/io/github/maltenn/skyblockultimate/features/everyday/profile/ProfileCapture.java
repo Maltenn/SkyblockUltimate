@@ -54,7 +54,11 @@ final class ProfileCapture {
     /** Replaces the pages other features saved. They change while those features run, so each opening reads them again. */
     void saved(Map<String, Row> pages) {
         dirty |= rows.entrySet().removeIf(e -> SavedPages.PAGES.contains(e.getValue().page()) && !pages.containsKey(e.getKey()));
-        pages.forEach(this::put);
+        // A fresh look can confirm the very same counts. Keep the new observation time too.
+        for (var entry : pages.entrySet()) {
+            Row old = rows.put(entry.getKey(), entry.getValue());
+            if (!entry.getValue().equals(old)) dirty = true;
+        }
     }
 
     private static boolean known(Object value) {

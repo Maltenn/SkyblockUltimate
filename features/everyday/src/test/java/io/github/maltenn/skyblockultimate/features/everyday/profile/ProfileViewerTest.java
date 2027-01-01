@@ -504,6 +504,61 @@ class ProfileViewerTest {
         return model.items().stream().filter(i -> i.slot() >= 9 && i.slot() < 45).map(MenuItem::name).toList();
     }
 
+    @Test void disabledCollectionTrackerStillShowsItsLastSaveOnlyOnItsProfile() {
+        identify(ID);
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        trackers.tracker(Id.of("garden_level")).setLabel("level", "11");
+        var tiers = trackers.tracker(Id.of("everyday.collections"));
+        show("");
+        assertTrue(model.items().stream().noneMatch(i -> i.slot() == 53));
+        model.click(49, 0);
+        tiers.setLabel("tiers", "broken\nSAND\tSand\t7\tNaN\t0\t25000\t\t0\tfalse");
+        show("");
+        assertEquals(List.of("Garden level 11"), page(51));
+        assertTrue(model.items().stream().noneMatch(i -> i.slot() == 53));
+        model.click(49, 0);
+        String sand = "SAND\tSand\t7\t14375\t0\t25000\t+25,000 Mining Experience\t0\tfalse";
+        tiers.setLabel("tiers", sand);
+        show("");
+        assertEquals(List.of("Maxed 0/1 · 1 open", "Sand · Tier 7"), page(53));
+        assertTrue(model.items().stream().filter(i -> i.slot() == 10).noneMatch(i -> i.lore().toString().contains("Seen")));
+        model.click(49, 0);
+        tiers.setLabel("tiers", sand.replace("\t0\tfalse", "\t1500\tfalse"));
+        show("");
+        page(53);
+        assertTrue(model.items().stream().filter(i -> i.slot() == 10).anyMatch(i -> i.lore().getLast().startsWith("Seen ")));
+        join("Pear");
+        identify(OTHER);
+        show("");
+        assertTrue(model.items().stream().noneMatch(i -> i.slot() == 53));
+        model.click(49, 0);
+        show("Apple");
+        assertEquals(List.of("Maxed 0/1 · 1 open", "Sand · Tier 7"), page(53));
+        var item = model.items().stream().filter(i -> i.slot() == 10).findFirst().orElseThrow();
+        assertEquals(2, item.lore().size(), "one line plus age");
+        assertEquals("10,625 left to tier 8", item.lore().getFirst());
+    }
+
+    @Test void eightySavedTiersFitBetweenTheTabs() {
+        identify(ID);
+        var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        var text = new StringBuilder();
+        for (int i = 0; i < 80; i++) {
+            text.append("ID").append(i).append("\tItem ").append(i).append("\t0\t").append(i)
+                    .append("\t0\t100\t\t1000\tfalse\ncategory\tID").append(i).append("\tMining\n");
+        }
+        trackers.tracker(Id.of("everyday.collections")).setLabel("tiers", text.toString());
+        show("");
+        var names = page(53);
+        assertEquals(36, names.size());
+        assertEquals("Maxed 0/80 · 80 open", names.getFirst());
+        assertEquals("Item 79 · Tier 0", names.get(2));
+        assertEquals("Item 46 · Tier 0", names.getLast());
+        assertEquals(model.items().size(), model.items().stream().map(MenuItem::slot).distinct().count());
+        game.ticks(601);
+        assertTrue(game.kernel().settings().get(ProfileViewer.SHEETS).length() < 10_000);
+    }
+
     @Test void savedPagesWaitForTheProfileId() {
         // Counted before the ID came, so it belongs to no profile yet.
         var visitors = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(Id.of("garden_visitors"));

@@ -93,6 +93,70 @@ class CollectionTiersTest {
         assertTrue(game.services().modCommands().run("collection coal").text().contains("no next tier"));
     }
 
+    @Test void categorySurvivesAnIndividualReadingAndWarp() {
+        look("Mining Collections");
+        look("Sand Collection");
+        game.warp("mini2", "hub", "Apple", APPLE);
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("everyday.collections"));
+        String text = tracker.label("tiers").orElseThrow();
+        var book = TierBook.decode(text);
+        assertEquals("Mining", book.category("SAND"));
+        assertEquals(14_375, book.get("SAND").have());
+        var old = TierBook.decode(text.lines().filter(line -> !line.startsWith("category\t"))
+                .collect(java.util.stream.Collectors.joining("\n")));
+        assertEquals("", old.category("SAND"));
+        assertEquals(book.get("SAND"), old.get("SAND"));
+    }
+
+    @Test void viewerRanksRecordedCategoriesAndMarksGains() {
+        var screens = new ArrayList<ClientMenus.Model>();
+        game.kernel().services().register(ClientMenus.class, (owner, opened) -> {
+            screens.add(opened);
+            return Optional.of(opened::closed);
+        });
+        look("Mining Collections");
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("everyday.collections"));
+        var book = TierBook.decode(tracker.label("tiers").orElseThrow());
+        assertFalse(book.get("COAL").exact());
+        assertFalse(book.get("COAL").unfinished());
+        assertTrue(book.named("Copper Ingot").isEmpty(), "undiscovered, no amount or goal");
+        game.services().triggers().fire(Id.of("everyday.profile_open"), Map.of());
+        var menu = screens.getLast();
+        menu.click(53, 0);
+        var items = menu.items();
+        assertEquals("Maxed " + (book.all().size() - book.closest().size()) + "/" + book.all().size()
+                + " · " + book.closest().size() + " open", at(items, 9).name());
+        assertTrue(at(items, 9).lore().contains("On the pages you opened"));
+        assertTrue(at(items, 10).name().startsWith("Mining · "));
+        assertTrue(at(items, 10).lore().getFirst().startsWith("Sulphur VIII"));
+        assertTrue(at(items, 11).name().startsWith("Sulphur"));
+        assertTrue(items.stream().noneMatch(i -> i.name().startsWith("Coal") || i.name().startsWith("Copper Ingot")));
+        menu.click(49, 0);
+        look("Boss Collections");
+        gain("SAND", 10);
+        pass(1);
+        game.warp("mini2", "hub", "Apple", APPLE);
+        game.services().triggers().fire(Id.of("everyday.profile_open"), Map.of());
+        menu = screens.getLast();
+        menu.click(53, 0);
+        items = menu.items();
+        assertTrue(at(items, 10).name().startsWith("Boss · "));
+        assertTrue(at(items, 11).lore().contains("Sand VIII · ~10,615 left"));
+        assertEquals("Scarf · Tier 0", at(items, 12).name());
+        var sand = items.stream().filter(i -> i.name().equals("Sand · Tier 7")).findFirst().orElseThrow();
+        assertEquals(Optional.of("SAND"), sand.skyblockId());
+        assertTrue(sand.lore().containsAll(List.of("~10,615 left to tier 8", "~14,385/25,000",
+                "+25,000 Mining Experience")), sand.toString());
+        assertTrue(sand.lore().getLast().startsWith("Seen "));
+        menu.click(49, 0);
+    }
+
+    private static MenuItem at(List<MenuItem> items, int slot) {
+        return items.stream().filter(item -> item.slot() == slot).findFirst().orElseThrow();
+    }
+
     @Test void silentUntilAPageWasOpened() {
         look("Mining Collections");
         gain("SAND", 64);

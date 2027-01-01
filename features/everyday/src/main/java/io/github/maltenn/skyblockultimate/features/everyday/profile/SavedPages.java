@@ -5,12 +5,15 @@ import static io.github.maltenn.skyblockultimate.features.everyday.profile.Profi
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.text.Plural;
+import io.github.maltenn.skyblockultimate.features.everyday.TierBook;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Page;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Row;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -18,12 +21,12 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The museum, bestiary, garden and minion pages, made from what those features saved for this profile. Read when the
+ * The museum, bestiary, garden, minion and collection pages, made from what those features saved for this profile. Read when the
  * viewer opens, not while playing. The formats belong to MuseumBook, BestiaryMemory, CropMilestones, GardenLevel,
- * PlotCosts, VisitorTally and MinionBook. What does not read as expected is left out.
+ * PlotCosts, VisitorTally, MinionBook and TierBook. What does not read as expected is left out.
  */
 final class SavedPages {
-    static final List<Page> PAGES = List.of(MUSEUM, BESTIARY, GARDEN, MINIONS);
+    static final List<Page> PAGES = List.of(MUSEUM, BESTIARY, GARDEN, MINIONS, COLLECTIONS);
     private static final List<String> CROPS = List.of("Wheat", "Carrot", "Potato", "Pumpkin", "Sugar Cane", "Melon",
             "Cactus", "Cocoa Beans", "Mushroom", "Nether Wart", "Sunflower", "Moonflower", "Wild Rose");
     private static final int PLOTS = 24, ROWS = 30, LINES = 8;
@@ -37,7 +40,7 @@ final class SavedPages {
 
     static Map<String, Row> read(Trackers trackers) {
         var pages = new SavedPages(trackers);
-        for (Runnable page : List.<Runnable>of(pages::museum, pages::bestiary, pages::garden, pages::minions)) {
+        for (Runnable page : List.<Runnable>of(pages::museum, pages::bestiary, pages::garden, pages::minions, pages::collections)) {
             try {
                 page.run();
             } catch (RuntimeException damaged) {
@@ -170,6 +173,48 @@ final class SavedPages {
             row(GARDEN, crop + (tier < 0 ? "" : " milestone " + tier), crop.toLowerCase(Locale.ROOT).replace(' ', '_'),
                     List.of(number(count) + " harvested"), 0, "Crop Milestones");
         }
+    }
+
+    private void collections() {
+        var book = TierBook.decode(tracker("everyday.collections").label("tiers").orElse(""));
+        if (book.all().isEmpty()) return;
+        var closest = book.closest();
+        int known = book.all().size();
+        var categories = new TreeMap<String, List<CollectionProgress>>();
+        for (var entry : book.all()) {
+            String category = book.category(entry.id());
+            if (!category.isBlank()) categories.computeIfAbsent(category, ignored -> new ArrayList<>()).add(entry);
+        }
+        String source = "Collections";
+        row(COLLECTIONS, "Maxed " + (known - closest.size()) + "/" + known + " · " + closest.size() + " open",
+                "collections", List.of("On the pages you opened"), newest(book.all()), source);
+        int groups = Math.min(ROWS, categories.size());
+        categories.entrySet().stream().limit(groups).forEach(group -> {
+            String name = group.getKey();
+            var entries = group.getValue();
+            long maxed = entries.stream().filter(e -> !e.unfinished()).count();
+            var lore = closest.stream().filter(e -> name.equals(book.category(e.id()))).limit(LINES)
+                    .map(e -> e.nextName() + " · " + remaining(e)).toList();
+            row(COLLECTIONS, name + " · " + maxed + "/" + entries.size() + " maxed",
+                    ProfileIcons.collectionCategory(name), lore, newest(entries), source);
+        });
+        // Four rows between the top tabs and navigation. Leave room for each category before ranking items.
+        closest.stream().limit(36 - 1 - groups).forEach(e -> {
+            var lore = new ArrayList<String>();
+            lore.add(remaining(e) + " to tier " + (e.tier() + 1));
+            lore.add((e.exact() ? "" : "~") + number(Math.round(e.have())) + "/" + number(e.goal()));
+            if (!e.reward().isBlank()) lore.add(e.reward());
+            String icon = e.id().startsWith("@") ? "combat" : ProfileIcons.of(e.id(), "collections");
+            row(COLLECTIONS, e.name() + " · Tier " + e.tier(), icon, lore, Math.max(0, e.readAt()), source);
+        });
+    }
+
+    private static long newest(Collection<CollectionProgress> entries) {
+        return Math.max(0, entries.stream().mapToLong(CollectionProgress::readAt).max().orElse(0));
+    }
+
+    private static String remaining(CollectionProgress entry) {
+        return (entry.exact() ? "" : "~") + number(Math.round(entry.left())) + " left";
     }
 
     private void minions() {
