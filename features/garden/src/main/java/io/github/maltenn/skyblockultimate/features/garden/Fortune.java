@@ -99,6 +99,7 @@ public final class Fortune implements Feature {
     private final List<Early> early = new ArrayList<>();
 
     @Override public void activate(FeatureContext context) {
+        if (context.gameContext().island().map(Islands::id).orElse("").equals("garden")) GardenReadings.PLOTS.join(context);
         ctx = context;
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
