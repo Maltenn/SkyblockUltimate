@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.*;
 import java.util.function.Function;
 
@@ -75,22 +76,21 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
     private static final Set<RecipeKind> KINDS = Set.of(RecipeKind.CRAFTING, RecipeKind.FORGE);
 
     /** "Craft 3× Enchanted Bread", or "Forge 2× Refined Diamond · 8h each". */
-    private static String step(Recipe recipe, long batches, String name) {
+    private static String step(Recipe recipe, long batches, String name, ForgeTime forge) {
         if (recipe == null || recipe.kind() != RecipeKind.FORGE) return "Craft " + batches + "× " + name;
-        long minutes = recipe.time().map(java.time.Duration::toMinutes).orElse(0L);
-        String time = minutes <= 0 ? "" : " · " + (minutes >= 60 ? minutes / 60 + "h" : "")
-                + (minutes % 60 > 0 ? (minutes >= 60 ? " " : "") + minutes % 60 + "m" : "") + (batches > 1 ? " each" : "");
+        String time = recipe.time().filter(t -> !t.isZero()).map(forge::duration)
+                .map(t -> " · " + SkyblockCalendar.countdown(t) + (batches > 1 ? " each" : "")).orElse("");
         return "Forge " + batches + "× " + name + time;
     }
 
     record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
-                  boolean orders, int depth, Function<String, String> stored, boolean craft) {
+                  boolean orders, int depth, Function<String, String> stored, boolean craft, ForgeTime forge) {
         /** @param craft make whatever has a recipe, also where buying it finished is cheaper */
         Inputs {}
 
         Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
                boolean orders, int depth, Function<String, String> stored) {
-            this(recipes, prices, costs, stock, orders, depth, stored, false);
+            this(recipes, prices, costs, stock, orders, depth, stored, false, ForgeTime.NORMAL);
         }
 
         /** Without a price of its own the search has to take the recipe. */
@@ -148,7 +148,7 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                     for (long n : plan.rawMissing().values()) next = Math.addExact(next, n);
                     var details = new ArrayList<String>();
                     plan.crafts().forEach((id, batches) -> details.add(step(makers.get(id), batches,
-                            name(prices, outputs.getOrDefault(id, id)))));
+                            name(prices, outputs.getOrDefault(id, id)), forge)));
                     plan.rawMissing().forEach((id, count) -> details.add(count + "× " + name(prices, id)));
                     double saving = -1;
                     if (!npc && comparison.productionCost() > 0 && plan.rawMissing().containsKey(goal.key())) {

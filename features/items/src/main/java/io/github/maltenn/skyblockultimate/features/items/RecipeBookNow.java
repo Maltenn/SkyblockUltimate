@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
@@ -53,7 +54,7 @@ final class RecipeBookNow {
 
     /** @param profit over selling the materials, for all of them; NaN without a price */
     record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc,
-               List<String> first) implements Listed {
+               List<String> first, ForgeTime time) implements Listed {
         @Override public long shown() { return times * recipe.outputs().getFirst().count(); }
 
         @Override public List<String> lore() {
@@ -62,8 +63,8 @@ final class RecipeBookNow {
             boolean forge = recipe.kind() == RecipeKind.FORGE;
             lore.add(times + (forge ? " in the Forge" : times == 1 ? " craft" : " crafts"));
             if (forge) {
-                recipe.time().filter(time -> !time.isZero()).ifPresent(time ->
-                        lore.add(SkyblockCalendar.countdown(time) + (times == 1 ? "" : " each")));
+                recipe.time().filter(t -> !t.isZero()).map(time::duration).ifPresent(own ->
+                        lore.add(SkyblockCalendar.countdown(own) + (times == 1 ? "" : " each")));
                 recipe.requirement().ifPresent(lore::add);
             }
             if (Double.isNaN(profit)) lore.add("No price");
@@ -81,6 +82,10 @@ final class RecipeBookNow {
     }
 
     static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort, Reach reach) {
+        return list(keys, details, sort, reach, ForgeTime.of(details.values()));
+    }
+
+    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort, Reach reach, ForgeTime time) {
         var prices = details.prices();
         boolean npc = prices.valuation() == Valuation.NPC;
         long tax = BazaarTax.points(details.values());
@@ -115,14 +120,14 @@ final class RecipeBookNow {
                     times = plan.times();
                     parts = new LinkedHashMap<>(plan.used());
                     worth = 1;
-                    first = RecipeSteps.lines(plan, part -> ShoppingListBook.name(prices, part));
+                    first = RecipeSteps.lines(plan, time, part -> ShoppingListBook.name(prices, part));
                 }
                 if (times == 0) continue;
                 var out = recipe.outputs().getFirst();
                 double sale = CraftValue.best(prices, tax, claim, key, (double) times * out.count());
                 double profit = sale <= 0 ? Double.NaN
                         : sale - CraftValue.materials(prices, tax, parts, worth) - (double) recipe.coins() * times;
-                var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc, first);
+                var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc, first, time);
                 if (best == null || worth(row) > worth(best)) best = row;
             }
             if (best != null && !locked.contains(key.toUpperCase(Locale.ROOT))) rows.add(Map.entry(key, best));

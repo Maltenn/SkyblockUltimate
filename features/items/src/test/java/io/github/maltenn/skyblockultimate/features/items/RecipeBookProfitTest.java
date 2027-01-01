@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
@@ -130,6 +131,25 @@ class RecipeBookProfitTest {
         }
         prices.cleanBin("CROWN", 9_000_000, 50);
         assertTrue(list(RecipeKind.CRAFTING, false, craft("CROWN", 1, of("NAIL", 2)), shop).isEmpty(), "no sales are known there");
+    }
+
+    @Test void fasterJobsOvertakeThoseAlreadyAtTheHalfHourMinimum() {
+        trade("ORE", 100, 90, 1_000_000, 1_000_000);
+        trade("PLATE", 300_000, 250_000, 1_000_000, 100_000);
+        trade("KEY", 80_000, 70_000, 1_000_000, 100_000);
+        var recipes = new Recipe[]{forge("PLATE", Duration.ofHours(2), null, of("ORE", 10)),
+                forge("KEY", Duration.ofMinutes(20), null, of("ORE", 10))};
+        var normal = list(RecipeKind.FORGE, false, recipes);
+        assertEquals(List.of("KEY", "PLATE"), List.copyOf(normal.keySet()));
+        game.session().values().publish(ForgeTime.QUICK).set(20L);
+        var quick = list(RecipeKind.FORGE, false, recipes);
+        assertEquals(List.of("PLATE", "KEY"), List.copyOf(quick.keySet()));
+        assertEquals(normal.get("KEY").hourly(), quick.get("KEY").hourly());
+        assertEquals(normal.get("PLATE").hourly() / 0.7, quick.get("PLATE").hourly(), 0.01);
+        game.session().values().publish(ForgeTime.MOLTEN).set(true);
+        var both = list(RecipeKind.FORGE, false, recipes);
+        assertTrue(both.get("KEY").lore().get(1).endsWith(" in 10m 30s"));
+        assertEquals(normal.get("KEY").hourly(), both.get("KEY").hourly());
     }
 
     @Test void theForgeCountsByTheHourAndWaitsForBuyers() {

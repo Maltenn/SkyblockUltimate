@@ -4281,7 +4281,7 @@ tooltip clearance and sack read timing using the Shopping list playtest.
 **Hovered item on shopping list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; another amount changes it, the same again takes it off, `/sbu buy` reads the list,
 `/sbu buy clear` empties it and `/sbu buy copy` puts what is left on the clipboard, one item a line.
 
-**Forge.** Goals plan through Forge recipes as well as crafting, with the time of each: `Forge 2x Refined Diamond · 8h each`.
+**Forge.** Goals plan through Forge recipes as well as crafting, with your time for each job. At Quick Forge 20 you see `Forge 2× Refined Diamond · 5h 36m each`.
 The Forge is only one route: buying the finished item wins when it costs less.
 
 **In storage.** Under a missing item, `64 in Backpack 3 · 10 elsewhere` says where storage pages you opened held some.
@@ -5639,6 +5639,10 @@ Iron"). Profit then compares with selling the materials that really go in. One m
 the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts
 ("First forge 2× Refined Diamond · 8h each"). A part that can be crafted is never sent to the Forge. Free Forge slots
 and parts that cost coins to forge are not counted.
+Forge times assume you start now. Open `/hotm` to read Quick Forge for this profile. Refined Titanium at level 20 shows
+“8h 24m · normally 12h” or “6h 18m (Cole) · normally 12h” while Molten Forge is active. Only known, active perks count.
+The same times appear in craft steps, the shopping list and Shift craft costs.
+
 A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
 "Can make now" stays away while the tier the mod has read is lower. What else opens a recipe, a collection tier or a Slayer level, stands
 there too: "Needs" when you lack it, "Check" while the mod has not seen it. The list is `data/items/craft_needs.tsv`, built by
@@ -5662,7 +5666,8 @@ The second way says "Profit up to": it takes hours and others put in better offe
   items with a single listing. A material may come from an auction when at least four clean copies are listed, at its usual
   price when that is higher. From an NPC at most 640 a day (6,400 with Shopping Spree).
 - An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
-- In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
+- The Forge list shows your time with Quick Forge and Cole’s Molten Forge. Hourly profit and ranking count at least
+  30 minutes per run, or longer if your share of daily sales is lower than what one slot can make.
 
 When the Bazaar prices are an hour old or more, the list is empty and says how old they are.
 With NPC prices (Ironman, Stranded, Bingo) the list is empty and says why: of all recipes only three bring more at an NPC than

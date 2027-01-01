@@ -1,10 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.price.CraftQuote;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.UnaryOperator;
 
 final class CraftCostLines {
@@ -15,7 +16,7 @@ final class CraftCostLines {
     }
 
     static View build(CraftQuote quote, int count, double buy, double proceeds, long threshold,
-                      UnaryOperator<String> names) {
+                      UnaryOperator<String> names, ForgeTime forge) {
         double cost = quote.unitCost() * count;
         double saving = buy * count - cost;
         double profit = proceeds - cost;
@@ -40,7 +41,7 @@ final class CraftCostLines {
             detail(lines, (quantity == 1 ? "" : (quantity < 0.05 ? "<0.1" : Format.shortNumber(quantity)) + "× ")
                     + names.apply(part.key()) + " · " + route);
         }
-        quote.time().ifPresent(t -> detail(lines, "Forge time " + t.toString().substring(2).toLowerCase(Locale.ROOT)));
+        quote.time().ifPresent(t -> detail(lines, "Forge time " + SkyblockCalendar.countdown(forge.duration(t))));
         quote.requirement().ifPresent(r -> detail(lines, r));
         return new View(cost, saving, profit, normal, List.copyOf(lines));
     }

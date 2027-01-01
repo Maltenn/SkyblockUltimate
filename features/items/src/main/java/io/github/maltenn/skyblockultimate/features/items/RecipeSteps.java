@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
@@ -183,7 +184,7 @@ final class RecipeSteps {
         }
     }
 
-    static List<String> lines(Plan plan, UnaryOperator<String> name) {
+    static List<String> lines(Plan plan, ForgeTime time, UnaryOperator<String> name) {
         var lines = new ArrayList<String>();
         for (var craft : plan.crafts()) {
             if (lines.size() == 4) {
@@ -193,7 +194,7 @@ final class RecipeSteps {
             boolean forged = craft.forge() != null;
             lines.add((lines.isEmpty() ? "First " : "Then ") + (forged ? "forge " : "") + craft.made() + "\u00D7 "
                     + name.apply(craft.key()) + (forged && !craft.forge().isZero()
-                            ? " \u00B7 " + SkyblockCalendar.countdown(craft.forge()) + (craft.made() > 1 ? " each" : "") : ""));
+                            ? " \u00B7 " + SkyblockCalendar.countdown(time.duration(craft.forge())) + (craft.made() > 1 ? " each" : "") : ""));
         }
         return lines;
     }

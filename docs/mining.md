@@ -131,7 +131,10 @@ the job with the most coins per slot hour. With the details key it lists two mor
   of has no Bazaar price.
 - **Left out too:** a loss, jobs under 30 minutes (nobody refills every 30 seconds), and products sold at once fewer than 500
   times a week: there the best buy order is one person's price.
-- **Time:** your Quick Forge level once you have opened `/hotm`, and Cole's Molten Forge while it is active. They multiply.
+- **Time** uses the same calculation as the recipe book. Your active Quick Forge level and Cole's Molten Forge multiply
+  for jobs started now. Each unknown perk gives no discount. The widget value `mining.quick_forge_level` comes from
+  `/hotm` on this profile. It reads zero when locked or disabled and stays available while Heart of the Mountain,
+  its cost planner, Mining Weight or the Forge is on.
 - **Heart of the Mountain tier:** used when the recipe data carries it. Jobs above your tier are left out. While your tier is unknown
   the row says what it needs (`· HotM 7`). The collections some recipes need are not in the data and not checked.
 - Locked slots do not count. Empty slots are remembered per profile for the other islands.

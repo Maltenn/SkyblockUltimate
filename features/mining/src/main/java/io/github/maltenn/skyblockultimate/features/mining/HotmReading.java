@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -40,6 +41,7 @@ final class HotmReading implements Feature {
     private ValuePublisher<String> perks;
     private ValuePublisher<Long> tokens;
     private ValuePublisher<Long> spent;
+    private ValuePublisher<Long> quick;
     private ValuePublisher<Long> tier;
     private ValuePublisher<Long> disabled;
     private boolean identified;
@@ -58,6 +60,7 @@ final class HotmReading implements Feature {
         ability = context.own(values.publish(Hotm.ABILITY));
         tokens = context.own(values.publish(Hotm.TOKENS));
         spent = context.own(values.publish(Hotm.SPENT));
+        quick = context.own(values.publish(ForgeTime.QUICK));
         tier = context.own(values.publish(Hotm.TIER));
         disabled = context.own(values.publish(Hotm.DISABLED));
         tree = context.own(values.publish(Hotm.TREE));
@@ -158,6 +161,9 @@ final class HotmReading implements Feature {
         number("tokens", tokens);
         number("spent", spent);
         number("tier", tier);
+        HotmPerk perk = ranks.get(HotmCosts.key("Quick Forge"));
+        if (perk == null) quick.clear();
+        else quick.set(quickLevel(perk));
         tree.set(written.tree);
         if (written.text.isEmpty()) {
             perks.clear();
@@ -166,6 +172,11 @@ final class HotmReading implements Feature {
             perks.set(written.text);
             disabled.set(written.disabled);
         }
+    }
+
+    static long quickLevel(HotmPerk quick) {
+        return quick == null || quick.state() == HotmPerk.State.DISABLED || quick.state() == HotmPerk.State.LOCKED
+                ? 0 : Math.max(0, quick.level());
     }
 
     private void number(String key, ValuePublisher<Long> target) {

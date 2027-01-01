@@ -49,6 +49,8 @@ final class RecipeBookModel implements ClientMenus.Model {
     private Map<String, ? extends RecipeBookNow.Listed> now = Map.of();
     /** What {@link #now} was made for. */
     private RecipeBookCommand listed;
+    private ForgeTime listedTime;
+    private List<String> listedKeys;
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
     /** Whether "Can craft now" also lists what needs parts made first. Only a view: it crafts and sends nothing. */
     private RecipeBookNow.Reach reach = RecipeBookNow.Reach.READY;
@@ -71,7 +73,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         this.viewed = viewed;
         this.close = close;
         this.release = release;
-        page = new Page(request, request.listed() ? craftable(request) : results.keys(), null, 0, false);
+        page = new Page(request, request.listed() ? List.of() : results.keys(), null, 0, false);
         typed = request.query();
         if (results.exact() != null && !request.listed()) select(results.exact(), request);
         render();
@@ -130,7 +132,8 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     private void open(RecipeBookCommand request) {
-        page = new Page(request, request.listed() ? craftable(request) : index.find(request).keys(), null, 0, false);
+        listed = null;
+        page = new Page(request, request.listed() ? List.of() : index.find(request).keys(), null, 0, false);
         render();
     }
 
@@ -141,13 +144,15 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
-    private List<String> craftable(RecipeBookCommand request) {
+    private List<String> craftable(RecipeBookCommand request, ForgeTime time) {
+        listedTime = time;
         listed = request;
         // With margins of a few percent, prices of an hour ago say nothing about what pays now.
         now = request.profit() && oldPrices().isPresent() ? Map.of() : request.profit()
-                ? RecipeBookProfit.list(index.find(request).keys(), details, request.kind(), settings.get(RecipeBook.PRICE).equals("order"))
-                : RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach);
-        return List.copyOf(now.keySet());
+                ? RecipeBookProfit.list(index.find(request).keys(), details, request.kind(), settings.get(RecipeBook.PRICE).equals("order"), time)
+                : RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach, time);
+        listedKeys = List.copyOf(now.keySet());
+        return listedKeys;
     }
 
     private Optional<String> oldPrices() {
@@ -156,8 +161,9 @@ final class RecipeBookModel implements ClientMenus.Model {
 
     /** A list of what can be crafted now may have been made again since, with other rows. */
     private void relist() {
-        if (page.request.equals(listed) && page.keys.equals(List.copyOf(now.keySet()))) return;
-        var keys = craftable(page.request);
+        var time = ForgeTime.of(details.values());
+        if (time.equals(listedTime) && page.request.equals(listed) && page.keys == listedKeys) return;
+        var keys = craftable(page.request, time);
         page = new Page(page.request, keys, null, Math.min(page.number, Math.max(0, (keys.size() - 1) / PAGE)), false);
     }
 
@@ -213,6 +219,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         int pages;
         var request = page.request;
         if (page.key == null) {
+            if (request.listed()) relist();
             pages = Math.max(1, Math.ceilDiv(page.keys.size(), PAGE));
             int start = page.number * PAGE;
             for (int i = start; i < Math.min(start + PAGE, page.keys.size()); i++) {
@@ -294,7 +301,6 @@ final class RecipeBookModel implements ClientMenus.Model {
                 page = history.pop();
                 if (page.key == null) {
                     typed = page.request.query();
-                    if (page.request.listed()) relist();
                 }
                 render();
             } else close.run();
