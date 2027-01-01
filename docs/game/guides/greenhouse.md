@@ -500,7 +500,7 @@ The phases follow [v 04:05 to 25:50]. That player gives the counts for one Ironm
 - **One clock for all plants.** A cycle timer from one reading of the Diagnostics Tool is enough (`garden.greenhouse`). The formula above can check it and
   show what the next upgrade saves.
 - **Stage alerts that matter:** Snoozling asleep at 5, 10 and 15, Cheesebite's rat at 4 and 7, Glasscorn at 7, Jellybean at each twelfth stage, Aloe at the stage the player chose.
-- **Harvest without the set:** a quiet word when a player starts to harvest a full Greenhouse without any Tater, Squash or Fermento piece on, though they own one.
+- **Harvest without the set** (built as `garden.greenhouse_armor`). One quiet reminder after two crop block breaks if you own farming armor and wear none. Mutation harvests alone have no confirmed signal.
 - **What to grow:** Gloomgourd or Soggybud by today's Soggybud price and how often the player came in the last days.
 - **Layout helper:** for an empty slot, count the eight neighbours against the recipe table. For effects count only the four sides.
 - **Analyzer list:** which mutations are still missing, sorted by cost, with coins to the next milestone (tiers 1, 10, 15, 20, 30, 40).

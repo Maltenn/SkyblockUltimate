@@ -22,7 +22,7 @@ import java.util.function.UnaryOperator;
 /** Shows a Greenhouse layout in the beds, one of ours or a pasted one. Each plot has its own, so several Greenhouses can differ. */
 @RegisterFeature(id = "garden.greenhouse_layout")
 public final class GreenhouseLayout implements Feature, ModCommands.Command {
-    private static final String ID = "garden.greenhouse_layout";
+    static final String ID = "garden.greenhouse_layout";
     public static final Setting<Boolean> SPOTS = Setting.toggle(ID + ".spots", true);
     public static final Setting<Boolean> FOCUS = Setting.toggle(ID + ".focus", true);
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
@@ -165,7 +165,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
         hud.invalidate(context.featureId());
     }
 
-    private static String key(PlotGrid.Cell cell) {
+    static String key(PlotGrid.Cell cell) {
         return "plot_" + PlotGrid.number(cell).orElseThrow();
     }
 
