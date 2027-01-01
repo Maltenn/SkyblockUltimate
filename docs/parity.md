@@ -139,7 +139,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 114 | fish-cap-plan | The cheapest set of upgrades to both fishing caps, `/sbu fishing`. features/items. Brief: fish-cap-plan.md | #1735 | done: PR #1738 |
 | 115 | odds-meter | Drop chances say what the chosen RNG meter drop already has. api, features/items, features/everyday. Brief: odds-meter.md | #1743 | done: PR #1744 |
 | 116 | food-xp | Permanent foods by coins per SkyBlock XP beside `Tasks ➜ Consumables`; the McGrubber's Burger count reads that menu's real title. features/everyday, features/world. Brief: food-xp.md | #1758 | done: PR #1760 |
-| 117 | greenhouse-armor | One line when the Greenhouse is harvested without farming armor the player owns. features/garden. Brief: greenhouse-armor.md | #1778 | codex |
+| 117 | greenhouse-armor | One line when the Greenhouse is harvested without farming armor the player owns. features/garden. Brief: greenhouse-armor.md | #1778 | done: PR #1779 |
 
 ## Milestones
 
@@ -204,6 +204,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-01 04:30: PR #1779 merged: greenhouse-armor (#1778, Codex), one quiet line when the Greenhouse is harvested without the farming armor the player owns; the plot book is now a shared reading. Local gate 16,847 tests and all GitHub checks with the game test green, not checked on Hypixel. No worker running, no other row ready.
 - 2027-01-01 04:00: nothing to land. Started greenhouse-armor (#1778, Codex): the guide update of PR #1777 showed that the armor worn at harvest is worth more than the crops of a cheap mutation, and no mod says when it is off. Its other idea, what to grow today, waits: the table behind it comes from a wiki whose data we may not use.
 - 2026-12-31 13:10: PR #1760 merged: food-xp (#1758), foods by coins per SkyBlock XP and the McGrubber menu title; build and all game test parts green on GitHub. Page two of the food menu still needs a recording. Nothing started: the three open medium and high rows (mine-event-network, dungeon-secret-sync, qol-cloud) need the online service, whose address is still in open PR #1761.
 - 2026-12-31 12:55: PR #1759 merged: Codex workers get their brief as UTF-8 (symbols in game text arrived garbled). food-xp (#1758, Codex) is in PR #1760 with two test repairs: `ProfileOrderTest` never passed on Windows because of backslashes in file names, and the recording check now reads the SkyBlock XP task menus. Local gate 16,812 tests green; game test parts 4 and 5 were still running on GitHub, so the next run merges it when they are green. Page two of the food menu was never recorded. Nothing else started.
@@ -1035,7 +1036,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-visitor-charmed | Charmed visitors and queue size | SH | missing | low | S | done | #1390. |
 | farm-greenhouse-layout | Greenhouse layouts: paste, compare, save | SB/SO | missing | med | L | done | #1392, `garden.greenhouse_layout`. Needs a recording: stand positions of large crops. |
 | farm-mutations | What each Greenhouse mutation grows from | ours | missing | med | S | done | #1437. `garden.mutations`, `/sbu mutation`. 40 recipes from SkyShards-Greenhouse (MIT), not checked live. |
-| farm-greenhouse-armor | Greenhouse harvest without farming armor | ours | missing | med | S | codex | #1778. From the guide research in PR #1777. |
+| farm-greenhouse-armor | Greenhouse harvest without farming armor | ours | missing | med | S | done | #1778, PR #1779, `garden.greenhouse_armor`. From the guide research in PR #1777. Mutations alone send no known harvest signal: needs a recording. |
 | farm-chips | Garden Chip prices beside Manage Chips | ours | missing | med | S | done | #1437. `garden.chips`. Needs a recording of the inside of Manage Chips: the shape of the price is assumed. |
 
 ### Dungeons
