@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import java.nio.file.Path;
+import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import java.time.Instant;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -179,6 +180,39 @@ class ProfileViewerTest {
         game.warp("mini2", "garden", "Apple", ID);
         assertEquals(320L, values.get(NetWorthTracker.TOTAL).orElseThrow());
         assertEquals(1, events.size());
+    }
+
+    @Test void lateIslandStockRebasesEvenAfterWeeks() {
+        identify(ID);
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.prices().lowestBin("A", 100);
+        var bank = values.publish(ValueKey.of("skyblock.bank", String.class));
+        bank.set("1");
+        bank.set("2");
+        now += 21L * 86400000;
+        var stock = values.publish(IslandChestStock.STOCK);
+        stock.set(NetWorthUpgradesTest.stock(now));
+        assertEquals(222L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        show("");
+        model.click(8, 0);
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Shared with your co-op, like the bank.")));
+        model.closed();
+        game.kernel().settings().set(ProfileViewer.CHESTS, false);
+        assertEquals(2L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.kernel().settings().set(ProfileViewer.CHESTS, true);
+        assertTrue(events.isEmpty());
+        bank.set("102");
+        assertEquals(List.of(Map.of("threshold", 300L, "total", 322L)), events);
+        game.kernel().settings().set(ProfileViewer.NETWORTH, false);
+        assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
+        stock.set(NetWorthUpgradesTest.stock(++now));
+        game.kernel().settings().set(ProfileViewer.NETWORTH, true);
+        assertEquals(322L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        stock.close();
+        assertEquals(102L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        bank.close();
     }
 
     @Test void silentBaselineAndPriceUpdates() {

@@ -130,7 +130,9 @@ final class CleanRules {
 
     private OptionalDouble worth(Held held) {
         var each = held.item().map(item -> known.prices().worth(item)).orElseGet(() -> known.prices().worthOf(held.key()));
-        return each.isPresent() ? OptionalDouble.of(each.getAsDouble() * held.count()) : each;
+        var entry = held.spots().getFirst().entry();
+        double extra = npc || entry == null || entry.upgrades() == null ? 0 : entry.upgrades().coins();
+        return each.isPresent() || extra > 0 ? OptionalDouble.of((each.orElse(0) + extra) * held.count()) : each;
     }
 
     /** Why it is in use or promised to something, empty when it is not. */
@@ -177,10 +179,12 @@ final class CleanRules {
     }
 
     private Verdict pet(Held held, boolean spare) {
-        // Neither its level nor its held item is in the price.
-        var bin = npc ? OptionalDouble.empty() : known.prices().lowestBin(held.key());
+        // A chest can identify a trained pet by level. Its held item is still unknown.
+        var entry = held.spots().getFirst().entry();
+        String key = entry == null ? held.key() : entry.copyKey();
+        var bin = npc ? OptionalDouble.empty() : known.prices().lowestBin(key);
         double coins = bin.isEmpty() ? 0 : known.fees().afterBin(bin.getAsDouble()) * held.count();
-        var facts = bin.isEmpty() ? List.<String[]>of() : List.<String[]>of(fact("Lowest BIN, any level", bin.getAsDouble()));
+        var facts = bin.isEmpty() ? List.<String[]>of() : List.<String[]>of(fact(key.equals(held.key()) ? "Lowest BIN, any level" : "Lowest BIN at this level", bin.getAsDouble()));
         return new Verdict(spare && coins > 0 ? Group.LIST : npc ? Group.KEEP : Group.CHECK,
                 spare ? "You don't need it" : "A pet: price by its level", coins, facts);
     }
@@ -188,6 +192,20 @@ final class CleanRules {
     // Gear: weapons, armor, equipment, accessories, tools and whatever else has an id of its own.
 
     private Verdict gear(Held held, boolean spare, String doubt) {
+        var entry = held.spots().getFirst().entry();
+        if (entry != null && entry.upgrades() != null) {
+            if (npc || !known.upgrades().auctionable(held.id()).orElse(true)) return keep(held, "Can't be auctioned");
+            // A resale estimate does not preserve attributes, salvage or Museum eligibility.
+            var bin = known.prices().lowestBin(held.key());
+            var upgrades = entry.upgrades();
+            var facts = new ArrayList<String[]>();
+            bin.ifPresent(value -> facts.add(fact("Lowest BIN", value)));
+            if (upgrades.coins() > 0) facts.add(fact("Upgrades", upgrades.coins()));
+            String why = !doubt.isEmpty() ? doubt : bin.isEmpty() || upgrades.missing() > 0
+                    ? "Missing prices" : upgrades.coins() > 0 ? "Upgraded" : "Check this copy";
+            double coins = bin.isEmpty() ? 0 : known.fees().afterBin(bin.getAsDouble() + upgrades.coins()) * held.count();
+            return new Verdict(Group.CHECK, why, coins, List.copyOf(facts));
+        }
         if (held.item().isEmpty()) return unread(held);
         var item = held.item().get();
         var sale = sale(held, item);
@@ -215,7 +233,7 @@ final class CleanRules {
     private Verdict unread(Held held) {
         boolean chest = held.spots().stream().anyMatch(Spot::chest);
         var bin = npc ? OptionalDouble.empty() : known.prices().lowestBin(held.key());
-        return new Verdict(npc ? Group.KEEP : Group.CHECK, chest ? "Upgrades not known in chests"
+        return new Verdict(npc ? Group.KEEP : Group.CHECK, chest ? "Reopen the chest to check upgrades"
                 : "Open " + held.spots().getFirst().place().label() + " once more",
                 bin.isEmpty() ? 0 : known.fees().afterBin(bin.getAsDouble()) * held.count(),
                 bin.isEmpty() ? List.of() : List.<String[]>of(fact("Lowest BIN, any copy", bin.getAsDouble())));

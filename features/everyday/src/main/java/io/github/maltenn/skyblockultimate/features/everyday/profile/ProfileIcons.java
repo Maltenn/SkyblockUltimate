@@ -35,6 +35,7 @@ final class ProfileIcons {
             Map.entry("archer", "bow"), Map.entry("tank", "leather_chestplate"),
             Map.entry("equipment", "gold_nugget"), Map.entry("armor", "diamond_chestplate"),
             Map.entry("accessories", "MENU_ACCESSORY_BAG"), Map.entry("pets", "bone"), Map.entry("storage", "chest"),
+            Map.entry("island_chests", "chest"),
             Map.entry("museum", "MUSEUM_PORTAL|minecraft:item_frame"), Map.entry("quiver", "MENU_QUIVER"), Map.entry("fishing_bag", "MENU_FISHING_BAG"),
             Map.entry("potion_bag", "MENU_POTION_BAG"), Map.entry("essence", "ESSENCE_WITHER"), Map.entry("shards", "prismarine_shard"), Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "MENU_ACCESSORY_BAG"));
 

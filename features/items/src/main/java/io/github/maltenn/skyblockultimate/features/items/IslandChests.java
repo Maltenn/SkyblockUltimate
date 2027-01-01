@@ -60,6 +60,7 @@ public final class IslandChests implements Feature {
     public static final ValueKey<Long> FREE = ValueKey.of("items.island_chests_free", Long.class);
     private static final Setting<Boolean> VIEW = Setting.toggle("items.storage.enabled", true);
     private static final Id SAVED = Id.of("items.island_chest_saved");
+    private static final String DETAILS = "chest_facts";
     private static final String LABEL = "chests";
     /** The chests whose remembered contents were seen in full. */
     private static final String WHOLE = "seen_whole";
@@ -88,6 +89,7 @@ public final class IslandChests implements Feature {
     private BlockUsed open;
     private Menu latest;
     /** The open chest's items with all that the game knows about them. */
+    private Menu fullMenu;
     private List<SkyblockItem> full = List.of();
     private Mobs mobs;
     private Prices prices;
@@ -116,7 +118,10 @@ public final class IslandChests implements Feature {
         panels = context.service(MenuPanels.class);
         checks = new ChestChecks(mobs);
         context.own(panels.add(context.featureId(), contents -> {
-            if (open != null && contents.menu().isPresent()) full = contents.items();
+            if (open != null && contents.menu().isPresent()) {
+                fullMenu = contents.menu().get();
+                full = contents.items();
+            }
             return look == null ? Element.EMPTY : look.card(clock.millis());
         }));
         context.own(ChestMarks.of(values).serve(this::mark));
@@ -181,6 +186,8 @@ public final class IslandChests implements Feature {
 
     private void stop() {
         pending = open = null;
+        fullMenu = null;
+        full = List.of();
         latest = null;
         leave();
         clearMarks();
@@ -202,7 +209,7 @@ public final class IslandChests implements Feature {
             free.clear();
             stock.clear();
         } else {
-            book = tracker.label(LABEL).map(ChestBook::load).orElseGet(ChestBook::new);
+            book = tracker.label(LABEL).map(text -> ChestBook.load(text, tracker.label(DETAILS).orElse(""))).orElseGet(ChestBook::new);
             tracker.label(WHOLE).ifPresent(this::loadWhole);
             publish();
             location();
@@ -218,6 +225,7 @@ public final class IslandChests implements Feature {
 
     private void save() {
         tracker.setLabel(LABEL, book.label());
+        tracker.setLabel(DETAILS, book.details());
         publish();
         checks.reset();
         if (marks.removeIf(hit -> !chests.contains(hit.chest()))) draw();
@@ -235,7 +243,8 @@ public final class IslandChests implements Feature {
             boolean all = visit != null && visit.whole();
             leave();
             if (open != null && latest != null) {
-                Chest chest = ChestBook.snapshot(open, latest, clock.millis(), full);
+                Chest chest = ChestBook.snapshot(open, latest, clock.millis(),
+                        latest.equals(fullMenu) ? full : List.of(), prices, upgrades);
                 if (chest != null && book.put(chest)) {
                     save();
                     remember(chest, all);
@@ -245,6 +254,7 @@ public final class IslandChests implements Feature {
             }
             open = null;
             latest = null;
+            fullMenu = null;
             full = List.of();
             return;
         }
@@ -291,8 +301,8 @@ public final class IslandChests implements Feature {
     }
 
     /**
-     * A pet, or a Legendary or better item that nobody sells. The price of a pet depends on its rarity, which is not
-     * remembered. What an NPC pays for such an item says nothing about its worth.
+     * A pet, or a Legendary or better item that nobody sells. The price of a pet depends on its rarity, which the changes card
+     * does not compare. What an NPC pays for such an item says nothing about its worth.
      */
     private boolean rare(String id) {
         if (id.equals("PET")) return true;
@@ -362,6 +372,7 @@ public final class IslandChests implements Feature {
             stop();
             book = new ChestBook();
             tracker.removeLabel(LABEL);
+            tracker.removeLabel(DETAILS);
             tracker.removeLabel(WHOLE);
             whole.clear();
             publish();

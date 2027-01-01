@@ -1,6 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.platform.ui.RankedScreen;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -49,6 +53,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             values();
             widgetCondition();
             hollows();
+            history();
             unknown();
         } finally {
             context.setScreen(() -> null);
@@ -290,6 +295,24 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
             context.setScreen(() -> null);
             context.waitTick();
         }
+    }
+
+    private void history() {
+        context.runOnClient(c -> {
+            mod.services().triggers().fire(Id.of("dungeon.run_finished"), java.util.Map.of(
+                    "floor", "F7", "rank", "S+", "score", 305, "seconds", 372));
+            command("runs f7");
+        });
+        context.waitTicks(8);
+        check.accept("run history opens on F7 and cycles the floor filter", context.computeOnClient(c -> {
+            if (!(screen() instanceof RankedScreen screen) || screen.page().shown().isEmpty()) return false;
+            var button = screen.page().optionButtons().getFirst();
+            if (!button.label().equals("F7")) return false;
+            button.onKey(new KeyEvent(Key.ENTER, 0));
+            return !screen.page().optionButtons().getFirst().label().equals("F7");
+        }));
+        context.setScreen(() -> null);
+        context.waitTicks(2);
     }
 
     private void unknown() {

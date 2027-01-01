@@ -16,9 +16,12 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.RankedPages;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.dungeons.RunLogBook.Run;
 import java.time.InstantSource;
@@ -62,10 +65,20 @@ public final class RunLog implements Feature {
     private Party party;
     private Settings settings;
     private PlayedBefore before;
+    private RunHistory.Books history;
+    private RankedPages pages;
 
     @Override
     public void activate(FeatureContext context) {
         values = context.service(Values.class);
+        pages = context.service(RankedPages.class);
+        history = RunHistory.join(context);
+        history.dungeon = book;
+        history.revision++;
+        context.own(() -> {
+            history.dungeon = null;
+            history.revision++;
+        });
         time = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
@@ -154,6 +167,8 @@ public final class RunLog implements Feature {
     }
 
     private void publish() {
+        history.dungeon = book;
+        history.revision++;
         before.update(settings.get(TOGETHER) ? book.of("") : List.of());
     }
 
@@ -219,6 +234,7 @@ public final class RunLog implements Feature {
         if (!floor.matches("|E|[FM][1-7]")) throw new IllegalArgumentException("Type a floor: /sbu runs f7");
         var runs = book.of(floor);
         if (runs.isEmpty()) return floor.isEmpty() ? "No dungeon runs yet." : "No " + floor + " runs yet.";
+        if (pages.open(new RunsPage(history, values, settings, time, java.time.ZoneId.systemDefault(), floor, 0))) return "";
         long now = time.millis();
         // The newest is the lowest, right above the totals.
         for (var run : runs.stream().limit(SHOWN).toList().reversed()) {
@@ -231,8 +247,8 @@ public final class RunLog implements Feature {
     static String totals(String floor, List<Run> runs) {
         var won = runs.stream().filter(Run::won).toList();
         var out = new StringJoiner(" · ");
-        out.add((floor.isEmpty() ? "" : floor + ": ") + (runs.size() == RunLogBook.KEPT ? "last " : "") + runs.size()
-                + (runs.size() == 1 ? " run" : " runs"));
+        out.add((floor.isEmpty() ? "" : floor + ": ") + (runs.size() == RunLogBook.KEPT ? "last " : "")
+                + ShortNumber.of(runs.size()) + " " + Plural.of(runs.size(), "run"));
         if (won.size() < runs.size()) out.add((runs.size() - won.size()) + " lost");
         long best = runs.stream().filter(r -> r.rank().equals("S+")).count();
         if (best > 0) out.add(best + " S+");

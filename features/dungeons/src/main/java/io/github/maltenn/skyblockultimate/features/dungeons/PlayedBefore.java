@@ -67,6 +67,10 @@ final class PlayedBefore implements Feature {
         changed.set(++version);
     }
 
+    List<String> names(KuudraRecordRun run) {
+        return kuudra.names(run);
+    }
+
     void forget() {
         pending = List.of();
         kuudra.forget(tracker);

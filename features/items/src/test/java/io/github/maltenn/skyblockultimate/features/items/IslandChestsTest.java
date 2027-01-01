@@ -231,6 +231,21 @@ class IslandChestsTest {
         game.ticks(20);
     }
 
+    @Test void disablingTheReaderWithdrawsStockAndReenablingRestoresIt() {
+        title("SKYBLOCK");
+        read(A, null);
+        var before = chests();
+        assertEquals(1, before.size());
+        var enabled = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.island_chests.enabled", true);
+        game.kernel().settings().set(enabled, false);
+        game.kernel().features().refresh();
+        assertTrue(game.session().values().get(IslandChestStock.STOCK).isEmpty());
+        read(B, null);
+        game.kernel().settings().set(enabled, true);
+        game.kernel().features().refresh();
+        assertEquals(before, chests());
+    }
+
     @Test void brokenHalfDropsWholeEntryAndMark() {
         title("SKYBLOCK");
         read(B, A);

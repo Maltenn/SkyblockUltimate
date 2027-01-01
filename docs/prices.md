@@ -2726,8 +2726,8 @@ id: if you or a co-op member moved one since, both sightings count until one is 
 Bag, the Hunting Box and island chests are missing while their feature is off; sacks and equipment are known without theirs. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
 Not searched, because the contents are not remembered today: minions and Forge slots.
-Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
-name and id of an item, so an enchantment does not find a book in a chest.
+Museum donations and compactor filters are left out on purpose, since the item does not lie there. Island chests keep price keys and fingerprints.
+Search uses the item name and type. Lore is not saved, so a search for enchantment text can miss a book.
 
 Accessory Bag pages nobody has looked at stand at the end, like unopened storage pages, since the item could be there.
 
@@ -2793,11 +2793,15 @@ soulbound one first. A donated item can never be sold again, so a piece without 
 | Locked, in a locked slot, tagged, a pinned sack item, on the bulk sell keep list | A second weapon (never "you have another one"), pets, shards |
 | Soulbound, no price known, can't be auctioned | Event items, cakes, dyes, skins, editions, unusual colors |
 | Held or worn in the last 30 days of playing, gear in your inventory, consumables (also bait, arrow poison and Booster Cookies in sacks and chests) | A price that rests on fewer than 3 listings, or 1.5x over or under the usual one |
-| Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Chests of a co-op; gear in chests or on pages read before this version, whose upgrades are not known |
+| Everything but dungeon loot on an Ironman, Stranded or Bingo profile | Shared co-op chests, island gear with only a resale estimate and older gear with unknown upgrades |
 
 Salvage goes by what other players pay, on Ironman too, just like the marks in the Salvage menu: a drop that is dear or has no
 price is never called a plain one. One seller's far too low price does not count, the usual price does. The top of the page says when
 prices are missing or an hour old or more.
+
+Island gear with a fingerprint gets its own row. Its estimate combines the lowest BIN and the resale share
+of that copy's upgrades before fees. Soulbound gear stays under *Keep*. Missing quotes, old observations
+and incomplete details stay out of *Can go*. Reopen a chest to refresh its upgrade estimates.
 
 Plain gear moves to *Can go* only when an equal or better copy stays, or when 14 days of playing passed without you holding or
 wearing it, counted from the day **this very item** was first seen or last used (`CleanDays`). Before that it says "No use seen
@@ -2836,7 +2840,7 @@ do what they say. Up to 30 kits of 80 items for each profile.
 one-way fingerprint. Upgrades, reforges and new names change nothing, and the kit takes over the new name. If your copy
 is known to lie elsewhere, a twin you carry does not count and the page says "Another one is with you". Only when nobody
 knows where your copy is does another of its kind do. Stacks need half of what you saved, or one with **One is enough**.
-One item may be in any number of kits.
+One item may be in any number of kits. Reopen older island chests once so Kits can tell your copy from a twin.
 
 **Where it looks** is what [Storage search](#storage-search-946) remembers. The wardrobe, Accessory Bag and island chests are
 known only while their features are on, and a place counts from the first time you opened it. Places not seen for longer than
@@ -5826,7 +5830,9 @@ Open a chest on your private island and close it to remember what you saw. Try
 order and case. A leading minus excludes a word. The total covers saved island chests
 and the Ender Chest and Backpack pages available from Storage previews. It is a sum of
 last observations. Moving an item between containers can leave two sightings until you
-reopen both. These observations never enter net worth.
+reopen both. Storage search, Kits, Clean out and [Net worth](everyday.md#net-worth) use the
+newest sighting of a fingerprint. Stacks without one can still count twice. Co-op changes compare
+totals by item type and name, so a change to the upgrades alone leaves the card quiet.
 
 At home the nearest 16 matches get outlines and distance labels for 60 seconds. Opening
 a match removes its mark. The answer lists the same 16 chests and how many more match.
@@ -5835,13 +5841,18 @@ stay searchable and only the age dims after seven days by default. Use `/sbu fin
 to remove marks or `/sbu find forget all`, twice within 10 seconds, to erase this profile's island chest history.
 [`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
-The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
+The profile tracker keeps up to 256 chests or 524,288 ASCII bytes across both labels.
 It discards the oldest sightings first and mentions the limit once on the next search.
 Each record contains the lower corner, extension axis, free slots, timestamp and totals
-by id and name. Size follows from the axis. No slot layout, lore or item UUID is retained.
+by type, name and color, split by individual copy when known. Size follows from the axis.
+The original label stays readable in older versions. A second label joins by corner and time
+and checks the base record and extra data together. It adds price keys, one-way fingerprints,
+soulbound state and upgrade resale with a missing part count. No slot layout, lore or item UUID is retained.
+An older client ignores those facts. A changed or damaged record falls back to the basic reading
+until you reopen that chest. The double-chest budget test also fills all 54 slots with upgraded copies.
 Only a close, observed removal, explicit reset or acknowledgement changes saved history.
 
-In ChestBookTest a deliberately full double with 54 distinct ids, 64 per stack and
+In the original base-label measurement, a deliberately full double with 54 distinct ids, 64 per stack and
 96-character names including a star took 9,523 bytes including the header. 55 of those
 fit in 523,657 bytes. This is a long-name stress case, not a server maximum. On Windows
 with JDK 25, replacing one record at capacity, setting the label and producing the shared

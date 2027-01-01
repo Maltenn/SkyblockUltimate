@@ -153,7 +153,7 @@ final class StorageStore {
     /** Whether it is known whose pages these are. */
     boolean ready() { return ready; }
 
-    /** Changes with the pages and what they hold, not with their age. */
+    /** Changes with the pages, their contents and new sightings of individual copies. */
     long version() { return version; }
 
     Collection<StoragePage> pages() {
@@ -405,8 +405,14 @@ final class StorageStore {
         if (moved || !old.slots().equals(page.slots())) {
             version++;
             tracker.setLabel(id.key(), StorageCodec.encode(page));
-        }
-        visited(id);
+            visited(id);
+        } else if (old.seenMillis() < page.seenMillis()
+                && page.slots().stream().anyMatch(s -> s.details().flatMap(Details::fingerprint).isPresent())) {
+            // An unchanged page can take a copy back from an older chest sighting.
+            // Preserve the order even for visits a few seconds apart.
+            version++;
+            saveVisits();
+        } else visited(id);
         tell();
         if (moved) {
             var fields = new HashMap<String, Object>(Map.of("kind", id.kind().id, "page", (long) id.number(),

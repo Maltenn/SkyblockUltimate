@@ -210,19 +210,21 @@ class ColorsPageTest {
         open("Chest", 27, 0, piece("REAPER_BOOTS", "Reaper Boots", "a", 0x1B1B1B), piece("REAPER_BOOTS", "Reaper Boots", "b", CRYSTAL),
                 piece("REAPER_BOOTS", "Reaper Boots", "c", CRYSTAL));
         var entries = game.session().values().get(IslandChestStock.STOCK).orElseThrow().chests().getFirst().entries();
-        assertEquals(List.of(new Entry("REAPER_BOOTS", "Reaper Boots", 1, 0x1B1B1B), new Entry("REAPER_BOOTS", "Reaper Boots", 2, CRYSTAL)), entries);
+        assertEquals(List.of(0x1B1B1B, CRYSTAL, CRYSTAL), entries.stream().map(Entry::color).toList());
+        assertEquals(List.of("a", "b", "c").stream().map(StorageStock::fingerprint).toList(),
+                entries.stream().map(e -> e.fingerprint().orElseThrow()).toList());
         look();
-        assertEquals("Reaper Boots ×2", page.rows(0).getFirst().name());
+        assertEquals(List.of("Reaper Boots", "Reaper Boots"), page.rows(0).stream().map(row -> row.name()).toList());
         assertEquals("Island chest · just now", page.rows(0).getFirst().price());
         assertEquals("Outline chest", page.actions(page.rows(0).getFirst().id()).getLast().label());
         warp("hub", 1);
         look();
-        assertEquals(1, page.rows(0).size());
+        assertEquals(2, page.rows(0).size());
 
         var book = new ChestBook();
         var chest = new Chest(at, at.add(1, 0, 0), 51, now, entries);
         book.put(chest);
-        assertEquals(List.of(chest), ChestBook.load(book.label()).chests());
+        assertEquals(List.of(chest), ChestBook.load(book.label(), book.details()).chests());
         // As the versions before wrote it, byte for byte.
         var plain = new Chest(at, at, 26, now, List.of(new Entry("DIAMOND", "Diamond", 5)));
         var bytes = new ByteArrayOutputStream();

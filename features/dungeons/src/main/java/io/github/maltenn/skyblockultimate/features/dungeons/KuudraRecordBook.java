@@ -87,7 +87,7 @@ final class KuudraRecordBook {
                 chest, trend, recent.stream().limit(5).toList());
     }
 
-    private static Long median(LongStream stream) {
+    static Long median(LongStream stream) {
         long[] sorted = stream.sorted().toArray();
         if (sorted.length == 0) return null;
         long a = sorted[(sorted.length - 1) / 2], b = sorted[sorted.length / 2];

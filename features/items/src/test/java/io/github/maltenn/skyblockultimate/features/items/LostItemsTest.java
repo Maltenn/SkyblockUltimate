@@ -355,6 +355,16 @@ class LostItemsTest {
         assertTrue(gone("hyperion").contains("Hyperion · salvaged just now"), gone("hyperion").toString());
     }
 
+    @Test void aCopyInAnIslandChestIsStillThereAfterAWarp() {
+        hold(SWORD);
+        chest(SWORD);
+        hold();
+        wait(60);
+        assertEquals(List.of(), gone("hyperion"));
+        game.warp("miniAway", "hub", "Apple", ONE);
+        assertEquals(List.of(), gone("hyperion"));
+    }
+
     @Test void onlyAChestCanHaveBeenEmptiedByAPartner() {
         chat("You are playing on profile: Apple (Co-op)");
         hold();

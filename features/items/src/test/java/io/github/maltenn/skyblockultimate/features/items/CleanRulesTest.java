@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.CleanRules.Group.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
+import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
@@ -72,6 +74,24 @@ class CleanRulesTest {
     private static Held stack(String id, long count, String... lore) {
         return new Held("all:" + id, id, id, Optional.empty(), item(id, "", 0, false, Map.of(), lore), Optional.empty(), false,
                 List.of(in(null, "", count)));
+    }
+
+    private Held chestSword(double extra, boolean bound) {
+        var entry = new IslandChestStock.Entry("A", "Sword", 1, -1, "A", Optional.of("copy"), bound, new UpgradeValue(extra, 0));
+        var spot = new Spot(in(Kind.CHESTS, "", 1).place(), Kind.CHESTS, "", 1, 1, entry);
+        return new Held("own:copy", "A", "A", entry.fingerprint(), item("A", "", 0, false, Map.of()),
+                Optional.empty(), bound, List.of(spot));
+    }
+
+    @Test void chestSaleIncludesOnlyThisCopiesUpgrades() {
+        firm("A", 2000000);
+        var bare = judge(chestSword(0, false));
+        var upgraded = judge(chestSword(1000000, false));
+        assertTrue(upgraded.coins() > bare.coins() + 900000);
+        is(CHECK, "Upgraded", upgraded);
+        is(KEEP, "Soulbound", judge(chestSword(1000000, true)));
+        coop = true;
+        is(CHECK, "May be a partner's", judge(chestSword(1000000, false)));
     }
 
     private FixedPrices firm(String id, double price) {
@@ -365,7 +385,7 @@ class CleanRulesTest {
         is(CHECK, "A pet: price by its level", judge(bee));
         var chest = new Held("all:TERMINATOR|x", "TERMINATOR", "TERMINATOR", Optional.empty(), item("TERMINATOR", "BOW", 0, false, Map.of()),
                 Optional.empty(), false, List.of(in(Kind.CHESTS, "", 1)));
-        is(CHECK, "Upgrades not known in chests", judge(chest));
+        is(CHECK, "Reopen the chest to check upgrades", judge(chest));
         prices.bazaar("ENCHANTED_COAL", 1_000, 990);
         var coal = new Held("all:C", "ENCHANTED_COAL", "ENCHANTED_COAL", Optional.empty(), item("ENCHANTED_COAL", "", 0, false, Map.of()),
                 Optional.empty(), false, List.of(in(Kind.CHESTS, "", 640)));

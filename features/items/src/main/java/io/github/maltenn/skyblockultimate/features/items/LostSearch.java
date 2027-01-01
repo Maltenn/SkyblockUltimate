@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
+import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Comparator;
@@ -70,6 +71,9 @@ final class LostSearch {
         var seen = new HashMap<String, Long>();
         for (var page : values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of())) {
             for (var entry : page.entries()) entry.fingerprint().ifPresent(id -> seen.merge(id, page.readMillis(), Math::max));
+        }
+        for (var chest : values.get(IslandChestStock.STOCK).map(IslandChestStock::chests).orElse(List.of())) {
+            for (var entry : chest.entries()) entry.fingerprint().ifPresent(id -> seen.merge(id, chest.seenMillis(), Math::max));
         }
         return seen;
     }

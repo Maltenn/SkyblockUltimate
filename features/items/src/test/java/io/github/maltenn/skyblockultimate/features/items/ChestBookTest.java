@@ -8,6 +8,14 @@ import io.github.maltenn.skyblockultimate.api.item.IslandChestStock.Entry;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.util.Map;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -18,6 +26,62 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ChestBookTest {
+    private static SkyblockItem sword(String uuid, int books) {
+        return new SkyblockItem("A", Optional.of(uuid), "Sword", books == 0 ? List.of() : List.of("* Co-op Soulbound *"),
+                1, Optional.empty(), "SWORD", false, Optional.empty(), 0, books, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of());
+    }
+
+    @Test void copiesAndOldReaders() {
+        var a = new Vec3(1, 60, 0);
+        var use = new BlockUsed("minecraft:chest", a.add(1, 0, 0), 1, Optional.of(a));
+        var slots = List.of(new MenuItem(1, "", Optional.of("A"), 1, "Sword", List.of()),
+                new MenuItem(53, "", Optional.of("A"), 1, "Sword", List.of()));
+        var menu = new Menu("storage_chest", "Large Chest", Optional.empty(), 54, slots);
+        var prices = new FixedPrices().bazaar("HOT_POTATO_BOOK", 100, 50);
+        var bare = sword("private-one", 0);
+        var upgraded = sword("private-two", 2);
+        var old = ChestBook.snapshot(use, menu, 1);
+        var unknown = ChestBook.snapshot(use, menu, 2, List.of(upgraded), prices, null);
+        assertEquals(old.entries(), unknown.entries());
+        assertEquals(2, unknown.entries().getFirst().count());
+        var chest = ChestBook.snapshot(use, menu, 3, List.of(bare, upgraded), prices, null);
+        assertEquals(a, chest.min());
+        assertEquals(52, chest.free());
+        assertEquals(2, chest.entries().size());
+        assertEquals(UpgradeValue.NONE, chest.entries().getFirst().upgrades());
+        var second = chest.entries().getLast();
+        assertTrue(second.soulbound());
+        assertEquals(Optional.of(StorageStock.fingerprint("private-two")), second.fingerprint());
+        assertEquals(120, second.upgrades().coins());
+        assertTrue(ChestLook.between(old, chest, id -> 500, id -> true, 0).isEmpty());
+        var book = new ChestBook();
+        book.put(old);
+        var loaded = ChestBook.load(book.label());
+        assertEquals(List.of(old), loaded.chests());
+        loaded.put(chest);
+        var legacy = ChestBook.load(loaded.label());
+        assertEquals(2, legacy.chests().getFirst().entries().size());
+        assertTrue(legacy.chests().getFirst().entries().stream().allMatch(e -> e.fingerprint().isEmpty()));
+        assertEquals(List.of(chest), ChestBook.load(loaded.label(), loaded.details()).chests());
+        assertEquals(legacy.chests(), ChestBook.load(loaded.label(), loaded.details() + "x").chests());
+        assertEquals(List.of(old), ChestBook.load(book.label(), loaded.details()).chests());
+    }
+
+    @Test void upgradedDoublesShareOneBudget() {
+        var book = new ChestBook();
+        for (int i = 0; i < 256; i++) {
+            var chest = mixed(i);
+            var entries = chest.entries().stream().map(e -> new Entry(e.id(), e.name(), 1, -1, e.id(),
+                    Optional.of(StorageStock.fingerprint(e.name() + chest.min())), true, new UpgradeValue(123456.5, 2))).toList();
+            book.put(new Chest(chest.min(), chest.max(), 0, i, entries));
+        }
+        assertTrue(book.label().length() + book.details().length() <= ChestBook.LIMIT);
+        assertTrue(book.chests().getFirst().seenMillis() > 0);
+        assertEquals(255, book.chests().getLast().seenMillis());
+        assertEquals(book.chests(), ChestBook.load(book.label(), book.details()).chests());
+    }
+
     private static Chest mixed(int x) {
         var entries = new ArrayList<Entry>();
         for (int i = 0; i < 54; i++) {
