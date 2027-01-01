@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.TuningOverview.*
 import static io.github.maltenn.skyblockultimate.features.items.TuningReading.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -53,7 +54,7 @@ final class TuningCard {
             return Ui.card(header(values), rows);
         }
         for (Stat stat : ranked(book)) {
-            String points = stat.points().isPresent() ? stat.points().getAsLong() + " points" : "points unknown";
+            String points = stat.points().isPresent() ? stat.points().getAsLong() + " " + Plural.of(stat.points().getAsLong(), "point") : "points unknown";
             rows.add(Ui.row(stat.name(),
                     points + (stat.bonus().isPresent() ? " · " + bonus(book, stat) : "")));
         }

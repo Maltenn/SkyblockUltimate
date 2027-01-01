@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -267,7 +268,7 @@ public final class ChestLoot implements Feature {
         if (card.partsFound() || expanded) parts(values, rows, expanded);
         if (expanded && ever > opened) {
             rows.add(Ui.row("All time", worth(values.get(TOTAL).orElse(0L), card.totalPartial())
-                    + " · " + MiningTab.grouped(ever) + " chests"));
+                    + " · " + MiningTab.grouped(ever) + " " + Plural.of(ever, "chest")));
         }
         return Ui.card(Ui.header("Chest loot"), rows);
     }

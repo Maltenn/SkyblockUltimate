@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -34,14 +35,14 @@ record BestiaryCard(Family family, OptionalDouble rate) {
             return Ui.card(Ui.header(family.name(), Ui.chip("Max", Tone.SUCCESS)), rows);
         }
         var left = family.leftToNext();
-        left.ifPresent(n -> rows.add(Ui.row("To tier " + (tier + 1), mark + number(n) + " kills")));
+        left.ifPresent(n -> rows.add(Ui.row("To tier " + (tier + 1), mark + number(n) + " " + Plural.of(n, "kill"))));
         family.nextShare().ifPresent(v -> rows.add(Ui.meter((float) v)));
         rate.ifPresent(r -> {
             left.ifPresent(n -> rows.add(Ui.row("Tier " + (tier + 1) + " in", mark + eta(n, r))));
             rows.add(Ui.row("Kills/h", mark + number(Math.round(r))));
         });
         var max = family.leftToMax();
-        rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " kills" : "open /bestiary once"));
+        rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " " + Plural.of(max.getAsLong(), "kill") : "open /bestiary once"));
         return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier, Tone.NEUTRAL)), rows);
     }
 }

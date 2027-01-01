@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.*;
@@ -20,7 +21,7 @@ final class ContestPrep {
         if (values.get(SkyblockValues.GUEST).orElse(false)) return "";
         var missing = new ArrayList<String>();
         if (values.get(VacuumTracker.READY).orElse(false)) {
-            values.get(VacuumTracker.PESTS).ifPresent(n -> missing.add("Hand in " + Math.min(n, VacuumBag.LIMIT) + " pests"));
+            values.get(VacuumTracker.PESTS).ifPresent(n -> missing.add("Hand in " + Math.min(n, VacuumBag.LIMIT) + " " + Plural.of(n, "pest")));
         }
         var materials = crops.stream().map(SprayTable::materialForCrop).flatMap(Optional::stream).distinct().toList();
         if (!materials.isEmpty() && inventory != null && unsprayed(values, spray, materials)

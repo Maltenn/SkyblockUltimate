@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.DianaCrownCard.compact;
 
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
@@ -149,8 +150,8 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
 
     String summary() {
         var text = new StringJoiner(" · ").add("Diana " + chosen.year());
-        if (chosen.burrows() > 0) text.add(count(chosen.burrows()) + " burrows");
-        if (chosen.creatures() > 0) text.add(count(chosen.creatures()) + " mobs");
+        if (chosen.burrows() > 0) text.add(count(chosen.burrows()) + " " + Plural.of(chosen.burrows(), "burrow"));
+        if (chosen.creatures() > 0) text.add(count(chosen.creatures()) + " " + Plural.of(chosen.creatures(), "mob"));
         chosen.then().ifPresent(w -> text.add("Back then " + money(w.profit(), w.valuation())));
         chosen.today().ifPresent(v -> text.add("Today " + money(v, today)));
         chosen.perHour().ifPresent(v -> text.add(money(v, today) + "/h"));

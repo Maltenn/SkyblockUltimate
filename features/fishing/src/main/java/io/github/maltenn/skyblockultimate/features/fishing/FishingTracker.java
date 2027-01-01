@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -359,7 +360,8 @@ public final class FishingTracker implements Feature {
                         missed > 0 ? Tone.WARNING : Tone.NEUTRAL));
             });
         }
-        rows.add(Ui.row("Since last rare", values.get(SINCE_RARE).orElse(0L) + " catches"));
+        rows.add(Ui.row("Since last rare", values.get(SINCE_RARE).orElse(0L) + " "
+                + Plural.of(values.get(SINCE_RARE).orElse(0L), "catch", "catches")));
         values.get(LAST_RARE).ifPresent(r -> rows.add(Ui.row("Last rare", r)));
         values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy Fish", values.get(TROPHY_TOTAL).orElse(0L)
                 + " \u00B7 last " + VolcanoCard.tierWords(t))));

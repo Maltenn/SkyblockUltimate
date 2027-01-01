@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -367,7 +368,7 @@ public final class SeaCreatureSpecies implements Feature {
         rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
-            rows.add(Ui.row("Longest without", text + " catches"));
+            rows.add(Ui.row("Longest without", text + " " + Plural.of(gap, "catch", "catches")));
         });
         values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> {
             // A Double Hook is one catch that counts twice in the total.

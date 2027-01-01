@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,7 +125,7 @@ final class RabbitFold {
         }
 
         String summary() {
-            String text = "Hitman · " + eggs + " eggs";
+            String text = "Hitman · " + eggs + " " + Plural.of(eggs, "egg");
             if (fresh > 0) text += " · " + fresh + " new: " + String.join(", ", names) + (fresh > names.size() ? ", …" : "");
             if (chocolate.signum() > 0) text += " · +" + PayoutFold.amount(chocolate) + " chocolate";
             if (!notes.isEmpty()) text += " · " + String.join(" · ", notes);

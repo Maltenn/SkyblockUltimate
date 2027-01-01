@@ -7,6 +7,7 @@ import static io.github.maltenn.skyblockultimate.features.foraging.AttributeEntr
 import static io.github.maltenn.skyblockultimate.features.foraging.WoodCard.number;
 
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -35,7 +36,8 @@ final class AttributeCard {
             if (plan.shardsToMax() > 0) {
                 String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
-                lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " shards"));
+                lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " "
+                        + Plural.of(plan.shardsToMax(), "shard")));
             }
             if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + (plan.coming() == 1 ? " level" : " levels"), Tone.SUCCESS));

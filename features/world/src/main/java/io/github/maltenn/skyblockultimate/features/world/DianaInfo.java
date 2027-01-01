@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -242,7 +243,7 @@ public final class DianaInfo implements Feature {
             case PHASE_STARTED -> {
                 triggers.fire(START, Map.of("kind", f.kind(), "name", f.name(), "phase", "hits",
                         "hits", f.hits, "number", f.number));
-                notice(ALERT_PHASE, f.name() + ": " + f.hits + " hits", false);
+                notice(ALERT_PHASE, f.name() + ": " + f.hits + " " + Plural.of(f.hits, "hit"), false);
             }
             case PHASE_ENDED -> {
                 triggers.fire(END, Map.of("kind", f.kind(), "phase", "fight", "seconds", (now - f.started) / 1000));
@@ -326,7 +327,7 @@ public final class DianaInfo implements Feature {
         var parts = new ArrayList<String>(2);
         if (f.phase == Phase.HITS) {
             if (f.number > 1) parts.add("Phase " + f.number);
-            parts.add(f.hits + " hits");
+            parts.add(f.hits + " " + Plural.of(f.hits, "hit"));
         } else if (f.phase == Phase.QUESTION) parts.add("Question");
         String countdown = freeze.label(f.id, now);
         if (parts.size() < 2 && !countdown.isEmpty()) parts.add(countdown);
@@ -371,7 +372,7 @@ public final class DianaInfo implements Feature {
         String state = reader.get(PHASE).orElse("fight");
         long left = reader.get(HITS).orElse(0L);
         String chip = switch (state) {
-            case "hits" -> left + " hits";
+            case "hits" -> left + " " + Plural.of(left, "hit");
             case "question" -> "Question";
             default -> reader.get(FROZEN_SECONDS).map(n -> "Frozen " + n + "s").orElse("Fight");
         };

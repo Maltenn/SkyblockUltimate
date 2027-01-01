@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -199,7 +200,7 @@ public final class RiftCrux implements Feature {
         Tone tone = count == finished ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         here().filter(k -> !k.maxed()).ifPresent(k ->
-                rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " kills left")));
+                rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " " + Plural.of(CruxBook.left(k), "kill") + " left")));
         if (book.synced() >= 0 && clock.millis() - book.synced() >= 86_400_000)
             rows.add(Ui.hint("Read " + (clock.millis() - book.synced()) / 3_600_000 + "h ago"));
         if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50 kills"));

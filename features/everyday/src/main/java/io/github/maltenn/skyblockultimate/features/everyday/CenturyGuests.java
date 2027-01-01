@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.CenturyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -233,8 +234,8 @@ public final class CenturyGuests implements Feature {
         int most = more ? 13 : view.missing().isEmpty() ? 2 : 1;
         var rows = new ArrayList<Element>();
         for (var guest : view.guests().subList(0, Math.min(most, view.guests().size()))) {
-            rows.add(party ? Ui.row(guest.group(), guest.name() + " · " + guest.blocks() + " blocks", Tone.SUCCESS)
-                    : Ui.row(guest.name(), guest.blocks() + " blocks", Tone.SUCCESS));
+            rows.add(party ? Ui.row(guest.group(), guest.name() + " · " + guest.blocks() + " " + Plural.of(guest.blocks(), "block"), Tone.SUCCESS)
+                    : Ui.row(guest.name(), guest.blocks() + " " + Plural.of(guest.blocks(), "block"), Tone.SUCCESS));
         }
         if (party) {
             var lines = FruitBook.lines(view.missing(), 28, more ? 6 : 2).stream().map(Ui::line).toList();

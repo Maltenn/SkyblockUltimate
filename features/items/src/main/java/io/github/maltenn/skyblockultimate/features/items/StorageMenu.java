@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
@@ -442,7 +443,7 @@ final class StorageMenu implements ClientMenus.Model {
             everyPage();
         } else {
             about(List.of("§7" + StoragePanel.pages(store.pages().size()) + " · "
-                    + store.free() + " slots free"));
+                    + store.free() + " " + Plural.of(store.free(), "slot") + " free"));
         }
     }
 

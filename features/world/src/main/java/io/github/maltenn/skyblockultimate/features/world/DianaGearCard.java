@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.features.world.DianaGearRead.Piece;
 import java.math.BigDecimal;
@@ -78,7 +79,7 @@ record DianaGearCard(String name, String detail) {
         if (p.mf() != null && p.mf() > 0) rows.add(Ui.row("Magic Find", "+" + number(p.mf())));
         if (p.tracking() != null && p.tracking() > 0)
             rows.add(Ui.row("Tracking", "+" + number(p.tracking())));
-        if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " burrows"));
+        if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " " + Plural.of(p.chain(), "burrow")));
         if (p.mythos()) {
             if (p.level() > 0) rows.add(Ui.row("Unearthed", p.level() + "/8"));
             rows.add(Ui.hint("2× armor stats in the Hub"));

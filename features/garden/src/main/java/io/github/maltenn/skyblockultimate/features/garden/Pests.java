@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -64,7 +65,7 @@ public final class Pests implements Feature {
             long threshold = settings.get(ALERT_AT);
             if (threshold > 0 && lastAlive >= 0 && lastAlive < threshold && count >= threshold) {
                 String loss = loss(values);
-                alerts.notice(GardenHud.PEST_ICON, count + " pests" + (loss.isEmpty() ? "!" : loss), 2);
+                alerts.notice(GardenHud.PEST_ICON, count + " " + Plural.of(count, "pest") + (loss.isEmpty() ? "!" : loss), 2);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(Id.of("garden.pests"), Map.of("alive", count, "plots", w.value("Plots").orElse("")));
             }

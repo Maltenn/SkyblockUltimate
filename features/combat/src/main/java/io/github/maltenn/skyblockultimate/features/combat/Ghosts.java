@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -364,7 +365,7 @@ public final class Ghosts implements Feature {
         boolean xp = values.get(SOURCE).orElse("").equals("xp");
         rows.add(Ui.row("Kills", (xp ? "~" : "") + number(values.get(KILLS).orElse(0L))
                 + hourly(values.get(KPH).orElse(0.0), false)));
-        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills"));
+        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " " + Plural.of(values.get(SINCE).orElse(0L), "kill")));
         values.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops", d)));
         rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L))
                 + hourly(values.get(CPH).orElse(0L), true)));

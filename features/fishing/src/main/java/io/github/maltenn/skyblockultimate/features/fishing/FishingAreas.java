@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -239,7 +240,7 @@ public final class FishingAreas implements Feature {
         }
         for (String key : candidates) {
             if (book.dry(key, factor) && warned.add(current.key() + "." + key)) {
-                alerts.asked(current.name() + " · " + book.since(key) + " catches without "
+                alerts.asked(current.name() + " · " + book.since(key) + " " + Plural.of(book.since(key), "catch", "catches") + " without "
                         + SeaCreatureCatalog.byKey(key).orElseThrow().name(), 3);
             }
         }

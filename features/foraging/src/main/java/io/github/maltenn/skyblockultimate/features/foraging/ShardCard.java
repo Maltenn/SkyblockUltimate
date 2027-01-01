@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -89,8 +90,8 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         var coins = reader.get(COINS);
         var all = reader.get(HUNT_COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = Ui.value(all.isPresent() ? WoodCard.number(all.get()) + partial + " coins" : count + " shards");
-        lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
+        Element trailing = Ui.value(all.isPresent() ? WoodCard.number(all.get()) + partial + " coins" : count + " " + Plural.of(reader.get(SESSION).orElse(0L), "shard"));
+        lines.add(Ui.row("This session", count + " " + Plural.of(reader.get(SESSION).orElse(0L), "shard") + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;
         // The HUD retains its draw list. While accented, also rebuild on the next sidebar time change.

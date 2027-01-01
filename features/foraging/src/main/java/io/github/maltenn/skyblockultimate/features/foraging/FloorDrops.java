@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -214,7 +215,7 @@ public final class FloorDrops implements Feature {
         if (!settings.get(PLACES)) return "Turn on \"Lead to places to look at\" first";
         tour.start(clock.millis());
         guide();
-        return tour.left() + " places to look at · /sbu drops stop";
+        return tour.left() + " " + Plural.of(tour.left(), "place") + " to look at · /sbu drops stop";
     }
 
     /** Another visit: the places are open again, and nobody asked for them yet. */
