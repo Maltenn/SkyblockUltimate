@@ -1940,3 +1940,6 @@ own 15 leather_chestplate #POWER_WITHER_CHESTPLATE {"color":"255:0:0"}: §6Necro
 | §6§lLEGENDARY DUNGEON CHESTPLATE
 own 16 bow #SPIRIT_BOW {"baseStatBoostPercentage":50,"item_tier":7}: §5Spirit Shortbow
 | §5§lEPIC DUNGEON BOW
+
+== level-foods | Tasks ➜ Consumables | rec
+== level-ways | Ways to Level Up | rec
