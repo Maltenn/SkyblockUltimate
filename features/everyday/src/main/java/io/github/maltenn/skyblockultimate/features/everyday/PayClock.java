@@ -43,6 +43,9 @@ final class PayClock {
         private Object pose = "";
     }
 
+    private static final List<PayActivity> MINING_AREAS =
+            List.of(PayActivity.DWARVEN, PayActivity.TUNNELS, PayActivity.HOLLOWS);
+
     private final Trackers trackers;
     private final Values values;
     private final PlayerPosition player;
@@ -55,7 +58,7 @@ final class PayClock {
         this.player = player;
     }
 
-    /** The player mined a block: in the Tunnels that is the work itself, whether or not the ore has a counter. */
+    /** A block marks time even when it pays nothing. */
     void mined() {
         mined = true;
     }
@@ -76,7 +79,16 @@ final class PayClock {
         for (PayActivity activity : PayActivity.values()) {
             for (var feed : activity.feeds) read(memory, feed, activity, coins);
         }
-        var mining = island.equals("crystal_hollows") ? PayActivity.HOLLOWS : PayActivity.TUNNELS;
+        var mining = switch (island) {
+            case "crystal_hollows" -> PayActivity.HOLLOWS;
+            case "glacite_mineshafts" -> PayActivity.TUNNELS;
+            case "dwarven_mines" -> switch (values.get(SkyblockValues.AREA).orElse("")) {
+                case "Glacite Tunnels", "Great Glacite Lake", "Dwarven Base Camp", "Fossil Research Center" ->
+                        PayActivity.TUNNELS;
+                default -> PayActivity.DWARVEN;
+            };
+            default -> null;
+        };
         for (var feed : PayActivity.MINING) read(memory, feed, mining, coins);
         // What was counted before we looked for the first time, or while the player has the counters paused, is no news.
         if (first || trackers.paused()) {
@@ -92,8 +104,8 @@ final class PayClock {
         if (came) memory.arrived = memory.played;
 
         PayActivity.at(island, recent(memory, PayActivity.FISHING)).ifPresent(here -> coins.putIfAbsent(here, 0.0));
-        if (digging && island.equals("dwarven_mines") && values.get(SkyblockValues.AREA).orElse("").contains("Glacite")) {
-            coins.putIfAbsent(PayActivity.TUNNELS, 0.0);
+        if (digging && island.equals("dwarven_mines")) {
+            coins.putIfAbsent(mining, 0.0);
         }
         if (coins.isEmpty()) return false;
         double other = memory.marks.entrySet().stream().filter(e -> !coins.containsKey(e.getKey()))
@@ -101,6 +113,14 @@ final class PayClock {
         var day = new PayDays.Day(LocalDate.ofInstant(now, ZoneId.systemDefault()), Election.Term.at(now).year());
         coins.forEach((activity, gained) -> {
             double seconds = since(memory, activity, other);
+            // A short trip through another mining area must not lengthen both rows.
+            if (MINING_AREAS.contains(activity)) {
+                for (var area : MINING_AREAS) {
+                    if (area != activity && !coins.containsKey(area)) {
+                        seconds = Math.min(seconds, memory.played - memory.marks.getOrDefault(area, 0.0));
+                    }
+                }
+            }
             memory.marks.put(activity, memory.played);
             if (gained == 0 && seconds == 0) return;
             memory.days.add(day, activity, gained, seconds);
@@ -134,7 +154,7 @@ final class PayClock {
         boolean sign = gained != 0;
         // Every counter is read, so that none keeps an old number.
         for (String counter : feed.signs()) sign |= change(memory, feed.tracker(), counter) != 0;
-        if (sign) coins.merge(activity, gained, Double::sum);
+        if (sign && activity != null) coins.merge(activity, gained, Double::sum);
     }
 
     private double change(Memory memory, String tracker, String counter) {

@@ -78,6 +78,7 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
         tracker.add("loot", loot);
         tracker.add("scrap_cost", scrapCost);
         tracker.add("coins", profit());
+        if (powderCoins > 0) tracker.add("powder_coins", powderCoins);
         tracker.add("dust_coins", dustCoins);
         if (missingCost) tracker.add("unpriced.Suspicious Scrap", 1);
         if (missingDust) tracker.add("unpriced.Fossil Essence", dig.dust());

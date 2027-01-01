@@ -33,10 +33,16 @@ enum PayActivity {
     FORAGING("Foraging", "minecraft:oak_log", 3, "before costs", "Wood and Tree Gifts",
             feed("foraging_wood", "coins", "logs"), feed("foraging.tree_gifts", "coins", "gifts")),
     HUNTING("Hunting", "minecraft:lead", 5, "before costs", "Shards you found", feed("foraging_shards", "coins", "all")),
+    DWARVEN("Dwarven Mines", "minecraft:prismarine", 5, "before costs",
+            "Ores, gemstones, chests and Dark Monoliths. Excludes commissions and powder",
+            feed("mining_monolith", "coins")),
     HOLLOWS("Crystal Hollows", "minecraft:amethyst_shard", 5, "after run items",
-            "Gemstones, treasure chests and Nucleus runs. Other ores are not counted"),
+            "Ores, gemstones, chests and Nucleus runs. Excludes commissions and powder",
+            feed("mining_nucleus_profit", "coins", "runs")),
     TUNNELS("Glacite Tunnels", "minecraft:blue_ice", 5, "after corpse keys and scrap",
-            "Gemstones, corpses and fossils, Mineshafts too. Other ores are not counted"),
+            "Ores, gemstones, chests, corpses and fossils. Excludes commissions and powder",
+            new Feed("mining_corpse", "coins", "powder_coins", List.of()),
+            new Feed("mining_fossil_profit", "coins", "powder_coins", List.of("excavations"))),
     DIANA("Diana", "minecraft:golden_shovel", 5, "before costs", "Burrows and creatures", feed("diana_loot", "value", "events"));
 
     /**
@@ -46,9 +52,8 @@ enum PayActivity {
     record Feed(String tracker, String coins, String costs, List<String> signs) {}
 
     /** Mining's counters do not say where: the island of the moment does. */
-    static final List<Feed> MINING = List.of(feed("mining_gem", "coins"), feed("mining_chest_loot", "coins", "chests"),
-            feed("mining_corpse", "coins"), feed("mining_fossil_profit", "coins", "excavations"),
-            feed("mining_nucleus_profit", "coins", "runs"));
+    static final List<Feed> MINING = List.of(feed("mining_ore", "coins", "units"),
+            feed("mining_gem", "coins"), feed("mining_chest_loot", "coins", "chests"));
 
     /** The longest gap in minutes that still is one stretch of it. */
     final int gap;
@@ -83,7 +88,7 @@ enum PayActivity {
 
     /** Every activity a tracker counts for. */
     static List<PayActivity> with(String tracker) {
-        if (MINING.stream().anyMatch(feed -> feed.tracker().equals(tracker))) return List.of(HOLLOWS, TUNNELS);
+        if (MINING.stream().anyMatch(feed -> feed.tracker().equals(tracker))) return List.of(DWARVEN, HOLLOWS, TUNNELS);
         return Stream.of(values()).filter(a -> a.feeds.stream().anyMatch(feed -> feed.tracker().equals(tracker))).toList();
     }
 

@@ -74,6 +74,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder, places where a corpse can lie and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
+| `mining.ore_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Ore earnings](#ore-earnings) in /sbu earned |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. The card counts down and ends with Ready; `ready_alert` adds a small line without a sound (off by default) |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, time left. An event that already runs when you join, or that you warp into, is read from the tab list (`Mining Event: …`, `Ends in: …`, needs the Event widget), without an alert. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
@@ -851,6 +852,33 @@ character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder
 HotM XP formats, and Resourceful wording and position before or after the header.
 List unresolved names from the **no price** entries to check `idForName` and confirm Bazaar
 coverage for all three keys.
+
+## Ore earnings
+
+**Ore earnings** feeds [Earnings](everyday.md#earnings) quietly. The `mining_ore` tracker counts
+raw units per ore, total `units` and `coins`. Widgets and rules can read `mining.ore_coins`,
+`mining.ore_coins_per_hour` and `mining.ore_top` (the ore worth the most this session).
+
+Mithril, Titanium, Glacite, Tungsten, Umber, Hard Stone, gold, iron, coal, cobblestone, emerald,
+ice, diamond, lapis, redstone, quartz and obsidian count. Gemstones keep their own counter.
+An enchanted item represents 160 units, or 576 for Hard Stone. The next craft uses the same
+factor again, including 576 enchanted Hard Stone for Concentrated Stone. Forge results are claims.
+Ratios follow the bundled recipes. The main sack names come from the January 1 recording notes.
+
+**Ore price source** defaults to Automatic. NPC profiles use the raw NPC price. Otherwise it takes
+the best of NPC, instant sell and the enchanted instant sell price per raw unit. Sell order uses
+enchanted offers when available, with the NPC floor. A missing price leaves the units in place.
+A later price change affects only new gains.
+
+- A matching block break opens a two-second inventory window. The first inventory after travel is
+  the baseline. Items that leave and come back or move to sacks can be matched for 65 seconds.
+- The sack summary's time window must fit this visit. Deposits, withdrawals and compacted items
+  in one summary are netted in raw units. An exact inventory pickup later identified as a withdrawal
+  is corrected at its original price.
+- Corpse, chest, excavation and Nucleus rewards stay with their own trackers. Summaries spanning
+  a menu or the five seconds after it are skipped to avoid purchases and claims. This can miss
+  real mining beside a claim. Mining Spread into another ore and truncated hovers can also leave
+  the estimate low.
 
 ## Gemstone profit (#348)
 

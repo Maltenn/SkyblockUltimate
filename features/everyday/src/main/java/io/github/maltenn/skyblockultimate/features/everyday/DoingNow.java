@@ -64,8 +64,8 @@ public final class DoingNow implements Feature, ModCommands.Command {
 
     /** The counters of {@link Earnings#SOURCES}, by name, that belong to each. */
     private static final Map<Activity, List<String>> EARN = new EnumMap<>(Map.of(
-            Activity.COMMISSIONS, List.of("Gemstones", "Treasure chests", "Corpses", "Fossils", "Crystal Nucleus", "Dark Monoliths"),
-            Activity.MINING, List.of("Gemstones", "Treasure chests", "Corpses", "Fossils", "Crystal Nucleus", "Dark Monoliths"),
+            Activity.COMMISSIONS, List.of("Ores", "Gemstones", "Treasure chests", "Corpses", "Fossils", "Crystal Nucleus", "Dark Monoliths"),
+            Activity.MINING, List.of("Ores", "Gemstones", "Treasure chests", "Corpses", "Fossils", "Crystal Nucleus", "Dark Monoliths"),
             Activity.TREES, List.of("Wood", "Tree Gifts"),
             Activity.CRITTERS, List.of("Shards"),
             Activity.FARMING, List.of("Crops", "Pests", "Visitors"),
