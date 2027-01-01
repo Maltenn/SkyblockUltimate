@@ -1,7 +1,7 @@
 # What to do at each event
 
 > **Topic:** every SkyBlock event, when it runs and what is worth doing there · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 1 to 4) · Own guides: [mayors](mayors.md), [Diana](diana.md), [Hoppity's Hunt](hoppity.md), [Jacob's contests](jacobs-contests.md), [fishing](fishing.md), [foraging](foraging.md), [SkyBlock Level](skyblock-level.md)
-> **Checked:** 2026-12-31 (dates and ballot) · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
+> **Checked:** 2027-01-01 (dates and mayor) · **Current as of:** **0.28** (2026-12-08, Harvest Feast cooks moved). Before it the 2026-12-07 patch (Scorpius gone), **0.27.3** (2026-11-17, candy and gift drops) and **0.27.2** (2026-10-06, Mining Fiesta). The 2026-12-15 fixes name no event.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2026-10-14](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_14) (858918), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
@@ -20,11 +20,11 @@
 
 1. **A SkyBlock year is 5 days and 4 hours.** So a yearly event comes back at the same distance, four hours later in the day.
 2. **Never miss the New Year Cake.** It is free, takes a minute, and that year's cake is never given out again.
-3. **Next:** Hoppity's Hunt runs until 01-01 00:55 UTC, then the Traveling Zoo comes for an hour (Elephant). The **Spooky Festival** is on 01-03 03:35 (one hour, up to 225 SkyBlock XP in all), Season of Jerry on 01-04 19:15 and the New Year Cake at 20:55.
-4. **The Grand Feast ends on 12-31 23:15 UTC,** with Finnegan's term as minister. Until then farm the four crops in season for Seasoning and Kernels. The normal Harvest Feast lasts 31 hours; the next starts on 01-02 07:55.
-5. **Until 31 December only:** Jerry's Workshop is open all day, Einary sells the gift talismans, and Generow pays for gifting. After that the Workshop opens once a SkyBlock year, next on 01-04 11:35 UTC.
+3. **Next:** Harvest Feast from 01-02 07:55 UTC (31 hours), then the **Spooky Festival** on 01-03 03:35 (one hour, up to 225 SkyBlock XP in all), the Traveling Zoo on 01-03 14:55 (Giraffe), Season of Jerry on 01-04 19:15 and the New Year Cake at 20:55.
+4. **The Grand Feast is over** since 12-31 23:15 UTC, with Finnegan's term as minister. Seasoning comes back with the normal Harvest Feast above; Kernels only when Finnegan does.
+5. **Real December is over:** Jerry's Workshop is closed again, and the gift talismans and Generow are gone until December 2027. The Workshop now opens once a SkyBlock year, next on 01-04 11:35 UTC for 10 hours and 20 minutes.
 6. **Year of the Witch** gives 105 SkyBlock XP but comes only every 62 days. The next starts on **4 January 2027**.
-7. **The rest depends on the mayor.** Voting runs until 12-31 23:15 UTC: Diaz leads, Diana does not stand ([mayors](mayors.md#the-ballot-of-year-534)). So no burrows in the next term, and the Grand Feast ends with this one.
+7. **The rest depends on the mayor.** To 01-06 03:15 UTC it is **Diaz** with Stonks Auctions, and Marina as minister without her Fishing Festival ([mayors](mayors.md#the-ballot-of-year-534)). So no burrows, no sharks, no Carnival and no Fiesta in this term. Voting opens on 01-02 06:15.
 8. **Skip without regret:** the Traveling Zoo when you do not want its Legendary pet, and the Dark Auction below a few million coins.
 
 ## The next dates (UTC) *(ours)*
@@ -62,12 +62,12 @@ Year 535 began on 12-30 17:55. The [Year of the Seal](#seal) is over; the **[Yea
 
 | Legendary at | Pet | Coins | Items | Skill it levels with |
 | --- | --- | --- | --- | --- |
-| 2027-01-01 00:55 | Elephant | 15M | 512 Enchanted Dark Oak Log | Farming |
 | 2027-01-03 14:55 | Giraffe | 10M | 512 Enchanted Acacia Log | Foraging |
 | 2027-01-06 04:55 | Blue Whale | 10M | 8 Enchanted Cooked Cod | Fishing |
 | 2027-01-08 18:55 | Tiger | 15M | 1,024 Enchanted Raw Chicken | Combat |
 | 2027-01-11 08:55 | Lion | 15M | 1,024 Enchanted Raw Beef | Foraging |
 | 2027-01-13 22:55 | Monkey | 18M | 512 Enchanted Jungle Log | Foraging |
+| 2027-01-16 12:55 | Elephant | 15M | 512 Enchanted Dark Oak Log | Farming |
 
 Each one returns after three years (15.5 days). Lower rarities cost 10,000 (Common), 25,000, 100,000 and 1M coins (Epic) plus fewer items.
 **Compare with the Auction House first,** and buy the items before he comes. As an Abiphone contact (64 Silent Pearls) Oringo tells you the three pets one hour early.
@@ -164,10 +164,10 @@ Red Gifts give North Stars half of the time (1 to 5), Green 30% (1 to 3), White 
 
 **North Stars** go to **Einary** (-16 76 63):
 
-- **In December only:** the gift talismans for 20, 40, 60, 100 and 200 (420 in all, plus a Golden Gift for the last). Buy the next one before the 31st.
+- **In real December only** (over until December 2027): the gift talismans for 20, 40, 60, 100 and 200 (420 in all, plus a Golden Gift for the last). Buy the next one before the 31st.
 - All winter: Legendary Reindeer Pet 60, Snow Cloak, Belt, Gloves and Necklace 10 each, Looting VI 25, Scavenger IV 10. Later the Ice and Snow Minion XII (300 and 500, with coins and ice).
 
-**In December also: Generow** (-10 76 93) pays for gifts to *different* players: 25 levels, from 10 to 600 players, once per account.
+**In real December also: Generow** (-10 76 93) pays for gifts to *different* players: 25 levels, from 10 to 600 players, once per account.
 Hold a gift and look at the mark over each head: green is somebody new. Level 20 (350 players) gives Einary's Red Hoodie, which is worth an [Abiphone contact](abiphone-contacts.md).
 
 ## Year of the Seal, Witch and Pig

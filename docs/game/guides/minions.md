@@ -26,7 +26,7 @@ You craft it from that item (80 for Tier I, with the first collection tier), and
 6. **Then the island-wide boosts:** the matching crystal, a Beacon, a Postcard, the right pet.
 7. **Leave Flycatchers, Infusions and Free Wills for last.** They cost millions per minion and take years to pay back on an ordinary one.
 8. **Best sellers on 2026-12-24:** Tropical Fish, Squid, Spruce, Ghast and Pufferfish. The fish are two weeks old, so check the price the day you buy.
-9. **Sellers that come and go:** Lukas, with the Tier XII stones for Clay and Cod, is gone until 2027-02-25. Until the end of December, and in every Late Winter, Einary sells Snow XII and Ice XII. See [Tier XII](#tier-xii).
+9. **Sellers that come and go:** Lukas, with the Tier XII stones for Clay and Cod, is gone until 2027-02-25. In every Late Winter (next 2027-01-04 11:35 UTC), and in all of real December, Einary sells Snow XII and Ice XII. See [Tier XII](#tier-xii).
 
 ## How a minion works
 

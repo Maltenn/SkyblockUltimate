@@ -1,7 +1,7 @@
 # How to do the Dead Man's Hunt
 
 > **Topic:** the community riddles of the Dead Man's Journal: how to start, the six solved steps, what to buy, what players know about step 7 · **Area file:** [mining.md](../mining.md) (Glacite Tunnels section) · Related: [glacite-tunnels.md](glacite-tunnels.md) (getting there, corpses), [diana.md](diana.md) (Griffin Feathers), [cookies-bits-potions.md](cookies-bits-potions.md) (God Potion, cookie), [events-calendar.md](events-calendar.md) (Spooky Festival)
-> **Checked:** 2026-12-31 (hunt state; the rest 12-29) · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15; hunt state of 2026-12-31 07:50 UTC, **6 of 14 riddles solved**
+> **Checked:** 2027-01-01 (hunt state; the rest 12-29) · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15; hunt state of 2027-01-01 07:50 UTC, **6 of 14 riddles solved**
 > **Fact-checked:** 2026-12-29 by a second reader against the wiki pages, the archive, the forum guide and live prices
 > **Sources:**
 > - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Dead_Man's_Hunt) (MCW): Dead Man's Hunt 906774 (and its older versions 906628 to 906730), /Progress 906626, Dead Man's Journal/UI 906653, Dead Man's Chestplate 880605, Great Glacite Lake 870211, Eternal Crystal 903649, Frozen Corpses 901131, Feather Talisman 881173, Arachne's Calling 891561, Griffin Feather 899001, Spirit Leap 883847, Spirit Potion 893663, God Potion 898897, Booster Cookie 880088, Milk Bucket 893101, Fear Mongerer 904165, Scorpius vs. the People 905419, Scorpius' Ex-Lawyer 894395, Minister Election 903333, Rusty 897162, Potions 890615, Green Candy 898426, [0.27.2 notes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) 864524
@@ -92,7 +92,7 @@ The wiki says that effects which *together* spell the word also count, but names
 
 ## Riddle 7 and later
 
-- **Riddle 7** says that only the departed may see another one pass. No solution was known on 2026-12-31 at 07:50 UTC. One reading is that you must be dead or a ghost while something else dies; that is a guess.
+- **Riddle 7** says that only the departed may see another one pass. No solution was known on 2027-01-01 at 07:50 UTC. One reading is that you must be dead or a ghost while something else dies; that is a guess.
 - **Tried without success** *(one player, forum guide, 2026-12-29)*: drowning in the lake with Sorrow, Ghostly or Spirit Boots, with the Spirit Potion and Spirit Pet active; ghost shards
   before and after dying from Cold there. That player suspects that it takes two people, or that a Frozen Corpse has to be opened first.
 - **Riddles 8 to 14** are gray in the Journal. It has two rows of seven.

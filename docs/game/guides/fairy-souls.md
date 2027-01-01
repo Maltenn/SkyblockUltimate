@@ -51,7 +51,7 @@ The lists add up to 278. With 8 dungeon, 5 fishing, 2 Garden, 1 placeable and 1 
 | Critter Safari (Galatea) | 4 | Hunting XV and a Safari Ticket | a ticket is one visit; leave and you cannot come back in |
 | Backwater Bayou | 5 | the Ship, see [fishing-outpost-chapters.md](fishing-outpost-chapters.md) | |
 | Lotus Atoll | 6 | Fishing X and Researcher Gilbert on the Ship | |
-| Jerry's Workshop | 5 | open in Late Winter and all of real December | go now if it is December |
+| Jerry's Workshop | 5 | open in Late Winter and all of real December | next on 2027-01-04 11:35 UTC, for 10 hours |
 | The Rift | 1 | SkyBlock Level 12, then Stillgore Château | |
 | Dungeon rooms | 8 | Catacombs access | |
 | Fishing | 5 | 3 anywhere with treasure, 2 in a Fairy Grotto | |

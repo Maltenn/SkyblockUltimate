@@ -21,7 +21,7 @@ They pay in SkyBlock XP and accessories. Do the Harp and the races first; they n
    90% is needed for full marks since August 2025, not 100%.
 3. **Get all 11 songs to 90%** for 26 Intelligence, 140 SkyBlock XP and **Melody's Hair**, an Epic accessory.
 4. **Run the four races that give accessories:** Dungeon Hub (Cheetah Talisman), End (Pig's Foot), Woods (Wolf Paw) and, in winter,
-   Chicken (Frozen Chicken; Jerry's Workshop is open all December).
+   Chicken (Frozen Chicken; Jerry's Workshop opens next on 2027-01-04 11:35 UTC).
 5. **Go to the Dojo with Combat XXII.** Master Tao's White Belt needs 0 points and gives 20 SkyBlock XP, so collect it even if you never take a test.
 6. **Black Belt needs 7,000 points over seven tests.** That is an average of 1,000, and points above 1,000 count. Push Mastery far
    over 1,000 to pay for your worst test.

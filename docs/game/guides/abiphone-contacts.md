@@ -27,7 +27,7 @@
 | Step | Who | Contacts |
 | --- | --- | --- |
 | 1. One walk in the Hub | Alda, Taylor, Elizabeth, Clerk Seraphine, Plumber Joe; with a Spruce Axe also the Lumber Merchant | 6 |
-| 2. While Jerry's Workshop is open (all December, else the Late Winter of each SkyBlock year) | St. Jerry (free), Frozen Alex, Terry | 3 |
+| 2. While Jerry's Workshop is open (the Late Winter of each SkyBlock year, next 2027-01-04 11:35 UTC; all day in real December) | St. Jerry (free), Frozen Alex, Terry | 3 |
 | 3. Free on your way | Rusty (Golemforge), Tony (say "Horse"), Agatha (Galatea), Duncan (when you meet him in a dungeon) | 4 |
 | 4. Cheap things to craft or buy | Mad Redstone Engineer, Maddox, Jotraeline, Professor Wynd, Rosemary, Roddy, Tyzzo, Oringo's pearls, Jacob, then Anita | 10 |
 | 5. The Crimson Isle | Aranya, Pablo, Rollim, Kaus free; four more in the Mage questline; Suus and Sirih as a Barbarian | 10 |
@@ -35,9 +35,9 @@
 | 7. Long goals | Everything in "Skill, progress or rare drops" | the rest |
 
 **Three clocks to watch:**
-- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2027-01-01 00:55 and 2027-01-03 14:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
+- **Oringo** is in the Hub only for the Traveling Zoo, one hour twice a SkyBlock year. Next: 2027-01-03 14:55 and 2027-01-06 04:55 UTC ([calendar](events-calendar.md)). Have 64 Silent Pearls with you.
 - **Dalir** needs cult meetings of 5 real minutes, see below.
-- **Einary's hoodie** is free from Generow until 31 December if you have gifted 350 different players.
+- **Einary's hoodie** is free from Generow in real December if you have gifted 350 different players. That is over until December 2027; until then only the Glacial Cave drops it.
 
 ## Every contact
 

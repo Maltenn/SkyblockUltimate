@@ -1,7 +1,7 @@
 # Mayors and ministers
 
 > **Topic:** what each mayor and minister changes, what to do and what to hold back in each term, voting, and a planner to Year 536 · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (section 4) · Neighbours: [events calendar](events-calendar.md), [Diana](diana.md), [trading](trading.md)
-> **Checked:** 2026-12-31 (votes of Year 534; ballot and final votes of Year 533 on 12-28; perk rules and mayor visits on 12-27) · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
+> **Checked:** 2027-01-01 (result of Year 534; ballot and final votes of Year 533 on 12-28; perk rules and mayor visits on 12-27) · **Current as of:** the **2026-12-07** patch (Scorpius gone) and **0.28** (2026-12-08, Diana's pet perk). Before them **0.27.3** (2026-11-17, Pathfinder) and **0.27.2** (2026-10-06, Mining Fiesta, Extra Event). The 2026-12-15 fixes name no mayor.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). The [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7) page (895240) is only a stub.
@@ -9,7 +9,7 @@
 > - MCW, mayors: [Aatrox](https://hypixelskyblock.minecraft.wiki/w/Aatrox) (891538), [Cole](https://hypixelskyblock.minecraft.wiki/w/Cole) (898514), [Diana](https://hypixelskyblock.minecraft.wiki/w/Diana) (900590), [Diaz](https://hypixelskyblock.minecraft.wiki/w/Diaz) (884865), [Finnegan](https://hypixelskyblock.minecraft.wiki/w/Finnegan) (894997), [Foxy](https://hypixelskyblock.minecraft.wiki/w/Candidate_Foxy) (881338), [Marina](https://hypixelskyblock.minecraft.wiki/w/Marina) (882408), [Paul](https://hypixelskyblock.minecraft.wiki/w/Paul) (882839), [Derpy](https://hypixelskyblock.minecraft.wiki/w/Derpy) (895735), [Jerry](https://hypixelskyblock.minecraft.wiki/w/Mayor_Jerry) (880231), [Perkpocalypse](https://hypixelskyblock.minecraft.wiki/w/Candidate_Jerry/Perkpocalypse) (861219), [Scorpius](https://hypixelskyblock.minecraft.wiki/w/Scorpius) (903330).
 > - MCW, what the perks open: [Mining Fiesta](https://hypixelskyblock.minecraft.wiki/w/Mining_Fiesta) (889332), [Brynmor](https://hypixelskyblock.minecraft.wiki/w/Brynmor) (897496), [Stonks Auction](https://hypixelskyblock.minecraft.wiki/w/Stonks_Auction) (889016), [Trade Center](https://hypixelskyblock.minecraft.wiki/w/Trade_Center) (902299), [Shen's Auction](https://hypixelskyblock.minecraft.wiki/w/Shen's_Auction) (869571), [Pesthunter Phillip](https://hypixelskyblock.minecraft.wiki/w/Pesthunter_Phillip) (898061), [Hidden Jerry](https://hypixelskyblock.minecraft.wiki/w/Hidden_Jerry) (881778), [Fiesta Flask](https://hypixelskyblock.minecraft.wiki/w/Fiesta_Flask) (898239), [Packrat Shard](https://hypixelskyblock.minecraft.wiki/w/Packrat_Shard) (898268), [Shops](https://hypixelskyblock.minecraft.wiki/w/Shop) (897902), [Fishing Festival](https://hypixelskyblock.minecraft.wiki/w/Fishing_Festival) (903097), [Party Chest](https://hypixelskyblock.minecraft.wiki/w/Party_Chest) (882830), [Party Gift](https://hypixelskyblock.minecraft.wiki/w/Party_Gift) (888572), [Aura](https://hypixelskyblock.minecraft.wiki/w/Candidate_Aura) (900292), [Derpy tutorial](https://hypixelskyblock.minecraft.wiki/w/Tutorial:Derpy) (837091).
 > - Fandom, all from before 0.27: [Mayor Election](https://hypixel-skyblock.fandom.com/wiki/Mayor_Election) (619476), [Derpy](https://hypixel-skyblock.fandom.com/wiki/Derpy) (615488), [Jerry](https://hypixel-skyblock.fandom.com/wiki/Candidate_Jerry) (615456), [Foxy](https://hypixel-skyblock.fandom.com/wiki/Candidate_Foxy) (618823), [Diaz](https://hypixel-skyblock.fandom.com/wiki/Diaz) (619474), [Paul](https://hypixel-skyblock.fandom.com/wiki/Paul) (614981).
-> - Live data: [Hypixel's election API](https://api.hypixel.net/v2/resources/skyblock/election), stored copies of 2026-12-24 02:11 and 2026-12-28 03:47 UTC, and live on 2026-12-29, 12-30 and 12-31, each 07:47 UTC. Past terms and Bazaar prices: SkyCofl ([mayors](https://sky.coflnet.com/api/mayor)), read 2026-12-24. Item text (badges, flask): [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`.
+> - Live data: [Hypixel's election API](https://api.hypixel.net/v2/resources/skyblock/election), stored copies of 2026-12-24 02:11 and 2026-12-28 03:47 UTC, and live on 2026-12-29, 12-30, 12-31 and 2027-01-01, each 07:47 UTC. Past terms and Bazaar prices: SkyCofl ([mayors](https://sky.coflnet.com/api/mayor)), read 2026-12-24. Item text (badges, flask): [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`.
 > - Read 2026-12-27, without revision ids: MCW Mayor Elections, Garden Visitors, [their list](https://hypixelskyblock.minecraft.wiki/w/Garden_Visitors/List), [Bachelor's Rose](https://hypixelskyblock.minecraft.wiki/w/Bachelor%27s_Rose), Clerk Seraphine, Voter's Badge. Who rules now: MCW, [skyflip.bz](https://skyflip.bz/mayor), [skyblock.events](https://skyblock.events/). Last votes: [crafty.gg](https://crafty.gg/skyblock/calendar), stored copies of 2026-12-26 04:41 and 2026-12-28 06:14 UTC (its perk lists show every perk a mayor can have, not the ones on the ballot).
 > - Perk rules: Hypixel's [0.20.3 notes](https://hypixel.net/threads/5692280), and a player's [table of every candidate's perk count](https://hypixel.net/threads/the-mayor-election-has-been-rigged-against-finnegan.6145545/) for the terms that ended in Years 490 to 512 (August 2026).
 > - Not read: YouTube. Lines marked *(ours)* are our own sums or advice.
@@ -18,11 +18,11 @@
 
 1. **Look at the calendar menu** (`/calendar`) when a term starts. Read the **perks**, not only the name: a mayor may come with one perk or with all of them.
 2. **Read the minister too.** Second place adds one perk, and it can be the big one: Cole in second place can bring the whole Mining Fiesta, Diana the burrows.
-3. **Now, to 2026-12-31 23:15 UTC:** Aatrox with two perks, half-price slayer quests and Pathfinder, and Finnegan as minister with the **Grand Feast**. Hunt slayer drops, and farm crops for Kernels.
-4. **Use the Feast now.** Kernels are earned only in a Grand Feast, and Finnegan cannot stand in the next election. 750 Seasoning in this term pay for the whole Freshly Baked line ([events](events-calendar.md)).
+3. **Now, to 2027-01-06 03:15 UTC:** **Diaz** with three perks and **Marina** as minister with Double Trouble. Buy in bulk from NPCs (ten times the daily limit) and bid in the Stonks Auctions. [What to do with both](#the-ballot-of-year-534).
+4. **Aatrox and Finnegan are out.** Slayer quests cost the full price again, Pathfinder is gone, and no Kernels drop until the next Grand Feast. Both can stand again in the next election.
 5. **Save the fitting work for the fitting mayor:** slayers for Aatrox, long forges for Cole, sharks for Marina, a new dungeon floor for Paul, NPC shopping for Diaz.
 6. **Do not wait for a mayor to do your daily things.** Most of them come back after about eight terms, which is six weeks *(ours)*.
-7. **Vote now, until 2026-12-31 23:15 UTC.** Diaz leads with three perks; Diana does not stand ([the ballot](#the-ballot-of-year-534)). Vote every year: it is free and takes a minute. With Clerk Seraphine in your Abiphone you can vote by phone, and she calls you when voting opens.
+7. **Vote next from 2027-01-02 06:15 to 01-06 03:15 UTC.** Marina will stand with all four perks, because Diaz has Long Term Investment. Vote every year: it is free and takes a minute. With Clerk Seraphine in your Abiphone you can vote by phone, and she calls you when voting opens.
 8. **Derpy may be on the ballot of Year 536.** If he wins, he rules from **2027-01-11 07:15 UTC**. Make room in your minions and claim sales before that.
 
 ## Who is best for what
@@ -258,14 +258,13 @@ The same for every mayor. Add the hours to the start of the term *(ours)*.
 
 | Term | Voting | Rules | Known so far | Do this |
 | --- | --- | --- | --- | --- |
-| Year 533 election | over | now to **2026-12-31 23:15** | Aatrox (SLASHED Pricing, Pathfinder), minister Finnegan (Grand Feast) | Slayer bosses for their drops, crops in season for Kernels. A Bachelor's Rose for Aatrox if his visit is missing for your badge |
-| Year 534 | 12-28 02:15 to 12-31 23:15 | 12-31 23:15 to **2027-01-06 03:15** | Diaz leads (42% on 12-31) before Marina, Paul, Cole and Foxy. No Diana | Vote, with second place in mind ([the ballot](#the-ballot-of-year-534)). Hold back NPC bulk buying in case Diaz wins |
-| Year 535 | 01-02 06:15 to 01-06 03:15 | 01-06 03:15 to **01-11 07:15** | Regular. Aatrox, Diana and Finnegan can stand again. If Diaz wins now, his minister stands with all perks | Save Alchemy and Enchanting for Derpy only if you would not miss them |
+| Year 534 | over | now to **2027-01-06 03:15** | **Diaz** (Shopping Spree, Stock Exchange, Long Term Investment), minister **Marina** (Double Trouble) | Bulk buying from NPCs, Stonks Auctions, fishing with much Sea Creature Chance. A Bachelor's Rose for Diaz if her visit is missing for your badge |
+| Year 535 | 01-02 06:15 to 01-06 03:15 | 01-06 03:15 to **01-11 07:15** | Regular. **Marina stands with all four perks** (Long Term Investment). Aatrox, Diana and Finnegan can stand again; Diaz cannot | Save Alchemy and Enchanting for Derpy only if you would not miss them |
 | **Year 536** | **01-07 10:15** to 01-11 07:15 | 01-11 07:15 to **01-16 11:15** | **Special: Derpy by the old order** | Look at the ballot on 7 January. If he leads, prepare as listed below by the 11th |
 
-**How Year 533 ended:** Aatrox is mayor and Finnegan minister (Minecraft Wiki and two election trackers, read 2026-12-27). The final votes, from Hypixel's election data, 1,426,723 in all:
+**How Year 533 ended:** Aatrox was mayor and Finnegan minister to 2026-12-31 (Minecraft Wiki and two election trackers, read 2026-12-27). The final votes, from Hypixel's election data, 1,426,723 in all:
 Aatrox 882,994 (62%), Finnegan 266,174 (19%), Marina 202,234 (14%), Cole 48,898 (3%), Foxy 26,423 (2%).
-Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price bosses for their drops and do not count on extra XP.
+Aatrox had no Slayer XP Buff in that term.
 
 **Before Derpy** (by 2027-01-11 07:15 UTC): do the list in [his section](#derpy-special-always-4-perks), claim every sold auction and filled sell offer, and finish slayers and dungeon goals that are already hard for you.
 
@@ -273,21 +272,22 @@ Slayer XP Buff is **not** among Aatrox's perks this time, so do the half-price b
 
 ### The ballot of Year 534
 
-Voting is open until **2026-12-31 23:15 UTC**. Hypixel's election data of 12-31 07:47 UTC, 1,318,975 votes, 15 hours before the count:
+**Diaz won, and Marina is minister.** Final votes from Hypixel's election data (read 2027-01-01 07:47 UTC), 1,460,334 in all:
 
 | Candidate | Perks (✯ the one that counts as minister) | Votes |
 | --- | --- | --- |
-| **Diaz** | Shopping Spree, Stock Exchange ✯, Long Term Investment | 560,102 (42%) |
-| Marina | Double Trouble ✯ | 263,892 (20%) |
-| Paul | EZPZ ✯ | 249,801 (19%) |
-| Cole | Mining XP Buff ✯ | 189,228 (14%) |
-| Foxy | Sweet Benevolence, A Time for Giving ✯ | 55,952 (4%) |
+| **Diaz** | Shopping Spree, Stock Exchange ✯, Long Term Investment | 562,287 (39%) |
+| Marina | Double Trouble ✯ | **331,717 (23%), minister** |
+| Paul | EZPZ ✯ | 330,868 (23%) |
+| Cole | Mining XP Buff ✯ | 179,193 (12%) |
+| Foxy | Sweet Benevolence, A Time for Giving ✯ | 56,269 (4%) |
 
-The order has not changed since the first hours, and Diaz has more than twice the votes of Marina. **The race for second place is close:** Marina leads Paul by about 14,000, after 24,000 a day earlier.
+**Second place was decided by 849 votes.** In the last 15 hours Paul gained 81,000 votes and Marina 68,000. So a late vote for second place can count *(ours)*.
 
 - **Diana is not on it.** No burrows before **2027-01-06 03:15 UTC**, and only if she stands and wins, or comes second with the ritual, in the Year 535 election.
-- **If Diaz wins, second place counts double** *(ours)*. With Long Term Investment his minister stands again in Year 535, with **all** perks. Second place would bring Cole back with the Mining Fiesta and Molten Forge, or Marina with the Fishing Festival. So if Diaz leads clearly, give your vote to the one you want next.
-- **Before Diaz:** hold back big purchases from NPCs that the daily limit slows down, and have 2M coins or more ready for the Stonks Auctions. His Volume Trading is not among the perks.
+- **Marina comes back stronger.** Her minister perk now is only Double Trouble, but Long Term Investment puts her on the Year 535 ballot with **all** perks: Fishing Festival, +50 Fishing Wisdom and +15 Sea Creature Chance as well. If you plan a long fishing push, wait for that count on 01-06 *(ours)*.
+- **Do now under Diaz:** buy what an NPC sells below the Bazaar, each day anew, and have 2M coins or more ready for the Stonks Auctions, one per SkyBlock month (10 h 20 min). Spend the Stocks at Liz before 01-06 03:15 UTC. Volume Trading is not among the perks.
+- **Double Trouble:** every 10 Sea Creature Chance give +1 Double Hook Chance. It pays for players with a fishing set, hardly for beginners ([fishing](fishing.md)).
 - **What it says about the rules:** Diaz and Foxy each gained a perk since they last stood; Marina and Cole did not. For Marina it is the third ballot in a row with one perk, so the wiki's "surely, if the last time brought none" is wrong.
 
 ## What changed when
@@ -322,7 +322,7 @@ The order has not changed since the first hours, and Diaz has more than twice th
 ## Open questions
 
 1. **Who takes Scorpius' turn** in Year 552, and does the old order hold for Years 536 and 544? MCW still marks its table as speculated.
-2. **Who wins Year 534?** Counted on 2026-12-31 23:15 UTC. If it is Diaz, check on 2027-01-02 06:15 UTC that his minister really stands with all perks.
+2. **Does Marina really stand with all four perks?** Long Term Investment says so. Look at the ballot on 2027-01-02 06:15 UTC.
 3. **Does Marauder depend on when you run or when you open?** No page says it, so do not save runs at Croesus for Paul.
 4. **Mayor visitors:** how often they come on their own is not written anywhere. The rose makes it matter less.
 5. **Jerry and burrows:** Fandom says burrows cannot be reset in his Diana step. MCW no longer has that line, and no patch note explains it.

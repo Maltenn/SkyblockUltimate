@@ -151,7 +151,7 @@ The collect tax never pushes your payout below 1M. For a bidding auction, 5% of 
 | Mayor | Perk | What to do |
 | --- | --- | --- |
 | **Derpy** | All taxes four times as high: Bazaar 5% (4% with Flipper II), Auction collect tax 4%. Listing and time fees stay | Claim sales **before** his term or **after** it. Bazaar tax is taken at the claim. Pause order flips |
-| **Diaz** | Shopping Spree: NPC daily stock 10 times as high | The best time for buying from NPCs. Not at Kiara |
+| **Diaz** | Shopping Spree: NPC daily stock 10 times as high | The best time for buying from NPCs. Not at Kiara. **Diaz rules now, to 2027-01-06 03:15 UTC** |
 | **Diaz** | Stock Exchange: a Stonks Auction every SkyBlock month, bids from 2M, Trade Center (-32.5 70 -80.5) | The top 100 bidders get 25 Stocks of Stonks, everybody at least 1. Compare the cost per Stock with the Bazaar first: 3.5M to 3.7M on 2026-12-24, but expect less while the auctions supply more *(ours)* |
 
 Derpy last ran in the Year 512 election (2026-09-05). The wiki expects him again on the ballot of Year 536. Voting opens on **2027-01-07**, and if he wins his term starts on
