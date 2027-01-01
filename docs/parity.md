@@ -140,6 +140,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 115 | odds-meter | Drop chances say what the chosen RNG meter drop already has. api, features/items, features/everyday. Brief: odds-meter.md | #1743 | done: PR #1744 |
 | 116 | food-xp | Permanent foods by coins per SkyBlock XP beside `Tasks ➜ Consumables`; the McGrubber's Burger count reads that menu's real title. features/everyday, features/world. Brief: food-xp.md | #1758 | done: PR #1760 |
 | 117 | greenhouse-armor | One line when the Greenhouse is harvested without farming armor the player owns. features/garden. Brief: greenhouse-armor.md | #1778 | done: PR #1779 |
+| 118 | meter-choice-rest | RNG meters besides slayers: which drop is worth choosing. api, features/items. Brief: meter-choice-rest.md | #1783 | codex, 2027-01-01 05:26 |
 
 ## Milestones
 
@@ -204,6 +205,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-01 05:26: nothing to land. Started meter-choice-rest (#1783, Codex): better-than.md lists the meters of the Catacombs floors, the Experimentation Table, the Crystal Nucleus and Frozen Corpses as still without a ranking, and the score lines of all four are in SkyHanni's own examples, so no recording is needed first.
 - 2027-01-01 04:30: PR #1779 merged: greenhouse-armor (#1778, Codex), one quiet line when the Greenhouse is harvested without the farming armor the player owns; the plot book is now a shared reading. Local gate 16,847 tests and all GitHub checks with the game test green, not checked on Hypixel. No worker running, no other row ready.
 - 2027-01-01 04:00: nothing to land. Started greenhouse-armor (#1778, Codex): the guide update of PR #1777 showed that the armor worn at harvest is worth more than the crops of a cheap mutation, and no mod says when it is off. Its other idea, what to grow today, waits: the table behind it comes from a wiki whose data we may not use.
 - 2026-12-31 13:10: PR #1760 merged: food-xp (#1758), foods by coins per SkyBlock XP and the McGrubber menu title; build and all game test parts green on GitHub. Page two of the food menu still needs a recording. Nothing started: the three open medium and high rows (mine-event-network, dungeon-secret-sync, qol-cloud) need the online service, whose address is still in open PR #1761.
@@ -837,6 +839,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-speed-cap | Fishing Speed over the island's cap | own | missing | med | S | done | #1418, in `fishing.ready_check`. No other mod says this. |
 | fish-cap-plan | Both fishing caps: how far, and the cheapest set of steps on rod and armor that gets there | own | missing | med | M | done | #1735, PR #1738. `/sbu fishing`. Stored sets, pets, attributes and set bonuses are not counted. None of the mods we studied plans toward the caps. Live check pending. |
 | odds-meter | Drop chances in the recipe book and collection log show the chosen RNG meter drop's progress | own | done | med | S | done | #1743, PR #1744. A weak spot in research/feature-candidates.md: the line says "The RNG meter is not counted" although the meter is known. |
+| meter-choice-rest | RNG meters of Catacombs, experiments, Nucleus and corpses rank the offered drops by coins per run | own | missing | med | M | codex | #1783. Number 19, step 5, in research/feature-candidates.md. A Catacombs drop also costs its chest price. |
 | fish-profit-coverage | Nearly all fishing loot in the profit | Feesh/SH | missing | high | L | done | #1386, `fishing.tracker`. Needs a recording: compactor and stash lines. #1504: Starlyn contest rewards. |
 | fish-net-profit | Bait and other costs taken off | Feesh | missing | high | M | done | #1386 on top of #33: main value ids and switch, one cost counter. |
 | hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |
