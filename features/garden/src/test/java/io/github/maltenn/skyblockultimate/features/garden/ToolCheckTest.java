@@ -76,7 +76,7 @@ class ToolCheckTest {
     @Test
     void compactedFormsAndSourcePriority() {
         check.farmingXp(NOW);
-        for (String id : List.of("ENCHANTED_SEEDS", "ENCHANTED_HAY_BLOCK", "ENCHANTED_WHEAT")) check.drop(id, NOW);
+        for (String id : List.of("ENCHANTED_SEEDS", "ENCHANTED_HAY_BALE", "ENCHANTED_WHEAT")) check.drop(id, NOW);
         assertEquals("Wheat", state().crop());
         check.block("minecraft:carved_pumpkin", NOW);
         check.block("minecraft:pumpkin", NOW);

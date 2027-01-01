@@ -23,10 +23,11 @@ record PlotPricing(String source, OptionalDouble compost, OptionalDouble bundle,
             return new PlotPricing(source, OptionalDouble.empty(), OptionalDouble.empty(), "fallback", valid(own));
         }
         var plain = price(prices, source, "COMPOST");
-        var direct = price(prices, source, "COMPOST_BUNDLE");
+        // The id of a Compost Bundle. Source: Hypixel's item list, the Bazaar sells it.
+        var direct = price(prices, source, "ENCHANTED_COMPOST");
         String kind = source;
         if (direct.isEmpty()) {
-            direct = valid(prices.lowestBin("COMPOST_BUNDLE"));
+            direct = valid(prices.lowestBin("ENCHANTED_COMPOST"));
             kind = direct.isPresent() ? "BIN" : "fallback";
         }
         return new PlotPricing(source, plain, direct.isPresent() ? direct : times(plain, PlotCostTable.BUNDLE),

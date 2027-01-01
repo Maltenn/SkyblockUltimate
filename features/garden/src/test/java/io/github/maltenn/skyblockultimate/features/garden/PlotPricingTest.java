@@ -21,16 +21,16 @@ class PlotPricingTest {
         assertEquals(1600, buy.made().orElseThrow());
         assertTrue(buy.fallback());
         assertEquals(2560, PlotPricing.read(prices, "order", OptionalDouble.empty()).quote(cost).coins().orElseThrow());
-        prices.lowestBin("COMPOST_BUNDLE", 900);
+        prices.lowestBin("ENCHANTED_COMPOST", 900);
         assertEquals("BIN", PlotPricing.read(prices, "buy", OptionalDouble.empty()).quote(cost).source());
-        prices.bazaar("COMPOST_BUNDLE", 1000, 750);
+        prices.bazaar("ENCHANTED_COMPOST", 1000, 750);
         var direct = PlotPricing.read(prices, "order", OptionalDouble.empty()).quote(cost);
         assertFalse(direct.fallback());
         assertEquals(1500, direct.coins().orElseThrow());
     }
 
     @Test void noCoinsWhereCompostCannotBeBought() {
-        var prices = new FixedPrices().bazaar("COMPOST", 10, 8).lowestBin("COMPOST_BUNDLE", 900)
+        var prices = new FixedPrices().bazaar("COMPOST", 10, 8).lowestBin("ENCHANTED_COMPOST", 900)
                 .valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
         assertTrue(PlotPricing.read(prices, "buy", OptionalDouble.empty()).quote(Cost.of("Compost Bundle", 2)).coins().isEmpty());
     }
@@ -40,7 +40,7 @@ class PlotPricingTest {
         var e = map.get("17");
         map.put("17", new PlotSheet.Entry(e.cell(), e.number(), e.name(), e.status(), e.group(),
                 Optional.of(Cost.of("Compost", 100)), e.level(), e.levelMet()));
-        var prices = new FixedPrices().bazaar("COMPOST", 10, 8).bazaar("COMPOST_BUNDLE", 1000, 800);
+        var prices = new FixedPrices().bazaar("COMPOST", 10, 8).bazaar("ENCHANTED_COMPOST", 1000, 800);
         var plan = PlotPricing.read(prices, "buy", OptionalDouble.of(2)).plan(new PlotSheet(map));
         assertTrue(plan.estimated());
         assertEquals(7300, plan.remaining().orElseThrow());

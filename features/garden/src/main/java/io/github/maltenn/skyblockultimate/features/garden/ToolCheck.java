@@ -130,7 +130,7 @@ final class ToolCheck {
         if (lastXp == null || now.isBefore(lastXp) || now.isAfter(lastXp.plusMillis(1500))) return;
         Family family = switch (id) {
             case "WHEAT", "SEEDS", "HAY_BLOCK", "ENCHANTED_WHEAT", "ENCHANTED_SEEDS",
-                    "ENCHANTED_HAY_BLOCK" -> Family.WHEAT;
+                    "ENCHANTED_HAY_BALE", "ENCHANTED_HAY_BLOCK" -> Family.WHEAT;
             case "CARROT_ITEM", "ENCHANTED_CARROT" -> Family.CARROT;
             case "POTATO_ITEM", "POISONOUS_POTATO", "ENCHANTED_POTATO" -> Family.POTATO;
             case "SUGAR_CANE", "ENCHANTED_SUGAR" -> Family.CANE;
@@ -141,8 +141,8 @@ final class ToolCheck {
             case "INK_SACK:3", "ENCHANTED_COCOA" -> Family.COCOA;
             case "RED_MUSHROOM", "BROWN_MUSHROOM", "ENCHANTED_RED_MUSHROOM",
                     "ENCHANTED_BROWN_MUSHROOM" -> Family.MUSHROOM;
-            case "DOUBLE_PLANT", "MOONFLOWER" -> Family.SUNFLOWER;
-            case "WILD_ROSE" -> Family.ROSE;
+            case "DOUBLE_PLANT", "MOONFLOWER", "ENCHANTED_SUNFLOWER", "ENCHANTED_MOONFLOWER" -> Family.SUNFLOWER;
+            case "WILD_ROSE", "ENCHANTED_WILD_ROSE" -> Family.ROSE;
             default -> null;
         };
         if (family != null) observe(drops, family, now);

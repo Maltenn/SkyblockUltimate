@@ -209,6 +209,17 @@ One kind of fault through the whole mod: one and many. Nothing is tried live.
   "1 points to"). They use the new experimental `api.text.Plural` now. Left as they are: settings with a fixed high number, sums of coins, and "1/3 charges".
 - Nothing else was merged since round 16.
 
+## Round 18, 2027-01-01
+
+Every item id in our code and tables compared with Hypixel's item list and the Bazaar (`python3 tools/recipes/check_ids.py`). Nothing is tried live.
+
+- **Compost Bundle** is `ENCHANTED_COMPOST`, not `COMPOST_BUNDLE`: the next Garden plot was always priced as 160 Compost, never at the bundle's own price.
+- **Attack Speed attribute** (Inferno Demonlord Shard) is `SHARD_BURNINGSOUL`: `/sbu damage` left the player's level out and knew no price for the next one.
+- **Enchanted Hay Bale** is `ENCHANTED_HAY_BALE`; enchanted Sunflower, Moonflower and Wild Rose were missing: the wrong tool check did not count them as crops.
+- **A Looting book from a Shiny Pig** was asked for under the old id, which has no offers.
+- Read without a fault: what was merged since round 17 (1775 to 1778), dates around the new year, 4,398 settings (declared twice, without effect, needing a restart),
+  lists whose order could change from one start of the game to the next, enchantments and shards in all other tables.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

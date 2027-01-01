@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -264,6 +265,9 @@ class ShinyPigsTest {
         assertEquals(19_500, both.coins());
         assertEquals(Map.of("Enchanted Potato", 16L), both.items());
         assertEquals(new PigLoot(0, 1000, Map.of()), PigLoot.read("+1,000 Foraging XP"));
+        // The Bazaar sells Looting under a newer id.
+        assertEquals(50_000, PigLoot.worth("Looting VI", new FixedPrices().bazaar("ENCHANTMENT_LOOTING_NEW_6", 50_000, 50_000))
+                .orElseThrow());
         var catalog = new PatternCatalog();
         for (var pattern : ShinyPigPatterns.ALL) {
             catalog.observed("SkyHanni PigFeaturesApi.kt", pattern);

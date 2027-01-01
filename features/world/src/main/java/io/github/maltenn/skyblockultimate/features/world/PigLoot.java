@@ -1,12 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.OptionalDouble;
 
 /** What one Shiny Orb gave besides its token. Items by display name. */
 record PigLoot(long coins, long xp, Map<String, Long> items) {
-    private static final List<String> LEVELS = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
-
     static PigLoot read(String text) {
         long coins = 0, xp = 0;
         var items = new LinkedHashMap<String, Long>();
@@ -31,10 +32,7 @@ record PigLoot(long coins, long xp, Map<String, Long> items) {
     static OptionalDouble worth(String name, Prices prices) {
         var id = prices.idForName(name);
         if (id.isPresent()) return prices.worthOf(id.get());
-        int space = name.lastIndexOf(' ');
-        int level = space < 0 ? 0 : LEVELS.indexOf(name.substring(space + 1)) + 1;
-        if (level == 0) return OptionalDouble.empty();
-        return prices.worthOf("ENCHANTMENT_" + name.substring(0, space).toUpperCase(Locale.ROOT)
-                .replace(' ', '_').replace('-', '_') + "_" + level);
+        var book = ProductNames.guess(name);
+        return book.isPresent() ? prices.worthOf(book.get()) : OptionalDouble.empty();
     }
 }
