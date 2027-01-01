@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.EssenceCosts;
+import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;

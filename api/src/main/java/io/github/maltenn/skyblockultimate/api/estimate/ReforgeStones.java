@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.HashMap;
@@ -6,7 +8,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-final class ReforgeStones {
+@Experimental
+public final class ReforgeStones {
     private static final Map<String, String> STONES = load();
 
     private ReforgeStones() {}
@@ -23,11 +26,11 @@ final class ReforgeStones {
         return Map.copyOf(stones);
     }
 
-    static Optional<String> stone(String modifier) {
+    public static Optional<String> stone(String modifier) {
         return Optional.ofNullable(STONES.get(modifier.toLowerCase(Locale.ROOT)));
     }
 
-    static Optional<String> stoneId(String modifier, Prices prices) {
+    public static Optional<String> stoneId(String modifier, Prices prices) {
         return stone(modifier).flatMap(prices::idForName);
     }
 }

@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -8,9 +10,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-record StarParts(int normals, EssenceCosts.Quote normal, int masters, EssenceCosts.Quote master,
+@Experimental
+public record StarParts(int normals, EssenceCosts.Quote normal, int masters, EssenceCosts.Quote master,
                  int tiers, EssenceCosts.Quote prestige, List<Part> materials) {
-    static StarParts of(SkyblockItem item, ItemUpgrades upgrades, Prices prices) {
+    public static StarParts of(SkyblockItem item, ItemUpgrades upgrades, Prices prices) {
         var levels = EssenceCosts.levels(item, upgrades);
         int applied = Math.clamp(item.stars(), 0, levels.size());
         // Only the extra levels appended by EssenceCosts are master stars.

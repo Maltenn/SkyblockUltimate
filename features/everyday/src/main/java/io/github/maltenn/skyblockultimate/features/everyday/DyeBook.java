@@ -198,7 +198,7 @@ final class DyeBook {
         values.get(IslandChestStock.STOCK).ifPresent(stock -> stock.chests().forEach(chest -> chest.entries()
                 .forEach(entry -> held(all, entry.id(), "Island chest"))));
         values.get(StorageStock.STOCK).ifPresent(stock -> stock.pages().forEach(page -> page.entries()
-                .forEach(entry -> held(all, entry.priceKey(), place(page.storage()) + " " + page.number()))));
+                .forEach(entry -> held(all, entry.priceKey(), place(page.storage(), page.number())))));
         inventory.contains(item -> {
             held(all, item.id(), "Inventory");
             return false;
@@ -207,10 +207,10 @@ final class DyeBook {
     }
 
     /** {@code Ender Chest} for {@code ender_chest}. */
-    private static String place(String storage) {
+    private static String place(String storage, int number) {
         var words = new StringJoiner(" ");
         for (String word : storage.split("_")) if (!word.isEmpty()) words.add(Character.toUpperCase(word.charAt(0)) + word.substring(1));
-        return words.toString();
+        return storage.equals("personal_vault") ? words.toString() : words + " " + number;
     }
 
     private static void held(Map<String, String> all, String id, String where) {

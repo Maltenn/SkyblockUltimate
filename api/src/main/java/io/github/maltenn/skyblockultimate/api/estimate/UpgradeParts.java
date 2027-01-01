@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -12,11 +14,13 @@ import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
 /** Reads only installed upgrades. A missing catalog name is still a part, with no quote. */
-final class UpgradeParts {
+@Experimental
+public final class UpgradeParts {
     private UpgradeParts() {}
 
-    record Result(List<Part> parts) {
-        double coins(String group) {
+    @Experimental
+    public record Result(List<Part> parts) {
+        public double coins(String group) {
             double total = 0;
             for (Part part : parts) {
                 if (part.group().equals(group)) total += part.coins();
@@ -24,18 +28,18 @@ final class UpgradeParts {
             return total;
         }
 
-        double coins() {
+        public double coins() {
             return parts.stream().filter(p -> !p.group().equals("cosmetic")).mapToDouble(Part::coins).sum();
         }
 
-        int unpriced() {
+        public int unpriced() {
             return (int) parts.stream().filter(p -> !p.priced() && !p.group().equals("cosmetic")).count();
         }
     }
 
     private static final Result EMPTY = new Result(List.of());
 
-    static Result of(SkyblockItem item, Prices prices) {
+    public static Result of(SkyblockItem item, Prices prices) {
         if (item.pet().isPresent()) return EMPTY;
         List<Part> parts = new ArrayList<>();
         item.reforge().ifPresent(modifier -> reforge(item, modifier, prices, parts));
@@ -66,7 +70,7 @@ final class UpgradeParts {
         parts.add(part("reforge", fee.reforge() + " (" + fee.stone() + ")",
                 prices.idForName(fee.stone()).orElse(fee.stoneId()), 1, prices));
         item.rarity().map(fee::of).filter(OptionalLong::isPresent).ifPresent(coins ->
-                parts.add(new Part("reforge", Format.coins(coins.getAsLong()) + " to apply", "", 1,
+                parts.add(new Part("reforge", EstimateFormat.coins(coins.getAsLong()) + " to apply", "", 1,
                         OptionalDouble.of(coins.getAsLong()), "")));
     }
 
@@ -91,7 +95,7 @@ final class UpgradeParts {
                     String name = key(entry.getKey());
                     if (level <= 0 || name.isEmpty()) continue;
                     String rune = name.endsWith("_RUNE") ? name : name + "_RUNE";
-                    parts.add(part(row.group(), Part.name(rune) + " " + Format.roman(level),
+                    parts.add(part(row.group(), Part.name(rune) + " " + EstimateFormat.roman(level),
                             rune + ";" + level, 1, prices));
                 }
             }
@@ -150,7 +154,7 @@ final class UpgradeParts {
         return letter ? id : "";
     }
 
-    static int number(Object value, boolean flag) {
+    public static int number(Object value, boolean flag) {
         if (Boolean.TRUE.equals(value)) return 1;
         if (value instanceof Number n) {
             double d = n.doubleValue();

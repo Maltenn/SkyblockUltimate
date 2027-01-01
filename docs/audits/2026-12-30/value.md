@@ -15,6 +15,9 @@ menu pages of the live recordings (2026-12-14 and 2026-12-29) sent through all f
 | `CraftCostLines` | Parts had the game's internal ids for names ("Raw Fish:3", "Carrot Item", "Ink Sack:4", "Nether Stalk") and tiny amounts were "0×" | Hypixel's item list: `RAW_FISH:3` is Pufferfish |
 | `ShopRates` | Garden shops and Resale beside the same menu gave two rates for one trade (235.5k and 266.2k per Silver medal for Anita's Ring), because only one took fees off the materials | Recorded Anita page |
 
+**Done 2027-01-01.** Net worth adds the shared estimator's resale share to each bare copy.
+Star listings remain excluded (`BLADE_OF_THE_VOLCANO+5STAR` 140M, plain 120k).
+
 ## Checked and fine
 
 - Recombobulated, starred and enchanted items in tooltips, menu value, trades, auctions, wardrobe (`ItemEstimate`, `ListingPrice`); a missing part is "No price for ...", never 0.
@@ -25,7 +28,6 @@ menu pages of the live recordings (2026-12-14 and 2026-12-29) sent through all f
 
 Some of these were fixed the same day: [r2-left](r2-left.md).
 
-- The net worth counts gear without its upgrades (documented). Star prices are mostly single hopeful listings (`BLADE_OF_THE_VOLCANO+5STAR` 140M, plain 120k), so the estimate of `features/items` would have to be shared first.
 - Pets kept as items in Backpacks and the Ender Chest are remembered by kind: `StorageStore` saves `priceKey`, which searches and pictures also use.
 - `auction.outbid` compares the top bid with the lowest BIN of a plain copy: the bid keeps only the id.
 - Buying costs (`CraftGraph`, `ShoppingListPrice`) take the price of a copy without upgrades even when one with upgrades is far cheaper.

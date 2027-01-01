@@ -220,8 +220,11 @@ public final class ShaftSupplies implements Feature {
             int count = 0;
             for (var item : page.entries()) if (item.priceKey().equals(key)) count += item.count();
             if (count > 0) {
-                places.add(count + (page.storage().equals("ender_chest") ? " in Ender Chest " : " in Backpack ")
-                        + page.number() + age(page.readMillis()));
+                places.add(count + switch (page.storage()) {
+                    case "ender_chest" -> " in Ender Chest " + page.number();
+                    case "personal_vault" -> " in your Personal Vault";
+                    default -> " in Backpack " + page.number();
+                } + age(page.readMillis()));
             }
         }
         return places.isEmpty() ? "" : "keys: " + String.join(", ", places);

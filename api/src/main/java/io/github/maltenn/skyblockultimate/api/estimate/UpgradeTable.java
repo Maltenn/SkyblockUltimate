@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.io.IOException;
@@ -7,14 +9,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-record UpgradeTable(List<Row> rows, int skipped) {
+@Experimental
+public record UpgradeTable(List<Row> rows, int skipped) {
     private static final Set<String> GROUPS = Set.of("mods", "scrolls", "power", "parts", "cosmetic", "accessory");
     private static final Set<String> READS = Set.of("count", "flag", "item_id", "item_ids",
             "map_item_ids", "rune", "template", "booster_tiers");
 
-    record Row(String group, String label, List<String> fields, String read, String item, int max,
+    @Experimental
+    public record Row(String group, String label, List<String> fields, String read, String item, int max,
                List<String> applies) {
-        Object value(SkyblockItem gear) {
+        public Object value(SkyblockItem gear) {
             if (!applies.isEmpty()) {
                 boolean matches = false;
                 for (String type : applies) {
@@ -37,11 +41,11 @@ record UpgradeTable(List<Row> rows, int skipped) {
         static final UpgradeTable TABLE = parse(resource("value_upgrades.tsv"));
     }
 
-    static UpgradeTable load() {
+    public static UpgradeTable load() {
         return Holder.TABLE;
     }
 
-    static List<String> resource(String name) {
+    public static List<String> resource(String name) {
         try (var in = UpgradeTable.class.getResourceAsStream("/data/items/" + name)) {
             if (in == null) return List.of();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
@@ -51,7 +55,7 @@ record UpgradeTable(List<Row> rows, int skipped) {
         }
     }
 
-    static UpgradeTable parse(List<String> lines) {
+    public static UpgradeTable parse(List<String> lines) {
         List<Row> rows = new ArrayList<>();
         int skipped = 0;
         for (String line : lines) {

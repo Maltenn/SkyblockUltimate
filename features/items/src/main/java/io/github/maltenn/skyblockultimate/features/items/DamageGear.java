@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeTable;
 import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
 import java.util.ArrayList;
 import java.util.HashMap;

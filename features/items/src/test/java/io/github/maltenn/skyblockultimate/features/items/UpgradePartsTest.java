@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.Part;
+import io.github.maltenn.skyblockultimate.api.estimate.PartPrice;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeParts;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;

@@ -62,6 +62,8 @@ class StorageCodecTest {
         var second = StorageCodec.decode(id, SECOND).orElseThrow();
         assertEquals("GEM_KEY", second.slots().getLast().priceKey().orElseThrow());
         assertTrue(second.slots().getLast().soulbound());
+        assertEquals(0, second.stock().entries().getFirst().upgrades().coins());
+        assertEquals(0, second.stock().entries().getFirst().upgrades().missing());
         assertEquals(List.of(), second.slots().getLast().tip());
         assertEquals("Gem", second.slots().getLast().title());
         assertEquals(second, StorageCodec.decode(id, StorageCodec.encode(second)).orElseThrow());

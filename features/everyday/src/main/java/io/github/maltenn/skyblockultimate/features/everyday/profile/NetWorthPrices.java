@@ -8,6 +8,11 @@ final class NetWorthPrices implements NetWorth.Pricer {
     private final Prices prices;
     private final Map<String, OptionalDouble> cache = new HashMap<>();
     private String mode;
+    private boolean include = true;
+
+    void includeUpgrades(boolean enabled) { include = enabled; }
+
+    @Override public boolean upgrades() { return include && !"npc".equals(mode); }
 
     NetWorthPrices(Prices prices) { this.prices = prices; }
 

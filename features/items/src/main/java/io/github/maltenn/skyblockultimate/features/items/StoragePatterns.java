@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import java.util.List;
 
 final class StoragePatterns {
@@ -10,20 +11,14 @@ final class StoragePatterns {
     static final TextPattern OVERVIEW = TextPattern.anchored("menu.storage.overview", "Storage",
             "Storage", "Storage");
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
-    static final TextPattern ENDER = TextPattern.anchored("menu.storage.ender_page", "Ender Chest",
-            "Ender Chest(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?",
-            "Ender Chest (2/9)", "Ender Chest (1/9)", "Ender Chest (4/5)", "Ender Chest");
+    static final TextPattern ENDER = StorageStock.ENDER;
     /** Source: SkyHanni StorageApi.kt, ChestValue.kt (the star); OBSERVED */
-    static final TextPattern BACKPACK = TextPattern.anchored("menu.storage.backpack_page", "Backpack",
-            "\\S.* Backpack(?: ✦)? \\(Slot #(?<slot>[1-9][0-9]?)\\)",
-            "Jumbo Backpack (Slot #2)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #4)", "Small Backpack (Slot #12)",
-            "Small Backpack ✦ (Slot #9)");
+    static final TextPattern BACKPACK = StorageStock.BACKPACK;
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
     /** Source: SkyHanni ChestValue.kt, live recording 2026-12-14; OBSERVED */
-    static final TextPattern VAULT = TextPattern.anchored("menu.storage.vault", "Personal Vault",
-            "Personal Vault", "Personal Vault");
+    static final TextPattern VAULT = StorageStock.VAULT;
     /** Source: SkyHanni HuntrapMisclickPrevention.kt; SkyOcean GalateaItemStorage.kt; OBSERVED */
     static final TextPattern TOOLKIT = TextPattern.anchored("menu.storage.hunting_toolkit", "Hunting Toolkit",
             "Hunting Toolkit(?: .*)?", "Hunting Toolkit");
@@ -33,7 +28,6 @@ final class StoragePatterns {
      * Below the arrow of a vault opened from a player's profile, which has the same title. Your own, opened at the
      * Banker, has no buttons. Source: live recording 2026-12-14; OBSERVED
      */
-    static final TextPattern VISITED = TextPattern.anchored("menu.storage.vault_visited", "s Profile",
-            "To .+'s Profile", "To Player1's Profile");
+    static final TextPattern VISITED = StorageStock.VISITED;
     static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT, VISITED, TOOLKIT, HUNTAXE);
 }

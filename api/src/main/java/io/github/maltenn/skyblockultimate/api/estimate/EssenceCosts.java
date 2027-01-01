@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -11,19 +13,21 @@ import java.util.Map;
 import java.util.OptionalDouble;
 
 /** Ingredient totals and known coin subtotals for a single upgrade path. */
-final class EssenceCosts {
+@Experimental
+public final class EssenceCosts {
     private static final List<String> MASTER = List.of("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH");
 
     private EssenceCosts() {}
 
-    record Quote(double coins, boolean unknown) {
-        String display() {
-            return unknown && coins == 0 ? "no price" : Format.coins(coins) + (unknown ? "+" : "");
+    @Experimental
+    public record Quote(double coins, boolean unknown) {
+        public String display() {
+            return unknown && coins == 0 ? "no price" : EstimateFormat.coins(coins) + (unknown ? "+" : "");
         }
     }
 
     /** Show the five ordinary stars first, then the master progression. */
-    static List<List<UpgradeCost>> levels(SkyblockItem item, ItemUpgrades upgrades) {
+    public static List<List<UpgradeCost>> levels(SkyblockItem item, ItemUpgrades upgrades) {
         var levels = upgrades.starCosts(item.id());
         if (levels.size() != 5 || item.stars() < 5 || !item.isDungeonItem()) {
             return levels;
@@ -35,7 +39,7 @@ final class EssenceCosts {
         return extended;
     }
 
-    static Quote invested(SkyblockItem item, ItemUpgrades upgrades, Prices prices) {
+    public static Quote invested(SkyblockItem item, ItemUpgrades upgrades, Prices prices) {
         if (upgrades == null) {
             return new Quote(0, false);
         }
@@ -60,7 +64,7 @@ final class EssenceCosts {
         return quote(costs, prices, false);
     }
 
-    static Map<String, Long> totals(List<List<UpgradeCost>> rows) {
+    public static Map<String, Long> totals(List<List<UpgradeCost>> rows) {
         Map<String, Long> totals = new LinkedHashMap<>();
         for (var row : rows) {
             for (UpgradeCost cost : row) {
@@ -70,7 +74,7 @@ final class EssenceCosts {
         return totals;
     }
 
-    static Quote quote(List<List<UpgradeCost>> rows, Prices prices, boolean buying) {
+    public static Quote quote(List<List<UpgradeCost>> rows, Prices prices, boolean buying) {
         double coins = 0;
         boolean unknown = rows.stream().anyMatch(List::isEmpty);
         for (var entry : totals(rows).entrySet()) {

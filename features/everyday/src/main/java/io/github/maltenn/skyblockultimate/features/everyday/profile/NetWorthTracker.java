@@ -37,6 +37,7 @@ final class NetWorthTracker {
     private final Tracker tracker;
     private final InstantSource clock;
     private final Prices prices;
+    private ItemUpgrades costs;
     private final Triggers triggers;
     private final Runnable schedule, publish;
     final Settings settings;
@@ -56,6 +57,11 @@ final class NetWorthTracker {
         values = ctx.service(Values.class);
         clock = ctx.service(InstantSource.class);
         prices = ctx.service(Prices.class);
+        try {
+            costs = ctx.service(ItemUpgrades.class);
+        } catch (IllegalStateException unavailable) {
+            // A catalogue is optional in replays.
+        }
         triggers = ctx.service(Triggers.class);
         pricer = new NetWorthPrices(prices);
         total = ctx.own(values.publish(TOTAL));
@@ -84,9 +90,16 @@ final class NetWorthTracker {
                     && book.menu(contents, clock.millis())) changed(false);
             return Element.EMPTY;
         }));
-        ctx.on(PricesUpdated.class, ignored -> reprice());
+        ctx.on(PricesUpdated.class, ignored -> {
+            if (book != null && book.reprice()) {
+                dirty = true;
+                schedule.run();
+            }
+            reprice();
+        });
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> baseline = true));
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> baseline = true));
+        ctx.own(settings.onChange(UPGRADES, ignored -> reprice()));
         ctx.own(settings.onChange(PRICE, ignored -> reprice()));
         ctx.own(settings.onChange(NETWORTH, ignored -> { baseline = true; reprice(); }));
         ctx.own(settings.onChange(MUSEUM, ignored -> restep()));
@@ -108,6 +121,7 @@ final class NetWorthTracker {
         this.mode = identifying && !this.mode.isBlank() ? this.mode : mode;
         book = NetWorthBook.load(prices, nameOnly ? "" : tracker.label(this.key).orElse(""));
         book.pricing(pricer);
+        book.costs(costs);
         if (identifying) book.merge(early);
         dirty = identifying;
         sheet = null;
@@ -149,12 +163,15 @@ final class NetWorthTracker {
 
     private void changed(boolean silent) {
         dirty = true;
+        boolean migration = book.healed();
+        if (migration) baseline = true;
         compute(!silent);
         schedule.run();
     }
 
     private void reprice() {
         if (book == null) return;
+        pricer.includeUpgrades(settings.get(UPGRADES));
         pricer.reset(settings.get(PRICE), mode);
         restep();
     }

@@ -207,6 +207,24 @@ class StoragePreviewTest {
     }
 
     @Test
+    void vaultUpgradesRepriceAndSurviveRestart() {
+        start();
+        profile("Apple", 1);
+        open("Personal Vault", 27, new SlotItem(0, "minecraft:bone", "SWORD", 1, GameText.of("Sword"), List.of()));
+        details(new SkyblockItem("SWORD", Optional.of("private"), "Sword", List.of(), 1, Optional.empty(),
+                "SWORD", false, Optional.empty(), 0, 1, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()));
+        assertEquals(1, entries().getFirst().upgrades().missing());
+        game.prices().bazaar("HOT_POTATO_BOOK", 100, 50);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(60, entries().getFirst().upgrades().coins());
+        game.services().flush();
+        start();
+        profile("Apple", 1);
+        assertEquals(60, entries().getFirst().upgrades().coins());
+        assertEquals(0, entries().getFirst().upgrades().missing());
+    }
+
+    @Test
     void sharesWhatEachPageHolds() {
         start();
         assertTrue(values.get(StorageStock.STOCK).isEmpty());

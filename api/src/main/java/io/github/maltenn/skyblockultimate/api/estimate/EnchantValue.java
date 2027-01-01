@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -9,15 +11,17 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeMap;
 
-final class EnchantValue {
+@Experimental
+public final class EnchantValue {
     private static final Set<String> STACKING = Set.of("ABSORB", "CHAMPION", "COMPACT", "CULTIVATING",
             "EXPERTISE", "HECATOMB", "TOXOPHILITE");
 
     private EnchantValue() {}
 
-    record Priced(double coins, List<Part> parts, int unpriced) {}
+    @Experimental
+    public record Priced(double coins, List<Part> parts, int unpriced) {}
 
-    static Priced coins(SkyblockItem item, Prices prices) {
+    public static Priced coins(SkyblockItem item, Prices prices) {
         var weights = ValueWeights.load();
         List<Part> books = new ArrayList<>();
         double total = 0;
@@ -42,7 +46,7 @@ final class EnchantValue {
             // Combining starts from the level the item is made with, so those copies are not bought.
             if (free >= source) copies -= 1 << (free - source);
             boolean ultimate = id.startsWith("ULTIMATE_");
-            String label = ProductNames.enchantmentName(id) + " " + Format.roman(source);
+            String label = ProductNames.enchantmentName(id) + " " + EstimateFormat.roman(source);
             Part book = new Part(ultimate ? "ultimate" : "ench", label, prefix + source, copies, price);
             books.add(book);
             total += book.coins();

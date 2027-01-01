@@ -97,14 +97,16 @@ class ShaftSuppliesTest {
     void saysWhereTheKeysAreOncePerShaft() {
         sack("UMBER_KEY", 5, now);
         values.publish(StorageStock.STOCK).set(new StorageStock(List.of(new StorageStock.Page("ender_chest", 2,
-                now - 3 * 86_400_000L, List.of(new StorageStock.Entry("TUNGSTEN_KEY", Optional.empty(), "Tungsten Key", 1, false))))));
+                now - 3 * 86_400_000L, List.of(new StorageStock.Entry("TUNGSTEN_KEY", Optional.empty(), "Tungsten Key", 1, false))),
+                new StorageStock.Page("personal_vault", 1, now,
+                        List.of(new StorageStock.Entry("TUNGSTEN_KEY", Optional.empty(), "Tungsten Key", 2, false))))));
         String[] rows = {" Umber: NOT LOOTED", " Umber: NOT LOOTED", " Tungsten: NOT LOOTED"};
         shaft("1A", rows);
         carry("UMBER_KEY");
         assertEquals(0, said("corpse"), "waits for everything to arrive");
         game.ticks(60);
         assertEquals(1, said("2 Umber corpses · keys: 1 on you, 5 in your sacks; "
-                + "1 Tungsten corpse · keys: 1 in Ender Chest 2 (seen 3d ago)"), game.said().toString());
+                + "1 Tungsten corpse · keys: 1 in Ender Chest 2 (seen 3d ago), 2 in your Personal Vault"), game.said().toString());
         assertEquals("UMBER_KEY 1", values.get(ShaftSupplies.FETCH).orElseThrow());
         assertEquals(2L, values.get(ShaftSupplies.MISSING).orElseThrow());
         shaft("1A", rows);
