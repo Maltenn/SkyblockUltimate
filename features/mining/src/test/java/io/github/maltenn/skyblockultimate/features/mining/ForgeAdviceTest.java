@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -224,5 +226,38 @@ class ForgeAdviceTest {
         for (String row : rows) all.add(" " + row);
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, all.stream().map(GameText::of).toList()));
         game.ticks(20);
+    }
+
+    private ForgeAdvice market(String... running) {
+        return ForgeAdvice.of(List.of(job("GEMSTONE_CHAMBER", 4, 0, null, "ORE", 1), job("FORGE_TRAVEL_SCROLL", 5, 0, null, "ORE", 1),
+                job("WILL_O_WISP", 1, 0, null, "ORE", 1), job("BAR", 1, 0, null, "ORE", 1)), prices,
+                new SaleFees(true, 0.1, 0.01), UNKNOWN, 1, 0, List.of(running));
+    }
+
+    private static List<String> names(ForgeAdvice advice) {
+        return advice.best().stream().map(ForgeAdvice.Job::name).toList();
+    }
+
+    @Test
+    void auctionsCountOnlyWhereTheyWereSeenSelling() {
+        prices.bazaar("ORE", 100_000, 50).name("GEMSTONE_CHAMBER", "Gemstone Chamber").name("FORGE_TRAVEL_SCROLL", "Forge Scroll");
+        product("BAR", 120_000, 9_000);
+        for (String id : List.of("GEMSTONE_CHAMBER", "FORGE_TRAVEL_SCROLL", "WILL_O_WISP")) {
+            prices.lowestBin(id, 900_000).averageBin(id, 800_000, 700_000);
+        }
+        // Worth the lowest of the three prices, after the fee for listing it.
+        var advice = market();
+        assertEquals(List.of("Gemstone Chamber", "Forge Scroll", "Bar"), names(advice));
+        assertEquals(AuctionFees.afterBin(700_000, 0.01) - 100_000, advice.best().getFirst().profit(), 0.01);
+        assertTrue(advice.best().getFirst().auction());
+        assertFalse(advice.best().getLast().auction());
+        // The market takes one scroll at a time.
+        assertEquals(List.of("Gemstone Chamber", "Bar"), names(market("Forge Scroll", "Gemstone Chamber")));
+        // One offer without a past is no price.
+        prices.averageBin("GEMSTONE_CHAMBER", 800_000, 0);
+        assertEquals(List.of("Forge Scroll", "Bar"), names(market()));
+        // Nobody on Ironman sells at the Auction House.
+        prices.valuation(Valuation.NPC);
+        assertEquals(List.of(), names(market()));
     }
 }

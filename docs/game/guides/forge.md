@@ -374,7 +374,7 @@ The Copper, Iron and Gold Golem pets are not from here. Golemsmith Gertrude make
 ## For the mod
 
 - **We have:** the Forges card and one alert per finished item, on every island (`mining.forge`). The recipe book says each recipe's HotM tier, from this guide where NotEnoughUpdates-REPO differs.
-- **What to load next:** on a free slot, name the best item for the player's HotM tier and usual gap between visits, with both the quick and the patient margin. Never show reforge stones by their sell offer alone. Our advice leaves out everything from the Auction House ([why](../../mining.md#what-a-free-forge-slot-could-earn)), so it misses the travel scroll at HotM II and the Gemstone Chamber at V. Both could be named with the price marked as an offer, not a sale.
+- **What to load next:** on a free slot, name the best item for the player's HotM tier and usual gap between visits, with both the quick and the patient margin. Never show reforge stones by their sell offer alone. Our advice counts four Auction House items that were seen selling, both travel scrolls, the Gemstone Chamber and the Topaz Rod, and marks them ([how](../../mining.md#what-a-free-forge-slot-could-earn)).
 - **Drill planner:** missing parts from the current drill to the target, real slot hours, make or buy.
 - **Crystal hint:** crystal found and 5 Flawless of that gem in the sacks or storage: show the Perfect margin before the player places it.
 

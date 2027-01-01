@@ -12,9 +12,11 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -134,7 +136,6 @@ public final class Forge implements Feature {
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         HotmReading.READING.join(context);
         Prices prices = context.service(Prices.class);
-        BazaarTax tax = context.service(BazaarTax.class);
         Recipes recipes = context.service(Recipes.class);
         ValuePublisher<ForgeAdvice> jobs = context.own(values.publish(JOBS));
         ValuePublisher<String> best = context.own(values.publish(BEST));
@@ -189,10 +190,11 @@ public final class Forge implements Feature {
             stale = false;
             recipesSeen = recipes.version();
             var tier = values.get(Hotm.TIER);
-            var advice = ForgeAdvice.of(recipes.byKind(RecipeKind.FORGE), prices, 1 - tax.rate(),
+            var advice = ForgeAdvice.of(recipes.byKind(RecipeKind.FORGE), prices, SaleFees.of(values),
                     tier.isPresent() ? OptionalLong.of(tier.get()) : OptionalLong.empty(),
                     speed(values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Quick Forge"))).orElse(null),
-                            values.get(MOLTEN).orElse(false)), ForgeAdvice.wait(waits));
+                            values.get(MOLTEN).orElse(false)), ForgeAdvice.wait(waits),
+                    slots.values().stream().map(Slot::item).toList());
             if (advice.best().isEmpty()) {
                 jobs.clear();
                 best.clear();
@@ -294,7 +296,7 @@ public final class Forge implements Feature {
             advise.run();
         };
         context.on(PricesUpdated.class, ignored -> renew.run());
-        for (var key : List.of(Hotm.TIER, Hotm.TREE, MOLTEN, BazaarTax.PERCENT)) {
+        for (var key : List.of(Hotm.TIER, Hotm.TREE, MOLTEN, BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
             context.own(values.observe(key, ignored -> renew.run()));
         }
         context.own(settings.onChange(ADVICE, ignored -> renew.run()));
@@ -390,6 +392,8 @@ public final class Forge implements Feature {
             changed = true;
         }
         if (any && !freeKnown) freeKnown = changed = true;
+        // What runs already decides how many more of it are worth forging.
+        if (changed) stale = true;
         return changed;
     }
 
@@ -467,13 +471,13 @@ public final class Forge implements Feature {
         advice.best().stream().skip(1).forEach(job -> rows.add(Ui.row("Or: " + job.name(), hourly(job, advice.idle()))));
         var run = advice.longRun();
         rows.add(Ui.row("Best per run: " + run.name(), MiningTab.compact(Math.round(run.profit())) + " in "
-                + MiningTab.duration(run.seconds()) + need(run)));
+                + MiningTab.duration(run.seconds()) + (run.auction() ? " · Auction" : "") + need(run)));
         rows.add(Ui.hint("Taken out after: about " + MiningTab.duration(advice.idle())));
         return rows;
     }
 
     private static String hourly(ForgeAdvice.Job job, long wait) {
-        return MiningTab.compact(Math.round(job.hourly(wait))) + "/h" + need(job);
+        return MiningTab.compact(Math.round(job.hourly(wait))) + "/h" + (job.auction() ? " · Auction" : "") + need(job);
     }
 
     private static String need(ForgeAdvice.Job job) {
