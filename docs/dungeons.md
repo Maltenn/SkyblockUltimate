@@ -3045,6 +3045,8 @@ The team card puts Power and Time first, then Life, Stone and Wisdom. Other name
 alphabetically. Levels use plain numbers. Empty rows disappear, and the card stays hidden
 until a blessing is active. Hold the details key for the last finder when chat names one.
 
+In Marc's recordings "A Blessing of Power was picked up!" has no level: it stands in the "DUNGEON BUFF!" line and the tab list, which is where we read it.
+
 Chat adds a pickup immediately. In `Power ~29 +5`, the team has an estimated 29 levels
 including the latest five. Every ten ticks the feature checks the Tab footer. A rise
 replaces the estimate with the displayed total. Once a section has been seen, an

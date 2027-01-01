@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 392 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 361 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 95 texts, 50 of them among the 75 that most players meet.
+14 stops, about 67 minutes. It can settle 78 texts, 37 of them among the 58 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -129,26 +129,23 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in
 brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.
 
-### Every player, in the first hours (14, 1 off by default)
+### Every player, in the first hours (11, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
-| Bazaar flips | [Bazaar] Claimed 150 coins from selling 5x Clay at 30 each! | Claim the coins of a filled sell offer (`hub.bazaar`) | No realised profit for a sell offer |
 | Canceled Bazaar orders | The words on the sign when you set your own price: price, coins or pay | Set a custom price for a Bazaar order (`hub.bazaar`) | No price suggestion on the sign |
 | Daily NPC sales | A sale for exactly 1 coin, or for part of a coin | Sell one Cobblestone to an NPC (`hub.npc_limit`) | That one sale is left out of the daily limit (a tiny amount) |
 | platform.capture | Hypixel ends a menu it sends slot by slot with a slot behind the menu's own | Open Your Skills, Museum and Gifts: the cards appear at once (`hub.menus`) | Cards beside a menu come up to 4 ticks late |
-| Minion storage | Time Between Actions: 14s / Max Storage: 64 | Open any minion and hover it in its menu (`hub.minion_text`) | No production estimate, and the storage size is guessed from the slots |
 | Minion storage | Fuel, the name of an empty fuel slot (slot 19) | Hover the fuel slot of a minion without fuel (`hub.minion_text`) | No row that says what a Lava Bucket would add |
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
-| Supercraft maximum | ✖ in front of an ingredient you lack | Open a recipe you cannot craft and hover Supercraft (`hub.supercraft`) | The card does not name the missing ingredient |
 | Players in each hub | Already connected! | Open the Hub Selector in a hub and hover your own hub (`hub.hub_occupancy`) | The hub you stand in is not marked |
 | Shop history | Whether the line names an item just as its slot does | Buy one thing from an NPC, then run /sbu shops (`hub.npc_shop`) | The list says cost not read for that item |
-| Fairy Souls | SOUL! You found a Fairy Soul! / You have already found that Fairy Soul! | Click one new and one old Fairy Soul (`world.fairy_souls`) | A found soul stays marked |
+| Fairy Souls | SOUL! You found a Fairy Soul! | Click a new Fairy Soul (`world.fairy_souls`) | A found soul stays marked |
 | Area guide | Copper Mine, Golemheart Mine, Iron Mine, Piglin's Den, Redstone Caverns, Southern Reaches | Walk through the Gold Mine and the Deep Caverns (`mining.deep_caverns`) | The way there does not end when you arrive |
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (61, 1 off by default)
+### Most active players, every week (47)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -160,12 +157,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Clock and events | Harvest Feast runs Early Autumn 1 to Late Autumn 31 | Compare the Harvest Feast timer with the in-game calendar (`hub.hud`) | The event timer counts to the wrong day |
 | Active pet and level | Autopet and summon messages with the star of a favourite pet | Make a pet a favourite, then let Autopet equip it and read the chat (`hub.hud`) | The pet card keeps the old pet until the tab list updates |
 | Spooky Festival | 1 Green, 0 Purple (1 pts.) after Your Candy: (the start is proven) | Pick up candy in the festival, then press Tab (`hub.spooky`) | No candy count or points during the festival |
-| Clock and events | All day: Traveling Zoo (04h 36m 05s) in the month page less than some hours ahead (form of the festival lines) | Open Early Summer or Early Winter less than five hours before the zoo and hover day 1 (`hub.calendar_notes`) | No Legendary pet under day 1 shortly before a zoo |
-| Auction price check | Cost: 9,000 coins on Confirm Purchase | Click a Buy It Now item, open Confirm Purchase and cancel (`hub.auction`) | No price comparison on the confirm screen |
 | Auction listing price | Duration clock beyond 6 Hours, singular, mixed days and hours, comma fees and classic auctions | Open Create BIN Auction, set 1 day, 3 days and 7 days. Check a custom time and Create Auction too. Submit nothing (`hub.auction`) | Time fee missing from listing proceeds and sign |
-| Auction deals | Bids: 1 bid | Set the filter to Auctions Only and hover one with bids (`hub.ah_browser`) | No bid count on the row |
 | Auction deals | Filtered: and what you searched for | Search for bow in the Auctions Browser (`hub.ah_browser`) | The page does not show or restore the typed search |
-| Island chests | SKYBLOCK GUEST | Visit another player's island (`hub.island_chests`) | A visited island counts as your own |
 | Lost items | Icons in Create BIN Auction and Manage Auctions carry the id of the item itself | Put an item in Create BIN Auction, close it and run /sbu find with its name (`hub.lost_items`) | A listed item says last seen with you |
 | Lost items | The sale line names an item just as its tooltip does, with reforge and stars | Sell one reforged item to an NPC, run /sbu find with its name, buy it back (`hub.lost_items`) | The item says last seen, not sold to an NPC |
 | Wardrobe | Slot 9: Empty / Slot 14: Locked | Open /wardrobe with an empty and a locked slot (`hub.wardrobe`) | The dye colour decides instead, so little breaks |
@@ -174,15 +167,10 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Command and warp shortcuts | The server has no command of its own named /b or /e (then ours stays out) | Type /b 1 and /e 1 (`hub.chat`) | /b 3 or /e 2 does something else than open the page |
 | Rare drops and restarts | [Important] This server will restart soon: Scheduled Reboot | Stay on a server until it announces its restart (`hub.chat`) | No alert before a server restarts |
 | Quests and chapters | The page of one chapter (its tasks, and how a done one is marked) and the page Completed Quests | Type /chapters bayou, click a chapter with some tasks done, then /quests and Completed Quests (`hub.quests`) | The step keeps asking to open the chapter, or a done task stays open until /sbu quests next |
-| Chat filter | Your inventory is full! / [VIP] Player1 has sent you a trade request. | Fill your inventory, and let somebody ask you for a trade (`hub.trade`) | A warning could be filtered away |
-| Shopping list | Supercraft in slot 32 of a recipe page, with the ingredient lines | Open a recipe with Supercraft and set an amount (`hub.supercraft_plan`) | Craft goals and the most you can craft are missing |
 | Exp Sharing | No pet in slot, the name of a locked slot, and the star of a favourite pet: ⭐ [Lvl 100] Mosquito | Open Pets, then Exp Sharing, with a favourite pet in one slot and one slot empty (`hub.exp_share`) | The panel says Unreadable slot |
 | Wrong pet still out | Every Autopet trigger but a fishing hook, an area entered, a slayer quest and a slayer boss (skill XP, combat, a kill, a dungeon floor) | Hover every rule on the Autopet page while recording (`hub.autopet`) | Two rules with the same such trigger are not named |
-| Shorter chat messages | View Stash as a menu title | Type /viewstash with something in your stash (`hub.stash_summary`) | The stash reminder does not clear |
 | Reforge advice | 5,000 Coins on the reforge button | Put a sword into the Blacksmith and hover the button (`hub.reforge`) | No reforge cost |
 | Reforge advice | Stats of the 32 new reforges | Hover an item with one of them and compare the numbers (`hub.reforge`) | Wrong advice between two reforges |
-| Fame rank | Bits Shop as a menu title | Open the Bits page of the Community Shop (`hub.fame`) | No fame lines in Elizabeth's Bits menu |
-| Fame rank | 12,000/20k and 900,000/1.5M | Open /boostercookie at a low Fame Rank (`hub.fame`) | The bundled rank ladder is used instead |
 | Etherwarp preview, Hand and item size | Ability: Ether Transmission SNEAK RIGHT CLICK on a held Aspect of the Void | Hold an Aspect of the Void with Etherwarp and hover it, then spend your mana and aim (`hub.etherwarp`) | No Mana warning on the landing mark, no hand movement for sneak abilities |
 | Fairy Souls | +10 SkyBlock XP (Fairy Souls) in the action bar when Tia takes five | Hand five souls to Tia and read the action bar (`world.fairy_souls`) | Ready for Tia keeps counting the souls she took until the Fairy Souls task is looked at again |
 | Slayer reminders | Menu 'Zombie Slayer LVL Rewards' with 'Click to claim rewards!' | Open Boss Leveling Rewards with a reward unclaimed (`combat.slayer_start`) | Unclaimed slayer rewards are not marked |
@@ -191,13 +179,10 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Guides for new players | [NPC] Ike: when he talks, and his two lines before he takes you on: You heard what Michael said about Mob Types? / Then go talk to him, bro. | Talk to Ike in the Spider's Den (`combat.new_mob_types`) | The guide step Talk to Ike waits for /sbu guides next, or is ticked by his question before the talk with Michael |
 | New mob types | The /mobtypes menu: its title, the 25 names, gray dye for an open type, Click to claim on a waiting one | After talking to Ike open /mobtypes and hover an open, a claimed and a waiting type (`combat.new_mob_types`) | No panel, no (new) on mobs and no row for rewards to claim. Should gray dye mean claimed, the count in SkyBlock Leveling does not fit and it stays silent |
 | Mining events | The event's name and time in the boss bar | Stand in the Dwarven Mines during an event (`mining.commissions`) | The styled boss bar shows no separate time or value |
-| Mining events | ⚑ The 2X Powder event starts in 20 seconds! | Be in the Dwarven Mines when an event starts (`mining.commissions`) | No notice 20 seconds before a mining event |
-| Mining events | ✯ A Fallen Star has crashed at Royal Mines! ... / Find the Powder Ghast near the Forge Basin! | Stay in the Dwarven Mines until one appears (`mining.commissions`) | No alert for a Fallen Star or a Powder Ghast |
 | Pickaxe ability | Pickobulus: Available, 45s, or a cooldown over a minute | Turn on the Pickaxe Ability tab widget and use the ability once (`mining.commissions`) | The ability card falls back to our own timer |
-| HotM perks | Tokens Spent: 9 / Tier 7 / 1,234 Mithril Powder | Open every page of the Heart of the Mountain (`mining.hotm`) | Spent tokens, tier or a perk price are missing |
+| HotM perks | Tokens Spent: 9 | Open every page of the Heart of the Mountain (`mining.hotm`) | Spent tokens are missing |
 | Daily commission bonus | The bonus is for the first 4 commissions of a day and starts again at midnight New York time | Finish five commissions in a day and compare the HotM XP or powder of each (`mining.commission_calls`) | A wrong Daily bonus row on the Mining card |
 | Commissions menu | The last lore line of a started commission ends with its percent, 45% (a reference reads only 0%) | Open the Commissions menu with a half finished commission (`mining.commission_calls`) | No progress on the books in the Commissions menu |
-| Hunting Box | Syphon 2 more to level up! | Open the Hunting Box with a shard that is not maxed (`foraging.hunting`) | Ready mark and shards to the next level are missing |
 | Attribute levels | +1 Arthropod Ruler Attribute (Level 1) - 2 more to upgrade! | Syphon one shard (`foraging.attributes`) | Levels stay old until the menu is opened again |
 | Park quests | How many logs each quest asks for | Read each quest giver's chat and compare with the card (`foraging.park_quests`) | Card counts to a wrong number of logs |
 | Park quests | Mole Problems | Talk to Molbert in the Park (`foraging.park_quests`) | Last quest of the Park is never recognised |
@@ -207,14 +192,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Chat | 10 and one icon glyph above the hotbar | Fight with stacking armor and look above the hotbar: no small box with a number (`crimson.armor_stacks`) | A small stat still pops up above the hotbar, or something that matters is hidden there |
 | Rabbit collection | COMMON RABBIT to SPECIAL RABBIT in the lore of a rabbit | Open a page of Hoppity's Collection in /cf (`events.hoppity_collection`) | Opening the collection does not store rabbits by rarity |
 | Hoppity eggs | The Egglocator's first particle is within 5 blocks of the eyes, and the trail is 6 or more long | Use the Egglocator in spring while recording and see one Egg mark (`events.hoppity_locator`) | No Egg mark after using the Egglocator |
-| Chocolate Factory upgrades | The next level's rate in an employee's lore, such as +10 Chocolate per second | Open /cf and hover an employee that is not maxed (`events.chocolate_factory`) | The gain of an upgrade is estimated from fixed numbers |
 | everyday.bank | A profile without a co-op opens the same bank menus and lines under one title (only a co-op is recorded) | Open the bank, Deposit Coins and Bank Upgrades on a solo profile while recording (`events.bank_interest`) | No reminder before interest and no lines in the bank menu |
 | Potion timers | Currently Active: 35 (on the /effects filter icon) | Open /effects with a God Potion on: one God Potion row, not 35 (`events.effects`) | Ended effects stay until their time is up |
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
-| Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (232, 10 off by default)
+### Regulars of one activity (220, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -228,15 +211,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Great Spook helper | Fear: 50 below Stats in the tab list | During the Great Spook, turn on Stats in /tab and look at the tab list (`hub.great_spook`) | Your Fear is missing on the Great Spook card |
 | Carnival helper | Catch a Fish, centred, when the round ends | Finish one round of Catch a Fish (`hub.carnival`) | A fishing round ends late on the card |
 | Carnival helper | Zombie Shootout game complete / CARNIVAL GOALS COMPLETE | Finish a Carnival goal (`hub.carnival`) | Finished goals are only noticed in the goals menu |
-| Answer NPCs with a key | Select an option: then one choice a line, each behind an arrow | Talk to a Carnival game's NPC while it is open (`hub.carnival`) | No prompt card or yes key at the Carnival |
 | Carnival perk planner | Costs per tier from the NotEnoughUpdates data; names and tier counts are proven | Compare the costs of a few tiers in two shops (`hub.carnival_perks`) | Tokens left are wrong until the shop's own price is read |
 | Carnival perk planner | UNLOCKED in the lore of a finished Carnival perk (read so in essence shops) | Hover a finished perk in a Carnival perk shop (`hub.carnival_perks`) | A finished perk still asks for its last tier |
 | Carnival perk planner | 150 Carnival Tokens, alone or after Cost:, in the lore of a perk with tiers left | Open one of the six Carnival perk shops and hover a perk with tiers left (`hub.carnival_perks`) | The next tier's price falls back to the bundled list, a perk that is not in it stays out |
 | Clock and events | What Oringo asks for each Legendary pet, from the wiki; the order is also SkyHanni's | Compare Oringo's shop with the calendar note during a zoo (`hub.calendar_notes`) | A wrong price under the calendar icon |
-| Auction alerts | Bid of 1,000,000 coins placed for Hyperion! / then Bidder: [VIP+] Player1 in its lore | Bid on an auction, then open it again (`hub.auction`) | Your bid is not noted, or does not count as leading |
 | Auction alerts | You have been outbid! or Status: Ended! on an auction in Your Bids | Open Your Bids while somebody has outbid you (`hub.auction`) | No orange mark on an auction somebody outbid you on, no green one on an ended auction |
 | Coins per hour | You purchased <item> for <n> coins! at the Auction House | Buy any Buy It Now item with the Purse card on (`hub.ah_browser`) | A purchase there still lowers the Purse card |
-| Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Bazaar order check | The sell side only: title Confirm Sell Offer, button Sell Offer, line Selling: 64x Coal (BtrBz; the buy side is recorded) | Set up a sell offer at a tenth of the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped sell offer (never a wrong one) |
 | Cheaper enchanted books | The first lore line of Buy Instantly on a book page is its name and level, "Legion V" (only seen on other products) | Open an ultimate book in the Bazaar and hover Buy Instantly while recording (`hub.bulk_sell`) | No "Combine books" card beside a book |
 | Lost items | Confirm Donation and Salvage Items show the item itself, which is then gone from the inventory | Donate or salvage one item, then run /sbu find with its name (`hub.lost_items`) | The item says last seen, not donated or salvaged |
@@ -254,7 +234,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Command and warp shortcuts | Where each Travel Scroll comes from, and which warps need none | Type a warp you have not unlocked and compare with the Fast Travel menu (`hub.chat`) | A refused warp sends the player to the wrong quest, NPC or recipe |
 | Command suggestions | Friend request from [VIP] Name | Get a friend request, then type /f accept and a space (`hub.party_commands`) | The name of a new request is missing after /f accept |
 | Command suggestions | Rows of /g list, names split at a dot (our examples are put together) | Type /g list, then a guild command and a space (`hub.party_commands`) | Guild names are missing after /g kick and the like |
-| Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
 | Minion planner | What a harvest brings: Sven and Copper (no source, not ranked), Cod, Salmon, Tropical Fish, Pufferfish, Squid, Sponge, Sunflower, Slime and Magma Cube | Empty one, come back after a day and compare with /sbu minions (`hub.minion_planner`) | Wrong coins a day for these minions |
@@ -268,7 +247,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Pet leveling profit | EXP Per Day, Will take, coins and bits on the confirm button | Open Fann's Training Slot menu (`hub.fann`) | No Fann card |
 | Stats Tuning | Strength: 34 in a template's lore (another menu writes +334 Intelligence) | Open Stats Tuning and hover a Load button (`hub.tuning`) | Templates show no points |
 | Accessory helper | Which accessories take an enrichment (Spider Artifact, Tarantula Talisman, Red Claw Artifact) | Try an enrichment on one the card names (`hub.accessories`) | The enrichment advice names an accessory that takes none |
-| Power Stones | Click to select power! / Combat level required: XXV | Open Accessory Bag Thaumaturgy and hover a power you can pick and one you cannot (`hub.power_stones`) | A power that can be chosen reads as not chosen; a missing level goes unnoticed |
+| Power Stones | Combat level required: XXV | Open Accessory Bag Thaumaturgy and hover a power you can pick and one you cannot (`hub.power_stones`) | A missing level goes unnoticed |
 | NPC shop profit | Premium Safari Tickets: 0, - Basic: 1, Pelts: 815, Your Tokens: 2,136 on an icon of the open shop | Open the Safari Manager's Ticket Exchange and Tony's shop and hover a trade (`hub.npc_shop`) | No count beside the trade |
 | Stonks Auction | Stonks Auction page and its bid lines | Open the Stonks Auction and compare rank and bid (`hub.stonks`) | The rank and bid estimate are missing |
 | Fame rank | Fame ranks above the one we recorded | Open the Community Shop on a profile with a high rank (`hub.fame`) | Wrong fame to the next rank |
@@ -294,7 +273,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Riftstalker Bloodfiend | Bloodfiend III 312/1,800❤ under or over Player1's SLAYER BOSS | Fight a Riftstalker Bloodfiend (`combat.vampire`) | Vampire fight shows no boss health |
 | Sven pups | Alpha Chief Pup (before 0.28: Sven Pup) on the pup's name tag | Fight a tier III or IV Sven to half health and note a pup's name tag (`combat.sven`) | No Pups row and no line when the last pup dies |
 | Bestiary | Ghost 21: 29,614/40,000 in the tab list, with other mobs | Turn on the Bestiary tab widget and kill one mob type (`combat.bestiary`) | The Bestiary card stays empty until the menu is opened |
-| Trevor's hunt | Time Left: 4m 12s | Take a hunt with the Trapper tab widget on (`combat.trevor`) | The hunt card has no time left |
 | Barn clues | Places of the 23 treasures (his words are proven) | Do one Treasure Hunter round (`combat.barn_clues`) | Mark at the wrong place |
 | Fishing bait | Selected Bait: Fish Bait in rod lore | Hover your rod with bait selected (`fishing.cast`) | Falls back to the bait shown in hotbar slot 9 |
 | Fishing card | From stash: Wheat x64 (an amount behind the name is a guess) | Pick up several of one fishing item from the stash while fishing (`fishing.fish_profit`) | Items picked up from the stash count as a catch |
@@ -322,10 +300,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Call key | [NPC] Fred: ✆ All I hear is crackling, the signal is really bad down here. (scrambled letters are the real letters) | Call Fred deep in the mines until the signal is bad and record the chat (`mining.commission_calls`) | No redial after a bad signal |
 | Fishing card | Coupons and Forest Essence of each contest bracket | Fish through one contest, claim it and count the coupons (`foraging.starlyn_contest`) | The fishing profit counts a contest too high or too low |
 | Tree gifts | Desert Whispers x75 | Cut a tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Desert Whispers are not counted |
-| Tree gifts | You helped cut 100% of the Helix Tree. | Cut a Helix Tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Helix Trees are not counted |
 | Tree gifts | BONUS GIFT (2) | Cut trees on Galatea until one gives more than one bonus gift (`foraging.foraging_tree_gifts`) | Several bonus gifts count as one or the block is misread |
 | Tree gifts | (0.1% - 0.4%) or (2) after a drop | Cut trees on Galatea until a gift shows a range or an amount (`foraging.foraging_tree_gifts`) | A drop with a range or an amount behind it is not counted |
-| Tree timers and next tree | Tree Protection Order | Look at a tree with an order on Galatea (`foraging.foraging_tree_regrow`) | A tree with a new order can be the next one, and cutting it costs a fine |
 | Coupon shops | Titles Agatha's Shop and Miria's Shop, Agatha's Coupon x20, 50 Safari Essence | Open Agatha's or Miria's shop and hover five offers, one with essence (`foraging.coupon_shop`) | No coins per coupon, wrong for offers with extra materials, or two cards at once |
 | Clean tree cutting | Size and count of the flying blocks and axe sparks | Cut a tree on Galatea (`foraging.trees`) | Tree debris or axe sparks stay |
 | Wood tracker | Fig Log, Mangrove Log and Helix Log in the sack hover | Cut Fig, Mangrove and Helix with sacks and hover the sack line (`foraging.trees`) | Wood per hour stays at zero on Galatea and Torrhus |
@@ -338,14 +314,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Shard fusion | Confirm Fusion: the shard in the first lore line, the result in the middle, Required to fuse: 5 | Pick two shards in the Fusion Machine and hover all three icons in Confirm Fusion (`foraging.fusion`) | Profit, repeats and the fusion log are missing or name the wrong shard |
 | Shard goals | Mobs and islands that drop a shard, from NotEnoughUpdates-REPO, not compared in play | Open the goal list, catch one shard it names and compare the mob and island (`foraging.shard-goals`) | A goal sends you to a mob that does not drop the shard |
 | Daily Forest Lottery | Your Current Effect / ■ Gain +50 ☘ Mangrove Fortune. | Open /hotf and hover Lottery and Beekeeper (`foraging.lottery`) | Today's roll is unknown until the next new day |
-| Honeyhives | Click to loot! and Refill in: 23m 10s over a hive | Loot a hive and compare the text over it with our label (`foraging.honeyhive`) | A hive whose block always looks empty follows our own estimate of 60 minutes |
 | Glacite and Safari cold | The Cold line stands on the sidebar in the Icy Biome of the Safari | Stay in the Icy Biome for a minute, then leave it (`foraging.safari`) | No Cold on the Safari |
 | Critter Safari | The start of the Safari has the biome hypixel:torrhus, and no critter lives there | Look at the Safari card at the start (`foraging.safari`) | The card names no biome beside critters near the start |
 | Critter Safari | Hunter Luigi stands beside a Scrappy that eats Flavor-packed Fish, Jasper: Lush Lily Pad, Reeves: Wholesale Wheat | Feed each Scrappy the food named over it (`foraging.safari`) | The wrong food is named over a Scrappy |
 | Critter Safari | The Sparkling icon before a name: SPARKLING Gimmiegold | Look at critters, also a Sparkling one (`foraging.safari`) | Critters are not marked, or Sparkling ones are missed |
 | Visitor log | Slots of the last row are filled in an offer of a visitor who is not charmed | Open the offer of a charmed and of another visitor, then the Logbook (`garden.charmed`) | A visitor whose charm ended stays marked as charmed |
 | Plot costs | Click to unlock! / ✖ Garden Level 7 | Open Configure Plots with enough Compost for a plot (`garden.arrive`) | A plot is marked locked instead of ready |
-| Farming weight | Bestiary ➜ The Garden / Beetle VII | Open the Bestiary and click The Garden (`garden.farm`) | Pest kills stay missing in the farming weight |
 | Menu focus | Composter menu titled Composter takes the 492 listed items (part of them derived from recipes, no page recorded) | Open the Composter and compare the bright items with the ones it accepts (`garden.composter`) | An item the Composter takes is dimmed, or one it refuses stays bright |
 | Greenhouse layouts | Head names and places of the stands of 2 x 2 and 3 x 3 crops, also while they grow | Paste a layout with a Noctilume, Glasscorn or Snoozling, plant it and look whether its mark goes (`garden.greenhouse_layout`) | A planted crop stays marked as missing or gets a red box |
 | Garden shops | SkyMart Farming Essentials, or any title that starts with SkyMart | Open one SkyMart category at the Garden Desk (`garden.garden_shops`) | No coins per Brass in SkyMart |
@@ -354,9 +328,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Contest rewards, Contest medal pace | Your score: 1,240,000 / GOLD (Top 5%): 123,000 | Open Your Contests at Jacob and hover a past contest (`garden.contest_rewards`) | No scores and medal limits from past contests |
 | Garden shops | 25 Kernels as a price line in the Grand Bakery | Open the Grand Bakery of Feast Baker Scott during a Grand Feast (`garden.contest_planning`) | No card beside the Grand Bakery |
 | Contest medal pace | Collected 8,264 / GOLD with 1,240,000 / ○ Wheat ◆ Top 1.5% | Farm in a Jacob's contest until the sidebar names a bracket, then press Tab (`garden.contest_medals`) | The medal card shows no pace, bracket or percentage |
-| Next dungeon floor | +30,000 Catacombs Experience in the summary of a run | Finish a floor and read the summary card (`dungeons.next_floor`) | No clears left to the next floor |
 | Next dungeon floor | Convert to Dungeon Item, Malik's menu title | Put a dragon armor piece in Malik's menu, do not convert (`dungeons.next_floor`) | No level check at Malik |
-| Next dungeon floor | Skills: Catacombs 42: 12.3% in the dungeon tab list | Press Tab in a run and note the Skills line (`dungeons.next_floor`) | The level is known only after opening Dungeoneering |
 | Catacombs RNG meter | Titles Catacombs (F1) RNG Meter or M7 RNG Meter, Selected Drop with the drop on the next line, 12,345/75,000, Stored Score: 1,234 | Open the Catacombs RNG Meter, then one floor with a selected drop and one without (`dungeons.dungeon_meter`) | The overview does not know the drop, its percent or the stored score |
 | Catacombs RNG meter | Queued: MM The Catacombs, or how Master Mode is written there | Queue for a Master Mode floor with no RNG drop selected (`dungeons.dungeon_meter`) | No reminder while queueing for Master Mode |
 | Spirit Bear | Sea Lantern lamps of the F4 arena on a ring of radius 28.5 to 29.8 | Kill Spirit mobs on F4 and compare the count with the lamps (`dungeons.spirit_bear`) | No kill count towards the Spirit Bear |
@@ -372,7 +344,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dungeon teammates | Player1 was revived by Player2! | Revive a teammate in a dungeon (`dungeons.run`) | A revived teammate stays marked as a ghost |
 | Personal secrets | Bat or Secret Bat on the name tag | Kill a secret bat and look at your own secret count (`dungeons.run`) | Bats are missing from your own secret count |
 | Dungeon teammates | Ultimate: 17s or Ultimate: READY under a teammate in the tab list (only N/A was captured) | Open the tab list in a party run after a teammate used the ultimate (`dungeons.run`) | Ult ready and the seconds never show on the team card |
-| Blood room | ﴾ <icon> The Watcher ﴿ on his name tag | Compare Mobs left with the mobs in the Blood room (`dungeons.blood_camp`) | Mobs left counts him as one more mob to kill |
 | Crypts left | Crypts per room from Odin's list, such as 34 in Admin | Count the crypts in one room and compare with the card (`dungeons.blood_camp`) | The number of crypts left in a room is wrong |
 | Boss phases | Wish is ready to use! Press DROP to activate it! | Play Healer and record the line when Wish is ready (`dungeons.boss_phases`) | A Healer gets no reminder that Wish is ready at the boss |
 | Livid finder | [BOSS] Azure Livid: Wrong one! / [BOSS] Livid: Oh my shadows! / the health sign after Livid 7M | Fight Livid on Floor 5 and hit a wrong one once (`dungeons.livid`) | Little: the wool still decides and other lines start the fight |
@@ -451,7 +422,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (85, 6 off by default)
+### Rare or end-game (83, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -475,7 +446,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Ironman and Bingo icons | A sun icon after a Stranded player's name | Look at the tab list with a Stranded player in it (`hub.profile_icons`) | No icon for Stranded |
 | Slayer minibosses | Follower Soul and Primal Soul from Tier IV on | Do a Tier IV or V Wolf quest and see whether every miniboss gets an outline (`combat.slayer_fight`) | No alert and no outline for these two |
 | Boss highlight | Conjoined Brood V 2.4M❤ on the name tag of the Tier V spider boss | Fight a Tarantula Broodfather Tier V (`combat.slayer_fight`) | The Tier V spider is not known as a slayer boss |
-| Boss highlight | Vulnerable (2s) 1 03:18 above Packmaster Soul | Fight a Tier V Wolf boss and see whether Time left stays on the card (`combat.slayer_fight`) | No time left on the slayer card in a Tier V Wolf fight |
 | Wrong Slayer quest | Restless Cave as an area name | Start a wolf quest and stand in the Restless Cave on Galatea (`combat.slayer_wrong`) | A wolf quest there is called the wrong area |
 | Arachne fight | Arachne is bored with your feeble attempt! | Let an Arachne fight run past ten minutes (`combat.arachne`) | The fight card stays until the time limit |
 | Healing Melon reminder | Healing, Juicy and Luscious Healing Melon heal 7, 9 and 12 hearts | Eat one melon of each kind in the Rift and note the hearts (`combat.vampire`) | The heal hint comes at the wrong health |
@@ -487,7 +457,6 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Slugfish timer | The quest line keeps its cross until the reward is claimed | Take the Slugfish quest, catch it and look at the tab list before handing it in (`fishing.fishing_cues`) | The timer stays or leaves too early during the quest |
 | Nessie and Puddle Jumper | RIBBIT / COME AND GET ME! / Wow! You caught me! / Wow! You're a master jumper! Here's a bonus; on me! | Catch a Puddle Jumper on the Lotus Atoll and finish the ride (`fishing.creature_routes`) | No hop or wait call, and the route does not end by itself |
 | Short catch messages | Woah! A Double Hook! | Fish until a double hook (`fishing.compact_catch`) | This wording is not counted as a double hook |
-| Charge bottles | Charge: 18,500/50,000 | Hover a Thunder in a Bottle that is charging (`fishing.charge_bottle`) | Falls back to the item's own data |
 | Crystal Hollows pass | A bought pass lasts 6 hours of real time (wiki only) | Buy a pass, note the time and see when the game ends it (`mining.hollows-pass`) | The time left is wrong and the reminder comes too early or too late |
 | Crystal Hollows pass | Your pass to the Crystal Hollows will expire in 1 minute (Coleweight, Minecraft 1.8.9) | Stay in the Crystal Hollows until a bought pass runs out and record the last minute (`mining.hollows-pass`) | The pass countdown is not corrected by the game's own warning |
 | Fossil Muncher | [NPC] Fossil Muncher: mmm quite tasty. / You received +25,000 Glacite Powder and +100 Fossil Essence! | Hand a fossil to the Fossil Muncher (`mining.fossil_muncher`) | The day is not ticked off as done |
@@ -532,8 +501,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana profit | WOW! You just dug out Myth the Fish! | Dig until Myth the Fish drops (`events.diana_loot`) | The drop is missing in Diana loot |
 | Rabbit collection | HOPPITY'S HUNT You found a rabbit (SPECIAL)! | Find a Special rabbit in Hoppity's Hunt (`events.hoppity_collection`) | A Special rabbit is not counted |
 | NPC shop profit | You can't afford this upgrade! at Lukas the Aquarist | Open Lukas the Aquarist's shop with few Fishy Treats (`events.fishy_treats`) | Items you cannot pay for are missing on the card |
-| Bingo Card | "Reach 500 Health.", "Obtain 50 Fairy Souls.", "Obtain 25 unique Minions." (public resource and wiki) | On a Bingo profile open /bingo and hover such a goal while recording (`events.bingo`) | No progress such as 342/500 beside these goals |
-| Bingo Card | Panes "Column #2" and "Diagonal", INCOMPLETE, "5 Bingo Points", "Progress to Goblin Slayer V: 45.2%" (wiki only) | On a Bingo profile open /bingo and hover a row, a column, the diagonal and a community goal, also one you never helped with, while recording (`events.bingo`) | No nearest bonus on the Bingo card |
+| Bingo Card | "Reach 500 Health." (public resource and wiki) | On a Bingo profile open /bingo and hover such a goal while recording (`events.bingo`) | No progress such as 342/500 beside these goals |
+| Bingo Card | "Progress to Goblin Slayer V: 45.2%" (wiki only) | On a Bingo profile open /bingo and hover a row, a column, the diagonal and a community goal, also one you never helped with, while recording (`events.bingo`) | No progress to the next tier on the Bingo card |
 | Keep dye out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Carries (off) |  - 500k coins | Give a customer coins in a trade (`combat.carry_tracker`) | Coins you give back in a trade stay counted as paid |

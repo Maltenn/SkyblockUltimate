@@ -205,6 +205,9 @@ class SlayerRewardsTest {
         assertEquals(List.of(Map.of("boss", "Sven Packmaster IV", "island", "hub",
                 "reason", "slain", "rewards", true)), gaps);
         assertEquals(10L, values.get(SlayerRewards.GAP).orElseThrow());
+        assertTrue(SlayerRewards.content(values).toString().contains(Ui.row("No quest for", "10s", Tone.WARNING).toString()));
+        advance(290);
+        assertTrue(SlayerRewards.content(values).toString().contains(Ui.row("No quest for", "5m", Tone.WARNING).toString()));
         assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
     }
 

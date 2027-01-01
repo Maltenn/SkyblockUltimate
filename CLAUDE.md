@@ -493,6 +493,14 @@ Read the last one before picking up anything the other side started.
 - **Recording guide in plain words (PR 1813, 2027-01-01):** a new chat, menu title, sidebar, tab list or action bar pattern needs its key in `recording-hints.tsv` (domain), in at most 40 characters, or on
   a `never` line; `RecordingHintsTest` in `bench` says which one is missing. An item matched by its name needs the name of Hypixel's own item list ("Redstone Dust", not "Redstone").
 
+- **Times (2027-01-01):** write a time that can pass a minute with `SkyblockCalendar.countdown`, never as `seconds + "s"`.
+- **Buying to use (#1820, 2027-01-01):** `Prices.purchaseBin` is the cheaper listing with or without upgrades; crafted sales keep `usualClean`. A route that buys its own output is no crafting profit ([how](docs/prices.md)).
+- **Forge times (#1824, 2027-01-01):** ask the experimental `api.item.ForgeTime`; the player's own speed comes from `/hotm`. No short-job exception is known for Cole: check live.
+- **Player totals (#1814, 2027-01-01):** `StatReading.join(context)` is the one reader of stats and caps; a cache also checks `version()` for expiry ([how](docs/research/upgrade-value.md#item-comparison)).
+- **George's Taming cap (#1822, 2027-01-01):** the cheapest way to each pet, Kat and her wait included ([how](docs/prices.md#pets-for-the-taming-cap-itemsgeorgetaming)). Not known: whether he accepts a higher rarity.
+- **Proven by recordings (#1816, 2027-01-01):** `proven.tsv` (domain) lists pattern keys that are in recordings on Marc's PC; `/sbu guide` does not ask for them. Look there, and search all recordings, before
+  you call a text missing. Still in none: a page inside an unfinished chapter, Crop Diagnostics with crops, a played Harp song, a dungeon run with a party. A proven key does not prove a special form of its text.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -367,7 +368,7 @@ public final class KuudraBuild implements Feature {
             rows.add(Ui.hint("Go closer to read the progress"));
         }
         // What nobody can tell right now has no row.
-        reader.get(ETA).ifPresent(v -> rows.add(Ui.row("Done in", v + "s")));
+        reader.get(ETA).ifPresent(v -> rows.add(Ui.row("Done in", SkyblockCalendar.countdown(v))));
         reader.get(PILES_TOTAL).ifPresent(total -> rows.add(Ui.row("Piles left", reader.get(PILES_LEFT).orElse(0L) + "/" + total)));
         reader.get(HELPERS).ifPresent(count -> rows.add(Ui.row("Players building", count.toString())));
         var speed = reader.get(RATE);
