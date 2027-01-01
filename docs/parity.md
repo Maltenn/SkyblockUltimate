@@ -151,6 +151,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 126 | ore-earnings | Ores (Mithril, Titanium, Glacite, Umber, Tungsten and more) count as coins in Earnings and What pays you best, with a row for the Dwarven Mines. features/mining, features/everyday. Brief: ore-earnings.md | #1806 | done: PR #1812 |
 | 127 | fortune-medal-worth | What a Gold medal is worth in the Farming Fortune advice. features/garden. Brief: fortune-medal-worth.md | #1808 | skip: PR #1811 landed the same fix first |
 | 128 | compare-caps | Item comparison (hold V) leaves out what goes past a stat cap, as Missing upgrades does. features/items. Brief: compare-caps.md | #1814 | done: PR #1815 |
+| 129 | buy-any-copy | Buying costs (crafting, shopping list, Museum, next Kuudra tier) count the cheapest copy, also one with upgrades on it. core, features/items. Brief: buy-any-copy.md | #1820 | codex |
 
 ## Milestones
 
@@ -216,6 +217,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-01 13:45: nothing to harvest. Started buy-any-copy (#1820, Codex): buying costs take the cheapest copy without upgrades, even when one with upgrades costs far less. In our own price files of today that is over 25% too dear for 31 of 2,255 items and over twice as dear for 19 (Crimson Helmet 5.56M, one listed for 0.39M). Our own audit names the gap. No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 13:32: PR #1815 merged: compare-caps (#1814, Codex), the sum of the item comparison leaves out what goes past a stat cap, and one gray line names the cap. Comparison, Missing upgrades and Fishing caps share one reader of the totals. The review found nothing to fix. Local gate 16,954 tests and all GitHub checks with the game test green, not checked on Hypixel. Nothing started, no other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 12:47: nothing to harvest. Started compare-caps (#1814, Codex): the item comparison sums up points past a cap as a gain (+20 Crit Chance at 100), while Missing upgrades leaves them out. Our own docs name the gap. No other row ready: the rest waits for a recording, Marc or Lucas.
 - 2027-01-01 12:40: PR #1812 merged: ore-earnings (#1806, Codex), 17 ores count as coins in `/sbu earned`, with the Dwarven Mines as an activity of their own. The review found nothing to fix. Local gate 16,944 tests and all GitHub checks with the game test green, not checked on Hypixel. Started fortune-medal-worth (#1808, Codex) at 12:05 and dropped it: a review round opened PR #1811 with the same fix at 12:07. What its version had beyond that (the trade named in the row, **Medals worth** on Anita's hover card, whole Overdrive Chips only) is small and kept as a patch on Marc's PC. No worker running, no other row ready.
@@ -1481,3 +1483,4 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | damage-pet-items | Pet items ranked by damage or effective health for the coins | own | missing | high | M | done | #1802, PR #1807. Part of `/sbu damage`. Tier Boost and real attack timing need a live check. |
 | ore-earnings | Ores count as coins in Earnings and What pays you best | own | missing | high | M | done | #1806, PR #1812. Compacted Mithril and late corpse loot need a live check. Skysoft has a fixed mining list, no comparison with other activities. |
 | compare-caps | The sum of the item comparison counts only what still counts below the stat caps | own | partial | med | S | done | #1814, PR #1815. Gap named in docs/research/upgrade-value.md. Its stats come from the menu text that Missing upgrades reads already, so no recording is needed. |
+| buy-any-copy | Crafting costs, shopping list, Museum ranking and the next Kuudra tier count the cheapest copy of any kind when buying | own | partial | med | S | codex | #1820. Gap named in docs/audits/2026-12-30/value.md. Selling prices stay as they are. |
