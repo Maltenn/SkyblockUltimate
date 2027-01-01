@@ -28,6 +28,7 @@ NEU is NotEnoughUpdates-REPO at `ac01500e`, SH is SkyHanni-REPO at `0ef140b4`; b
 | `world/diana_rates.csv` | Weights and chances | NEU's mob entries, SBO for two chances, Fandom for the weights | MIT, Apache-2.0, CC BY-SA |
 | `world/area_places.csv` | Named places | SH; Baker and the second Bartender are single facts | MIT |
 | `garden/mutations.csv` | Greenhouse mutations | SkyShards-Greenhouse; two chances are single facts | MIT |
+| `garden/greenhouse_layouts.txt` | A Greenhouse layout for each mutation | Worked out by our own solver from `mutations.csv` (`tools/garden/build_layouts.py`) | ours |
 | core `npc-skins.json` | Skin of each NPC | NEU for 528 of 579 names (was the wiki's list of NPCs); 51 names by hand, 18 of them lookalikes seen on that wiki | MIT |
 | `GardenXp`, `FloorLadder` (XP) | Garden and Catacombs levels | NEU `garden.json`, `leveling.json`, equal | MIT |
 | `FloorLadder` (floors), `MilestoneTargets`, `SpookyBracket`, `Tia` | Floor levels, class milestones, candy points, backpack slots | Fandom; milestones are worked out from each floor's damage | facts |

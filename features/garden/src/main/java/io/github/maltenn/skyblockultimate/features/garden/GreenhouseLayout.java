@@ -19,7 +19,7 @@ import java.time.InstantSource;
 import java.util.*;
 import java.util.function.UnaryOperator;
 
-/** Shows a pasted Greenhouse layout in the beds. Each plot has its own, so several Greenhouses can differ. */
+/** Shows a Greenhouse layout in the beds, one of ours or a pasted one. Each plot has its own, so several Greenhouses can differ. */
 @RegisterFeature(id = "garden.greenhouse_layout")
 public final class GreenhouseLayout implements Feature, ModCommands.Command {
     private static final String ID = "garden.greenhouse_layout";
@@ -41,7 +41,8 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
     private static final int MOST_LABELS = 6;
     private static final int BRIGHT = 90, FAINT = 25;
     private static final String HELP = "See your layouts with /sbu greenhouse edit";
-    private static final List<String> WORDS = List.of("paste", "here", "save", "left", "right", "mirror", "need", "hide", "edit");
+    private static final String NONE = "Name a mutation: /sbu greenhouse show gloomgourd. Or copy a layout's link, then /sbu greenhouse paste";
+    private static final List<String> WORDS = List.of("show", "paste", "here", "save", "left", "right", "mirror", "need", "hide", "edit");
 
     /** For shopping elsewhere: what the beds looked like when last seen. */
     private static final class Memory {
@@ -231,7 +232,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
 
     /** The crop in hand, when some of it is still to plant and the others should step back. */
     private Optional<GreenhouseCrop> focus() {
-        return settings.get(FOCUS) ? held().filter(crop -> check.missing().keySet().stream().anyMatch(crop::same)) : Optional.empty();
+        return settings.get(FOCUS) ? held().filter(crop -> check.missing().keySet().stream().anyMatch(c -> plan.same(c, crop))) : Optional.empty();
     }
 
     private Vec3 at(Spot spot) {
@@ -250,7 +251,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
             if (spot.size() > 1) shapes.add(flat(spot, AMBER));
         }
         places.forEach((crop, corners) -> {
-            long percent = focus.isEmpty() ? settings.get(OPACITY) : focus.get().same(crop) ? BRIGHT : FAINT;
+            long percent = focus.isEmpty() ? settings.get(OPACITY) : plan.same(crop, focus.get()) ? BRIGHT : FAINT;
             shapes.add(crop.block()
                     ? new Shape.Ghost(crop.look(), corners, percent / 100.0,
                             List.of(new Box(new Vec3(.1, 0, .1), new Vec3(.9, .9, .9))), EDGE)
@@ -291,7 +292,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
         if (check == null) return;
         var focus = focus();
         var open = check.spots(false, GreenhouseCheck.State.OPEN).stream()
-                .filter(spot -> focus.isEmpty() || focus.get().same(spot.crop())).toList();
+                .filter(spot -> focus.isEmpty() || plan.same(spot.crop(), focus.get())).toList();
         var feet = player.feet();
         Spot nearest = feet.isEmpty() ? null : open.stream()
                 .min(Comparator.comparingDouble(spot -> distance(spot, feet.get()))).orElse(null);
@@ -331,13 +332,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
             case "paste" -> paste(rest);
             case "here" -> put(current(), "");
             case "save" -> "Saved as " + shelf.save(rest, current());
-            case "show" -> {
-                var all = shelf.all();
-                if (all.isEmpty()) throw new IllegalArgumentException("No layouts yet. Keep one: /sbu greenhouse save wheat");
-                String name = shelf.find(rest).orElseThrow(() ->
-                        new IllegalArgumentException("Saved: " + String.join(", ", all.keySet())));
-                yield put(all.get(name), name + ": ");
-            }
+            case "show" -> show(rest);
             case "left" -> turn(GreenhousePlan::left);
             case "right" -> turn(GreenhousePlan::right);
             case "mirror" -> turn(GreenhousePlan::mirror);
@@ -355,7 +350,25 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
     public List<String> suggest(String typed) {
         var all = new ArrayList<>(WORDS);
         shelf.all().keySet().forEach(name -> all.add("show " + name));
+        GreenhouseReady.names().forEach(name -> all.add("show " + name));
         return all;
+    }
+
+    /** A layout the player saved, or else the mod's own for a mutation. */
+    private String show(String name) {
+        var own = shelf.all();
+        if (!name.isEmpty()) {
+            var saved = shelf.find(name);
+            if (saved.isPresent()) return put(own.get(saved.get()), saved.get() + ": ");
+            var mutation = MutationTable.BUNDLED.typed(name);
+            if (mutation.isPresent()) {
+                var ready = GreenhouseReady.ALL.get(mutation.get().id());
+                if (ready == null) throw new IllegalArgumentException(mutation.get().name() + ": " + mutation.get().way());
+                return put(ready, GreenhouseReady.ground(mutation.get()));
+            }
+        }
+        throw new IllegalArgumentException("Name a mutation, such as /sbu greenhouse show gloomgourd"
+                + (own.isEmpty() ? "" : ". Saved: " + String.join(", ", own.keySet())));
     }
 
     private String paste(String name) {
@@ -373,7 +386,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
     }
 
     private GreenhousePlan current() {
-        return chosen().orElseThrow(() -> new IllegalArgumentException("Copy a layout's link, then /sbu greenhouse paste"));
+        return chosen().orElseThrow(() -> new IllegalArgumentException(NONE));
     }
 
     private Optional<PlotGrid.Cell> beds() {
@@ -412,7 +425,7 @@ public final class GreenhouseLayout implements Feature, ModCommands.Command {
             return "Planted " + check.done(false) + "/" + check.total(false)
                     + (check.wrong() == 0 ? "" : ", " + check.wrong() + " wrong") + grown;
         }
-        return chosen().map(last -> GreenhouseShelf.summary(last) + ". " + HELP).orElse("Copy a layout's link, then /sbu greenhouse paste");
+        return chosen().map(last -> GreenhouseShelf.summary(last) + ". " + HELP).orElse(NONE);
     }
 
     private String need() {

@@ -229,6 +229,9 @@ b a b a b a b a b   a a a a a a a a a   a a a a a a a a a
 Repeat the pattern down to nine rows. Full grids need 40 a + 25 b (4 + 4), 45 a + 20 b (6 + 2) or 37 a + 28 b (5 + 3). Example: for Chloronite
 (6 Coalroot, 2 Thornshade), `a` is Coalroot. Start with one 3 x 3 block: it needs only eight plants.
 
+**In the game:** `/sbu greenhouse show <mutation>` puts a full layout of our own in your beds, with the unique crops already placed
+([how](../../garden.md#greenhouse-layouts-gardengreenhouse_layout)). Its Gloomgourd and Soggybud layouts use all ten rows, so they have a few spots more than the two above.
+
 For mixed Greenhouses use a planner. The October video uses [SkyMutations](https://skymutations.eu/greenhouse): enter the slots you
 have, choose the mutation and it fills the plot [v 04:45]. SkyLayouts shows finished layouts ranked by profit.
 

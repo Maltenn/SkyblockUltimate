@@ -41,6 +41,12 @@ record GreenhousePlan(List<Spot> spots) {
         }
     }
 
+    /** Whether a crop is as good as the planned one here. Veilshroom needs both mushrooms, nothing else minds which. */
+    boolean same(GreenhouseCrop planned, GreenhouseCrop other) {
+        return planned.equals(other) || planned.same(other)
+                && spots.stream().noneMatch(s -> s.grows && s.crop.item().equals("VEILSHROOM"));
+    }
+
     private GreenhousePlan turned(UnaryOperator<Spot> move) {
         return new GreenhousePlan(spots.stream().map(move).toList());
     }
