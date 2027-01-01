@@ -21,7 +21,7 @@ class MaterialWaysTest {
 
     private static List<MaterialWay> ways(String key, long units, boolean stranded, boolean compactor, Set<String> crafted, double pace) {
         var player = new MaterialWays.Player(stranded, OptionalDouble.empty(), currency -> OptionalLong.empty(), CraftedMinions.EMPTY, 24,
-                compactor, PlayerProgress.NONE, counter -> 0, (mob, drop) -> 1, mob -> pace, mob -> 0);
+                compactor, PlayerProgress.NONE, counter -> 0, (mob, drop) -> 1, mob -> pace, mob -> 0, NpcStock.USUAL);
         return new MaterialWays(NONE, new FixedPrices(), ItemSources.bundled(), player)
                 .of(key, units, crafted);
     }
@@ -64,7 +64,7 @@ class MaterialWaysTest {
 
     private static List<MaterialWay> slayer(Map<String, Integer> levels) {
         var player = new MaterialWays.Player(false, OptionalDouble.empty(), currency -> OptionalLong.empty(), CraftedMinions.EMPTY, 24,
-                false, new PlayerProgress(Map.of(), Set.of(), levels), counter -> 0, (mob, drop) -> 1, mob -> 0, mob -> 0);
+                false, new PlayerProgress(Map.of(), Set.of(), levels), counter -> 0, (mob, drop) -> 1, mob -> 0, mob -> 0, NpcStock.USUAL);
         return new MaterialWays(NONE, new FixedPrices(), ItemSources.bundled(), player).of("SHARD_OF_THE_SHREDDED", 1, Set.of());
     }
 

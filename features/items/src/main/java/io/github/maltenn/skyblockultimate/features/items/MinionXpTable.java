@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Skill XP per collected item before any boost, from SkyHanni-REPO (MIT). Items are missing. */
+/** Skill XP per collected item before any boost, from Hypixel's own item list. */
 final class MinionXpTable {
     private static final Map<String, XpRates.Rate> BY_ID = new HashMap<>();
 

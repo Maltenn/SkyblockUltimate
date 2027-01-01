@@ -123,6 +123,11 @@ class RecipeBookProfitTest {
                 Optional.of("Builder"), Optional.empty());
         row = list(RecipeKind.CRAFTING, false, craft("BAR", 1, of("NAIL", 2)), shop).get("BAR");
         assertEquals(320, row.times(), "640 a day from an NPC");
+        try (var spree = game.session().values().publish(NpcStock.SPREE)) {
+            spree.set(true);
+            row = list(RecipeKind.CRAFTING, false, craft("BAR", 1, of("NAIL", 2)), shop).get("BAR");
+            assertTrue(row.times() > 320, "ten times as much with Shopping Spree, got " + row.times());
+        }
         prices.cleanBin("CROWN", 9_000_000, 50);
         assertTrue(list(RecipeKind.CRAFTING, false, craft("CROWN", 1, of("NAIL", 2)), shop).isEmpty(), "no sales are known there");
     }

@@ -108,7 +108,7 @@ public final class SkillBuyer implements Feature, LevelBuyer, SkillPage.Source {
     public SkillPlans plans() {
         var opened = CraftPlanBook.decode(trackers.tracker(CraftSteps.RECIPES)::label);
         var locked = opened.locked();
-        var market = new SkillMarket(prices, recipes, SaleFees.of(values), settings.get(BUY).equals("order"));
+        var market = new SkillMarket(prices, recipes, SaleFees.of(values), NpcStock.today(values), settings.get(BUY).equals("order"));
         return new SkillPlans(market, recipes, this::name, id -> locked.contains(id) ? opened.lock(name(id)).orElse("") : null);
     }
 
