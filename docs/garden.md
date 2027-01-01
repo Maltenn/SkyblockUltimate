@@ -1167,14 +1167,15 @@ no confirmed break signal. A live recording is still needed to check the beds an
 
 ## Greenhouse layouts (`garden.greenhouse_layout`)
 
-Copy a layout's link from [SkyShards](https://greenhouse.skyshards.com) or Sky Mutations, stand by the beds and type
-`/sbu greenhouse paste`. Every crop that is still to plant stands there see-through, in its own look. Nothing shows
-until a layout is pasted.
+Stand by the beds and type `/sbu greenhouse show gloomgourd`, or any other mutation. Or copy a layout's link from
+[SkyShards](https://greenhouse.skyshards.com) or Sky Mutations and type `/sbu greenhouse paste`. Every crop that is still
+to plant stands there see-through, in its own look. Nothing shows until you ask for a layout.
 
 - **Crop in hand.** While some of it is to plant, it stands out and the others fade (`focus`). The nearest place is
   outlined and named.
 - **Mutations.** Where one should grow is a green patch with its name (`spots`). It goes once that mutation stands there.
-- **Wrong** crops get a red box that says what belongs there. Red and Brown Mushrooms count as the same.
+- **Wrong** crops get a red box that says what belongs there. Red and Brown Mushrooms count as the same, except in a
+  Veilshroom layout, which needs both.
 - **Card** (`card`): how much is planted, which crops are missing, and how many you carry or have in sacks. It is there
   only by the beds of an unfinished layout, and gives way to a Phantomleaf hunt.
 - **One layout for each plot.** Three Greenhouses can have three layouts, and each profile has its own. They stay after
@@ -1182,12 +1183,21 @@ until a layout is pasted.
 
 | `/sbu greenhouse` | |
 | --- | --- |
+| `show <mutation>` | Our own layout for it. A layout you saved under that name comes first |
 | `paste [name]` | Reads the clipboard, and saves the layout when you give a name |
 | `save <name>`, `show <name>`, `edit` | Your own layouts, at most 50, for every profile. `edit` renames, sorts and deletes |
 | `here` | Puts the last layout in the beds you stand by |
 | `left`, `right`, `mirror` | Turns it |
 | `need` | What to bring, less what you carry or have in sacks. Works away from the Garden too |
 | `hide` | Takes the layout off these beds |
+
+**Ready layouts** (`greenhouse_layouts.txt`, built by `tools/garden/build_layouts.py`). One for each of the mutations that
+grow from plants. A solver looks for the most growing spots, then the fewest plants, within a time limit: many are proven
+to be the most possible, the Common ones come within a few spots of it. Each also holds ten different base crops, which is the full unique
+bonus. Every Gloomgourd spot has a pumpkin at its side and every Soggybud spot a Gloomgourd, for the bonus roll, and no two
+Soggybuds touch. `GreenhouseReadyTest` checks each spot against the recipe table, and that no other mutation could take it
+(only Zombud cannot avoid one: its four Dead Plants also grow a Witherbloom).
+They are full plots: with few slots open, plant the part that fits. Ground other than farmland is said in chat.
 
 **A paste is a stranger's text.** `GreenhouseCode` shows none of it, caps the length before and after unpacking, checks
 every index, place and size, and refuses the whole layout when one part is wrong. The formats:

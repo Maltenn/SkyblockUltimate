@@ -77,6 +77,7 @@ stop pest warning > garden.pests
 pest traps full > garden.pests
 paste greenhouse layout > garden.greenhouse_layout
 skyshards > garden.greenhouse_layout
+best greenhouse layout > garden.greenhouse_layout
 where to plant mutations > garden.greenhouse_layout
 phantomleaf solver > garden.phantomleaf
 poof leaf hiding > garden.phantomleaf

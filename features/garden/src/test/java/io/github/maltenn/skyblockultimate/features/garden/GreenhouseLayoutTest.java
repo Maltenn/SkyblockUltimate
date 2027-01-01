@@ -135,6 +135,31 @@ class GreenhouseLayoutTest {
     }
 
     @Test
+    void comesWithALayoutForEveryMutation() {
+        var gloomgourd = GreenhouseReady.ALL.get("GLOOMGOURD");
+        assertEquals(GreenhouseShelf.summary(gloomgourd) + ". Shown in plot 3", say("show gloomgourd"));
+        look();
+        look();
+        assertEquals(Optional.of((long) gloomgourd.plants().values().stream().mapToInt(i -> i).sum()), left());
+        assertTrue(say("show veil").startsWith("Put mycelium where it grows. "));
+        assertEquals("Lonelily: Grows with nothing in the 8 slots around it", say("show lonelily"));
+        assertTrue(say("show").contains("/sbu greenhouse show gloomgourd"));
+        clipboard = GreenhouseCodeTest.code("0|j|" + GreenhouseCodeTest.grid(Map.of(0, "a", 1, "a", 99, "A")));
+        say("paste Gloomgourd");
+        assertEquals("Gloomgourd: 2 crops for 1 Dustgrain. Shown in plot 3", say("show gloomgourd"), "the player's own comes first");
+    }
+
+    @Test
+    void veilshroomNeedsBothMushrooms() {
+        say("show veilshroom");
+        var red = GreenhouseReady.ALL.get("VEILSHROOM").spots().stream().filter(s -> s.crop().name().equals("Red Mushroom")).findFirst().orElseThrow();
+        stand(5, "Brown Mushroom", red.x(), red.z());
+        look();
+        look();
+        assertTrue(labels().contains("Should be Red Mushroom"), labels().toString());
+    }
+
+    @Test
     void namesWrongCropsAndMutationSpotsThatAreTaken() {
         say("paste");
         blocks.put(new Vec3(3, 0, 0), "minecraft:carrots");
@@ -235,11 +260,11 @@ class GreenhouseLayoutTest {
 
     @Test
     void savesShowsAndEditsLayouts() {
-        assertTrue(say("show x").startsWith("No layouts yet"));
+        assertFalse(say("show xyz").contains("Saved"));
         assertEquals("Ash: 3 crops for 1 Dustgrain. Shown in plot 3", say("paste Ash;="));
         clipboard = GreenhouseCodeTest.code("0||" + GreenhouseCodeTest.grid(Map.of(0, "a")));
         say("paste Wheat");
-        assertEquals("Saved: Ash, Wheat", say("show nothing"));
+        assertTrue(say("show nothing").endsWith(". Saved: Ash, Wheat"));
         assertTrue(say("show ash").startsWith("Ash: 3 crops"));
         assertEquals("", say("edit"));
         assertEquals(List.of("Ash", "Wheat"), opened.entries().stream().map(EditList.Entry::name).toList());

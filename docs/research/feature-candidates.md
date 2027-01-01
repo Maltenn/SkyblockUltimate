@@ -45,8 +45,8 @@ Questions players still answer with websites and forum threads. First pass 2026-
 ### 21. Greenhouse: what to grow
 
 - **Evidence:** our [Greenhouse guide](../game/guides/greenhouse.md) sends players to outside planners, and by its sums a good Greenhouse makes 22M to 42M a day. A [new farmer](https://hypixel.net/threads/looking-to-get-into-farming.6185620/) (Dec 2026) asks what pests, Greenhouse and crops earn; the only answer is links to a website. [SkyMutations](https://skymutations.eu/greenhouse) does costs and layouts.
-- **We have:** 40 mutations with their recipes (`MutationTable`, `/sbu mutation`), pasted layouts (`GreenhouseLayout`), growth timers, Farming Fortune. `BestCrop` ranks plain crops only. Nothing ranks mutations.
-- **Build:** coins per day for each mutation at your own fortune and at how often you visit; what to keep for the next recipe; the cheapest missing analyses to the next DNA milestone. No layout maker.
+- **We have:** 40 mutations with their recipes (`MutationTable`, `/sbu mutation`), pasted layouts and since 2027-01-01 a ready one for each mutation (`GreenhouseLayout`, `GreenhouseReady`), growth timers, Farming Fortune. `BestCrop` ranks plain crops only. Nothing ranks mutations.
+- **Build:** coins per day for each mutation at your own fortune and at how often you visit; what to keep for the next recipe; the cheapest missing analyses to the next DNA milestone.
 - **Text:** no recording shows a Greenhouse with crops, and the list of analyzed crops is not proven. Record first.
 - **Risk:** rules: none. The outside planners state no licence: ideas only, no layouts or tables. Hypixel changes these numbers often, so coins per harvest belong in the live data.
 

@@ -52,7 +52,7 @@ record GreenhouseCheck(GreenhousePlan plan, List<State> states) {
             var state = State.OPEN;
             for (var crop : seen) {
                 if (!spot.covers(crop.x, crop.z)) continue;
-                if (spot.crop().same(crop.crop)) {
+                if (plan.same(spot.crop(), crop.crop)) {
                     state = State.DONE;
                     break;
                 }
