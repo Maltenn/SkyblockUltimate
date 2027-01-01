@@ -110,6 +110,12 @@ class MaterialPageTest {
         assertTrue(row("WHEAT").note().endsWith(" coins"), text());
         list(Valuation.NPC, "HAY_BLOCK:1000");
         assertTrue(details("WHEAT").contains("An NPC sells about 640 of an item a day"), details("WHEAT"));
+        // Mayor Diaz: ten times as much.
+        try (var spree = game.session().values().publish(NpcStock.SPREE)) {
+            spree.set(true);
+            list(Valuation.NPC, "HAY_BLOCK:1000");
+            assertTrue(details("WHEAT").contains("An NPC sells about 6,400 of an item a day"), details("WHEAT"));
+        }
     }
 
     @Test

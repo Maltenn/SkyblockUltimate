@@ -236,14 +236,14 @@ class SkillBuyerTest {
     void aLargeOrderGoesThroughTheOffers() {
         game.prices().bazaar("A", 10, 8).bazaarBook("A", new BazaarBook(List.of(new Level(8, 5, 1), new Level(4, 100, 1)),
                 List.of(new Level(10, 5, 1), new Level(20, 100, 1)), 700, 1_400, Instant.EPOCH)).npc("A", 5);
-        var market = new SkillMarket(game.prices(), game.services().recipes(), SaleFees.NONE, false);
+        var market = new SkillMarket(game.prices(), game.services().recipes(), SaleFees.NONE, NpcStock.USUAL, false);
         assertEquals(5 * 10 + 5 * 20, market.buy("A", 10), 1e-9);
         assertEquals(5 * 8 + 5 * 5, market.sell("A", 10), 1e-9, "an NPC pays more than the second order");
         assertEquals(20, market.supply("A"), 1e-9, "a tenth of 200 a day");
         assertEquals(10, market.demand("A"), 1e-9);
-        assertEquals(80, new SkillMarket(game.prices(), game.services().recipes(), SaleFees.NONE, true).buy("A", 10), 1e-9);
+        assertEquals(80, new SkillMarket(game.prices(), game.services().recipes(), SaleFees.NONE, NpcStock.USUAL, true).buy("A", 10), 1e-9);
         assertTrue(Double.isNaN(market.buy("NOTHING", 1)));
-        assertTrue(Double.isNaN(new SkillMarket(game.prices().bazaar("B", 1, 1), game.services().recipes(), SaleFees.NONE, false).supply("B")));
+        assertTrue(Double.isNaN(new SkillMarket(game.prices().bazaar("B", 1, 1), game.services().recipes(), SaleFees.NONE, NpcStock.USUAL, false).supply("B")));
     }
 
     /** The live menu: 49 for Alchemy, 28 for Carpentry. Kept over a warp. */

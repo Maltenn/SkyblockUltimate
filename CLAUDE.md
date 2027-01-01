@@ -473,6 +473,11 @@ Read the last one before picking up anything the other side started.
   - Say it once ([quiet-screen.md](docs/quiet-screen.md#say-it-once-1703)): no card with sample numbers (`Element.EMPTY`, samples in `.preview`), no chat line for what a card on screen says (`Hud.switchedOn`), a grind's notices once (`ChatAlerts.routine`), one beam at a time.
   - Tests: a new activity gets a scene in the game test section `in_play`; pictures of boxes and beams use `SbuClientGameTest.frameShot`; a test that moves the player puts them back; work in `bench` needs an entry in `Budget`; a new reader of `SackCounts` or `EquipmentReading` is named in the reader lists of their tests.
 
+- **Numbers and ids from Hypixel (review rounds 18 and 19, 2027-01-01):** compare a built-in number with Hypixel's keyless lists (`resources/skyblock/items`, `skills`, `collections`) before a wiki or
+  another mod, and run `tools/recipes/check_ids.py` after adding item ids. What an NPC sells a day is `NpcStock.today`, never a fixed 640.
+- **Greenhouse and RNG meter (2027-01-01):** ready layouts are ours, built by `tools/garden/build_layouts.py` from `mutations.csv`; never copy one from SkyMutations, SkyLayouts or a video. Whether a crop is right is
+  `GreenhousePlan.same`. A feature that needs plots joins `GardenReadings.PLOTS`; missing armor counts only after `WornSnapshot`. Cards that rank RNG drops share `MeterRanking`.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

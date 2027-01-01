@@ -118,7 +118,7 @@ class UpgradeAuditTest {
         assertEquals(List.of("Reforge", "Recombobulator"), missing(item("", CAN, "EPIC NECKLACE"), null));
         assertEquals(List.of("Recombobulator", "3 Farming for Dummies"),
                 missing(item(",\"modifier\":\"blessed\",\"farming_for_dummies_count\":2", "EPIC FARMING TOOL"), null));
-        assertEquals(List.of("Recombobulator", "Divan Powder Coating", "Auspicious reforge", "5 Polarvoid Books", "2 Silex"),
+        assertEquals(List.of("Recombobulator", "Divan's Powder Coating", "Auspicious reforge", "5 Polarvoid Books", "2 Silex"),
                 missing(item(",\"enchantments\":{\"efficiency\":8}", "EPIC DRILL"), null));
         assertFalse(missing(item(",\"artOfPeaceApplied\":1", "EPIC HELMET"), null).contains("The Art of Peace"));
         assertEquals("", MissingUpgrades.type(item("", "LEGENDARY REFORGE STONE")));

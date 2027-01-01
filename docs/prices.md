@@ -3680,7 +3680,7 @@ only one day of them when the whole takes longer.
 | Sales not known | No trade figures for a part or for what comes out |
 | Unlock first | The recipe page said that it is locked |
 
-**What limits a day.** A tenth of what the Bazaar trades of an item each day (the planner of minions uses the same share), 640 of an item from
+**What limits a day.** A tenth of what the Bazaar trades of an item each day (the planner of minions uses the same share), 640 (6,400 with Shopping Spree) of an item from
 an NPC shop, and 500M coins that NPCs pay. A day's amount is bought through the offers that are there, not all at the first price, and
 sold into the orders until an NPC pays more. After tax. `items.skill_buyer.buy` counts with buy orders instead.
 
@@ -3794,28 +3794,19 @@ as 160 of them, or as many as the table below says where that differs. A total w
 with `~` until that form was collected itself.
 
 **Base XP before the first collection.** `features/items/src/main/resources/data/items/minion_xp.tsv`
-holds skill and XP for 250 items, built by
-`python -I tools/recipes/build_minion_xp.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
-`constants/MinionXP.json` (MIT, notice beside the file). The word **base** after a number means that
+holds skill and XP for 268 items, built by `python3 -I tools/recipes/build_minion_xp.py items.json` from
+Hypixel's own item list (`experience`, `MINION_STORAGE`). The word **base** after a number means that
 at least a part of it comes from this table: `~19.2 Mining XP base`. Learned and table shares are
 simply added, each at its own rate, and your own rate replaces the table's as soon as there is one.
 When a collection shows another skill than the one learned, the game has changed the item: the old rate is dropped and learning starts over.
 
 - Base XP has no Wisdom, potion, cookie or pet in it, so you usually get more. Derpy's MOAR SKILLZ (+50%)
   is counted while the mayor data says it is active. We do not know your Wisdom, so we do not guess it.
-- The source names 26 items by their display name (`CARROT`, `CLAY` for the ball). The script
-  gives them the ids the game sends (`CARROT_ITEM`, `CLAY_BALL`), and `LOG-1` becomes `LOG:1`.
 - An item listed with 0 gives no XP: it shows nothing and does not count as missing.
-- 25 products the source lacks come from the wiki's minion pages (`ADDED`): Acacia Logs, copper, ink, Enchanted Wheat and Hay Bale, both
-  night and day flowers, Wild Roses and more. The script stops when a compacted one does not give what its material gives.
-- Items it lacks, such as slayer drops and Enchanted Cooked Pufferfish, still need one collection.
-- Twelve rows are corrected in the script (`FIXES`) from the wiki's minion pages, 2026-12-28: Enchanted Ender Pearl 6 (the source has 48),
-  Absolute Ender Pearl 480 (7,680), Enchanted Nether Wart 32 (48), Mutant Nether Wart 5,120 (7,680), Sunflower 0.3 Farming XP (0.2 Foraging),
-  Enchanted Sugar and Enchanted Sugar Cane Farming XP (Alchemy until patch 0.28 of 2026-12-08). Where the wiki's overview page and the
-  minion's own page disagree, the recipe decides: both mushroom blocks 2.7 (0.3; nine mushrooms), Enchanted Rabbit Hide 32 (115, from
-  the 576 hides it took until 0.23.1), Enchanted Sponge 80 and Enchanted Wet Sponge 12,800 (20 and 800, from the 40 Sponge it took until 0.28).
-- The script prints where a compacted item is not its material times the recipe: Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather
-  and String, and Leather itself. The table's number is used.
+- What the list lacks, such as Derelict Ashe, still needs one collection.
+- Every compacted item gives its material times our recipe. Only Mithril does not: 0.1 raw and 64 enchanted, as Hypixel's list says.
+- Until 2027-01-01 the table came from SkyHanni-REPO, with the XP of older recipes: Enchanted Cactus 12,800 (now 5,120),
+  Super Enchanted Egg 16,560 (4,147), Enchanted Leather 115 (32), Enchanted Bread 1.8 (12).
 - An Inferno Minion shows no XP per hour from the table, because one item cannot stand for its mix.
 
 **From the first look.** A new, empty minion already shows what it makes, items and coins per hour
@@ -4265,7 +4256,7 @@ stand in the details of a row. It never buys, crafts or walks: a button shows th
 | Way | From | Time |
 | --- | --- | --- |
 | Gather | `data/items/gather.tsv`: mine, chop, farm, fish, dungeon fragments and more, each row with its source | Your saved crops an hour, or logs and gems of this session once 640 of that kind came in and little else |
-| NPC shop | The recipe catalogue; an NPC sells about 640 of an item a day | Only where it costs at most a tenth of your purse |
+| NPC shop | The recipe catalogue; an NPC sells about 640 of an item a day, 6,400 with Shopping Spree (Diaz) | Only where it costs at most a tenth of your purse |
 | Mob, sea creature | The drop tables of the recipe book with your Magic Find; mobs you already killed come first, then the best chance | Your kills an hour of that mob this session |
 | Minion | One minion: the highest tier of it you crafted, else your usual tier, else Tier V. Emptied as often as the [minion planner](#minion-planner-sbu-minions) says, with a compactor when yours is unlocked and the list crafts the compacted item | Always, also beside a trip |
 | Villager | Emerald trades, on Stranded only | None |
@@ -5629,7 +5620,7 @@ The second way says "Profit up to": it takes hours and others put in better offe
 
 - **Whatever sells at auction.** Our data knows what sellers ask there, not what is sold: on 2026-12-31 the top of such a list was
   items with a single listing. A material may come from an auction when at least four clean copies are listed, at its usual
-  price when that is higher. From an NPC at most 640 a day.
+  price when that is higher. From an NPC at most 640 a day (6,400 with Shopping Spree).
 - An offer more than twice the best buy order, and a profit under 2% of the cost or under 10,000 coins: prices are up to five minutes old.
 - In the Forge, a run counts as at least 30 minutes, and longer when fewer are sold than one slot makes. Quick Forge and Cole's perk are not counted: with them it is more an hour.
 

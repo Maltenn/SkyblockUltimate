@@ -68,12 +68,12 @@ class XpRatesTest {
                 "ENCHANTED_ENDER_PEARL", new RawForm("ENDER_PEARL", 20),
                 "SUGAR_CANE", new RawForm("SUGAR_CANE", 1), "ENCHANTED_SUGAR", new RawForm("SUGAR_CANE", 160),
                 "CLAY_BALL", new RawForm("SUGAR_CANE", 2),
-                "STRING", new RawForm("STRING", 1), "ENCHANTED_STRING", new RawForm("STRING", 160),
+                "MITHRIL_ORE", new RawForm("MITHRIL_ORE", 1), "ENCHANTED_MITHRIL", new RawForm("MITHRIL_ORE", 160),
                 "NEW_PEARL", new RawForm("ENDER_PEARL", 5));
         rates.learn("ENDER_PEARL", "Combat", 10, 6);
-        // 38 against 0.2 in the table, though the recipe takes 160.
-        rates.learn("STRING", "Combat", 10, 10);
-        assertEquals(190, rates.rate("ENCHANTED_STRING", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        // 64 against 0.1 in Hypixel's list, though the recipe takes 160.
+        rates.learn("MITHRIL_ORE", "Mining", 10, 10);
+        assertEquals(640, rates.rate("ENCHANTED_MITHRIL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         assertEquals(12, rates.rate("ENCHANTED_ENDER_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         assertEquals(3, rates.rate("NEW_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
         rates.learn("SUGAR_CANE", "Farming", 10, 2);
@@ -83,16 +83,15 @@ class XpRatesTest {
 
     @Test
     void tableUsesTheIdsTheGameSends() {
-        assertEquals(250, MinionXpTable.size());
+        assertEquals(268, MinionXpTable.size());
         Map<String, Double> expected = Map.ofEntries(Map.entry("LOG:1", 0.1), Map.entry("RAW_FISH:3", 1.0),
                 Map.entry("INK_SACK:4", 0.1), Map.entry("DOUBLE_PLANT:5", 0.2), Map.entry("INK_SACK:3", 0.2),
                 Map.entry("ENCHANTED_COCOA", 32.0), Map.entry("CLAY_BALL", 0.1), Map.entry("CLAY", 0.4),
                 Map.entry("CARROT_ITEM", 0.1), Map.entry("ENCHANTED_BROWN_MUSHROOM", 48.0), Map.entry("GLASS", 0.0),
-                // Worked out from our recipes in the build script; the Sunflower is a single fact of its own there.
                 Map.entry("ENCHANTED_ENDER_PEARL", 6.0), Map.entry("ABSOLUTE_ENDER_PEARL", 480.0),
                 Map.entry("ENCHANTED_NETHER_STALK", 32.0), Map.entry("MUTANT_NETHER_STALK", 5120.0),
                 Map.entry("DOUBLE_PLANT", 0.3),
-                // The recipe decides: 9 mushrooms, 160 Rabbit Hide, 160 Sponge.
+                Map.entry("ENCHANTED_CACTUS", 5120.0), Map.entry("SUPER_EGG", 4147.2), Map.entry("ENCHANTED_BREAD", 12.0),
                 Map.entry("HUGE_MUSHROOM_1", 2.7), Map.entry("HUGE_MUSHROOM_2", 2.7),
                 Map.entry("ENCHANTED_RABBIT_HIDE", 32.0), Map.entry("ENCHANTED_SPONGE", 80.0),
                 Map.entry("ENCHANTED_WET_SPONGE", 12800.0));

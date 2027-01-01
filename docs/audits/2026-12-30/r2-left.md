@@ -220,6 +220,18 @@ Every item id in our code and tables compared with Hypixel's item list and the B
 - Read without a fault: what was merged since round 17 (1775 to 1778), dates around the new year, 4,398 settings (declared twice, without effect, needing a restart),
   lists whose order could change from one start of the game to the next, enchantments and shards in all other tables.
 
+## Round 19, 2027-01-01
+
+Our built-in numbers compared with what Hypixel publishes itself (items, skills, collections). Nothing is tried live.
+
+- **Skill XP from minions:** about ten items had the XP of older recipes, Enchanted Cactus 12,800 for 5,120 the most used. The table comes from Hypixel's item list now,
+  with 18 items more. Every compacted item there gives its material times our recipe, except Mithril, so the recipes are right too.
+- **Divan's Powder Coating** was spelled "Divan Powder Coating": a coated drill was valued without it.
+- **NPC shops under Diaz:** his perk Shopping Spree sells 6,400 of an item a day, but the ways to a material, crafts that pay and the skill cost planner
+  always counted with 640. They ask `NpcStock.today` now.
+- No fault: levels of all 12 skills, 1,222 collection steps, brewing XP, rarities of mutations, sea creatures of the Fishing levels, Warrior's 4% and 1%.
+- Read without a fault: Greenhouse layouts for every mutation (1782), RNG meters besides slayers (1783).
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

@@ -43,8 +43,6 @@ final class RecipeBookProfit {
     static final double GAP = 2;
     /** A material on the Auction House counts when at least so many are for sale. */
     static final int LISTINGS = 4;
-    /** What one player may buy of an item from NPCs in a day. */
-    static final long SHOP = 640;
     /** Nobody comes back to the Forge every 30 seconds, as in its own advice. */
     private static final long SHORTEST = 30 * 60;
     private static final Duration DAYS = Duration.ofDays(3);
@@ -234,7 +232,7 @@ final class RecipeBookProfit {
             for (var shop : details.recipes().producing(id)) {
                 if (shop.kind() != RecipeKind.NPC_SHOP || !shop.inputs().isEmpty() || shop.coins() <= 0
                         || shop.requirement().isPresent()) continue;
-                levels.add(new Level((double) shop.coins() / shop.outputs().getFirst().count(), SHOP));
+                levels.add(new Level((double) shop.coins() / shop.outputs().getFirst().count(), NpcStock.today(details.values())));
                 break;
             }
             levels.sort(Comparator.comparingDouble(Level::price));

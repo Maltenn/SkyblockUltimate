@@ -26,8 +26,6 @@ import java.util.function.ToDoubleFunction;
 
 /** Every way we know to get one material, and how long the ones take that can be worked out. */
 final class MaterialWays {
-    /** A day, of one item at one NPC: hypixel-skyblock.fandom.com, End Stone, revision 497783. */
-    static final long STOCK = 640;
     /** From this part of the purse on, coins are no longer the easy way. */
     private static final double SMALL = 0.1;
     private static final int GUESS = 5, MOBS = 6, WEEK = 7, SHORT = 40;
@@ -44,11 +42,12 @@ final class MaterialWays {
      * @param luck how much more a mob drops than the table says
      * @param pace kills an hour, 0 when unknown
      * @param killed how many of a mob the player ever killed
+     * @param stock what an NPC sells of one item a day
      */
     record Player(boolean stranded, OptionalDouble purse, Function<String, OptionalLong> balance, CraftedMinions crafted,
                   double hours, boolean compactor, PlayerProgress progress, ToDoubleFunction<String> rate,
                   ToDoubleBiFunction<Mob, Drop> luck, ToDoubleFunction<String> pace,
-                  ToDoubleFunction<String> killed) {}
+                  ToDoubleFunction<String> killed, long stock) {}
 
     private static Map<String, List<Minion>> minions;
 
@@ -111,8 +110,8 @@ final class MaterialWays {
                 how = Format.coins(coins) + " coins";
                 if (!open) facts.add("Your purse has " + Format.coins(player.purse.getAsDouble()));
                 // Only next to nothing can be set against time.
-                if (player.purse.isPresent() && coins <= SMALL * player.purse.getAsDouble()) hours = 24 * (Math.ceilDiv(units, STOCK) - 1);
-                if (units > STOCK) facts.add("An NPC sells about " + STOCK + " of an item a day");
+                if (player.purse.isPresent() && coins <= SMALL * player.purse.getAsDouble()) hours = 24 * (Math.ceilDiv(units, player.stock) - 1);
+                if (units > player.stock) facts.add("An NPC sells about " + ShoppingListCard.count(player.stock) + " of an item a day");
             } else {
                 var cost = recipe.inputs().getFirst();
                 String currency = ShopOffer.NAMES.getOrDefault(cost.key(), cost.key().startsWith("SKYBLOCK_") ? ""
@@ -127,7 +126,7 @@ final class MaterialWays {
             if (player.stranded) facts.add("Only if this NPC lives on your island");
             String place = !player.stranded && npc.isPresent() && MuseumPanel.leads(name) ? name : "";
             ways.add(new MaterialWay(Kind.SHOP, name.isEmpty() ? "Shop" : name, how, island, place, key, hours, 0, open,
-                    recipe.coins() <= 0 || units <= WEEK * STOCK, List.copyOf(facts)));
+                    recipe.coins() <= 0 || units <= WEEK * player.stock, List.copyOf(facts)));
         }
     }
 

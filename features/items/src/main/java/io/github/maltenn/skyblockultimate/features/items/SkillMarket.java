@@ -18,22 +18,25 @@ import java.util.Optional;
 final class SkillMarket {
     /** The part of a day's trade one player can take before the price moves; the minion planner uses the same. */
     static final double SHARE = MinionPlans.SLOW;
-    /** What a shop sells of one item a day. */
-    private static final int SHOP = 640;
 
     final boolean npc;
     final boolean order;
     private final Prices prices;
     private final Recipes recipes;
     private final SaleFees fees;
+    private final long stock;
     private final Map<String, Optional<BazaarBook>> books = new HashMap<>();
     private final Map<String, Double> shops = new HashMap<>();
 
-    /** @param order buys by buy order instead of at once */
-    SkillMarket(Prices prices, Recipes recipes, SaleFees fees, boolean order) {
+    /**
+     * @param stock what an NPC sells of one item a day
+     * @param order buys by buy order instead of at once
+     */
+    SkillMarket(Prices prices, Recipes recipes, SaleFees fees, long stock, boolean order) {
         this.prices = prices;
         this.recipes = recipes;
         this.fees = fees;
+        this.stock = stock;
         this.order = order;
         npc = prices.valuation() == Valuation.NPC;
     }
@@ -65,7 +68,7 @@ final class SkillMarket {
     /** How many of an item one player can get in a day without moving its price, NaN when nobody knows. */
     double supply(String id) {
         if (npc) return Double.POSITIVE_INFINITY;
-        if (bazaar(id) <= 0) return SHOP;
+        if (bazaar(id) <= 0) return stock;
         return book(id).map(b -> (order ? b.instantSellsWeek() : b.instantBuysWeek()) / 7.0 * SHARE).orElse(Double.NaN);
     }
 
