@@ -12,7 +12,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "features/items/src/main/resources/data/items/craft_needs.tsv"
+OUT = ROOT / "api/src/main/resources/data/items/craft_needs.tsv"
 ROMAN = {"I": 1, "V": 5, "X": 10}
 
 

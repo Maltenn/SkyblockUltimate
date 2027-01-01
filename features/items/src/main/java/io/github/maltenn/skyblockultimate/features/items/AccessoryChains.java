@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.item.CraftUnlocks.Unlock;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -13,8 +14,6 @@ final class AccessoryChains {
     private final Map<String, Set<String>> down = new HashMap<>();
     private final Map<String, Unlock> unlocks = new HashMap<>();
 
-    /** The collection tier a recipe needs, with the category page the collection is on. */
-    record Unlock(String collection, String category, int tier, long amount) {}
     private static final class Holder {
         static final AccessoryChains DATA = load();
     }

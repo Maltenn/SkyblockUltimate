@@ -6715,7 +6715,8 @@
           "where": "Dwarven Mines, the Forge",
           "todo": [
             "Go to the Forge (/warp forge)",
-            "Click the Forge anvil"
+            "Click the Forge anvil",
+            "Open Mining Collections and recheck the suggested job"
           ],
           "judge": [
             "Forge card times = the slots",

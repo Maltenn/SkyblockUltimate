@@ -264,6 +264,17 @@ Every item name we write, compared with Hypixel's own list. Nothing is tried liv
 - No fault: about 400 more names beside an item id and 140 near matches. They are short names on purpose, minions, places, or spellings another table already translates (Coven Seal, Combo Maniac, Rune Sack).
 - Read without a fault: the recording guide in plain words (1813).
 
+## Round 23, 2027-01-01
+
+How the mod writes times, in every card and message. Nothing is tried live.
+
+- **Long times in seconds only:** about a dozen rows wrote seconds without an end, such as "No quest for 1800s" on the Maddox card or "Froze 1.3s · 3600s ago" on the Connection card. They now read
+  "30m" and "1h ago", like every other time: slayer, Kuudra and Target card (Dies in), Kuudra building, pickaxe ability, Pickobulus, mineshaft portal, Spooky chest. Under a minute nothing changes.
+- No fault: 338 methods that write a duration, asked one by one (no "1h 60m", no "1d 24h"); prices that are not known counted as free; the buy and the sell price of the Bazaar mixed up;
+  product and shard ids the Bazaar does not know.
+- 47 game texts that Marc's recordings prove left the list of unproven texts. Rows that ask for a special form of a proven text stay.
+- Read without a fault: 1814, 1816, 1819, 1821, 1823, 1826.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

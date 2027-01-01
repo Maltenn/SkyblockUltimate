@@ -88,6 +88,10 @@ class ConnectionMonitorTest {
         sample(20, 45, 50, 800);
         assertEquals("client", values.get(LAST_CAUSE).orElseThrow());
         assertEquals(2, game.alerts().size());
+        // An hour later in the same lobby nobody reads 3600s.
+        run(3600, 20, 45);
+        String card = content(values).toString();
+        assertTrue(card.contains(" · 1h ago") || card.contains(" · 59m "), card);
         sample(10, 45, 1300, 50);
         sample(10, 45, 50, 50);
         assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Froze 1.3s · the server")));

@@ -392,7 +392,7 @@ public final class SlayerTracker implements Feature {
         boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         List<Element> rows = new ArrayList<>();
         values.get(KILLS_LEFT).filter(k -> killsLeft && k > 0 && (details || k <= Math.max(warning, SOON_KILLS))).ifPresent(k -> {
-            String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
+            String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + SkyblockCalendar.countdown(s)).orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
             rows.add(Ui.keyRow("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
@@ -463,7 +463,7 @@ public final class SlayerTracker implements Feature {
                 boolean late = seconds(t) < LATE_SECONDS;
                 if (details || late) rows.add(Ui.row("Time left", timeLeft(t), late ? Tone.WARNING : Tone.NEUTRAL));
             });
-            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
+            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + SkyblockCalendar.countdown(t))));
         }
         SlayerWrong.rows(rows, values);
         // Only what to do now. The counts wait for the details key: after a quest they followed the player to other islands.

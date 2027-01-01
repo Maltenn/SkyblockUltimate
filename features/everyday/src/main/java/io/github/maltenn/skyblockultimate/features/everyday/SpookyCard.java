@@ -38,7 +38,7 @@ final class SpookyCard {
         }
         if (values.get(Spooky.ACTIVE).orElse(false) && values.get(Spooky.CHEST_UP).orElse(false)) {
             String label = "party".equals(values.get(Spooky.LAST_CHEST).orElse("")) ? "Party chest" : "Chest";
-            rows.addFirst(Ui.row(label, values.get(Spooky.SINCE_CHEST).orElse(0L) + "s ago", Tone.SUCCESS));
+            rows.addFirst(Ui.row(label, SkyblockCalendar.countdown(values.get(Spooky.SINCE_CHEST).orElse(0L)) + " ago", Tone.SUCCESS));
         }
         values.get(Spooky.FINAL_CANDY).ifPresent(score -> rows.addFirst(Ui.row("Final",
                 String.format(Locale.US, "%,d · #%,d", score, values.get(Spooky.FINAL_POSITION).orElseThrow()), Tone.SUCCESS)));

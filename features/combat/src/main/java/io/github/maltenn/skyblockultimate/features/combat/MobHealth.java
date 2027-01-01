@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -413,7 +414,7 @@ public final class MobHealth implements Feature {
         rows.add(Ui.row("Health", values.get(TARGET_HEALTH).map(HealthLabel::number).orElse("?")
                 + "/" + HealthLabel.maximum(max), tone));
         values.get(TARGET_DPS).ifPresent(speed -> rows.add(Ui.row("Damage/s", HealthLabel.number(speed))));
-        values.get(TARGET_TIME_TO_KILL).ifPresent(s -> rows.add(Ui.row("Dies in", "~" + s + "s")));
+        values.get(TARGET_TIME_TO_KILL).ifPresent(s -> rows.add(Ui.row("Dies in", "~" + SkyblockCalendar.countdown(s))));
         return Ui.card(Ui.header(title, Ui.value(Math.round(pct) + "% HP", tone)), rows);
     }
 }
