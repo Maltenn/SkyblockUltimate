@@ -15,6 +15,7 @@ import java.util.Optional;
  * join them, or a visit shows the owner's. Contest crops are the same for everybody.
  */
 final class GardenReadings {
+    static final SharedReading<PlotReading> PLOTS = new SharedReading<>(PlotReading::new);
     static final SharedReading<PestTab> PESTS = new SharedReading<>(PestTab::new);
     static final SharedReading<VisitorTab> VISITORS = new SharedReading<>(VisitorTab::new);
     static final SharedReading<ContestTab> CONTEST = new SharedReading<>(ContestTab::new);

@@ -50,6 +50,7 @@ public final class PlotMap implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PLOTS.join(context);
         GardenReadings.PESTS.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);

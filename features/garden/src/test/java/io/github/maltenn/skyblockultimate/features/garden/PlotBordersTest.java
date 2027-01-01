@@ -172,8 +172,10 @@ class PlotBordersTest {
         assertEquals("CLEARED", values.get(NAME).orElseThrow());
         settings.set(Setting.toggle("garden.plots.enabled", true), false);
         game.kernel().features().refresh();
+        game.ticks(2);
         cleared();
-        assertTrue(values.get(UNLOCKED).isEmpty());
+        // The map, Fortune and the armor reminder still share the plot reading.
+        assertEquals(19L, values.get(UNLOCKED).orElseThrow());
     }
 
     @Test

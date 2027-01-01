@@ -9161,6 +9161,29 @@
           "optional": true
         },
         {
+          "id": "greenhouse_armor",
+          "title": "Greenhouse without farming armor",
+          "where": "By ripe crops in your Greenhouse",
+          "todo": [
+            "Record with /sbu record",
+            "Open Configure Plots once, then put your farming armor in storage",
+            "Cut 3 ripe crops, then warp away and back and cut 2 more",
+            "Harvest a mutation too"
+          ],
+          "judge": [
+            "One line: Farming armor is off",
+            "It does not come again after the warp",
+            "With one farming piece on there is no line"
+          ],
+          "features": [
+            "farm-greenhouse-armor"
+          ],
+          "enable": [
+            "garden.greenhouse_armor"
+          ],
+          "optional": true
+        },
+        {
           "id": "greenhouse_layout",
           "title": "Greenhouse layout",
           "where": "By the beds of your Greenhouse",
