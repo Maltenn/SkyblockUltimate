@@ -488,6 +488,7 @@ Read the last one before picking up anything the other side started.
 - **Runs page and island chests (#1803, 2027-01-01):** what an open page reads across restarts is `RunHistory.Books`, never a feature. Names there go in a `Span` marked sensitive. New facts about a chest go into its second label
   (`chest_facts`), so older versions still read the first. A copy seen in two places counts where it was seen last.
 - **A currency costs what it could bring:** count medals, Brass and the like at the best trade that always sells, after tax (`AnitaPlan.goldSale`, `VisitorQuote.best`), never as free.
+- **Pet items on More damage (#1802, 2027-01-01):** they count in saved stats, swaps and leveling ([how](docs/research/damage-page.md#pet-items)). An item nobody has seen is `Pet.UNKNOWN`, never "none". Rebuild the table with `node tools/pets/build_damage_pet_items.mjs`.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.

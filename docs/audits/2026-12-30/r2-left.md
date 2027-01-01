@@ -252,7 +252,7 @@ What a currency is worth. Nothing is tried live.
   812,000 coins, half an Overdrive Chip 778,000, 16 tickets 402,000. The guide's payback times follow from its own prices. Its Auction House prices rest on 30 minutes of sales and stay out of the mod.
   The advice takes the best of the three now. It cannot know whether Jeff's quest Gearing Up, which the chips need, is done.
 - **The same fault elsewhere:** Brass already counts at the best purchase after fees everywhere. Accessories, recipes and shops show a currency as its own amount, never as free. No fault.
-- Read without a fault: the page of all runs and island chests in net worth (1803), real sizes in the tour (1804), the address of the online service (1761), menus outside SkyBlock (1801).
+- Read without a fault: the page of all runs and island chests in net worth (1803), real sizes in the tour (1804), the address of the online service (1761), menus outside SkyBlock (1801), pet items on More damage (1807).
 
 ## Game test
 
