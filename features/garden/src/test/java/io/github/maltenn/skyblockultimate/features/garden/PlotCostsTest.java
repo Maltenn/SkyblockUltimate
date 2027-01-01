@@ -103,7 +103,7 @@ class PlotCostsTest {
         assertTrue(tips.iconLines(lore, false).isEmpty());
         assertEquals(0, height(-1));
         assertEquals(0, height(2));
-        game.prices().bazaar("COMPOST_BUNDLE", 900, 800);
+        game.prices().bazaar("ENCHANTED_COMPOST", 900, 800);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(41600, values.get(LEFT_COST).orElseThrow());
     }

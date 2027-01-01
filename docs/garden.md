@@ -253,7 +253,7 @@ one next purchase. In the recorded menu, group D needs 8 + 10 + 12 + 15 bundles 
 group C needs 7 more, or 8,320 Compost in all. A changed price replaces just the next
 purchase for its group and flags the totals as estimated. Unknown items keep their
 names and suppress totals that cannot be calculated. Bundle pricing tries the selected
-Bazaar side for `COMPOST_BUNDLE`, then lowest BIN, then 160 times the Compost price.
+Bazaar side for `ENCHANTED_COMPOST` (the id of a Compost Bundle), then lowest BIN, then 160 times the Compost price.
 The Composter comparison uses `garden.composter_cost_per_compost` when available.
 
 ### Values and rules

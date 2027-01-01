@@ -513,7 +513,7 @@ Read the last one before picking up anything the other side started.
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
   [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py` in review rounds; for new unproven text add a row to its table and leave the page alone). Ids of renamed books and shards:
-  `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
+  `api.item.ProductNames`; `tools/recipes/check_ids.py` lists ids the game does not know. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
   SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample

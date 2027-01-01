@@ -37,7 +37,7 @@ SHARD_THORN	Dominance	-	any	1.5	.5	-	EPIC	15
 SHARD_SPIKE	Payback	-	hit	2	.1	-	LEGENDARY	20
 SHARD_BARBARIAN_DUKE_X	Warrior	-	hit	2.5	-	melee	EPIC	0
 SHARD_SKELETOR	Deadeye	-	hit	2.5	-	arrows	RARE	0
-SHARD_INFERNO_DEMONLORD	Attack Speed	-	attack_speed	1	-	-	EPIC	15
+SHARD_BURNINGSOUL	Attack Speed	-	attack_speed	1	-	-	EPIC	15
 SHARD_JORMUNG	Unlimited Power	unlimited	strength%	.1	-	-	LEGENDARY	20
 SHARD_ETHERDRAKE	Unlimited Energy	unlimited	crit_damage%	.1	-	-	LEGENDARY	20
 SHARD_TAURUS	Unlimited Torment	unlimited	intelligence%	.1	-	-	LEGENDARY	20
