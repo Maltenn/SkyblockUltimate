@@ -143,6 +143,24 @@ class StarredMobsTest {
         assertEquals(List.of(Map.of("name", "Shadow Assassin", "health", 1200000L, "distance", 3.0)), events);
     }
 
+    /** The game leaves the tag in the air for about a second. */
+    @Test
+    void theTagOfADeadMobIsNoMob() {
+        var events = listen("dungeon.miniboss_seen");
+        settings.set(SOUND, true);
+        var boss = new SeenEntity(8, SeenEntity.NAME_TAG, "☠ Shadow Assassin 1.2M❤", 3, 66, 0, .5, 1);
+        scan(0, body(1), boss, body(2), tag(2));
+        assertEquals(1, events.size());
+        scan(0, dead(1), boss, dead(2), tag(2));
+        scan(0, boss, tag(2));
+        assertEquals(1, events.size(), "it is dead, not another one");
+        assertEquals(List.of("sound PING"), game.alerts());
+        assertTrue(values.get(MINIBOSS_NEAR).isEmpty());
+        assertEquals(0L, values.get(STARRED_NEAR).orElseThrow());
+        assertEquals(1L, values.get(STARRED_KILLS).orElseThrow());
+        assertEquals(1L, values.get(MINIBOSS_KILLS).orElseThrow());
+    }
+
     @Test
     void deathsAndRestarts() {
         var events = listen("dungeon.starred_killed");

@@ -404,6 +404,10 @@ Read the last one before picking up anything the other side started.
 
 - **From his play on alpha 48 (2026-12-31):** ask the experimental `Mobs.leftOver(mob)` before calling a mob new: a name tag outlives its body by a second. The sidebar lags up to 4 s: nothing is "not counted"
   before 6 s. A suggested place stays unless another is less than half as far. Luck-driven coins per hour show after 10 minutes, before that the coins.
+  A card on the purse says "Purse", never "Coins" or "Session": players read those as profit. Coins that turn into items are no loss (`CoinTracker` keeps `net` and `bought` apart).
+  A sack message is a sum of gains and crafts: read sack loot through `SackGains`. Slayer sums saved before 2026-12-31 still hold crafted Viscera.
+- **Hypixel's other games (#1767, 2026-12-31):** outside SkyBlock whatever `ServerArt` recognises is the game's to draw (Ravengard's whole HUD is text in its own font). Anything new that restyles
+  server text or a HUD picture asks `ServerArt` first; `StyledText.plain` loses the font. Our font has its own GUI shader (`OwnTextPipeline`). Not seen live yet: Ravengard with this fix, its boss bars.
 
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.

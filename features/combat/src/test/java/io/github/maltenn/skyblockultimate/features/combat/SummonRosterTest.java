@@ -55,4 +55,14 @@ class SummonRosterTest {
         assertEquals(RECALLED, classify(gone, -1, 3000, 4000, 16));
         assertTrue(roster.update(List.of(), "Me", here, 5000).gone().isEmpty());
     }
+
+    @Test
+    void aTagAtZeroIsDeadNotWeak() {
+        roster.update(List.of(new NameTag(1, "Me's Bat 1M❤", here)), "Me", here, 0);
+        var zero = List.of(new NameTag(1, "Me's Bat 0❤", here));
+        assertTrue(roster.update(zero, "Me", here, 500).live().isEmpty());
+        assertTrue(roster.update(zero, "Me", here, 1200).gone().isEmpty());
+        assertEquals(1, roster.update(List.of(), "Me", here, 1500).gone().size());
+        assertTrue(roster.update(List.of(), "Me", here, 3000).gone().isEmpty());
+    }
 }
