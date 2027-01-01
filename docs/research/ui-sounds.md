@@ -1,5 +1,7 @@
 # Research: what makes UI sounds smooth and pleasant
 
+**2027-01-01: the motion and key rules below are set aside for the next set of sounds; see [sounds/critic.md](sounds/critic.md).**
+
 Written 2026-12-21 for the visual overhaul (#160). Marc: "a lot of them feel too cartoony where I just
 want a really smooth and pleasant experience". Five research passes: console and system interfaces, calm
 acclaimed games, loot and rewards, the science, and coherent free sound sets. Nobody listened to
