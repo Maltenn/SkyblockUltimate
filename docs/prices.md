@@ -5999,3 +5999,31 @@ The feature and **Count beside the menu** start on: both appear only in this one
 there is something to do, and without a sound or banner. The lore wording comes from SkyHanni's
 patterns, which have no example strings, so it needs a recording from a Stranded profile. Use the
 optional Island NPCs step of the playtest.
+
+## RNG meter drop choice
+
+`items.meter_choice` opens **Worth choosing** beside a floor, Crystal Nucleus, Frozen Corpse or
+Experimentation Table drop list. It compares only the open page. The five highest values come
+first. The arrow marks your choice even outside the five. Unpriced drops count separately and
+never compete for first place. On Ironman the eight highest goals appear soonest first with
+your choice included and no prices. [Slayers](combat-fishing.md) keep their own tier and boss counts.
+
+| Meter | What the card counts |
+| --- | --- |
+| Catacombs | S+ runs at 300 score. S gives 70% of score and lower ranks give none. A 231,566 goal takes 772 S+ runs from zero. |
+| Crystal Nucleus | Runs at 1,000 XP each. |
+| Frozen Corpses | Tungsten or Umber corpses at 2,500 XP each, including the corpse after filling. Lapis gives 500 and Vanguard 25,000. |
+| Experimentation Table | XP left and coins per 10,000 XP. XP per round is unknown. |
+
+Each drop is worth its sale price after fees less any known chest cost, multiplied by the share
+of the goal one unit fills, capped at one drop. A full meter pays once and keeps the excess.
+The estimate leaves out the increased chance before the guarantee. A full run-based meter
+shows one remaining collection. An experiment meter at goal shows zero XP left.
+
+For [Catacombs](game/guides/master-mode.md), the Handle costs 100M, the three Wither scrolls
+50M each and Master Stars 5M through 9M. These prices already include the chest.
+Shadow Fury, Spirit Mask (15M each), Giant's Sword (25M) and Precursor Eye (30M) are known only for Master Mode,
+so on a normal floor they carry the asterisk. An asterisk
+means **before the chest price**. Such a value can lead the list but gets no best-value highlight.
+Chest base prices alone cannot tell us the total for one item. Check the actual reward chest
+before buying. The card never selects or buys anything.

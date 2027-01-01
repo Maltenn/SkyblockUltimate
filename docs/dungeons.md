@@ -5,6 +5,9 @@ area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
 ## Catacombs RNG meter
 
+On a floor's drop list, [RNG meter drop choice](prices.md#rng-meter-drop-choice) compares
+S+ runs and coins after fees. It works independently of the floor labels and tints.
+
 `dungeons.rng_meter` labels each RNG Meter icon with its floor. A soft red tint means the lore
 explicitly says no drop is selected. Gold marks the selected reward. A percentage compares
 Dungeon Score with the goal, capped at 100%. The menu works anywhere on SkyBlock.
