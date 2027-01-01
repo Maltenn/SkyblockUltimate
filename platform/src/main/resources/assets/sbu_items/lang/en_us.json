@@ -1,4 +1,7 @@
 {
+  "skyblockultimate.feature.items.meter_choice": "RNG meter drop choice",
+  "skyblockultimate.feature.items.meter_choice.desc": "Compares coins per run and progress to a sure drop beside the open meter.",
+  "skyblockultimate.feature.items.meter_choice.words": "best target choose catacombs dungeon floor nucleus crystal frozen corpse experiments profit xp handle",
   "skyblockultimate.feature.items.island_npcs": "Island NPCs",
   "skyblockultimate.feature.items.island_npcs.desc": "Marks the NPCs you can still place on a Stranded island and counts them.",
   "skyblockultimate.feature.items.island_npcs.words": "stranded profile merchant placeable not placed unplaced set location highlight",

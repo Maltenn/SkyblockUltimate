@@ -1,9 +1,10 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import static io.github.maltenn.skyblockultimate.api.skyblock.RngMeterText.number;
+
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
-import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -66,20 +67,6 @@ record MeterReading(String drop, long score, long goal) {
             }
         }
         return new MeterReading(drop, score, goal > 0 && score >= 0 && !"".equals(drop) ? goal : -1);
-    }
-
-    private static long number(String token) {
-        int scale = switch (Character.toLowerCase(token.charAt(token.length() - 1))) {
-            case 'k' -> 3;
-            case 'm' -> 6;
-            default -> 0;
-        };
-        String digits = scale == 0 ? token : token.substring(0, token.length() - 1);
-        try {
-            return new BigDecimal(digits.replace(",", "")).movePointRight(scale).longValueExact();
-        } catch (ArithmeticException | NumberFormatException invalid) {
-            return -1;
-        }
     }
 
     SlotDecoration mark(String floor) {

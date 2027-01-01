@@ -13539,6 +13539,24 @@
           "optional": true
         },
         {
+          "id": "meter_choice",
+          "title": "RNG meter drop choice",
+          "where": "Any island",
+          "todo": [
+            "Open a floor, Nucleus, corpse or experiment RNG meter",
+            "Hover a chosen drop and an offered drop",
+            "Change pages if possible"
+          ],
+          "judge": [
+            "The arrow follows the chosen drop, even without an XP label",
+            "The card compares only this page and clears on close",
+            "Check the chest cost mark and the unit above each column"
+          ],
+          "features": [],
+          "enable": ["items.meter_choice"],
+          "optional": true
+        },
+        {
           "id": "material_sources",
           "title": "Where to get it",
           "where": "Any island, best on an Ironman profile",

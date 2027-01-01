@@ -24,7 +24,7 @@ Questions players still answer with websites and forum threads. First pass 2026-
 
 13, 15 and 21 wait for a recording. The [weak spots](#weak-spots-in-what-we-have) below are small and may be worth more than anything from 13 on.
 
-**Built:** 19 for slayers (#1730; the other meters in its step 5 are open), 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728), 20 staying alive (#1731, [how](damage-page.md#staying-alive)). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
+**Built:** 19 for slayers (#1730) and [the other four meters](../prices.md#rng-meter-drop-choice), 1 minion planner (#1710), 2 clean out (#1711), 3 what pays you best (#1709), 4 buy a skill (#1713; the Brewing Stand step waits for a recording), 5 your real drop chances (#1712), 9 crafts that pay (#1714), 10 where to get what is missing (#1719), 14 Autopet rule check (#1726), 16 two mods, one card (#1690, `/sbu doubles`, [how](../other-mods.md)), 18 what happened to my item (#1727), step 5 of 17 (#1728), 20 staying alive (#1731, [how](damage-page.md#staying-alive)). From the wishes: translation (#1721), exotic armor colors (#1720), dyes and kits.
 **Blocked:** 8, bought finished or upgraded yourself: the price data has no number of listings and no books for upgraded copies.
 
 ---
@@ -32,13 +32,13 @@ Questions players still answer with websites and forum threads. First pass 2026-
 ### 19. RNG meter: which drop to choose
 
 - **Evidence:** our own guides, no thread found that asks. A target's chance rises from 1x to 3x while the meter fills, then the drop is certain ([guide](../game/guides/magic-find-pet-growth.md)). By [our sums](../game/guides/making-money.md) the meter adds about 36k coins per Revenant V, 61k per Sven V and 81k per Tarantula V, often as much as the boss itself, but only with the right target. The player has to compare every price with every XP goal by hand.
-- **We have:** progress, price of the chosen drop, bosses left and a reminder when none is chosen (`SlayerRng`, `RngMeter`). Nothing compares the drops. In our notes no other mod does either.
+- **We have:** progress, price of the chosen drop, bosses left and a reminder when none is chosen (`SlayerRng`, `RngMeter`). Our cards now compare the offered drops. No equivalent found in the three reference mods.
 - **Build:**
   1. Beside the open meter page, the drops by coins per meter XP: price after fees, divided by the XP goal.
   2. For the best few: bosses to a certain drop, at the XP your last boss gave.
   3. A drop without a price or a real market says so and is not ranked.
   4. On Ironman no coins: only the bosses to each drop.
-  5. Later: Experimentation Table, Crystal Nucleus and Frozen Corpses. The Catacombs meter belongs to dungeons.
+  5. Built for the Experimentation Table, Crystal Nucleus, Frozen Corpses and Catacombs floors in [RNG meter drop choice](../prices.md#rng-meter-drop-choice).
 - **Text:** the slayer page is proven (title, `Slayer XP: x/y`, `Click to select!`, `SELECTED`), the title of the experiments page is seen in another mod, the pages for Nucleus and corpses are not recorded. The page is read as it stands, so drops it does not offer are never named.
 - **Risk:** rules: none, it shows and the player clicks. How Magic Find and the meter work together is marked unsure in our guide: rank without it. The Wolf meter was off after 0.28 and is very likely back.
 

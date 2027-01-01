@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.RngMeter;
+import io.github.maltenn.skyblockultimate.api.skyblock.RngMeterText;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -68,8 +69,7 @@ final class SlayerRng {
     static final TextPattern SELECTED = TextPattern.of("menu.combat.slayer_rng_selected",
             "(?!.*NOT SELECTED).*\\bSELECTED\\b.*", "SELECTED", "▶ SELECTED!");
     /** Under every other drop. Source: recording 2026-12-17 (not committed); VERIFIED */
-    static final TextPattern SELECTABLE = TextPattern.of("menu.combat.slayer_rng_selectable", "Click to select!",
-            "Click to select!");
+    static final TextPattern SELECTABLE = RngMeterText.SELECTABLE;
     /** Drops that are not selected. Source: recording 2026-12-17 (not committed), SkyHanni TestCopyRngMeterValues.kt; VERIFIED */
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",

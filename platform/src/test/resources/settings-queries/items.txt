@@ -406,3 +406,4 @@ best damage upgrade for my coins > items.damage
 raise my damage as a whole > items.damage
 how do i survive longer > items.damage
 more effective health > items.damage
+best rng meter drop > items.meter_choice
