@@ -2564,7 +2564,7 @@ at Foraging 57 the bar plus the XP up to level 57 is the total in Your Skills.
 today, this week (from Monday), this month, this mayor, this session or all time. Click the card to change the time
 (`everyday.earnings.period`), hold the details key for every row. `/sbu earned week` says the same in chat.
 
-Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, wood, Tree Gifts, shards, gemstones, treasure chests, corpses, fossils, Crystal Nucleus,
+Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, wood, Tree Gifts, shards, ores, gemstones, treasure chests, corpses, fossils, Crystal Nucleus,
 Dark Monoliths, Bazaar flips, experiments, crops, Diana, dungeon chests and gifts, each with the prices and rules of its own feature, at the price of the
 moment. A counter whose feature is off adds nothing. **Purse change** stands apart and is not in the sum, as sold loot would
 count twice. My profit lists are left out for the same reason.
@@ -2580,9 +2580,11 @@ count twice. My profit lists are left out for the same reason.
   Hunting Box is none. One out of a fusion is none either, as it is made of shards that counted already, and one you put into a
   fusion or an attribute takes nothing off. What fishing, pests, Diana or a Nucleus run count themselves is in their row alone.
   What else a hunt brings (**Other drops** on the Shards card) is not in the sum: no message proves where it came from.
+- **[Ores](mining.md#ore-earnings)** count once at the price when mined. Compaction, transfers to sacks and Forge claims add nothing.
+  The optional powder prices on the corpse and fossil cards are excluded from new Earnings entries.
 - **Treasure chests** are the items and gems, not the powder. With **Count gems from chests** on in Gemstone profit, the gems are
   in that row instead.
-- These four begin with the version that brought them. Without a price nothing is added: the row is then too low, never a guess.
+- These counters begin with the version that brought them. Without a price nothing is added: the row is then too low, never a guess.
 - **Dungeon chests** count once each: when a reward line in chat names something that was in the chest you just had open, or when
   the chest shows as opened after it was seen closed. Coins, key and Kismet Feather are taken off as in
   [Chest profit](dungeons.md#chest-profit-dungeonschest_profit). A chest with an item that has no price is left out.
@@ -2622,9 +2624,10 @@ checked one by one (2026-12-30):
 | Visitors | nothing: one moment each | no | their items off | Farming, up to 5 |
 | Wood, Tree Gifts | each fine alone, but it is the same hour | logs are wood only | not known, so "before costs" | Foraging, up to 3 |
 | Shards | too short between catches | claimed once (`CountedOnce`) | traps and salt unknown, so "before costs" | Hunting, up to 5 |
-| Gemstones, treasure chests, corpses, fossils, Nucleus | gems fine; the others are moments after long work | gems from chests in one row only | corpse keys, scrap, run items off | Crystal Hollows (all the time there, unless you fish) or Glacite Tunnels with Mineshafts (whenever you mine), by where it came |
+| Ores, gemstones, treasure chests | mining or gains, gaps up to 5 minutes | compaction and chest loot counted once | before costs | Dwarven Mines outside Glacite areas, Glacite Tunnels including Base Camp, lake, research center and Mineshafts, or Crystal Hollows |
+| Corpses, fossils, Nucleus | one payout can follow many minutes of work | their ore stays in the payout | keys, scrap and run items off | corpses and fossils in Tunnels, Nucleus in Hollows |
 | Diana | about right | shards claimed once | not known, so "before costs" | Diana, up to 5 |
-| Dark Monoliths | no time of their own | no | none | coins only |
+| Dark Monoliths | time between finds and mining | no | none | Dwarven Mines |
 | Bazaar flips | orders fill while you do something else | only what was bought | cost and tax off | coins only |
 | Experiments | a few a day, an hour of them does not exist | no | bottles and serum off | coins only |
 | Gifts | follows later prices too, and has a season | no | the gifts off | coins only |
@@ -2639,7 +2642,18 @@ So Earnings has its own clock (`PayClock`), which begins with the version that b
 - **Luck:** the most that came in one go counts for a third of the rate at most. The row then says how much of the coins it was, the details
   show the plain rate too. When one find made everything, there is no rate. With three days of at least 20 minutes, the details have the middle day.
 - Rates are before the Bazaar tax, like every counter here: 1.25% or less, the same for nearly everything.
-- Ores without a counter (Mithril, Titanium, Glacite, Tungsten, Umber) bring no coins here. The details of the two mining rows say so.
+- The Hollows and Mineshafts count awake time there. Fishing in the Hollows stops the automatic mining clock.
+  Elsewhere a block mined or a payout marks the work. Commissions and powder have no coin value.
+  Saved days keep their original totals and areas. Ore income starts with the first new gain.
+
+Three one-hour checks by hand use example prices before tax and steady mining from minute zero to minute 60.
+No single payout reaches the luck cap. These are examples, not live rates.
+
+| Player | Hand calculation | Earnings for the hour |
+| --- | --- | --- |
+| Mithril | 120,000 raw at 800 per enchanted / 160 = 600,000 | Dwarven Mines 600,000, exact even if all 750 enchanted are made on the way |
+| Titanium commission | 48,000 Mithril at 5 plus 1,600 Titanium at 100 = 400,000 | Dwarven Mines 400,000, exact. No extra coins for turning in the commission |
+| Umber | 96,000 at 20 = 1,920,000 | Tunnels 1,904,000 if a Forge claim hides one 30-second sack of 800. Short by 16,000 or 0.83% |
 
 Kept per profile and day for 60 days, in the label `paid` of the tracker `everyday.earnings`. Values: `earned.pays_best` and
 `earned.pays_best_rate` (last 30 days), `earned.goal_left`. A new money counter goes into `Earnings.SOURCES` and into `PayActivity`, with the longest

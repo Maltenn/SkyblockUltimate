@@ -122,6 +122,50 @@ class PayTest {
         assertEquals("5.4M/h", row.gain());
     }
 
+    @Test void oresAndSharedLootFollowTheArea() {
+        warp("mining_3");
+        var area = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(SkyblockValues.AREA);
+        for (String place : List.of("Royal Mines", "Dwarven Base Camp", "Glacite Tunnels", "Great Glacite Lake")) {
+            area.set(place);
+            pass(58, true);
+            tracker("mining_ore").count("coins", 1000);
+            tracker("mining_gem").count("coins", 200);
+            tracker("mining_chest_loot").count("coins", 300);
+            if (place.equals("Royal Mines")) tracker("mining_monolith").count("coins", 500);
+            pass(2, true);
+        }
+        assertEquals("2k", row("dwarven").price());
+        assertTrue(row("dwarven").note().startsWith("1m "));
+        assertEquals("4.5k", row("tunnels").price());
+        assertEquals("3m", row("tunnels").note());
+        area.set("Royal Mines");
+        pass(58, true);
+        tracker("mining_ore").count("coins", 1000);
+        pass(2, true);
+        assertTrue(row("dwarven").note().startsWith("2m "));
+        warp("mineshaft");
+        tracker("mining_ore").count("coins", 500);
+        pass(60, true);
+        assertEquals("5k", row("tunnels").price());
+        assertEquals("4m", row("tunnels").note());
+        warp("crystal_hollows");
+        tracker("mining_ore").count("coins", 5000);
+        pass(60, true);
+        tracker("fishing_profit").count("casts", 1);
+        pass(120, true);
+        assertEquals("5k", row("hollows").price());
+        assertEquals("1m", row("hollows").note());
+    }
+
+    @Test void daysKeepTheirOriginalActivityAndSkipUnknownRows() {
+        String old = "2026-12-15 450 tunnels 500 60 100";
+        String newer = "2026-12-15 450 dwarven 900 120 50";
+        assertEquals(old, PayDays.read(old).save());
+        assertEquals(newer + "\n" + old, PayDays.read(old + "\n" + newer + "\n"
+                + newer.replace("dwarven", "future")).save());
+    }
+
     @Test void miningIsWhereItIsMined() {
         warp("crystal_hollows");
         for (int i = 0; i < 20; i++) {
@@ -136,7 +180,8 @@ class PayTest {
         assertEquals("48m", row("hollows").note());
         warp("mineshaft");
         pass(120, true);
-        tracker("mining_corpse").add("coins", 900_000);
+        tracker("mining_corpse").add("coins", 905_000);
+        tracker("mining_corpse").add("powder_coins", 5000);
         pass(2, true);
         assertEquals("900k", row("tunnels").price());
         assertEquals("Too short to compare", row("tunnels").group());

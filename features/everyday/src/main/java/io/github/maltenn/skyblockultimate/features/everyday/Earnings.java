@@ -77,10 +77,11 @@ public final class Earnings implements Feature {
             new Source("Wood", "foraging_wood", "coins"),
             new Source("Tree Gifts", "foraging.tree_gifts", "coins"),
             new Source("Shards", "foraging_shards", "coins"),
+            new Source("Ores", "mining_ore", "coins"),
             new Source("Gemstones", "mining_gem", "coins"),
             new Source("Treasure chests", "mining_chest_loot", "coins"),
-            new Source("Corpses", "mining_corpse", "coins"),
-            new Source("Fossils", "mining_fossil_profit", "coins"),
+            new Source("Corpses", "mining_corpse", "coins", "powder_coins"),
+            new Source("Fossils", "mining_fossil_profit", "coins", "powder_coins"),
             new Source("Crystal Nucleus", "mining_nucleus_profit", "coins"),
             new Source("Dark Monoliths", "mining_monolith", "coins"),
             new Source("Bazaar flips", "items.bazaar_flip", "profit"),
@@ -94,8 +95,7 @@ public final class Earnings implements Feature {
     static final Map<String, PayPage.Aside> ASIDE = Map.of(
             "Bazaar flips", new PayPage.Aside("Bazaar flips", "minecraft:gold_ingot", 0, "Orders fill while you do something else"),
             "Experiments", new PayPage.Aside("Experiments", "minecraft:enchanting_table", 0, "Only a few a day"),
-            "Gifts", new PayPage.Aside("Gifts", "minecraft:red_bundle", 0, "Only while there are gifts to give"),
-            "Dark Monoliths", new PayPage.Aside("Dark Monoliths", "minecraft:dragon_egg", 0, "Found on the way"));
+            "Gifts", new PayPage.Aside("Gifts", "minecraft:red_bundle", 0, "Only while there are gifts to give"));
     private static final int COMPARE_TICKS = 600, SAVE_TICKS = 1200;
     /** What the goal counts with: long enough to be steady, short enough to be the gear of today. */
     private static final int RATE_DAYS = 30;

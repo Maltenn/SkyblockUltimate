@@ -109,6 +109,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         tracker.add("key_cost." + type, cost);
         tracker.add("loot." + type, loot);
         tracker.add("coins", profit());
+        if (powderCoins > 0) tracker.add("powder_coins", powderCoins);
     }
 
     static final String UNKNOWN = "price unknown";
