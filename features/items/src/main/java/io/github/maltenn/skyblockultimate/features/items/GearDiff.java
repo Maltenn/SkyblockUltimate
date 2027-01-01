@@ -21,7 +21,7 @@ final class GearDiff {
      * @param dungeon whether the player is in one, where the dungeon numbers count
      * @param worn how many worn pieces carry each set bonus, the old piece included; {@code null} when that is no worn armor
      */
-    record Setting(boolean enchants, boolean dungeon, Map<String, Integer> worn) {
+    record Setting(boolean enchants, boolean dungeon, Map<String, Integer> worn, StatCaps caps) {
     }
 
     private static final Set<String> WEAPONS = Set.of("SWORD", "LONGSWORD", "BOW", "SHORTBOW", "GAUNTLET", "WAND");
@@ -55,7 +55,7 @@ final class GearDiff {
 
     /** What a place that holds nothing yet gains. */
     static List<LoreLine> filled(SkyblockItem item, boolean dungeon) {
-        var diff = new GearDiff(item, item, new Setting(false, dungeon, null));
+        var diff = new GearDiff(item, item, new Setting(false, dungeon, null, StatCaps.NONE));
         diff.rows(GearFacts.of(item).stats(), Map.of());
         return diff.out;
     }
@@ -210,7 +210,7 @@ final class GearDiff {
         if (setting.dungeon() || job.isEmpty() || !job.equals(ReforgeJobs.job(old))) return;
         boolean twin = ReforgeJobs.plainId(item).equals(ReforgeJobs.plainId(old));
         if (!twin && WEAPONS.contains(type)) return;
-        var worth = UpgradeWorth.of(item, type);
+        var worth = UpgradeWorth.of(item, type, setting.caps());
         if (worth.utility() || !worth.known() || !setting.enchants()) return;
         var more = new HashMap<String, Double>();
         var names = new LinkedHashSet<>(now.stats().keySet());
@@ -230,14 +230,15 @@ final class GearDiff {
             effect.get().forEach((stat, amount) -> more.merge(stat, amount, Double::sum));
         }
         var changes = worth.changes(more);
-        if (changes.isEmpty()) return;
         var spans = new ArrayList<LoreSpan>();
         for (var change : changes.subList(0, Math.min(2, changes.size()))) {
             if (!spans.isEmpty()) spans.add(span(", ", TooltipLine.GRAY));
             spans.add(span(change.text(), color(change.percent())));
         }
         // Another piece also has other text, which no table weighs.
-        out.add(row(twin ? "Overall" : "Without bonuses", spans.toArray(LoreSpan[]::new)));
+        if (!spans.isEmpty()) out.add(row(twin ? "Overall" : "Without bonuses", spans.toArray(LoreSpan[]::new)));
+        var capped = worth.capped();
+        if (!capped.isEmpty()) out.add(LoreLine.of(span(String.join(", ", capped), TooltipLine.GRAY)));
     }
 
     /** Closer than what prices move in an hour is no difference. */

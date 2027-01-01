@@ -94,11 +94,19 @@ Rebuild `tool_parts.tsv` with `python -I tools/recipes/build_tool_parts.py <NEU 
 and Forge inputs in NotEnoughUpdates-REPO supply every row. `DRILL_ENGINE` is Drill Motor, `FUEL_TANK` is a
 canister and `TUNGSTEN_KEYCHAIN` is Tungsten Regulator. The five engine stat pairs agree with the Forge guide.
 
+## Item comparison
+
+`GearDiff` combines the lore differences and unseen enchantment effects before `UpgradeWorth.changes`
+applies the same room as Missing upgrades to each net change. The starting total includes the worn piece
+or the old hotbar tool as if held. A pin needs a matching worn or held copy. Crit Chance counts in full
+on armor and equipment or if either weapon is a Terminator or has Overload. Other caps still apply.
+The percentage denominators remain the job estimates. With no usable reading the comparison stays silent
+about caps. Missing upgrades already gives the menu hint.
+
 ## Not settled
 
 - Caps are checked for each step alone: with 5 Fishing Speed left, two steps of 5 both count in full.
 - Left out, because nobody can say it for sure: Mining Speed (no cap; its steps depend on the block, see [mining tick breakpoints](../mining.md)), Pristine, Overbloom and Bonus Pest Chance (no cap known).
-  The comparison of two pieces (`GearDiff`) does not know the caps yet.
 - The totals of a real endgame player per job. A look at a few profiles would replace our estimates.
 - Which **ultimate** enchantment to take stays the player's choice: it depends on the class and the boss.
 - The list judges for a finished player. Early on, plain damage and survival are worth more than here. That order is not worked out.

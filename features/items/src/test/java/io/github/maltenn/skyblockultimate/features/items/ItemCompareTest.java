@@ -15,6 +15,9 @@ import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -212,6 +215,132 @@ class ItemCompareTest {
         game.kernel().settings().set(Setting.toggle("items.compare.enabled", true), false);
         game.kernel().features().refresh();
         assertEquals(List.of(), lines(other));
+    }
+
+    private static SkyblockItem bow(String id, String uuid, int chance, boolean overload) {
+        return item(id, "Cloud Bow", uuid, overload ? ",\"enchantments\":{\"overload\":1}" : "",
+                "Crit Chance: +" + chance + "%", "LEGENDARY BOW");
+    }
+
+    private static SkyblockItem bow(int chance) {
+        return bow("CLOUD_BOW", "bow" + chance, chance, false);
+    }
+
+    private void look(String... totals) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Stats & Equipment"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(24, "minecraft:bow", null, 1,
+                GameText.of("Combat Stats"), List.of(totals).stream().map(GameText::of).toList()))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void hotbar(SkyblockItem old) {
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, old)));
+    }
+
+    @Test
+    void onlyTheUsefulPartOfTheHotbarBowChangeCounts() {
+        hotbar(bow(30));
+        var next = bow(50);
+        // 20 / 1000 = 2% unread and at 40 + 30 = 70. At 65 + 30 only 5 / 1000 = 0.5% fits.
+        assertEquals("Overall: +2.0% damage", text(next).get(1));
+        look("Crit Chance 40%");
+        var first = lines(next);
+        assertSame(first, lines(next));
+        assertEquals("Overall: +2.0% damage", first.get(1).plain());
+        assertFalse(text(next).toString().contains("counts to"));
+        look("Crit Chance 65%");
+        assertEquals("Overall: +0.5% damage", text(next).get(1));
+        assertEquals("Crit Chance counts to 100", text(next).get(2));
+        // 70 + 30 = 100. All 20 are wasted, but the item still has 50.
+        look("Crit Chance 70%");
+        assertEquals(List.of("Compared with: Cloud Bow", "Crit Chance counts to 100",
+                "Crit Chance: 50% +20%", "Shift: pin this one"), text(next));
+        assertEquals(TooltipLine.GRAY, lines(next).get(1).spans().getFirst().rgb());
+        // 85 + 30 = 115. Losing 10 costs nothing, losing 20 costs 5 / 1000 = 0.5%.
+        look("Crit Chance 85%");
+        assertEquals("Crit Chance counts to 100", text(bow(20)).get(1));
+        assertEquals("Overall: −0.5% damage", text(bow(10)).get(1));
+        assertEquals("Crit Chance counts to 100", text(bow(10)).get(2));
+    }
+
+    @Test
+    void onlyFreshTotalsForThisGearPetAndProfileCount() {
+        hotbar(bow(10));
+        var next = bow(30);
+        // 90 + 10 leaves zero. Without this reading the full 20 / 1000 = 2% returns.
+        game.kernel().events().post(PetReading.identity("Cloud", 100, false));
+        look("Crit Chance 90%");
+        assertEquals("Crit Chance counts to 100", text(next).get(1));
+        now = now.plusMillis(StatReading.MAX_AGE + 1);
+        assertEquals("Overall: +2.0% damage", text(next).get(1));
+        look("Crit Chance 90%");
+        game.kernel().events().post(PetReading.identity("Mist", 100, false));
+        assertEquals("Overall: +2.0% damage", text(next).get(1));
+        look("Crit Chance 90%");
+        game.kernel().events().post(new WornSnapshot(Map.of()));
+        assertEquals("Overall: +2.0% damage", text(next).get(1));
+        look("Crit Chance 90%");
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.kernel().events().post(new WornSnapshot(Map.of()));
+        hotbar(bow(10));
+        assertEquals("Crit Chance counts to 100", text(next).get(1));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        assertEquals("Overall: +2.0% damage", text(next).get(1));
+    }
+
+    @Test
+    void eitherWeaponCanUseTheExcessChance() {
+        look("Crit Chance 90%", "Attack Speed 100%");
+        // 90 + 10 = 100. Overload I adds or loses 10 * 0.3 = 3% alongside the full 20 / 1000 = 2%.
+        hotbar(bow(10));
+        assertEquals("Overall: +5.0% damage", text(bow("CLOUD_BOW", "new", 30, true)).get(1));
+        hotbar(bow("CLOUD_BOW", "old", 10, true));
+        assertEquals("Overall: −1.0% damage", text(bow(30)).get(1));
+        // Different weapons have no sum. Two Terminators still count all 20 / 1000 = 2%.
+        hotbar(bow("TERMINATOR", "old", 10, false));
+        assertEquals("Overall: +2.0% damage", text(bow("STARRED_TERMINATOR", "new", 30, false)).get(1));
+        var caps = StatCaps.of(Map.of("crit_chance", 100.0, "attack_speed", 100.0), 350);
+        assertEquals(Map.of("attack_speed", new StatCaps.Room(100, 0)),
+                StatReading.applicable(caps, bow("TERMINATOR", "new", 30, false)).rooms());
+    }
+
+    private static SkyblockItem coat(String id, String uuid, int speed) {
+        return item(id, "Cloud Coat", uuid, "", "Strength: +10", "Crit Chance: +" + speed + "%",
+                "Bonus Attack Speed: +" + speed + "%", "LEGENDARY CHESTPLATE");
+    }
+
+    @Test
+    void pinnedArmorMustBeTheWornCopyAndNeverCapsCritChance() {
+        var old = coat("CLOUD_COAT", "worn", 10);
+        game.kernel().events().post(new WornSnapshot(Map.of(38, old)));
+        look("Crit Chance 100%", "Attack Speed 100%");
+        var next = coat("MIST_COAT", "new", 30);
+        // Armor keeps 20 / 1000 = 2% crit. A spare also gets 15 / 180 + 15 / 1000 = 9.83%.
+        assertEquals("Without bonuses: +2.0% damage", text(next).get(1));
+        pin(coat("CLOUD_COAT", "spare", 15));
+        assertEquals("Without bonuses: +9.8% damage", text(next).get(1));
+        pin(old);
+        assertEquals("Without bonuses: +2.0% damage", text(next).get(1));
+        assertEquals("Attack Speed counts to 100", text(next).get(2));
+    }
+
+    @Test
+    void compareAloneReadsTotalsAndAPinnedBowMustBeHeld() {
+        for (String id : List.of("upgrade_audit", "fishing_caps")) {
+            game.kernel().settings().set(Setting.toggle("items." + id + ".enabled", true), false);
+        }
+        game.kernel().features().refresh();
+        game.ticks(2);
+        var old = bow(10);
+        pin(old);
+        hotbar(old);
+        var held = game.kernel().services().get(Values.class).publish(SkyblockValues.HELD_ITEM);
+        held.set(bow(15));
+        look("Crit Chance 105%");
+        // A spare gets all 20 / 1000 = 2%. Holding the pin gives 105 − 15 + 10 = 100, no gain.
+        assertEquals("Overall: +2.0% damage", text(bow(30)).get(1));
+        held.set(old);
+        assertEquals("Crit Chance counts to 100", text(bow(30)).get(1));
     }
 
     @Test

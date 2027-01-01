@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
@@ -75,31 +78,53 @@ final class StatReading {
     private final Values values;
     private final InstantSource clock;
     private final PlayerPosition player;
-    private Map<Integer, SkyblockItem> worn = Map.of();
-    private State state;
-    /** The pet that is out, as far as anybody said since the warp. */
-    private String named;
-    private int out;
+    // Readers keep the same view when SharedReading hands the listeners to another feature.
+    private static final class Session {
+        private Map<Integer, SkyblockItem> worn = Map.of();
+        private State state;
+        private String named;
+        private int out;
+        private int users;
+    }
 
-    StatReading(FeatureContext context) {
+    private static final AcrossWarps<Session> SESSIONS = new AcrossWarps<>(Session::new);
+    private static final SharedReading<Feature> READING = new SharedReading<>(() -> context ->
+            new StatReading(context).listen(context));
+    private final Session session;
+
+    static StatReading join(FeatureContext context) {
+        var view = new StatReading(context);
+        view.session.users++;
+        context.own(() -> {
+            if (--view.session.users == 0) SESSIONS.forget(view.values);
+        });
+        READING.join(context);
+        return view;
+    }
+
+    private StatReading(FeatureContext context) {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
-        state = STATES.open(context);
+        session = SESSIONS.of(values);
+    }
+
+    private void listen(FeatureContext context) {
+        session.state = STATES.of(values);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            state = STATES.of(values);
+            session.state = STATES.of(values);
             // It can come before the profile is known, and comes no second time.
-            if (named != null) pet(named);
+            if (session.named != null) pet(session.named);
             // The hand can be known before the id, and says nothing again until it changes.
             values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
         }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> held.filter(StatReading::rod).ifPresent(this::remember)));
         values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).ifPresent(this::remember);
         context.on(WornSnapshot.class, event -> {
-            worn = event.slots();
-            state.version++;
+            session.worn = event.slots();
+            session.state.version++;
         });
-        context.own(values.observe(WornFacts.Gear.KEY, gear -> state.version++));
+        context.own(values.observe(WornFacts.Gear.KEY, gear -> session.state.version++));
         context.on(PetReading.class, pet -> pet(pet.dismissed() ? "" : pet.name()));
         context.on(MenuChanged.class, event -> {
             if (event.contentsArrived()) event.menu().ifPresent(this::read);
@@ -110,62 +135,62 @@ final class StatReading {
 
     /** Changes with everything {@link #caps} depends on. */
     long version() {
-        return state.look == null || expired() ? -1 - state.version : state.version;
+        return session.state.look == null || expired() ? -1 - session.state.version : session.state.version;
     }
 
     private void remember(SkyblockItem rod) {
-        if (rod.equals(state.rod)) return;
-        state.rod = rod;
-        state.version++;
+        if (rod.equals(session.state.rod)) return;
+        session.state.rod = rod;
+        session.state.version++;
     }
 
     String fishingIsland() {
-        return state.island.isEmpty() ? island() : state.island;
+        return session.state.island.isEmpty() ? island() : session.state.island;
     }
 
     FishingCaps fishingCaps() {
-        return state.caps;
+        return session.state.caps;
     }
 
     private List<SkyblockItem> pieces(SkyblockItem rod) {
         var items = new ArrayList<SkyblockItem>();
         if (rod != null) items.add(rod);
-        items.addAll(new TreeMap<>(worn).values());
+        items.addAll(new TreeMap<>(session.worn).values());
         values.get(WornFacts.Gear.KEY).ifPresent(gear -> items.addAll(gear.pieces()));
         return List.copyOf(items);
     }
 
     List<SkyblockItem> fishingGear() {
-        return pieces(state.rod);
+        return pieces(session.state.rod);
     }
 
     /** The actual menu, before the audit's allowance for temporary buffs. Never project a different rod. */
     StatCaps fishing(List<SkyblockItem> gear, String island) {
-        if (state.look == null || expired() || state.rod == null || !Same.of(gear).equals(Same.of(state.look.pieces()))) return StatCaps.UNREAD;
-        return StatCaps.of(state.look.shown(), state.caps.on(island));
+        if (session.state.look == null || expired() || session.state.rod == null || !Same.of(gear).equals(Same.of(session.state.look.pieces()))) return StatCaps.UNREAD;
+        return StatCaps.of(session.state.look.shown(), session.state.caps.on(island));
     }
 
     private boolean expired() {
-        return clock.millis() - state.look.at() > MAX_AGE;
+        return clock.millis() - session.state.look.at() > MAX_AGE;
     }
 
     /** Another pet changes nearly every stat. */
     private void pet(String name) {
-        named = name;
-        if (name.equals(state.pet)) return;
-        if (state.pet != null) state.look = null;
-        state.pet = name;
-        state.version++;
+        session.named = name;
+        if (name.equals(session.state.pet)) return;
+        if (session.state.pet != null) session.state.look = null;
+        session.state.pet = name;
+        session.state.version++;
     }
 
     private void second() {
         boolean fishing = values.get(SkyblockValues.HELD_ITEM).filter(StatReading::rod).isPresent() && player.bobber().isPresent();
-        out = fishing ? out + 1 : 0;
-        if (out != FISHES) return;
+        session.out = fishing ? session.out + 1 : 0;
+        if (session.out != FISHES) return;
         String island = island();
-        if (island.isEmpty() || island.equals(state.island)) return;
-        state.island = island;
-        state.version++;
+        if (island.isEmpty() || island.equals(session.state.island)) return;
+        session.state.island = island;
+        session.state.version++;
     }
 
     private String island() {
@@ -182,7 +207,7 @@ final class StatReading {
         for (var item : menu.items()) {
             if (match.reset(item.name()).matches()) put(totals, match.group("name"), match.group("value"));
             if (match.reset(item.name()).matches() && match.group("name").equals("Fishing Speed")) {
-                FishingCaps.read(item.lore()).ifPresent(caps -> state.caps = caps);
+                FishingCaps.read(item.lore()).ifPresent(caps -> session.state.caps = caps);
             }
             if (!item.name().endsWith(" Stats")) continue;
             for (String line : item.lore()) if (match.reset(line).matches()) put(totals, match.group("name"), match.group("value"));
@@ -190,19 +215,19 @@ final class StatReading {
         if (held.filter(item -> DamageGear.plain(item.id()).equals("TERMINATOR")).isPresent()) totals.remove("crit_chance");
         if (totals.isEmpty()) return;
         long now = clock.millis();
-        var gear = DamageStats.sum(worn.values());
+        var gear = DamageStats.sum(session.worn.values());
         held.filter(StatReading::inHand).ifPresent(item -> DamageStats.full(item)
                 .forEach((stat, amount) -> gear.merge(stat, amount, Double::sum)));
         var rest = new HashMap<String, Double>();
         totals.forEach((stat, amount) -> rest.put(stat, amount - gear.getOrDefault(stat, 0.0) - passing(stat, now)));
         // A page of the breakdown shows a part of them: the others stay as they were read with the same gear.
-        if (state.look != null && same(state.look) && !expired()) state.look.rest().forEach(rest::putIfAbsent);
+        if (session.state.look != null && same(session.state.look) && !expired()) session.state.look.rest().forEach(rest::putIfAbsent);
         var pieces = pieces(held.filter(StatReading::rod).orElse(null));
-        if (state.look != null && !expired() && Same.of(pieces).equals(Same.of(state.look.pieces()))) {
-            state.look.shown().forEach(totals::putIfAbsent);
+        if (session.state.look != null && !expired() && Same.of(pieces).equals(Same.of(session.state.look.pieces()))) {
+            session.state.look.shown().forEach(totals::putIfAbsent);
         }
-        state.look = new Look(Map.copyOf(rest), Map.copyOf(totals), pieces, ids(worn.values()), equipment(), unread(), now);
-        state.version++;
+        session.state.look = new Look(Map.copyOf(rest), Map.copyOf(totals), pieces, ids(session.worn.values()), equipment(), unread(), now);
+        session.state.version++;
     }
 
     /** What a hotspot, and the weather while it can rain, may have added for minutes. */
@@ -234,7 +259,7 @@ final class StatReading {
     }
 
     private boolean same(Look look) {
-        if (!look.armor().equals(ids(worn.values()))) return false;
+        if (!look.armor().equals(ids(session.worn.values()))) return false;
         var now = equipment();
         // The menu that shows the stats names the equipment too, a moment later.
         return now.equals(look.equipment()) || now.containsAll(look.equipment())
@@ -256,17 +281,21 @@ final class StatReading {
     /** What still counts on a tool or weapon as if it were in the hand, and on a piece that is worn. */
     StatCaps caps(SkyblockItem item) {
         boolean hand = inHand(item);
-        if (!hand && !ids(worn.values()).contains(item.id()) && !equipment().contains(item.id())) return StatCaps.NONE;
-        if (state.look == null || expired() || !same(state.look)) return StatCaps.UNREAD;
-        var have = new HashMap<>(state.look.rest());
-        var gear = DamageStats.sum(worn.values());
+        if (!hand && !ids(session.worn.values()).contains(item.id()) && !equipment().contains(item.id())) return StatCaps.NONE;
+        if (session.state.look == null || expired() || !same(session.state.look)) return StatCaps.UNREAD;
+        var have = new HashMap<>(session.state.look.rest());
+        var gear = DamageStats.sum(session.worn.values());
         if (hand) DamageStats.full(item).forEach((stat, amount) -> gear.merge(stat, amount, Double::sum));
         else values.get(SkyblockValues.HELD_ITEM).filter(StatReading::inHand).ifPresent(held -> DamageStats.full(held)
                 .forEach((stat, amount) -> gear.merge(stat, amount, Double::sum)));
         have.replaceAll((stat, amount) -> amount + gear.getOrDefault(stat, 0.0));
-        double cap = state.island.isEmpty() ? state.caps.highest() : state.caps.on(state.island);
+        double cap = session.state.island.isEmpty() ? session.state.caps.highest() : session.state.caps.on(session.state.island);
         var caps = StatCaps.of(have, cap);
         // A Terminator divides it by four and Overload uses what is above 100. Which weapon goes with a piece nobody knows.
+        return applicable(caps, item);
+    }
+
+    static StatCaps applicable(StatCaps caps, SkyblockItem item) {
         return FIGHTS.contains(MissingUpgrades.type(item)) && !DamageGear.plain(item.id()).equals("TERMINATOR")
                 && !item.enchantments().containsKey("overload")
                 ? caps : caps.without("crit_chance");

@@ -72,7 +72,7 @@ public final class UpgradeAudit implements Feature {
         context.on(PricesUpdated.class, ignored -> last = null);
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
                 shift ? cached(item) : List.of()));
-        stats = new StatReading(context);
+        stats = StatReading.join(context);
         new GearUpgrades(context, prices, upgrades, stats);
     }
 
