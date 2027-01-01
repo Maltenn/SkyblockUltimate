@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -55,10 +56,10 @@ class HotmKeptTest {
 
     @BeforeEach
     void start() {
+        var features = Set.of("mining.hotm", "mining.hotm_cost", "mining.powder", "mining.forge", "mining.weight");
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new ModuleDescriptor(module.id(), module.dependsOn(),
-                module.features().stream().filter(f -> Set.of("mining.hotm", "mining.hotm_cost", "mining.powder")
-                        .contains(f.id().value())).toList()));
+                module.features().stream().filter(f -> features.contains(f.id().value())).toList()));
         values = game.session().values();
         game.warp("mini1", MiningTab.DWARVEN_MINES, "Apple", APPLE);
         powder(1_000);
@@ -126,6 +127,43 @@ class HotmKeptTest {
         panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
         panels.drawList().replay(canvas);
         return canvas.toString();
+    }
+
+    @Test
+    void quickForgeFollowsTheProfileAndTheLastReader() {
+        assertTrue(values.get(ForgeTime.QUICK).isEmpty());
+        paint(icon(1, "Quick Forge", "Level 0/20", "ENABLED"));
+        assertEquals(0L, values.get(ForgeTime.QUICK).orElseThrow());
+        assertEquals(1, ForgeTime.of(values).speed());
+        paint(icon(1, "Quick Forge", "Level 1/20", "ENABLED"));
+        assertEquals(0.895, ForgeTime.of(values).speed(), 1e-9);
+        for (String state : List.of("LOCKED", "DISABLED", "ENABLED")) {
+            paint(icon(1, "Quick Forge", "Level 20/20", state));
+            assertEquals(state.equals("ENABLED") ? 20L : 0L, values.get(ForgeTime.QUICK).orElseThrow());
+        }
+        turnOff("hotm");
+        paint(icon(1, "Quick Forge", "Level 19/20", "ENABLED"));
+        assertEquals(0.805, ForgeTime.of(values).speed(), 1e-9);
+        game.warp("mini2", MiningTab.DWARVEN_MINES, "Apple", APPLE);
+        assertEquals(19L, values.get(ForgeTime.QUICK).orElseThrow());
+        game.warp("mini3", MiningTab.DWARVEN_MINES, "Pear", PEAR);
+        assertTrue(values.get(ForgeTime.QUICK).isEmpty());
+        assertEquals(1, ForgeTime.of(values).speed());
+        game.warp("mini4", MiningTab.DWARVEN_MINES, "Apple", APPLE);
+        assertEquals(19L, values.get(ForgeTime.QUICK).orElseThrow());
+        turnOff("hotm_cost");
+        assertEquals(19L, values.get(ForgeTime.QUICK).orElseThrow());
+        turnOff("forge");
+        assertEquals(19L, values.get(ForgeTime.QUICK).orElseThrow());
+        turnOff("weight");
+        assertTrue(values.get(ForgeTime.QUICK).isEmpty());
+        assertEquals(1, ForgeTime.of(values).speed());
+    }
+
+    private void turnOff(String feature) {
+        game.kernel().settings().set(Setting.toggle("mining." + feature + ".enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(1);
     }
 
     @Test

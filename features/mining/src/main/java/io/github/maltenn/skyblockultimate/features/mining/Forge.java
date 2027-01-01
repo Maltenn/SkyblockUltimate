@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.SessionCard;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
@@ -82,7 +83,6 @@ public final class Forge implements Feature {
     public static final ValueKey<String> BEST = ValueKey.of("mining.forge_best", String.class);
     public static final ValueKey<Double> BEST_HOUR = ValueKey.of("mining.forge_best_hour", Double.class);
     static final ValueKey<ForgeAdvice> JOBS = ValueKey.of("mining.forge_jobs", ForgeAdvice.class);
-    private static final ValueKey<Boolean> MOLTEN = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
     public static final ValueKey<String> WARP = ValueKey.of("mining.forge_warp", String.class);
     /** Saved slots, {@code slot|item|ready epoch second|0, 1 alerted, 2 reminded too|when it was done} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
@@ -193,7 +193,7 @@ public final class Forge implements Feature {
             var advice = ForgeAdvice.of(recipes.byKind(RecipeKind.FORGE), prices, SaleFees.of(values),
                     tier.isPresent() ? OptionalLong.of(tier.get()) : OptionalLong.empty(),
                     speed(values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Quick Forge"))).orElse(null),
-                            values.get(MOLTEN).orElse(false)), ForgeAdvice.wait(waits),
+                            values.get(ForgeTime.MOLTEN).orElse(false)), ForgeAdvice.wait(waits),
                     slots.values().stream().map(Slot::item).toList());
             if (advice.best().isEmpty()) {
                 jobs.clear();
@@ -296,7 +296,7 @@ public final class Forge implements Feature {
             advise.run();
         };
         context.on(PricesUpdated.class, ignored -> renew.run());
-        for (var key : List.of(Hotm.TIER, Hotm.TREE, MOLTEN, BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
+        for (var key : List.of(Hotm.TIER, Hotm.TREE, ForgeTime.MOLTEN, BazaarTax.PERCENT, AuctionFees.CLAIM_PERCENT)) {
             context.own(values.observe(key, ignored -> renew.run()));
         }
         context.own(settings.onChange(ADVICE, ignored -> renew.run()));
@@ -320,10 +320,7 @@ public final class Forge implements Feature {
 
     /** The part of a job's time that is left. The two speedups multiply: docs/game/guides/forge.md, Making it faster. */
     static double speed(HotmPerk quick, boolean molten) {
-        int level = quick == null || quick.state() == HotmPerk.State.DISABLED || quick.state() == HotmPerk.State.LOCKED
-                ? 0 : Math.max(0, quick.level());
-        double left = level == 0 ? 1 : level >= 20 ? 0.7 : 1 - (10 + 0.5 * level) / 100;
-        return molten ? left * 0.75 : left;
+        return new ForgeTime(HotmReading.quickLevel(quick), molten).speed();
     }
 
     /** The second line of an alert: what the player can do about it from here. */

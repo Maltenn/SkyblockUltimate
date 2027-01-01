@@ -87,6 +87,10 @@ class ShoppingListPlanTest {
         assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");
         assertTrue(result.targets().getFirst().details().contains("Forge 1× Forged · 7h 30m"),
                 result.targets().getFirst().details().toString());
+        var fast = new ShoppingListPlan.Inputs(recipes, prices, new CraftGraph(recipes, prices),
+                inputs(6).stock(), false, 6, key -> "", false, new ForgeTime(20, false))
+                .plan(ShoppingListBook.resolve("Forged", prices, recipes));
+        assertTrue(fast.targets().getFirst().details().contains("Forge 1× Forged · 5h 15m"));
         var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", prices, recipes));
         assertEquals(ShoppingListPrice.Route.FORGE, flat.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
@@ -111,7 +115,7 @@ class ShoppingListPlanTest {
         var book = ShoppingListBook.resolve("Bale; Raw", prices, recipes);
         assertEquals(1, inputs(6).plan(book).find("BALE").units());
         var craft = new ShoppingListPlan.Inputs(recipes, prices, new CraftGraph(recipes, prices),
-                inputs(6).stock(), false, 6, key -> "", true).plan(book);
+                inputs(6).stock(), false, 6, key -> "", true, ForgeTime.NORMAL).plan(book);
         assertEquals(729, craft.find("WHEAT").units());
         assertEquals(1, craft.find("RAW").units());
         assertNull(craft.find("BALE"));

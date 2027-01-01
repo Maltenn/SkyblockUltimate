@@ -62,6 +62,8 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         context.own(settings.onChange(FORGE, ignored -> reset()));
         context.own(settings.onChange(PROFIT, ignored -> reset()));
         context.own(settings.onChange(MIN_SAVING, ignored -> reset()));
+        context.own(values.observe(ForgeTime.QUICK, ignored -> stamp = -1));
+        context.own(values.observe(ForgeTime.MOLTEN, ignored -> stamp = -1));
         context.own(values.observe(BazaarTax.PERCENT, ignored -> reset()));
         context.own(values.observe(AuctionFees.CLAIM_PERCENT, ignored -> reset()));
         context.own(settings.onChange(PriceTooltips.STACK, ignored -> reset()));
@@ -110,7 +112,7 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         double buy = direct.isPresent() ? direct.get().unitCost() : 0;
         double net = settings.get(PROFIT) && prices.valuation() != Valuation.NPC ? sale(key, request.count) : 0;
         return CraftCostLines.build(recipe.get(), request.count, buy, net, settings.get(MIN_SAVING),
-                id -> ShoppingListBook.name(prices, id));
+                id -> ShoppingListBook.name(prices, id), ForgeTime.of(values));
     }
 
     private double sale(String key, int count) {

@@ -220,7 +220,15 @@ class RecipeBookModelTest {
         assertEquals("Forge", slot(40).name());
         // The page counts as the list did: one's own offer, after tax.
         assertTrue(slot(40).lore().contains("Sells for 50k"), slot(40).lore().toString());
+        var level = game.session().values().publish(ForgeTime.QUICK);
+        level.set(20L);
         menu.click(51, 0);
+        assertTrue(slot(0).lore().get(1).endsWith(" in 4h 12m"));
+        menu.click(0, 0);
+        assertTrue(slot(40).lore().contains("4h 12m · normally 6h"));
+        game.session().values().publish(ForgeTime.MOLTEN).set(true);
+        menu.click(51, 0);
+        assertTrue(slot(0).lore().get(1).endsWith(" in 3h 9m"));
         assertEquals("In the Forge", slot(48).name());
         menu.search("nothing like it");
         assertEquals("Nothing pays now", slot(22).name());
@@ -406,11 +414,12 @@ class RecipeBookModelTest {
     @Test void forgeTimeUnderCole() {
         open("BLADE");
         menu.click(53, 0);
-        assertFalse(slot(40).lore().toString().contains("Cole"), "not in office");
+        assertTrue(slot(40).lore().contains("6h"));
+        assertFalse(slot(40).lore().toString().contains("normally"));
         menu.click(45, 0);
         game.session().values().publish(ValueKey.of("mayor.perk.molten_forge.active", Boolean.class)).set(true);
         menu.click(53, 0);
-        assertTrue(slot(40).lore().contains("4h30m if started now (Cole)"), slot(40).lore().toString());
+        assertTrue(slot(40).lore().contains("4h 30m (Cole) · normally 6h"), slot(40).lore().toString());
         open("FROG;1");
         assertFalse(slot(40).lore().toString().contains("Cole"), "Kat is not the Forge");
     }
@@ -510,6 +519,10 @@ class RecipeBookModelTest {
                 rows.get("BLADE").lore().getLast());
         assertTrue(rows.get("BAR").lore().containsAll(List.of("2 in the Forge", "8h each", "Heart of the Mountain 2")),
                 rows.get("BAR").lore().toString());
+        game.session().values().publish(ForgeTime.QUICK).set(20L);
+        rows = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.FORGE);
+        assertTrue(rows.get("BAR").lore().contains("5h 36m each"));
+        assertTrue(rows.get("BLADE").lore().getLast().endsWith(" · 5h 36m each"));
     }
 
     @Test void theButtonGoesFromReadyToPartsToForge() {

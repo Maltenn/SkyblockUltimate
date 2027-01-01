@@ -43,6 +43,22 @@ class CraftCostTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
     }
 
+    @Test void sameHoverFollowsQuickForgeAndColeWithoutPriceChanges() {
+        var titanium = stack("REFINED_TITANIUM", 1);
+        var recipe = game.kernel().services().get(Recipes.class).producing("REFINED_TITANIUM").stream()
+                .filter(r -> r.kind() == RecipeKind.FORGE).findFirst().orElseThrow();
+        for (var part : recipe.inputs()) game.prices().bazaar(part.key(), 100, 80);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(feature.lines(titanium, true).stream().anyMatch(line -> line.text().equals("Forge time 12h")));
+        game.session().values().publish(ForgeTime.QUICK).set(20L);
+        assertTrue(feature.lines(titanium, true).stream().anyMatch(line -> line.text().equals("Forge time 8h 24m")));
+        var cole = game.session().values().publish(ForgeTime.MOLTEN);
+        cole.set(true);
+        assertTrue(feature.lines(titanium, true).stream().anyMatch(line -> line.text().equals("Forge time 6h 18m")));
+        cole.clear();
+        assertTrue(feature.lines(titanium, true).stream().anyMatch(line -> line.text().equals("Forge time 8h 24m")));
+    }
+
     @Test void incompleteAndAbsentClearValues() {
         assertTrue(feature.lines(block, false).isEmpty());
         update(1800);
@@ -157,7 +173,7 @@ class CraftCostTest {
                 new CraftQuote.Part("PUMPKIN_GUTS", 0.01, CraftQuote.Route.INSTANT_BUY, 5));
         var quote = new CraftQuote("ENCHANTED_PUFFERFISH", 5, CraftQuote.Route.CRAFT, Optional.empty(), parts, false,
                 Optional.empty(), Optional.empty());
-        var lines = CraftCostLines.build(quote, 1, 0, 0, 0, id -> ShoppingListBook.name(game.prices(), id)).shift();
+        var lines = CraftCostLines.build(quote, 1, 0, 0, 0, id -> ShoppingListBook.name(game.prices(), id), ForgeTime.NORMAL).shift();
         assertEquals(List.of("160× Pufferfish · instant buy", "<0.1× Pumpkin Guts · instant buy"),
                 lines.stream().skip(1).map(line -> line.text()).toList());
     }

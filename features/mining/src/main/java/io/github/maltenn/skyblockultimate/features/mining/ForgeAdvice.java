@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -100,7 +101,7 @@ record ForgeAdvice(List<Job> best, Job longRun, long idle) {
             if (profit.isEmpty() || profit.getAsDouble() < 1) continue;
             String name = prices.nameForId(id).orElseGet(() -> MiningTab.titleCase(id.replace('_', ' ')));
             if (auction && running.stream().filter(name::equalsIgnoreCase).count() >= AUCTIONS.get(id)) continue;
-            found.add(new Found(new Job(name, profit.getAsDouble(), Math.max(1, Math.round(time * speed)),
+            found.add(new Found(new Job(name, profit.getAsDouble(), ForgeTime.seconds(time, speed),
                     tier.isPresent() ? 0 : need, auction), id));
         }
         // The books are unpacked one by one, so only the leading jobs ask for theirs.

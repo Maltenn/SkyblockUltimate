@@ -35,7 +35,7 @@ class RecipeStepsTest {
         var plan = plan(Map.of("LOG", 3L), craft("TABLE", 1, "PLANK", 6), craft("PLANK", 4, "LOG", 1));
         assertEquals(2, plan.times());
         assertEquals(Map.of("LOG", 3L), plan.used());
-        assertEquals(List.of("First 12\u00D7 PLANK"), RecipeSteps.lines(plan, name -> name));
+        assertEquals(List.of("First 12\u00D7 PLANK"), RecipeSteps.lines(plan, ForgeTime.NORMAL, name -> name));
     }
 
     @Test void aSharedPartComesAfterWhatItNeeds() {
@@ -43,6 +43,6 @@ class RecipeStepsTest {
         var wanted = craft("SWORD", 1, "ROD", 1, "HILT", 1);
         var plan = plan(Map.of("BAR", 1L, "ORE", 1L), wanted, craft("ROD", 1, "BAR", 1), craft("HILT", 1, "ROD", 1),
                 craft("BAR", 1, "ORE", 1));
-        assertEquals(List.of("First 1\u00D7 BAR", "Then 2\u00D7 ROD", "Then 1\u00D7 HILT"), RecipeSteps.lines(plan, name -> name));
+        assertEquals(List.of("First 1\u00D7 BAR", "Then 2\u00D7 ROD", "Then 1\u00D7 HILT"), RecipeSteps.lines(plan, ForgeTime.NORMAL, name -> name));
     }
 }

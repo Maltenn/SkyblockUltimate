@@ -183,6 +183,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         for (var balance : ShopOffer.BALANCES.values()) context.own(values.observe(balance, ignored -> {
             if (previous != null && previous.shops()) dirty = true;
         }));
+        context.own(values.observe(ForgeTime.QUICK, ignored -> dirty = true));
+        context.own(values.observe(ForgeTime.MOLTEN, ignored -> dirty = true));
         context.own(values.observe(StorageStock.STOCK, ignored -> dirty = true));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
@@ -380,7 +382,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                     SackCard.age(Math.max(0, now - entry.get().readMillis())));
         }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
                 key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key),
-                settings.get(MAKE).equals("craft"));
+                settings.get(MAKE).equals("craft"), ForgeTime.of(values));
         var plan = sources.placed(inputs.plan(book));
         if (plan.targets().isEmpty()) {
             clear();

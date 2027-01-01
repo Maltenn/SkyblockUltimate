@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
@@ -96,9 +97,11 @@ final class RecipeBookProfit {
     private final RecipeBookDetails details;
     private final boolean orders;
     private final SaleFees fees;
+    private final ForgeTime time;
     private final Map<String, List<Level>> asks = new HashMap<>();
 
-    private RecipeBookProfit(RecipeBookDetails details, boolean orders) {
+    private RecipeBookProfit(RecipeBookDetails details, boolean orders, ForgeTime time) {
+        this.time = time;
         this.details = details;
         this.orders = orders;
         prices = details.prices();
@@ -107,8 +110,12 @@ final class RecipeBookProfit {
 
     /** One row per item, the best first; what the player cannot make yet stands at the end. Empty without a market. */
     static Map<String, Row> list(List<String> keys, RecipeBookDetails details, RecipeKind kind, boolean orders) {
+        return list(keys, details, kind, orders, ForgeTime.of(details.values()));
+    }
+
+    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, RecipeKind kind, boolean orders, ForgeTime time) {
         if (details.prices().valuation() == Valuation.NPC) return Map.of();
-        var search = new RecipeBookProfit(details, orders);
+        var search = new RecipeBookProfit(details, orders, time);
         var progress = details.values().get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE);
         var mountain = details.values().get(RecipeBookDetails.HOTM).stream().mapToLong(Long::longValue).findFirst();
         Set<String> shut = details.trackers() == null ? new HashSet<>()
@@ -159,7 +166,7 @@ final class RecipeBookProfit {
         double cost = cost(recipe, parts, low);
         double profit = fees.afterBazaar(sum(bids, low * made)) - cost;
         if (!(cost > 0) || !(profit >= cost * MARGIN) || profit < LEAST) return null;
-        long seconds = forge ? recipe.time().map(Duration::toSeconds).orElse(0L) : 0;
+        long seconds = forge ? recipe.time().map(time::duration).map(Duration::toSeconds).orElse(0L) : 0;
         if (forge && seconds <= 0) return null;
         var needs = CraftNeeds.of(recipe, progress, mountain);
         return new Row(recipe, low, limit, profit, cost, traded, seconds, needs,

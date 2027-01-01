@@ -5,16 +5,14 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import java.time.Duration;
 import java.util.*;
 
 record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings,
                          Values values, InventoryQuery inventory, Trackers trackers) {
-    private static final ValueKey<Boolean> MOLTEN_FORGE = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
-
     /** Heart of the Mountain, read by the mining features. Unknown holds nothing back. */
     static final ValueKey<Long> HOTM = ValueKey.of("mining.hotm_tier", Long.class);
     private static final String NEEDS_HOTM = "Needs HotM ";
@@ -44,12 +42,14 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         recipe.where().ifPresent(lore::add);
         if (recipe.coins() > 0) lore.add(Format.coins(recipe.coins()) + " coins");
         recipe.time().filter(t -> !t.isZero()).ifPresent(t -> {
-            lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT));
-            // Cole's perk takes a quarter off a job that starts while he is in office.
-            if (recipe.kind() == RecipeKind.FORGE && t.toMinutes() >= 60 && values.get(MOLTEN_FORGE).orElse(false)) {
-                lore.add(Duration.ofMinutes(t.toMinutes() * 3 / 4).toString().substring(2).toLowerCase(Locale.ROOT)
-                        + " if started now (Cole)");
+            if (recipe.kind() != RecipeKind.FORGE) {
+                lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT));
+                return;
             }
+            var forge = ForgeTime.of(values);
+            var own = forge.duration(t);
+            lore.add(SkyblockCalendar.countdown(own) + (forge.molten() ? " (Cole)" : "")
+                    + (own.equals(t) ? "" : " · normally " + SkyblockCalendar.countdown(t)));
         });
         recipe.requirement().ifPresent(lore::add);
         if (recipe.kind() == RecipeKind.CRAFTING || recipe.kind() == RecipeKind.FORGE) {

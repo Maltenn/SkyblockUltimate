@@ -2506,6 +2506,7 @@ mining.puzzler_active	A block is marked
 mining.puzzler_arrows	Arrows of the puzzle
 mining.puzzler_distance	Distance to the block in blocks
 mining.puzzler_offset	Where the block is
+mining.quick_forge_level	Active Quick Forge level
 mining.raffle_tickets	Raffle tickets you handed in
 mining.raid_active	A Goblin Raid is on
 mining.raid_goal_left	Kills to your goal
