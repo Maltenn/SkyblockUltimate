@@ -150,3 +150,5 @@ titanium commission mobs outline > mining.commission_target
 crystal hollows bedrock wall warning > mining.scatha
 gem vein outline > mining.tunnel_gems
 mithril ore earnings > mining.ore_profit
+which hotm perks to unlock > mining.hotm_cost
+best hotm tree for gemstones > mining.hotm_cost

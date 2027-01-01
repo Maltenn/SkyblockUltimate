@@ -15,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -97,7 +99,8 @@ class HotmKeptTest {
         var fresh = new MenuPanelRegistry(thread, (id, during, error) -> {
             throw new AssertionError(error);
         });
-        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(values, HotmCost.ranked(plans), new java.util.IdentityHashMap<>()));
+        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(values, HotmCost.ranked(plans), new java.util.IdentityHashMap<>(),
+                plans.isEmpty() ? Element.EMPTY : Ui.chip("Plan for a job", Tone.ACCENT), null));
         fresh.addHover(Id.of("test.fresh"), (open, item, held) -> {
             var plan = plans.get(HotmCosts.key(item.name()));
             return plan == null || !settings.get(HotmCost.TOOLTIP) ? Element.EMPTY

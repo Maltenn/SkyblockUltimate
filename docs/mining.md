@@ -139,7 +139,7 @@ the job with the most coins per slot hour. With the details key it lists two mor
   the row says what it needs (`· HotM 7`). The collections some recipes need are not in the data and not checked.
 - Locked slots do not count. Empty slots are remembered per profile for the other islands.
 
-**Not verified yet:** the tier line of the `/hotm` page (`menu.mining.hotm_tier`), and that instant sells a week mean what we take them for.
+**Not verified yet:** that instant sells a week mean what we take them for.
 
 ## Forge under Cole (`mining.forge_timing`)
 
@@ -1473,6 +1473,26 @@ An affordable pin or first reading after a warp shows Ready beside the tree
 without an alert. The next observed rank updates the goal and the maximum
 clears it. Core follows changes in powder type unless that slot already has a
 goal, in which case the existing choice wins.
+
+### The tree for a job
+
+Click **Plan for a job** on the panel beside `/hotm` (or set `mining.hotm_cost.job`): Mithril Powder, Hollows chests,
+Gemstones, Glacite Tunnels or Mineshafts; the last click turns it off again. Nothing is planned before that. The panel then shows:
+
+- **Unlock next:** up to three perks a token opens now, in an order that can be clicked. They have a green outline in the menu.
+- **After a free reset:** how many perks of the plan do not fit, because tokens sit in perks the job does not need (purple outline).
+- **Level next:** three levels for the job instead of the cheapest ones: every perk of the job to 10, then to 20, then on.
+
+`HotmTree` holds the grid and the wish list of each job, most wanted first; the lists follow the
+[guide](game/guides/heart-of-the-mountain.md). A plan takes the fewest perks that lead to each wish, heads for the Core first
+(it costs no token and pays some back), and uses spare tokens as the first steps to the next wish. It is a good order, not a proven best
+one. Until the tier, the tokens and every perk up to that tier were seen, the panel asks you to scroll the tree once.
+`HotmTreeTest` clicks through every plan for every tier.
+
+**The tier** comes from the names of the `Tier n` icons, as 61 recorded menus show (2026-12-30): a reached one ends with UNLOCKED, the
+one in progress and those above with LOCKED. On a page with reached tiers only, the tokens and the Core's level tell it. Before 2027-01-01
+it was looked for in the Heart's lore, where it never stands, so it was always empty on Hypixel.
+Not recorded yet: a perk turned off, one a spare token could unlock, an ability that is unlocked but not chosen, the Core at 10.
 
 ### Prices and totals
 

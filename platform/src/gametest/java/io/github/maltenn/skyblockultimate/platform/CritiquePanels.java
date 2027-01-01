@@ -122,6 +122,7 @@ final class CritiquePanels {
         context.runOnClient(c -> {
             var settings = mod.kernel().settings();
             sheet.on.forEach(id -> settings.override(Setting.toggle(id, false), true));
+            sheet.set.forEach((id, value) -> settings.override(Setting.text(id, ""), value));
             at(sheet.island);
             if (!sheet.tab.isEmpty()) {
                 mod.session().accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, sheet.tab.stream().map(GameText::of).toList()));
@@ -158,6 +159,7 @@ final class CritiquePanels {
         if (!sheet.side.isEmpty()) SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_GARDEN);
         context.runOnClient(c -> {
             sheet.on.forEach(id -> mod.kernel().settings().clearOverride(Setting.toggle(id, false)));
+            sheet.set.keySet().forEach(id -> mod.kernel().settings().clearOverride(Setting.text(id, "")));
             if (!sheet.tab.isEmpty()) {
                 mod.session().accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of()));
             }
@@ -353,6 +355,7 @@ final class CritiquePanels {
         private boolean hoverOwn;
         private boolean once;
         private List<String> on = List.of();
+        final Map<String, String> set = new TreeMap<>();
         private final List<Map<Integer, ItemStack>> steps = new ArrayList<>();
         private final Map<Integer, ItemStack> own = new TreeMap<>();
         private final List<String> chat = new ArrayList<>();
@@ -427,6 +430,7 @@ final class CritiquePanels {
                 case "own" -> sheet.hoverOwn = true;
                 case "rows" -> sheet.rows = Integer.parseInt(value);
                 case "on" -> sheet.on = List.of(value.split(","));
+                case "set" -> sheet.set.put(value.split(":")[0], value.split(":")[1]);
                 case "once" -> sheet.once = true;
                 default -> throw new AssertionError("Unknown option " + option + " for " + sheet.name);
             }

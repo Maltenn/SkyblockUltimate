@@ -13,7 +13,7 @@ Questions players still answer with websites and forum threads. First pass 2026-
 | # | Candidate | Who | Effort | New game text |
 | --- | --- | --- | --- | --- |
 | 19 | RNG meter: which drop to choose | every slayer player from Tier III on | S to M | none for slayers |
-| 13 | HotM tree for the job | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
+| 13 | HotM tree for the job (built 2027-01-01, #1830) | everybody who mines, HotM 2 to 10 | M | none new, but no HotM page is recorded |
 | 21 | Greenhouse: what to grow | Garden players with a Greenhouse | M to L | partly, not recorded |
 | 15 | Harp practice | everybody on the way to 236 SkyBlock XP | M | yes, song layout not recorded |
 | 17 | Fishing: the way to both caps, steps 1 to 4 | fishers from the first good rod on | M | the page with the sources is not proven |
@@ -51,6 +51,8 @@ Questions players still answer with websites and forum threads. First pass 2026-
 - **Risk:** rules: none. The outside planners state no licence: ideas only, no layouts or tables. Hypixel changes these numbers often, so coins per harvest belong in the live data.
 
 ### 13. HotM tree for the job
+
+**Built on 2027-01-01** (#1830, [how](../mining.md#the-tree-for-a-job)), without the line for an activity that does not fit the tree.
 
 - **Evidence:** the same question three times in 2026: [May](https://hypixel.net/threads/hotm-help.6103931/) (two repliers; one gives an order by perk color, the other says it depends on what you do), [August](https://hypixel.net/threads/best-hotm-tree-for-gemstone-powder-grinding.6145538/) (the answer points to a Pastebin sheet for sharing out the powder), [September](https://hypixel.net/threads/i-dont-know-what-to-do-for-my-hotm-tree.6149140/) (three repliers, what to pick after a reset). A search shows at least four older ones. Resets are free, so the choice comes back with every new job.
 - **We have:** levels, prices, what a reset gives back, the five cheapest next levels and one goal per powder (`Hotm`, `HotmCosts`, `PerkGoals`, `/sbu perk`). All of it is about price. Nothing says which perks belong to which job, and a goal does not check the path or the tokens. Our notes know of tree levels and powder reminders in other mods, not of a plan.

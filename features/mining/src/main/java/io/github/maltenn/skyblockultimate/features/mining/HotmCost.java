@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -34,6 +36,9 @@ public final class HotmCost implements Feature {
     public static final Setting<Long> LEVELS = Setting.wholeNumber("mining.hotm_cost.levels", 10, 1, 200);
     /** Costs of the perk under the pointer. */
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("mining.hotm_cost.tooltip", true);
+    /** What the tree should be good at. Nothing is planned until the player picks a job. */
+    public static final Setting<String> JOB = Setting.choice("mining.hotm_cost.job", "none",
+            "none", "mithril", "chests", "gemstones", "tunnels", "mineshafts");
     public static final ValueKey<String> REFUND = ValueKey.of("mining.hotm_refund", String.class);
     public static final ValueKey<String> CHEAPEST = ValueKey.of("mining.hotm_cheapest", String.class);
     public static final ValueKey<String> MISMATCH = ValueKey.of("mining.hotm_cost_mismatch", String.class);
@@ -59,7 +64,7 @@ public final class HotmCost implements Feature {
     private HoverState hoverState;
 
     private record Planned(HotmPerk perk, Plan plan, String priced) {}
-    private record PanelState(int version) {}
+    private record PanelState(int version, String job) {}
     private record HoverState(int version, int levels) {}
     private PerkGoals goals;
     private ValuePublisher<String> refund;
@@ -87,6 +92,7 @@ public final class HotmCost implements Feature {
             publishRefund(values);
         }));
         context.own(values.observe(Hotm.TOKENS, ignored -> version++));
+        context.own(values.observe(Hotm.TIER, ignored -> version++));
         for (Powder.Type type : Powder.Type.values()) {
             context.own(values.observe(type.amount(), ignored -> version++));
             context.own(values.observe(type.goal(), ignored -> version++));
@@ -94,9 +100,18 @@ public final class HotmCost implements Feature {
         // ItemReader requires a SkyBlock id, which plain menu icons lack.
         MenuPanels panels = context.service(MenuPanels.class);
         context.own(panels.add(context.featureId(), contents ->
-                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> kept(values)).orElse(Element.EMPTY),
-                element -> Optional.ofNullable(perks.get(element)).map(name -> PanelPart.card(
+                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> kept(values, settings)).orElse(Element.EMPTY),
+                element -> element == job ? Optional.of(PanelPart.local(() ->
+                        settings.set(JOB, nextJob(settings.get(JOB))))) : Optional.ofNullable(perks.get(element)).map(name -> PanelPart.card(
                         shift -> card(name, values, settings.get(LEVELS).intValue())))));
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(settings.onChange(JOB, ignored -> {
+            panels.refresh();
+            overlays.refreshMarks();
+        }));
+        context.own(overlays.addMenuSlots(context.featureId(), (item, menu) ->
+                !TYPE.equals(menu.type()) || settings.get(JOB).equals("none") ? Optional.empty()
+                        : Optional.ofNullable(marks(values, settings).get(HotmCosts.key(item.name().strip())))));
         context.own(panels.addHover(context.featureId(), (menu, item, held) ->
                 !TYPE.equals(menu.type()) ? Element.EMPTY : RESET.equals(item.name().strip()) ? returns(values, plans)
                         : settings.get(TOOLTIP)
@@ -106,14 +121,60 @@ public final class HotmCost implements Feature {
     /** The perk of each line of the panel, for the pointer. */
     private final Map<Element, String> perks = new IdentityHashMap<>();
 
-    private Element kept(ValueReader values) {
-        var state = new PanelState(version);
+    /** The line that says the job, for a click. */
+    private Element job = Element.EMPTY;
+    private Map<String, SlotDecoration> marks = Map.of();
+
+    private Element kept(ValueReader values, Settings settings) {
+        var state = new PanelState(version, settings.get(JOB));
         if (!state.equals(shown)) {
             perks.clear();
-            shownPanel = panel(values, ranked, perks);
+            HotmTree.Job wanted = HotmTree.Job.of(state.job);
+            // Before the first look at the tree there is nothing to plan with.
+            job = plans.isEmpty() ? Element.EMPTY : Ui.chip(wanted == null ? "Plan for a job" : wanted.title, Tone.ACCENT);
+            var advice = wanted == null ? null : advice(wanted, values).orElse(null);
+            marks = marks(advice);
+            shownPanel = panel(values, ranked, perks, job, wanted == null ? null
+                    : new Planning(advice, HotmTree.levels(wanted, plans)));
             shown = state;
         }
         return shownPanel;
+    }
+
+    private Map<String, SlotDecoration> marks(ValueReader values, Settings settings) {
+        kept(values, settings);
+        return marks;
+    }
+
+    /** Green: unlock it now. Accent: it fits after a reset. */
+    private static Map<String, SlotDecoration> marks(HotmTree.Advice advice) {
+        if (advice == null) return Map.of();
+        Map<String, SlotDecoration> marks = new HashMap<>();
+        advice.missing().forEach(perk -> marks.put(perk, SlotDecoration.outline(0xFF8C7BFF)));
+        advice.unlock().forEach(perk -> marks.put(perk, SlotDecoration.outline(0xFF55FF55)));
+        return marks;
+    }
+
+    static String nextJob(String now) {
+        List<String> jobs = JOB.choices();
+        return jobs.get((jobs.indexOf(now) + 1) % jobs.size());
+    }
+
+    /** @param advice null while a part of the tree was never seen */
+    record Planning(HotmTree.Advice advice, List<Plan> levels) {}
+
+    /** Empty until the tier, the tokens and every perk of the plan were seen: a guess would send tokens the wrong way. */
+    static Optional<HotmTree.Advice> advice(HotmTree.Job job, ValueReader values) {
+        var perks = values.get(Hotm.TREE).map(Hotm.Tree::perks).orElse(Map.of());
+        Long tier = values.get(Hotm.TIER).orElse(null);
+        Long free = values.get(Hotm.TOKENS).orElse(null);
+        if (tier == null || free == null) return Optional.empty();
+        var unlocked = HotmTree.unlocked(perks);
+        var advice = HotmTree.advise(job, tier.intValue(), free, free + HotmTree.tokens(unlocked), unlocked);
+        for (String name : HotmTree.all().keySet()) {
+            if (HotmTree.row(name) <= tier && !perks.containsKey(name)) return Optional.empty();
+        }
+        return Optional.of(advice);
     }
 
     private Element card(String name, ValueReader values, int levels) {
@@ -278,8 +339,13 @@ public final class HotmCost implements Feature {
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Reset gives back, without the Core"), rows);
     }
 
-    /** What the next levels cost and nothing else; {@code perks} takes the perk of each line for the pointer. */
+    /** The panel before a job is picked, without the line to pick one. */
     static Element panel(ValueReader values, List<Plan> ranked, Map<Element, String> perks) {
+        return panel(values, ranked, perks, Element.EMPTY, null);
+    }
+
+    /** What the next levels cost and nothing else; {@code perks} takes the perk of each line for the pointer. */
+    static Element panel(ValueReader values, List<Plan> ranked, Map<Element, String> perks, Element job, Planning planning) {
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
         Map<String, Long> balances = balances(values);
@@ -287,8 +353,16 @@ public final class HotmCost implements Feature {
             Long have = balances.get(type.currency());
             if (have != null) rows.add(Ui.itemRow(type.icon(), type.currency(), format(have)));
         }
-        if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
-        for (Plan plan : ranked.subList(0, Math.min(5, ranked.size()))) {
+        if (job != Element.EMPTY) rows.add(job);
+        List<Plan> levels = ranked.subList(0, Math.min(5, ranked.size()));
+        String title = "Cheapest next levels";
+        if (planning != null) {
+            levels = planning.levels.subList(0, Math.min(3, planning.levels.size()));
+            title = "Level next";
+            unlocks(planning.advice, values.get(Hotm.TREE).map(Hotm.Tree::perks).orElse(Map.of()), rows, perks);
+        }
+        if (!levels.isEmpty()) rows.add(Ui.hint(title));
+        for (Plan plan : levels) {
             Cost next = plan.next();
             Element row = Ui.row(plan.name(), amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
                     : balances.getOrDefault(next.currency(), -1L) >= next.amount() ? Tone.SUCCESS : Tone.NEUTRAL);
@@ -296,6 +370,23 @@ public final class HotmCost implements Feature {
             rows.add(row);
         }
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Heart of the Mountain"), rows);
+    }
+
+    private static void unlocks(HotmTree.Advice advice, Map<String, HotmPerk> tree, List<Element> rows, Map<Element, String> perks) {
+        if (advice == null) {
+            rows.add(Ui.hint("Scroll through the whole tree once"));
+            return;
+        }
+        var unlock = advice.unlock();
+        if (!unlock.isEmpty()) rows.add(Ui.hint("Unlock next"));
+        for (String name : unlock.subList(0, Math.min(3, unlock.size()))) {
+            Element row = Ui.row(tree.get(name).name(), name.equals(HotmCosts.CORE) ? "Free" : "1 token", Tone.SUCCESS);
+            perks.put(row, name);
+            rows.add(row);
+        }
+        int missing = advice.missing().size();
+        if (missing > 0) rows.add(Ui.row("After a free reset", missing == 1 ? "1 more perk" : missing + " more perks"));
+        else if (unlock.isEmpty()) rows.add(Ui.hint("Every perk for this is unlocked"));
     }
 
     private static String amounts(List<Cost> steps, String currency) {

@@ -472,7 +472,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.mining.hotm_tokens` | observed | `Token of the Mountain: 15` (SkyHanni HotmData.kt) |
 | `menu.mining.hotm_spent` | unverified | `Tokens Spent: 9` (no reference) |
 | `menu.mining.hotm_refund` | observed | `- 4 Token of the Mountain` (SkyHanni HotmData.kt) |
-| `menu.mining.hotm_tier` | unverified | `Tier 7` (no reference) |
+| `menu.mining.hotm_tier` | observed | `Tier 7`, the name of a tier's icon (recordings of 2026-12-30) |
+| `menu.mining.hotm_tier_state` | observed | `UNLOCKED`, the last line of that icon (recordings of 2026-12-30) |
 | `chat.mining.hotm_reset` | observed | `Reset your Heart of the Mountain! Your Perks and Abilities have been reset.` (SkyHanni HotmData.kt) |
 | `menu.mining.hotm_level` | observed | `Level 1/50 (0 0%):skull:` (SkyHanni HotmData.kt) |
 | `menu.mining.hotm_enabled` | observed | `ENABLED` (SkyHanni HotmData.kt) |

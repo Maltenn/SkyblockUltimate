@@ -76,7 +76,9 @@ final class HotmReading implements Feature {
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> detach()));
         context.on(MenuChanged.class, event -> event.menu().filter(m -> Hotm.TYPE.equals(m.type())).ifPresent(this::read));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), Hotm.RESET, match -> {
-            fields.clear();
+            // A reset gives the tokens back and leaves the tier.
+            fields.keySet().retainAll(List.of("tier"));
+            fields.put("spent", "0");
             ranks.clear();
             pendingReset = !identified;
             publish();
@@ -193,18 +195,49 @@ final class HotmReading implements Feature {
         return true;
     }
 
+    /**
+     * The page shows five tiers and scrolls. The border between a reached and a locked tier is the player's tier;
+     * elsewhere on the tree the tokens tell it, and a page full of reached tiers only corrects an older, lower one.
+     */
+    private void tier(int reached, int locked) {
+        if (reached == HotmTree.TIERS || reached > 0 && locked == reached + 1) {
+            fields.put("tier", Integer.toString(reached));
+            return;
+        }
+        HotmPerk core = ranks.get(HotmCosts.CORE);
+        if (reached > 0 && core != null && digits(fields.getOrDefault("tokens", "")) && digits(fields.getOrDefault("spent", ""))) {
+            var known = HotmTree.tier(Long.parseLong(fields.get("tokens")) + Long.parseLong(fields.get("spent")),
+                    core.state() == HotmPerk.State.LOCKED ? 0 : Math.max(0, core.level()));
+            if (known.isPresent() && known.getAsInt() >= reached && known.getAsInt() < locked) {
+                fields.put("tier", Integer.toString(known.getAsInt()));
+                return;
+            }
+        }
+        if (digits(fields.getOrDefault("tier", "")) && Integer.parseInt(fields.get("tier")) < reached) {
+            fields.put("tier", Integer.toString(reached));
+        }
+    }
+
     private void read(Menu menu) {
         String before = fields.get("ability");
         var labels = Map.copyOf(fields);
         boolean changed = false;
         menu.item("Reset " + Hotm.HEART).flatMap(item -> Hotm.find(item.lore(), Hotm.REFUND))
                 .ifPresent(n -> fields.put("spent", n));
+        int reached = 0;
+        int locked = Integer.MAX_VALUE;
         for (MenuItem item : menu.items()) {
             String name = item.name().strip();
+            if (name.startsWith("Tier ")) {
+                int step = Hotm.find(List.of(name), Hotm.RANK).map(Integer::parseInt).orElse(0);
+                String state = Hotm.find(item.lore(), Hotm.REACHED).orElse("");
+                if (state.equals("UNLOCKED")) reached = Math.max(reached, step);
+                else if (state.equals("LOCKED") && step > 0) locked = Math.min(locked, step);
+                continue;
+            }
             if (Hotm.HEART.equals(name)) {
                 Hotm.find(item.lore(), Hotm.AVAILABLE).ifPresent(n -> fields.put("tokens", n));
                 Hotm.find(item.lore(), Hotm.USED).or(() -> Hotm.find(item.lore(), Hotm.REFUND)).ifPresent(n -> fields.put("spent", n));
-                Hotm.find(item.lore(), Hotm.RANK).ifPresent(n -> fields.put("tier", n));
             } else if (Hotm.isCandidate(name)) {
                 HotmPerk perk = reader.read(name, item.lore());
                 if (perk.cost() != null || perk.level() >= 0 || perk.state() != HotmPerk.State.UNKNOWN
@@ -218,6 +251,7 @@ final class HotmReading implements Feature {
                 }
             }
         }
+        tier(reached, locked);
         // Every other change publishes at once, so an equal page has nothing to add.
         if (changed) publish();
         else if (!labels.equals(fields)) publishFields();
