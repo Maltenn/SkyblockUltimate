@@ -17,7 +17,7 @@ NEU is NotEnoughUpdates-REPO at `ac01500e`, SH is SkyHanni-REPO at `0ef140b4`; b
 | --- | --- | --- | --- |
 | `items/enchants.tsv` | How far two equal books combine (was a list from the wiki's pages) | Worked out from the ways NEU names for each game book; Scuba by hand | MIT |
 | `items/reforge_jobs.tsv` | Which reforge fits which job | Our own picks, checked against NEU's and Hypixel's stats; the first version followed player guides on that wiki | ours, MIT |
-| `items/minion_xp.tsv` | Skill XP of minion items | SH; 31 compacted items worked out from our recipes; 6 raw ones by hand | MIT |
+| `items/minion_xp.tsv` | Skill XP of minion items | Hypixel's item list since 2027-01-01; 12 items without XP by hand | Hypixel's API |
 | `items/fame_ranks.tsv` | Fame Ranks | SH `FameRank.json`, all 24 equal | MIT |
 | `items/inferno_minion.tsv` | Inferno Minion and its fuels | Skysoft's item list; five drop rates are single facts | LGPL-3.0 |
 | `combat/bestiary.csv` | Families and kill goals | NEU; two of six hand fixes no longer needed, four left | MIT |

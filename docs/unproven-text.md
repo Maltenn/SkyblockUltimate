@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 391 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 392 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 94 texts, 50 of them among the 75 that most players meet.
+14 stops, about 67 minutes. It can settle 95 texts, 50 of them among the 75 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -214,7 +214,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (231, 10 off by default)
+### Regulars of one activity (232, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -439,6 +439,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | Your Pest Repellent effect has expired! | Let an effect run out (`events.effects`) | The end comes from the timer only |
 | Before Derpy | Manage Auctions pages with "Ends in: 4d" on running auctions (reference mods only) | Open every page of Manage Auctions with a running auction while recording (`events.derpy_ready`) | The line before Derpy leaves out or miscounts your open auctions |
 | Century party and cake | The colour leaves the invitation's lore as soon as the player was clicked (SkyHanni also reads the PARTY! chat line) | Click a marked player with the invitation and look at the card (`events.century_guests`) | A colour you already have stays on the card and its players stay marked |
+| RNG meter drop choice | Click to select! and the selected padded pair on non-slayer meters | Open a floor, Nucleus, corpse and experiment meter with a selection (`items.meter_choice`) | A choice or the whole ranking is missing |
 | Thin whip trails (off) | The dust a Soul Whip sends | Turn it on and use a Soul Whip (`hub.fish_flay_effects`) | Whip trails stay as thick as before |
 | Player list cards (off) | Dungeon Player1: ... in the tab list | Open the tab list in a dungeon (`hub.tab_widgets`) | The Dungeon party group card never appears; the Party card does |
 | Fire Sale (off) | Starts in: 12m 30s / 2d 4h | Look at the Fire Sales tab section in the hour before a sale (`hub.fire_sale`) | The start time of a Fire Sale is missing in the last hour |

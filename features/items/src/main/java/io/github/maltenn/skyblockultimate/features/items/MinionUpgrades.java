@@ -234,7 +234,7 @@ final class MinionUpgrades {
                 if (best < 0 || coins < best) best = coins;
             }
             // Raw ones for less than their share of what the enchanted item sells for at once are few: an offer for a
-            // handful, or an NPC with 640 a day.
+            // handful, or an NPC with its daily limit.
             var up = prices.valuation() == Valuation.NPC ? null : MinionFacts.up(id).orElse(null);
             if (best > 0 && up != null) best = Math.max(best, prices.bazaarSell(up.item()).orElse(0) / up.count());
             return best;
