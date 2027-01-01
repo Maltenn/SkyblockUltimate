@@ -7,7 +7,11 @@ import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactCodec;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.domain.guide.RecordingGuide;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -74,6 +78,14 @@ final class CaptureGameTest {
                 c.player.setItemInHand(InteractionHand.MAIN_HAND, before);
             });
             world.getServer().runCommand("tellraw @a \"SBU capture probe\"");
+            // Something the recording guide still asks for: once it is in a capture, nobody has to record it again.
+            var wanted = context.computeOnClient(c -> {
+                var open = mod.guide().guide().remaining().stream().map(RecordingGuide.Item::key).toList();
+                return mod.session().patterns().entries().stream().map(PatternCatalog.Entry::declared)
+                        .filter(p -> p.key().value().startsWith("chat.mining.") && open.contains(p.key())).findFirst().orElseThrow();
+            });
+            String line = CleanText.clean(wanted.examples().getFirst());
+            world.getServer().runCommand("tellraw @a " + new com.google.gson.JsonPrimitive(line));
             world.getServer().runCommand("tellraw @a \"Party > [MVP+] Somebody: a secret\"");
             world.getServer().runCommand("execute as @a at @s run tp @s ~0.5 ~ ~");
             context.runOnClient(c -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 1));
@@ -92,6 +104,10 @@ final class CaptureGameTest {
             context.waitTicks(5);
             context.runOnClient(c -> ItemGuardHook.mayClose((AbstractContainerScreen<?>) c.gui.screen()));
             context.runOnClient(c -> mod.liveCapture().run("off"));
+            check.accept("the recording guide counts " + wanted.key(), context.computeOnClient(c -> mod.guide().guide().items().stream()
+                    .anyMatch(item -> item.key().equals(wanted.key()) && item.done())));
+            check.accept("and says nothing about it", context.computeOnClient(c -> ((ChatStyle.View) c.gui.hud.getChat()).sbu$messages()
+                    .stream().noneMatch(m -> m.content().getString().contains("Captured: "))));
             List<TimedFact> facts = read(context, folder);
             check.accept("the capture has facts (" + facts.size() + ")", !facts.isEmpty());
             check.accept("each has its time", facts.stream().allMatch(f -> f.at() != null));

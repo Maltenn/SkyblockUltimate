@@ -149,12 +149,17 @@ final class CaptureHost implements ModCommands.Command {
 
     // ---- What goes in ---------------------------------------------------------------------------
 
-    /** Every fact from the game, before anything reacts to it. */
-    void fact(long tick, Fact fact) {
-        if (!file.isOpen()) return;
+    /**
+     * Every fact from the game, before anything reacts to it.
+     *
+     * @return whether it is in the capture: what players write to each other is not
+     */
+    boolean fact(long tick, Fact fact) {
+        if (!file.isOpen()) return false;
         if (fact instanceof Facts.Connection(boolean connected) && connected && file.age() > ROLL_MILLIS) file.start();
-        if (fact instanceof Facts.Chat line && !line.actionBar() && chat.classify(line.text().plain()).people()) return;
+        if (fact instanceof Facts.Chat line && !line.actionBar() && chat.classify(line.text().plain()).people()) return false;
         file.add(tick, fact);
+        return true;
     }
 
     private void commanded(String command) {

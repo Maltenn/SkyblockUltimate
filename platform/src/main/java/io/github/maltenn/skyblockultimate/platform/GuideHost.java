@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The guided recording checklist in game: a HUD panel listing what no live recording has captured
- * yet and where to find it, ticked off automatically while {@code /sbu record} runs. Progress is
+ * yet and what to do for it, ticked off automatically while {@code /sbu record} runs, silent or not. Progress is
  * kept in {@code config/skyblockultimate/recording_guide.json}, so several sessions add up.
  * Guidance only: the mod never clicks or sends anything for the player.
  */
@@ -129,10 +129,19 @@ final class GuideHost {
 
     /** Ticks off what a recorded fact contains. Call only for facts that went into a recording. */
     void recorded(Fact fact) {
+        accept(fact, quiet.getAsBoolean());
+    }
+
+    /** The same for a fact in a silent recording, which says nothing. The player is never asked for it again. */
+    void captured(Fact fact) {
+        accept(fact, true);
+    }
+
+    private void accept(Fact fact, boolean silently) {
         List<RecordingGuide.Item> ticked = new ArrayList<>();
         if (guide.accept(fact, ticked::add)) {
             ticked.forEach(onCaptured);
-            if (!quiet.getAsBoolean()) {
+            if (!silently) {
                 long left = guide.steps().stream().filter(step -> !step.done()).count();
                 ticked.stream().map(guide::step).distinct().forEach(step -> say("§a✔ Captured: §f" + step.hint() + " §7("
                         + (step.done() ? "" : step.seen() + " of " + step.parts() + ", ") + left + " left)"));

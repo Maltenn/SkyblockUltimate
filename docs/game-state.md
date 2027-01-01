@@ -213,7 +213,8 @@ stops the build. What the guide cannot see is not listed: item lore, name tags, 
 
 - `/sbu guide` shows or hides the checklist panel (top left; movable in `/sbu hud`). It is always
   shown while `/sbu record` runs.
-- Steps tick off by themselves when a recording sees them, with a chat line per step. Progress is
+- Steps tick off by themselves when a recording sees them, with a chat line per step. A silent
+  recording ticks them too, without a word (not for what other players write, which it leaves out). Progress is
   saved in `config/skyblockultimate/recording_guide.json`, so several sessions add up.
 - `/sbu guide list` prints every step left, with more about it; `/sbu guide reset` starts over.
 - Items marked "if you can" depend on the profile (Ironman, Abiphone, a finished dungeon) and come

@@ -16,7 +16,7 @@ Most prompts quote one example of a game message. You never type it: you do the 
 | Be somewhere the tab list shows "…" | The same for the list you see while holding Tab. Some lines need their widget turned on in `/tab` |
 | … (if you can) | Only some players or profiles can do it. Skip it if it isn't you |
 
-- Ticks only count while `/sbu record start` is running. The silent recording doesn't tick anything.
+- Ticks only count while `/sbu record start` is running. The silent recording doesn't tick anything in these versions; later it does.
 - The panel cuts long prompts and shows only four. `/sbu guide list` prints all of them in full.
 - Any order works. To find a prompt here, press Ctrl+F and type a word from its quote.
 
