@@ -11,11 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.track.Tracker;
-import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -65,16 +61,15 @@ public final class PlotBorders implements Feature {
     public static final Setting<String> EDGE_COLOR = Setting.color(PREFIX + "edge_color", "FFFFAA00");
     public static final Setting<String> LOCKED_COLOR = Setting.color(PREFIX + "locked_color", "FF777777");
 
-    private Tracker tracker;
+    private Values values;
     private PlayerPosition position;
     private Mobs mobs;
     private Triggers triggers;
     private WorldShapes.Handle shapes;
     private ValuePublisher<String> name, preset, side, across;
-    private ValuePublisher<PlotBook.Plots> plots;
     private boolean[] pressed;
     private boolean spraying;
-    private ValuePublisher<Long> number, edge, unlocked;
+    private ValuePublisher<Long> number, edge;
     private PlotBook book;
     private View view;
     private long settingsVersion;
@@ -88,9 +83,9 @@ public final class PlotBorders implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
-        var values = ctx.service(Values.class);
+        GardenReadings.PLOTS.join(ctx);
+        values = ctx.service(Values.class);
         var settings = ctx.service(Settings.class);
-        tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         position = ctx.service(PlayerPosition.class);
         mobs = ctx.service(Mobs.class);
         triggers = ctx.service(Triggers.class);
@@ -103,8 +98,6 @@ public final class PlotBorders implements Feature {
         edge = ctx.own(values.publish(EDGE));
         side = ctx.own(values.publish(SIDE));
         across = ctx.own(values.publish(ACROSS));
-        unlocked = ctx.own(values.publish(UNLOCKED));
-        plots = ctx.own(values.publish(PLOTS));
         pressed = PRESSED.of(values);
         var alerts = ctx.service(Alerts.class);
         ctx.on(FeatureKeyPressed.class, e -> {
@@ -129,20 +122,7 @@ public final class PlotBorders implements Feature {
         }
         profile();
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
-        ctx.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> {
-            if (book.readMenu(menu.title(), menu.items())) save();
-        }));
-        ctx.on(SidebarChanged.class, e -> {
-            // On another player's Garden the sidebar has that player's plot names.
-            if (values.get(SkyblockValues.GUEST).orElse(false)) return;
-            var match = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
-            if (!match.matches()) return;
-            Vec3 player = feet();
-            if (player == null) return;
-            long before = book.version();
-            book.learnHere(match.group("plot").strip(), player.x(), player.z());
-            if (book.version() != before) save();
-        });
+        ctx.own(values.observe(PLOTS, ignored -> sampledBook = -1));
         ctx.scheduler().every(4, this::sample);
     }
 
@@ -178,27 +158,11 @@ public final class PlotBorders implements Feature {
     }
 
     private void profile() {
-        book = new PlotBook();
-        book.load(tracker::label);
         sampledBook = -1;
         entered = current = null;
         near = false;
         clear();
         display(List.of(), List.of());
-        updateCount();
-        plots.set(book.plots());
-    }
-
-    private void save() {
-        book.save(tracker::setLabel, tracker::removeLabel);
-        updateCount();
-        plots.set(book.plots());
-    }
-
-    private void updateCount() {
-        long count = book.open();
-        if (count < 0) unlocked.clear();
-        else unlocked.set(count);
     }
 
     private Vec3 feet() {
@@ -207,6 +171,11 @@ public final class PlotBorders implements Feature {
     }
 
     private void sample() {
+        if (sampledBook < 0) {
+            var reading = GardenReadings.PLOTS.running(values);
+            if (reading.isEmpty()) return;
+            book = reading.get().book();
+        }
         Vec3 p = feet();
         boolean changed = sampledBook != book.version() || sampledSettings != settingsVersion;
         if (!changed && (p == last || p != null && last != null && Math.floor(p.x()) == Math.floor(last.x())

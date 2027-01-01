@@ -227,9 +227,9 @@ map shows numbers and still works.
 - Buttons below (`buttons`, on): **Desk** (`/desk`), **Spawn** (`/warp garden`) and **Set spawn** (`/setspawn`, only after a
   second click within three seconds). **Call Phillip** (`/call phillip`) joins them while the vacuum is ready.
 
-The map reads what other features know: names and icons from `garden.plots`, pest counts from
+The map reads names and icons from the shared plot book, pest counts from
 `garden.pest_finder` (without it, the plots from the tab list) and sprays from `garden.sprays`.
-Switching one of those off only drops its part.
+Switching off plot borders leaves names and icons in place.
 
 Skysoft (`PestHelper.kt`) sends `/tptoplot` and `barn`, SkyHanni and Skyblocker send `/plottp` with
 the same names. The recorded menu offers the teleport on open plots only.
@@ -259,8 +259,8 @@ The Composter comparison uses `garden.composter_cost_per_compost` when available
 ### Values and rules
 
 The last complete menu is saved per profile and repriced even after closing it.
-`garden.plots_locked` counts locked plots. `garden.plots_unlocked` still comes from
-plot borders. `garden.plot_next_group` (`a` through `d`), `garden.plot_next_compost`
+`garden.plots_locked` counts locked plots. `garden.plots_unlocked` comes from
+the shared plot book. `garden.plot_next_group` (`a` through `d`), `garden.plot_next_compost`
 and `garden.plot_next_cost` describe the cheapest next unlock. `garden.plots_left_compost`
 and `garden.plots_left_cost` cover all remaining purchases. Coin values are absent when
 unpriced. `garden.plot_ready` means at least one plot looked ready at the last read.
@@ -1151,6 +1151,19 @@ Rules and widgets can read `garden.greenhouse_next_stage` (seconds, zero when du
 Triggers are `garden.greenhouse_stage_read` (seconds, first reading or deadline shift
 over five seconds), `garden.greenhouse_stage_ready` (overdue_seconds, even if muted)
 and `garden.greenhouse_diagnosed` (status, harvestable, water, once per open).
+
+## Greenhouse armor (`garden.greenhouse_armor`)
+
+In your own Garden, break two crop blocks in the same Greenhouse beds within ten seconds
+and you may see “Farming armor is off”. One piece of Tater, Cropie, Squash, Fermento or
+Helianthus keeps it quiet. The reminder waits for a full armor reading and evidence that
+you carry a piece, have one in storage or have worn one on this profile.
+
+On by default. One quiet line and one `garden.greenhouse_armor_off` trigger per visit at most,
+with a 30-minute pause across warps. Configure Plots or a valid saved layout identifies the
+plot. Borders, the map, Fortune and the reminder share the plot book even with borders off.
+Only crop block breaks in the 10 × 10 beds at Y 74 count. Mutation stands and heads have
+no confirmed break signal. A live recording is still needed to check the beds and harvest events.
 
 ## Greenhouse layouts (`garden.greenhouse_layout`)
 
