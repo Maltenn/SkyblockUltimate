@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** /hotm works on every island. The spent and tier labels still need a recording. */
+/** /hotm works on every island. The spent label of the Heart still needs a recording. */
 @RegisterFeature(id = "mining.hotm")
 public final class Hotm implements Feature {
     public static final Setting<Boolean> DISABLED_HIGHLIGHT = Setting.toggle("mining.hotm.disabled_highlight", true);
@@ -39,9 +39,12 @@ public final class Hotm implements Feature {
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern REFUND = TextPattern.of("menu.mining.hotm_refund",
             "\\s*-\\s*(?<n>\\d{1,3}) Tokens? of the Mountain", "  - 4 Token of the Mountain", "- 9 Token of the Mountain");
-    /** Source: no reference; UNVERIFIED */
+    /** The name of the icon left of each tier. Source: live recordings 2026-12-30; OBSERVED */
     static final TextPattern RANK = TextPattern.of("menu.mining.hotm_tier",
-            "(?:Heart of the Mountain )?(?:Tier|Level):? (?<n>\\d{1,3})(?:/\\d+)?", "Tier 7");
+            "Tier (?<n>\\d{1,2})", "Tier 7");
+    /** The last line of a tier's icon; the tier in progress is locked too. Source: live recordings 2026-12-30; OBSERVED */
+    static final TextPattern REACHED = TextPattern.of("menu.mining.hotm_tier_state", "(?<n>UNLOCKED|LOCKED)",
+            "UNLOCKED", "LOCKED");
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern RESET = TextPattern.anchored("chat.mining.hotm_reset", HEART,
             "Reset your Heart of the Mountain! Your Perks and Abilities have been reset\\.",
@@ -88,7 +91,8 @@ public final class Hotm implements Feature {
             return Optional.empty();
         }
         HotmPerk perk = reader.read(name, lore);
-        Optional<String> text = perk.level() > 0 && !perk.maxed()
+        // A perk without its token says "Level 1/50": that is the first level it would have.
+        Optional<String> text = perk.level() > 0 && !perk.maxed() && perk.state() != HotmPerk.State.LOCKED
                 ? Optional.of(Integer.toString(perk.level())) : Optional.empty();
         OptionalInt tint = OptionalInt.empty();
         if (highlight && perk.state() == HotmPerk.State.DISABLED) {

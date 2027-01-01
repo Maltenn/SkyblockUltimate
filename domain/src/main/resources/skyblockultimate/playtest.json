@@ -6693,11 +6693,13 @@
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
             "Rest the pointer on two perks, compare the card",
-            "Check tier, spent tokens and upgrade prices"
+            "Check tier, spent tokens and upgrade prices",
+            "Click Plan for a job, then unlock a perk"
           ],
           "judge": [
             "Perk levels match the tree",
-            "Next level cost on the card is right"
+            "Next level cost on the card is right",
+            "Green perks can be unlocked now"
           ],
           "features": [
             "mine-hotm",

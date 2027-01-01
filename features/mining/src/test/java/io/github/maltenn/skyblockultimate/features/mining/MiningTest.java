@@ -236,7 +236,7 @@ class MiningTest {
     @Test
     void hotmLateIdCannotOverrideAnExplicitlyUnselectedAbility() {
         chat(FIRST);
-        open(HEART, icon(1, "Pickobulus", "SELECTED"), icon(2, HEART, "Tier 6"));
+        open(HEART, icon(1, "Pickobulus", "SELECTED"), tier(0, 7, false), tier(9, 6, true));
         harness.services().flush();
         start();
         open(HEART, icon(1, "Pickobulus", "Click to select!"));
@@ -267,7 +267,7 @@ class MiningTest {
     void hotmAttachesLateSwitchesProfilesAndPersistsReset() {
         List<Map<String, Object>> changes = new ArrayList<>();
         harness.services().triggers().listen(Id.of("mining.hotm_ability_changed"), changes::add);
-        open(HEART, icon(1, HEART, "Tier 7", "Token of the Mountain: 3", "Tokens Spent: 12"),
+        open(HEART, tier(0, 8, false), tier(9, 7, true), icon(1, HEART, "Token of the Mountain: 3", "Tokens Spent: 12"),
                 icon(2, "Pickobulus", "SELECTED"), icon(3, "Mole", "Level 4/20", "DISABLED"));
         assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));
         assertTrue(values.get(PickaxeAbility.LEFT).isEmpty());
@@ -301,6 +301,86 @@ class MiningTest {
         assertTrue(values.get(Hotm.TOKENS).isEmpty());
         assertTrue(values.get(Hotm.PERKS).isEmpty());
         assertTrue(values.get(Hotm.ABILITY).isEmpty());
+    }
+
+    /** The icon of a tier as recorded on 2026-12-30: the tier in progress is locked as well. */
+    private static SlotItem tier(int index, int n, boolean reached) {
+        return icon(index, "Tier " + n, "Rewards", "+2 Token of the Mountain", "", reached ? "UNLOCKED" : "LOCKED");
+    }
+
+    @Test
+    void hotmTierIsTheBorderBetweenTheTierIcons() {
+        chat(FIRST);
+        open(HEART, icon(49, HEART, "Token of the Mountain: 0"), tier(0, 10, false), tier(9, 9, true), tier(18, 8, true));
+        assertEquals(Optional.of(9L), values.get(Hotm.TIER));
+        open(HEART, icon(49, HEART, "Token of the Mountain: 0"), tier(0, 5, true), tier(9, 4, true));
+        assertEquals(Optional.of(9L), values.get(Hotm.TIER), "the lower half says nothing new");
+        chat(RESET);
+        assertEquals(Optional.of(9L), values.get(Hotm.TIER), "a reset leaves the tier");
+        open(HEART, tier(0, 10, true), tier(9, 9, true));
+        assertEquals(Optional.of(10L), values.get(Hotm.TIER));
+    }
+
+    @Test
+    void hotmTierFollowsFromTheTokensOnTheLowerHalf() {
+        chat(FIRST);
+        open(HEART, icon(49, HEART, "Token of the Mountain: 0"), tier(0, 7, true), tier(9, 6, true));
+        assertTrue(values.get(Hotm.TIER).isEmpty(), "at least 7 is no tier yet");
+        // The recorded tree: 21 tokens with the Core at level 9 is tier 9.
+        open(HEART, icon(49, HEART, "Token of the Mountain: 0"), tier(0, 7, true), tier(9, 6, true),
+                icon(22, "Core of the Mountain", "Level 9/10"),
+                icon(52, "Reset " + HEART, "You will be reimbursed with:", "  - 21 Token of the Mountain"));
+        assertEquals(Optional.of(9L), values.get(Hotm.TIER));
+    }
+
+    private SlotItem[] tree(int tier, int free, String... unlocked) {
+        List<String> open = List.of(unlocked);
+        List<SlotItem> icons = new ArrayList<>(List.of(icon(49, HEART, "Token of the Mountain: " + free)));
+        int slot = 60;
+        for (String perk : HotmTree.all().keySet()) {
+            if (open.contains(perk)) {
+                icons.add(HotmCosts.RULES.containsKey(perk) ? icon(slot++, perk, "Level 1/50", "Cost", "300 Mithril Powder", "ENABLED")
+                        : icon(slot++, perk, "ENABLED"));
+            } else {
+                icons.add(icon(slot++, perk, "Level 1/50", "Cost", "1 Token of the Mountain",
+                        HotmTree.row(perk) > tier ? "Requires Tier " + HotmTree.row(perk) : "Click to unlock!"));
+            }
+        }
+        for (int n = 1; n <= 10; n++) icons.add(tier(110 + n, n, n <= tier));
+        return icons.toArray(SlotItem[]::new);
+    }
+
+    @Test
+    void theTreeIsPlannedForTheJobThePlayerPicks() {
+        chat(FIRST);
+        var settings = harness.kernel().services().get(Settings.class);
+        open(HEART, tree(4, 2, "Mining Speed", "Mining Fortune", "Efficient Miner", "Mole", "Quick Forge"));
+        assertEquals(Optional.of(4L), values.get(Hotm.TIER));
+        assertEquals(List.of("Professional", "Gem Lover"), HotmCost.advice(HotmTree.Job.GEMSTONES, values).orElseThrow().unlock());
+        // The seventh token sits in Quick Forge, so the way to Front Loaded waits for a reset.
+        assertEquals(List.of("Seasoned Mineman"), HotmCost.advice(HotmTree.Job.GEMSTONES, values).orElseThrow().missing());
+        // Mithril Powder wants Pickobulus, two steps away: both tokens go there.
+        assertEquals(List.of("Titanium Insanium", "Pickobulus"), HotmCost.advice(HotmTree.Job.MITHRIL, values).orElseThrow().unlock());
+        var overlays = harness.services().slotOverlays();
+        var menu = harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var professional = menu.item("Professional").orElseThrow();
+        assertTrue(overlays.menuSlotDecoration(professional, menu).isEmpty(), "nothing before a job is picked");
+        settings.set(HotmCost.JOB, "gemstones");
+        assertEquals(0xFF55FF55, overlays.menuSlotDecoration(professional, menu).orElseThrow().outline().orElseThrow());
+        assertTrue(overlays.menuSlotDecoration(menu.item("Pickobulus").orElseThrow(), menu).isEmpty());
+        assertEquals("tunnels", HotmCost.nextJob("gemstones"));
+        assertEquals("none", HotmCost.nextJob("mineshafts"));
+    }
+
+    @Test
+    void noPlanBeforeTheWholeTreeWasSeen() {
+        chat(FIRST);
+        var all = tree(4, 2, "Mining Speed");
+        open(HEART, java.util.Arrays.stream(all).filter(i -> !i.name().plain().equals("Mole")).toArray(SlotItem[]::new));
+        assertTrue(HotmCost.advice(HotmTree.Job.GEMSTONES, values).isEmpty());
+        open(HEART, all);
+        var advice = HotmCost.advice(HotmTree.Job.GEMSTONES, values).orElseThrow();
+        assertEquals(3, advice.plan().size(), "three tokens in all: " + advice);
     }
 
     private void sidebar(String... lines) {

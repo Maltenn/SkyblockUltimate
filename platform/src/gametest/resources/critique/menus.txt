@@ -5,6 +5,7 @@
 #   island=hub   where the player is (hub when missing)       hover=12  the slot the pointer rests on
 #   own          the hovered slot is one of the player's      rows=6    rows of the menu
 #   on=a.b,c.d   switches that are off by default             once      only in the overhaul look
+#   set=a.b:x    a choice of the player's
 # slots item x5 #SKYBLOCK_ID {data} *: name     a slot; 10-12,14 fills several, * glints
 # | lore
 # own 9 item ...: name      something in the player's inventory
@@ -1820,46 +1821,347 @@ own 9 hay_block x64 #ENCHANTED_HAY_BLOCK *: §9Enchanted Hay Bale
 49 barrier: §cClose
 
 == hotm | Heart of the Mountain | island=mining_3 hover=22
-4 player_head: §5Heart of the Mountain
-| §7Token of the Mountain: §52
-10 emerald: §aMole
-| §7Level 46§8/200
+0 yellow_stained_glass_pane x5: §eTier 5
+| §a+2 §5Token of the Mountain
 |
-| §7Grants §a+206 §e▚ Mining Spread§7.
-|
-| §7Cost
-| §23,109 Mithril Powder
-|
-| §eLeft-click to upgrade!
-| §a§lENABLED
-12 diamond: §aMining Speed
-| §7Level 50
-|
-| §7Grants §a+1,000 §6⸕ Mining Speed§7.
-|
-| §a§lENABLED
-22 emerald: §aMining Fortune
-| §7Level 31§8/50
-|
-| §7Grants §a+62 §6☘ Mining Fortune§7.
+| §cLOCKED
+2 coal: §cDaily Grind
+| §7Level 1§8/20
 |
 | §7Cost
-| §238,968 Mithril Powder
+| §51 Token of the Mountain
 |
-| §eLeft-click to upgrade!
-| §a§lENABLED
-24 coal: §cPowder Buff
-| §7Level 1§8/50
+| §cRequires Tier 5
+4 coal: §cCore of the Mountain
+| §7Level 1§8/20
 |
 | §7Cost
-| §53 Tokens of the Mountain
+| §51 Token of the Mountain
 |
-| §c§lLOCKED
-31 redstone_block: §cEfficient Miner
+| §cRequires Tier 5
+6 coal: §cDaily Powder
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Tier 5
+9 lime_stained_glass_pane x4: §aTier 4
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+10 coal: §cSky Mall
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Old-School
+11 coal: §cOld-School
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Professional
+12 coal: §cProfessional
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+13 emerald: §aMole
+| §7Level 1§8/200
+|
+| §7Cost
+| §d10 Gemstone Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+14 coal: §cGem Lover
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+15 coal: §cSeasoned Mineman
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Gem Lover
+16 coal: §cFront Loaded
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Seasoned Mineman
+18 lime_stained_glass_pane x3: §aTier 3
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+20 coal: §cLuck of the Cave
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Mining Speed Boost
+22 emerald: §aEfficient Miner
 | §7Level 12§8/100
 |
-| §c§lDISABLED
-49 barrier: §cClose
+| §7Cost
+| §2954 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+24 coal: §cQuick Forge
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Pickobulus
+27 lime_stained_glass_pane x2: §aTier 2
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+29 coal: §cMining Speed Boost
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Precision Mining
+30 coal: §cPrecision Mining
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+31 emerald: §aMining Fortune
+| §7Level 18§8/50
+|
+| §7Cost
+| §29,292 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+32 coal: §cTitanium Insanium
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+33 coal: §cPickobulus
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Titanium Insanium
+36 lime_stained_glass_pane: §aTier 1
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+40 emerald: §aMining Speed
+| §7Level 31§8/50
+|
+| §7Cost
+| §235,937 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+49 player_head: §5Heart of the Mountain
+| §7Token of the Mountain: §53
+|
+| §7Mithril Powder: §217,272
+| §7Gemstone Powder: §d1,913
+52 player_head: §cReset Heart of the Mountain
+| §7You will be reimbursed with:
+|   §8- §54 Token of the Mountain
+
+== hotm-job | Heart of the Mountain | island=mining_3 hover=52 set=mining.hotm_cost.job:gemstones
+0 yellow_stained_glass_pane x5: §eTier 5
+| §a+2 §5Token of the Mountain
+|
+| §cLOCKED
+2 coal: §cDaily Grind
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Tier 5
+4 coal: §cCore of the Mountain
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Tier 5
+6 coal: §cDaily Powder
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Tier 5
+9 lime_stained_glass_pane x4: §aTier 4
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+10 coal: §cSky Mall
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Old-School
+11 coal: §cOld-School
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Professional
+12 coal: §cProfessional
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+13 emerald: §aMole
+| §7Level 1§8/200
+|
+| §7Cost
+| §d10 Gemstone Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+14 coal: §cGem Lover
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+15 coal: §cSeasoned Mineman
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Gem Lover
+16 coal: §cFront Loaded
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Seasoned Mineman
+18 lime_stained_glass_pane x3: §aTier 3
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+20 coal: §cLuck of the Cave
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Mining Speed Boost
+22 emerald: §aEfficient Miner
+| §7Level 12§8/100
+|
+| §7Cost
+| §2954 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+24 coal: §cQuick Forge
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Pickobulus
+27 lime_stained_glass_pane x2: §aTier 2
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+29 coal: §cMining Speed Boost
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Precision Mining
+30 coal: §cPrecision Mining
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+31 emerald: §aMining Fortune
+| §7Level 18§8/50
+|
+| §7Cost
+| §29,292 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+32 coal: §cTitanium Insanium
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §eClick to unlock!
+33 coal: §cPickobulus
+| §7Level 1§8/20
+|
+| §7Cost
+| §51 Token of the Mountain
+|
+| §cRequires Titanium Insanium
+36 lime_stained_glass_pane: §aTier 1
+| §a+2 §5Token of the Mountain
+|
+| §a§lUNLOCKED
+40 emerald: §aMining Speed
+| §7Level 31§8/50
+|
+| §7Cost
+| §235,937 Mithril Powder
+|
+| §a§lENABLED
+|
+| §eRight-click to disable!
+49 player_head: §5Heart of the Mountain
+| §7Token of the Mountain: §53
+|
+| §7Mithril Powder: §217,272
+| §7Gemstone Powder: §d1,913
+52 player_head: §cReset Heart of the Mountain
+| §7You will be reimbursed with:
+|   §8- §54 Token of the Mountain
+
 == fossil | Fossil Excavator | island=mining_3
 0-53 brown_stained_glass_pane: §6Dirt
 | §7Fossil Excavation Progress: §d12.5%

@@ -157,8 +157,10 @@ class CommissionRouteTest {
 
     private void tier(int tier) {
         harness.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
-        harness.accept(new Facts.MenuContents(1, List.of(new SlotItem(49, "minecraft:player_head", null, 1,
-                GameText.of("Heart of the Mountain"), List.of(GameText.of("Tier " + tier))))));
+        harness.accept(new Facts.MenuContents(1, List.of(new SlotItem(18, "minecraft:lime_stained_glass_pane", null, tier,
+                GameText.of("Tier " + tier), List.of(GameText.of("UNLOCKED"))),
+                new SlotItem(9, "minecraft:yellow_stained_glass_pane", null, tier + 1,
+                        GameText.of("Tier " + (tier + 1)), List.of(GameText.of("LOCKED"))))));
         harness.accept(new Facts.MenuClosed(1));
         harness.ticks(10);
     }

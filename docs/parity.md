@@ -947,6 +947,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-quickswitch | HotM ability quickswitch | CW | missing | low | S | skip | Redirects clicks inside the HotM menu: automatic menu interaction. |
 | mine-corpse-esp | Through-wall Mineshaft corpse boxes | CW | missing | med | S | skip | ESP on unseen entities; mine-mineshaft marks only corpses the player has seen. |
 | mine-perk-reminder | Perk goal reminder, quieter treasure chests | SO/SH | done | high | M | done | PR #1144, #1135. `/sbu perk` in `mining.hotm_cost`; two chest sound switches in `mining.treasure_chests`, off by default. Live check pending. |
+| mine-hotm-job | HotM tree for the job | own | missing | high | M | done | #1830, in `mining.hotm_cost`. Also fixes the HotM tier, which was never read on Hypixel. Live check pending. |
 | mine-quiet | Quieter wolf panting in high heat, Divan detector and Organ Donor pings | SH/CW | done | med | M | done | PR #1178, #1164. `mining.quiet` (off). `mining.mineshaft_corpses_left` is now 0 when all are found. Sound pitches UNVERIFIED. Live check pending. |
 | mine-fossil-tooltip | Hide dirt tooltips in the Fossil Excavator, keep the useful ones | SH | done | low | S | done | PR #1214 (#1211), `mining.fossil_solver.hide_dirt` and `.hide_tiles`, off by default. |
 | mine-pristine-sizes | Sound on chosen Pristine sizes, adjusted for Mining Fiesta | CW | done | low | S | done | PR #1230 (#1217), `mining.gem_profit.pristine_sizes`, sound off by default. Live check: whether sizes double exactly in a Mining Fiesta. |
