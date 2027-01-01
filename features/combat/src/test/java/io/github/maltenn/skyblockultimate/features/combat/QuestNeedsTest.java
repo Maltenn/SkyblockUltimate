@@ -58,10 +58,10 @@ class QuestNeedsTest {
 
     @Test
     void whatTheOthersNeed() {
-        assertEquals("LATER Blazes come from 5pm to 9am\nTIP Or buy 1 for 12k coins\n",
+        assertEquals("LATER Blazes come from 5pm to 9am\nTIP Or buy 1 for 12.4k coins\n",
                 steps("Blaze Ashes", with(null, null, "", "", "12:10pm", "")));
         for (String night : List.of("5:00pm", "12:10am", "8:50am"))
-            assertEquals("TIP Or buy 1 for 12k coins\n", steps("Blaze Ashes", with(null, null, "", "", night, "")), night);
+            assertEquals("TIP Or buy 1 for 12.4k coins\n", steps("Blaze Ashes", with(null, null, "", "", night, "")), night);
         assertTrue(steps("Ashfang", with(null, null, "", "", "", "waiting")).startsWith("LATER Back in about 40s"));
         assertTrue(steps("Ashfang", with(null, null, "", "", "", "alive")).startsWith("DONE Alive now"));
         assertEquals("TODO Take off your armor\nTIP Talk to Master Tao, pick Force\nTIP Reach 800 points\n",

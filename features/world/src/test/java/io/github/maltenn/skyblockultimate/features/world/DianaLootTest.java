@@ -94,6 +94,41 @@ class DianaLootTest {
         return values.get(ValueKey.of("world.diana_loot_" + key, Long.class)).orElse(0L);
     }
 
+    private void huntTenMinutes() {
+        for (int i = 0; i < 21; i++) {
+            dig();
+            now += 30_000;
+            game.ticks(20);
+        }
+    }
+
+    /** The pause holds coins, drops, burrows and time. What dropped is still told. */
+    @Test
+    void aPauseOfTheTrackersHoldsTheProfit() {
+        dig();
+        pickup();
+        huntTenMinutes();
+        long profit = value("profit"), burrows = value("burrows"), hourly = value("per_hour");
+        assertEquals(500, profit);
+        game.services().trackers().setPaused(true);
+        now += 10_000;
+        dig();
+        pickup();
+        now += 30_000;
+        game.ticks(20);
+        assertEquals(List.of(profit, burrows), List.of(value("profit"), value("burrows")));
+        assertTrue(hourly > 0);
+        assertEquals(hourly, value("per_hour"));
+        assertEquals(2, drops.size());
+        game.services().trackers().setPaused(false);
+        now += 5_000;
+        dig();
+        pickup();
+        game.ticks(20);
+        assertEquals(1000, value("profit"));
+        assertEquals(burrows + 1, value("burrows"));
+    }
+
     /** Hypixel keeps today's Looting VII as looting_new; the old id has no orders. */
     @Test
     void aLootingBookCountsUnderItsNewId() {
@@ -190,6 +225,10 @@ class DianaLootTest {
         assertEquals(1, goals.size());
         assertEquals("scavenger", coins.getLast().get("kind"));
         assertEquals(2, values.get(CARD).orElseThrow().summary().rows().size());
+        now += 130000;
+        game.ticks(20);
+        assertEquals(0, value("per_hour"), "one good drop in the first minutes says nothing about an hour");
+        huntTenMinutes();
         now += 130000;
         game.ticks(20);
         long rate = value("per_hour");

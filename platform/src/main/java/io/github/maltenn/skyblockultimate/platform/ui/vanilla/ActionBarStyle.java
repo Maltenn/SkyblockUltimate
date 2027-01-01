@@ -52,7 +52,7 @@ public final class ActionBarStyle {
      * and returns {@code true}, or {@code false} for the game to draw it.
      */
     public static boolean draw(GuiGraphicsExtractor graphics, Component message, int color) {
-        if (message == null || !ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+        if (message == null || !ChatStyle.actionBarOn() || !UiFonts.smooth() || ServerArt.in(message)) {
             return false;
         }
         int alpha = color >>> 24;
@@ -123,7 +123,7 @@ public final class ActionBarStyle {
             if (rest == null) {
                 return 0;
             }
-            if (!ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+            if (!ChatStyle.actionBarOn() || !UiFonts.smooth() || ServerArt.in(rest)) {
                 return font.width(rest);
             }
             int width = font.width(text(rest, VanillaStyle.theme()));

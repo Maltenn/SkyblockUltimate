@@ -7,12 +7,12 @@ import java.util.Locale;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 
-/** The hand-written forms give what the general ones they replaced gave. */
+/** The hand-written forms give what the general ones they replaced gave, but what rounds up to 1000k is 1M. */
 class QuickTextTest {
     private static String formatted(long n) {
-        String unit = n >= 1_000_000_000 ? "B" : n >= 1_000_000 ? "M" : n >= 10_000 ? "k" : "";
+        String unit = n >= 999_950_000_000L ? "T" : n >= 999_950_000 ? "B" : n >= 999_950 ? "M" : n >= 10_000 ? "k" : "";
         if (unit.isEmpty()) return String.format(Locale.ROOT, "%,d", n);
-        double value = n / (unit.equals("B") ? 1e9 : unit.equals("M") ? 1e6 : 1e3);
+        double value = n / (unit.equals("T") ? 1e12 : unit.equals("B") ? 1e9 : unit.equals("M") ? 1e6 : 1e3);
         String text = String.format(Locale.ROOT, "%.1f", value);
         return (text.endsWith(".0") ? text.substring(0, text.length() - 2) : text) + unit;
     }

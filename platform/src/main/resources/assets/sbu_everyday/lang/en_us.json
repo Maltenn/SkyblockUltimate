@@ -569,6 +569,8 @@
   "skyblockultimate.setting.everyday.chat_filter.repeats_min_length": "Leave shorter lines alone, letters",
   "skyblockultimate.setting.everyday.chat_filter.repeats_burst": "Copies that tell my rules",
   "skyblockultimate.setting.everyday.chat_filter.repeats_burst.desc": "Feeds your own rules (chat_repeat.burst), shows nothing itself. 0 is off.",
+  "skyblockultimate.setting.everyday.coin_tracker.purchases": "Count what I buy",
+  "skyblockultimate.setting.everyday.coin_tracker.purchases.desc": "Subtracts purchases at the Bazaar and the Auction House. For flippers.",
   "skyblockultimate.feature.everyday.coin_tracker.words": "purse money per hour profit income making earned session how much money am i making coins made today hourly",
   "skyblockultimate.feature.everyday.collection_log.words": "rare drops loot book history slots unlock osrs all my drops confetti",
   "skyblockultimate.setting.everyday.collection_log.banner": "When to show the drop card",

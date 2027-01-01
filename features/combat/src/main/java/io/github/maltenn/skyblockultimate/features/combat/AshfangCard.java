@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -27,8 +28,7 @@ record AshfangCard(long hp, long max, long seconds, long recallMs, long frozenMs
     private static String decimal(double value) { return String.format(Locale.ROOT, "%.1f", value); }
 
     private static String amount(long n) {
-        if (n >= 1_000_000) return shortened(n / 1e6) + "M";
-        return n >= 1000 ? shortened(n / 1e3) + "k" : Long.toString(n);
+        return ShortNumber.of(n);
     }
 
     static Element content(ValueReader reader) {

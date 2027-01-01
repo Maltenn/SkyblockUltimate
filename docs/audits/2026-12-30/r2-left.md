@@ -156,6 +156,50 @@ The cost limits in the strict mode (`:bench:run -PsbuPlain`), which GitHub does 
 - Read without a fault: Dwarven dailies, Kat, the clean-out list, NPC shop profit, essence, Earnings, slayer levels, faction quests, Tunnels gems, the
   Blood room, tree timers, auction comparison, the to-do list, lootshare range, pinned sack items, wood rates, the best crop.
 
+## Round 13, 2026-12-31
+
+| File | What the player saw | Proof |
+| --- | --- | --- |
+| `world` `DianaLoot`; `everyday` `FrozenTreasure`, `BeachBall`; `mining` `TreasureChests` | "Pause all trackers" did not hold them: burrows, coins, drops, treasure, treats, chests and powder went on counting, and so did their hours | `DianaLootTest.aPauseOfTheTrackersHoldsTheProfit`, `FrozenTreasureTest.aPauseHoldsTheFindsAndStillTellsThem`, `TreasureChestsTest.aPauseOfTheTrackersCountsNoChest`, `BeachBallTest.aPauseOfTheTrackersHoldsTheTreatsAndNotTheResult` |
+
+- Marks, timers, news and best results go on during a pause. What counts per run (Kuudra, Nucleus, dragon fights, experiments) goes on as before; [everyday.md](../../everyday.md#pause-all-trackers-everydaytracker_pause) lists it.
+- Read without a fault: Sweep, M7 dragons, island chests, "Waiting for you", my profit lists; #1757 to #1760 after their merge.
+
+## Round 14, 2026-12-31
+
+The faults of Marc's last play (alpha 48), looked for in the whole mod. None of the fixes is tried live.
+
+- **The name tag of a dead mob counted as a new one.** The tag stays about a second after the body, under an id of its own. A Crimson
+  miniboss that was just killed went back to "alive" and lost its respawn timer; a killed Inquisitor or other rare Diana mob could be announced as
+  a second one nearby, offered for sharing and enter the kill times; the same for Vanquishers. New experimental `Mobs.leftOver(mob)`, used by all of them and by the slayer
+  minibosses in place of their own copy. The new tests fail without it.
+- **Wild profit per hour at the start.** Diana and Crop Fever multiplied the first drop by up to hundreds. They show the rate after 10 minutes, a
+  player's own profit list after 1 minute (often steady farming).
+- Read without a fault: PR 1763 and 1764, warp suggestions, Nukekubi heads, target health, Kuudra throws, lasso, Bazaar amounts, area minibosses,
+  rare sea creatures, Barn timer, Queen Ant, goblins, Zealot marks.
+
+## Round 15, 2027-01-01
+
+Neither fix is tried live. Both have a test; the one for the minibosses was seen to fail without its fix.
+
+- **A killed dungeon miniboss was announced again.** Its name tag stays about a second after the body under an id of its own, so "Shadow Assassin
+  nearby" came a second time, with its sound if that is on. Dead starred mobs also stayed in the count, which held the "Last" hint back. `StarredMobs` now asks `Mobs.leftOver`.
+- **A dead summon was called weak first.** Its tag shows 0 health for a moment, and the urgent warning "Tank Zombie 0%" could come right before
+  "died". A summon at 0 is now gone.
+- Read without a fault: #1767 and #1768, Diana burrows, room marks, Water Board, Safari, critter capsules, kits, damage upgrades, Diana gear, chat filter,
+  Mining and Garden cards, Bits, chat alerts, wrong slayer quest, soul watch.
+
+## Round 16, 2027-01-01
+
+One kind of fault through the whole mod: every static method that turns a number into text was asked about round numbers. Nothing is tried live.
+
+- **"1000k" for a million.** Slayer sums, Ghosts, Ashfang, Kuudra keys and quest needs, the F3 Guardians, net worth, sack changes, the experiment table, mining and
+  corpse profit, Farming Fortune prices, Starlyn coupons and Motes wrote 999,999 as "1000k" (or 999,999,999 as "1000M"). Most use `ShortNumber` now.
+  Mining sums know billions. `RoundNumbersTest` in `bench` asks every feature again, so a new form of its own cannot bring it back.
+- Quest needs write "12.4k coins" like everything else, and "1 coin".
+- Times at round numbers ("59.96 s", "24h ago") are as meant.
+- Read without a fault: #1770 and #1772 (Forge advice with auction items).
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

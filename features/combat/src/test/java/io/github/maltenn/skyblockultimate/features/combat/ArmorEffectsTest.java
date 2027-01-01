@@ -60,7 +60,7 @@ class ArmorEffectsTest {
             assertTrue(view.hides(kind, 16, true), kind);
             assertTrue(view.hides(kind, 16, false), kind);
         }
-        assertFalse(view.hides("minecraft:crit", 25, false));
+        assertFalse(view.hides("minecraft:flame", 25, false));
         assertFalse(view.hides("minecraft:witch", 1, false));
         wear(SkyblockValues.ARMOR_BOOTS, "AURORA_BOOTS");
         assertNull(registry.clearView());
@@ -70,9 +70,10 @@ class ArmorEffectsTest {
     void warningsInARunStay() {
         wear(SkyblockValues.ARMOR_CHESTPLATE, "CRIMSON_CHESTPLATE");
         wear(SkyblockValues.ARMOR_BOOTS, "CRIMSON_BOOTS");
-        assertTrue(registry.clearView().hides("minecraft:dust", 1, false));
         game.warp("mini2", "dungeon", "Apple", "abc");
-        assertFalse(registry.clearView().hides("minecraft:dust", 1, false));
+        for (String kind : List.of("minecraft:dust", "minecraft:crit", "minecraft:smoke")) {
+            assertFalse(registry.clearView().hides(kind, 1, false), kind);
+        }
         assertTrue(registry.clearView().hides("minecraft:flame", 1, false));
     }
 

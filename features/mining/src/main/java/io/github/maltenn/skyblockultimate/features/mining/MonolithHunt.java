@@ -13,6 +13,8 @@ final class MonolithHunt {
     /** When the player last collected one. Walking past an egg is no hunt. */
     private Long active;
     private Vec3 touched;
+    /** Where the player was sent last. */
+    private Spot held;
     private long touchTime;
 
     MonolithHunt(String saved) { book = new MonolithSpots(saved); }
@@ -112,13 +114,18 @@ final class MonolithHunt {
         checked.values().removeIf(time -> now - time >= minutes * 60000);
     }
 
-    /** Nearest first. */
+    /** The one the player is sent to, then nearest first. */
     List<Spot> unchecked(Vec3 feet) {
         return book.spots.stream().filter(s -> !checked.containsKey(s) && (eggs.isEmpty() || !eggs.containsValue(s)))
-                .sorted(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).toList();
+                .sorted(Comparator.comparing((Spot s) -> !s.equals(held))
+                        .thenComparingDouble(s -> feet.distanceTo(s.cell()))).toList();
     }
 
-    /** The nearest unchecked spot, without sorting them all; when none is left, the one checked longest ago. */
+    /**
+     * The nearest unchecked spot, without sorting them all; when none is left, the one checked longest ago. The player
+     * is sent on only when that one is checked or another is less than half as far: with teleports the nearest one
+     * changed every few seconds.
+     */
     Spot next(Vec3 feet) {
         Set<Spot> without = checked.keySet();
         if (!eggs.isEmpty()) {
@@ -126,7 +133,13 @@ final class MonolithHunt {
             without.addAll(eggs.values());
         }
         Spot open = nearest(book.spots, feet, without);
-        if (open != null) return open;
+        if (open != null) {
+            boolean stays = held != null && book.spots.contains(held) && !without.contains(held)
+                    && feet.distanceTo(open.cell()) * 2 >= feet.distanceTo(held.cell());
+            if (!stays) held = open;
+            return held;
+        }
+        held = null;
         return checked.isEmpty() || !eggs.isEmpty() ? null : checked.keySet().iterator().next();
     }
 }

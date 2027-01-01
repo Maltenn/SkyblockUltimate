@@ -111,8 +111,23 @@ the job with the most coins per slot hour. With the details key it lists two mor
   each. Until three are known we take 6 hours, which is about right for two looks a day. For who stays beside the Forge short jobs
   lead again after three of them. No setting: how often minions are emptied (`items.minion_planner.empty`) is another habit.
 - **Market:** material bought at once, product sold at once after your Bazaar tax. **NPC prices** (`prices.valuation`, Ironman):
-  what the product sells for more than its material would. Any unknown price leaves the job out. So Auction House items are
-  never named, nor Perfect gems, whose crystal has no price.
+  what the product sells for more than its material would. Any unknown price leaves the job out, so Perfect gems, whose crystal
+  has no price, are never named.
+- **Auction House:** our prices say what an item is offered for, not whether it sells. So only items that were seen selling count
+  (`ForgeAdvice.AUCTIONS`, counted below), at the lowest of the current, the daily and the three-day price, after listing fee and
+  claim tax. The row says `· Auction`. Each has a number of slots worth filling at a time; what is in the Forge already counts
+  against it. Without a usual price, and with NPC prices, they are left out. To add one, count its sales first.
+
+  | Item | Sold, two counts of 22 minutes | Slots at a time |
+  | --- | --- | --- |
+  | Gemstone Chamber | 22 and 12 | 3 |
+  | Travel Scroll to the Dwarven Forge | 6 and 4 | 1 |
+  | Topaz Rod | 3 and 4 | 1 |
+  | Travel Scroll to the Base Camp | 4 and 3 | 1 |
+
+  Counted in Hypixel's list of ended auctions on one evening (2026-12-31, US); other days may differ. Will-o'-wisp, drills and
+  Divan pieces pay more on paper, but one or two were sold. The Spicy Goblin Omelette sold 4 and 5, but the omelette it is made
+  of has no Bazaar price.
 - **Left out too:** a loss, jobs under 30 minutes (nobody refills every 30 seconds), and products sold at once fewer than 500
   times a week: there the best buy order is one person's price.
 - **Time:** your Quick Forge level once you have opened `/hotm`, and Cole's Molten Forge while it is active. They multiply.
@@ -1665,7 +1680,8 @@ warps. Sound defaults off. Known spot labels skip your waypoints within three bl
 An egg in view gets its outline and one card row while you see it, in the top right corner. The ability cooldown goes first there. The nearest three unchecked spots and
 the count appear for ten minutes after you collect one, not when you only walk past. Set `show` to `always` to go
 round the spots from the start. Distance is a
-straight line, not a route. If all spots are checked the oldest check comes up first.
+straight line, not a route. The place on the card stays until it is checked or another is less than half as far (live capture
+2026-12-31: with teleports it changed 213 times in 22 minutes). If all spots are checked the oldest check comes up first.
 Hold the details key for session finds, coins and powder.
 
 An empty check needs a loaded read with no visible egg. Six of nine floor cells

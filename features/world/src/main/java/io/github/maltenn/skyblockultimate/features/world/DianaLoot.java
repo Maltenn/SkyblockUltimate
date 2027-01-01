@@ -56,6 +56,7 @@ public final class DianaLoot implements Feature {
     private Values values;
     private InstantSource clock;
     private FoundCoins found;
+    private Trackers trackers;
     private Tracker tracker;
     private Triggers triggers;
     private SkyblockState state;
@@ -84,7 +85,8 @@ public final class DianaLoot implements Feature {
         clock = context.service(InstantSource.class);
         found = FoundCoins.of(context);
         counted = CountedOnce.of(context);
-        tracker = context.service(Trackers.class).tracker(TRACKER);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(TRACKER);
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
         prices = context.service(Prices.class);
@@ -175,6 +177,7 @@ public final class DianaLoot implements Feature {
             activity(true);
             settleAt = clock.millis() + 1500;
             window.dig(clock.millis());
+            if (trackers.paused()) return;
             for (var book : books()) book.burrows++;
             save();
         }));
@@ -267,6 +270,7 @@ public final class DianaLoot implements Feature {
 
     private void compact(long batches) {
         prepare();
+        if (trackers.paused()) return;
         for (var book : books()) book.compact(batches);
         save();
     }
@@ -313,9 +317,11 @@ public final class DianaLoot implements Feature {
     private void coins(long amount, String kind) {
         if (amount <= 0) return;
         activity(true);
-        for (var book : books()) book.coins(amount, kind.equals("crown"));
-        if (!kind.equals("crown") || crownCounts(settings, prices)) earned(amount);
-        save();
+        if (!trackers.paused()) {
+            for (var book : books()) book.coins(amount, kind.equals("crown"));
+            if (!kind.equals("crown") || crownCounts(settings, prices)) earned(amount);
+            save();
+        }
         triggers.fire(Id.of(OUTPUT + "coins"), Map.of("coins", amount, "kind", kind));
         goal();
     }
@@ -345,8 +351,11 @@ public final class DianaLoot implements Feature {
         if (shared && !settings.get(LOOT_SHARE)) return;
         if (source.equals("shard")) counted.claim(id, count);
         activity(true);
-        for (var book : books()) book.add(id, count, shared);
-        earned(id, count);
+        // The player's pause holds the sums. What dropped is still told.
+        if (!trackers.paused()) {
+            for (var book : books()) book.add(id, count, shared);
+            earned(id, count);
+        }
         if (source.equals("chat") && !doubled) window.booked(id, count, shared, now);
         lastId = id;
         lastCount = count;
@@ -453,6 +462,10 @@ public final class DianaLoot implements Feature {
     private boolean measure(long now) {
         long elapsed = Math.min(now, activeUntil) - measured;
         if (elapsed <= 0) return false;
+        if (trackers.paused()) {
+            measured += elapsed;
+            return false;
+        }
         for (var book : books()) book.millis += elapsed;
         measured += elapsed;
         return true;

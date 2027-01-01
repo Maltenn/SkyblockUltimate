@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 390 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 391 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 93 texts, 50 of them among the 75 that most players meet.
+14 stops, about 67 minutes. It can settle 94 texts, 50 of them among the 75 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -214,7 +214,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (230, 10 off by default)
+### Regulars of one activity (231, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -235,6 +235,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Clock and events | What Oringo asks for each Legendary pet, from the wiki; the order is also SkyHanni's | Compare Oringo's shop with the calendar note during a zoo (`hub.calendar_notes`) | A wrong price under the calendar icon |
 | Auction alerts | Bid of 1,000,000 coins placed for Hyperion! / then Bidder: [VIP+] Player1 in its lore | Bid on an auction, then open it again (`hub.auction`) | Your bid is not noted, or does not count as leading |
 | Auction alerts | You have been outbid! or Status: Ended! on an auction in Your Bids | Open Your Bids while somebody has outbid you (`hub.auction`) | No orange mark on an auction somebody outbid you on, no green one on an ended auction |
+| Coins per hour | You purchased <item> for <n> coins! at the Auction House | Buy any Buy It Now item with the Purse card on (`hub.ah_browser`) | A purchase there still lowers the Purse card |
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Bazaar order check | The sell side only: title Confirm Sell Offer, button Sell Offer, line Selling: 64x Coal (BtrBz; the buy side is recorded) | Set up a sell offer at a tenth of the price, up to its confirm page (`hub.order_guard`) | No question before a mistyped sell offer (never a wrong one) |
 | Cheaper enchanted books | The first lore line of Buy Instantly on a book page is its name and level, "Legion V" (only seen on other products) | Open an ultimate book in the Bazaar and hover Buy Instantly while recording (`hub.bulk_sell`) | No "Combine books" card beside a book |

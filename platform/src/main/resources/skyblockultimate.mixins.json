@@ -163,6 +163,7 @@
     "ClearItemCopyMixin",
     "BodyFadeExtractMixin",
     "BodyFadeSubmitMixin",
+    "GlyphStitcherMixin",
     "BodyFadeCollectMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",

@@ -198,10 +198,9 @@ public final class SlayerMinibosses implements Feature {
                     || (player.isPresent() && mob.position().distanceTo(player.get()) > range)) {
                 continue;
             }
-            // A name tag stays about a second after its body is gone, under an id of its own: that one is dead, not new.
-            if (mob.box().isEmpty() && mob.health().orElse(1) <= 0) continue;
-            Sighting sight = seen.computeIfAbsent(mob.id(), id -> new Sighting(now));
             String name = mob.name().strip();
+            if (mobs.leftOver(mob)) continue;
+            Sighting sight = seen.computeIfAbsent(mob.id(), id -> new Sighting(now));
             if (mob.box().isEmpty()) {
                 // Preserve the original one-time alert for a standalone tag with no attributable body.
                 if (!sight.announced && pending.stream().noneMatch(line -> line.name().equalsIgnoreCase(name))) {

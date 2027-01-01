@@ -57,7 +57,8 @@ final class SummonRoster {
             int id = tag.id();
             String name = match.group("name");
             long health = number(match.group("health"));
-            if (health < 0) continue;
+            // The tag of a dead summon stays for about a second at 0. It is gone, not weak.
+            if (health <= 0) continue;
             long max = Math.max(health, number(match.group("max")));
             Seen old = previous.get(id);
             Gone missing = pending.remove(id);

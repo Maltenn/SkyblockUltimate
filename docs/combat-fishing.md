@@ -2895,7 +2895,7 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
 - Without a sack for them, the boss's own items land in the inventory with no message. Those count too, under drops.
   Chat, inventory and sack may all tell the same drop, in any order: it counts once. What a sack gave out by command
-  (its `-` row) is taken off again, and items you threw down and picked up within 15 seconds are no loot.
+  (its `-` row) is taken off again, what you craft out of the sacks (Revenant Viscera from flesh and string) is no loot, and items you threw down and picked up within 15 seconds are no loot.
 - Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
   Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
   Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned
@@ -2935,7 +2935,8 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 
 - `alert_value` defaults to 1M for a small line about a priced drop. The banner for rare drops
   belongs to `everyday.chat_alerts`. `half_price` defaults off.
-  `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
+  `learn_fee` defaults on. It knows the 4% of three Slayers at level VII, the 5% of the Bartender's Brewery project and
+  the half price, alone or together: 45,600 instead of 100,000 for a Tier V (live captures 2026-12-30 and 31). Turn it off to use only the table with manual or mayor discounts.
 - `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
   loot. What a sack compacts counts once, as the raw item. `sack_window_seconds` defaults to 45 (10–120).
 - `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
@@ -3121,7 +3122,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
   prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
   when your own quests advanced. A name shared with your current line is allowed.
 - **Kills not counting.** Three consecutive kills within a minute without progress prompt
-  a warning even for unknown mobs. Rounded current XP such as `4.2k` disables this check.
+  a warning even for unknown mobs. It waits 6 seconds after the third: the sidebar counts in jumps, up to 4 s late. A
+  new goal (6/51 to 6/26, it depends on the kind of mob) is progress too. Rounded current XP such as `4.2k` disables this check.
   A rounded goal alone is fine. Rift kill counts are exact.
 - **No quest.** After a kill, failure, cancellation or the quest disappearing from the sidebar,
   Auto-Slayer gets five seconds to restart. Two more Slayer mob kills in 30 seconds warn
@@ -3284,18 +3286,19 @@ Smoke, fire, blast, portal and spell kinds go. Dust, crits and hearts stay, beca
 3 seconds a boss keeps all its cues ([Quiet Slayer fights](#slayer-fight-cleanup-combatslayer_cleanup) thins those).
 Dungeons and Kuudra are left alone. SkyHanni hides three kinds, only near dead mobs, and only when asked to.
 
-**Not verified yet:** which kinds each boss uses beyond SkyHanni's three. Silent recordings note them now
-(`particles` in [capture.md](guides/capture.md)).
+**Seen live** (captures of 2026-12-31, 163 Revenant V spawns): `witch`, `enchant` and `entity_effect` from about 1.5 s before the boss,
+one `explosion_emitter` as it appears; a miniboss comes with `explosion`. All are hidden. `angry_villager`, `mycelium`,
+`happy_villager` and black dust belong to the living boss or miniboss and stay. **Not verified yet:** the other bosses.
 
 #### Calm Crimson armor (combat.armor_effects)
 
-**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the slashes and sparks within 4.5 blocks of
-your head are not drawn, in first and third person. The Dominus swipes hit as before. In a dungeon, Kuudra or slayer boss
-fight colored dust stays, because bosses warn with it. Kinds that another feature reads to help you stay too.
+**On by default** (Marc, 2026-12-30). With two or more Crimson pieces of any tier, the flames within 4.5 blocks of your
+head are not drawn, in first and third person. The Dominus swipes hit as before. A kind that another feature reads to
+help you stays.
 
-**Not verified yet:** no wiki or reference mod says which particle a swipe is drawn with, so every kind that fits a slash goes: dust,
-sweep, crit, flame, lava and smoke. That includes the crit sparks of your own close hits. If a `particles` line of a
-recording with Crimson on shows the real one, narrow `ArmorEffects.KINDS` to it.
+A swipe is drawn with `minecraft:flame`: in the live captures of 2026-12-31 (four Burning pieces) 97% of 2,343 hit readings at ten
+stacks came with 5 or more flames, and none of 21 below ten. Dust, crits, sweeps and lava never came with a swipe, so they
+stay in sight. Not seen yet: the other tiers.
 
 #### Less slayer quest clutter (combat.quest_cleanup)
 
@@ -4184,6 +4187,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     choosing are not named. The Catacombs meter has its own page helper in [dungeons.md](dungeons.md#catacombs-rng-meter).
 - **Rare bosses** (`combat.mob_highlight.rare`, on) get a gold outline without being on your list, each on its own
   island: Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist, Millennia-Aged Blaze and Boss Corleone.
+- **A miniboss's tag outlives its body** by about a second, with its old health for up to 4 ticks: a tag within 4 blocks of
+  where a body of that name was in the last 2 s is no new one.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three

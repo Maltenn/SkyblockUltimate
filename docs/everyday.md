@@ -375,9 +375,9 @@ goes on. The key answers with one line. The card "Trackers Paused" is off by def
 Lists of what you own or found (critters, Safari runs, collections) go on, also while hunting coins and shards stand still.
 
 - **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, Ender Nodes, Trevor's pelts, sack value, trees cut, powder, commissions, gemstones,
-  wood, shards and other hunting loot, treasure chest loot, treasure fishing, Timite, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
+  wood, shards and other hunting loot, treasure chest loot, treasure fishing, Frozen Treasure, Diana loot, Hollows treasure chests, Beach Ball, Timite, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
 - **It does not stop** what is no gain per hour: kills since the last rare drop, collections, records, levels and goals,
-  sea creature and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils) or per trade (Bazaar).
+  sea creature, Diana mob and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils, dragon fights, experiments) or per trade (Bazaar).
 - `/sbu pause` is something else: it switches the whole mod off for a while.
 - For features: count gains with `Tracker.count`, state with `Tracker.add`. `count` returns false while paused, and the
   clock of a tracker that uses it stops too. Time starts again with the first gain after the pause.
@@ -426,6 +426,11 @@ the amount. Silent too in dungeons, Kuudra, the Rift, Glacite Mineshafts and the
 
 Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
 same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
+What you pay at the Bazaar (instant buy or buy order) and the Auction House is left out the same way, because those coins
+turned into items, and a refunded order is no income. **Count what I buy** (`everyday.coin_tracker.purchases`, off) puts it
+back in for flippers. The card says "Purse/h" and "Purse gain": it is no profit, drops you still hold are not in it.
+[Slayer profit](combat-fishing.md#slayer-profit-338) and [Earnings](#earnings) count those at their selling price.
+The Purse row of Earnings stays the plain purse change. The Auction House line is known from one item only.
 
 Settings under `everyday.bank_interest.`: `remind` (on), `remind_minutes` (60), `min_gain`, `min_purse`, `death`, `min_loss`,
 `menu_lines`. Values: `bank.interest_seconds`, `interest_expected`, `interest_last`, `interest_total`, `deposit`,
@@ -4826,7 +4831,7 @@ Is it done on another island, the Help key offers the warp. A pick wins over the
 Everything that is not in the table always shows: dangers, your own waypoints and lines, events, dungeons, rescue missions. Floor Drops too, since they only
 mark what is in sight. Cards are not touched, they have their own rules.
 
-**The profit card.** After a minute one small line shows the activity and its coins per hour, from the same counters as [Earnings](#earnings), and with
+**The profit card.** After a minute one small line shows the activity and its coins, after 10 minutes its coins per hour (one good drop in the first minute read 281M/h), from the same counters as [Earnings](#earnings), and with
 the details key held the sum and the time. It stays away where nothing is counted
 or costs are ahead. Commissions and the mining between them count as one stretch.
 

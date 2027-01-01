@@ -153,6 +153,28 @@ class SlayerProfitTest {
         assertEquals(400, tracker.session("profit_sacks"));
     }
 
+    /** Marc's recording of 2026-12-31: 174 Viscera in one message, 173 of them crafted, added 6.3M that nobody earned. */
+    @Test
+    void whatThePlayerCraftsOutOfTheSacksIsNoDrop() {
+        harness.prices().name("REVENANT_FLESH", "Revenant Flesh").bazaar("REVENANT_FLESH", 200, 100)
+                .name("ENCHANTED_STRING", "Enchanted String").bazaar("ENCHANTED_STRING", 1_500, 1_400)
+                .name("REVENANT_VISCERA", "Revenant Viscera").bazaar("REVENANT_VISCERA", 40_000, 36_650);
+        settings.set(SlayerProfit.SACK_ITEMS, "all");
+        long flesh = Math.round(harness.prices().worthOf("REVENANT_FLESH").orElseThrow());
+        long viscera = Math.round(harness.prices().worthOf("REVENANT_VISCERA").orElseThrow());
+        start(REV);
+        chat(SUMMARY, "+174 Revenant Viscera (Slayer Sack)",
+                "-22,076 Revenant Flesh (Slayer Sack)\n-5,536 Enchanted String (Combat Sack)");
+        assertEquals(viscera + 68 * flesh, tracker.session("profit_sacks"), "one dropped, with 68 flesh");
+        // More flesh dropped than one craft took.
+        chat(SUMMARY, "+1 Revenant Viscera (Slayer Sack)\n+22 Revenant Flesh (Slayer Sack)",
+                "-32 Enchanted String (Combat Sack)");
+        assertEquals(viscera + (68 + 150) * flesh, tracker.session("profit_sacks"));
+        // String taken out by hand while a Viscera drops: nothing was crafted.
+        chat(SUMMARY, "+1 Revenant Viscera (Slayer Sack)", "-64 Enchanted String (Combat Sack)");
+        assertEquals(2 * viscera + (68 + 150) * flesh, tracker.session("profit_sacks"));
+    }
+
     @Test
     void theFirstProfileNameDoesNotForgetTheRunningQuest() {
         // After joining, the sidebar can show the quest before chat names the profile.

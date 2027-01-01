@@ -95,6 +95,23 @@ class CropFeverTest {
         assertEquals(List.of("sound PING"), game.alerts());
     }
 
+    @Test void anHourlyRateWaitsForTenMinutes() {
+        var match = FarmEventPatterns.DROP.compiled().matcher(FarmEventPatterns.DROP.examples().getFirst());
+        assertTrue(match.matches());
+        game.prices().name("DROP", match.group("item")).bazaar("DROP", 9, 8);
+        game.kernel().settings().set(ALWAYS, true);
+        begin();
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        now = now.plusSeconds(120);
+        game.ticks(20);
+        assertTrue(values.get(PROFIT).orElseThrow() > 0);
+        assertTrue(String.valueOf(values.get(PANEL).orElseThrow()).contains("rate=0,"));
+        now = now.plusSeconds(600);
+        game.ticks(20);
+        String later = String.valueOf(values.get(PANEL).orElseThrow());
+        assertTrue(later.contains("rate=") && !later.contains("rate=0,"), later);
+    }
+
     @Test void aDropFollowsTheProfileAndIsNeverNothing() {
         var match = FarmEventPatterns.DROP.compiled().matcher(FarmEventPatterns.DROP.examples().getFirst());
         assertTrue(match.matches());

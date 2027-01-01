@@ -267,6 +267,9 @@ public final class TabListStyle {
     /** Draws the tab list as our sheet and returns {@code true}, or {@code false} for the game to draw it. */
     public static boolean draw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
             boolean listObjective) {
+        if (servers(overlay)) {
+            return false; // and the rest of the HUD stays, as with any list of the game's
+        }
         shownAt = System.nanoTime();
         Id before = CostMeter.enter(COST);
         drawing = true;
@@ -276,6 +279,19 @@ public final class TabListStyle {
             drawing = false;
             CostMeter.leave(before);
         }
+    }
+
+    /** Whether the list is a picture of the server's own HUD ({@link ServerArt}). */
+    private static boolean servers(PlayerTabOverlay overlay) {
+        if (StatBars.onSkyblock()) {
+            return false;
+        }
+        for (PlayerInfo info : ((PlayerTabOverlayAccessor) overlay).sbu$playerInfos()) {
+            if (ServerArt.in(overlay.getNameForDisplay(info).getVisualOrderText())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean drawMeasured(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,

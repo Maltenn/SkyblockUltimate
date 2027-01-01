@@ -231,7 +231,7 @@ public final class CrimsonMinibosses implements Feature {
         seen.clear();
         for (var mob : mobs.nearby()) {
             var boss = CrimsonBoss.byName(mob.name()).orElse(null);
-            if (boss == null || !seen.add(boss)) continue;
+            if (boss == null || mobs.leftOver(mob) || !seen.add(boss)) continue;
             locate(boss, mob.position());
             var previous = clock.reading(boss, now);
             var next = previous.state() == State.ALIVE ? null : clock.next(now);

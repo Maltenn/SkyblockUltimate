@@ -253,7 +253,7 @@ public final class Vanquisher implements Feature {
                 names.put(mob.id(), name);
             }
             name.read = sequence;
-            if (name.matches) visible.add(mob);
+            if (name.matches && (book.tracked(mob.id()) != null || !mobs.leftOver(mob))) visible.add(mob);
         }
         names.values().removeIf(name -> name.read != sequence);
         if (visible.isEmpty() && drawn.isEmpty() && book.empty() && shared == null) return;

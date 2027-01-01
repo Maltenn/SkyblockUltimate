@@ -402,6 +402,16 @@ Read the last one before picking up anything the other side started.
   Before the profile id (PR #1740, [measured](docs/audits/2026-12-31/before-the-profile.md)): a known profile has its id 0.7 s after a warp, a new one after 3.4 s. Tab list, sidebar, worn, held and pet come
   before that and only once: keep the last one and use it again when `PROFILE_ID` comes; start with `null`, not with an empty map. What a menu left open to doubt lives in `Kept`. `ProfileOrderTest` in `bench` plays both orders.
 
+- **From his play on alpha 48 (2026-12-31):** ask the experimental `Mobs.leftOver(mob)` before calling a mob new: a name tag outlives its body by a second. The sidebar lags up to 4 s: nothing is "not counted"
+  before 6 s. A suggested place stays unless another is less than half as far. Luck-driven coins per hour show after 10 minutes, before that the coins.
+  A card on the purse says "Purse", never "Coins" or "Session": players read those as profit. Coins that turn into items are no loss (`CoinTracker` keeps `net` and `bought` apart).
+  A sack message is a sum of gains and crafts: read sack loot through `SackGains`. Slayer sums saved before 2026-12-31 still hold crafted Viscera.
+- **Advice to make something for the Auction House (#1772, 2027-01-01):** our prices hold offers, never sales. Count first that it sells
+  ([how](docs/mining.md#what-a-free-forge-slot-could-earn); never keep sellers' names) and value it at the lowest of `lowestBin` and both `averageBin`.
+- **Short numbers (2027-01-01):** write them with `api.text.ShortNumber`. `RoundNumbersTest` in `bench` fails on a form of your own that says "1000k" for a million.
+- **Hypixel's other games (#1767, 2026-12-31):** outside SkyBlock whatever `ServerArt` recognises is the game's to draw (Ravengard's whole HUD is text in its own font). Anything new that restyles
+  server text or a HUD picture asks `ServerArt` first; `StyledText.plain` loses the font. Our font has its own GUI shader (`OwnTextPipeline`). Not seen live yet: Ravengard with this fix, its boss bars.
+
 - **Item protection asks rarely (Marc, 2026-12-29):** SkyBlock asks twice before a drop itself, so we ask only about locked items ([why](docs/prices.md)). A guard on `ItemGuard` asks
   only about what the player would really regret, never because it is rare or dear, and never before an item is used, crafted, salvaged or traded (Marc, 2026-12-30: "It even asks me before I drink a god potion"): the short list is in prices.md. A yes holds (3 s for a drop, 60 s for a sale or salvage). Fresh dungeon drops carry a reforge and enchantments up to V: that is no upgrade.
 
@@ -428,6 +438,8 @@ Read the last one before picking up anything the other side started.
 - **Slayer kills (Marc, 2026-12-30):** a small card after every kill with quest time, boss time and both bests, and kills per boss and tier beside Maddox's menu
   ([how](docs/combat-fishing.md#fight-timer-and-records-416-combatslayer_best)). `SlayerKills` counts always, also paused: ask it, never the profit tracker. A result the player waited for uses the
   experimental `Alerts.toast(itemId, title, text, best, seconds)`. A card with five columns beside a menu has room only for pictures as labels.
+
+- **SkyBlock XP from food (2026-12-31):** the task page ranks the Consumables seen on this visit ([how](docs/everyday.md#skyblock-xp-left-everydaylevel_tasks)); not proven: the next page and a partly eaten food. `LevelTasksPatterns` is in `api.skyblock`.
 
 - **Collection log counts right (Marc, 2026-12-30, #1692):** `slayer.boss` and `slayer.boss_slain` name the quest with its tier ("Revenant Horror V"): never match the bare name, and write tests with the tier.
   A new slot in the catalogue takes over what Discovered holds by itself; shards with a drop rate have slots ([how](docs/collection-log.md#where-drops-come-from)).

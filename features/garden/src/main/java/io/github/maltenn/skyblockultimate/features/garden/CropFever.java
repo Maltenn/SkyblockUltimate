@@ -225,7 +225,8 @@ public final class CropFever implements Feature {
         update(UNPRICED, unpriced, !session.missing.isEmpty());
         var shares = session.ledger.shares(now);
         update(CROPS, crops, shares.stream().map(CropFever::share).collect(Collectors.joining(" · ")));
-        long rate = now <= session.since ? 0 : Math.round(session.coins * 3600000.0 / (now - session.since));
+        // One rare drop in the first minutes would be shown as dozens an hour.
+        long rate = now - session.since < ENOUGH ? 0 : Math.round(session.coins * 3600000.0 / (now - session.since));
         update(PANEL, panel, running || now < visibleUntil || settings.get(ALWAYS)
                 ? new Panel(running ? left : -1, session.ledger.duration() / 1000, n, outside, session.ledger.during(),
                         session.ledger.elapsed(now) / 1000, session.ledger.tiers(), Map.copyOf(session.missing),
@@ -233,6 +234,8 @@ public final class CropFever implements Feature {
                         session.coins == 0 && !session.missing.isEmpty()
                                 && FarmingRate.npcOnly(settings, prices), shares) : null);
     }
+
+    private static final long ENOUGH = 600_000;
 
     private static String share(FeverLedger.Share share) {
         return share.crop() + " x" + share.fevers() + (share.coins() == 0 ? "" : " " + GardenHud.compact(share.coins()));
@@ -259,7 +262,7 @@ public final class CropFever implements Feature {
         }
         if (!p.unvalued) {
             rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
-            rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
+            if (p.rate != 0) rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
         }
         if (p.count > 0) rows.add(Ui.row("Breaks per fever", String.format(Locale.US, "%,d", p.outside / p.count)));
         rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));

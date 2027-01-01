@@ -364,6 +364,17 @@ class MiningDailiesTest {
     }
 
     @Test
+    void whatIsCarriedBeforeTheProfileIdCounts() {
+        island(MINES);
+        values.publish(MiningEvents.EVENT).set("Mithril Gourmand");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, item("MITHRIL_GOURMAND", 5))));
+        chat(SECOND);
+        var full = listen("don_full");
+        chat("[NPC] Don Expresso: I DON'T FEEL SO GOOD...");
+        assertEquals(List.of(Map.of("carried", 5L)), full);
+    }
+
+    @Test
     void gourmand() {
         island(MINES);
         var event = values.publish(MiningEvents.EVENT);
