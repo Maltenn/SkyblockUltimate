@@ -10,8 +10,8 @@ step	Dungeon Hub	Open the Salvage Items menu	You don't have to salvage anything	
 step	Menus	Open any Mining or other sack	Open your Sack of Sacks, or any single sack	menu.sack
 step	Menus	Type /effects		menu.effects
 step	Menus	Open the Crafting Table and Quick Craft	SkyBlock Menu > Crafting Table, then the quick crafting page inside it	menu.craft_item menu.quick_crafting
-step	Menus	Type /cf		menu.chocolate_factory
-step	Menus	Type /cf with an upgrade left to buy	Type /cf with an upgrade still to buy. "Minions" looks wrong, but opening the Chocolate Factory ticks it	menu.enchanted_clock.activity lore.chocolate_factory.place lore.chocolate_factory.next_rate lore.chocolate_factory.prestige_needs
+step	Menus	Type /cf		menu.chocolate_factory menu.enchanted_clock.activity
+maybe	Menus	Type /cf with an upgrade left to buy	Before your highest prestige, with a rabbit or the Coach still to upgrade	lore.chocolate_factory.place lore.chocolate_factory.next_rate lore.chocolate_factory.prestige_needs
 step	Menus	Open Collections, then Rift Collections	Any menu with "Rift" in its title works: Collections > Rift Collections	menu.protection_excluded
 step	Menus	Bazaar: open a category, then a group	Open the Bazaar, pick a category, then a group of items	menu.bazaar.section
 step	Menus	Search the Auctions Browser	In the Auctions Browser, search for anything	menu.quicknav.auction_search
@@ -20,9 +20,9 @@ step	Menus	/ah: Manage Auctions, Your Bids, an item	In the Auction House open Ma
 step	Menus	Type /viewstash	Only opens while something is in your stash	menu.stash
 step	Menus	Type /hotm		menu.heart_of_the_mountain
 step	Menus	/desk: Crop Milestones and Toolkit	/desk > Garden Milestones > Crop Milestones. Then /desk > Farming Toolkit	menu.crop_milestones menu.garden.toolkit
-step	Menus	/chapters: an island, then a chapter	Type /chapters, pick an island, then a chapter. We have never seen that last page, so "Chapter I" may not tick	menu.world.chapters menu.world.chapter
+step	Menus	/chapters: an island, then a chapter	Type /chapters, pick an island, then a chapter. We have never seen that last page, so it may not tick	menu.world.chapters menu.world.chapter
 step	Menus	/quests, then Completed Quests	Type /quests, then click Completed Quests	menu.world.quest_log menu.world.quests_completed
-step	Menus	SkyBlock Leveling: open Defeat Slayers	SkyBlock Menu > your SkyBlock Level > Ways to Level Up > Slaying Tasks > Defeat Slayers. For the second line, open a page of one-time tasks you haven't finished, such as Miscellaneous > Abiphone Contacts	menu.xp_task lore.progress.task_open
+step	Menus	SkyBlock Leveling: open Defeat Slayers	SkyBlock Menu > your SkyBlock Level > Ways to Level Up > Slaying Tasks > Defeat Slayers. Then open a page of one-time tasks you haven't finished, such as Miscellaneous > Abiphone Contacts	menu.xp_task lore.progress.task_open
 maybe	Menus	Boss Collections, one boss never killed	Collections > Boss Collections. Skip it if you have killed every boss	lore.progress.boss_none
 step	Menus	Type /pets, then Exp Sharing	/pets > Exp Sharing	menu.exp_sharing
 step	Your island	Open the Experimentation Table	Open the table on your island	menu.experiment.table
@@ -96,7 +96,7 @@ step	Crystal Hollows	Give Professor Robot an automaton part	Give Professor Robot
 step	Crystal Hollows	Get any crystal		chat.mining.crystal_found_header chat.mining.crystal_found_name chat.mining.crystal_explore
 step	Crystal Hollows	Place a crystal in the Nucleus		chat.mining.crystal_placed
 step	Crystal Hollows	Finish a Nucleus run, all five crystals	Finish a Nucleus run with all five crystals	chat.mining.nucleus_bundle chat.mining.nucleus_vault
-step	Glacite Tunnels	Enter a Mineshaft, corpse widget on	Enter a Glacite Mineshaft. For the second, turn on the Frozen Corpses widget in /tab	sidebar.mineshaft_layout tab.mining.corpse_status
+step	Glacite Tunnels	Enter a Mineshaft, corpse widget on	Turn on the Frozen Corpses widget in /tab, then enter a Glacite Mineshaft	sidebar.mineshaft_layout tab.mining.corpse_status
 step	Glacite Tunnels	Loot a corpse in a Mineshaft		chat.mining.corpse_loot chat.mining.corpse_end chat.mining.corpse_reward
 maybe	Glacite Tunnels	Keep a corpse key by luck	Luck only: open key corpses with the Resourceful perk	chat.mining.corpse_key_saved
 step	Dungeon Hub	Open a finished run at Croesus	Open a finished run at Croesus. Any floor works	menu.dungeon_rewards
@@ -106,7 +106,7 @@ step	Dungeons	Start any dungeon run	Get ready at Mort so that the countdown begi
 step	Dungeons	Beat any floor boss	Beat any floor boss. Floor 1 is enough	chat.dungeon.boss_death chat.channel.speaker
 step	Dungeons	Finish a run and see the Team Score		chat.dungeon.team_score
 step	Dungeons	Three Weirdos: solve it, fail one puzzle	Solve the Three Weirdos puzzle. The fail line needs a wrong chest, or any failed puzzle	chat.dungeon.weirdos.solved chat.dungeon.weirdos.failed chat.dungeon.weirdos.npc
-step	Dungeons	Floor 7: open the "starts with" terminal	Open that terminal in phase 3 of Floor 7	menu.terminal_starts_with
+step	Dungeons	Floor 7: open the "starts with" terminal	It is a terminal in phase 3 of Floor 7	menu.terminal_starts_with
 step	Dungeon Hub	Start one of the races	Start one of the races in the Dungeon Hub	actionbar.race
 step	Crimson Isle	Vesuvius: open an unopened Kuudra run	Talk to Vesuvius on the Crimson Isle with an unopened Kuudra run, then open the run	menu.vesuvius menu.kuudra_rewards
 step	Kuudra	Open the perk shop during a fight	Open the perk shop during a Kuudra fight	menu.combat.kuudra_perks.title
