@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -99,6 +100,9 @@ public final class GeorgeSale implements Feature {
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.on(InventorySnapshot.class, snapshot -> inventory = pets(snapshot));
+        context.on(ProfileChanged.class, change -> {
+            if (change.previous().isPresent()) inventory = List.of();
+        });
         new TamingCap(context, () -> inventory);
         context.on(MenuChanged.class, change -> {
             if (change.menu().filter(GeorgeOffer::matches).isEmpty()) close();
