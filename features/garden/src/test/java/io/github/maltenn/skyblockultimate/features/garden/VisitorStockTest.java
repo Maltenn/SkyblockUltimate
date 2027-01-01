@@ -112,6 +112,52 @@ class VisitorStockTest {
         assertTrue(values.get(CRAFT_COST).isEmpty());
     }
 
+    private void collection(String label) {
+        game.menuInTwoParts(2, "Farming Collections", List.of(new SlotItem(10, "minecraft:wheat", "WHEAT", 1,
+                GameText.of(label), List.of())));
+    }
+
+    @Test void stockReadsItsOwnUnlocksAcrossWarpsAndProfiles() {
+        game.kernel().settings().set(Setting.toggle("garden.visitor_value.enabled", true), false);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("garden.visitor_craftable"), events::add);
+        game.prices().name("ENCHANTED_HAY_BALE", "Enchanted Hay Bale")
+                .bazaar("ENCHANTED_HAY_BALE", 30000, 25000).bazaar("WHEAT", 1, 1);
+        String apple = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1A", "garden", "Apple", apple);
+        tab("Sam");
+        open();
+        wheat(716799);
+        assertEquals("WHEAT x1", values.get(RAW).orElseThrow());
+        collection("Wheat VIII");
+        assertTrue(values.get(RAW).isEmpty());
+        assertTrue(values.get(CRAFT_COST).isEmpty());
+        wheat(716800);
+        assertEquals(0L, values.get(CRAFTABLE).orElseThrow());
+        open();
+        assertTrue(panel().contains("Needs Wheat XI"), panel());
+        assertFalse(panel().contains("You can craft it"));
+        assertFalse(values.get(CARD).orElseThrow().toString().contains("Needs"));
+        game.warp("mini2B", "hub", "Apple", apple);
+        assertEquals(0L, values.get(CRAFTABLE).orElseThrow());
+        game.warp("mini3C", "garden", "Pear", "00000000-0000-0000-0000-000000000002");
+        tab("Sam");
+        open();
+        wheat(716801);
+        assertEquals(1L, values.get(CRAFTABLE).orElseThrow());
+        game.warp("mini4D", "garden", "Apple", apple);
+        tab("Sam");
+        open();
+        wheat(716802);
+        assertEquals(0L, values.get(CRAFTABLE).orElseThrow());
+        collection("Wheat IX");
+        assertTrue(events.isEmpty());
+        collection("Wheat XI");
+        assertEquals(1L, values.get(CRAFTABLE).orElseThrow());
+        collection("Wheat XII");
+        assertEquals(List.of(Map.of("name", "Sam")), events);
+    }
+
     @Test void stockAndSettingsFollowLiveInputs() {
         var settings = game.kernel().settings();
         inventory(2);

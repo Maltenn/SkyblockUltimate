@@ -8900,6 +8900,7 @@
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
+            "After reading collections, locked crafts show Needs",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Do mayors appear with Offers Accepted in the Logbook?",

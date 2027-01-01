@@ -1714,7 +1714,18 @@ Wheat you need another 160 Wheat for one Enchanted Hay Bale. The blue chip gives
 the output needed and total ingredient units to buy. **Missing for crafting** combines those
 purchases with items cheaper to buy directly. Use it as an alternative to the finished
 shopping list. Savings compare known out-of-pocket costs only. The bundled NEU
-catalogue works without REI or JEI. Plans do not check collection unlocks.
+catalogue works without REI or JEI.
+
+Visitor stock and **Farm it yourself** check this profile's collection and Slayer
+requirements at every crafting step, even with the recipe book off. A collection
+tier or its co-op amount is enough. A complete category page counts a missing
+collection as unstarted. Unread requirements leave plans unchanged.
+
+If a recipe is locked, the offer shows a hint such as **Needs Wheat XI**.
+Buy the finished item or just the locked part of an open recipe. Parts you
+already own still count. On Ironman, Stranded and Bingo, a blocked craft
+has no ingredient list or cost and leaves its crops for the next visitor.
+Farming time requires an open route all the way down to crops.
 
 ### Settings
 

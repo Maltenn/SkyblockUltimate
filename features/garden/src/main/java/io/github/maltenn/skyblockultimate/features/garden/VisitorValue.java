@@ -16,6 +16,8 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -75,6 +77,7 @@ public final class VisitorValue implements Feature {
     @Override
     public void activate(FeatureContext context) {
         GardenReadings.VISITORS.join(context);
+        ProgressReading.READING.join(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
@@ -91,11 +94,15 @@ public final class VisitorValue implements Feature {
         MenuPanels.Provider provider = contents -> contents.menu().equals(menu) ? panel : Element.EMPTY;
         registration = panels.add(context.featureId(), provider);
         context.own(() -> registration.close());
-        context.on(PricesUpdated.class, event -> {
+        Runnable redraw = () -> {
             registration.close();
             registration = panels.add(context.featureId(), provider);
             refresh();
-        });
+        };
+        context.on(PricesUpdated.class, event -> redraw.run());
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> {
+            if (current.isPresent()) redraw.run();
+        }));
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, open) ->
                 tint.isPresent() && settings.get(HIGHLIGHT) && menu.filter(open::equals).isPresent()
                         && VisitorOffer.ACCEPT.compiled().matcher(name).matches()
@@ -181,7 +188,8 @@ public final class VisitorValue implements Feature {
             if (id.isEmpty()) return OptionalLong.empty();
             items.add(Map.entry(id.get(), item.count()));
         }
-        return FarmTime.seconds(items, recipes, CropMilestones.read(milestones).rates());
+        var available = new VisitorRecipes(recipes, values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE));
+        return FarmTime.seconds(items, available, CropMilestones.read(milestones).rates());
     }
 
     private static void publish(ValuePublisher<Double> publisher, OptionalDouble amount) {

@@ -27,9 +27,9 @@ class VisitorStockCardTest {
 
     @Test void craftChipsAndNoZeroOrUnknownTotals() {
         var now = flour.planned(new io.github.maltenn.skyblockultimate.api.item.RecipePlan(
-                Map.of("recipe", 16L), Map.of(), Map.of(), 3200, 0));
+                Map.of("recipe", 16L), Map.of(), Map.of(), 3200, 0), "");
         var later = flour.planned(new io.github.maltenn.skyblockultimate.api.item.RecipePlan(
-                Map.of("recipe", 16L), Map.of("WHEAT", 2L), Map.of(), -1, 20));
+                Map.of("recipe", 16L), Map.of("WHEAT", 2L), Map.of(), -1, 20), "");
         var ready = VisitorStockCard.panel(new Visitor("Sam", List.of(now), false, false), 1).toString();
         assertTrue(ready.contains(Ui.chip("You can craft it", Tone.SUCCESS).toString()));
         assertTrue(ready.contains("Craft saves"));
