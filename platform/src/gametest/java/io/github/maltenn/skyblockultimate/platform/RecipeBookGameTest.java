@@ -98,6 +98,9 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
 
     private void museumRecipe() {
         var chest = context.computeOnClient(c -> c.player.containerMenu);
+        // Command buttons stay quiet in creative mode, which the test world is in.
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        context.runOnClient(c -> c.player.getAbilities().instabuild = false);
         var fixture = context.computeOnClient(c -> MuseumFixture.install(mod.services().menuPanels(),
                 mod.kernel().services().get(Prices.class)));
         try {
@@ -116,12 +119,14 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.getInput().setCursorPos(point[0], point[1]);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(6);
+            for (int i = 0; i < 40 && context.computeOnClient(c -> !(c.gui.screen() instanceof ClientMenuScreen)); i++)
+                context.waitTick();
             check.accept("unpriced Museum row opens the recipe book", context.computeOnClient(c ->
                     c.gui.screen() instanceof ClientMenuScreen && !chest.getSlot(13).getItem().isEmpty()));
         } finally {
             context.runOnClient(c -> {
                 fixture.close();
+                c.player.getAbilities().instabuild = creative;
                 if (c.gui.screen() instanceof ClientMenuScreen book) book.onClose();
             });
         }
