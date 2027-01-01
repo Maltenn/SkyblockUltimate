@@ -553,7 +553,10 @@ F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
   [tag](combat-fishing.md#player-tags-combatplayer_tags) in front, and a shorter `2 runs · last F7 S+` stands behind the line when someone joins through the Party Finder.
   Facts only, no rating. `/sbu runs forget` clears the names of this profile, on the disk and in the backup at once, and keeps the runs; the switch off stops noting them.
   The names are in your local save alone: not a setting, so no pack, share code or diagnostics report has them. Streamer mode hides them and your tags there.
-  Whoever left before the end is missing, and Kuudra runs are not counted. A renamed player is a new one.
+  Kuudra finishes count too. A hover can show both histories. The join line favors the activity being played and falls back to
+  the other one when that is all you know. In `3 Kuudra · last T5 2:41`, three counts all tiers and T5 describes only the last finish.
+  A renamed player is a new one. Turning off Dungeon run history hides both histories and stops collecting names. Turning off
+  Kuudra run history stops new Kuudra entries and leaves the dungeon log working.
 - **No chest profit.** Croesus names a run by floor and age only and the end-room chest does not say that you bought it, so matching
   coins to a run would be a guess.
 
@@ -3531,6 +3534,14 @@ A same-tick, same-tier Kuudra splits result supplies time and lag. With Kuudra s
 measures both itself from Elle's line and fires `kuudra.run_done` (`phase_bests` 0, `best` from the history).
 Joining late still counts. A dash means unknown and those measurements stay out of the statistics.
 Results wait in memory until the profile ID arrives.
+
+With [Played before](#run-history-dungeonsrun_log-1457) on, the Hollow (live mode `kuudra`) requests the official party roster
+on entry and at the start. At `KUUDRA DOWN!` a party UUID must resolve to a name and that name must still point to the same UUID
+in the current listed players. This excludes unlisted players, unrelated tab entries and NPCs. We skip self and keep at most
+three others. Missing party data, an unknown local name or an ambiguous group leaves the run anonymous. A departure after the
+line cannot change that snapshot. An untimed finish still has a tier. Abandoned attempts get no names.
+The local `mates1` through `mates5` labels attach names by finish timestamp to the newest 100 rows of each tier. Older versions
+still read the original rows. A damaged name line cannot change the times or totals. The command stays a single plain line.
 
 After Elle starts a run, another start, a new server, a fresh connection or 30 minutes
 without completion adds one **Not finished** for a known tier. Switching profiles drops

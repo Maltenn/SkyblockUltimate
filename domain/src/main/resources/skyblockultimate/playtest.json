@@ -11380,6 +11380,7 @@
           "title": "Kuudra run",
           "todo": [
             "Add the Kuudra history card in /sbu hud",
+            "Enable Remember who I ran with in Run history",
             "Play a Kuudra run",
             "Hold a pearl, aim at a supply pile with the marker",
             "Throw from three distances",
@@ -11406,7 +11407,8 @@
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
             "Run time is close to Hypixel's own time",
-            "Kuudra history shows the run and the chest value"
+            "Kuudra history shows the run and the chest value",
+            "Check the last tier when a teammate rejoins via finder"
           ],
           "features": [
             "kuudra-supplies",
@@ -11426,7 +11428,8 @@
             "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits",
-            "dungeons.kuudra_records"
+            "dungeons.kuudra_records",
+            "dungeons.run_log"
           ],
           "optional": true
         },

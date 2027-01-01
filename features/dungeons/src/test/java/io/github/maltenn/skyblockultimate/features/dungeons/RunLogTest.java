@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.features.dungeons.RunLogBook.Run;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
@@ -20,13 +21,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RunLogTest {
     private static final String LOST = "Team Score: 180 (B)", WON = "Team Score: 305 (S+)", END = " ☠ Defeated Necron in 6m 0s";
+    @TempDir Path folder;
     private ReplayHarness game;
     private long now = 1_800_000_000_000L;
 
     @BeforeEach
-    void start(@TempDir Path folder) {
+    void start() {
         var module = new GeneratedModule().modules().getFirst();
-        var features = module.features().stream().filter(f -> Set.of("dungeons.run_log", "dungeons.stats", "dungeons.secrets")
+        var features = module.features().stream().filter(f -> Set.of("dungeons.run_log", "dungeons.stats", "dungeons.secrets", "dungeons.kuudra_records")
                 .contains(f.id().value())).toList();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), features));
@@ -248,6 +250,212 @@ class RunLogTest {
         assertEquals(List.of("Alex", "Sam_1"), RunLogBook.read(old + " Alex,Sam_1").newest().mates());
         assertEquals(old + " Alex,Sam_1", RunLogBook.read(old + " Alex,Sam_1").encode());
         for (String damage : List.of(" ", " a,", " a,b,c,d,e", " no-name", " Alex Sam")) assertTrue(RunLogBook.read(old + damage).empty(), damage);
+    }
+
+    private static final class Party implements io.github.maltenn.skyblockultimate.api.skyblock.Party {
+        private final Map<String, String> online = new HashMap<>();
+        private String self = "Me";
+        private String unlisted = "";
+        private int requests;
+
+        @Override public Optional<String> localName() { return Optional.ofNullable(self); }
+        @Override public boolean available() { return true; }
+        @Override public boolean refresh() { requests++; return true; }
+        @Override public Optional<String> name(String uuid) { return Optional.ofNullable(online.get(uuid)); }
+        @Override public Optional<String> uuid(String name) {
+            if (name.equals(unlisted)) return Optional.empty();
+            return online.keySet().stream().filter(id -> name.equals(online.get(id))).findFirst();
+        }
+        @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> position(String uuid) { return Optional.empty(); }
+    }
+
+    private Party hollow(boolean known, String... others) {
+        var party = new Party();
+        game.services().setParty(party);
+        game.forgetProfiles(true);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "kuudra", null));
+        if (known) profile(1);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T5)"))));
+        game.ticks(2);
+        var members = new ArrayList<Facts.PartyInfo.Member>();
+        members.add(new Facts.PartyInfo.Member(new UUID(0, 0).toString(), "LEADER", true));
+        party.online.put(new UUID(0, 0).toString(), "Me");
+        party.online.put(new UUID(0, 99).toString(), "NPC");
+        for (String name : others) {
+            String id = new UUID(0, members.size()).toString();
+            party.online.put(id, name);
+            members.add(new Facts.PartyInfo.Member(id, "MEMBER", false));
+        }
+        game.accept(new Facts.PartyInfo(true, members));
+        return party;
+    }
+
+    private void down() {
+        now += 161000;
+        chat("KUUDRA DOWN!");
+        game.ticks(2);
+    }
+
+    private String kuudra(String name) {
+        return game.services().chatFilter().decide("Party Finder > " + name + " joined the group! (Combat Level 30)")
+                .inserts().stream().flatMap(i -> i.spans().stream()).map(s -> s.text()).reduce("", String::concat);
+    }
+
+    @Test void namesAtDownAndBothFinders() {
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)", "[90] Jo (Mage XL)");
+        run("F7", WON);
+        var party = hollow(true, "Alex", "Sam", "Max");
+        chat(KuudraCues.START.examples().getFirst());
+        assertTrue(party.requests > 0);
+        now += 161000;
+        chat("KUUDRA DOWN!");
+        party.online.clear();
+        chat("KUUDRA DOWN!");
+        game.ticks(2);
+        String text = " · 1 Kuudra · last T5 2:41";
+        for (String name : List.of("Alex", "Sam", "Max")) assertEquals(text, kuudra(name));
+        assertEquals("", joined("Me"));
+        assertEquals("", joined("NPC"));
+        assertEquals(text, joined("Sam"));
+        assertEquals(" · 1 run · last F7 S+", joined("alex"));
+        assertEquals(joined("Alex"), kuudra("Jo"));
+        var values = game.kernel().services().get(Values.class);
+        assertEquals("1 run together · last F7 S+" + text, PlayedBefore.known(values, "Alex"));
+        assertFalse(PlayedBefore.ACTIVE.running(values).orElseThrow().toString().contains("Alex"));
+        assertFalse(totals("kuudra").contains("Alex"));
+        var stream = values.publish(io.github.maltenn.skyblockultimate.api.text.DisplayMasks.STREAMER);
+        stream.set(true);
+        assertEquals("", kuudra("Alex"));
+        assertEquals("", PlayedBefore.known(values, "Alex"));
+        stream.close();
+        game.kernel().services().get(Settings.class).set(RunLog.TOGETHER, false);
+        assertEquals("", kuudra("Alex"));
+        assertEquals("", PlayedBefore.known(values, "Alex"));
+        game.kernel().services().get(Settings.class).set(RunLog.TOGETHER, true);
+        assertEquals(text, kuudra("Alex"));
+    }
+
+    @Test void onlyProvenNamesAtTheEnd() {
+        var party = hollow(true, "Alex", "Sam", "Lee");
+        party.unlisted = "Lee";
+        party.online.values().remove("Sam");
+        down();
+        assertEquals(" · 1 Kuudra · last T5", joined("Alex"));
+        assertEquals("", joined("Sam"));
+        assertEquals("", joined("Lee"));
+        party.self = null;
+        down();
+        party.self = "Me";
+        game.accept(new Facts.PartyInfo(false, List.of()));
+        down();
+        assertEquals(" · 1 Kuudra · last T5", joined("Alex"));
+    }
+
+    @Test void lateIdWarpForgetAndRestart() throws Exception {
+        hollow(false, "Alex");
+        down();
+        profile(1);
+        game.warp("mini3", "hub", "Banana", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        assertEquals(" · 1 Kuudra · last T5", joined("Alex"));
+        profile(2);
+        assertEquals("", joined("Alex"));
+        profile(1);
+        assertEquals(" · 1 Kuudra · last T5", joined("Alex"));
+        assertTrue(totals("runs forget").contains("forgotten"));
+        assertEquals("", joined("Alex"));
+        try (var files = Files.walk(folder)) {
+            var saved = files.filter(Files::isRegularFile).toList();
+            assertTrue(saved.size() >= 2);
+            for (var path : saved) assertFalse(Files.readString(path).contains("Alex"), path.toString());
+        }
+        start();
+        hollow(true);
+        assertEquals("", joined("Alex"));
+        assertEquals(1L, game.session().values().get(KuudraRecords.RUNS).orElseThrow());
+    }
+
+    @Test void bothFeaturesAndPermissionMustBeOn() {
+        hollow(true, "Alex");
+        var settings = game.kernel().services().get(Settings.class);
+        for (var setting : List.of(RunLog.TOGETHER, Setting.toggle("dungeons.run_log.enabled", true),
+                Setting.toggle("dungeons.kuudra_records.enabled", true))) {
+            settings.set(setting, false);
+            game.kernel().features().refresh();
+            game.ticks(2);
+            down();
+            settings.set(setting, true);
+            game.kernel().features().refresh();
+            game.ticks(2);
+            assertEquals("", kuudra("Alex"));
+        }
+        down();
+        assertEquals(" · 1 Kuudra · last T5", kuudra("Alex"));
+        assertEquals(3L, game.session().values().get(KuudraRecords.RUNS).orElseThrow());
+    }
+
+    @Test void forgettingBetweenDownAndTimingDoesNotRestoreNames() {
+        hollow(true, "Alex");
+        chat("KUUDRA DOWN!");
+        assertTrue(totals("runs forget").contains("forgotten"));
+        game.ticks(2);
+        assertEquals("", joined("Alex"));
+        assertEquals(1L, game.session().values().get(KuudraRecords.RUNS).orElseThrow());
+    }
+
+    @Test void dungeonStillWorksWithKuudraOff() {
+        game.kernel().services().get(Settings.class).set(Setting.toggle("dungeons.kuudra_records.enabled", true), false);
+        game.kernel().features().refresh();
+        team("[200] Me (Mage XL)", "[88] Alex (Archer XX)");
+        run("F7", WON);
+        assertEquals(" · 1 run · last F7 S+", joined("Alex"));
+        assertEquals(joined("Alex"), kuudra("Alex"));
+    }
+
+    @Test void oldReadersAndDamagedNames() {
+        hollow(true, "Alex");
+        down();
+        var tracker = game.services().trackers().tracker(Id.of("dungeons.kuudra_records"));
+        String original = "1 1 0 0 0 -1 -1 -1 0\n" + now + " -1 -1";
+        assertEquals(original, tracker.label("T5").orElseThrow(), "exact old header and three-field row");
+        assertEquals(now + " Alex", tracker.label("mates5").orElseThrow());
+        var mates = new KuudraMates();
+        tracker.removeLabel("mates5");
+        mates.load(tracker);
+        assertEquals("", mates.summary("Alex"));
+        tracker.setLabel("mates5", now + " Alex,no-name\n3 Sam\ninvalid");
+        mates = new KuudraMates();
+        mates.load(tracker);
+        assertEquals("", mates.summary("Alex"));
+        assertEquals("", mates.summary("Sam"));
+        tracker.setLabel("T5", original + " 100");
+        tracker.setLabel("mates5", now + " Alex");
+        mates = new KuudraMates();
+        mates.load(tracker);
+        assertEquals("1 Kuudra · last T5", mates.summary("Alex"));
+        assertEquals(100L, KuudraRecordBook.read(5, tracker.label("T5").orElseThrow()).newest(1).getFirst().coins());
+    }
+
+    @Test void mixedTiersAndRoomLimit() {
+        var mates = new KuudraMates();
+        for (int i = 1; i <= 100; i++)
+            mates.add(new KuudraRecordRun(i, 2, 1000, 0, null), List.of("Sam"));
+        mates.add(new KuudraRecordRun(101, 5, 12345L * 60000, 0, null), List.of("Sam"));
+        assertEquals("101 Kuudra · last T5 12345:00", mates.summary("sam"));
+        assertEquals(PlayedBefore.ROOM, mates.summary("Sam").length());
+        mates.add(new KuudraRecordRun(102, 5, Long.MAX_VALUE, 0, null), List.of("Sam"));
+        assertEquals("102 Kuudra · last T5", mates.summary("Sam"));
+        mates.add(new KuudraRecordRun(103, 2, -1, -1, null), List.of());
+        assertEquals("101 Kuudra · last T5", mates.summary("Sam"));
+    }
+
+    @Test void abandonedAttemptNeverCounts() {
+        hollow(true, "Alex");
+        chat(KuudraCues.START.examples().getFirst());
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "crimson_isle", null));
+        down();
+        assertEquals("", joined("Alex"));
     }
 
     private static Run at(long minute, String floor) {

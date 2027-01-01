@@ -6,6 +6,7 @@ import java.util.stream.LongStream;
 
 /** One tier. The header carries lifetime totals independently of the bounded detail rows. */
 final class KuudraRecordBook {
+    static final int KEPT = 100;
     private final int tier;
     private final List<KuudraRecordRun> recent = new ArrayList<>();
     private long runs, timed, total, unfinished, best = -1, bestDate = -1;
@@ -36,7 +37,7 @@ final class KuudraRecordBook {
     }
 
     private void trim(ZoneId zone) {
-        while (recent.size() > 100) {
+        while (recent.size() > KEPT) {
             long end = recent.removeLast().end();
             if (overflowDate < 0 || !day(end, zone).equals(day(overflowDate, zone))) overflow = 0;
             overflowDate = end;
@@ -126,7 +127,7 @@ final class KuudraRecordBook {
         } catch (NumberFormatException invalid) {
             return new KuudraRecordBook(tier);
         }
-        while (lines.hasNext() && book.recent.size() < Math.min(100, book.runs)) {
+        while (lines.hasNext() && book.recent.size() < Math.min(KEPT, book.runs)) {
             String[] row = lines.next().split(" ");
             if (row.length != 3 && row.length != 4) continue;
             try {

@@ -123,7 +123,10 @@ public final class KuudraRecords implements Feature {
         context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
             if (island.map(Islands::id).filter("kuudras_hollow"::equals).isEmpty()) leave();
-            else refresh();
+            else {
+                requestParty();
+                refresh();
+            }
         }));
         for (var setting : List.of(HUD, ON_ISLE, CHEST, RESULT_SECONDS))
             context.own(settings.onChange(setting, v -> {
@@ -131,6 +134,7 @@ public final class KuudraRecords implements Feature {
                 refresh();
             }));
         load(values.get(SkyblockValues.PROFILE_ID).orElse(null));
+        context.scheduler().after(1, this::requestParty);
     }
 
     private <T> Consumer<T> publisher(ValueKey<T> key) {
@@ -214,9 +218,19 @@ public final class KuudraRecords implements Feature {
         }
     }
 
+    private boolean hollow() {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("kuudras_hollow"::equals).isPresent();
+    }
+
+    private void requestParty() {
+        if (hollow() && settings.get(RunLog.TOGETHER) && PlayedBefore.ACTIVE.running(values).isPresent())
+            context.service(Party.class).refresh();
+    }
+
     private void start() {
         if (isle()) return;
         leave();
+        requestParty();
         started = clock.millis();
         ticks.since(started, started);
         readTier();
@@ -250,6 +264,8 @@ public final class KuudraRecords implements Feature {
             return;
         }
         lastDown = now;
+        if (hollow()) PlayedBefore.ACTIVE.running(values).ifPresent(before ->
+                before.snapshot(now, context.service(Party.class), context.service(SkyblockState.class)));
         chestTier = settings.get(CHEST) ? tier : 0;
         reading = false;
         pending = new KuudraRecordRun(now, tier, millis, lag, null);
@@ -274,6 +290,7 @@ public final class KuudraRecords implements Feature {
         result = run.end();
         selected = tier;
         book(tier).add(run, zone);
+        PlayedBefore.ACTIVE.running(values).ifPresent(before -> before.finished(run));
         save(tier);
         refresh();
         var stats = book(tier).stats(clock.millis(), zone);
