@@ -532,14 +532,14 @@
           "optional": true,
           "todo": [
             "Open /skills, /wardrobe, /pets, /accessories",
-            "Open a category in /collection and an unfinished collection",
+            "Open a category in /collection, then an open collection",
             "Run /sbu pv and open each tab",
             "Switch profile, play a minute, run /sbu pv",
             "Pick the first profile in the Profiles tab"
           ],
           "judge": [
             "Levels match Your Skills and the tab list",
-            "Collections shows maxed counts, closest tiers, amounts left and known rewards",
+            "Collections: maxed counts, closest tiers, what is left",
             "Each section shows when it was seen",
             "No empty sections or 0 rows",
             "Items, pets and your head show their own look",
@@ -3211,7 +3211,7 @@
             "Hold Shift over a pet Kat can upgrade",
             "Hover a level 100 pet with a growth boost or Exp Share",
             "Start /sbu record, carry two such pets to Kat, open her menu",
-            "Hover a row with materials, click it, check the shopping list, then click again",
+            "Hover a row, click it, check Shopping list, click again",
             "Put one in, read her price, take it back",
             "If a pet finishes there: answer her call, pick it up"
           ],
@@ -3219,7 +3219,7 @@
             "Coins, items and time match what Kat asks",
             "Level after the upgrade is right, if you go through with it",
             "The list beside Kat has the pets you carry",
-            "The check mark and materials come and go together. Sacks count once and no pet is listed",
+            "✓ and materials come and go together, without the pet",
             "Her call in a run is on the card after it, Kat is done",
             "Useless items have a note, and a ! on the pet you have out",
             "Note anything Kat takes that the tooltip leaves out"
