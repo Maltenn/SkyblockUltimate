@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -13,13 +14,15 @@ import java.util.stream.Collectors;
 /** Session offers, allocated afresh in the last known queue order on each input change. */
 final class VisitorStockBook {
     record Row(String name, long need, long have, String flag, String shared, double cost,
-               boolean trusted, RecipePlan plan) {
+               boolean trusted, RecipePlan plan, String requirement) {
         Row(String name, long need, long have, String flag, String shared, double cost) {
-            this(name, need, have, flag, shared, cost, true, null);
+            this(name, need, have, flag, shared, cost, true, null, "");
         }
 
         boolean crafting() { return plan != null && !plan.crafts().isEmpty(); }
-        Row planned(RecipePlan value) { return new Row(name, need, have, flag, shared, cost, trusted, value); }
+        Row planned(RecipePlan value, String reason) {
+            return new Row(name, need, have, flag, shared, cost, trusted, value, reason);
+        }
         long missing() { return Math.max(0, need - have); }
     }
     record Visitor(String name, List<Row> rows, boolean stale, boolean skipped) {
@@ -184,7 +187,7 @@ final class VisitorStockBook {
             long left = Math.max(0, have - reserved);
             return new Row(name, requested, left, flag, reserved == 0 ? "" : first,
                     price > 0 ? price * Math.max(0, requested - left) : -1,
-                    flag.isEmpty() || Math.max(0, inventory - reserved) >= Math.min(requested, left), null);
+                    flag.isEmpty() || Math.max(0, inventory - reserved) >= Math.min(requested, left), null, "");
         }
     }
 
@@ -195,6 +198,11 @@ final class VisitorStockBook {
 
     Result calculate(Map<String, Long> inventory, SackStock sacks, Prices prices, boolean order,
                      long now, long hours, String skip, Recipes recipes, int depth) {
+        return calculate(inventory, sacks, prices, order, now, hours, skip, recipes, depth, PlayerProgress.NONE);
+    }
+
+    Result calculate(Map<String, Long> inventory, SackStock sacks, Prices prices, boolean order,
+                     long now, long hours, String skip, Recipes recipes, int depth, PlayerProgress progress) {
         freshUntil = nextHour(sacks, now);
         var excluded = Arrays.stream(skip.split(",")).map(VisitorStockBook::clean)
                 .map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
@@ -267,9 +275,9 @@ final class VisitorStockBook {
             }
             supplies.forEach((key, supply) -> stock.computeIfPresent(key,
                     (ignored, amount) -> Math.max(0, amount - supply.need)));
-            var input = new Inputs(List.copyOf(visitors.values()), stock, recipes.version(), order, depth);
+            var input = new Inputs(List.copyOf(visitors.values()), stock, recipes.version(), order, depth, progress);
             if (!input.equals(cached)) {
-                planned = plan(input, recipes, prices);
+                planned = plan(input, new VisitorRecipes(recipes, progress), prices);
                 cached = input;
             }
             visitors.putAll(planned.visitors);
@@ -278,7 +286,8 @@ final class VisitorStockBook {
         return new Result(Map.copyOf(visitors), shopping, List.copyOf(skipped), List.copyOf(unopened), List.copyOf(alerts), all, raw);
     }
 
-    private record Inputs(List<Visitor> visitors, Map<String, Long> stock, long version, boolean order, int depth) {}
+    private record Inputs(List<Visitor> visitors, Map<String, Long> stock, long version, boolean order, int depth,
+                          PlayerProgress progress) {}
     private record Planned(Map<String, Visitor> visitors, Map<String, Long> raw) {}
     private Inputs cached;
     private Planned planned;
@@ -311,9 +320,17 @@ final class VisitorStockBook {
      * Where nothing can be bought, everything is made from raw items. NPC prices only choose between two ways to the
      * same thing, so that wheat stays wheat and is not taken out of Hay Bales. They are no costs, so the plan has none.
      */
-    private static RecipePlan harvest(Recipes recipes, String key, long count, Map<String, Long> stock, Prices prices, int depth) {
+    private static RecipePlan harvest(VisitorRecipes recipes, String key, long count, Map<String, Long> stock,
+                                      Prices prices, int depth) {
         var plan = RecipePlan.plan(recipes, key, count, stock, id -> id.equals(key) || id.startsWith("ENCHANTED_") ? -1
                 : prices.npcSell(id).orElse(-1), depth);
+        // Two unpriced routes tie. If the first needs an unobtainable part, rank alternatives by
+        // plain crops still to grow. A locked part already in stock still costs zero in RecipePlan.
+        if (!plan.crafts().isEmpty() && !recipes.blocker(plan).isEmpty()) {
+            var other = RecipePlan.plan(recipes, key, count, stock,
+                    id -> !key.equals(id) && FarmTime.isCrop(id) ? 1 : -1, depth);
+            if (!other.crafts().isEmpty() && recipes.blocker(other).isEmpty()) plan = other;
+        }
         return new RecipePlan(plan.crafts(), plan.rawMissing(), plan.reserved(), -1, plan.rawMissing().isEmpty() ? 0 : -1);
     }
 
@@ -321,7 +338,7 @@ final class VisitorStockBook {
         return Long.MAX_VALUE - a < b ? Long.MAX_VALUE : a + b;
     }
 
-    private static Planned plan(Inputs input, Recipes recipes, Prices prices) {
+    private static Planned plan(Inputs input, VisitorRecipes recipes, Prices prices) {
         var stock = new HashMap<>(input.stock);
         var visitors = new LinkedHashMap<String, Visitor>();
         var raw = new LinkedHashMap<String, Long>();
@@ -337,11 +354,17 @@ final class VisitorStockBook {
                 String key = prices.idForName(row.name).orElse(byName(row.name));
                 var plan = prices.valuation() == Valuation.NPC ? harvest(recipes, key, row.missing(), stock, prices, input.depth)
                         : RecipePlan.plan(recipes, key, row.missing(), stock, id -> cost(prices, id, input.order), input.depth);
+                String reason = recipes.blocker(plan);
+                if (!reason.isEmpty() && prices.valuation() == Valuation.NPC) {
+                    // No way to buy this part. Leave even the open siblings for the next visitor.
+                    rows.add(row.planned(null, reason));
+                    continue;
+                }
                 plan.reserved().forEach((id, count) -> stock.merge(id, -count, Long::sum));
                 plan.rawMissing().forEach((id, count) -> raw.merge(id.equals(key) ? row.name
                         : prices.nameForId(id).orElse(id.replace('_', ' ')), count, VisitorStockBook::add));
                 crafting |= !plan.crafts().isEmpty();
-                rows.add(row.planned(plan));
+                rows.add(row.planned(plan, reason));
             }
             visitors.put(visitor.name, new Visitor(visitor.name, List.copyOf(rows), false, false));
         }

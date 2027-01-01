@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.items.MuseumRanking.*;
 
@@ -75,7 +76,8 @@ class MuseumRankingTest {
         assertTrue(order("xp_per_coin", true, 1_000_000).compare(bought, held) < 0);
         assertTrue(order("xp_per_coin", true, 10_000_000).compare(bought, held) > 0);
         assertTrue(order("xp_per_coin", true, 0).compare(bought, held) > 0);
-        var soulbound = row(x, prices, null, null, Set.of("X"), Set.of("X"));
+        var soulbound = new MuseumRanking(prices, null, null, new CraftAccess(PlayerProgress.NONE))
+                .row(x, Set.of("X"), Set.of("X"));
         assertEquals(0, soulbound.resale());
         assertTrue(order("xp_per_coin", true, 1_000_000).compare(bought, soulbound) > 0);
         assertEquals(0, row(x, prices.valuation(Valuation.NPC), null, Set.of("X")).resale());

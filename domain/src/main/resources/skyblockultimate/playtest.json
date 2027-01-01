@@ -511,6 +511,7 @@
           "judge": [
             "Missing panel lists gray dye items only",
             "Cheapest XP first, prices look right",
+            "Locked crafts never set the donation price",
             "Panel never covers the item tooltip",
             "Footer matches the Museum Donations task",
             "Tooltip line only on undonated items",
@@ -8899,6 +8900,7 @@
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
+            "After reading collections, locked crafts show Needs",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Do mayors appear with Offers Accepted in the Logbook?",

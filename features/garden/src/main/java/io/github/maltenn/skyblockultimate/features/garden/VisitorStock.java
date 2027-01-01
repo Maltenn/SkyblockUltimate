@@ -55,6 +55,7 @@ public final class VisitorStock implements Feature {
     // The list is for shopping in the Hub, so it must survive the way there.
     private static final class Trip {
         final VisitorStockBook book = new VisitorStockBook();
+        PlayerProgress progress = PlayerProgress.NONE;
         private final TextMemo<String> names = new TextMemo<>(VisitorStockBook::byName);
         private InventorySnapshot seen;
         /** Null until somebody asks: without an offer nobody does. */
@@ -112,6 +113,7 @@ public final class VisitorStock implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        ProgressReading.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -150,6 +152,12 @@ public final class VisitorStock implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             var now = KEPT.of(values);
             if (now != trip) start(now);
+        }));
+        context.own(values.observe(PlayerProgress.VALUE, reading -> {
+            // A warp hides the profile briefly. Keep its last reading with its offers until identified.
+            if (reading.isEmpty() || KEPT.of(values) != trip) return;
+            trip.progress = reading.get();
+            if (!trip.book.empty()) refresh(false, true);
         }));
         context.on(MenuChanged.class, event -> read(event.menu()));
         context.on(InventorySnapshot.class, event -> {
@@ -193,6 +201,7 @@ public final class VisitorStock implements Feature {
 
     private void start(Trip next) {
         trip = next;
+        values.get(PlayerProgress.VALUE).ifPresent(reading -> trip.progress = reading);
         arriving = false;
         seenInventory = seenSacks = false;
         sacks = UNKNOWN;
@@ -245,7 +254,9 @@ public final class VisitorStock implements Feature {
 
     private void refresh() { refresh(false); }
 
-    private void refresh(boolean stockChanged) {
+    private void refresh(boolean stockChanged) { refresh(stockChanged, false); }
+
+    private void refresh(boolean stockChanged, boolean progressChanged) {
         if (trip.book.empty()) {
             previous = Map.of();
             closePanel();
@@ -260,7 +271,7 @@ public final class VisitorStock implements Feature {
         var result = trip.book.calculate(settings.get(INVENTORY) ? trip.inventory() : Map.of(), sacks, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
                 settings.get(HOURS), settings.get(SKIP), recipes,
-                settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0);
+                settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0, trip.progress);
         int limit = settings.get(ROWS).intValue();
         String island = island();
         boolean visible = switch (settings.get(WHERE)) {
@@ -281,10 +292,11 @@ public final class VisitorStock implements Feature {
         publish(result);
         var before = previous;
         previous = result.visitors();
-        if (stockChanged && island.equals("garden")) {
+        if ((stockChanged || progressChanged) && island.equals("garden")) {
             previous.forEach((name, visitor) -> {
                 var old = before.get(name);
-                if (old != null && !old.craftable() && visitor.craftable())
+                if (old != null && !old.craftable() && visitor.craftable()
+                        && (stockChanged || old.rows().stream().anyMatch(row -> !row.requirement().isEmpty())))
                     triggers.fire(Id.of("garden.visitor_craftable"), Map.of("name", name));
             });
         }

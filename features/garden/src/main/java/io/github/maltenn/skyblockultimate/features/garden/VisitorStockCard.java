@@ -51,6 +51,8 @@ final class VisitorStockCard {
             if (!visitor.stale() && !row.shared().isEmpty()) hint = "Shared with " + row.shared();
             if (hint.isEmpty()) hint = row.flag();
         }
+        visitor.rows().stream().map(Row::requirement).filter(need -> !need.isEmpty()).findFirst()
+                .ifPresent(need -> lines.add(Ui.hint("Needs " + need)));
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(Ui.header("What you have", missing == 0 ? Ui.chip("Ready", Tone.SUCCESS)
                 : Ui.chip("Missing " + grouped(missing), Tone.WARNING)), lines);

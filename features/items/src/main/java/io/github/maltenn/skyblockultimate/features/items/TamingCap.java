@@ -21,6 +21,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -62,7 +64,7 @@ final class TamingCap {
         }
     }
 
-    private record Row(Wanted pet, PetRoute route) {
+    private record Row(Wanted pet, PetRoute route, String need) {
         double order() {
             return route.coins().orElse(Double.MAX_VALUE);
         }
@@ -70,7 +72,7 @@ final class TamingCap {
 
     private static final ValueKey<Boolean> ZOO = ValueKey.of("event.traveling_zoo.active", Boolean.class);
     private static final ValueKey<String> ZOO_PET = ValueKey.of("event.traveling_zoo.pet", String.class);
-    private record Inputs(List<SkyblockItem> carried, long version, Valuation valuation, CraftPlanBook book,
+    private record Inputs(List<SkyblockItem> carried, long version, Valuation valuation, CraftAccess.Inputs access,
                           String zooPet) {}
     private final Values values;
     private Inputs inputs;
@@ -82,6 +84,7 @@ final class TamingCap {
     private final Settings settings;
     private final Prices prices;
     private final Recipes recipes;
+    private final Trackers trackers;
     private final Tracker tracker;
     private final Supplier<List<SkyblockItem>> inventory;
     private final MenuPanels panels;
@@ -102,10 +105,13 @@ final class TamingCap {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(context.featureId());
+        ProgressReading.READING.join(context);
         panels = context.service(MenuPanels.class);
         owner = context.featureId();
         values = context.service(Values.class);
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> panels.refresh()));
         context.on(PricesUpdated.class, ignored -> inputs = null);
         identify(values.get(SkyblockValues.PROFILE_ID).isPresent());
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.isPresent())));
@@ -300,13 +306,13 @@ final class TamingCap {
 
     private List<Row> rows() {
         String zooPet = values.get(ZOO).orElse(false) ? values.get(ZOO_PET).map(PetSkills::typeOf).orElse("") : "";
-        var next = new Inputs(inventory.get(), recipes.version(), prices.valuation(), CraftSteps.observations(values), zooPet);
+        var next = new Inputs(inventory.get(), recipes.version(), prices.valuation(), CraftAccess.Inputs.read(values), zooPet);
         if (next.equals(inputs)) return planned;
         if (table == null || tableVersion != next.version) {
             table = KatTable.of(recipes.byKind(RecipeKind.KAT_UPGRADE));
             tableVersion = next.version;
         }
-        var search = new PetRoute.Search(prices, recipes, table, next.book, Long.MAX_VALUE, Long.MAX_VALUE);
+        var search = new PetRoute.Search(prices, recipes, table, next.access.build(trackers), Long.MAX_VALUE, Long.MAX_VALUE);
         var spare = new HashSet<String>();
         pages.values().forEach(spare::addAll);
         for (var item : next.carried) item.pet().filter(TamingCap::spare).ifPresent(pet -> spare.add(key(pet)));
@@ -318,7 +324,8 @@ final class TamingCap {
             String type = pet.type();
             var route = search.forGeorge(type, pet.tier(), spare, zooPet);
             if (route.owned()) spare.remove(type + ";" + route.start().ordinal());
-            rows.add(new Row(pet, route));
+            rows.add(new Row(pet, route, route.coins().isEmpty() && next.valuation == Valuation.NPC
+                    ? search.missing(type, pet.tier()) : ""));
         }
         rows.sort(Comparator.comparingDouble(Row::order));
         inputs = next;
@@ -367,6 +374,11 @@ final class TamingCap {
         var lines = new ArrayList<Element>();
         if (waiting() > 0) lines.add(Ui.row("Levels waiting", Integer.toString(waiting()), Tone.SUCCESS));
         for (var row : rows) {
+            if (!row.need.isEmpty()) {
+                lines.add(Ui.line(row.pet.label()));
+                lines.add(Ui.hint("Needs " + row.need));
+                continue;
+            }
             var route = row.route;
             lines.add(Ui.row(row.pet.label(), price(row), route.ready() ? Tone.SUCCESS
                     : route.coins().isEmpty() ? Tone.WARNING : Tone.NEUTRAL));
@@ -386,6 +398,7 @@ final class TamingCap {
     private static Element sum(String label, List<Row> rows) {
         double coins = rows.stream().mapToDouble(row -> row.route.coins().orElse(0)).sum();
         boolean unknown = rows.stream().anyMatch(row -> row.route.coins().isEmpty());
+        if (unknown && coins == 0) return Ui.row(label, "no price");
         Duration time = rows.stream().map(row -> row.route.time()).reduce(Duration.ZERO, Duration::plus);
         return Ui.row(label, Format.coins(coins) + (unknown ? "+" : "")
                 + (time.isZero() ? "" : " · Kat " + KatPlan.duration(time)));

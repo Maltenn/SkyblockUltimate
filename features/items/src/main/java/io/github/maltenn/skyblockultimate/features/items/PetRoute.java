@@ -32,9 +32,22 @@ record PetRoute(OptionalDouble coins, int kat, Source source, Rarity start, Dura
 
     /** Score keeps trained and fresh paths separate. George uses full fees and can take any
      * tier up to Mythic above the requested minimum. */
-    record Search(Prices prices, Recipes recipes, KatTable table, CraftPlanBook book, long taming, long seconds) {
+    record Search(Prices prices, Recipes recipes, KatTable table, CraftAccess access, long taming, long seconds) {
         private record Policy(boolean george, String zooPet) {
             static final Policy SCORE = new Policy(false, "");
+        }
+
+        String missing(String type, Rarity minimum) {
+            // A lower locked starting copy matters only if Kat can take it all the way.
+            for (int i = Rarity.MYTHIC.ordinal(); i >= 0; i--) {
+                String key = type + ";" + i;
+                if (i < minimum.ordinal() && !table.steps().containsKey(key)) break;
+                if (access.locked(key) && recipes.producing(key).stream().anyMatch(r -> r.kind() == RecipeKind.CRAFTING)) {
+                    String need = access.missing(key);
+                    if (!need.isEmpty()) return need;
+                }
+            }
+            return "";
         }
 
         PetRoute forGeorge(String type, Rarity minimum, Set<String> spare, String zooPet) {
@@ -100,8 +113,7 @@ record PetRoute(OptionalDouble coins, int kat, Source source, Rarity start, Dura
                     if (price > 0 && Double.isFinite(price)) buy = buy.cheaper(start(price, Source.NPC, tier));
                 } else if (recipe.kind() == RecipeKind.CRAFTING && !recipe.inputs().isEmpty()) {
                     String name = Part.name(type);
-                    if (book.lock(name + " Pet").isPresent() || book.lock(name).isPresent()
-                            || book.lockedId(key)) continue;
+                    if (access.petLocked(key, name)) continue;
                     double price = recipe.coins() + materials(recipe.inputs());
                     if (price > 0 && Double.isFinite(price)) craft = craft.cheaper(start(price, Source.CRAFT, tier));
                 }

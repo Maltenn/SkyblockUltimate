@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import java.util.*;
 
@@ -12,7 +14,22 @@ final class MuseumRanking {
      * @param coins infinite when nobody can say
      * @param seller the NPC who sells it, or empty
      */
-    record Way(double coins, String seller, boolean craft) {
+    record Way(double coins, String seller, boolean craft, String check, String blocked) {
+        Way(double coins, String seller, boolean craft) {
+            this(coins, seller, craft, "", "");
+        }
+
+        static Way locked(CraftAccess access, String key) {
+            String need = access.missing(key);
+            return new Way(Double.POSITIVE_INFINITY, "", false, "", need.isEmpty() ? "Recipe locked" : need);
+        }
+
+        String hint() {
+            return blocked.equals("Recipe locked") ? blocked
+                    : (needsRecipe() ? "Needs " : "Cheaper once unlocked: ") + blocked;
+        }
+
+        boolean needsRecipe() { return !Double.isFinite(coins) && !blocked.isEmpty(); }
         static final Way UNKNOWN = new Way(Double.POSITIVE_INFINITY, "", false);
 
         boolean market() { return seller.isEmpty() && !craft; }
@@ -43,12 +60,24 @@ final class MuseumRanking {
     }
 
     static Row row(MuseumChains.Entry entry, Prices prices, CraftCosts crafts, Set<String> owned) {
-        return row(entry, prices, crafts, null, owned, Set.of());
+        return new MuseumRanking(prices, crafts, null, new CraftAccess(PlayerProgress.NONE)).row(entry, owned, Set.of());
+    }
+
+    private final Prices prices;
+    private final CraftCosts crafts;
+    private final Recipes recipes;
+    private final CraftAccess access;
+    private final Map<String, Way> ways = new HashMap<>();
+
+    MuseumRanking(Prices prices, CraftCosts crafts, Recipes recipes, CraftAccess access) {
+        this.prices = prices;
+        this.crafts = crafts;
+        this.recipes = recipes;
+        this.access = access;
     }
 
     /** @param bound owned pieces of which one copy is soulbound: donating that one costs nothing */
-    static Row row(MuseumChains.Entry entry, Prices prices, CraftCosts crafts, Recipes recipes, Set<String> owned,
-                   Set<String> bound) {
+    Row row(MuseumChains.Entry entry, Set<String> owned, Set<String> bound) {
         boolean market = prices.valuation() != Valuation.NPC;
         boolean holds = owned.containsAll(entry.pieces());
         double price = 0;
@@ -56,7 +85,7 @@ final class MuseumRanking {
         var lacking = new LinkedHashMap<String, Way>();
         for (String piece : entry.pieces()) {
             if (!owned.contains(piece)) {
-                Way way = entry.bound() ? Way.UNKNOWN : way(piece, prices, crafts, recipes);
+                Way way = entry.bound() ? Way.UNKNOWN : ways.computeIfAbsent(piece, this::way);
                 lacking.put(piece, way);
                 price += way.coins();
             } else if (holds && market && !bound.contains(piece)) {
@@ -70,14 +99,64 @@ final class MuseumRanking {
     }
 
     /** What an NPC pays for an item is never what it costs: without a market only a shop or a recipe has a price. */
-    private static Way way(String piece, Prices prices, CraftCosts crafts, Recipes recipes) {
+    private Way way(String piece) {
         CraftQuote quote = crafts == null ? null : crafts.quote(piece).orElse(null);
         if (quote != null && quote.unitCost() > 0) {
-            String seller = quote.route() == CraftQuote.Route.NPC_SHOP ? seller(quote, recipes) : "";
-            return new Way(quote.unitCost(), seller, quote.route() == CraftQuote.Route.CRAFT);
+            return best(quote, new HashSet<>());
+        }
+        // On a profile without a market, even the ingredients often have no quote.
+        if (prices.valuation() == Valuation.NPC && recipes != null && access.locked(piece)
+                && recipes.producing(piece).stream().anyMatch(r -> r.kind() == RecipeKind.CRAFTING)) {
+            return Way.locked(access, piece);
         }
         double worth = prices.valuation() == Valuation.NPC ? 0 : prices.worthOf(piece).orElse(0);
         return worth > 0 ? new Way(worth, "", false) : Way.UNKNOWN;
+    }
+
+    /** Parts are per output. Replace only their contribution, keeping any fee and fractional yield. */
+    private Way best(CraftQuote quote, Set<String> path) {
+        String key = quote.key();
+        if (path.size() >= 12 || !path.add(key)) return Way.UNKNOWN;
+        try {
+            Way way = price(quote, path);
+            if (way.blocked.isEmpty() && Double.isFinite(way.coins)) return way;
+
+            // A direct shop can itself take crafted ingredients. Check those too.
+            var direct = crafts.direct(key).orElse(null);
+            if (direct != null && !direct.equals(quote)) {
+                Way buy = price(direct, path);
+                if (buy.coins < way.coins) way = new Way(buy.coins, buy.seller, false, buy.check, way.blocked);
+            }
+            if (prices.valuation() != Valuation.NPC && (direct == null || direct.route() == CraftQuote.Route.NPC_SHOP)) {
+                double market = prices.purchaseBin(key).orElse(0);
+                double bazaar = prices.bazaarBuy(key).orElse(0);
+                if (bazaar > 0 && (market <= 0 || bazaar < market)) market = bazaar;
+                if (market > 0 && market < way.coins) way = new Way(market, "", false, "", way.blocked);
+            }
+            return way;
+        } finally {
+            path.remove(key);
+        }
+    }
+
+    private Way price(CraftQuote quote, Set<String> path) {
+        boolean craft = quote.route() == CraftQuote.Route.CRAFT;
+        String key = quote.key();
+        if (craft && access.locked(key)) return Way.locked(access, key);
+        String check = craft ? access.check(key) : "";
+        String blocked = "";
+        double coins = quote.unitCost();
+        for (var part : quote.parts()) {
+            if (part.route() != CraftQuote.Route.CRAFT && part.route() != CraftQuote.Route.NPC_SHOP) continue;
+            var child = crafts.quote(part.key()).orElse(null);
+            Way next = child == null ? Way.UNKNOWN : best(child, path);
+            if (check.isEmpty()) check = next.check;
+            if (blocked.isEmpty()) blocked = next.blocked;
+            if (!Double.isFinite(next.coins)) return new Way(Double.POSITIVE_INFINITY, "", false, "", blocked);
+            coins += (next.coins - part.unitCost()) * part.count();
+        }
+        String seller = quote.route() == CraftQuote.Route.NPC_SHOP ? seller(quote, recipes) : "";
+        return new Way(coins, seller, craft, check, blocked);
     }
 
     private static String seller(CraftQuote quote, Recipes recipes) {

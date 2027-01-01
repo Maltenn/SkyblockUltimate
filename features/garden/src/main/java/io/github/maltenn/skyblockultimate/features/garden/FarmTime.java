@@ -24,6 +24,10 @@ final class FarmTime {
         return Map.copyOf(result);
     }
 
+    static boolean isCrop(String id) {
+        return CROPS.containsKey(id);
+    }
+
     static String itemId(String crop) {
         if (crop.equals("Moonflower")) return "MOONFLOWER";
         for (var known : FarmingRate.TOOLS.values()) if (known.name().equals(crop)) return known.itemId();

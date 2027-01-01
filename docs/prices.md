@@ -1428,13 +1428,16 @@ shows each one with the cheapest way to it, cheapest first:
 - **have** means a spare at level 30 or below in your inventory or on a Pets page opened on this profile.
   George keeps the pet. The card prefers the exact rarity, then the lowest higher spare through Mythic.
   It counts each spare once and names the starting rarity when it differs. Higher rarities still need a live check.
-- The card compares auction listings through Mythic, crafts and coin shops. It skips known locked crafts.
+- The card compares auction listings through Mythic, crafts and coin shops. It checks the starting pet's
+  recipe even when Kat will raise its rarity. An opened recipe page takes priority over this profile's
+  collection and Slayer levels. An unread requirement still allows the craft.
   For material shops it counts only Oringo's confirmed Legendary during an active Traveling Zoo.
   His other two offers vary. On Ironman, Stranded and Bingo, materials use NPC sell values and auctions stay out.
 - A lower copy can go through Kat. `Epic 10.1M · Kat ×2, 7d 1h` includes both full fees and materials.
   Each total adds up the waits because Kat takes one pet at a time. Rock stays out of Kat's routes
   until the catalogue has the Andesite Chunks required since patch 0.28.
 - An unpriced pet shows its shop source when known, such as **Rift** for Rift Ferret, or **no price**.
+  Without a market a known missing requirement can appear here instead, such as **Needs Mushroom III**.
   A `+` after the total means at least one cost is missing.
 
 Taming XP keeps counting above the cap. Your Skills tells how much, and the table of XP per level (4.3M for
@@ -1594,8 +1597,9 @@ If priced choices fall short, only the best single action appears. No priced act
 
 - Start with the best pet you own, a craft, a plain coin shop offer or lowest BIN. Buyers pay no
   auction fees. Skip offers with requirements, including Angler Marvin's Dolphin, and other currencies.
-  A Common within 5% of crafting favors buying. **Craft** assumes you can make it. Known locks from
-  the crafting planner rule a recipe out, but an unseen collection may still be needed.
+  A Common within 5% of crafting favors buying. The same recipe checks as George's card apply before
+  adding Kat steps. A locked starting pet can still be bought or upgraded from a copy you own.
+  Reading a collection or Slayer level updates the plan even with the recipe book turned off.
 - **Longest Kat step** (`score_time`) allows one hour, one day (default) or any length per upgrade.
   Each step uses the level discount, Taming gate and full material value. Tier Boost blocks an owned
   copy and Rock upgrades stay out. On Ironman, Stranded and Bingo only crafts and Kat remain, with
@@ -5805,8 +5809,16 @@ The panel shows known missing entries in the open category, or across pages at h
 The price is the cheapest way to what you still lack: market, NPC shop or craft (`CraftCosts`), so a set you
 hold half of costs only the other half. Any copy of the missing piece counts, including one with upgrades.
 Owned pieces keep their resale value. "Sold by Weaponsmith" or "Cheapest to craft" stands below when that is
-cheaper than the market. On Ironman, Stranded and Bingo only shops and recipes made from shop goods have a price:
-what an NPC would pay you is no cost. Unknown prices stay empty and come last. Bound items have a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+cheaper than the market. The list checks collection and Slayer requirements for each missing piece
+and its crafted parts. A seen recipe page wins over the table. An unread need keeps the craft in
+the list and appears on hover as **Check Coal III**. If buying a locked part still beats buying the
+whole piece, the craft includes that purchase. **Cheaper once unlocked: Coal III** appears only on hover.
+The revised prices also set coins per XP, the next unlock estimate and `items.museum_cheapest`.
+
+On Ironman, Stranded and Bingo only shops and recipes made from shop goods have a price:
+what an NPC would pay you is no cost. Unpriced pieces stay out of the cheapest donation value.
+If a locked recipe leaves no price, the row shows its need when known. Click to see the recipe.
+Bound items have a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
