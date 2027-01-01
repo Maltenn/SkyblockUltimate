@@ -1,14 +1,15 @@
 # How to run the Greenhouse: mutations, layouts, analysis and chips
 
 > **Topic:** the Greenhouse plot on the Garden: unlock, growth and water, every mutation, first layouts, the Crop Analyzer, Garden Chips, Sowdust and profit · **Area file:** [farming-garden.md](../farming-garden.md#greenhouse-and-mutations-dec-2025-update-024) (brought up to 0.28 on 2026-12-25; it keeps only the rules a mod needs and points here for the tables) · Related guides: [garden.md](garden.md), [jacobs-contests.md](jacobs-contests.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08), which only renamed Copper to **Brass** here. The rules in force come from **0.27.2** (2026-10-06: decay, water, unique bonus), the crop amounts from **2026-08-20**, the crop NPC prices from **0.27.3** (2026-11-17).
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2027-01-01 · **Current as of:** patch 0.28 (2026-12-08), which only renamed Copper to **Brass** here. The rules in force come from **0.27.2** (2026-10-06: decay, water, unique bonus), the crop amounts from **2026-08-20**, the crop NPC prices from **0.27.3** (2026-11-17).
+> **Fact-checked:** 2026-12-25, second reader. What a harvest is worth, the two layouts with every spot counted and what extra slots cost were added on 2027-01-01 by one reader
 > **Sources:**
-> - Minecraft Wiki, by page name (revision): [Greenhouse](https://hypixelskyblock.minecraft.wiki/w/Greenhouse) (904428), [Mutations](https://hypixelskyblock.minecraft.wiki/w/Mutations) (882636), [Crop Analyzer](https://hypixelskyblock.minecraft.wiki/w/Crop_Analyzer) (891677), [Garden Chips](https://hypixelskyblock.minecraft.wiki/w/Garden_Chips) (891870), [Sowdust](https://hypixelskyblock.minecraft.wiki/w/Sowdust) (904286), Watering Cans (884483), Dead Plant (880606), Flora Shard (903463), Ethereal Vine (881089), Rosewater Flask (894250), Enchanted Clock (900254), Better Advertising (895018), Dragonfly (899215), Tater, Cropie, Squash and Fermento Armor (893594, 893593, 893592, 881184), SkyBlock Levels/Tasks (891108), and the pages of 25 single mutations (879986 to 903786).
+> - Minecraft Wiki, by page name (revision): [Greenhouse](https://hypixelskyblock.minecraft.wiki/w/Greenhouse) (904428), [Mutations](https://hypixelskyblock.minecraft.wiki/w/Mutations) (882636), [Crop Analyzer](https://hypixelskyblock.minecraft.wiki/w/Crop_Analyzer) (906759), [Garden Chips](https://hypixelskyblock.minecraft.wiki/w/Garden_Chips) (891870), [Sowdust](https://hypixelskyblock.minecraft.wiki/w/Sowdust) (904286), Watering Cans (884483), Dead Plant (880606), Flora Shard (903463), Ethereal Vine (881089), Rosewater Flask (905979), Enchanted Clock (900254), Better Advertising (895018), Dragonfly (899215), Tater, Cropie, Squash and Fermento Armor (893594, 893593, 893592, 881184), SkyBlock Levels/Tasks (891108), and the pages of 25 single mutations (879986 to 903786).
 > - Patch notes, searched for Greenhouse words: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [2026-10-13](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_13) (857519), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), and the smaller patches in the history table (2026-02-02 758494, 02-04 818902, 02-17 818903, 03-18 818911, 03-31 803312, 07-20 783172, 08-20 821784, 09-01 829692, 10-28 865250).
 > - Fandom (quest, menu costs, older history): [Greenhouse](https://hypixel-skyblock.fandom.com/wiki/Greenhouse) (624660, 2026-05-14), Mutations (624999), Crop Analyzer (624586), Garden Chips (624687), Sam (624339), The Desk/UI (619462), 0.24 notes (611413).
 > - Videos: **[v]** [Jimbo, complete Greenhouse guide](https://www.youtube.com/watch?v=S2IZCWZ5ORc) (2026-10-23, Ironman, after 0.27.2, before the 0.27.3 price cut); **[d]** [Dan Jongma, money after 0.27.2](https://www.youtube.com/watch?v=_APPP-JcKuU) (2026-10-19).
 > - Profit: [SkyLayouts](https://skylayouts.io/) (a player's calculator, read 2026-12-24). Item text and recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, 2026-12-24).
+> - Added 2027-01-01: [Cropie](https://hypixelskyblock.minecraft.wiki/w/Cropie) (880528), [Squash](https://hypixelskyblock.minecraft.wiki/w/Squash) (883895, and its edit 867490 of 2026-11-04), [Fermento](https://hypixelskyblock.minecraft.wiki/w/Fermento) (881183), [Helianthus](https://hypixelskyblock.minecraft.wiki/w/Helianthus) (881745), [Rare Crops](https://hypixelskyblock.minecraft.wiki/w/Rare_Crops) (831606), [Overbloom](https://hypixelskyblock.minecraft.wiki/w/Overbloom) (903022). Bazaar prices: medians of 38 readings from 2026-12-25 to 2027-01-01, kept by the same wiki as [page history](https://hypixelskyblock.minecraft.wiki/w/Module:Bazaar/data.json?action=history), and Hypixel's own Bazaar and auction API on 2027-01-01.
 > - Lines marked *(ours)* are our own sums, checked with a script, or our advice.
 
 ## The short version
@@ -19,18 +20,21 @@ Garden's currency (called Copper before 0.28). An **Ethereal Vine** is the item 
 1. **Unlock at Garden VII.** Accept the **Carpenter's** visitor offer, give his blueprint to **Sam**, bring her 64 Enchanted Oak
    Logs and 128 Enchanted Sand, then turn a plot into a Greenhouse at the Desk. Her tutorial gives you a watering can and the
    Plant Diagnostics Tool.
-2. **Grow Gloomgourds first.** Plant pumpkins and melons, leave farmland empty between them, and water them at once: new plants start dry. Pumpkins add a bonus roll that can
+2. **Grow Gloomgourds first, and let a pumpkin touch every empty spot.** Plant pumpkins and melons, leave farmland empty between them, and water them at once: new plants start dry. Pumpkins add a bonus roll that can
    drop **Ethereal Vines**, and you need 90 vines to open the whole plot. [v 04:08]
-3. **Open every slot, then grow all the common mutations** and keep some of each. [v 05:41]
-4. **Finish Beth's quest and analyze one of each new mutation.** The first of each kind pays a large Brass bonus. The nine
+   **Not on Ironman? Buy the vines.** All 90 cost about 1.8 million coins on the Bazaar and pay for themselves in one or two days of a full plot *(ours)*.
+3. **Wear a farming armor set when you harvest,** Tater Armor at least. Every plant rolls for a rare crop, whatever your fortune is:
+   [what one harvest is worth](#what-one-harvest-is-worth-ours).
+4. **Open every slot, then grow all the common mutations** and keep some of each. [v 05:41]
+5. **Finish Beth's quest and analyze one of each new mutation.** The first of each kind pays a large Brass bonus. The nine
    Commons and one Chocoberry cost only 220,000 coins together, pay about 2,860 Brass and reach milestone II *(ours)*.
-5. **Spend that Brass on Growth Speed**, then on the next watering can. Every cycle that ends sooner brings mutations, vines and
+6. **Spend that Brass on Growth Speed**, then on the next watering can. Every cycle that ends sooner brings mutations, vines and
    chips sooner *(ours)*.
-6. **Buy the second Greenhouse** (100 vines, 10 Compost Bundles). Run the Composter early: the bundles take longer than the vines. [v 07:14]
-7. **Climb the tree** to the Sundial (5 Chloronite) and later the Rose Dragon (five Legendary mutations).
-8. **You can stay away.** Since October 2026 dry plants stop instead of dying, and plants do not decay before they have helped to
+7. **Buy the second Greenhouse** (100 vines, 10 Compost Bundles). Run the Composter early: the bundles take longer than the vines. [v 07:14]
+8. **Climb the tree** to the Sundial (5 Chloronite) and later the Rose Dragon (five Legendary mutations).
+9. **You can stay away.** Since October 2026 dry plants stop instead of dying, and plants do not decay before they have helped to
    make a set number of mutations.
-9. **Where you can stop:** with two Greenhouses of cheap Common mutations and the Sundial. They earn about half of the best
+10. **Where you can stop:** with two Greenhouses of cheap Common mutations and the Sundial. They earn about half of the best
    layouts for almost no money. The Rose Dragon and the dear layouts are a long extra, not a need.
 
 ## Unlocking it
@@ -55,7 +59,17 @@ right-clicking a locked slot next to an open one with an Ethereal Vine.
 | **Everything** | **340** | **30 Compost Bundles** |
 
 A harvested mutation drops a vine at 15% (Common), 20% (Uncommon), 25% (Rare), 30% (Epic) or 40% (Legendary). The bonus roll adds 5%.
-So 90 vines take about 450 Common harvests with the bonus roll, or 600 without it *(ours)*.
+So 90 vines take about 450 Common harvests with the bonus roll, or 600 without it *(ours)*. A vine is a rare crop, so Overbloom brings more.
+
+**What it costs to buy them** *(ours, a vine at 20,250 coins and Compost at 6,225, medians of the week to 2027-01-01)*:
+
+| What | Vines | Compost | Together | Paid back by one more full plot |
+| --- | --- | --- | --- | --- |
+| The 90 slots of the first Greenhouse | 1.8M | | **1.8M** | 1 to 2 days |
+| Second Greenhouse | 2.0M | 10.0M | **12.0M** | 5 to 8 days |
+| Third Greenhouse | 3.0M | 19.9M | **23.0M** | 10 to 16 days |
+
+The last column takes 1.5M to 2.4M coins a day from a plot, as in [what a plot earns](#what-a-plot-earns-a-day-ours). Your own Compost makes the two extra plots far cheaper.
 
 ## How growing works
 
@@ -137,33 +151,70 @@ Iridium 0.2%, Overgrown Grass 0.1%, Overclocker 3000 0.05%. An NPC pays 150,000 
 
 ## First layouts
 
-**Layout 1: one common mutation, 60 spots** *(ours)*. `.` is empty farmland, `#` the crops, `u` spare slots for unique crops.
+Every layout here leaves the last row (`u`) for ten different crops, which give the full unique bonus. `.` is empty ground.
+
+**Layout 1: Gloomgourd, 59 spots, each touched by a pumpkin** *(ours)*. `P` is a pumpkin, `M` a melon.
+
+```text
+. . P . M . M . P .
+P M . . . P . . . M
+. . . P . . . P . .
+. P . . . M . . . P
+M . M . P . P . M .
+. P . . . M . . . P
+. . . P . . . P . .
+P M . . . P . . . M
+. . P . M . M . P .
+u u u u u u u u u u
+```
+
+It takes 18 pumpkins and 13 melons. No layout in nine rows has more spots of this kind; a search program proved it. The pumpkin matters because its
+**Bonus Drops** pass only to the four sides, and a Gloomgourd is grown the moment it appears, so the pumpkin should be there first.
+
+**Layout 2: any other simple Common, 66 spots** *(ours, also the most possible)*. 12 `a` and 12 `b`:
 
 ```text
 . . . . . . . . . .
-# # # # # # # # # #
+b a b a . b a . b a
 . . . . . . . . . .
 . . . . . . . . . .
-# # # # # # # # # #
+a b a . b a b . a b
 . . . . . . . . . .
 . . . . . . . . . .
-# # # # # # # # # #
+b a b a . b a . b a
 . . . . . . . . . .
 u u u u u u u u u u
 ```
 
-| For | Fill `#` with | Ground of `.` |
+| For | `a` and `b` | Ground of `.` |
 | --- | --- | --- |
-| **Gloomgourd** (start here) | pumpkin, melon, pumpkin, melon | farmland |
-| Scourroot | potato, carrot, in turn | farmland |
-| Shadevine | cactus, cane, in turn | farmland |
-| Veilshroom | red, brown mushroom, in turn | mycelium |
+| Scourroot | potato and carrot | farmland |
+| Shadevine | cactus and cane | farmland |
+| Veilshroom | red and brown mushroom | mycelium |
 | Dustgrain or Choconut | only wheat, or only cocoa | farmland |
 
-With only ten slots, use the same idea in small: a pumpkin and a melon side by side serve every empty slot that touches both. Mix two or
-three of these rows in one Greenhouse to collect several Commons at once.
+**Layout 3: Soggybud, 35 spots** *(ours)*. `M` is a melon, `G` a Gloomgourd; 27 of each. No two spots share a side, because Soggybuds drink from each other, and each
+touches a Gloomgourd for the bonus roll. Without the first rule 45 spots fit.
 
-**Layout 2: any mutation that needs eight plants, 16 spots** *(ours)*. The recipe plants fill a 9 x 9 grid, and every one is shared by
+```text
+M G M . G . M . G G
+. G . G M G . G M G
+M . M . M . M . G .
+u G . G . G . M . M
+M . M . M . G . G .
+. G . G . M . M M G
+G M M . G . G . G .
+. G G M . M G M . M
+M . M . G . M . G M
+u u u u u u u u u u
+```
+
+In the row `u`, do not put two crops side by side that make a mutation of their own, such as potato and carrot: it could take a spot above them. With Soggybuds keep pumpkins away from the melons.
+
+With only ten slots, use the same idea in small: a pumpkin and a melon side by side serve every empty slot that touches both. Mix
+several pairs in one Greenhouse to collect several Commons at once.
+
+**Layout 4: any mutation that needs eight plants, 16 spots** *(ours)*. The recipe plants fill a 9 x 9 grid, and every one is shared by
 its neighbours. Read `a` and `b` from the table; the last row and column stay free for unique crops.
 
 ```text
@@ -328,6 +379,59 @@ Greenhouse upgrades and extra plots give 100 more, the six analysis milestones 9
 
 ## What it earns
 
+### What one harvest is worth *(ours)*
+
+Most of the coins do not come from the crops. One harvest can pay in four ways, and three of them ignore your fortune:
+
+| Part of one harvest | Coins | Grows with |
+| --- | --- | --- |
+| Crops of a Gloomgourd at 300, 1,000 and 2,500 fortune | 900, 2,500, 5,900 | Farming Fortune, unique crops, Plant Yield |
+| The vine of a Common mutation, 15% | 2,800 | Overbloom |
+| **Bonus roll**, if a pumpkin, sunflower, moonflower or Gloomgourd touches the plant | **17,800** (10,100 if an NPC buys it all) | Burrowing Spores and the vine with Overbloom |
+| **Armor roll**, full set | **5,000 to 15,000** | Overbloom |
+
+Burrowing Spores are 5,900 of the bonus roll. They drop once in 500 and sell for about 3 million, so a week without one is normal.
+
+**The armor roll** counts for any plant that is ready, mutations and base crops alike. You only need to wear the set while you harvest.
+
+| Set, all four pieces | Farming | Rolls for | Worth a harvest | What it costs |
+| --- | --- | --- | --- | --- |
+| **Tater** | XX | 20% Cropie (25,000) | **5,000** | 1,024 Enchanted Potatoes (about 0.3M) and a Sprout set, Potato IX |
+| Cropie | XXX | 12% Squash (75,000) | 9,000, **if it still works** | about 11M |
+| Squash | XXXV | 2.8% Fermento (250,000) | 7,000 | about 14M |
+| **Fermento**, Helianthus | XL, L | 2.8% Fermento and 1.6% Helianthus (500,000) | **15,000** | about 49M, 94M |
+
+Prices in the last column are the cheapest Buy It Now pieces of 2027-01-01, added up. Some pieces had only one to four offers.
+
+- **Fermento and Helianthus Armor do not drop Cropie or Squash here.** Their text says that they hold the bonuses of the older sets, and outside the Greenhouse they do.
+  The Minecraft Wiki lists it as a bug. This guide said the opposite until 2027-01-01.
+- **Cropie Armor is uncertain.** Its own page still shows 12% in the Greenhouse. On 2026-11-04 one reader took that table off the Squash page with the remark that it no longer
+  drops; no patch note says so. Harvest 50 plants in it first: about six Squash should come.
+- **Overbloom multiplies it:** +50 makes the 15,000 of Fermento Armor 22,500. A Rarefinder Chip gives up to 50, a Lucky Clover on the pet 7.
+- Do not buy Fermento Armor for this alone. At one visit a day it earns about 0.56M more than Tater on one plot, so it needs close to three months.
+
+### What a plot earns a day *(ours)*
+
+One full plot, cycles of 3 hours, 300 fortune, full unique bonus, Tater Armor, no Overbloom. Mutations and drops are sold at once to the highest Bazaar order, after 1.25% tax:
+
+| Layout | One harvest | 1 visit a day | 2 visits | 4 visits |
+| --- | --- | --- | --- | --- |
+| **Gloomgourd** (layout 1) | 26,500 | 56 harvests, **1.5M** | 90, **2.4M** | 120, **3.2M** |
+| **Soggybud** (layout 3) | 129,000 | 16, **2.1M** | 18, **2.4M** | 19, **2.5M** |
+| Chocoberry, 16 spots | 117,000 | 10, 1.2M | 11, 1.3M | 12, 1.4M |
+| Duskbloom, 16 spots | 149,000 | 8, 1.1M | 9, 1.4M | 10, 1.5M |
+| Scourroot (layout 2), no bonus roll | 9,500 | 62, 0.6M | 100, 1.0M | 135, 1.3M |
+
+- **Once a day: Soggybud. Three times or more: Gloomgourd.** A Common is ready at once, so each visit fills the plot again. A Soggybud needs ten cycles whatever you do.
+- **Soggybud lives on its price,** and that jumped between 27,000 and 173,000 within the week (median 98,600 for selling at once; 144,000 was the cheapest sell offer). It beats Gloomgourds above
+  about 62,000 coins at one visit a day, 99,000 at two and 135,000 at four. A sell offer brings more: 2.8M a day at the median.
+- **Water decides here.** Soggybuds take their water from the plants beside them, and nobody has measured how much. Water the melons at every visit. One that dries out stops, and the table does not count that.
+- **More fortune changes little for cheap Commons.** From 300 to 2,500 fortune a Gloomgourd plot goes from 1.5M to 1.75M. Armor, Overbloom and another visit do more.
+- **Growth Speed is for players who come often.** With one visit a day 94% of the Gloomgourd spots are full at 3 hours a cycle and 96% at 2.5 hours.
+- An Ironman cannot sell to the Bazaar: there the bonus roll is 10,100 and a Soggybud only its melons, so Gloomgourd wins every time.
+
+### The best a maxed player can do
+
 SkyLayouts, read on **2026-12-24**, at its default setting: **three Greenhouses, 2,500 fortune, 125 Overbloom, full bonuses, and a harvest at every cycle**. That is
 about 13 visits a day, so expect much less. "NPC" sells everything to the shop; "market" also sells the mutation on the Bazaar, and both subtract the cost of replanting.
 
@@ -348,8 +452,8 @@ about 13 visits a day, so expect much less. "NPC" sells everything to the shop; 
 - A high market number means many mutation items sold each day. Check Bazaar order depth first.
 - Hypixel has cut this income in March, August and November 2026 and said in 0.27.3 that it still makes too many coins. Do not
   build an 80M layout for the long run.
-- A full farming armor set adds a rare crop roll to every plant you harvest here: Tater 20% Cropie, Cropie Armor 12% Squash, Squash Armor 2.8% Fermento,
-  Fermento Armor 1.6% Helianthus. Fermento and Helianthus Armor also roll for all the sets below them.
+- **Checked against our sums:** at these settings Gloomgourds come to 20M a day on the market without an armor roll and 31M with Fermento Armor but no Overbloom. The site's 29.5M
+  lies between. How it counts armor and Overbloom is not known.
 
 ## The long goal: Sundial and Rose Dragon
 
@@ -393,6 +497,8 @@ The phases follow [v 04:05 to 25:50]. That player gives the counts for one Ironm
 - **One clock for all plants.** A cycle timer from one reading of the Diagnostics Tool is enough (`garden.greenhouse`). The formula above can check it and
   show what the next upgrade saves.
 - **Stage alerts that matter:** Snoozling asleep at 5, 10 and 15, Cheesebite's rat at 4 and 7, Glasscorn at 7, Jellybean at each twelfth stage, Aloe at the stage the player chose.
+- **Harvest without the set:** a quiet word when a player starts to harvest a full Greenhouse without any Tater, Squash or Fermento piece on, though they own one.
+- **What to grow:** Gloomgourd or Soggybud by today's Soggybud price and how often the player came in the last days.
 - **Layout helper:** for an empty slot, count the eight neighbours against the recipe table. For effects count only the four sides.
 - **Analyzer list:** which mutations are still missing, sorted by cost, with coins to the next milestone (tiers 1, 10, 15, 20, 30, 40).
 - Quest proof: DNA milestones, upgrade tiers and plot limit are all shown in menus.
@@ -402,4 +508,7 @@ The phases follow [v 04:05 to 25:50]. That player gives the counts for one Ironm
 1. **Exact water numbers.** The wiki marks its drain formula as unconfirmed, and Water Retain is +50% in one table and +30% in another.
 2. **The shape of the ten starting slots** was not found. The video only shows that eight Gloomgourd spots are possible early on.
 3. **Glasscorn after stage 8:** its wiki page says it goes back to stage 1; the video says it dies [v 24:05]. Cut it at 7 or 8 either way.
-4. **Profit** rests on one calculator. A session with real harvests at known fortune would settle the formula and the bonus drop rates.
+4. **Real harvests.** The sums rest on the wiki's tables and a developer's list of the bonus drops. One recorded session with known fortune and armor would settle the formula.
+5. **Does Cropie Armor still roll for Squash in the Greenhouse,** and do Fermento and Helianthus Armor still skip Cropie and Squash? 50 harvests in each set answer it.
+6. **How much water does a Soggybud take** from its neighbours, and do grown melons still dry out? It decides whether one visit a day is enough.
+7. **Does a pumpkin planted after a Gloomgourd appeared still give it the bonus roll?** Effects lock when a plant is grown, so we assume not.

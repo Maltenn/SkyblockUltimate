@@ -192,7 +192,7 @@ A hundred pests are 7.4M before vinyls, rare crops and the crops you break on th
 
 | Source | Per day | Needs | More |
 | --- | --- | --- | --- |
-| **Greenhouse** | 20M to 25M is a common estimate; up to 42M at the NPC with 13 visits and top gear | Garden VII | [greenhouse.md](greenhouse.md). Cheap layouts reach half of it |
+| **Greenhouse** | 20M to 25M is a common estimate; up to 42M at the NPC with 13 visits and top gear | Garden VII | [greenhouse.md](greenhouse.md). Cheap layouts reach half of it. One plot with starter gear and one visit a day: about 1.5M to 2M |
 | **Forge** | about 1.1M with 2 slots and one visit; 11M to 12M with 7 slots and two visits *(ours, 2026-12-31)* | Heart of the Mountain II | [forge.md](forge.md) |
 | **Minions** | 0.05M to 0.2M each at Tier V | slots | [minions.md](minions.md) |
 | **Experimentation Table** | 12M to 26M **per hour of play**, for a few minutes a day | Enchanting X | [enchanting.md](enchanting.md). Three charges, back 24 hours after the last one |
