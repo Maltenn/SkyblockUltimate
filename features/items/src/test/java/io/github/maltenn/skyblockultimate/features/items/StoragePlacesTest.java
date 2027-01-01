@@ -279,6 +279,27 @@ class StoragePlacesTest {
     }
 
     @Test
+    void chestAndBackpackCompeteByTimeIncludingAfterAWarp() {
+        var slot = new SlotItem(9, "minecraft:diamond_shovel", "ASPECT_OF_THE_VOID", 1, GameText.of("Aspect of the Void"), List.of());
+        var copy = stack("ASPECT_OF_THE_VOID", "Aspect of the Void", 1, "aotv");
+        for (boolean island : List.of(false, true, false)) {
+            now += HOUR;
+            if (island) game.kernel().events().post(new BlockUsed("minecraft:chest", new Vec3(1, 64, 0), now, Optional.empty()));
+            menu(island ? "Chest" : "Jumbo Backpack (Slot #4)", island ? 27 : 54, slot);
+            var menu = game.kernel().services().get(SkyblockState.class).menu();
+            game.services().menuPanels().update(new MenuContents(menu, List.of(copy)), Themes.MODERN,
+                    new ElementLayout(new FixedWidthMeasurer()));
+            close();
+            search("aspect");
+            assertEquals(List.of(island ? "Island chests" : "Backpack 4"), titles());
+            screen.closed();
+        }
+        warp("hub");
+        search("aspect");
+        assertEquals(List.of("Backpack 4"), titles());
+    }
+
+    @Test
     void anItemWithItsOwnIdCountsOnlyWhereItWasSeenLast() {
         var sword = new SlotItem(9, "minecraft:diamond_shovel", "ASPECT_OF_THE_VOID", 1, GameText.of("Aspect of the Void"), List.of());
         menu("Jumbo Backpack (Slot #4)", 54, sword, diamonds(10, 1));

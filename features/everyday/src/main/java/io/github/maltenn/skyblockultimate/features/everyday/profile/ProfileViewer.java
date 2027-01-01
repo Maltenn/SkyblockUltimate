@@ -34,6 +34,7 @@ public final class ProfileViewer implements Feature {
     public static final Setting<Boolean> NETWORTH = Setting.toggle(NW, true);
     public static final Setting<String> PRICE = Setting.choice(NW + "_price", "auto",
             "auto", "instant_sell", "sell_order", "lowest_bin", "npc").onlyIf(NETWORTH);
+    public static final Setting<Boolean> CHESTS = Setting.toggle(NW + "_chests", true).onlyIf(NETWORTH);
     public static final Setting<Boolean> UPGRADES = Setting.toggle(NW + "_upgrades", true).onlyIf(NETWORTH);
     public static final Setting<Boolean> MUSEUM = Setting.toggle(NW + "_museum", false).onlyIf(NETWORTH);
     public static final Setting<Boolean> SOULBOUND = Setting.toggle(NW + "_soulbound", true).onlyIf(NETWORTH);
@@ -78,7 +79,7 @@ public final class ProfileViewer implements Feature {
         for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) names.add("dungeons.class_level_" + k);
         var reads = new ArrayList<Read>();
         for (String name : names) reads.add(new Read(name, Id.of(name), false));
-        for (String name : List.of("items.storage_stock", "items.storage_base_value", "items.museum_value",
+        for (String name : List.of("items.island_chest_stock", "items.storage_stock", "items.storage_base_value", "items.museum_value",
                 "wardrobe.slot", "items.essence_owned", "foraging.box_value")) reads.add(new Read(name, Id.of(name), true));
         return List.copyOf(reads);
     }

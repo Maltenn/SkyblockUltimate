@@ -137,8 +137,8 @@ and sellable portion. Nothing is uploaded or requested.
 
 - Purse comes from the sidebar. Bank uses the tab balance, including the full co-op share.
   The ≈ sign reflects rounding of k, M and B balances.
-- Worn armor, equipment and inventory precede wardrobe, accessories and pets in
-  that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
+- The newest sighting of each fingerprint counts once. For ties, worn armor, equipment and
+  inventory precede wardrobe, accessories and pets in that order. The equipped wardrobe column is skipped, and the
   active pet only counts through the pets menu. Another order in the Pets menu (Sort) puts other pets on every page:
   the pets read before count until as many pages are read again. Rift snapshots leave armor and inventory alone.
 - Sacks use known quantities and the oldest entry time. Ender Chest pages and
@@ -147,6 +147,12 @@ and sellable portion. Nothing is uploaded or requested.
   price choice and their own age. An item with its own id counts once, even before you reopen the
   page you took it from. Stacks without one can count twice until then. Donated museum value is
   separate by default, follows the museum's valuation and lacks per-item detail.
+- **Count island chests** (`networth_chests`, on by default) uses [Island chests](prices.md#island-chests)
+  while that feature is on. Each chest keeps its own age through warps and restarts. Co-op contents
+  are shared like the bank. Guest chests never enter the total. Reopen older chests for copy details.
+  Moved stacks without a fingerprint can count twice until you reopen both places. The first reading,
+  even weeks later, and subsequent chest estimates update the milestone silently. Upgrade estimates
+  refresh on close. Bare prices follow your price choice.
 - **Count gear upgrades** (`networth_upgrades`, on by default) adds each copy's [estimated resale share](prices.md#estimated-value-parts-itemsvalue-462)
   to the bare price you chose. Hover a category for its upgrade subtotal. Missing upgrade prices
   and missing item prices are listed separately. Each missing price contributes zero.

@@ -128,6 +128,7 @@ final class ProfilePages {
         if (sheet.soulbound() > 0) items.add(item(slot++, "gear", "Soulbound · " + shortCoins(sheet.soulbound()),
                 net.settings.get(ProfileViewer.SOULBOUND) ? "Included" : "Excluded", mode));
         var unseen = EnumSet.allOf(NetWorth.Category.class);
+        if (!net.settings.get(ProfileViewer.CHESTS)) unseen.remove(NetWorth.Category.ISLAND_CHESTS);
         var missing = new ArrayList<String>();
         for (var part : sheet.parts()) {
             var category = part.category();
@@ -143,7 +144,8 @@ final class ProfilePages {
             if (part.missingParts() > 0) lines.add(parts);
             for (var rated : part.top()) {
                 lines.add(net.name(rated.stack()) + " · " + shortCoins(rated.value())
-                        + (rated.stack().soulbound() ? " · Soulbound" : ""));
+                        + (rated.stack().soulbound() ? " · Soulbound" : "")
+                        + (category == NetWorth.Category.ISLAND_CHESTS ? " / " + ago(now, net.chestSeen(rated.stack())) : ""));
             }
             if (part.unpriced() > 0) lines.add(part.unpriced() + " without a price");
             if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
@@ -154,6 +156,9 @@ final class ProfilePages {
                 case BANK, PURSE -> "Coins";
                 default -> mode;
             });
+            if (category == NetWorth.Category.ISLAND_CHESTS) lines.add("Shared with your co-op, like the bank.");
+            if (category == NetWorth.Category.ISLAND_CHESTS || category == NetWorth.Category.STORAGE)
+                lines.add("Moved stacks can count twice until you reopen both places.");
             lines.add(age(net, now, part));
             String prefix = category == NetWorth.Category.BANK ? "≈" : "";
             items.add(item(slot++, category.name(), category.label + " · " + prefix + shortCoins(part.value()),

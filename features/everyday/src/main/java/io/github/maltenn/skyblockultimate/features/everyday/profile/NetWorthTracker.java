@@ -101,7 +101,8 @@ final class NetWorthTracker {
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> baseline = true));
         ctx.own(settings.onChange(UPGRADES, ignored -> reprice()));
         ctx.own(settings.onChange(PRICE, ignored -> reprice()));
-        ctx.own(settings.onChange(NETWORTH, ignored -> { baseline = true; reprice(); }));
+        ctx.own(settings.onChange(NETWORTH, ignored -> { baseline = true; refreshChests(); reprice(); }));
+        ctx.own(settings.onChange(CHESTS, ignored -> { refreshChests(); restep(); }));
         ctx.own(settings.onChange(MUSEUM, ignored -> restep()));
         ctx.own(settings.onChange(SOULBOUND, ignored -> restep()));
         ctx.own(settings.onChange(TOP, ignored -> compute(false)));
@@ -130,6 +131,11 @@ final class NetWorthTracker {
         reprice();
     }
 
+    private void refreshChests() {
+        if (book != null) book.value("items.island_chest_stock",
+                settings.get(CHESTS) ? values.get(IslandChestStock.STOCK).orElse(null) : null, clock.millis());
+    }
+
     void save() {
         if (dirty && sheet != null && !nameOnly) {
             tracker.setLabel(key, book.save(sheet));
@@ -154,6 +160,12 @@ final class NetWorthTracker {
             return;
         }
         if (!settings.get(NETWORTH) || (id.startsWith("skyblock.armor_") || id.equals("wardrobe.value")) && rift()) return;
+        if (id.equals("items.island_chest_stock")) {
+            // Every chest reading is an estimate, even the first one weeks into a session.
+            // compute(false) advances reached without announcing a gain or masking the next real gain.
+            if (settings.get(CHESTS) && book.value(id, value, clock.millis())) compute(false);
+            return;
+        }
         if (book.value(id, value, clock.millis())) {
             boolean estimate = id.startsWith("items.storage_") || id.equals("items.museum_value")
                     || id.equals("wardrobe.value") || id.equals("wardrobe.slot") || id.equals("foraging.box_value");
@@ -195,6 +207,8 @@ final class NetWorthTracker {
             stale.clear();
         }
     }
+
+    long chestSeen(NetWorth.Stack stack) { return book.chestSeen(stack); }
 
     String name(NetWorth.Stack s) {
         return s.name() == null ? prices.nameForId(s.key()).orElse(s.key()) : s.name();

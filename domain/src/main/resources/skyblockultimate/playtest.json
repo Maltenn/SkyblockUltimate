@@ -562,14 +562,16 @@
             "Open your Ender Chest, vault and one backpack",
             "Open quiver, fishing and potion bag",
             "Run /sbu pv and open Net worth",
-            "Move an item from inventory to a backpack"
+            "Move an item from inventory to a backpack",
+            "Move upgraded gear to an island chest and warp"
           ],
           "judge": [
             "Each category shows when it was seen",
             "Worn armor is not counted twice",
             "Soulbound items are listed apart",
             "Total moves only when items move",
-            "Storage lists the items of pages you opened"
+            "Storage lists the items of pages you opened",
+            "Island gear counts once with upgrades and age"
           ],
           "features": [
             "qol-networth"
@@ -1367,6 +1369,7 @@
           "todo": [
             "Open a single and a double. Move a diamond and close fast",
             "Run /sbu find diamond, break one chest and search again",
+            "Save a kit and put its sword beside a twin",
             "Visit a friend and open a chest",
             "Co-op: a partner empties a chest you closed. Open it"
           ],
@@ -1374,6 +1377,7 @@
             "Last move counted. Marks fit both halves and clear on break",
             "Record guest, co-op, minion and trapped chest titles",
             "No guest chest saved or marked",
+            "Kits finds your sword and Clean out prices each copy",
             "The card names what is gone. None beside a hopper or minion"
           ],
           "features": [

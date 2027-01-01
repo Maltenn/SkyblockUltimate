@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.features.items.KitFinder.Place;
 import io.github.maltenn.skyblockultimate.features.items.StoragePlaces.Kind;
@@ -18,7 +19,10 @@ final class CleanStock {
      * @param kind null for a storage page
      * @param slots how many slots it takes there, none in sacks
      */
-    record Spot(Place place, Kind kind, String where, long count, int slots) {
+    record Spot(Place place, Kind kind, String where, long count, int slots, IslandChestStock.Entry entry) {
+        Spot(Place place, Kind kind, String where, long count, int slots) {
+            this(place, kind, where, count, slots, null);
+        }
         boolean chest() { return kind == Kind.CHESTS; }
         boolean carried() { return kind == Kind.CARRIED; }
         boolean vault() { return place.page() != null && place.page().kind() == StorageLayout.Kind.VAULT; }
@@ -26,7 +30,7 @@ final class CleanStock {
 
     /**
      * @param row stays the same while it is the same thing
-     * @param print of the very item, empty for stacks and for what lies in a chest
+     * @param print of the very item, empty for stacks and older chests
      * @param words what its name and lore say
      * @param item with what was put into it, empty when nobody noted that
      */
@@ -38,7 +42,11 @@ final class CleanStock {
         int slots() { return spots.stream().mapToInt(Spot::slots).sum(); }
         boolean in(Kind kind) { return spots.stream().anyMatch(spot -> spot.kind() == kind); }
         /** An item of its own, not a stack. Only tools, weapons, armor and the like have an id of their own. */
-        boolean gear() { return print.isPresent() || !GearFacts.kind(words).isEmpty(); }
+        boolean gear() {
+            var entry = spots.getFirst().entry();
+            return print.isPresent() || !GearFacts.kind(words).isEmpty() || entry != null && entry.upgrades() != null
+                    && (entry.upgrades().coins() > 0 || entry.upgrades().missing() > 0);
+        }
     }
 
     private CleanStock() {}
@@ -56,8 +64,10 @@ final class CleanStock {
                 case CHESTS -> (int) Math.min(StorageLayout.MOST_SLOTS, (thing.count() + STACK - 1) / STACK);
                 default -> 0;
             };
+            var entry = thing.chestEntry();
             add(all, thing.priceKey().isEmpty() ? id : thing.priceKey(), thing.icon(), thing.fingerprint(), words, Optional.empty(),
-                    MuseumTooltip.bound(words), new Spot(KitFinder.place(thing, false), thing.kind(), thing.spot(), thing.count(), slots));
+                    entry != null ? entry.soulbound() : MuseumTooltip.bound(words),
+                    new Spot(KitFinder.place(thing, false), thing.kind(), thing.spot(), thing.count(), slots, entry));
         }
         for (var page : store.pages()) {
             if (page.id().kind() == StorageLayout.Kind.RIFT) continue;
@@ -77,6 +87,12 @@ final class CleanStock {
         // An item of its own that nobody can tell apart keeps its name: two reforges are two rows.
         boolean own = !GearFacts.kind(words).isEmpty() || words.id().equals(Kit.PET);
         String row = print.map(id -> "own:" + id).orElse("all:" + key + (own ? "|" + words.name() : "") + (bound ? "|bound" : ""));
+        // An upgraded piece without a fingerprint must never lend its price to a bare twin.
+        var entry = spot.entry();
+        if (print.isEmpty() && entry != null && entry.upgrades() != null
+                && (entry.upgrades().coins() > 0 || entry.upgrades().missing() > 0)) {
+            row += "|" + entry.name() + "|" + entry.upgrades();
+        }
         var known = all.get(row);
         if (known == null) {
             all.put(row, new Held(row, key, icon, print, words, item, bound, List.of(spot)));
@@ -89,7 +105,7 @@ final class CleanStock {
             var same = spots.get(i);
             if (same.kind() != spot.kind() || !same.place().label().equals(spot.place().label()) || same.place().chest() != spot.place().chest()
                     || !same.where().equals(spot.where())) continue;
-            spots.set(i, new Spot(same.place(), same.kind(), same.where(), same.count() + spot.count(), same.slots() + spot.slots()));
+            spots.set(i, new Spot(same.place(), same.kind(), same.where(), same.count() + spot.count(), same.slots() + spot.slots(), same.entry()));
             spot = null;
             break;
         }

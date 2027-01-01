@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
+import io.github.maltenn.skyblockultimate.api.item.IslandChestStock;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +28,56 @@ class NetWorthUpgradesTest {
     private NetWorth.Sheet sheet(String choice, String profile) {
         pricer.reset(choice, profile);
         return NetWorth.compute(book.holdings(), pricer, false, true, 5);
+    }
+
+    static IslandChestStock stock(long seen) {
+        var at = new Vec3(2, 60, 0);
+        var sword = new IslandChestStock.Entry("A", "Sword", 1, -1, "A",
+                Optional.of(StorageStock.fingerprint("one")), true, new UpgradeValue(120, 1));
+        return new IslandChestStock(List.of(new IslandChestStock.Chest(at, at, 26, seen, List.of(sword))));
+    }
+
+    @Test void newestCopyWinsAcrossPagesAndInventoryInEitherPublicationOrder() {
+        var entry = new StorageStock.Entry("A", Optional.of(StorageStock.fingerprint("one")), "Sword", 1, false);
+        for (boolean first : List.of(true, false)) {
+            for (boolean inventory : List.of(true, false)) {
+                for (long time : List.of(10L, 30L)) {
+                    book = new NetWorthBook(prices);
+                    if (first) book.value("items.island_chest_stock", stock(20), 99);
+                    if (inventory) book.inventory(new InventorySnapshot(Map.of(0, gear("one", 0, 1, false, "SWORD"))), time);
+                    else book.value("items.storage_stock", new StorageStock(List.of(
+                            new StorageStock.Page("backpack", 1, time, List.of(entry)))), 99);
+                    if (!first) book.value("items.island_chest_stock", stock(20), 99);
+                    var total = sheet("auto", "");
+                    assertEquals(time < 20 ? 220 : 100, total.total());
+                    assertEquals(time < 20 ? 220 : 0, total.soulbound());
+                    assertEquals(Math.max(time, 20), total.oldest());
+                    assertEquals(time < 20 ? 1 : 0, total.parts().getFirst().missingParts());
+                    assertEquals(10, sheet("auto", "Ironman").total());
+                    assertEquals(10, sheet("npc", "").total());
+                    var saved = book.save(total);
+                    assertFalse(saved.contains("ISLAND_CHESTS"));
+                    book = NetWorthBook.load(prices, saved);
+                    book.value("items.island_chest_stock", stock(20), 100000);
+                    assertEquals(total.total(), sheet("auto", "").total());
+                    assertFalse(book.value("items.island_chest_stock", stock(20), 200000));
+                    assertTrue(book.value("items.island_chest_stock", null, 300000));
+                    assertFalse(book.holdings().containsKey(ISLAND_CHESTS));
+                }
+            }
+        }
+    }
+
+    @Test void stacksAndSpecialKeys() {
+        var pet = new IslandChestStock.Entry("PET", "[Lvl 100] Bee", 1, -1, "BEE;4", Optional.empty(), false, UpgradeValue.NONE);
+        var books = new IslandChestStock.Entry("ENCHANTED_BOOK", "Book", 3, -1, "SHARPNESS;5", Optional.empty(), false, UpgradeValue.NONE);
+        var at = new Vec3(1, 2, 3);
+        book.value("items.island_chest_stock", new IslandChestStock(List.of(
+                new IslandChestStock.Chest(at, at, 25, 5, List.of(pet, books)))), 90);
+        assertEquals(List.of("BEE;4+100", "SHARPNESS;5"), book.holdings().get(ISLAND_CHESTS).items().stream()
+                .map(NetWorth.Stack::key).toList());
+        prices.lowestBin("BEE;4+100", 200).bazaar("SHARPNESS;5", 15, 10);
+        assertEquals(230, sheet("auto", "").total());
     }
 
     @Test void perCopySharesAndBarePricesSurviveReload() {
@@ -84,7 +137,7 @@ class NetWorthUpgradesTest {
         menu("equipment_and_stats", "Equipment and Stats", gear("belt", 2, 1, false, "BELT"));
         book.value("items.equipment_belt", "A", 3);
         assertEquals(380, sheet("auto", "").total());
-        assertEquals(0, sheet("auto", "").parts().stream().filter(p -> p.category() == ACCESSORIES).findFirst().orElseThrow().value());
+        assertEquals(160, sheet("auto", "").parts().stream().filter(p -> p.category() == ACCESSORIES).findFirst().orElseThrow().value());
         pricer.includeUpgrades(false);
         assertEquals(200, sheet("auto", "").total());
     }

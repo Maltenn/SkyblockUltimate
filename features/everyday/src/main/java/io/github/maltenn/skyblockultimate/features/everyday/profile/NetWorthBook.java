@@ -112,6 +112,7 @@ final class NetWorthBook {
             System.arraycopy(early.carriedStacks, 0, carriedStacks, 0, carried.length);
         }
         sharedStorage = early.sharedStorage;
+        island = early.island;
         if (early.worn > 0) worn = early.worn;
         settled();
         if (itemized()) pages.remove(STORAGE_SUM);
@@ -123,9 +124,11 @@ final class NetWorthBook {
         var readings = new ArrayList<Reading>();
         // A single sum cannot be repriced or split when upgrades are disabled.
         boolean keepStorage = !sharedStorage || pages.entrySet().stream().anyMatch(e -> opened(e.getKey())
-                && e.getValue().items().stream().anyMatch(s -> s.upgrades() != null && !s.upgrades().equals(UpgradeValue.NONE)));
+                && e.getValue().items().stream().anyMatch(s ->
+                        s.uuid() != null && newest.getOrDefault(s.uuid(), 0L) <= e.getValue().seen()
+                                || s.upgrades() != null && !s.upgrades().equals(UpgradeValue.NONE)));
         pages.forEach((page, h) -> {
-            if (opened(page) && !keepStorage) return;
+            if (page.category == ISLAND_CHESTS || opened(page) && !keepStorage) return;
             var compact = h.items().stream().map(s -> page.category == EQUIPMENT || names.contains(s) || s.key().isEmpty() ? s :
                     new Stack(s.key(), s.uuid(), null, s.count(), s.soulbound(), s.upgrades())).toList();
             readings.add(new Reading(page, new Holding(h.seen(), compact, h.lump())));
@@ -137,22 +140,42 @@ final class NetWorthBook {
         return JSON.toJson(new Saved(worn, readings, true, petOrder));
     }
 
+    private final Map<String, Long> newest = new HashMap<>();
+
     Map<Category, Holding> holdings() {
         var items = new EnumMap<Category, List<Stack>>(Category.class);
         var seen = new EnumMap<Category, Long>(Category.class);
         var lumps = new EnumMap<Category, Double>(Category.class);
         boolean before = pages.keySet().stream().anyMatch(NetWorthBook::before);
+        // Resolve moves before collapsing pages to their oldest age. Equal timestamps retain
+        // the usual category precedence in NetWorth.compute.
+        newest.clear();
+        pages.forEach((page, h) -> {
+            if (before && page.category == PETS && !before(page) || page.category == WARDROBE && page.index == worn) return;
+            for (var stack : h.items()) if (stack.uuid() != null) newest.merge(stack.uuid(), h.seen(), Math::max);
+        });
         pages.forEach((page, h) -> {
             Category c = page.category;
             if (before && c == PETS && !before(page)) return;
             if (h.items().isEmpty() && h.lump() == null) return;
             var list = items.computeIfAbsent(c, ignored -> new ArrayList<>());
-            if (c != WARDROBE || page.index != worn) list.addAll(h.items());
+            if (c != WARDROBE || page.index != worn) {
+                int start = list.size();
+                for (var stack : h.items()) {
+                    if (stack.uuid() == null || newest.get(stack.uuid()) == h.seen()) list.add(stack);
+                }
+                if (start == list.size() && h.lump() == null) return;
+            }
             seen.merge(c, h.seen(), Math::min);
             if (h.lump() != null) lumps.put(c, h.lump());
         });
         var result = new EnumMap<Category, Holding>(Category.class);
-        items.forEach((c, list) -> result.put(c, new Holding(seen.get(c), list, lumps.get(c))));
+        // The wardrobe estimate includes the worn pieces. If a newer reading displaced one,
+        // adding this fallback would count it a second time.
+        if (pages.entrySet().stream().anyMatch(e -> e.getKey().category == ARMOR
+                && e.getValue().items().stream().anyMatch(s -> s.uuid() != null
+                        && newest.get(s.uuid()) > e.getValue().seen()))) lumps.remove(ARMOR);
+        seen.forEach((c, time) -> result.put(c, new Holding(time, items.get(c), lumps.get(c))));
         return result;
     }
 
@@ -195,6 +218,34 @@ final class NetWorthBook {
 
     private boolean itemized() { return pages.keySet().stream().anyMatch(NetWorthBook::opened); }
 
+    // The island book owns persistence. A publication replaces the entire set, including
+    // forgotten and broken chests. Never stamp a warp with the time of the warp.
+    private IslandChestStock island;
+
+    /** Only requested for the few ranked rows on the open page. Equal stacks may have different ages. */
+    long chestSeen(Stack stack) {
+        for (var entry : pages.entrySet()) {
+            if (entry.getKey().category != ISLAND_CHESTS) continue;
+            for (var item : entry.getValue().items()) if (item == stack) return entry.getValue().seen();
+        }
+        return 0;
+    }
+
+    private boolean chests(IslandChestStock stock) {
+        if (Objects.equals(island, stock)) return false;
+        island = stock;
+        boolean changed = pages.keySet().removeIf(p -> p.category == ISLAND_CHESTS);
+        if (stock == null) return changed;
+        int index = 0;
+        for (var chest : stock.chests()) {
+            if (chest.entries().isEmpty()) continue;
+            var stacks = chest.entries().stream().map(e -> new Stack(e.copyKey(), e.fingerprint().orElse(null),
+                    e.name(), e.count(), e.soulbound(), e.upgrades())).toList();
+            pages.put(new Page(ISLAND_CHESTS, index++), new Holding(chest.seenMillis(), stacks, null));
+        }
+        return changed || index > 0;
+    }
+
     private boolean storage(StorageStock stock) {
         sharedStorage = true;
         sources.keySet().removeIf(NetWorthBook::opened);
@@ -223,8 +274,13 @@ final class NetWorthBook {
     private boolean put(Category c, int index, long now, List<Stack> stacks, Double lump) {
         var page = new Page(c, index);
         var old = pages.get(page);
-        if (old != null && old.items().equals(stacks) && Objects.equals(old.lump(), lump)
-                && (now - old.seen() < REFRESH || !seenNow(c, index)) && (c != SACKS || old.seen() == now)) return false;
+        if (old != null && old.items().equals(stacks) && Objects.equals(old.lump(), lump)) {
+            if (now == old.seen()) return false;
+            // Even within a minute, the latest observation can change which copy counts.
+            if (c != SACKS && (now - old.seen() < REFRESH || !seenNow(c, index))
+                    && stacks.stream().noneMatch(s -> s.uuid() != null
+                    && (c == STORAGE || newest.getOrDefault(s.uuid(), 0L) > old.seen()))) return false;
+        }
         if (old != null) {
             for (var item : old.items()) {
                 if (item.upgrades() != null) continue;
@@ -281,6 +337,7 @@ final class NetWorthBook {
     }
 
     boolean value(String id, Object value, long now) {
+        if (id.equals("items.island_chest_stock")) return chests((IslandChestStock) value);
         if (id.startsWith("skyblock.armor_")) {
             int i = ProfileCapture.ARMOR.indexOf(id.substring("skyblock.armor_".length()));
             if (i < 0) return false;

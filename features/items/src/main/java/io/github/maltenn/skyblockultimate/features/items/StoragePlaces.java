@@ -76,10 +76,11 @@ final class StoragePlaces {
      * @param color as {@link PieceColor} writes it
      */
     record Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
-                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest, int color) {
+                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint, Chest chest, int color,
+                 IslandChestStock.Entry chestEntry) {
         private Thing(Kind kind, String icon, String priceKey, String name, List<String> tip, long count, boolean exact,
                 String spot, int page, boolean armor, long seenMillis, Optional<String> fingerprint) {
-            this(kind, icon, priceKey, name, tip, count, exact, spot, page, armor, seenMillis, fingerprint, null, PieceColor.NONE);
+            this(kind, icon, priceKey, name, tip, count, exact, spot, page, armor, seenMillis, fingerprint, null, PieceColor.NONE, null);
         }
     }
 
@@ -258,7 +259,7 @@ final class StoragePlaces {
             tip.addAll(item.lore());
             things.add(new Thing(Kind.CARRIED, item.iconId(), prices.priceKey(item), item.name(), tip, item.count(), true,
                     spot, 1, false, NOW, item.uuid().filter(id -> !id.isBlank()).map(StorageStock::fingerprint), null,
-                    PieceColor.of(item)));
+                    PieceColor.of(item), null));
         }
         if (equipment != null) things.addAll(kept(Kind.CARRIED, equipment.items()));
         return things;
@@ -292,7 +293,7 @@ final class StoragePlaces {
         return items.stream().map(item -> {
             String name = item.name().isEmpty() ? ShoppingListBook.name(prices, item.id()) : item.name();
             return new Thing(kind, item.id(), item.id(), name, item.tip().isEmpty() ? List.of(name) : item.tip(), 1, true,
-                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null, item.color());
+                    item.spot(), item.page(), item.armor(), item.seenMillis(), item.fingerprint(), null, item.color(), null);
         }).toList();
     }
 
@@ -301,8 +302,8 @@ final class StoragePlaces {
         if (stock == null) return things;
         for (var chest : stock.chests()) {
             for (var entry : chest.entries()) {
-                things.add(new Thing(Kind.CHESTS, entry.id(), entry.id(), entry.name(), List.of(entry.name()),
-                        entry.count(), true, "", 1, false, chest.seenMillis(), Optional.empty(), chest, entry.color()));
+                things.add(new Thing(Kind.CHESTS, entry.id(), entry.priceKey(), entry.name(), List.of(entry.name()),
+                        entry.count(), true, "", 1, false, chest.seenMillis(), entry.fingerprint(), chest, entry.color(), entry));
             }
         }
         return things;

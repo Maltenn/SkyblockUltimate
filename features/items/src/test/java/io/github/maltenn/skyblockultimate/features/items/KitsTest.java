@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
@@ -116,6 +118,21 @@ class KitsTest {
         game.accept(new Facts.MenuContents(1, slots));
         panel(items);
         return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    @Test void exactRodInDoubleChestBeatsCarriedTwin() {
+        game.warp("miniHome", "dynamic", "Apple", PROFILE + 1);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        carry(ROD);
+        kit("save fishing");
+        var at = new Vec3(2, 64, 0);
+        game.kernel().events().post(new BlockUsed("minecraft:chest", at, now, Optional.of(at.add(1, 0, 0))));
+        open("Large Chest", 1, ROD);
+        close();
+        carry(gear("ROD_OF_THE_SEA", "Rod of the Sea", "twin", "FISHING ROD"));
+        has(kit("fishing"), "1 missing", "Island chest");
+        kit("");
+        assertEquals("Another one is with you", page.rows(0).getFirst().note());
     }
 
     private void close() { game.accept(new Facts.MenuClosed(1)); }

@@ -7,6 +7,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import java.util.Optional;
+import java.util.zip.CRC32;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -22,7 +29,9 @@ import java.util.Map;
 /** Each chest is encoded once. ASCII keeps the byte budget exact even for Unicode names. */
 final class ChestBook {
     static final int LIMIT = 512 * 1024;
-    private record Saved(Chest chest, String text) {}
+    private record Saved(Chest chest, String text, String facts) {
+        int size() { return text.length() + 1 + (facts.isEmpty() ? 0 : facts.length() + 1); }
+    }
     private final Map<Vec3, Saved> byCorner = new LinkedHashMap<>();
     private int bytes = 2;
     private boolean trimmed;
@@ -38,11 +47,18 @@ final class ChestBook {
         return a.x() > b.x() || a.z() > b.z() ? b : a;
     }
 
-    /** @param full the items of the open chest, the only ones that know their color */
+    /** The color-only view used without a price service. */
     static Chest snapshot(BlockUsed use, Menu menu, long now, List<SkyblockItem> full) {
+        return snapshot(use, menu, now, full, null, null);
+    }
+
+    static Chest snapshot(BlockUsed use, Menu menu, long now, List<SkyblockItem> full, Prices prices, ItemUpgrades costs) {
         Vec3 a = use.position(), b = use.otherHalf().orElse(a);
         boolean reverse = a.x() > b.x() || a.z() > b.z();
-        record Item(String id, String name, int color) {}
+        record Item(String id, String name, int color, String key, Optional<String> print, boolean bound, UpgradeValue upgrades) {}
+        // The full view omits empty slots and buttons. Reject transitional frames, including a missing twin.
+        boolean aligned = prices != null && aligned(menu, full);
+        int index = 0;
         var left = new ArrayList<>(full);
         var totals = new LinkedHashMap<Item, Integer>();
         boolean[] taken = new boolean[menu.slots()];
@@ -52,11 +68,35 @@ final class ChestBook {
                     || slot.count() < 1 || slot.count() > 1_000_000) return null;
             taken[slot.slot()] = true;
             free--;
-            totals.merge(new Item(slot.skyblockId().orElse(slot.itemId()), slot.name(), color(slot, left)), slot.count(), Integer::sum);
+            String id = slot.skyblockId().orElse(slot.itemId());
+            Item key;
+            if (aligned && slot.skyblockId().isPresent()) {
+                var item = full.get(index++);
+                key = new Item(id, slot.name(), PieceColor.of(item), prices.priceKey(item),
+                        item.uuid().filter(s -> !s.isBlank()).map(StorageStock::fingerprint),
+                        item.attributes().containsKey("donated_museum") || MuseumTooltip.bound(item), ItemEstimate.resale(item, prices, costs));
+            } else {
+                key = new Item(id, slot.name(), color(slot, left), id, Optional.empty(), false, null);
+            }
+            totals.merge(key, slot.count(), Integer::sum);
         }
         var entries = new ArrayList<Entry>();
-        totals.forEach((item, count) -> entries.add(new Entry(item.id(), item.name(), count, item.color())));
+        totals.forEach((item, count) -> entries.add(new Entry(item.id(), item.name(), count, item.color(),
+                item.key(), item.print(), item.bound(), item.upgrades())));
         return new Chest(reverse ? b : a, reverse ? a : b, free, now, entries);
+    }
+
+    private static boolean aligned(Menu menu, List<SkyblockItem> full) {
+        int i = 0;
+        for (var slot : menu.items()) {
+            if (slot.skyblockId().isEmpty()) continue;
+            if (i == full.size()) return false;
+            var item = full.get(i++);
+            if (item.id().isBlank()) return false;
+            if (!slot.skyblockId().get().equals(item.id()) || !slot.name().equals(item.name())
+                    || slot.count() != item.count()) return false;
+        }
+        return i == full.size();
     }
 
     /** Of the first item left that this slot can show. Both lists are in slot order, so equal ones find their own. */
@@ -76,7 +116,7 @@ final class ChestBook {
     boolean forget(Vec3 pos) {
         return byCorner.values().removeIf(saved -> {
             if (!saved.chest().includes(pos)) return false;
-            bytes -= saved.text().length() + 1;
+            bytes -= saved.size();
             return true;
         });
     }
@@ -87,12 +127,13 @@ final class ChestBook {
         forget(chest.min());
         if (chest.size() == 54) forget(chest.max());
         String text = encode(chest);
-        if (text.isEmpty() || text.length() + 3 > LIMIT) {
+        var saved = new Saved(chest, text, facts(chest, text));
+        if (text.isEmpty() || saved.size() + 2 > LIMIT) {
             trimmed = true;
             return true;
         }
-        byCorner.put(chest.min(), new Saved(chest, text));
-        bytes += text.length() + 1;
+        byCorner.put(chest.min(), saved);
+        bytes += saved.size();
         while (bytes > LIMIT || byCorner.size() > 256) {
             var oldest = byCorner.values().stream().min(Comparator.comparingLong(s -> s.chest().seenMillis()));
             forget(oldest.orElseThrow().chest().min());
@@ -113,7 +154,80 @@ final class ChestBook {
         return out.toString();
     }
 
-    static ChestBook load(String text) {
+    // Keep the v1 label intact for older readers. Each supplement identifies the exact base
+    // record (including corner, timestamp and slot order), even after an older client rewrites it.
+    String details() {
+        var out = new StringBuilder();
+        for (var saved : byCorner.values()) if (!saved.facts().isEmpty()) out.append('.').append(saved.facts());
+        return out.toString();
+    }
+
+    private static String reading(Chest chest) {
+        var p = chest.min();
+        return (int) p.x() + "," + (int) p.y() + "," + (int) p.z() + "," + chest.seenMillis();
+    }
+
+    private static long checksum(String text) {
+        var crc = new CRC32();
+        crc.update(text.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        return crc.getValue();
+    }
+
+    private static String facts(Chest chest, String text) {
+        if (chest.entries().stream().noneMatch(e -> e.upgrades() != null)) return "";
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new DataOutputStream(bytes)) {
+            for (var entry : chest.entries()) {
+                out.writeBoolean(entry.upgrades() != null);
+                if (entry.upgrades() == null) continue;
+                out.writeUTF(entry.priceKey().equals(entry.id()) ? "" : entry.priceKey());
+                out.writeUTF(entry.fingerprint().orElse(""));
+                out.writeBoolean(entry.soulbound());
+                out.writeDouble(entry.upgrades().coins());
+                out.writeInt(entry.upgrades().missing());
+            }
+            String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
+            return reading(chest) + ":" + checksum(text + payload) + ":" + payload;
+        } catch (IOException tooLong) {
+            return "";
+        }
+    }
+
+    private static Chest enrich(Chest chest, String text, String details) {
+        if (details == null) return chest;
+        int split = details.indexOf(':');
+        String payload = details.substring(split + 1);
+        if (split < 0 || !Long.toString(checksum(text + payload)).equals(details.substring(0, split))) return chest;
+        var entries = new ArrayList<Entry>();
+        try (var in = new DataInputStream(new ByteArrayInputStream(Base64.getUrlDecoder().decode(payload)))) {
+            for (var e : chest.entries()) {
+                if (!in.readBoolean()) entries.add(e);
+                else {
+                    String key = in.readUTF();
+                    String print = in.readUTF();
+                    entries.add(new Entry(e.id(), e.name(), e.count(), e.color(), key.isEmpty() ? e.id() : key,
+                            print.isEmpty() ? Optional.empty() : Optional.of(print), in.readBoolean(),
+                            new UpgradeValue(in.readDouble(), in.readInt())));
+                }
+            }
+            if (in.available() != 0) return chest;
+            return new Chest(chest.min(), chest.max(), chest.free(), chest.seenMillis(), entries);
+        } catch (IOException | IllegalArgumentException damaged) {
+            return chest;
+        }
+    }
+
+    static ChestBook load(String text) { return load(text, ""); }
+
+    static ChestBook load(String text, String details) {
+        var extra = new LinkedHashMap<String, String>();
+        if (details.length() <= LIMIT) {
+            for (String part : details.split("[.]", 258)) {
+                int split = part.indexOf(':');
+                if (split <= 0) continue;
+                extra.put(part.substring(0, split), part.substring(split + 1));
+            }
+        }
         var book = new ChestBook();
         if (text.length() > LIMIT) return book;
         String[] parts = text.split("\\.", 258);
@@ -122,7 +236,7 @@ final class ChestBook {
         for (int i = 1; i < parts.length; i++) {
             try {
                 Chest chest = decode(parts[i]);
-                if (chest != null) book.put(chest);
+                if (chest != null) book.put(enrich(chest, parts[i], extra.get(reading(chest))));
             } catch (IOException | IllegalArgumentException ignored) {
                 // One damaged record does not cost the other chests.
             }
