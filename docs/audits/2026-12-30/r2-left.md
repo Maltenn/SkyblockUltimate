@@ -254,6 +254,16 @@ What a currency is worth. Nothing is tried live.
 - **The same fault elsewhere:** Brass already counts at the best purchase after fees everywhere. Accessories, recipes and shops show a currency as its own amount, never as free. No fault.
 - Read without a fault: the page of all runs and island chests in net worth (1803), real sizes in the tour (1804), the address of the online service (1761), menus outside SkyBlock (1801), pet items on More damage (1807).
 
+## Round 22, 2027-01-01
+
+Every item name we write, compared with Hypixel's own list. Nothing is tried live.
+
+- **Ore earnings (1812):** the game calls redstone "Redstone Dust" and "Enchanted Redstone Dust", and the compacted lapis "Enchanted Lapis Lazuli Block". Ours had other names, so what went straight
+  into a sack under these names was not counted.
+- Only the spelling: Do-not-eat-shroom and All-in Aloe in Greenhouse layouts, Zombie's Heart in the sample of the pickup log.
+- No fault: about 400 more names beside an item id and 140 near matches. They are short names on purpose, minions, places, or spellings another table already translates (Coven Seal, Combo Maniac, Rune Sack).
+- Read without a fault: the recording guide in plain words (1813).
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

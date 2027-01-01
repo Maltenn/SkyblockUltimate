@@ -863,7 +863,8 @@ Mithril, Titanium, Glacite, Tungsten, Umber, Hard Stone, gold, iron, coal, cobbl
 ice, diamond, lapis, redstone, quartz and obsidian count. Gemstones keep their own counter.
 An enchanted item represents 160 units, or 576 for Hard Stone. The next craft uses the same
 factor again, including 576 enchanted Hard Stone for Concentrated Stone. Forge results are claims.
-Ratios follow the bundled recipes. The main sack names come from the January 1 recording notes.
+Ratios follow the bundled recipes. The main sack names come from the January 1 recording notes, and every
+name of Hypixel's own item list is known too (Redstone Dust, Enchanted Lapis Lazuli Block).
 
 **Ore price source** defaults to Automatic. NPC profiles use the raw NPC price. Otherwise it takes
 the best of NPC, instant sell and the enchanted instant sell price per raw unit. Sell order uses

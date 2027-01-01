@@ -39,6 +39,10 @@ enum Ore {
         FORMS.put("Enchanted Gold", FORMS.get(GOLD.enchanted));
         FORMS.put("Enchanted Iron", FORMS.get(IRON.enchanted));
         FORMS.put("Enchanted Quartz", FORMS.get(QUARTZ.enchanted));
+        // The item names of Hypixel's own list, which sack messages use.
+        FORMS.put("Redstone Dust", FORMS.get(REDSTONE.raw));
+        FORMS.put("Enchanted Redstone Dust", FORMS.get(REDSTONE.enchanted));
+        FORMS.put("Enchanted Lapis Lazuli Block", FORMS.get("Enchanted Lapis Block"));
     }
 
     final String label, raw, enchanted, counter, coinCounter;
