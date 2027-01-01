@@ -63,6 +63,17 @@ public final class AnitaPlan implements Feature {
         return best > 0 ? OptionalDouble.of(best) : OptionalDouble.empty();
     }
 
+    /** What Anita gives for a Gold medal: a chip, half an Overdrive Chip or 16 tickets. docs/game/guides/jacobs-contests.md. */
+    private static final int GOLD_TICKETS = 16;
+    private static final String CHIP = "MECHAMIND_GARDEN_CHIP", CHIP_FOR_TWO = "OVERDRIVE_GARDEN_CHIP";
+
+    /** What a Gold medal brings at once through the best of Anita's trades that always sell, after {@code tax}. */
+    static OptionalDouble goldSale(Prices prices, long tax) {
+        double chip = Math.max(prices.bazaarSell(CHIP).orElse(0), prices.bazaarSell(CHIP_FOR_TWO).orElse(0) / 2);
+        double best = Math.max(chip * (1 - tax / 10_000.0), GOLD_TICKETS * ticketSale(prices, tax).orElse(0));
+        return best > 0 ? OptionalDouble.of(best) : OptionalDouble.empty();
+    }
+
     private static Element card(Rest rest, Prices prices, Values values) {
         var rows = new ArrayList<Element>();
         var have = values.get(GOLD);

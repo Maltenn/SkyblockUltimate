@@ -482,6 +482,14 @@ Read the last one before picking up anything the other side started.
   viewer is stored in `extraRows`, or an older version loses the whole sheet. Names of teammates stay in private labels, never in a value. An upgrade never replaces something whose effect has no score.
 - **Joining a server (#1799, 2027-01-01):** take the `ServerData` from the saved `ServerList`, hidden entries included (`get(String)`), as `HypixelJoin.server` does, or Minecraft forgets the player's answer about the resource pack.
 
+- **Inventory features only in SkyBlock (Marc, 2027-01-01, #1800):** on a server, outside SkyBlock, menus, inventory, tooltips, their sounds and the held item's name are the game's. New code there has a SkyBlock scope or asks
+  `SkyblockMenus.theirs(screen)` or `elsewhere()`. A screen has two ways into our look, `ContainerStyle` and `MenuSkin`: change both.
+- **The setup tour shows real sizes (Marc, 2027-01-01):** never zoom or shrink a sample in `TourStage`; a part with a size says where it stands with `note` and joins `SetupGameTest.realSizes`.
+- **Runs page and island chests (#1803, 2027-01-01):** what an open page reads across restarts is `RunHistory.Books`, never a feature. Names there go in a `Span` marked sensitive. New facts about a chest go into its second label
+  (`chest_facts`), so older versions still read the first. A copy seen in two places counts where it was seen last.
+- **A currency costs what it could bring:** count medals, Brass and the like at the best trade that always sells, after tax (`AnitaPlan.goldSale`, `VisitorQuote.best`), never as free.
+- **Pet items on More damage (#1802, 2027-01-01):** they count in saved stats, swaps and leveling ([how](docs/research/damage-page.md#pet-items)). An item nobody has seen is `Pet.UNKNOWN`, never "none". Rebuild the table with `node tools/pets/build_damage_pet_items.mjs`.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

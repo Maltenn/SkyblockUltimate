@@ -18,7 +18,7 @@ recordings. Played on paper and in tests, not on the server.
 | 5 | Visitor offer, first visit | Accept red for a small loss | No red: the first visit counts for milestones and Green Thumb for good |
 | 6 | Brass value and visitor profit | Before tax and fees | After the Bazaar tax or the Auction House fees |
 | 7 | Composter profit and upgrade payback | Compost before tax; an Ironman saw a Bazaar profit | After tax; Ironman sees no profit, inputs rank by NPC price |
-| 8 | Extra Farming Fortune at Anita | Tickets at the instant-sell price, Gold medals free, first tier left out | Instant buy, a medal counts as the 16 tickets it trades for (sold after tax, never below the NPC's 10,000 each), first tier offered |
+| 8 | Extra Farming Fortune at Anita | Tickets at the instant-sell price, Gold medals free, first tier left out | Instant buy, a medal counts as the best of a chip and the 16 tickets it trades for (sold after tax, tickets never below the NPC's 10,000 each; the chips since 2027-01-01), first tier offered |
 | 9 | Plot costs and visitor shopping list on Ironman | Bazaar and Auction House coins | No coins, crafting first |
 
 ## Garden

@@ -1352,7 +1352,8 @@ thresholds by one. The chance comes from **Stats & Equipment** or the tab list's
 shows a warning. Menu totals also show estimated effective fortune. Tab totals stay untouched.
 
 Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita by coins per point. Her tickets count at
-the instant-buy price and each Gold medal as the 16 Jacob's Tickets she gives for it, at their sale price. Unpriced steps follow
+the instant-buy price and each Gold medal at what it brings at once through her best trade (a Mechamind Chip,
+half an Overdrive Chip or 16 Jacob's Tickets, after tax; the chips need Jeff's quest Gearing Up). Unpriced steps follow
 priced steps. Plot and tier lore override the recorded defaults of +3 and +4.
 
 Two more kinds join the ranking. For the tool in hand and the worn armor: a reforge with more Farming Fortune and the
