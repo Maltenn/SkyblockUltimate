@@ -32,6 +32,7 @@ stays (it is saved in `config/skyblockultimate/recording_guide.json`).
    where to find it. Lines tick off by themselves with a chat message when the recording sees them.
    `/sbu guide list` prints the whole list in chat. Move the panel with `/sbu hud` if it is in the way.
 3. Work through it. Open a menu and **stay a second** so the contents load; hover is not needed.
+   **What a prompt wants, one by one, and which ones can never tick: [recording-prompts.md](recording-prompts.md).**
    The following route includes already verified examples. Only repeat a step when the panel requests it.
 
    | Where | What to do |
