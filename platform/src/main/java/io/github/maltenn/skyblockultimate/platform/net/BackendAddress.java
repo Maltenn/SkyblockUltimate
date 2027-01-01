@@ -9,17 +9,19 @@ import java.util.Set;
  * (docs/architecture.md section 7.3).
  */
 final class BackendAddress {
-    /** Empty until the backend is open to players: then the origin that {@code npm run deploy} printed. */
-    private static final String ADDRESS = "";
+    /** The origin that {@code npm run deploy} printed (Marc, 2026-12-31). */
+    private static final String ADDRESS = "https://skyblockultimate-backend.ourspace-api.workers.dev";
     /** For a test server: {@code -Dsbu.backend.address=http://localhost:8787}. */
     private static final String PROPERTY = "sbu.backend.address";
+    /** Fabric sets it in a client game test, which must never reach the real server. */
+    private static final String GAME_TEST = "fabric.client.gametest";
     private static final Set<String> THIS_PC = Set.of("localhost", "127.0.0.1", "[::1]");
 
     private BackendAddress() {
     }
 
     static Optional<URI> current() {
-        return parse(System.getProperty(PROPERTY, ADDRESS));
+        return parse(System.getProperty(PROPERTY, System.getProperty(GAME_TEST) == null ? ADDRESS : ""));
     }
 
     /** An origin only. Anything but HTTPS is refused, except to this PC. */

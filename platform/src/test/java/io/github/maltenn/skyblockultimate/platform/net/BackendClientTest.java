@@ -173,7 +173,7 @@ class BackendClientTest {
     @Test
     void withoutAnAddressNothingIsEverConnected() {
         var touched = new CopyOnWriteArrayList<String>();
-        client = new BackendClient(BackendAddress.current(), uri -> {
+        client = new BackendClient(Optional.empty(), uri -> {
             touched.add("connected to " + uri);
             throw new AssertionError();
         }, new SessionServiceJoin(() -> {
@@ -183,7 +183,7 @@ class BackendClientTest {
         desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> { });
         switchOn();
         everythingAtOnce();
-        assertEquals("no address", client.status(), "nothing is deployed, so none is built in");
+        assertEquals("no address", client.status());
         assertTrue(said.contains(Kind.NO_ADDRESS.text), said::toString);
         client.shutdown();
         assertEquals(List.of(), touched);
@@ -510,6 +510,7 @@ class BackendClientTest {
 
     @Test
     void onlySafeAddressesCount() {
+        assertEquals("https", BackendAddress.current().orElseThrow().getScheme(), "the built-in address is a good one");
         assertEquals(Optional.empty(), BackendAddress.parse(""));
         for (String bad : List.of("http://example.com", "https://me:pw@example.com", "https://example.com/v1", "ftp://x",
                 "https://example.com?x=1", "mailto:a@b", "http://localhost.example.com", "not an address")) {
