@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.menu.SkyblockMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import net.minecraft.network.chat.Component;
 import org.slf4j.LoggerFactory;
@@ -26,7 +27,7 @@ public final class HeldNameStyle {
 
     /** {@code name} in our font, or {@code name} itself when the game's look stays. */
     public static Component restyle(Component name) {
-        if (broken || name == null || !ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+        if (broken || name == null || SkyblockMenus.elsewhere() || !ChatStyle.actionBarOn() || !UiFonts.smooth()) {
             return name;
         }
         try {

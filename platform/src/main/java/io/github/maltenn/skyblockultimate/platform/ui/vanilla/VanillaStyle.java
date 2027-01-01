@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
+import io.github.maltenn.skyblockultimate.platform.menu.SkyblockMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -187,7 +188,7 @@ public final class VanillaStyle {
             return false;
         }
         return switch (area) {
-            case TOOLTIPS -> settings.get(TOOLTIPS);
+            case TOOLTIPS -> settings.get(TOOLTIPS) && !SkyblockMenus.theirs(Minecraft.getInstance().gui.screen());
             case CHAT -> settings.get(CHAT);
             case TAB_LIST -> settings.get(TAB_LIST);
             case SCOREBOARD -> settings.get(SCOREBOARD);

@@ -129,6 +129,7 @@ import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryColumnHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
+import io.github.maltenn.skyblockultimate.platform.menu.SkyblockMenus;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
@@ -395,6 +396,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
         StatBars.setSource(session.patterns(), session::context);
+        SkyblockMenus.install(session::context, () -> session.location().isPresent());
+        ClientTickEvents.END_CLIENT_TICK.register(SkyblockMenus::tick);
         BossBarStyle.setCatalog(session.patterns());
         TabListStyle.setCatalog(session.patterns());
         dialogue.setCatalog(session.patterns());

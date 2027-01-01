@@ -1643,6 +1643,11 @@ picture from a `server/` pack) and the game draws them untouched. Ordinary text 
 nothing changes. Our letters on the GUI have a shader of their own (`core/ui_text`, `OwnTextPipeline`), because such a pack can replace the
 game's text shader with one that turns them into red on black. Game test section `server_art`.
 
+**Menus and items only on SkyBlock** (Marc, 2027-01-01, a Ravengard menu recolored with our slots over it). On a server, outside
+SkyBlock, every menu, the inventory, their tooltips and sounds and the held item's name are the game's, whatever they look like.
+`SkyblockMenus` is the one place that says so (`theirs(screen)`, `elsewhere()`); during a warp the last answer holds. The player's own world and our own
+screens keep our look.
+
 ### 9.10a NPC dialogue box (#179; since 2026-12-30 small, one text, out of the way)
 
 *Marc, 2026-12-30: "I find more often than not it is an annoyance rather than a benefit ... make it a cool feature without
