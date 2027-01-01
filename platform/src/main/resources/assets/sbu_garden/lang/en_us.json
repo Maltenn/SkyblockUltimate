@@ -427,7 +427,7 @@
   "skyblockultimate.feature.garden.greenhouse_armor.desc": "Remind me once if I start harvesting without the farming armor I own.",
   "skyblockultimate.feature.garden.greenhouse_armor.words": "greenhouse armor armour tater melon cropie squash fermento helianthus rare crop",
   "skyblockultimate.feature.garden.greenhouse_layout": "Greenhouse layouts",
-  "skyblockultimate.feature.garden.greenhouse_layout.desc": "Name a mutation with /sbu greenhouse show, or paste a layout's link, and see which crop goes where.",
+  "skyblockultimate.feature.garden.greenhouse_layout.desc": "See which crop goes where: /sbu greenhouse show gloomgourd, or paste a layout's link.",
   "skyblockultimate.feature.garden.greenhouse_layout.words": "skyshards, sky mutations, crop layout, mutation layout, ready layout, best layout, paste, planner, blueprint, ghost crops, where to plant",
   "skyblockultimate.setting.garden.greenhouse_layout.spots": "Mark where mutations grow",
   "skyblockultimate.setting.garden.greenhouse_layout.focus": "Highlight the crop in hand",
