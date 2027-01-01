@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Kind;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -117,7 +118,10 @@ final class GearUpgrades {
             worn = event.slots();
             plan = null;
         });
-        context.on(InventorySnapshot.class, event -> inventory = event.slots());
+        context.on(InventorySnapshot.class, event -> {
+            inventory = event.slots();
+            if (weapon != null && weapon.type().equals("DRILL")) plan = null;
+        });
         context.on(PricesUpdated.class, event -> plan = null);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             state = STATES.of(values);
@@ -147,7 +151,7 @@ final class GearUpgrades {
             weapon = hand;
             valuation = prices.valuation();
             plan = plan(pieces(), prices, upgrades, settings.get(UpgradeAudit.ENCHANTS), UpgradeAudit.mining(values),
-                    stats::caps);
+                    stats::caps, inventory.values());
             card = null;
         }
         String listed = settings.get(ShoppingList.ITEMS);
@@ -189,6 +193,11 @@ final class GearUpgrades {
 
     static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants, OptionalLong mining,
                      Function<SkyblockItem, StatCaps> caps) {
+        return plan(pieces, prices, upgrades, enchants, mining, caps, List.of());
+    }
+
+    static Plan plan(List<SkyblockItem> pieces, Prices prices, ItemUpgrades upgrades, boolean enchants, OptionalLong mining,
+                     Function<SkyblockItem, StatCaps> caps, Collection<SkyblockItem> carried) {
         var capped = new TreeSet<String>();
         boolean unread = false;
         boolean market = prices.valuation() == Valuation.MARKET;
@@ -201,7 +210,7 @@ final class GearUpgrades {
             if (type.isEmpty() || piece.rarity().orElse(Rarity.COMMON).compareTo(Rarity.RARE) < 0) continue;
             String slot = type.charAt(0) + type.substring(1).toLowerCase(Locale.ROOT);
             var worth = UpgradeWorth.of(piece, type, caps.apply(piece));
-            List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades, mining, worth);
+            List<Missing> steps = MissingUpgrades.unsorted(piece, type, prices, upgrades, mining, worth, carried);
             if (enchants) {
                 var enchanting = EnchantSteps.of(piece, type, prices, worth);
                 if (!enchanting.table().isEmpty()) table.add(slot);
@@ -295,7 +304,7 @@ final class GearUpgrades {
     }
 
     private boolean buyable(Row row) {
-        return row.step().parts().size() == 1 && settings.get(BUY_LIST);
+        return !row.step().parts().isEmpty() && settings.get(BUY_LIST);
     }
 
     private static String key(Row row) {
@@ -317,12 +326,19 @@ final class GearUpgrades {
         Set<String> found = new HashSet<>();
         for (boolean known : new boolean[] {true, false}) {
             for (Row row : rows) {
-                if (row.step().parts().size() != 1 || state.bought.contains(key(row)) != known || found.contains(key(row))) continue;
-                var part = row.step().parts().entrySet().iterator().next();
-                long have = left.computeIfAbsent(part.getKey(),
-                        id -> ShoppingListBook.amount(text, id, ShoppingListBook.name(prices, id)));
-                if (have < part.getValue()) continue;
-                left.put(part.getKey(), have - part.getValue());
+                var needs = row.step().parts();
+                if (needs.isEmpty() || state.bought.contains(key(row)) != known || found.contains(key(row))) continue;
+                boolean complete = true;
+                for (var part : needs.entrySet()) {
+                    long have = left.computeIfAbsent(part.getKey(),
+                            id -> ShoppingListBook.amount(text, id, ShoppingListBook.name(prices, id)));
+                    if (have < part.getValue()) {
+                        complete = false;
+                        break;
+                    }
+                }
+                if (!complete) continue;
+                needs.forEach((id, count) -> left.put(id, left.get(id) - count));
                 found.add(key(row));
             }
         }
@@ -333,10 +349,14 @@ final class GearUpgrades {
 
     /** On the shopping list or off it again. Two pieces that need the same part add up. */
     private void buy(Row row) {
-        var part = row.step().parts().entrySet().iterator().next();
         boolean off = listed(row);
-        var next = ShoppingListBook.adjust(settings.get(ShoppingList.ITEMS), part.getKey(),
-                ShoppingListBook.name(prices, part.getKey()), off ? -part.getValue() : part.getValue());
+        var next = Optional.of(settings.get(ShoppingList.ITEMS));
+        // Publish once, only if the entire recipe fits.
+        for (var part : row.step().parts().entrySet()) {
+            next = ShoppingListBook.adjust(next.orElseThrow(), part.getKey(),
+                    ShoppingListBook.name(prices, part.getKey()), off ? -part.getValue() : part.getValue());
+            if (next.isEmpty()) break;
+        }
         if (next.isPresent()) {
             if (off) state.bought.remove(key(row));
             else state.bought.add(key(row));

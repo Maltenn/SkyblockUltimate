@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.features.items.UpgradeWorth.Gain;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -172,6 +173,11 @@ final class MissingUpgrades {
     /** @param mining the player's Mining level, for the reforge stones; unknown rules nothing out */
     static List<Missing> unsorted(SkyblockItem item, String type, Prices prices, ItemUpgrades upgrades, OptionalLong mining,
                                   UpgradeWorth worth) {
+        return unsorted(item, type, prices, upgrades, mining, worth, List.of());
+    }
+
+    static List<Missing> unsorted(SkyblockItem item, String type, Prices prices, ItemUpgrades upgrades, OptionalLong mining,
+                                  UpgradeWorth worth, Collection<SkyblockItem> carried) {
         boolean weapon = WEAPONS.contains(type);
         boolean armor = ARMOR.contains(type);
         List<Missing> out = new ArrayList<>();
@@ -197,6 +203,8 @@ final class MissingUpgrades {
         for (Extra extra : EXTRAS) {
             if (extra.type().equals(type)) extra(item, extra, worth, prices, out);
         }
+        if (type.equals("DRILL")) ToolParts.drill(item, worth, prices, out, carried);
+        if (type.equals("FISHING ROD")) ToolParts.line(item, worth, prices, out);
         int efficiency = item.enchantments().getOrDefault("efficiency", 0);
         if ((type.equals("PICKAXE") || type.equals("DRILL")) && efficiency >= 5 && efficiency < 10) {
             out.add(part("Silex", 10 - efficiency, prices.idForName("Silex").orElse("SIL_EX"), prices)

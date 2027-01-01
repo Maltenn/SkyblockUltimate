@@ -112,6 +112,7 @@ final class SlotMarksGameTest {
             fossils();
             scrapButton();
             chestReveal();
+            drillShopping();
             equipment();
             garden();
             previews();
@@ -479,6 +480,66 @@ final class SlotMarksGameTest {
     private void turn(SimpleContainer chest, int slot, ItemStack card) {
         server(() -> chest.setItem(slot, card.copy()));
         server(() -> chest.setItem(slot, pane()));
+    }
+
+    /** Exercise the real inventory hit targets, including a second click after the list redraws. */
+    private void drillShopping() {
+        var settings = mod.kernel().settings();
+        var list = Setting.text("items.shopping_list.items", "").main();
+        var enchants = Setting.toggle("items.upgrade_audit.enchants", true);
+        String original = context.computeOnClient(c -> settings.get(list));
+        int slot = context.computeOnClient(c -> c.player.getInventory().getSelectedSlot());
+        var before = context.computeOnClient(c -> c.player.getMainHandItem().copy());
+        world.getServer().runCommand("gamemode survival @a");
+        context.waitTicks(5);
+        try {
+            context.runOnClient(c -> {
+                settings.set(list, "");
+                settings.override(enchants, false);
+            });
+            carry(slot, SbuClientGameTest.skyblockItem(Items.PRISMARINE_SHARD, "TITANIUM_DRILL_4",
+                    "§6Titanium Drill DR-X655", "§6§lLEGENDARY DRILL"));
+            inventory();
+            if (!clickGear(false)) return;
+            if (!clickGear(true)) return;
+            check.accept("one engine purchase on the shopping list", context.computeOnClient(c -> !settings.get(list).isEmpty()));
+            if (!clickGear(true)) return;
+            check.accept("the second click removes the purchase", context.computeOnClient(c -> settings.get(list).isEmpty()));
+            clickGear(false);
+        } finally {
+            context.setScreen(() -> null);
+            carry(slot, before);
+            context.runOnClient(c -> {
+                settings.set(list, original);
+                settings.clearOverride(enchants);
+            });
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+        }
+    }
+
+    private boolean clickGear(boolean engine) {
+        double[] point = context.computeOnClient(c -> {
+            var at = mod.menuExtras().panelBounds().orElse(null);
+            if (at == null) return null;
+            int scale = c.options.guiScale().get();
+            for (int y = 0; y < at.height(); y++) {
+                for (int x = (int) at.width() - 2; x >= 0; x -= 4) {
+                    var part = mod.services().menuPanels().partAt(x, y).orElse(null);
+                    if (part == null || part.local().isEmpty() || part.card().isPresent() != engine) continue;
+                    if (engine && !part.card().orElseThrow().show(false).toString().contains("Drill Engine")) continue;
+                    return new double[] {(at.x() + x) * scale, (at.y() + y + 2) * scale};
+                }
+            }
+            return null;
+        });
+        check.accept(engine ? "engine row answers to clicks" : "gear button answers to clicks", point != null);
+        if (point == null) return false;
+        context.getInput().setCursorPos(point[0], point[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
+        return true;
     }
 
     /** The four remembered pieces beside the inventory answer to the pointer with their own tooltip. */

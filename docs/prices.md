@@ -498,6 +498,12 @@ your choice, or several fit) and how far the purse goes down the list (`purse: f
   does most for the job, locked ones at what opening them takes, and the next quality of each gem in the piece (`2 Flawless Jasper`).
 - **A reforge stone** (`Ancient reforge (Precursor Gear)`) when the reforge advice is sure that it is better, with its fee.
 - Four Transmission Tuners on an Aspect of the End or Void, Divan Powder Coating on a drill. What teleports is judged by range and mana alone.
+- A drill gets at most one engine and one stat module, ranked by the change from what is installed. An empty fuel tank slot
+  is your choice. For a cheaper Forge step, hover to see the ingredients and click once to add or remove the whole purchase.
+  A loose previous part in your inventory counts toward the recipe. A mounted one stays on the drill. The HotM tier is shown
+  even when buying the finished part. Sunny Side uses four times the fuel.
+- An empty rod line slot gets one pick from Speedy, Titan and Trophy. The fishing cap planner can also use Speedy Line.
+  Hooks, sinkers and installed lines stay as you chose them. See [tool parts](research/upgrade-value.md#tool-parts).
 - **Last**, one line outside the sum: what nobody can judge from 20M on. Master stars are only named once begun.
 
 **Stats with a cap** (#1728): what goes past a cap is no gain and drops out of the list, such as Wet Books at 300 Fishing Speed. One line names the cap
@@ -551,7 +557,7 @@ subject to prerequisites. Other rows are alternatives to the original gear.
 - The same upgrade data as Missing upgrades supplies the changes. Each stone replaces the old reforge. A stone
   followed by a Recombobulator grows the new reforge. The search remembers the raised rarity through the piece's
   Aquamarine slots. Each slot admits one gem and includes its unlock cost if locked.
-- Wet Books can be bought individually. Angler and Piscary use one target level each, including earlier levels
+- Speedy Line adds 10 Fishing Speed in an empty line slot. Wet Books can be bought individually. Angler and Piscary use one target level each, including earlier levels
   when required. The Enchanting Table costs XP. Expertise grows through play. Normal stars include all earlier
   stars. Potato books add neither fishing stat.
 - Prices use instant buy or lowest BIN and known fees. Missing prices and known trade restrictions keep an option

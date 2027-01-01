@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -98,6 +99,26 @@ class GearUpgradesTest {
 
     private void click(int part) {
         parts().get(part).local().orElseThrow().run();
+    }
+
+    @Test
+    void forgeIngredientsGoOnAndOffTogether() {
+        var drill = item("TITANIUM_DRILL_4", "", "LEGENDARY DRILL");
+        game.session().values().publish(SkyblockValues.HELD_ITEM).set(drill);
+        game.prices().bazaar("TREASURITE", 100, 80).bazaar("STARFALL", 10, 8);
+        click(0);
+        assertTrue(drawn().contains("Starfall Seasoning"), drawn());
+        click(1);
+        String list = game.kernel().settings().get(ShoppingList.ITEMS);
+        assertEquals(16, ShoppingListBook.amount(list, "TREASURITE", "Treasurite"));
+        assertEquals(64, ShoppingListBook.amount(list, "STARFALL", "Starfall"));
+        click(1);
+        assertEquals("", game.kernel().settings().get(ShoppingList.ITEMS));
+        String oneSpace = String.join("; ", java.util.stream.IntStream.range(0, ShoppingListBook.MOST - 1)
+                .mapToObj(i -> "Item " + (char) ('A' + i)).toList());
+        game.kernel().settings().set(ShoppingList.ITEMS, oneSpace);
+        click(1);
+        assertEquals(oneSpace, game.kernel().settings().get(ShoppingList.ITEMS), "no partial Forge purchase");
     }
 
     @Test

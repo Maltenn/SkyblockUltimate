@@ -56,6 +56,7 @@ foraging	wisdom	150	.1	XP
 foraging	foraging_wisdom	150	.1	XP
 fishing	sea_creature_chance	200	1	sea creatures
 fishing	fishing_speed	400	1	speed
+fishing	double_hook_chance	100	1	catches
 fishing	extra	100	1	catches
 fishing	treasure_chance	100	.5	treasure
 fishing	trophy_chance	100	.2	trophies

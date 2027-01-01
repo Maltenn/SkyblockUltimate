@@ -31,6 +31,16 @@ record FishingSteps(Prices prices, ItemUpgrades upgrades, OptionalLong mining) {
                     piece.add(wet, step.label(), "", step.gain().orElseThrow(), buy(step.parts()));
                 }
                 groups.add(wet);
+                if (ToolParts.emptyLine(item)) {
+                    var lines = new ArrayList<Step>();
+                    for (var part : ToolParts.ALL) {
+                        if (part.slot().equals("Line") && part.stats().containsKey(FishingPlan.SPEED)) {
+                            piece.add(lines, part.name(), part.need(), piece.worth.stats(part.stats()),
+                                    buy(Map.of(part.id(), 1L)));
+                        }
+                    }
+                    groups.add(lines);
+                }
                 for (String book : List.of("angler", "piscary")) groups.add(piece.books(book));
             }
             groups.add(piece.stars());
