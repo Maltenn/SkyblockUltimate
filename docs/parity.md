@@ -158,6 +158,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 133 | craft-unlocks | Cheapest minion tiers, Slot cost, Can craft now and Bingo minion crafts leave out what the player has not unlocked. features/items. Brief: craft-unlocks.md | #1828 | done: PR #1832 |
 | 134 | locked-ways | Museum, George's Taming cap and the Pet Score plan leave out crafts the player has not unlocked. features/items. Brief: locked-ways.md | #1833 | done: PR #1835 |
 | 135 | farm-visitor-unlocks | The visitor shopping list leaves out crafts the player has not unlocked and names the need. features/garden. Brief: farm-visitor-unlocks.md | #1834 | done: PR #1835 |
+| 136 | shopping-unlocks | The shopping list leaves out crafts the player has not unlocked. features/items. Brief: shopping-unlocks.md | #1836 | codex, 2027-01-01 |
 
 ## Milestones
 
@@ -224,6 +225,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-01 18:44: nothing to harvest. Started shopping-unlocks (#1836, Codex): the shopping list can name materials to buy for a craft whose collection or Slayer level the player lacks, and says Locked only after that recipe's page was opened. SkyOcean's craft helper does not look at unlocks either. No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 18:40: PR #1835 merged: locked-ways (#1833, Codex), the Museum list, George's Taming cap and the Pet Score plan leave out crafts the player has not unlocked, also as a part on the way; farm-visitor-unlocks (#1834, Codex, started and finished in this run), the visitor shopping list and Farm it yourself do the same and name the need. The review found nothing wrong in the code. The first CI round was red on the new game test check of locked-ways: it clicked a command button in creative mode, where those stay quiet; the test now clicks as in survival. Local gate 17,004 tests and all GitHub checks with the game test green, not checked on Hypixel. Nothing started, no other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 17:24: nothing to harvest. Started locked-ways (#1833, Codex): the Museum list, George's Taming cap and the Pet Score plan can still advise a craft whose collection or Slayer level the player lacks; the pet ways skip it only after its recipe page was opened. The facts are there since PR #1832. No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 17:12: PR #1832 merged: craft-unlocks (#1828, Codex), the cheapest minion tiers, Slot cost, Can craft now and the Bingo minion crafts leave out what the player has not unlocked, also as a part on the way. The review fixed one thing the brief had wrong: a minion you carry can be bought, so it proves an open recipe only on Bingo. Local gate 16,983 tests and all GitHub checks with the game test green, not checked on Hypixel. Nothing started, no other row ready: the rest waits for a recording, the online service, Marc or Lucas.
@@ -1506,3 +1508,4 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | craft-unlocks | Minion tiers, Slot cost, Can craft now and Bingo crafts leave out what is not unlocked | own | done | med | S | done | PR #1832 (#1828). Gap named in docs/prices.md. SkyHanni's two craft lists and SkyOcean's minion list do not look at collections. Live check pending. |
 | locked-ways | Museum and pet ways leave out crafts that are not unlocked | own | done | med | S | done | PR #1835 (#1833). Skyblocker calls a donation craftable as soon as its craft cost has a price. Live check pending. |
 | farm-visitor-unlocks | Visitor crafting plans leave out crafts that are not unlocked | own | done | med | S | done | PR #1835 (#1834). Gap named in docs/garden.md. SkyHanni's Supercraft button looks at sacks only. Live check pending. |
+| shopping-unlocks | The shopping list leaves out crafts that are not unlocked | own | partial | med | S | codex | #1836. Found in our own code: `ShoppingListPlan` compares buying and crafting without the player's progress. |
