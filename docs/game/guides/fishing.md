@@ -246,6 +246,9 @@ These get a **15% roll that replaces** the normal creature, and boosts add to th
 | Carrot King | Carrot Bait | none | flat 5% |
 | Plhlegblast | its lava pool, Fishing 36 | Squid Hat doubles it | 0.2% |
 
+**A Plhlegblast has one more use.** If you own a **Mysterious Package** (a prize of the Raffle of the Century) and have beaten Kuudra, throw it into the lava beside one: +1 Fishing Wisdom for good
+and 250,000 coins, once per profile (Minecraft Wiki, Mysterious Package 887043; the item text confirms the reward).
+
 The 0.25 notes named higher totals: 90% for hotspots, with a Carnival perk that Doug's shop does not list, and
 80% for Spooky, with a +20% bait that now reads +15%.
 
@@ -277,7 +280,7 @@ Chance, and moves on after about 4 minutes.
 | Jerry's Workshop | +5 SCC, +2.5 Treasure | +10 SCC, +5 Treasure |
 | Spider's Den, Moonglade Marsh | +2.5 SCC | +5 SCC |
 
-**Jerry's Workshop** is open for all of real December and in every Late Winter. Bring Frozen or Ice Bait until
+**Jerry's Workshop** is open in every Late Winter (next 2027-01-04 11:35 UTC, 10 hours) and for all of real December. Bring Frozen or Ice Bait until
 you reach 25, then Whale Bait for Yeti and Reindrake. Anyone who hits a
 Reindrake has a 10% chance per hit for a gift, and its owner gets a copy of each, so share it. A Yeti
 drops a Common Baby Yeti Pet at 3.5%.

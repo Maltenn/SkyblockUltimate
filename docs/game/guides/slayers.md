@@ -333,6 +333,7 @@ Polar Bears. How to get to Stillgore Château is in [rift.md](rift.md).
   burn coins on a tier you cannot beat *(ours)*. You also get 3 more tokens per miniboss.
 - **Combat Wisdom check** *(ours)*: a line with five tiers gives 7 and a line with four gives 5, so four
   times 7 and two times 5 make 38.
+- **Each slayer level gives +1 Magic Find on that boss** since 0.27.3, and +2 at the last one: 10 in all at level IX, 6 in the Vampire line. So the same boss pays more as you level (Minecraft Wiki, Zombie Slayer 907236).
 - **Drops roll one by one since 0.27.3.** Each has its own flat chance and Magic Find applies to it.
   Rare ones are very rare: a Warden Heart or a Plasma Nucleus is 0.02%, a Judgement Core 0.075%.
 - **RNG meter:** it opens with a Tier III kill. The Slayer XP it needs is 50,000 divided by the best
