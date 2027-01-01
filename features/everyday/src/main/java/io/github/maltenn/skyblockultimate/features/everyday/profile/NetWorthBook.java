@@ -142,7 +142,38 @@ final class NetWorthBook {
 
     private final Map<String, Long> newest = new HashMap<>();
 
+    /** The last answer, with the pages it came from in their order. */
+    private Map<Category, Holding> held;
+    private Page[] heldPages = {};
+    private Holding[] heldFrom = {};
+    private int heldWorn;
+
+    /** The purse changes with every coin, the items rarely: only a change to those resolves the copies again. */
     Map<Category, Holding> holdings() {
+        if (held != null && onlyPurse()) return held;
+        held = resolve();
+        heldPages = pages.keySet().toArray(Page[]::new);
+        heldFrom = pages.values().toArray(Holding[]::new);
+        heldWorn = worn;
+        return held;
+    }
+
+    /** Whether nothing but the purse is different since then, which is taken over here. Pages and holdings never change in place. */
+    private boolean onlyPurse() {
+        if (heldWorn != worn || heldPages.length != pages.size()) return false;
+        int i = 0;
+        Holding purse = null;
+        for (var entry : pages.entrySet()) {
+            if (entry.getKey() != heldPages[i]) return false;
+            if (entry.getKey().category == PURSE) purse = entry.getValue();
+            else if (entry.getValue() != heldFrom[i]) return false;
+            i++;
+        }
+        if (purse != null) held.put(PURSE, purse);
+        return true;
+    }
+
+    private Map<Category, Holding> resolve() {
         var items = new EnumMap<Category, List<Stack>>(Category.class);
         var seen = new EnumMap<Category, Long>(Category.class);
         var lumps = new EnumMap<Category, Double>(Category.class);

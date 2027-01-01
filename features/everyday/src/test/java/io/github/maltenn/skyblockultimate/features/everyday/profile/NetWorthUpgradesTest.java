@@ -37,6 +37,21 @@ class NetWorthUpgradesTest {
         return new IslandChestStock(List.of(new IslandChestStock.Chest(at, at, 26, seen, List.of(sword))));
     }
 
+    @Test void purseMovesAloneAndItemsAreNeverOld() {
+        book.value("items.island_chest_stock", stock(20), 20);
+        double chests = sheet("auto", "").total();
+        for (long coins : List.of(5L, 9L, 2L)) {
+            book.value("skyblock.purse", coins, 100 + coins);
+            assertEquals(chests + coins, sheet("auto", "").total());
+        }
+        book.value("items.island_chest_stock", null, 200);
+        assertEquals(2, sheet("auto", "").total());
+        book.value("skyblock.purse", 7L, 300);
+        assertEquals(7, sheet("auto", "").total());
+        book.value("items.island_chest_stock", stock(20), 400);
+        assertEquals(chests + 7, sheet("auto", "").total());
+    }
+
     @Test void newestCopyWinsAcrossPagesAndInventoryInEitherPublicationOrder() {
         var entry = new StorageStock.Entry("A", Optional.of(StorageStock.fingerprint("one")), "Sword", 1, false);
         for (boolean first : List.of(true, false)) {
