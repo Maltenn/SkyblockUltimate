@@ -78,6 +78,10 @@ the tab list of a run that is over. "It fails otherwise" is not a reason.
 The check has tests of its own (`AfterEveryTestTest`): a feature that repeats itself, trusts its
 save or forgets the tab list when the id comes must fail.
 
+A tracker in a static `AcrossWarps` can keep its own weak `Values` key alive through the replay harness.
+`AfterEveryTest` calls `AcrossWarps.accountChanged` for every game built during the test, even on failure
+or with `@NoWarpAfter`. Games created before the test, such as in `@BeforeAll`, keep their state.
+
 ## What a feature may cost
 
 `BudgetTest` (in `bench`) plays the live recordings and made-up scenes through every feature and fails when one takes

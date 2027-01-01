@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -58,13 +59,20 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
     public void afterEach(ExtensionContext context) {
         List<ReplayHarness> harnesses = BUILT.get();
         BUILT.remove();
-        if (harnesses == null || harnesses.isEmpty() || context.getExecutionException().isPresent()) {
+        if (harnesses == null || harnesses.isEmpty()) {
             return;
         }
-        if (context.getRequiredTestMethod().isAnnotationPresent(NoWarpAfter.class)) {
-            return;
+        try {
+            if (context.getExecutionException().isEmpty()
+                    && !context.getRequiredTestMethod().isAnnotationPresent(NoWarpAfter.class)) {
+                check(harnesses.getLast());
+            }
+        } finally {
+            // A stored tracker can reach its own weak key through the harness.
+            for (ReplayHarness game : harnesses) {
+                AcrossWarps.accountChanged(game.session().values());
+            }
         }
-        check(harnesses.getLast());
     }
 
     static void check(ReplayHarness game) {
