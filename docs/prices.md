@@ -2332,9 +2332,13 @@ are covered, with `type`, `owned` and `needed`.
 
 ## Estimated value parts (`items.value`, #462)
 
-The tooltip, storage, trade and auction estimates use the same upgrade prices. Start with the
-lowest BIN and add installed parts at Bazaar sell, lowest BIN or NPC value, in that order.
-Each part counts at its resale weight (`data/items/value_weights.tsv`, reasons in
+The tooltip, menus, trades, auctions and [profile net worth](everyday.md#net-worth) share
+`api.estimate.ItemEstimate`. Parts use Bazaar instant buy, then instant sell, lowest BIN or a
+one- or three-day average. Net worth prices the bare copy separately and adds only the weighted
+upgrades. This works with the tooltip off and includes bound copies in the locked portion.
+The tooltip still skips bound copies. Storage saves the amount per copy and the number of
+unpriced parts in version 5 when needed. Older pages fill in on their next full reading.
+Each part counts at its resale weight (`api/src/main/resources/data/items/value_weights.tsv`, reasons in
 [estimated-value.md](design/overhaul/estimated-value.md)); **Cost to build** on Shift is the unweighted sum.
 The base is the lowest BIN of a copy without upgrades when `clean_bin.json` has one (read beside
 `lowest_bin.json`; not published yet). Otherwise it is the lowest of any copy, named so, and the

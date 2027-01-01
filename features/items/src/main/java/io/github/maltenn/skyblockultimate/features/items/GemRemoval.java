@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.SocketedGem;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
 import io.github.maltenn.skyblockultimate.api.price.Prices;

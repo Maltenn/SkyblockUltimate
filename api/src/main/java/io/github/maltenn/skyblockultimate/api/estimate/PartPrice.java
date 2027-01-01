@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.OptionalDouble;
@@ -9,10 +11,11 @@ import java.util.OptionalDouble;
  *
  * @param substitute which stand-in was used, or empty for the ordinary price
  */
-record PartPrice(OptionalDouble coins, String substitute) {
-    static final PartPrice NONE = new PartPrice(OptionalDouble.empty(), "");
+@Experimental
+public record PartPrice(OptionalDouble coins, String substitute) {
+    public static final PartPrice NONE = new PartPrice(OptionalDouble.empty(), "");
 
-    static PartPrice of(String id, Prices prices) {
+    public static PartPrice of(String id, Prices prices) {
         if (id.isEmpty()) return NONE;
         var price = prices.bazaarBuy(id);
         if (known(price)) return new PartPrice(price, "");

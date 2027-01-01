@@ -94,6 +94,16 @@ class ShaftSuppliesTest {
     }
 
     @Test
+    void aKeyInTheVaultIsNotCalledABackpack() {
+        values.publish(StorageStock.STOCK).set(new StorageStock(List.of(new StorageStock.Page("personal_vault", 1,
+                now, List.of(new StorageStock.Entry("TUNGSTEN_KEY", Optional.empty(), "Tungsten Key", 2, false))))));
+        shaft("1A", " Tungsten: NOT LOOTED");
+        carry();
+        game.ticks(60);
+        assertEquals(1, said("1 Tungsten corpse · keys: 2 in your Personal Vault"), game.said().toString());
+    }
+
+    @Test
     void saysWhereTheKeysAreOncePerShaft() {
         sack("UMBER_KEY", 5, now);
         values.publish(StorageStock.STOCK).set(new StorageStock(List.of(new StorageStock.Page("ender_chest", 2,

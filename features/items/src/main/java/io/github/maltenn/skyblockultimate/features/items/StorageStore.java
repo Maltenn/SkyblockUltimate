@@ -23,6 +23,10 @@ import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Details;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
+import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -68,6 +72,10 @@ final class StorageStore {
     private InstantSource clock;
     private SkyblockState game;
     private Prices prices;
+    private ItemUpgrades costs;
+    // Full items live only in memory, bounded by the pages read on this profile.
+    private final Map<PageId, Map<Integer, SkyblockItem>> sources = new HashMap<>();
+    private final Map<SkyblockItem, UpgradeValue> estimates = new IdentityHashMap<>();
     private String profile;
     private boolean ready;
     private Menu last;
@@ -96,6 +104,10 @@ final class StorageStore {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(store::identify, store::hide)));
         var reader = new Object();
         store.readers.add(reader);
+        store.costs = ItemValue.upgrades(context);
+        context.on(PricesUpdated.class, ignored -> {
+            if (store.ready && store.readers.getFirst() == reader) store.reprice();
+        });
         context.own(() -> store.readers.remove(reader));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 store.readers.getFirst() == reader ? store.details(contents) : Element.EMPTY));
@@ -135,6 +147,7 @@ final class StorageStore {
         clock = null;
         game = null;
         prices = null;
+        costs = null;
     }
 
     /** Whether it is known whose pages these are. */
@@ -190,6 +203,8 @@ final class StorageStore {
     }
 
     private void load() {
+        sources.clear();
+        estimates.clear();
         pages.clear();
         unseen.clear();
         visits.clear();
@@ -265,6 +280,7 @@ final class StorageStore {
         // Read the next menu's title anew: a corrected pattern may have arrived.
         title = null;
         facts.clear();
+        estimates.clear();
         emptied();
     }
 
@@ -285,6 +301,7 @@ final class StorageStore {
             if (!StorageLayout.noPage(icon)) {
                 changed |= !pages.containsKey(id) && (StorageLayout.named(icon) ? unseen.add(id) : unseen.remove(id));
             } else if (pages.remove(id) != null) {
+                sources.remove(id);
                 tracker.removeLabel(id.key());
                 changed = true;
             } else {
@@ -304,6 +321,7 @@ final class StorageStore {
             // Asked every second while the page is open, so its age counts from the moment it closed.
             if (pages.computeIfPresent(id, (same, page) -> page.seenAt(clock.millis())) != null) visited(id);
             var known = new HashMap<Integer, Details>();
+            var items = new HashMap<Integer, SkyblockItem>();
             // Full items omit empty slots and buttons. Pair in slot order and skip a menu that is half changed.
             var full = contents.items().iterator();
             for (var slot : menu.items()) {
@@ -311,16 +329,46 @@ final class StorageStore {
                 if (!full.hasNext()) return;
                 var item = full.next();
                 if (!slot.skyblockId().get().equals(item.id())) return;
+                items.put(slot.slot(), item);
                 String key = prices.priceKey(item);
                 if (!key.isBlank()) known.put(slot.slot(), new Details(key,
-                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint), facts(item)));
+                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint), facts(item),
+                        estimates.computeIfAbsent(item, i -> ItemEstimate.resale(i, prices, costs))));
             }
             if (full.hasNext() || known.isEmpty()) return;
             var before = get(id).map(StoragePage::details).orElse(Map.of());
             known.keySet().removeIf(slot -> slot < id.kind().first());
             if (!before.equals(known)) capture(menu, id, known);
+            sources.put(id, items);
         });
         return Element.EMPTY;
+    }
+
+    private void reprice() {
+        estimates.clear();
+        boolean changed = false;
+        for (var entry : sources.entrySet()) {
+            var id = entry.getKey();
+            var page = pages.get(id);
+            if (page == null) continue;
+            var slots = new ArrayList<Slot>();
+            for (var slot : page.slots()) {
+                var item = entry.getValue().get(slot.index() + id.kind().first());
+                if (item != null && slot.details().isPresent()) {
+                    var old = slot.details().get();
+                    var value = estimates.computeIfAbsent(item, i -> ItemEstimate.resale(i, prices, costs));
+                    slot = slot.with(Optional.of(new Details(old.priceKey(), old.fingerprint(), old.facts(), value)));
+                }
+                slots.add(slot);
+            }
+            if (slots.equals(page.slots())) continue;
+            var updated = new StoragePage(id, page.title(), page.size(), slots, page.seenMillis());
+            pages.put(id, updated);
+            tracker.setLabel(id.key(), StorageCodec.encode(updated));
+            version++;
+            changed = true;
+        }
+        if (changed) tell();
     }
 
     /** Asked every second for every item of an open page, which are the same ones until something changes. */
@@ -329,6 +377,7 @@ final class StorageStore {
         if (known != null) return known;
         if (facts.size() > StorageLayout.MOST_SLOTS * 4) facts.clear();
         String now = ItemFacts.of(item);
+        if (estimates.size() > StorageLayout.MOST_SLOTS * 4) estimates.clear();
         facts.put(item, now);
         return now;
     }
@@ -352,6 +401,7 @@ final class StorageStore {
         pages.put(id, page);
         unseen.remove(id);
         boolean moved = old == null || !old.sameItems(page);
+        if (moved) sources.remove(id);
         if (moved || !old.slots().equals(page.slots())) {
             version++;
             tracker.setLabel(id.key(), StorageCodec.encode(page));

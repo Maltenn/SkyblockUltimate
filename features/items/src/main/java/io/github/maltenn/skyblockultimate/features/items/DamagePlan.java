@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.PartPrice;
 import io.github.maltenn.skyblockultimate.api.item.GearFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;

@@ -128,7 +128,7 @@ and sellable portion. Nothing is uploaded or requested.
 
 - Purse comes from the sidebar. Bank uses the tab balance, including the full co-op share.
   The ≈ sign reflects rounding of k, M and B balances.
-- Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
+- Worn armor, equipment and inventory precede wardrobe, accessories and pets in
   that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
   active pet only counts through the pets menu. Another order in the Pets menu (Sort) puts other pets on every page:
   the pets read before count until as many pages are read again. Rift snapshots leave armor and inventory alone.
@@ -138,10 +138,18 @@ and sellable portion. Nothing is uploaded or requested.
   price choice and their own age. An item with its own id counts once, even before you reopen the
   page you took it from. Stacks without one can count twice until then. Donated museum value is
   separate by default, follows the museum's valuation and lacks per-item detail.
-- Soulbound and Co-op Soulbound lore and donated items mark locked value. Equipment
-  names lack binding data, so their estimate falls under sellable.
-  Unpriced items contribute no estimate. Upgrades enter only through the equipped
-  wardrobe estimate when fewer than four armor pieces have prices.
+- **Count gear upgrades** (`networth_upgrades`, on by default) adds each copy's [estimated resale share](prices.md#estimated-value-parts-itemsvalue-462)
+  to the bare price you chose. Hover a category for its upgrade subtotal. Missing upgrade prices
+  and missing item prices are listed separately. Each missing price contributes zero.
+  Cosmetics, pets, books and Bazaar goods get no upgrade premium. NPC valuation ignores upgrades.
+- Soulbound and Co-op Soulbound lore lock the whole copy, including upgrades. Equipment names alone
+  give a bare sellable estimate until Equipment and Stats shows the full piece. Worn armor uses
+  its own upgrades. The wardrobe total can only fill an incomplete bare reading with upgrades on.
+- Each saved copy keeps its last upgrade amount and missing part count. Prices that arrive while
+  the item is in memory update the estimate. Reopen a page after a restart to refresh its upgrades.
+  Older saves start bare and fill in on the next reading. That change, price updates and setting
+  changes set the milestone baseline silently. With storage features off, the viewer reads
+  Ender Chest, Backpack and Personal Vault menus directly.
 - The Personal Vault counts as a place of its own. The quiver and the fishing, bait and potion bags count once you
   have opened them, essence from its balances, and the shards in your Hunting Box at what `/sbu` last valued it.
 - Placed minions and their storage, the candy bag, toolkits and Rift inventory remain uncounted.
@@ -149,7 +157,7 @@ and sellable portion. Nothing is uploaded or requested.
 Search settings under `everyday.profile`. `networth` defaults on. `networth_price` defaults
 to `auto` (normal valuation). `instant_sell` tries Bazaar sell, BIN then NPC. `sell_order`
 uses Bazaar buy then BIN. `lowest_bin` prefers BIN over Bazaar sell. Ironman, Stranded,
-Bingo and NPC valuation use NPC prices for individual items in every mode.
+Bingo, the NPC price choice and NPC valuation use NPC prices for individual items in every mode.
 `networth_museum` and `networth_card` default off. `networth_soulbound` defaults on.
 Turning it off preserves the split and removes bound value from the total.
 `networth_top` defaults to 5 (1–10), `networth_stale_hours` to 72 (1–720).

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items/reforge_fees.tsv"
+OUT = Path(__file__).resolve().parents[2] / "api/src/main/resources/data/items/reforge_fees.tsv"
 RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE")
 
 

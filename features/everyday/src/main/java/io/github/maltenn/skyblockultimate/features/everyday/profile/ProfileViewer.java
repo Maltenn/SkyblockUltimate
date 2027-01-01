@@ -33,7 +33,8 @@ public final class ProfileViewer implements Feature {
     private static final String NW = "everyday.profile.networth";
     public static final Setting<Boolean> NETWORTH = Setting.toggle(NW, true);
     public static final Setting<String> PRICE = Setting.choice(NW + "_price", "auto",
-            "auto", "instant_sell", "sell_order", "lowest_bin").onlyIf(NETWORTH);
+            "auto", "instant_sell", "sell_order", "lowest_bin", "npc").onlyIf(NETWORTH);
+    public static final Setting<Boolean> UPGRADES = Setting.toggle(NW + "_upgrades", true).onlyIf(NETWORTH);
     public static final Setting<Boolean> MUSEUM = Setting.toggle(NW + "_museum", false).onlyIf(NETWORTH);
     public static final Setting<Boolean> SOULBOUND = Setting.toggle(NW + "_soulbound", true).onlyIf(NETWORTH);
     public static final Setting<Long> TOP = Setting.wholeNumber(NW + "_top", 5, 1, 10).onlyIf(NETWORTH);

@@ -12,6 +12,7 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
 import java.util.List;
 import java.util.Optional;
 import java.util.zip.DeflaterOutputStream;
@@ -26,11 +27,18 @@ final class StorageCodec {
     /**
      * Version 2 added three fields a slot: soulbound, price key and fingerprint. Version 3 adds the tooltip
      * and is deflated, since 45 tooltips repeat themselves. Version 4 adds what was put into gear, before the
-     * tooltip, for a page that has any. All older versions are still read.
+     * tooltip, for a page that has any. Version 5 adds the resale share and missing part count. All older versions are still read.
      */
     static String encode(StoragePage page) {
+        if (page.slots().stream().anyMatch(slot -> !upgrades(slot).equals(UpgradeValue.NONE))) {
+            return "v5\n" + pack(body(page, 5));
+        }
         boolean facts = page.slots().stream().anyMatch(slot -> !facts(slot).isEmpty());
         return facts ? "v4\n" + pack(body(page, 4)) : "v3\n" + pack(body(page, 3));
+    }
+
+    private static UpgradeValue upgrades(Slot slot) {
+        return slot.details().map(Details::upgrades).orElse(UpgradeValue.NONE);
     }
 
     private static String facts(Slot slot) {
@@ -50,6 +58,7 @@ final class StorageCodec {
                         .append(escape(slot.details().flatMap(Details::fingerprint).orElse("")));
             }
             if (version >= 4) out.append('|').append(escape(facts(slot)));
+            if (version >= 5) out.append('|').append(upgrades(slot).coins()).append('|').append(upgrades(slot).missing());
             if (version >= 3) {
                 for (String line : slot.tip()) out.append('|').append(escape(line));
             }
@@ -99,10 +108,10 @@ final class StorageCodec {
 
     static Optional<StoragePage> decode(PageId id, String encoded) {
         if (encoded == null) return Optional.empty();
-        int version = encoded.startsWith("v4\n") ? 4 : encoded.startsWith("v3\n") ? 3 : encoded.startsWith("v2\n") ? 2 : encoded.startsWith("v1\n") ? 1 : 0;
+        int version = encoded.startsWith("v5\n") ? 5 : encoded.startsWith("v4\n") ? 4 : encoded.startsWith("v3\n") ? 3 : encoded.startsWith("v2\n") ? 2 : encoded.startsWith("v1\n") ? 1 : 0;
         if (version == 0) return Optional.empty();
         boolean details = version >= 2;
-        int tip = version >= 4 ? 9 : 8;
+        int tip = version >= 5 ? 11 : version >= 4 ? 9 : 8;
         try {
             String body = version >= 3 ? unpack(encoded.substring(3)) : encoded.substring(3);
             String[] lines = body.split("\n", -1);
@@ -123,7 +132,9 @@ final class StorageCodec {
                 used[index] = true;
                 Optional<String> skyblock = Optional.of(read(fields[2])).filter(s -> !s.isBlank());
                 Optional<Details> more = details && !fields[6].isEmpty() ? Optional.of(new Details(read(fields[6]),
-                        Optional.of(read(fields[7])).filter(s -> !s.isEmpty()), version >= 4 ? read(fields[8]) : "")) : Optional.empty();
+                        Optional.of(read(fields[7])).filter(s -> !s.isEmpty()), version >= 4 ? read(fields[8]) : "",
+                        version >= 5 ? new UpgradeValue(Double.parseDouble(fields[9]), Integer.parseInt(fields[10]))
+                                : UpgradeValue.NONE)) : Optional.empty();
                 // 1 is soulbound, 2 the enchantment glint; files from before the glint hold 0 or 1.
                 int marks = details ? Integer.parseInt(fields[5]) : 0;
                 if (marks < 0 || marks > 3) return Optional.empty();

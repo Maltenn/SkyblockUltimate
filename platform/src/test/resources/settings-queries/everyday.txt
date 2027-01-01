@@ -375,3 +375,4 @@ hide other activities > everyday.activity
 translate the game > everyday.game_language
 skyblock in german > everyday.game_language
 my language > everyday.game_language
+net worth upgrades > everyday.profile

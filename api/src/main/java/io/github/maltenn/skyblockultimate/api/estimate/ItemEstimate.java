@@ -1,10 +1,13 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,8 +31,11 @@ import java.util.stream.Collectors;
  * @param cosmetics applied skins, dyes and runes, never part of the value
  * @param slotParts what unlocking the gem slots took, coins included; the slots line is their sum
  */
-record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<String> rough, List<String> missing,
+@Experimental
+public record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<String> rough, List<String> missing,
                     List<String> substitutes, List<Part> cosmetics, List<Part> slotParts) {
+    public static final TextPattern SOULBOUND = TextPattern.of("items.soulbound",
+            "\\* (?:Co-op )?Soulbound \\*", "* Soulbound *", "* Co-op Soulbound *");
     private static final Set<String> HIGH_GEMS = Set.of("PERFECT", "FLAWLESS");
     /** Items that are what their data says: a book's enchantment is the book, not an upgrade on it. */
     private static final Set<String> CARRIERS = Set.of("ENCHANTED_BOOK", "RUNE", "UNIQUE_RUNE", "POTION", "ATTRIBUTE_SHARD");
@@ -40,7 +46,8 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
      *
      * @param clean whether it is known to be the price of a copy without upgrades
      */
-    record Base(String name, double coins, String source, boolean clean) {
+    @Experimental
+    public record Base(String name, double coins, String source, boolean clean) {
     }
 
     /**
@@ -50,24 +57,38 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
      * @param coins what it adds, at its resale share
      * @param raw what it costs today
      */
-    record Line(String key, String label, String detail, double coins, double raw) {
+    @Experimental
+    public record Line(String key, String label, String detail, double coins, double raw) {
     }
 
-    boolean upgraded() {
+    public boolean upgraded() {
         return !lines.isEmpty() || !missing.isEmpty();
     }
 
-    boolean partial() {
+    public boolean partial() {
         return !missing.isEmpty();
     }
 
     /** Empty for pets, for items that cannot be traded and when no price is known for the item itself. */
-    static Optional<ItemEstimate> of(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
+    public static Optional<ItemEstimate> of(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
         if (item.pet().isPresent() || CARRIERS.contains(item.id())
-                || item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate())) {
+                || item.lore().stream().anyMatch(SOULBOUND.compiled().asMatchPredicate())) {
             return Optional.empty();
         }
         return base(item, prices).map(base -> new Builder(item, prices, base, ValueWeights.load()).build(upgrades));
+    }
+
+    /** For holdings, including bound gear. The caller prices the bare copy independently. */
+    public static UpgradeValue resale(SkyblockItem item, Prices prices, ItemUpgrades costs) {
+        if (!item.recombobulated() && !item.artOfWar() && item.stars() == 0 && item.hotPotatoBooks() == 0
+                && item.reforge().isEmpty() && item.enchantments().isEmpty() && item.gems().isEmpty()
+                && item.unlockedGemSlots().isEmpty() && item.attributes().isEmpty()) return UpgradeValue.NONE;
+        if (item.pet().isPresent() || CARRIERS.contains(item.id())
+                || prices.bazaarSell(item.id()).isPresent() || prices.bazaarBuy(item.id()).isPresent()) {
+            return UpgradeValue.NONE;
+        }
+        var estimate = new Builder(item, prices, new Base("", 0, "", true), ValueWeights.load()).build(costs);
+        return estimate.upgraded() ? new UpgradeValue(estimate.total(), estimate.missing().size()) : UpgradeValue.NONE;
     }
 
     private static Optional<Base> base(SkyblockItem item, Prices prices) {
@@ -99,7 +120,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
     }
 
     /** The footer card of the tooltip; only for items with something to add up. */
-    Optional<PriceCard> card(boolean showCosmetics) {
+    public Optional<PriceCard> card(boolean showCosmetics) {
         if (!upgraded()) return Optional.empty();
         List<PriceCard.Row> rows = new ArrayList<>();
         rows.add(new PriceCard.Row(base.name(), base.source(), base.coins(), false));
@@ -121,7 +142,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         return part.id().equals(UpgradeCost.COINS) || part.count() == 1 ? part.label() : part.count() + " " + part.label();
     }
 
-    List<String> notes() {
+    public List<String> notes() {
         List<String> notes = new ArrayList<>();
         if (!missing.isEmpty()) {
             notes.add("No price for " + missing.size() + (missing.size() == 1 ? " part: " : " parts: ")

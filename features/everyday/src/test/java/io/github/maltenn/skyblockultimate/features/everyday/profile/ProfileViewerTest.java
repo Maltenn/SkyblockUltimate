@@ -128,6 +128,59 @@ class ProfileViewerTest {
         level.close();
     }
 
+    @Test void firstUpgradeOnAnOldPageIsSilentEvenAfterAnotherReading() {
+        identify(ID);
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("everyday.profile"));
+        String key = "nw:" + values.get(SkyblockValues.PROFILE_ID).orElseThrow();
+        game.prices().lowestBin("A", 100).bazaar("HOT_POTATO_BOOK", 100, 50);
+        tracker.setLabel(key, """
+                {"readings":[{"page":{"category":"INVENTORY","index":0},"data":{"seen":1,
+                  "items":[{"key":"A","count":1,"soulbound":false}]}}]}""");
+        game.warp("mini2", "garden", "Apple", ID);
+        assertEquals(100L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        var bank = values.publish(ValueKey.of("skyblock.bank", String.class));
+        bank.set("1");
+        var gear = NetWorthUpgradesTest.gear("one", 2, 1, false, "SWORD");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, gear)));
+        assertEquals(221L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertTrue(events.isEmpty());
+        bank.set("101");
+        assertEquals(List.of(Map.of("threshold", 300L, "total", 321L)), events);
+        bank.close();
+    }
+
+    @Test void upgradesWithoutItemsFeaturesAndQuietPriceArrival() {
+        identify(ID);
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.prices().lowestBin("A", 100);
+        var gear = NetWorthUpgradesTest.gear("one", 2, 1, false, "SWORD");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, gear)));
+        assertEquals(100L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.prices().bazaar("HOT_POTATO_BOOK", 100, 50);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(220L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        show("");
+        model.click(8, 0);
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Upgrades 120")));
+        model.closed();
+        game.kernel().settings().set(ProfileViewer.UPGRADES, false);
+        assertEquals(100L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.kernel().settings().set(ProfileViewer.UPGRADES, true);
+        assertTrue(events.isEmpty());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, gear, 1, NetWorthUpgradesTest.gear("two", 0, 1, false, "SWORD"))));
+        assertEquals(List.of(Map.of("threshold", 300L, "total", 320L)), events);
+        game.ticks(700);
+        game.warp("mini2", "garden", "Apple", ID);
+        assertEquals(320L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertEquals(1, events.size());
+    }
+
     @Test void silentBaselineAndPriceUpdates() {
         game.kernel().settings().set(ProfileViewer.STEP, 100L);
         var events = new ArrayList<Map<String, Object>>();

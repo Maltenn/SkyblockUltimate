@@ -1,13 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
 final class ItemPatterns {
     private ItemPatterns() {}
 
     /** Source: SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound); OBSERVED */
-    static final TextPattern SOULBOUND = TextPattern.of("items.soulbound",
-            "\\* (?:Co-op )?Soulbound \\*", "* Soulbound *", "* Co-op Soulbound *");
+    static final TextPattern SOULBOUND = ItemEstimate.SOULBOUND;
 
     /** Source: SkyHanni MinionCraftHelper.kt; OBSERVED */
     static final TextPattern MINION_ID = TextPattern.of("items.minion_id",

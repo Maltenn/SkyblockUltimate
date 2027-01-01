@@ -49,11 +49,13 @@ final class StorageReading implements Feature {
             return;
         }
         // Rift Storage and the vault hold other things than the storage these values describe, so they are left out.
+        // Who asks what the player owns gets the vault too.
         var pages = store.pages().stream().filter(page -> page.id().kind().storage()).toList();
         known.set((long) pages.size());
         free.set(pages.stream().mapToLong(StoragePage::free).sum());
         base.set(pages.stream().mapToDouble(page -> page.value(prices::worthOf).coins()).sum());
-        stock.set(new StorageStock(pages.stream().sorted(Comparator.comparing(page -> page.id().key()))
+        stock.set(new StorageStock(store.pages().stream().filter(page -> page.id().kind() != StorageLayout.Kind.RIFT)
+                .sorted(Comparator.comparing(page -> page.id().key()))
                 .map(StoragePage::stock).toList()));
     }
 }

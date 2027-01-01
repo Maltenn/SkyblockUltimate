@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.estimate.ReforgeFees;
+import io.github.maltenn.skyblockultimate.api.estimate.ReforgeStones;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeTable;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import java.util.*;
 
@@ -105,7 +108,7 @@ final class ReforgeTable {
     }
 
     static Rarity tier(Rarity rarity) {
-        return rarity == Rarity.SPECIAL || rarity == Rarity.VERY_SPECIAL ? Rarity.MYTHIC : rarity;
+        return ReforgeFees.tier(rarity);
     }
 
     static Optional<Map<String, Double>> stats(Reforge row, Rarity rarity) {

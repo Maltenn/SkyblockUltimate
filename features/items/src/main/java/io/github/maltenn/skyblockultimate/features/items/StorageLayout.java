@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -92,8 +93,7 @@ final class StorageLayout {
 
     /** Somebody else's vault, looked at through their profile. */
     static boolean visited(Menu menu) {
-        return menu.items().stream().anyMatch(item -> item.skyblockId().isEmpty()
-                && item.lore().stream().anyMatch(line -> StoragePatterns.VISITED.compiled().matcher(line.strip()).matches()));
+        return StorageStock.visited(menu);
     }
 
     /** The page a menu title names. */

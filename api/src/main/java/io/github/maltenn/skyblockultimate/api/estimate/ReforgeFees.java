@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import java.util.EnumMap;
@@ -14,32 +16,38 @@ import java.util.OptionalLong;
  * shown name: an End Stone Geode writes {@code warped} for Hyper, a Warped Stone {@code aote_stone}.
  * From NotEnoughUpdates-REPO (tools/recipes/build_reforge_fees.py).
  */
-record ReforgeFees(Map<String, Fee> byModifier, Map<String, Fee> byName, int skipped) {
+@Experimental
+public record ReforgeFees(Map<String, Fee> byModifier, Map<String, Fee> byName, int skipped) {
+    public static Rarity tier(Rarity rarity) {
+        return rarity == Rarity.SPECIAL || rarity == Rarity.VERY_SPECIAL ? Rarity.MYTHIC : rarity;
+    }
+
     private static final class Holder {
         static final ReforgeFees TABLE = parse(UpgradeTable.resource("reforge_fees.tsv"));
     }
 
     /** @param coins the fee for each item rarity */
-    record Fee(String reforge, String stoneId, String stone, Map<Rarity, Long> coins) {
-        OptionalLong of(Rarity rarity) {
-            Long fee = coins.get(ReforgeTable.tier(rarity));
+    @Experimental
+    public record Fee(String reforge, String stoneId, String stone, Map<Rarity, Long> coins) {
+        public OptionalLong of(Rarity rarity) {
+            Long fee = coins.get(tier(rarity));
             return fee == null ? OptionalLong.empty() : OptionalLong.of(fee);
         }
     }
 
-    static ReforgeFees load() {
+    public static ReforgeFees load() {
         return Holder.TABLE;
     }
 
-    Optional<Fee> modifier(String modifier) {
+    public Optional<Fee> modifier(String modifier) {
         return Optional.ofNullable(byModifier.get(modifier.toLowerCase(Locale.ROOT)));
     }
 
-    Optional<Fee> reforge(String name) {
+    public Optional<Fee> reforge(String name) {
         return Optional.ofNullable(byName.get(name.toLowerCase(Locale.ROOT)));
     }
 
-    static ReforgeFees parse(List<String> lines) {
+    public static ReforgeFees parse(List<String> lines) {
         Map<String, Fee> modifiers = new HashMap<>();
         Map<String, Fee> names = new HashMap<>();
         int skipped = 0;

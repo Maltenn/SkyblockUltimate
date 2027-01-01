@@ -118,8 +118,12 @@ final class ProfilePages {
         int slot = 9;
         String mode = net.pricer.label();
         var oldest = sheet.parts().stream().min(Comparator.comparingLong(NetWorth.Part::seen)).orElseThrow();
-        if (sheet.total() > 0) items.add(item(slot++, "networth", "Net worth · " + shortCoins(sheet.total()),
-                coins(sheet.total()), mode, "Oldest: " + oldest.category().label + ", " + ago(now, oldest.seen())));
+        if (sheet.total() > 0) {
+            var summary = new ArrayList<>(List.of(coins(sheet.total()), mode));
+            if (net.pricer.upgrades()) summary.add("Upgrades count at estimated resale value.");
+            summary.add("Oldest: " + oldest.category().label + ", " + ago(now, oldest.seen()));
+            items.add(item(slot++, "networth", "Net worth · " + shortCoins(sheet.total()), summary.toArray(String[]::new)));
+        }
         if (sheet.sellable() > 0) items.add(item(slot++, "worth", "Sellable · " + shortCoins(sheet.sellable()), mode));
         if (sheet.soulbound() > 0) items.add(item(slot++, "gear", "Soulbound · " + shortCoins(sheet.soulbound()),
                 net.settings.get(ProfileViewer.SOULBOUND) ? "Included" : "Excluded", mode));
@@ -128,11 +132,15 @@ final class ProfilePages {
         for (var part : sheet.parts()) {
             var category = part.category();
             unseen.remove(category);
+            String parts = "No price for " + part.missingParts() + (part.missingParts() == 1 ? " upgrade part" : " upgrade parts");
             if (part.value() <= 0) {
+                if (part.missingParts() > 0) missing.add(category.label + " · " + parts);
                 if (part.unpriced() > 0) missing.add(category.label + " · " + part.unpriced() + " without a price");
                 continue;
             }
             var lines = new ArrayList<String>();
+            if (part.upgrades() > 0) lines.add("Upgrades " + shortCoins(part.upgrades()));
+            if (part.missingParts() > 0) lines.add(parts);
             for (var rated : part.top()) {
                 lines.add(net.name(rated.stack()) + " · " + shortCoins(rated.value())
                         + (rated.stack().soulbound() ? " · Soulbound" : ""));

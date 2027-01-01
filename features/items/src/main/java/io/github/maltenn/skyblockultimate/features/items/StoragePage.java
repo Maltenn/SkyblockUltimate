@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import java.util.ArrayList;
 import java.util.HashMap;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -94,7 +95,11 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
     }
 
     /** @param facts what was put into it ({@link ItemFacts}), empty for a stack and for what was seen before they were kept */
-    record Details(String priceKey, Optional<String> fingerprint, String facts) {
+    record Details(String priceKey, Optional<String> fingerprint, String facts, UpgradeValue upgrades) {
+        Details(String priceKey, Optional<String> fingerprint, String facts) {
+            this(priceKey, fingerprint, facts, UpgradeValue.NONE);
+        }
+
         Details(String priceKey, Optional<String> fingerprint) {
             this(priceKey, fingerprint, "");
         }
@@ -152,7 +157,8 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
         var entries = new ArrayList<StorageStock.Entry>();
         for (Slot slot : slots) {
             slot.priceKey().ifPresent(key -> entries.add(new StorageStock.Entry(key,
-                    slot.details.flatMap(Details::fingerprint), slot.name, slot.count, slot.soulbound)));
+                    slot.details.flatMap(Details::fingerprint), slot.name, slot.count, slot.soulbound,
+                    slot.details.map(Details::upgrades).orElse(UpgradeValue.NONE))));
         }
         return new StorageStock.Page(id.kind().id, id.number(), seenMillis, entries);
     }

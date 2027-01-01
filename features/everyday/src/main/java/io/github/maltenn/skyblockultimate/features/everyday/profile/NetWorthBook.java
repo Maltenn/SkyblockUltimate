@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Category.*;
 import com.google.gson.Gson;
+import io.github.maltenn.skyblockultimate.api.estimate.ItemEstimate;
+import io.github.maltenn.skyblockultimate.api.estimate.UpgradeValue;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -31,6 +33,45 @@ final class NetWorthBook {
     private final SkyblockItem[] carried = new SkyblockItem[36];
     private final Stack[] carriedStacks = new Stack[36];
     private Pattern soulbound;
+    private ItemUpgrades costs;
+    private boolean healed;
+    private boolean sharedStorage;
+    // Only the current reading of each page, never serialized. Revisit it when late quotes arrive.
+    private final Map<Page, List<SkyblockItem>> sources = new HashMap<>();
+
+    void costs(ItemUpgrades costs) { this.costs = costs; }
+
+    boolean healed() {
+        boolean result = healed;
+        healed = false;
+        return result;
+    }
+
+    boolean reprice() {
+        boolean changed = false;
+        // Keep the existing slot cache warm. Bare stacks need no new key, lore scan or allocation.
+        for (int i = 0; i < carried.length; i++) {
+            if (carried[i] == null) continue;
+            var value = ItemEstimate.resale(carried[i], prices, costs);
+            var old = carriedStacks[i];
+            if (value.equals(old.upgrades())) continue;
+            carriedStacks[i] = new Stack(old.key(), old.uuid(), old.name(), old.count(), old.soulbound(), value);
+            changed = true;
+        }
+        if (changed) {
+            var page = new Page(INVENTORY, 0);
+            var stacks = Arrays.stream(carriedStacks).filter(Objects::nonNull).toList();
+            pages.put(page, new Holding(pages.get(page).seen(), stacks, null));
+        }
+        for (var entry : sources.entrySet()) {
+            var page = entry.getKey();
+            var old = pages.get(page);
+            if (old == null) continue;
+            var items = entry.getValue().stream().map(this::stack).toList();
+            changed |= put(page.category, page.index, old.seen(), items, old.lump());
+        }
+        return changed;
+    }
 
     void pricing(NetWorthPrices pricer) { live = pricer; }
     /** @param baitPages false in older files, where the Bait Bag was saved over the Fishing Bag's pages */
@@ -62,6 +103,15 @@ final class NetWorthBook {
                 (saved, recent) -> saved.seen() > recent.seen() || recent.seen() - saved.seen() < REFRESH
                         && recent.items().equals(saved.items()) && Objects.equals(recent.lump(), saved.lump())
                         ? saved : recent));
+        early.sources.forEach((page, items) -> {
+            if (pages.get(page).items().equals(early.pages.get(page).items())) sources.put(page, items);
+        });
+        var inventory = new Page(INVENTORY, 0);
+        if (early.pages.containsKey(inventory) && pages.get(inventory).items().equals(early.pages.get(inventory).items())) {
+            System.arraycopy(early.carried, 0, carried, 0, carried.length);
+            System.arraycopy(early.carriedStacks, 0, carriedStacks, 0, carried.length);
+        }
+        sharedStorage = early.sharedStorage;
         if (early.worn > 0) worn = early.worn;
         settled();
         if (itemized()) pages.remove(STORAGE_SUM);
@@ -71,14 +121,16 @@ final class NetWorthBook {
         var names = new HashSet<Stack>();
         for (var part : sheet.parts()) part.top().forEach(r -> names.add(r.stack()));
         var readings = new ArrayList<Reading>();
+        // A single sum cannot be repriced or split when upgrades are disabled.
+        boolean keepStorage = !sharedStorage || pages.entrySet().stream().anyMatch(e -> opened(e.getKey())
+                && e.getValue().items().stream().anyMatch(s -> s.upgrades() != null && !s.upgrades().equals(UpgradeValue.NONE)));
         pages.forEach((page, h) -> {
-            // The storage preview keeps these items itself. Their sum is enough until it hands them out again.
-            if (opened(page)) return;
-            var compact = h.items().stream().map(s -> names.contains(s) || s.key().isEmpty() ? s :
-                    new Stack(s.key(), s.uuid(), null, s.count(), s.soulbound())).toList();
+            if (opened(page) && !keepStorage) return;
+            var compact = h.items().stream().map(s -> page.category == EQUIPMENT || names.contains(s) || s.key().isEmpty() ? s :
+                    new Stack(s.key(), s.uuid(), null, s.count(), s.soulbound(), s.upgrades())).toList();
             readings.add(new Reading(page, new Holding(h.seen(), compact, h.lump())));
         });
-        if (itemized()) {
+        if (itemized() && !keepStorage) {
             sheet.parts().stream().filter(part -> part.category() == STORAGE).findFirst().ifPresent(part ->
                     readings.add(new Reading(STORAGE_SUM, new Holding(part.seen(), List.of(), (double) part.value()))));
         }
@@ -144,6 +196,8 @@ final class NetWorthBook {
     private boolean itemized() { return pages.keySet().stream().anyMatch(NetWorthBook::opened); }
 
     private boolean storage(StorageStock stock) {
+        sharedStorage = true;
+        sources.keySet().removeIf(NetWorthBook::opened);
         var now = new HashSet<Page>();
         boolean changed = false;
         for (var page : stock.pages()) {
@@ -159,7 +213,7 @@ final class NetWorthBook {
             now.add(new Page(STORAGE, index));
             changed |= put(STORAGE, index, page.readMillis(), page.entries().stream().map(entry -> new Stack(
                     entry.copyKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
-                    entry.soulbound())).toList(), null);
+                    entry.soulbound(), entry.upgrades())).toList(), null);
         }
         changed |= pages.keySet().removeIf(page -> opened(page) && !now.contains(page));
         if (!now.isEmpty()) changed |= pages.remove(STORAGE_SUM) != null;
@@ -171,6 +225,13 @@ final class NetWorthBook {
         var old = pages.get(page);
         if (old != null && old.items().equals(stacks) && Objects.equals(old.lump(), lump)
                 && (now - old.seen() < REFRESH || !seenNow(c, index)) && (c != SACKS || old.seen() == now)) return false;
+        if (old != null) {
+            for (var item : old.items()) {
+                if (item.upgrades() != null) continue;
+                healed |= stacks.stream().anyMatch(s -> s.upgrades() != null && s.upgrades().coins() > 0);
+                break;
+            }
+        }
         pages.put(page, new Holding(now, stacks, lump));
         return true;
     }
@@ -179,7 +240,21 @@ final class NetWorthBook {
         String key = prices.copyKey(item);
         if (live != null) live.observe(key, item);
         return new Stack(key, item.uuid().filter(s -> !s.isBlank()).map(StorageStock::fingerprint)
-                .orElse(null), item.name(), Math.max(1, item.count()), NetWorthPatterns.bound(item));
+                .orElse(null), item.name(), Math.max(1, item.count()), NetWorthPatterns.bound(item),
+                ItemEstimate.resale(item, prices, costs));
+    }
+
+    private boolean read(Category category, int index, long now, List<SkyblockItem> items) {
+        var page = new Page(category, index);
+        var previous = sources.put(page, List.copyOf(items));
+        var old = pages.get(page);
+        var stacks = new ArrayList<Stack>(items.size());
+        for (int i = 0; i < items.size(); i++) {
+            var item = items.get(i);
+            stacks.add(previous != null && old != null && i < previous.size() && item.equals(previous.get(i))
+                    ? old.items().get(i) : stack(item));
+        }
+        return put(category, index, now, stacks, null);
     }
 
     boolean inventory(InventorySnapshot snapshot, long now) {
@@ -191,7 +266,11 @@ final class NetWorthBook {
         for (int slot = 0; slot < carried.length; slot++) {
             var item = snapshot.slots().get(slot);
             // The arrow in the last slot only shows what the quiver holds, and that is counted on its own.
-            if (item == null || item.attribute("quiver_arrow").isPresent()) continue;
+            if (item == null || item.attribute("quiver_arrow").isPresent()) {
+                carried[slot] = null;
+                carriedStacks[slot] = null;
+                continue;
+            }
             if (!item.equals(carried[slot])) {
                 carriedStacks[slot] = stack(item);
                 carried[slot] = item;
@@ -205,10 +284,14 @@ final class NetWorthBook {
         if (id.startsWith("skyblock.armor_")) {
             int i = ProfileCapture.ARMOR.indexOf(id.substring("skyblock.armor_".length()));
             if (i < 0) return false;
-            if (value == null) return pages.remove(new Page(ARMOR, i)) != null;
-            return put(ARMOR, i, now, List.of(stack((SkyblockItem) value)), null);
+            if (value == null) {
+                sources.remove(new Page(ARMOR, i));
+                return pages.remove(new Page(ARMOR, i)) != null;
+            }
+            return read(ARMOR, i, now, List.of((SkyblockItem) value));
         }
         if (value == null) {
+            if (id.equals("items.storage_stock")) sharedStorage = false;
             if (id.equals("wardrobe.slot")) {
                 boolean changed = worn != 0;
                 worn = 0;
@@ -220,7 +303,12 @@ final class NetWorthBook {
         }
         if (id.startsWith("items.equipment_")) {
             int i = ProfileCapture.EQUIPMENT.indexOf(id.substring("items.equipment_".length()));
+            if (i < 0) return false;
             String name = value.toString();
+            var page = new Page(EQUIPMENT, i);
+            var old = pages.get(page);
+            if (old != null && old.items().getFirst().name() != null && old.items().getFirst().name().equals(name)) return false;
+            sources.remove(page);
             if (name.isBlank() || name.equals("Empty")) return pages.remove(new Page(EQUIPMENT, i)) != null;
             return put(EQUIPMENT, i, now, List.of(new Stack(prices.idForName(name).orElse(""), null, name, 1, false)), null);
         }
@@ -269,8 +357,58 @@ final class NetWorthBook {
         return c != null && put(c, -1, now, List.of(), ((Number) value).doubleValue());
     }
 
+    /** When all storage readers are disabled, retain the full items supplied by the menu panel itself. */
+    private boolean storage(MenuContents contents, Menu menu, long now) {
+        int index;
+        int first = 9;
+        if (menu.type().equals("ender_chest")) {
+            var match = StorageStock.ENDER.compiled().matcher(menu.title());
+            if (!match.matches()) return false;
+            index = match.group("page") == null ? 1 : Integer.parseInt(match.group("page"));
+            if (index > 9) return false;
+        } else if (menu.type().equals("backpack")) {
+            var match = StorageStock.BACKPACK.compiled().matcher(menu.title());
+            if (!match.matches()) return false;
+            index = 100 + Integer.parseInt(match.group("slot"));
+            if (index > 118) return false;
+        } else {
+            if (StorageStock.visited(menu)) return false;
+            index = 201;
+            first = 0;
+        }
+        if (menu.items().isEmpty()) return false;
+        var full = contents.items().iterator();
+        var items = new ArrayList<SkyblockItem>();
+        for (var slot : menu.items()) {
+            if (slot.skyblockId().isEmpty()) continue;
+            if (!full.hasNext()) return false;
+            var item = full.next();
+            if (!slot.skyblockId().get().equals(item.id())) return false;
+            if (slot.slot() >= first && slot.slot() < first + 45) items.add(item);
+        }
+        if (full.hasNext()) return false;
+        pages.remove(STORAGE_SUM);
+        return read(STORAGE, index, now, items);
+    }
+
     boolean menu(MenuContents contents, long now) {
         var menu = contents.menu().orElseThrow();
+        if (!sharedStorage && (menu.type().equals("ender_chest") || menu.type().equals("backpack")
+                || StorageStock.VAULT.compiled().matcher(menu.title()).matches())) return storage(contents, menu, now);
+        if (menu.type().equals("equipment_and_stats")) {
+            boolean changed = false;
+            var pieces = new HashMap<Integer, SkyblockItem>();
+            var ambiguous = new HashSet<Integer>();
+            for (var item : contents.items()) {
+                String type = item.type().toLowerCase(Locale.ROOT);
+                int i = ProfileCapture.EQUIPMENT.indexOf(type.equals("bracelet") ? "gloves" : type);
+                if (i >= 0 && pieces.put(i, item) != null) ambiguous.add(i);
+            }
+            for (var piece : pieces.entrySet()) {
+                if (!ambiguous.contains(piece.getKey())) changed |= read(EQUIPMENT, piece.getKey(), now, List.of(piece.getValue()));
+            }
+            return changed;
+        }
         Category c = switch (menu.type()) {
             case "wardrobe" -> WARDROBE;
             case "accessory_bag" -> ACCESSORIES;
@@ -311,7 +449,7 @@ final class NetWorthBook {
         if (c == PETS && order == null && petOrder != null) return false;
         if (page < 1 || page > count || count > (c == FISHING_BAG ? BAIT_PAGES : 99)) return false;
         int width = c == WARDROBE ? 9 : 1;
-        var columns = new ArrayList<List<Stack>>();
+        var columns = new ArrayList<List<SkyblockItem>>();
         for (int i = 0; i < width; i++) columns.add(new ArrayList<>());
         // Full items omit empty slots. Pair in slot order and ignore transitional frames.
         var full = contents.items().iterator();
@@ -321,7 +459,7 @@ final class NetWorthBook {
             var item = full.next();
             if (!slot.skyblockId().get().equals(item.id())) return false;
             if (c == WARDROBE && slot.slot() >= 36 || c == PETS && item.pet().isEmpty()) continue;
-            if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(stack(item));
+            if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(item);
         }
         if (full.hasNext()) return false;
         if (order != null) reorder(order);
@@ -329,9 +467,10 @@ final class NetWorthBook {
         boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > first + count * width
                 && p.index <= end);
         for (int i = 0; i < width; i++) {
-            changed |= put(c, first + (page - 1) * width + i + 1, now, columns.get(i), null);
+            changed |= read(c, first + (page - 1) * width + i + 1, now, columns.get(i));
         }
         if (c == PETS) changed |= settled();
+        sources.keySet().retainAll(pages.keySet());
         return changed;
     }
 }

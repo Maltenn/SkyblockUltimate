@@ -1,4 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.api.estimate;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.LinkedHashMap;
@@ -6,8 +8,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Typed slots name their gem directly. Universal slots store it separately in gem_types. */
-record SocketedGem(String quality, String type) {
-    static Map<SocketedGem, Integer> counts(SkyblockItem item) {
+@Experimental
+public record SocketedGem(String quality, String type) {
+    public static Map<SocketedGem, Integer> counts(SkyblockItem item) {
         Map<?, ?> types = item.attribute("gem_types").filter(Map.class::isInstance).map(Map.class::cast).orElse(Map.of());
         Map<SocketedGem, Integer> counted = new LinkedHashMap<>();
         item.gems().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(gem -> {
@@ -20,11 +23,11 @@ record SocketedGem(String quality, String type) {
         return counted;
     }
 
-    String id() {
+    public String id() {
         return quality + "_" + type + "_GEM";
     }
 
-    String name() {
+    public String name() {
         return Part.name(quality + "_" + type);
     }
 }
