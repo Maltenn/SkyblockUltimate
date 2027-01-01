@@ -1474,8 +1474,9 @@ final class SbuCommands {
         say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
                 + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()
                 : mod.playtest().micWanted() ? "on for the next playtest" : "off"));
-        say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
-                + mod.guide().guide().total() + " still to capture");
+        var steps = mod.guide().guide().steps();
+        say(ctx, "Recording guide: " + steps.stream().filter(step -> !step.done()).count() + " of " + steps.size()
+                + " steps left");
         say(ctx, "Shareable report: /sbu diagnostics");
         return 1;
     }
@@ -1535,11 +1536,13 @@ final class SbuCommands {
     }
 
     private static int listGuide(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
-        var guide = mod.guide().guide();
-        var remaining = guide.remaining();
-        say(ctx, "Still to capture: " + remaining.size() + " of " + guide.total());
-        for (var item : remaining) {
-            say(ctx, " - " + item.area() + ": " + item.hint() + (item.optional() ? " (if you can)" : ""));
+        var steps = mod.guide().guide().steps();
+        var left = steps.stream().filter(step -> !step.done()).toList();
+        say(ctx, "Recording guide: " + left.size() + " of " + steps.size() + " steps left");
+        for (var step : left) {
+            say(ctx, " - " + step.area() + ": " + step.hint() + (step.optional() ? " (if you can)" : "")
+                    + (step.seen() > 0 ? " §a(" + step.seen() + " of " + step.parts() + " seen)" : "")
+                    + (step.detail().isEmpty() ? "" : " §7" + step.detail()));
         }
         return 1;
     }

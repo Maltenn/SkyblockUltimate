@@ -28,10 +28,11 @@ stays (it is saved in `config/skyblockultimate/recording_guide.json`).
 ## 2. Record (about an hour, can be split)
 
 1. Go to SkyBlock (your own island or the Hub). Run **`/sbu record start`**.
-2. The **checklist panel** appears top left: each line is something not yet captured, with a hint
-   where to find it. Lines tick off by themselves with a chat message when the recording sees them.
+2. The **checklist panel** appears top left: each line is something to do for what is not yet
+   captured, easy things first. Lines tick off by themselves with a chat message when the recording sees them.
    `/sbu guide list` prints the whole list in chat. Move the panel with `/sbu hud` if it is in the way.
 3. Work through it. Open a menu and **stay a second** so the contents load; hover is not needed.
+   Versions up to alpha 52 quote the game instead: [what each of those prompts wants](recording-prompts.md).
    The following route includes already verified examples. Only repeat a step when the panel requests it.
 
    | Where | What to do |

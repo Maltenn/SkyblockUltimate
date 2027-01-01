@@ -27,8 +27,9 @@ import java.util.stream.Stream;
 
 /**
  * The guided recording checklist: every pattern in the catalogue that no live recording has
- * confirmed yet, with a hint where to find it in game. It is built from the catalogue, so a new
- * pattern joins the list by itself and a verified one leaves it.
+ * confirmed yet and that a recording can tick, with what to do for it in game. It is built from the
+ * catalogue, so a new pattern joins the list by itself and a verified one leaves it. Patterns that
+ * one action shows are one {@link Step}, which is what the player sees.
  *
  * <p>Facts seen while recording tick items off the same way the coverage test counts them: sidebar
  * patterns against sidebar lines, tab patterns against tab entries and widget names, menu patterns
@@ -38,6 +39,13 @@ import java.util.stream.Stream;
 public final class RecordingGuide {
     /** One thing to capture. {@code optional} items may not exist for every player. */
     public record Item(Id key, String area, String hint, boolean optional, boolean done) {
+    }
+
+    /** One thing to do. {@code seen} of its {@code parts} patterns are ticked off. */
+    public record Step(String area, String hint, String detail, boolean optional, int seen, int parts) {
+        public boolean done() {
+            return seen == parts;
+        }
     }
 
     private final PatternCatalog catalog;
@@ -70,6 +78,9 @@ public final class RecordingGuide {
             if (key.value().startsWith("mob.")) {
                 continue; // Entity snapshots depend on a mob feature and are not ordinary guide captures.
             }
+            if (!Hints.reachable(key.value())) {
+                continue; // Item lore, name tags, buttons: accept() never looks there, so it could never tick.
+            }
             patterns.put(key, entry.declared());
             Hints.Hint hint = Hints.of(key.value(), entry.declared().examples());
             items.put(key, new Item(key, hint.area(), hint.text(), hint.optional(), before.contains(key)));
@@ -89,6 +100,48 @@ public final class RecordingGuide {
         items.values().stream().filter(i -> !i.done() && !i.optional()).forEach(out::add);
         items.values().stream().filter(i -> !i.done() && i.optional()).forEach(out::add);
         return out;
+    }
+
+    /** What the player can do, easy things first: new steps, then half-seen ones, then optional ones. */
+    public List<Step> steps() {
+        read();
+        Map<Hints.Hint, int[]> counts = new LinkedHashMap<>();
+        for (Item item : items.values()) {
+            int[] count = counts.computeIfAbsent(hint(item), h -> new int[2]);
+            if (item.done()) count[0]++;
+            count[1]++;
+        }
+        return counts.entrySet().stream()
+                .sorted(Comparator.comparing((Map.Entry<Hints.Hint, int[]> e) -> e.getKey().optional())
+                        .thenComparing(e -> e.getValue()[0] > 0)
+                        .thenComparing(e -> e.getKey().order()))
+                .map(e -> step(e.getKey(), e.getValue())).toList();
+    }
+
+    /** The step an item belongs to, as it stands now. */
+    public Step step(Item item) {
+        Hints.Hint hint = hint(item);
+        int[] count = new int[2];
+        for (Item other : items.values()) {
+            if (!hint(other).equals(hint)) continue;
+            if (other.done()) count[0]++;
+            count[1]++;
+        }
+        return step(hint, count);
+    }
+
+    private static Step step(Hints.Hint hint, int[] count) {
+        return new Step(hint.area(), hint.text(), hint.detail(), hint.optional(), count[0], count[1]);
+    }
+
+    private Hints.Hint hint(Item item) {
+        return Hints.of(item.key().value(), patterns.get(item.key()).examples());
+    }
+
+    /** Patterns that could tick but have no line in {@code recording-hints.tsv}; a test keeps this empty. */
+    public List<Id> withoutHint() {
+        read();
+        return items.keySet().stream().filter(key -> !Hints.known(key.value())).toList();
     }
 
     /** Keys ticked off so far, to save between sessions. */

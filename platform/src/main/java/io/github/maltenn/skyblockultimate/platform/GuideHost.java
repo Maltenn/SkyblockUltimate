@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The guided recording checklist in game: a HUD panel listing what no live recording has captured
- * yet and where to find it, ticked off automatically while {@code /sbu record} runs. Progress is
+ * yet and what to do for it, ticked off automatically while {@code /sbu record} runs, silent or not. Progress is
  * kept in {@code config/skyblockultimate/recording_guide.json}, so several sessions add up.
  * Guidance only: the mod never clicks or sends anything for the player.
  */
@@ -92,32 +92,33 @@ final class GuideHost {
     }
 
     private Element panel() {
-        List<RecordingGuide.Item> remaining = guide.remaining();
-        int captured = guide.total() - remaining.size();
+        List<RecordingGuide.Step> steps = guide.steps();
+        List<RecordingGuide.Step> left = steps.stream().filter(step -> !step.done()).toList();
+        int captured = steps.size() - left.size();
+        Tone tone = left.isEmpty() ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.meter(guide.total() == 0 ? 1 : (float) captured / guide.total(),
-                remaining.isEmpty() ? Tone.SUCCESS : Tone.ACCENT));
-        if (remaining.isEmpty()) {
+        rows.add(Ui.meter(steps.isEmpty() ? 1 : (float) captured / steps.size(), tone));
+        if (left.isEmpty()) {
             rows.add(Ui.line("Everything is captured. Thank you!"));
+        } else if (left.getFirst().optional()) {
+            rows.add(Ui.hint("Only if you can:"));
         }
-        for (int i = 0; i < Math.min(SHOWN, remaining.size()); i++) {
-            RecordingGuide.Item item = remaining.get(i);
-            rows.add(Ui.flat(Span.of(item.area() + "  ", ThemeTokens.TEXT_MUTED),
-                    Span.of(shorten(item.hint() + (item.optional() ? " (if you can)" : "")), ThemeTokens.TEXT)));
+        for (RecordingGuide.Step step : left.subList(0, Math.min(SHOWN, left.size()))) {
+            rows.add(Ui.flat(Span.of(step.area() + "  ", ThemeTokens.TEXT_MUTED),
+                    Span.of(shorten(step.hint()), ThemeTokens.TEXT)));
         }
-        if (remaining.size() > SHOWN) {
-            rows.add(Ui.hint("+" + (remaining.size() - SHOWN) + " more  \u00B7  /sbu guide list"));
+        if (left.size() > SHOWN) {
+            rows.add(Ui.hint("+" + (left.size() - SHOWN) + " more  \u00B7  /sbu guide list"));
         }
-        return Ui.card(Ui.header("Recording", Ui.chip(captured + "/" + guide.total(),
-                remaining.isEmpty() ? Tone.SUCCESS : Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Recording", Ui.chip(captured + "/" + steps.size(), tone)), rows);
     }
 
-    /** Keeps the panel narrow: long hints are cut; {@code /sbu guide list} prints them whole. */
+    /** Keeps the panel narrow. Our own hints fit; only a pattern without one shows its example, which can be long. */
     private static String shorten(String hint) {
         return hint.length() <= MAX_HINT ? hint : hint.substring(0, MAX_HINT - 1).strip() + "…";
     }
 
-        /** Called once per tick: shows the panel while recording or when the player turned it on. */
+    /** Called once per tick: shows the panel while recording or when the player turned it on. */
     void tick(boolean recording) {
         boolean show = shownByPlayer || recording;
         if (show != visible) {
@@ -128,12 +129,22 @@ final class GuideHost {
 
     /** Ticks off what a recorded fact contains. Call only for facts that went into a recording. */
     void recorded(Fact fact) {
+        accept(fact, quiet.getAsBoolean());
+    }
+
+    /** The same for a fact in a silent recording, which says nothing. The player is never asked for it again. */
+    void captured(Fact fact) {
+        accept(fact, true);
+    }
+
+    private void accept(Fact fact, boolean silently) {
         List<RecordingGuide.Item> ticked = new ArrayList<>();
         if (guide.accept(fact, ticked::add)) {
-            int left = guide.remaining().size();
-            for (RecordingGuide.Item item : ticked) {
-                if (!quiet.getAsBoolean()) say("§a✔ Captured: §f" + item.hint() + " §7(" + left + " left)");
-                onCaptured.accept(item);
+            ticked.forEach(onCaptured);
+            if (!silently) {
+                long left = guide.steps().stream().filter(step -> !step.done()).count();
+                ticked.stream().map(guide::step).distinct().forEach(step -> say("§a✔ Captured: §f" + step.hint() + " §7("
+                        + (step.done() ? "" : step.seen() + " of " + step.parts() + ", ") + left + " left)"));
             }
             save();
             refresh();

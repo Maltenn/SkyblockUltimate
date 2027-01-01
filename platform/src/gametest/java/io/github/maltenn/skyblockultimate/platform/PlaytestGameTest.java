@@ -195,8 +195,8 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     private void guide() {
         says("guide", "Recording guide shown");
         check.accept("the checklist is on screen", until(() -> mod.hud().runtime().onScreen(GUIDE)));
-        int total = client(() -> mod.guide().guide().total());
-        int left = client(() -> mod.guide().guide().remaining().size());
+        int total = client(() -> mod.guide().guide().steps().size());
+        int left = client(this::stepsLeft);
         String text = client(() -> mod.hud().runtime().text(GUIDE));
         check.accept("it counts what is captured and names the next (" + text + ")", total > 4 && text.contains("Recording")
                 && text.contains((total - left) + "/" + total) && text.contains("+" + (left - 4) + " more"));
@@ -205,6 +205,10 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         check.accept("the list begins with the count", list.stream().anyMatch(l -> l.contains(left + " of " + total)) || list.size() >= 100);
         says("guide", "Recording guide hidden");
         check.accept("and goes again", until(() -> !mod.hud().runtime().onScreen(GUIDE)));
+    }
+
+    private int stepsLeft() {
+        return (int) mod.guide().guide().steps().stream().filter(step -> !step.done()).count();
     }
 
     /** While recording, what the game shows ticks the list; in a playtest without a word in chat. */
@@ -219,10 +223,10 @@ record PlaytestGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         check.accept("a recording shows the checklist by itself", until(() -> mod.hud().runtime().onScreen(GUIDE)));
         var told = tick();
         check.accept("a new line is ticked off and said " + told, told.stream().anyMatch(l -> l.contains("Captured: ")));
-        int left = client(() -> mod.guide().guide().remaining().size());
+        int left = client(this::stepsLeft);
         context.runOnClient(c -> mod.guide().tick(true));
         check.accept("the card counts it", until(() -> mod.hud().runtime().text(GUIDE)
-                .contains((mod.guide().guide().total() - left) + "/" + mod.guide().guide().total())));
+                .contains((mod.guide().guide().steps().size() - left) + "/" + mod.guide().guide().steps().size())));
         CommandsGameTest.answers(context, "playtest start " + AREA);
         check.accept("a playtest card takes the checklist's place", until(() -> !mod.hud().runtime().onScreen(GUIDE)
                 && mod.hud().runtime().onScreen(CARD)));
