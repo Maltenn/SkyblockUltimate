@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -427,11 +428,11 @@ public final class SlayerRewards implements Feature {
         var rewards = reader.get(ROWS);
         if (rewards.isEmpty()) return Element.EMPTY;
         var items = new ArrayList<>(rewards.get().items());
-        reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest for", n + "s", Tone.WARNING)));
+        reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest for", SkyblockCalendar.countdown(n), Tone.WARNING)));
         long left = reader.get(PHONE).orElse(-1L);
         if (items.isEmpty() && left <= 0) return Element.EMPTY;
         if (left >= 0) items.add(left == 0 ? Ui.row("Phone", "Ready", Tone.SUCCESS)
-                : Ui.row("Phone ready in", left + "s"));
+                : Ui.row("Phone ready in", SkyblockCalendar.countdown(left)));
         return Ui.card(Ui.header("Maddox"), items);
     }
 }

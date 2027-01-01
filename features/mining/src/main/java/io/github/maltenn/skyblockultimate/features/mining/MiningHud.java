@@ -269,7 +269,7 @@ public final class MiningHud implements Feature {
                         .orElseGet(() -> Ui.row("Compass", "Following the trail")));
             }
         });
-        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
+        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", SkyblockCalendar.countdown(s),
                 s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
         values.get(Mineshafts.CAVE_IN).filter(seconds -> seconds > 0 && seconds <= values.get(Mineshafts.WARN).orElse(15L))
                 .ifPresent(seconds -> rows.add(Ui.row("Entrance closes in", seconds + "s", Tone.DANGER)));
@@ -410,7 +410,7 @@ public final class MiningHud implements Feature {
         }
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
             rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0
-                    ? Ui.row(ability, "in " + left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
+                    ? Ui.row(ability, "in " + SkyblockCalendar.countdown(left)) : Ui.row(ability, "Ready", Tone.SUCCESS))
                     .orElseGet(() -> Ui.row(ability, "Selected")));
         });
         if (values.get(Fetchur.SHOW).orElse(false)) values.get(Fetchur.HAVE).ifPresent(have -> {

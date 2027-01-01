@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraOverview.*;
 
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -60,14 +61,14 @@ final class KuudraOverviewCard {
                             .ifPresent(n -> rows.add(Ui.row("Health", n + "%")));
                     reader.get(KuudraHealth.DPS).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Team damage/s", HealthLabel.number(n))));
-                    positive(reader, rows, KuudraHealth.TIME_TO_KILL, "Dies in", "s");
+                    time(reader, rows, KuudraHealth.TIME_TO_KILL, "Dies in");
                 }
             }
             default -> rows.add(Ui.line(objective));
         }
         // How the run goes changes nothing you do now.
         if (!reader.get(HudWidget.EXPANDED).orElse(false)) return Ui.card(header, rows);
-        positive(reader, rows, SECONDS, "Phase time", "s");
+        time(reader, rows, SECONDS, "Phase time");
         reader.get(DELTA).filter(n -> n != 0)
                 .ifPresent(n -> rows.add(Ui.row("Against your best", String.format(Locale.ROOT, "%+.1fs", n).replace('-', '−'))));
         reader.get(PACE).filter(n -> n > 0)
@@ -106,19 +107,23 @@ final class KuudraOverviewCard {
             nearest(r, rows, "Nearest crate");
             if (rows.isEmpty() && fact(r, "supplies").isEmpty()) rows.add(Ui.line(objective));
         }
-        positive(r, rows, KuudraSupplies.PILES, "Piles", "");
+        positive(r, rows, KuudraSupplies.PILES, "Piles");
     }
 
     private static void build(ValueReader r, List<Element> rows, int tier, String objective) {
         if (fact(r, "build").isEmpty()) rows.add(Ui.line(objective));
         if (tier >= 3) r.get(KuudraBuild.STUN_TARGET).filter(n -> n > 0)
                 .ifPresent(n -> rows.add(Ui.row("Stunner leaves", "at " + n + "%")));
-        positive(r, rows, KuudraBuild.ETA, "Done in", "s");
-        positive(r, rows, KuudraBuild.HELPERS, "Players building", "");
-        positive(r, rows, KuudraBuild.PILES_LEFT, "Piles left", "");
+        time(r, rows, KuudraBuild.ETA, "Done in");
+        positive(r, rows, KuudraBuild.HELPERS, "Players building");
+        positive(r, rows, KuudraBuild.PILES_LEFT, "Piles left");
     }
 
-    private static void positive(ValueReader r, List<Element> rows, ValueKey<Long> key, String label, String unit) {
-        r.get(key).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row(label, n + unit)));
+    private static void time(ValueReader r, List<Element> rows, ValueKey<Long> key, String label) {
+        r.get(key).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row(label, SkyblockCalendar.countdown(n))));
+    }
+
+    private static void positive(ValueReader r, List<Element> rows, ValueKey<Long> key, String label) {
+        r.get(key).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row(label, Long.toString(n))));
     }
 }

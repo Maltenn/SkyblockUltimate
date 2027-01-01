@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -302,7 +303,7 @@ public final class KuudraHealth implements Feature {
             rows.add(Ui.meter((float) (value / 100), tone));
             rows.add(Ui.row("Health", numbers(reader), tone));
             reader.get(DPS).ifPresent(speed -> rows.add(Ui.row("Team damage/s", HealthLabel.number(speed))));
-            reader.get(TIME_TO_KILL).ifPresent(seconds -> rows.add(Ui.row("Dies in", "~" + seconds + "s")));
+            reader.get(TIME_TO_KILL).ifPresent(seconds -> rows.add(Ui.row("Dies in", "~" + SkyblockCalendar.countdown(seconds))));
         }
         boolean fuelTier = KuudraPatterns.fuelTier(reader);
         String phase = switch (reader.get(KuudraSupplies.PHASE).orElse("")) {

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -16,7 +17,7 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
 
     Element render() {
         var rows = new ArrayList<Element>();
-        if (seconds > 0) rows.add(Ui.row("Ready in", seconds + "s"));
+        if (seconds > 0) rows.add(Ui.row("Ready in", SkyblockCalendar.countdown(seconds)));
         for (var material : materials) rows.add(Ui.row(material.name(), Integer.toString(material.count())));
         if (powder > 0) rows.add(Ui.symbolRow("Mithril Powder", "~" + MiningTab.compact(powder)));
         if (pity != null) rows.add(Ui.row("Shaft pity", "~+" + pity));

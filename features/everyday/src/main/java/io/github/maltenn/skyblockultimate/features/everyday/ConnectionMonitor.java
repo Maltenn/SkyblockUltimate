@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -248,7 +249,7 @@ public final class ConnectionMonitor implements Feature {
                 v.get(MISSING).orElse(false) ? Ui.hint("Server speed cannot be read · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))
-                        + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
+                        + " · " + SkyblockCalendar.countdown(v.get(SINCE_STALL).orElse(0L)) + " ago", cause),
                 v.get(JITTER).filter(j -> latency != null).map(j -> Ui.row("Ping varies", "± " + j + " ms")).orElse(Element.EMPTY),
                 v.get(SESSION_TPS).map(a -> Ui.row("Average here", decimal(a) + " TPS")).orElse(Element.EMPTY),
                 v.get(DisplayMasks.STREAMER).isPresent() ? Element.EMPTY : v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
