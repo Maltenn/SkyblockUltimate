@@ -94,6 +94,21 @@ class CraftCostTest {
         assertTrue(game.session().values().get(CraftCost.GAIN).isEmpty());
     }
 
+    @Test void cheaperFinishedCopyChangesSavingsOnly() {
+        game.prices().bazaar("ENCHANTED_DIAMOND", 10, 8).lowestBin(KEY, 2001).cleanBin(KEY, 2001, 2);
+        var values = game.session().values();
+        feature.lines(block, false);
+        assertEquals(401, values.get(CraftCost.SAVING).orElseThrow());
+        game.prices().lowestBin(KEY, 1100);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        // Sell bare at 2000 less 20 fees. Production still costs 160 * 10, not 1100.
+        var lines = feature.lines(block, false);
+        assertEquals("Craft cost 1.6k", lines.getFirst().text());
+        assertEquals("Craft and sell: +380", lines.getLast().text());
+        assertTrue(values.get(CraftCost.SAVING).isEmpty());
+        assertEquals(380, values.get(CraftCost.GAIN).orElseThrow());
+    }
+
     @Test void quietBaselineAndOnlyFreshCrossings() {
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(CraftCost.PROFITABLE, events::add);

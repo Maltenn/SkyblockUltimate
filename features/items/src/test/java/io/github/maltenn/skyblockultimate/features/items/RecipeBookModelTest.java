@@ -64,6 +64,22 @@ class RecipeBookModelTest {
                 game.session().values(), match -> false);
     }
 
+    @Test void noProfitFromBuyingBackTheOutput() {
+        game.prices().lowestBin("WOOL", 1000).cleanBin("WOOL", 1900, 2);
+        // Dyeing wool still leaves one wool. The 900 gap is not a crafting profit.
+        var same = row("WOOL", RecipeKind.CRAFTING, 0, new RecipeStack("WOOL", 1, 0));
+        var fields = details.describe(same, new ArrayList<>());
+        assertEquals(1000.0, fields.get("cost"));
+        assertFalse(fields.containsKey("profit"));
+        var reverse = row("THREAD", RecipeKind.CRAFTING, 0, new RecipeStack("WOOL", 1, 0));
+        var forward = row("WOOL", RecipeKind.CRAFTING, 0, new RecipeStack("THREAD", 1, 0));
+        var loop = new RecipeRegistry(Runnable::run);
+        loop.load(() -> List.of(reverse, forward));
+        var book = new RecipeBookDetails(loop, game.prices(), new CraftGraph(loop, game.prices()), settings,
+                game.session().values(), match -> false);
+        assertFalse(book.describe(forward, new ArrayList<>()).containsKey("profit"));
+    }
+
     private void open(String input) {
         var request = RecipeBookCommand.run(input);
         var index = RecipeBookSearch.index(recipes, game.prices());

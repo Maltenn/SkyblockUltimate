@@ -127,6 +127,9 @@ class EssenceCostsTest {
         prices.cleanBin(BURNING, 100_000_000, 3);
         harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
         assertTrue(tier(piece).startsWith("To Burning: raise 7.3M (cheaper)"));
+        // Same 4,038,335 proceeds, but the next tier now starts at 6M instead of 100M.
+        prices.lowestBin(BURNING, 6_000_000);
+        assertEquals(1_961_665, PrestigeCost.replacement(piece, BURNING, upgrades, prices, .01).orElseThrow(), .001);
         assertFalse(tier(item(HOT, 7, "* Co-op Soulbound *")).contains("buy"));
         var donated = ItemReader.read(Map.of("id", HOT, "donated_museum", 1), HOT, List.of(), 1).orElseThrow();
         assertFalse(tier(donated).contains("buy"));

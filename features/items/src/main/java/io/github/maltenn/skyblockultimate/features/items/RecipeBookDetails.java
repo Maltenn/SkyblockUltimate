@@ -24,13 +24,15 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         this(recipes, prices, costs, settings, values, inventory, null);
     }
 
-    private double unit(String key) {
+    private double unit(String key, String output) {
         if (prices.valuation() == Valuation.NPC) return prices.worthOf(key).orElse(-1);
         boolean order = settings.get(RecipeBook.PRICE).equals("order");
         var direct = ShoppingListPrice.read(prices, recipes, key).unit(order);
         if (direct > 0) return direct;
         return costs.quote(key).filter(q -> q.route() == CraftQuote.Route.NPC_SHOP
                 || q.route() == CraftQuote.Route.CRAFT && settings.get(CraftCosts.BUY).equals(settings.get(RecipeBook.PRICE)))
+                // A reverse recipe can make this ingredient by buying our own output.
+                .filter(q -> q.parts().isEmpty() || !costs.rawMaterials(key, 1).containsKey(output))
                 .map(CraftQuote::unitCost).orElse(-1.0);
     }
 
@@ -59,7 +61,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
         double cost = recipe.coins();
         for (var part : parts.entrySet()) {
-            double unit = unit(part.getKey());
+            double unit = unit(part.getKey(), out.key());
             if (unit <= 0) {
                 cost = -1;
                 break;
@@ -75,7 +77,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         if (value > 0) fields.put("value", value);
         if (cost > 0) lore.add("Cost " + Format.coins(cost));
         if (value > 0) lore.add("Sells for " + Format.coins(value));
-        if (cost >= 0 && value > 0) {
+        if (cost >= 0 && value > 0 && !parts.containsKey(out.key())) {
             double net = offer.isPresent() ? SaleFees.of(values).afterBazaar(value) : npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
                     ? value : CraftCost.sale(prices, BazaarTax.points(values), AuctionFees.claimRate(values), out.key(), Math.toIntExact(out.count()));
             if (net > 0) {

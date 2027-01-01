@@ -88,6 +88,11 @@ three days (the higher median) when the lowest BIN is over twice that; `usualCle
 upgrades the same way against `usualBin`. `value`, `valueOf`, `worth`, the estimate, craft profits and the net worth use them. The row
 "Lowest BIN" and the listing price still show the real one, with the averages beside it. Without averages nobody can tell.
 
+**Buying to use.** `Prices.purchaseBin` takes the lower positive, finite offer for the requested key from
+`lowestBin` (any copy) and `cleanBin` (bare). Either feed can be newer or the only one available.
+It never substitutes another year, rarity or level. A plain pet key allows any level of that rarity.
+Kat upgrades stay outside the craft graph.
+
 **Prices of upgraded copies** (Marc, 2026-12-30). The cheapest copy of an item is mostly a bare one. The job also publishes the
 cheapest copy with a Recombobulator (`REAPER_ORB+RECOMB`), with five or ten stars (`HYPERION+5STAR`, `+10STAR`) and with both
 (`HYPERION+5STAR+RECOMB`), each with at least that much on it. On 2026-12-30, 474 of the 551 items on sale recombobulated cost over
@@ -2305,7 +2310,7 @@ and a cost without a price is left out. A known balance comes from the Essence t
 last shop header on this profile. Switching profiles clears the cache.
 
 **Raise or buy.** With `next_star` on, the detail line compares the remaining stars plus one prestige
-with the next tier's clean lowest BIN (any lowest BIN if needed), less the estimated proceeds from
+with the cheapest listed copy of the next tier, including upgraded copies, less the estimated proceeds from
 selling this piece. Listing and current claim fees apply, including Quad Taxes. Duration is unknown.
 We use the item's estimated base plus the resale share of its applied stars. Prestige clears those stars.
 The guides and item list do not establish what happens to attributes, enchants, gems or potato books,
@@ -4245,7 +4250,7 @@ have when the sidebar or tab list told (Bits, Brass, Motes, North Stars, Gems). 
 different currencies, still say Gather. On Ironman, Stranded and Bingo such offers show for every item no shop sells for coins.
 The [crafting helper](#manual-crafting-guide) names the same price for a missing ingredient.
 Orders bid 0.1 above the highest bid. An ≈ marks a fallback to the sell quote plus 0.1
-or the instant price. AH uses clean BIN where available, then lowest BIN. Forge and Gather
+or the instant price. AH uses the cheapest copy with or without upgrades for goals and parts. Forge and Gather
 have no price. Missing prices suppress the affected total. NPC valuation on Ironman,
 Stranded and Bingo hides coins. Without prices a plan (`RecipePlan`, also for minion upgrades) never asks for a block to take the
 material out of it: ten Wheat stay ten Wheat, not two Hay Bales. Blocks you hold are still opened. Hold the HUD details key for target batches, missing parts,
@@ -5695,8 +5700,11 @@ confirmation from viewed menus. The optional Hub playtest covers both viewers se
 
 ## Craft cost (#932, `items.craft_cost`)
 
-**Craft and sell** counts the lower of the lowest BIN and the three-day median (one-day without it): one dear listing on an empty
-market is nobody's price.
+**Craft and sell** compares production cost with the proceeds from selling a freshly crafted copy.
+With a bare listing it uses `usualClean`. Otherwise it takes the lower of the lowest BIN and the three-day
+median (one-day fallback), or the listing alone without history. Savings compare production with
+buying the finished item, which can be cheaper with upgrades. Recipe details use the same purchase
+rule for auction ingredients. The bulk profit ranking keeps its separate listing-count check.
 
 On by default anywhere on SkyBlock. Hold Shift for the cheapest complete recipe per output,
 scaled to the stack when `items.price_tooltips.stack` is on, with quantities, routes,
@@ -5704,10 +5712,10 @@ Forge time and requirements. “Rough” means an alternative could not be price
 ingredient never counts as free. If every recipe is incomplete, the line disappears.
 
 - `buy` defaults to `instant`. Set `order` to use the top buy order instead. Orders may take time.
-  Each ingredient competes with clean BIN (lowest BIN if unavailable), NPC shops and crafting.
+  Each ingredient can also come from the cheapest auction listing with or without upgrades, NPC shops or crafting.
   Ironman, Stranded and Bingo allow only shop and production routes under NPC valuation.
-- `depth` defaults to 6 (1–10). Each search visits at most 512 nodes. Cycles and the depth
-  boundary permit purchases only. `forge` defaults on and includes the coin charge. Kat is excluded.
+- `depth` defaults to 6 (1–10). Each search visits at most 512 nodes. The depth boundary permits
+  purchases only. A recipe that needs its own output, even through another recipe, cannot earn a crafting profit. `forge` defaults on and includes the coin charge. Kat is excluded.
 - `min_saving` defaults to 3 percent of the cheapest direct buy. Savings below that stay off
   the tooltip. `profit` defaults on and shows positive returns at Bazaar instant sell after
   the Sell Method tax setting, or a one-coin BIN undercut after listing and claim fees.
@@ -5778,7 +5786,8 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 The price is the cheapest way to what you still lack: market, NPC shop or craft (`CraftCosts`), so a set you
-hold half of costs only the other half. "Sold by Weaponsmith" or "Cheapest to craft" stands below when that is
+hold half of costs only the other half. Any copy of the missing piece counts, including one with upgrades.
+Owned pieces keep their resale value. "Sold by Weaponsmith" or "Cheapest to craft" stands below when that is
 cheaper than the market. On Ironman, Stranded and Bingo only shops and recipes made from shop goods have a price:
 what an NPC would pay you is no cost. Unknown prices stay empty and come last. Bound items have a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a

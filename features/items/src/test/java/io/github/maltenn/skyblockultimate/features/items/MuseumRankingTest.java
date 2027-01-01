@@ -3,11 +3,22 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.items.MuseumRanking.*;
 
 class MuseumRankingTest {
+    @Test void missingPieceCanHaveUpgrades() {
+        var f = new ShoppingListPlanTest();
+        var prices = f.prices.cleanBin("BALE", 2000, 1).lowestBin("BALE", 100);
+        var entry = new MuseumChains.Entry("BALE", 10, "", false, false, List.of("BALE"));
+        var result = row(entry, prices, new CraftGraph(f.recipes, prices), Set.of());
+        // Buying at 100 beats 1458 to craft, so 10 XP cost 10 coins each.
+        assertEquals(10, result.rate());
+        assertEquals(new Way(100, "", false), result.lacking().get("BALE"));
+    }
+
     @Test void pricesAndPriority() {
         var prices = new FixedPrices().lowestBin("X", 120).npc("X", 7);
         var x = MuseumChainsTest.CHAINS.entries.get("X");

@@ -30,7 +30,7 @@ Some of these were fixed the same day: [r2-left](r2-left.md).
 
 - Pets kept as items in Backpacks and the Ender Chest are remembered by kind: `StorageStore` saves `priceKey`, which searches and pictures also use.
 - `auction.outbid` compares the top bid with the lowest BIN of a plain copy: the bid keeps only the id.
-- Buying costs (`CraftGraph`, `ShoppingListPrice`) take the price of a copy without upgrades even when one with upgrades is far cheaper.
+- ~~Buying costs (`CraftGraph`, `ShoppingListPrice`) take the price of a copy without upgrades even when one with upgrades is far cheaper.~~ **Done 2027-01-01.** Crafting, shopping, missing Museum pieces and prestige use the cheaper valid offer.
 - A price without any average cannot be judged (20 skinned trained pets, 17 trained ones).
 - The recordings hold no enchantments, stars or uuids of items: chest books and upgraded gear in real menus were only checked in unit tests.
 - "Mana Cost: 50% of max" (Mana Flux) and "Cooldown: 48 hours" are not read by the cooldown patterns; nothing wrong is shown.

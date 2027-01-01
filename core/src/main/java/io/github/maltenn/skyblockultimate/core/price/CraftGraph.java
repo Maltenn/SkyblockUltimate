@@ -18,6 +18,9 @@ public final class CraftGraph implements CraftCosts {
     }
     private record Result(Node direct, Node production, Node best) {}
     private static final Result UNKNOWN = new Result(null, null, null);
+    /** Only leads back to what is being made: no way at all, unlike a price nobody knows. */
+    private static final Node LOOP = new Node(null, 0, List.of());
+    private static final Result LOOPED = new Result(null, null, LOOP);
     private final Recipes recipes;
     private final Prices prices;
     private final Map<String, Result> memo = new HashMap<>();
@@ -58,7 +61,10 @@ public final class CraftGraph implements CraftCosts {
 
     private Result root(String key) {
         version();
-        return memo.computeIfAbsent(key, k -> new Search().solve(k, depth));
+        return memo.computeIfAbsent(key, k -> {
+            var result = new Search().solve(k, depth);
+            return result == LOOPED ? UNKNOWN : result;
+        });
     }
 
     private static Optional<CraftQuote> view(Node node) {
@@ -82,8 +88,7 @@ public final class CraftGraph implements CraftCosts {
     private Node market(String key) {
         if (valuation == Valuation.NPC) return null;
         var bazaar = order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
-        var clean = prices.cleanBin(key);
-        double bin = clean.isPresent() ? clean.get().coins() : prices.lowestBin(key).orElse(0);
+        double bin = prices.purchaseBin(key).orElse(0);
         return cheaper(purchase(key, bazaar.orElse(0), order ? Route.BUY_ORDER : Route.INSTANT_BUY),
                 purchase(key, bin, Route.AUCTION));
     }
@@ -94,25 +99,30 @@ public final class CraftGraph implements CraftCosts {
 
         Result solve(String key, int levels) {
             if (--remaining < 0) return UNKNOWN;
-            Node direct = market(key);
             Node production = null;
             boolean incomplete = false;
-            boolean expand = levels > 0 && path.add(key);
+            boolean looped = false;
+            // Buying an ancestor back is not production, even if its bare resale price is higher.
+            if (!path.add(key)) return LOOPED;
+            Node direct = market(key);
+            boolean expand = levels > 0;
             for (Recipe recipe : recipes.producing(key)) {
                 boolean shop = recipe.kind() == RecipeKind.NPC_SHOP;
                 if (recipe.kind() == RecipeKind.KAT_UPGRADE || !forge && recipe.kind() == RecipeKind.FORGE
                         || !expand && !(shop && recipe.inputs().isEmpty())) continue;
                 Node candidate = price(key, recipe, levels, shop);
                 if (candidate == null) incomplete = true;
+                else if (candidate == LOOP) looped = true;
                 else {
                     production = cheaper(production, candidate);
                     if (shop) direct = cheaper(direct, candidate);
                 }
                 if (remaining < 0) break;
             }
-            if (expand) path.remove(key);
+            path.remove(key);
             if (incomplete && production != null) production = production.uncertain();
             Node best = cheaper(direct, production);
+            if (best == null && looped && !incomplete) return LOOPED;
             if (incomplete && best != null) best = best.uncertain();
             return new Result(direct, production, best);
         }
@@ -129,7 +139,7 @@ public final class CraftGraph implements CraftCosts {
             var parts = new ArrayList<CraftQuote.Part>();
             for (var entry : quantities.entrySet()) {
                 Node input = solve(entry.getKey(), levels - 1).best;
-                if (input == null) return null;
+                if (input == null || input == LOOP) return input;
                 var q = input.quote;
                 long quantity = entry.getValue();
                 edges.add(new Edge(quantity, input));

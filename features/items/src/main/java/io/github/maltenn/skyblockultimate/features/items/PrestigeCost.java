@@ -49,8 +49,7 @@ record PrestigeCost(String tier, List<List<UpgradeCost>> rows) {
                                       double claim) {
         if (MuseumTooltip.bound(item) || MuseumTooltip.donated(item)
                 || blocked(item.id(), upgrades) || blocked(next, upgrades)) return OptionalDouble.empty();
-        double bin = prices.cleanBin(next).filter(b -> b.coins() > 0).map(Prices.CleanBin::coins)
-                .orElseGet(() -> prices.lowestBin(next).orElse(0));
+        double bin = prices.purchaseBin(next).orElse(0);
         if (bin <= 0) return OptionalDouble.empty();
         var estimate = ItemEstimate.of(item, prices, upgrades);
         if (estimate.isEmpty()) return OptionalDouble.empty();
