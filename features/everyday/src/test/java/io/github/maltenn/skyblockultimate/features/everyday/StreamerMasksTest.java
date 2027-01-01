@@ -49,6 +49,9 @@ class StreamerMasksTest {
             assertEquals(4, masks.masks(Surface.CHAT, sender + ": join mini70CE 12 70 -30").size(), sender);
         }
         assertEquals(1, masks.masks(Surface.CHAT, "Sending to server mini70CE...  ×2").size());
+        for (String request : List.of("Request join for Hub mini70CE...", "Request join for Hub #12 (mini70CE)...")) {
+            assertEquals(1, masks.masks(Surface.CHAT, request).size(), request);
+        }
         String line = "Party > Alice: join mini70CE 12 70 -30";
         assertEquals(4, masks.masks(Surface.CHAT, line).size());
         assertEquals(3, new StreamerMasks(ids, new StreamerMasks.Style("off", true, true)).masks(Surface.CHAT, line).size());

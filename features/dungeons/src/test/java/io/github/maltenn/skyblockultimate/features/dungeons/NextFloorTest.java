@@ -179,7 +179,7 @@ class NextFloorTest {
     void aLostRunUsesNoBonusAndTeachesNoPace() {
         warp("dungeon");
         side("F5", "0s");
-        tab("Skills: Catacombs 18: 50%");
+        tab(" Catacombs 18: 50%");
         side("F5", "05m 00s");
         chat("Team Score: 100 (D)");
         chat("+500 Catacombs Experience");

@@ -99,6 +99,11 @@ public final class DoingNow implements Feature, ModCommands.Command {
 
     static final ValueKey<Card> CARD = ValueKey.of("player.doing_card", Card.class);
 
+    /** What wakes the card. Its minutes go on while the player stands still, and brought it back for 10 seconds each time. */
+    record Earned(Activity activity, long coins) {}
+
+    static final ValueKey<Earned> EARNED = ValueKey.of("player.doing_earned", Earned.class);
+
     /** One stretch of the same activity, over warps. */
     private static final class Stint {
         private Activity activity;
@@ -120,6 +125,7 @@ public final class DoingNow implements Feature, ModCommands.Command {
     private PlayerPosition player;
     private InstantSource clock;
     private ValuePublisher<Card> card;
+    private ValuePublisher<Earned> earned;
     private final Map<Activity, List<Counter>> counters = new EnumMap<>(Activity.class);
     private boolean cast;
     /** Another profile: its counters arrive after its name. */
@@ -141,6 +147,7 @@ public final class DoingNow implements Feature, ModCommands.Command {
         clock = context.service(InstantSource.class);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         card = context.own(values.publish(CARD));
+        earned = context.own(values.publish(EARNED));
         doing = context.service(Doing.class);
         STINT.open(context);
         var trackers = context.service(Trackers.class);
@@ -182,7 +189,7 @@ public final class DoingNow implements Feature, ModCommands.Command {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .content(v -> v.get(CARD).map(c -> c.draw(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
-                .activity(CARD).preview(CARD, new Card(Activity.TREES, 640_000, 32)).build()));
+                .activity(EARNED).preview(CARD, new Card(Activity.TREES, 640_000, 32)).build()));
         changed();
     }
 
@@ -273,8 +280,13 @@ public final class DoingNow implements Feature, ModCommands.Command {
         // Below zero while bait and other costs are ahead of the catch.
         double coins = coins(stint.activity) - stint.base;
         long time = clock.millis() - stint.from;
-        if (stint.activity == null || !settings.get(PROFIT) || coins < 1 || time < MINUTE) card.clear();
-        else card.set(new Card(stint.activity, Math.round(coins), time / MINUTE));
+        if (stint.activity == null || !settings.get(PROFIT) || coins < 1 || time < MINUTE) {
+            card.clear();
+            earned.clear();
+        } else {
+            card.set(new Card(stint.activity, Math.round(coins), time / MINUTE));
+            earned.set(new Earned(stint.activity, Math.round(coins)));
+        }
     }
 
     @Override

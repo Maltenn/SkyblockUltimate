@@ -210,6 +210,8 @@ The mod lists what to do so that a recording catches every pattern no live recor
 themselves and verified ones leave it. Patterns that one action shows are one step; the steps, their words and
 their order are in `recording-hints.tsv` (domain resources). A new pattern needs a line there, or `RecordingHintsTest`
 stops the build. What the guide cannot see is not listed: item lore, name tags, and buttons inside menus (`never` lines).
+Nor is what Marc's own recordings already hold: `proven.tsv` (domain resources) has those keys with date and count, no text. The
+recordings stay on his PC, so no test replays them and the keys keep their confidence in the tables below.
 
 - `/sbu guide` shows or hides the checklist panel (top left; movable in `/sbu hud`). It is always
   shown while `/sbu record` runs.
@@ -378,7 +380,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.ragnarock_cancelled` | observed | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` · SkyHanni ItemAbilityCooldown.kt · matched · Retained and tested |
 | `chat.combat.fire_freeze_professor` | observed | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` · SkyHanni MobFinder.kt · matched · Retained and tested |
 | `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore · SkyHanni MineshaftPityDisplay.kt |
-| `chat.mining.mineshaft` | observed | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts · `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts · SkyHanni MiningNotifications.kt |
+| `chat.mining.mineshaft` | observed | `MINESHAFT! A Mineshaft portal spawned nearby!` (capital M: Marc's recording 2026-12-30) shared by Mining Events and Mineshafts · `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts · SkyHanni MiningNotifications.kt |
 | `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) · SkyHanni MiningApi.kt |
 | `sidebar.mining.heat` | observed | SkyHanni MiningApi.kt heat.scoreboard · `Heat: IMMUNE`, `Heat: 14♨`, `Heat: 0♨`. The old icon is optional after sidebar cleanup. |
 | `chat.mining.metal_pickup` | observed | SkyHanni CrystalNucleusChatFilter.kt · `PICK IT UP!` |
@@ -1656,7 +1658,7 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.achievements` | observed | SkyHanni ChatFilter.kt · Framed or plain achievement unlock or achievement reward |
 | `chat.filter.chest_picked` | observed | SkyHanni PowderMiningChatFilter.kt · You have successfully picked the lock on this chest! |
 | `chat.filter.chest_looted` | observed | SkyHanni PowderMiningChatFilter.kt · This chest has already been looted. |
-| `chat.filter.tool_power` | observed | SkyHanni PowderMiningChatFilter.kt · Breaking Power 6 for Ruby Gemstone Block or 4 for Mithril |
+| `chat.filter.tool_power` | observed | SkyHanni PowderMiningChatFilter.kt · Breaking Power 6 for Ruby Gemstone Block or 4 for Mithril; live an icon stands before "Breaking Power" |
 | `chat.filter.blank_lines` | observed | SkyHanni ChatFilter.kt · Empty, whitespace or ten or more separator characters |
 | `chat.filter.ads` | observed | Skyblocker AdFilter.java · Public player prefix and message containing an ad keyword |
 | `chat.filter.trees` | observed | SkyHanni ChatFilter.kt unmineable-tree · Tree regenerating or too tough |
@@ -4641,7 +4643,8 @@ Level-ups between two borders, from SkyHanni CompactBingoChat.kt and SkillProgre
 | Pattern | Confidence | Example |
 | --- | --- | --- |
 | `chat.level_up.skill` | observed | `  SKILL LEVEL UP Farming III➜IV` |
-| `chat.level_up.skyblock` | observed | `  SKYBLOCK LEVEL UP Level 11➜12` |
+| `chat.level_up.skyblock` | observed | `  SKYBLOCK LEVEL UP Level 11➜12`; in Marc's recordings the heading stands alone |
+| `chat.level_up.skyblock_level` | observed | `     Level 402 ➡ [403]`, the message after that heading · Marc's recordings 2026-12-30 |
 | `text.level_up.step` | observed | `Farming III➜IV` |
 | `chat.level_up.collection` | observed | `  COLLECTION LEVEL UP Cobblestone III➜IV` |
 | `chat.level_up.unlock` | observed | `   Access to Bazaar` |

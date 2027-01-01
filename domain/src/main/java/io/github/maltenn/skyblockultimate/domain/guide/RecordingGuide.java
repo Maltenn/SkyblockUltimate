@@ -54,11 +54,19 @@ public final class RecordingGuide {
     private int progress = -1;
     private final Map<Id, Item> items = new LinkedHashMap<>();
     private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
+    /** Never asked for: a recording outside this repository already has them. */
+    private final Set<String> recorded;
     private Set<Id> before;
     private int read;
 
     public RecordingGuide(PatternCatalog catalog, Collection<Id> alreadySeen) {
+        this(catalog, alreadySeen, Set.of());
+    }
+
+    /** @param recorded keys left out of the list, see {@code LiveEvidence.recorded()} */
+    public RecordingGuide(PatternCatalog catalog, Collection<Id> alreadySeen, Set<String> recorded) {
         this.catalog = catalog;
+        this.recorded = recorded;
         this.before = Set.copyOf(alreadySeen);
         read();
     }
@@ -77,6 +85,9 @@ public final class RecordingGuide {
             }
             if (key.value().startsWith("mob.")) {
                 continue; // Entity snapshots depend on a mob feature and are not ordinary guide captures.
+            }
+            if (recorded.contains(key.value())) {
+                continue;
             }
             if (!Hints.reachable(key.value())) {
                 continue; // Item lore, name tags, buttons: accept() never looks there, so it could never tick.

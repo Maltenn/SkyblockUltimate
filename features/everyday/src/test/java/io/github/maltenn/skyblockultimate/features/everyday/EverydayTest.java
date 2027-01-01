@@ -534,8 +534,16 @@ class EverydayTest {
         seconds(90);
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
-        assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[sbu:coin] Purse/h 8M\nPurse gain +200k", plain(CoinTracker.content(values)));
+        // Live capture 2027-01-01: 50,000 coins after 50 seconds read "3.5M/h".
+        assertEquals(0L, values.get(CoinTracker.PER_HOUR).orElseThrow());
+        assertEquals("[sbu:coin] Purse gain +200k", plain(CoinTracker.content(values)));
+        for (int i = 0; i < 5; i++) {
+            seconds(120);
+            harness.accept(sidebar(1_200_001 + i));
+        }
+        long rate = values.get(CoinTracker.PER_HOUR).orElseThrow();
+        assertTrue(rate > 900_000 && rate < 1_200_000, "200k in 11 and a half minutes: " + rate);
+        assertEquals("[sbu:coin] Purse/h 1M\nPurse gain +200k", plain(CoinTracker.content(values)));
     }
 
     @Test

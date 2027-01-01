@@ -51,8 +51,17 @@ public final class LevelMoment implements Feature {
         };
         context.own(chat.on(context.featureId(), PayoutPatterns.SKILL_UP,
                 match -> moment(match.group("what"), null).ifPresent(show)));
-        context.own(chat.on(context.featureId(), PayoutPatterns.SKYBLOCK_UP,
-                match -> moment(match.group("what"), "SkyBlock level").ifPresent(show)));
+        // The level comes with the heading or in the message after it.
+        boolean[] heading = new boolean[1];
+        context.own(chat.on(context.featureId(), PayoutPatterns.SKYBLOCK_UP, match -> {
+            String what = match.group("what");
+            heading[0] = what == null;
+            if (what != null) moment(what, "SkyBlock level").ifPresent(show);
+        }));
+        context.own(chat.on(context.featureId(), PayoutPatterns.SKYBLOCK_LEVEL, match -> {
+            if (heading[0]) moment(match.group("what"), "SkyBlock level").ifPresent(show);
+            heading[0] = false;
+        }));
     }
 
     /** What to show for a level line, with {@code label} in place of the line's own name; empty for text that is no level. */

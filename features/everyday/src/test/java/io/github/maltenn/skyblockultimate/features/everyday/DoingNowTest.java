@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Activity;
 import io.github.maltenn.skyblockultimate.api.skyblock.Doing;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -118,6 +119,21 @@ class DoingNowTest {
     @Test void oneDropAtTheStartMakesNoHourlyRate() {
         assertTrue(new DoingNow.Card(Activity.COMBAT, 4_690_000, 1).draw(false).toString().contains("+4.7M"));
         assertTrue(new DoingNow.Card(Activity.COMBAT, 4_690_000, 10).draw(false).toString().contains("28.1M/h"));
+    }
+
+    /** Live capture 2026-12-31: standing still, the card came back for 10 seconds every minute. */
+    @Test void aMinuteAloneDoesNotWakeTheCard() {
+        var values = game.kernel().services().get(Values.class);
+        go("hub");
+        doing.pick(Optional.of(Activity.DIANA));
+        game.kernel().services().get(Trackers.class).tracker(Id.of("diana_loot")).add("value", 30_000);
+        seconds(70);
+        var woken = new java.util.concurrent.atomic.AtomicInteger();
+        values.observe(DoingNow.EARNED, ignored -> woken.incrementAndGet());
+        long before = card().orElseThrow().minutes();
+        seconds(180);
+        assertEquals(before + 3, card().orElseThrow().minutes());
+        assertEquals(0, woken.get());
     }
 
     @Test void oreBetweenTwoCommissionsKeepsTheSum() {

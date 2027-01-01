@@ -130,13 +130,21 @@ public final class PayoutPatterns {
     public static final TextPattern SKILL_UP = TextPattern.anchored("chat.level_up.skill", "SKILL LEVEL UP",
             "\\s*SKILL LEVEL UP (?<what>\\S.*?)\\s*", "  SKILL LEVEL UP Farming III➜IV");
 
-    /** Source: SkyHanni CompactBingoChat.kt (start of the line; the numbers are made up); OBSERVED */
+    /**
+     * Source: SkyHanni CompactBingoChat.kt (start of the line; the numbers are made up); OBSERVED. In Marc's recordings of
+     * 2026-12-30 the heading stands alone and {@link #SKYBLOCK_LEVEL} is the next message.
+     */
     public static final TextPattern SKYBLOCK_UP = TextPattern.anchored("chat.level_up.skyblock", "SKYBLOCK LEVEL UP",
-            "\\s*SKYBLOCK LEVEL UP (?<what>Level \\S.*?)\\s*", "  SKYBLOCK LEVEL UP Level 11➜12");
+            "\\s*SKYBLOCK LEVEL UP(?: (?<what>Level \\S.*?))?\\s*", "  SKYBLOCK LEVEL UP", "  SKYBLOCK LEVEL UP Level 11➜12");
+
+    /** The message after the heading. Source: Marc's recordings of 2026-12-30 (3 times); OBSERVED */
+    public static final TextPattern SKYBLOCK_LEVEL = TextPattern.anchored("chat.level_up.skyblock_level", "Level ",
+            "\\s*(?<what>Level \\[?\\d+]? ?[➜➡] ?\\[?\\d+]?)\\s*", "     Level 402 ➡ [403]");
 
     /** What follows in both lines, the arrow with or without air. Source: the same files; OBSERVED */
     public static final TextPattern LEVEL_STEP = TextPattern.of("text.level_up.step",
-            "(?<name>\\S.*?) (?:(?<from>[IVXLC]+|\\d+) ?➜ ?)?(?<to>[IVXLC]+|\\d+)", "Farming III➜IV", "Level 11➜12");
+            "(?<name>\\S.*?) (?:\\[?(?<from>[IVXLC]+|\\d+)]? ?[➜➡] ?)?\\[?(?<to>[IVXLC]+|\\d+)]?",
+            "Farming III➜IV", "Level 11➜12", "Level 402 ➡ [403]");
 
     /** Source: SkyHanni CompactBingoChat.kt (start of the line; the name is made up); OBSERVED */
     public static final TextPattern COLLECTION_UP = TextPattern.anchored("chat.level_up.collection", "COLLECTION LEVEL UP",
@@ -163,7 +171,8 @@ public final class PayoutPatterns {
 
     /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     public static final TextPattern POWER = TextPattern.anchored("chat.filter.tool_power", "Breaking Power",
-            "You need a tool with a Breaking Power of [0-9]+ to mine .+",
+            "You need a tool with a\\s+(?:\\p{Co}\\s*)?Breaking Power of [0-9]+ to mine .+",
+            "You need a tool with a \uE005 Breaking Power of 9 to mine Glacite!",
             "You need a tool with a Breaking Power of 6 to mine Ruby Gemstone Block! Speak to Fragilis by the entrance to the Crystal Hollows to learn more!",
             "You need a tool with a Breaking Power of 4 to mine Mithril! Speak to Fragilis by the entrance to the Crystal Hollows to learn more!");
 }

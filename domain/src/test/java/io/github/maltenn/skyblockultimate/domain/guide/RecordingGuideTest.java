@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,16 @@ class RecordingGuideTest {
                     ? Confidence.UNVERIFIED : e.confidence();
             catalog.add(e.declared(), confidence, e.source());
         }
+    }
+
+    @Test
+    void asksForNothingThatIsAlreadyRecorded() {
+        var recorded = LiveEvidence.recorded();
+        assertTrue(recorded.contains("menu.your_bags") && !recorded.contains("menu.harp"), "a played song is still missing");
+        var guide = new RecordingGuide(catalog, List.of(Id.of("menu.your_bags")), recorded);
+        assertTrue(guide.items().stream().noneMatch(item -> recorded.contains(item.key().value())));
+        assertTrue(guide.total() > 0);
+        assertTrue(guide.seen().contains(Id.of("menu.your_bags")), "an old tick stays saved");
     }
 
     @Test

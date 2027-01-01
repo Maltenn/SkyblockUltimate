@@ -63,11 +63,11 @@ public final class MiningEvents implements Feature {
     record Rare(TextPattern pattern, String title, Alerts.Sound sound) {
     }
 
-    /** Source: SkyHanni MiningNotifications.kt (mineshaft.spawn); OBSERVED. The "MINESHAFT!" form has no
-     * reference: it is ours and needs a playtest. */
+    /** Source: SkyHanni MiningNotifications.kt (mineshaft.spawn); OBSERVED. The "MINESHAFT!" form:
+     * Marc's silent recording of 2026-12-30 (7 times, with a capital M). */
     static final TextPattern MINESHAFT_PORTAL = TextPattern.of("chat.mining.mineshaft",
-            "\\s*(?:WOW! You found a Glacite Mineshaft portal!|MINESHAFT! A mineshaft portal spawned nearby!)\\s*",
-            "WOW! You found a Glacite Mineshaft portal!", "MINESHAFT! A mineshaft portal spawned nearby!");
+            "\\s*(?:WOW! You found a Glacite Mineshaft portal!|MINESHAFT! A [Mm]ineshaft portal spawned nearby!)\\s*",
+            "WOW! You found a Glacite Mineshaft portal!", "MINESHAFT! A Mineshaft portal spawned nearby!");
 
     /** Source: SkyHanni MiningNotifications.kt; OBSERVED */
     static final TextPattern GOLDEN_GOBLIN = TextPattern.anchored("chat.mining.golden_goblin", "Goblin has spawned!",
