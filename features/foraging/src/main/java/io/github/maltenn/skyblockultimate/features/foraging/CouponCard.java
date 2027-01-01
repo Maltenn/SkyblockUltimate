@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
@@ -57,13 +58,6 @@ final class CouponCard {
     }
 
     private static String each(double rate) {
-        int scale = 0;
-        while (Math.abs(rate) >= 1000 && scale < 4) {
-            rate /= 1000;
-            scale++;
-        }
-        long tenths = Math.round(rate * 10);
-        String number = tenths % 10 == 0 ? Long.toString(tenths / 10) : Double.toString(tenths / 10.0);
-        return number + (scale == 0 ? "" : " kMBT".charAt(scale)) + " per coupon";
+        return ShortNumber.of(rate) + " per coupon";
     }
 }

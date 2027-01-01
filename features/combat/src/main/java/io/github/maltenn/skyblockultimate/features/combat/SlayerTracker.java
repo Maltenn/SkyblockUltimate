@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SlayerQuestPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -499,16 +500,7 @@ public final class SlayerTracker implements Feature {
 
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */
     static String shortNumber(long n) {
-        if (n >= 1_000_000_000) {
-            return tenths(n, 1_000_000_000) + "B";
-        }
-        if (n >= 1_000_000) {
-            return tenths(n, 1_000_000) + "M";
-        }
-        if (n >= 10_000) {
-            return tenths(n, 1_000) + "k";
-        }
-        return grouped(n);
+        return n >= 10_000 ? ShortNumber.of(n) : grouped(n);
     }
 
     /** 1234567 as 1,234,567. {@code String.format} costs over a kilobyte, and the cards write many numbers. */
@@ -522,12 +514,5 @@ public final class SlayerTracker implements Feature {
             text.append(digits.charAt(i));
         }
         return text.toString();
-    }
-
-    /** {@code n / unit} with one decimal, rounded half up, and none for a whole number. */
-    private static String tenths(long n, long unit) {
-        long tenth = unit / 10;
-        long rounded = n / tenth + (n % tenth >= tenth / 2 ? 1 : 0);
-        return rounded % 10 == 0 ? Long.toString(rounded / 10) : rounded / 10 + "." + rounded % 10;
     }
 }

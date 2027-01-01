@@ -12,10 +12,11 @@ final class KeyCard {
         // Coins are whole nearly always, and the general way costs half a kilobyte.
         if (value >= 0 && value < 1e15 && value == Math.rint(value)) {
             long whole = (long) value;
+            if (whole > 999_990 && whole < 1_000_000) return "1M"; // rounded up, never "1000k"
             if (whole < 1_000) return Long.toString(whole);
             return hundredths(Math.ceilDiv(whole, whole >= 1_000_000 ? 10_000 : 10)) + (whole >= 1_000_000 ? "M" : "k");
         }
-        int scale = value >= 1_000_000 ? 6 : value >= 1_000 ? 3 : 0;
+        int scale = value > 999_990 ? 6 : value >= 1_000 ? 3 : 0;
         return BigDecimal.valueOf(value).movePointLeft(scale).setScale(2, RoundingMode.CEILING)
                 .stripTrailingZeros().toPlainString() + (scale == 6 ? "M" : scale == 3 ? "k" : "");
     }

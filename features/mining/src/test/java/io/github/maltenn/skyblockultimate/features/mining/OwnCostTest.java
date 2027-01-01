@@ -78,7 +78,8 @@ class OwnCostTest {
 
     private static String formatted(long n) {
         long a = Math.abs(n);
-        if (a >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", n / 1e6).replace(".0M", "M");
+        if (a >= 999_950_000) return String.format(Locale.ROOT, "%.1fB", n / 1e9).replace(".0B", "B");
+        if (a >= 999_500) return String.format(Locale.ROOT, "%.1fM", n / 1e6).replace(".0M", "M");
         if (a >= 10_000) return Math.round(n / 1e3) + "k";
         return a >= 1_000 ? String.format(Locale.ROOT, "%.1fk", n / 1e3).replace(".0k", "k") : Long.toString(n);
     }

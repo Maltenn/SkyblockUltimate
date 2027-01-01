@@ -98,7 +98,8 @@ final class ProfilePages {
     static String shortCoins(long amount) {
         long unit = 1;
         int i = 0;
-        while (amount / unit >= 1000 && i < 4) {
+        // Two decimals, halves up: from 999.995 on it is the next unit.
+        while (amount / (double) unit >= 999.995 && i < 4) {
             unit *= 1000;
             i++;
         }

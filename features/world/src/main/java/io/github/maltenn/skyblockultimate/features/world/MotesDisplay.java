@@ -20,8 +20,8 @@ final class MotesDisplay {
     private final DecimalFormat shortForm = new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.US));
 
     String compact(double amount) {
-        if (amount >= 1_000_000) return shortForm.format(amount / 1_000_000) + "M";
-        if (amount >= 1000) return shortForm.format(amount / 1000) + "k";
+        if (amount >= 999_950) return shortForm.format(amount / 1_000_000) + "M";
+        if (amount >= 999.995) return shortForm.format(amount / 1000) + "k";
         return full.format(amount);
     }
 

@@ -27,8 +27,9 @@ final class FortuneCards {
     }
 
     private static String price(double coins) {
-        if (coins >= 1_000_000) return number(coins / 1_000_000) + "M";
-        if (coins >= 1000) return number(coins / 1000) + "k";
+        if (coins >= 999_500_000) return number(coins / 1_000_000_000) + "B";
+        if (coins >= 999_500) return number(coins / 1_000_000) + "M";
+        if (coins >= 999.5) return number(coins / 1000) + "k";
         return number(coins);
     }
 

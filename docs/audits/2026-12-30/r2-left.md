@@ -189,6 +189,17 @@ Neither fix is tried live. Both have a test; the one for the minibosses was seen
 - Read without a fault: #1767 and #1768, Diana burrows, room marks, Water Board, Safari, critter capsules, kits, damage upgrades, Diana gear, chat filter,
   Mining and Garden cards, Bits, chat alerts, wrong slayer quest, soul watch.
 
+## Round 16, 2027-01-01
+
+One kind of fault through the whole mod: every static method that turns a number into text was asked about round numbers. Nothing is tried live.
+
+- **"1000k" for a million.** Slayer sums, Ghosts, Ashfang, Kuudra keys and quest needs, the F3 Guardians, net worth, sack changes, the experiment table, mining and
+  corpse profit, Farming Fortune prices, Starlyn coupons and Motes wrote 999,999 as "1000k" (or 999,999,999 as "1000M"). Most use `ShortNumber` now.
+  Mining sums know billions. `RoundNumbersTest` in `bench` asks every feature again, so a new form of its own cannot bring it back.
+- Quest needs write "12.4k coins" like everything else, and "1 coin".
+- Times at round numbers ("59.96 s", "24h ago") are as meant.
+- Read without a fault: #1770 and #1772 (Forge advice with auction items).
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

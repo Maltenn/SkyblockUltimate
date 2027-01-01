@@ -80,7 +80,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
 
     static String shortHealth(long hp) {
         if (hp < 1000) return Long.toString(hp);
-        int unit = hp >= 1000000000 ? 1000000000 : hp >= 1000000 ? 1000000 : 1000;
+        int unit = hp >= 999_500_000 ? 1000000000 : hp >= 999_500 ? 1000000 : 1000;
         String suffix = unit == 1000 ? "k" : unit == 1000000 ? "M" : "B";
         long tenths = Math.round(10.0 * hp / unit);
         if (tenths < 100 && tenths % 10 != 0) return tenths / 10 + "." + tenths % 10 + suffix;
