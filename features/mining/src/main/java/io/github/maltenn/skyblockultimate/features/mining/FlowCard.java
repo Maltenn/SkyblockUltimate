@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -14,7 +15,7 @@ record FlowCard(long blocks, long bonus, long tenths, long best, long warning, b
         if (record) rows.add(Ui.chip("New best", Tone.SUCCESS));
         if (details) {
             rows.add(Ui.meter(blocks / 200f));
-            rows.add(Ui.row("Best streak", best + " blocks"));
+            rows.add(Ui.row("Best streak", best + " " + Plural.of(best, "block")));
             if (direct) rows.add(Ui.hint("Only blocks you break"));
         }
         return Ui.card(Ui.header("Flowstate", blocks >= 200 ? Ui.value(blocks + " blocks", Tone.SUCCESS)

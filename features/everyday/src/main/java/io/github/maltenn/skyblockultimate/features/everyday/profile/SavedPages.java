@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.profile.Profi
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Page;
@@ -105,7 +106,7 @@ final class SavedPages {
 
         String line() {
             return name + (tier > 0 ? " " + tier : "") + (max > 0 && kills >= 0
-                    ? " · " + number(left()) + " kills to max" : kills >= 0 ? " · " + number(kills) + " kills" : "");
+                    ? " · " + number(left()) + " " + Plural.of(left(), "kill") + " to max" : kills >= 0 ? " · " + number(kills) + " " + Plural.of(kills, "kill") : "");
         }
     }
 

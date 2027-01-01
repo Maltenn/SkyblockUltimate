@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -9,7 +10,7 @@ final class DojoMenuCard {
         var belt = DojoRanks.belt(total);
         var points = Ui.row("Total points", SlayerTracker.grouped(total) + " · " + belt.name() + " belt");
         return belt.remaining() == 0 ? List.of(points) : List.of(points,
-                Ui.row("To " + belt.next() + " belt", SlayerTracker.grouped(belt.remaining()) + " points"));
+                Ui.row("To " + belt.next() + " belt", SlayerTracker.grouped(belt.remaining()) + " " + Plural.of(belt.remaining(), "point")));
     }
 
     static Element rows(Map<DojoTest, Long> scores) {

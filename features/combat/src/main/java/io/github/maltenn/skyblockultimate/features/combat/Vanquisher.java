@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
@@ -472,7 +473,7 @@ public final class Vanquisher implements Feature {
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
             if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
-                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? pity.left() == 0 ? " · next is sure"
+                rows.add(new Row("Since last one", "~" + pity.kills() + " " + Plural.of(pity.kills(), "kill") + (boosted ? pity.left() == 0 ? " · next is sure"
                         : " · ×" + pity.multiplier() + ", sure in " + pity.left() : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }

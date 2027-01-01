@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -11,7 +12,8 @@ record VacuumCard(long pests, long goal, boolean away, PestBonus bonus) {
         var rows = new ArrayList<Element>();
         boolean ready = VacuumNotice.ready(pests, bonus, goal);
         var header = ready ? Ui.header("Vacuum", Ui.chip("Ready", Tone.SUCCESS))
-                : Ui.header("Vacuum", Ui.value((pests < goal ? pests + "/" + goal : GardenHud.compact(pests)) + " pests"));
+                : Ui.header("Vacuum", Ui.value((pests < goal ? pests + "/" + goal : GardenHud.compact(pests)) + " "
+                        + (pests < goal ? "pests" : Plural.of(pests, "pest"))));
         if (ready) rows.add(Ui.row("Pests in bag", GardenHud.compact(pests)));
         else if (pests < goal) rows.add(Ui.meter((float) pests / goal, Tone.ACCENT));
         switch (bonus.state()) {

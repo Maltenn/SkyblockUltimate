@@ -142,7 +142,7 @@ public final class BossHighlight implements Feature {
         for (String line : lines) {
             Matcher hits = FightPatterns.HITS.compiled().matcher(line);
             if (hits.find()) {
-                return Optional.of(hits.group(1) + " hits");
+                return Optional.of(hits.group(1) + (hits.group(1).equals("1") ? " hit" : " hits"));
             }
             Matcher attunement = BlazeDaggers.SHIELD.compiled().matcher(line);
             if (attunement.find()) {

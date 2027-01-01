@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world.fairy;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
+
 /**
  * Souls found and not handed in to Tia yet. She takes five at a time.
  *
@@ -31,5 +33,5 @@ record Tia(int waiting, int handed) {
         return next == 0 ? xp : xp + " \u00b7 next backpack slot at " + next;
     }
 
-    String souls() { return waiting + " souls"; }
+    String souls() { return waiting + " " + Plural.of(waiting, "soul"); }
 }

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -175,7 +176,7 @@ public final class RiftSnake implements Feature {
         if (update.cleared() && SnakeChain.distance(e.position(), feet) <= settings.get(RANGE)) {
             long total = Math.max(s.clearedBlocks, s.broken);
             if (participating() && update.own() && settings.get(CLEARED_LINE))
-                alerts.asked("Snake cleared · " + total + " blocks", 3);
+                alerts.asked("Snake cleared · " + total + " " + Plural.of(total, "block"), 3);
             triggers.fire(CLEARED, Map.of("blocks", total, "by_you", update.own()));
         } else if (pick && update.calm() > 0 && !nearby.isEmpty() && nearby.getFirst() == s) {
             if (settings.get(MOVING_LINE)) alerts.urgent("Snake moving", 2);
@@ -230,7 +231,7 @@ public final class RiftSnake implements Feature {
             var others = new ArrayList<String>();
             for (int i = 1; i < nearby.size(); i++) {
                 var other = nearby.get(i);
-                String label = other.seenOnly ? "Snake head" : other.label() + " · " + other.size() + " blocks";
+                String label = other.seenOnly ? "Snake head" : other.label() + " · " + other.size() + " " + Plural.of(other.size(), "block");
                 others.add(label + " · " + metres(other.head(), feet) + " m");
             }
             long elapsed = typical > 0 && s.state == SnakeChain.State.CALM ? s.elapsed(now) / 100 * 100 : 0;

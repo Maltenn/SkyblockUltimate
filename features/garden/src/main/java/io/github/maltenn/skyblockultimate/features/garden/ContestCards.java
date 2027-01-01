@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.time.ZoneId;
@@ -23,7 +24,7 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
                 card.medals().isEmpty() ? Element.EMPTY : Ui.row("Medals", card.medals()),
                 card.last().isEmpty() ? Element.EMPTY : Ui.row("Last", card.last()),
                 !card.seen().isEmpty() ? Ui.row("List read", card.seen()) : card.tickets() > 0
-                        ? Ui.row("Claimed", compact(card.tickets()) + " tickets") : Element.EMPTY);
+                        ? Ui.row("Claimed", compact(card.tickets()) + " " + Plural.of(card.tickets(), "ticket")) : Element.EMPTY);
     }
 
     Element panel(long limit) {
@@ -44,8 +45,8 @@ record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPac
             index++;
         }
         var claimed = new StringJoiner(" · ");
-        if (tally.tickets() > 0) claimed.add(compact(tally.tickets()) + " tickets");
-        if (tally.claimedMedals() > 0) claimed.add(compact(tally.claimedMedals()) + " medals");
+        if (tally.tickets() > 0) claimed.add(compact(tally.tickets()) + " " + Plural.of(tally.tickets(), "ticket"));
+        if (tally.claimedMedals() > 0) claimed.add(compact(tally.claimedMedals()) + " " + Plural.of(tally.claimedMedals(), "medal"));
         if (tally.bits() > 0) claimed.add(compact(tally.bits()) + " Bits");
         if (claimed.length() > 0) rows.add(Ui.row("Claimed", claimed.toString()));
         if (tally.likely() > 0) rows.add(Ui.row("Probably", "+" + tally.likely() + " since last look"));

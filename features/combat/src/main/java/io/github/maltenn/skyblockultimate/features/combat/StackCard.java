@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -44,7 +45,7 @@ final class StackCard {
         // The normal HUD keeps two lines: Ferocity, or the next loss (a warning goes first) once stacks drop.
         if (set != null) rows.add(Ui.row("Next loss in", v.tenths() / 10 + "." + v.tenths() % 10 + "s",
                 v.decaying() ? Tone.WARNING : Tone.NEUTRAL));
-        if (set != null) rows.add(Ui.row("Peak", v.peak() + " stacks · full for " + v.held() + "s"));
+        if (set != null) rows.add(Ui.row("Peak", v.peak() + " " + Plural.of(v.peak(), "stack") + " · full for " + v.held() + "s"));
         return Ui.card(header, rows);
     }
 }

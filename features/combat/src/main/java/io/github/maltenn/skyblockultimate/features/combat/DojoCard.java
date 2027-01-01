@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -17,7 +18,7 @@ final class DojoCard {
         }
         if (score != null) {
             var rank = DojoRanks.rank(score);
-            rows.add(Ui.row("Rank", rank.remaining() > 0 ? rank.name() + " · " + rank.remaining() + " points to " + rank.next() : rank.name()));
+            rows.add(Ui.row("Rank", rank.remaining() > 0 ? rank.name() + " · " + rank.remaining() + " " + Plural.of(rank.remaining(), "point") + " to " + rank.next() : rank.name()));
         }
         if (quest != null) {
             long target = DojoRanks.RANKS.indexOf(quest) * 200L;

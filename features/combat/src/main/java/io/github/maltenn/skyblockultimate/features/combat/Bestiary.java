@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -275,7 +276,7 @@ public final class Bestiary implements Feature {
         if (threshold > 0 && left > 0 && left <= threshold && old.toNext() > threshold
                 && old.tier().equals(f.tier()) && pace.focus(now).orElse("").equals(f.key())
                 && near.add(f.key() + ":" + tier)) {
-            alerts.asked(f.name() + " · " + (f.exact() ? "" : "~") + left + " kills to tier " + (tier + 1), 3);
+            alerts.asked(f.name() + " · " + (f.exact() ? "" : "~") + left + " " + Plural.of(left, "kill") + " to tier " + (tier + 1), 3);
             triggers.fire(Id.of("bestiary.near"), Map.of("family", f.name(), "left", left, "tier", tier + 1L));
         }
     }

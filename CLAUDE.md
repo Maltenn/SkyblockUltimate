@@ -408,7 +408,7 @@ Read the last one before picking up anything the other side started.
   A sack message is a sum of gains and crafts: read sack loot through `SackGains`. Slayer sums saved before 2026-12-31 still hold crafted Viscera.
 - **Advice to make something for the Auction House (#1772, 2027-01-01):** our prices hold offers, never sales. Count first that it sells
   ([how](docs/mining.md#what-a-free-forge-slot-could-earn); never keep sellers' names) and value it at the lowest of `lowestBin` and both `averageBin`.
-- **Short numbers (2027-01-01):** write them with `api.text.ShortNumber`. `RoundNumbersTest` in `bench` fails on a form of your own that says "1000k" for a million.
+- **Short numbers (2027-01-01):** write them with `api.text.ShortNumber`. A counted word that can be one: `api.text.Plural`. `RoundNumbersTest` in `bench` fails on a form of your own that says "1000k" for a million.
 - **Hypixel's other games (#1767, 2026-12-31):** outside SkyBlock whatever `ServerArt` recognises is the game's to draw (Ravengard's whole HUD is text in its own font). Anything new that restyles
   server text or a HUD picture asks `ServerArt` first; `StyledText.plain` loses the font. Our font has its own GUI shader (`OwnTextPipeline`). Not seen live yet: Ravengard with this fix, its boss bars.
 

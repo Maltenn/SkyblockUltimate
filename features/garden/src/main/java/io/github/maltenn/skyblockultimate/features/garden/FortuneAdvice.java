@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,7 +35,7 @@ final class FortuneAdvice {
                     + gold * GOLD_TICKETS * ticketSale.orElse(0)) : OptionalDouble.empty();
             var parts = new ArrayList<String>();
             if (!offer.medals().isEmpty()) parts.add(offer.medals());
-            if (offer.tickets() > 0) parts.add(offer.tickets() + " tickets");
+            if (offer.tickets() > 0) parts.add(offer.tickets() + " " + Plural.of(offer.tickets(), "ticket"));
             options.add(new Candidate("Anita", offer.gain(), coins, String.join(", ", parts)));
         }
         options.sort(Comparator.comparingDouble(Candidate::per));

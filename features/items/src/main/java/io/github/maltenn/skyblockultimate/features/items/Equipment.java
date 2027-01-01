@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -108,7 +109,7 @@ public final class Equipment implements Feature {
             if (coins > 0) priced++;
         }
         // An empty slot, an unseen one or a piece without a price is not in the sum.
-        String sum = "\u00a77" + (priced == WornKind.values().length ? "All four" : priced + " pieces") + " \u00a76" + Format.coins(total);
+        String sum = "\u00a77" + (priced == WornKind.values().length ? "All four" : priced + " " + Plural.of(priced, "piece")) + " \u00a76" + Format.coins(total);
         var pieces = new ArrayList<InventoryColumn.Piece>();
         for (var kind : WornKind.values()) pieces.add(piece(kind, worn.book().slot(worn.active(), kind), priced > 1 ? sum : ""));
         return pieces;

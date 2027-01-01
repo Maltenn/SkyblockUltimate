@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -206,7 +207,7 @@ public final class AnvilHelper implements Feature {
             Tone tone = step.useful() ? Tone.SUCCESS : step.warning() ? Tone.WARNING : Tone.NEUTRAL;
             rows.add(Ui.value(AnvilPlan.text(step), tone));
         }
-        reading.cost().ifPresent(n -> rows.add(Ui.line((reading.bookCost() ? "Book cost " : "Cost ") + n + " levels")));
+        reading.cost().ifPresent(n -> rows.add(Ui.line((reading.bookCost() ? "Book cost " : "Cost ") + n + " " + Plural.of(n, "level"))));
         if (showValue) {
             long amount = delta.orElseThrow();
             rows.add(Ui.line("Combining: " + (amount > 0 ? "+" : "") + Format.coins(amount) + " coins"));

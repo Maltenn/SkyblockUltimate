@@ -200,6 +200,15 @@ One kind of fault through the whole mod: every static method that turns a number
 - Times at round numbers ("59.96 s", "24h ago") are as meant.
 - Read without a fault: #1770 and #1772 (Forge advice with auction items).
 
+## Round 17, 2027-01-01
+
+One kind of fault through the whole mod: one and many. Nothing is tried live.
+
+- **Game lines that say "1 minute".** All patterns with a counted word were listed. Those where the game can write one thing already take both forms: no fault.
+- **Our own "1 kills".** About 30 cards and messages wrote the many form for one, most often in the last step of a countdown ("1 kills to tier 5", "1 hits", "1 pests!",
+  "1 points to"). They use the new experimental `api.text.Plural` now. Left as they are: settings with a fixed high number, sums of coins, and "1/3 charges".
+- Nothing else was merged since round 16.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

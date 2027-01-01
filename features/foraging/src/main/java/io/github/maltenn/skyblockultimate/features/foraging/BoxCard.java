@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -31,8 +32,8 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
 
     static BoxCard summary(BoxBook.Totals t, BoxBook.Coverage coverage, long stale, boolean pricing) {
         boolean missing = t.rows().stream().anyMatch(r -> r.surplus() > 0 && r.price().isEmpty());
-        return new BoxCard(pricing ? number(t.value()) + (t.unpriced() > 0 ? "+ coins" : " coins") : number(t.shards()) + " shards",
-                pricing ? number(t.surplusValue()) + (missing ? "+ coins" : " coins") : number(t.surplus()) + " shards",
+        return new BoxCard(pricing ? number(t.value()) + (t.unpriced() > 0 ? "+ coins" : " coins") : number(t.shards()) + " " + Plural.of(t.shards(), "shard"),
+                pricing ? number(t.surplusValue()) + (missing ? "+ coins" : " coins") : number(t.surplus()) + " " + Plural.of(t.surplus(), "shard"),
                 stale, !coverage.complete());
     }
 
