@@ -1,6 +1,11 @@
 package io.github.maltenn.skyblockultimate.domain.text;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The patterns that our own live recordings contain (testkit {@code recordings/live/}), so their
@@ -36,6 +41,19 @@ public final class LiveEvidence {
             "chat.fold.sky_mall", "actionbar.skyblock_xp", "tab.pet.header");
 
     private LiveEvidence() {
+    }
+
+    /**
+     * The keys that Marc's own recordings contain ({@code proven.tsv}). Those recordings stay on that PC, so no test can play
+     * them and the keys keep their confidence; the recording guide only stops asking for them.
+     */
+    public static Set<String> recorded() {
+        try (InputStream in = LiveEvidence.class.getResourceAsStream("/skyblockultimate/proven.tsv")) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(line -> !line.startsWith("#"))
+                    .map(line -> line.substring(0, line.indexOf('\t'))).collect(Collectors.toUnmodifiableSet());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** {@link Confidence#VERIFIED} if a live recording contains the key, else {@code otherwise}. */

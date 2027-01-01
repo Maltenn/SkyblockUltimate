@@ -99,6 +99,7 @@ chat.filter.reward_npc	2026-12-14	chat	1
 chat.filter.sending	2027-01-01	chat	79
 chat.filter.slayer_quests	2026-12-31	chat	2526
 chat.filter.spade	2027-01-01	chat	374
+chat.filter.tool_power	2026-12-30	chat	7
 chat.filter.transactions	2026-12-31	chat	50
 chat.filter.warping	2027-01-01	chat	78
 chat.filter.watchdog	2026-12-31	chat	16
@@ -131,6 +132,8 @@ chat.keep.trade_request	2026-12-29	chat	1
 chat.keep.warning	2026-12-31	chat	73
 chat.level_up.collection	2026-12-30	chat	1
 chat.level_up.skill	2026-12-31	chat	3
+chat.level_up.skyblock	2026-12-30	chat	3
+chat.level_up.skyblock_level	2026-12-30	chat	3
 chat.loadout.equipped	2027-01-01	chat	6
 chat.loadout.renamed	2027-01-01	chat	2
 chat.mining.ability_ready	2026-12-30	chat	25
@@ -554,6 +557,7 @@ sidebar.mining.event_name	2026-12-31	sidebar	2169
 sidebar.mining.event_zone	2026-12-31	sidebar	2169
 sidebar.plain_title	2027-01-01	sidebar	66230
 streamer.chat_channel	2026-12-17	chat	1
+streamer.chat_request_join	2026-12-30	chat	8
 streamer.sidebar_server	2027-01-01	sidebar	62907
 tab.combat.protector	2026-12-17	tab	72
 tab.combat.trevor_time_left	2027-01-01	tab	26
@@ -561,6 +565,7 @@ tab.current_channel.party_size	2026-12-29	tab	724
 tab.dungeon.blessing	2026-12-29	tab	1145
 tab.dungeon.blessing_header	2026-12-29	tab	719
 tab.dungeon.blessing_none	2026-12-29	tab	97
+tab.dungeon.catacombs_level	2026-12-29	tab	114
 tab.dungeon.crypts	2026-12-29	tab	723
 tab.dungeon.deaths	2026-12-29	tab	723
 tab.dungeon.milestone	2026-12-29	tab	723

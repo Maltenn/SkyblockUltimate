@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.guide.RecordingGuide;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -57,7 +58,7 @@ final class GuideHost {
     GuideHost(PatternCatalog patterns, Values values, Path configDir, Executor io) {
         this.file = configDir.resolve("recording_guide.json");
         this.io = io;
-        this.guide = new RecordingGuide(patterns, load(file));
+        this.guide = new RecordingGuide(patterns, load(file), LiveEvidence.recorded());
         this.revision = values.publish(REVISION);
     }
 

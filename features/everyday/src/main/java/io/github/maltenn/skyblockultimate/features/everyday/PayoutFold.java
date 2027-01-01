@@ -153,7 +153,7 @@ final class PayoutFold {
         if (line.contains("FARMING CONTEST") && settings.get(ChatCompact.CONTEST)
                 && CLAIM_OPEN.compiled().matcher(line).matches()) {
             messages = new RewardMessages.Contest(prefix, line);
-        } else if (line.contains(" LEVEL UP ")) {
+        } else if (line.contains(" LEVEL UP")) {
             if (!prefix.isEmpty() && levels.getAsBoolean()) messages = LevelUp.start(prefix, line);
         } else if (settings.get(ChatCompact.NUCLEUS)) {
             messages = RewardMessages.nucleus(prefix, line);

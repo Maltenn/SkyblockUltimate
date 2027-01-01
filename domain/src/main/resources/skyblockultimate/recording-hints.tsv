@@ -54,7 +54,7 @@ step	Hub	Sell an auction and collect the coins	Sell something on the Auction Hou
 maybe	Hub	Bid on an auction and get outbid	Bid on a normal auction. The second line comes when somebody bids more	chat.auction.bid_placed chat.auction.outbid
 step	Anywhere	Type /warp hub right after a warp	Type a command such as /warp hub the moment you arrive on an island	chat.command.too_early
 step	Anywhere	Wait for an Abiphone contact to call	Wait for any Abiphone contact to call you	chat.phone.ring chat.abiphone.other
-step	Anywhere	Level up skill, SkyBlock and collection	Level up a skill, your SkyBlock level and a collection	chat.level_up.skill chat.level_up.skyblock chat.level_up.collection
+step	Anywhere	Level up skill, SkyBlock and collection	Level up a skill, your SkyBlock level and a collection	chat.level_up.skill chat.level_up.skyblock chat.level_up.skyblock_level chat.level_up.collection
 step	Anywhere	Level up something with an unlock	These are reward lines under a level up. They need one that unlocks a place, an enchantment, a recipe or a trade	chat.level_up.unlock chat.level_up.recipe
 step	Anywhere	Get any rare drop	Any line that says RARE DROP!, PET DROP! or better	chat.keep.rare_drop
 step	Anywhere	Gather something that goes into a sack	The [Sacks] line in chat counts. Sack messages must be on in the SkyBlock settings	chat.sacks.summary

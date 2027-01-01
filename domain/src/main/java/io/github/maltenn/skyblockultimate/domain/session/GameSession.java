@@ -211,6 +211,7 @@ public final class GameSession {
                 PayoutPatterns.CLAIM_BOOK, PayoutPatterns.CLAIM_OVERCLOCKER);
         patterns.observed("SkyHanni CompactBingoChat.kt", PayoutPatterns.SKILL_UP, PayoutPatterns.SKYBLOCK_UP, PayoutPatterns.LEVEL_STEP,
                 PayoutPatterns.COLLECTION_UP, PayoutPatterns.UNLOCK, PayoutPatterns.RECIPE);
+        patterns.observed("live recording 2026-12-30, kept on Marc's PC", PayoutPatterns.SKYBLOCK_LEVEL);
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.PROFESSOR, NucleusPatterns.VAULT,
                 NucleusPatterns.EXPLORE, MetalPatterns.PICKUP);
         patterns.observed("SBO MessageHider.kt / ChatSettings.kt", PayoutPatterns.SPADE);

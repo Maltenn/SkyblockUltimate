@@ -28,10 +28,10 @@ final class StreamerPatterns {
     /** Source: Recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern SENDING = TextPattern.of("streamer.chat_sending", "Sending to server " + ID + "\\.\\.\\.",
             "Sending to server mini123A...", "Sending to server mini189AV...", "Sending to server mini70CE...");
-    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED. The server right after "Hub": Marc's recordings of 2026-12-30. */
     static final TextPattern REQUEST = TextPattern.of("streamer.chat_request_join",
-            "Request join for (?:Dungeon )?Hub #\\d+(?: \\(" + ID + "\\))?\\.\\.\\.",
-            "Request join for Hub #12 (mini123A)...", "Request join for Dungeon Hub #1...");
+            "Request join for (?:Dungeon )?Hub (?:#\\d+ ?)?\\(?(?:" + ID + "\\)?)?\\.\\.\\.",
+            "Request join for Hub #12 (mini123A)...", "Request join for Hub mini123A...", "Request join for Dungeon Hub #1...");
     /** Source: Recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern TOKEN = TextPattern.of("streamer.server_token", "\\b" + ID + "\\b",
             "mini123A", "mini70CE", "m115BD", "m77A", "m4F");

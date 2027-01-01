@@ -12,7 +12,7 @@ final class LevelUp extends RewardMessages {
     /** Every profile gets these early, and Bingo has neither. */
     private static final Set<String> COMMON = Set.of("Bazaar", "Community Shop");
 
-    private final String title;
+    private String title;
     private final List<String> unlocks = new ArrayList<>();
     private String previous = "";
 
@@ -25,7 +25,8 @@ final class LevelUp extends RewardMessages {
         for (var pattern : List.of(SKILL_UP, SKYBLOCK_UP, COLLECTION_UP)) {
             var match = pattern.compiled().matcher(line);
             if (match.matches()) {
-                return new LevelUp(prefix, line, (pattern == SKYBLOCK_UP ? "SkyBlock " : "") + match.group("what"));
+                String what = match.group("what");
+                return new LevelUp(prefix, line, pattern != SKYBLOCK_UP ? what : "SkyBlock " + (what == null ? "level up" : what));
             }
         }
         return null;
@@ -34,6 +35,8 @@ final class LevelUp extends RewardMessages {
     @Override
     boolean accept(String line) {
         if (!line.startsWith(" ")) return false;
+        var level = SKYBLOCK_LEVEL.compiled().matcher(line);
+        if (level.matches()) title = "SkyBlock " + level.group("what");
         var unlock = UNLOCK.compiled().matcher(line);
         if (RECIPE.compiled().matcher(line).matches()) add(previous);
         else if (unlock.matches()) add(unlock.group("place") == null ? unlock.group("enchantment") : unlock.group("place"));

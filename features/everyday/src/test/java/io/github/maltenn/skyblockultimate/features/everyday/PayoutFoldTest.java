@@ -58,9 +58,11 @@ class PayoutFoldTest {
         display(skill);
         display(EDGE, "  SKYBLOCK LEVEL UP Level 11➜12", "", "  REWARDS", "   +5 ❤ Health", "   +1 ❁ Strength",
                 "   Access to Bazaar", "   Access to Community Shop", "   +Auto-pickup block and mob drops", EDGE);
+        display(EDGE, "      SKYBLOCK LEVEL UP", "         Level 402 ➡ [403]", "", "  REWARDS", "   +5 ❤ Health", EDGE);
         display(EDGE, "  COLLECTION LEVEL UP Cobblestone III➜IV", "", "  REWARDS", "   Cobblestone Minion", "     Recipe",
                 "   Haste Ring", "     Recipe", "   +4 SkyBlock XP", EDGE);
         assertEquals(List.of("Farming III➜IV · The Barn · Harvesting Enchantment", "SkyBlock Level 11➜12",
+                "SkyBlock Level 402 ➡ [403]",
                 "Cobblestone III➜IV · Cobblestone Minion · Haste Ring"), rows);
         rows.clear();
         display(EDGE, "  SKILL LEVEL UP Farming III➜IV", "Steve: gg", EDGE);

@@ -109,7 +109,7 @@ class MineshaftsTest {
         tab(1801);
         assertEquals(1, steps.size());
         assertEquals(List.of("title Shaft pity 90%", "sound PING"), harness.alerts());
-        chat("MINESHAFT! A mineshaft portal spawned nearby!");
+        chat("MINESHAFT! A Mineshaft portal spawned nearby!");
         assertEquals(1, rare.size());
         assertEquals(List.of(Map.of("known", true, "progress", 1801L, "session", 1L, "total", 1L)), spawns);
         assertEquals(1801, values.get(Mineshafts.AVERAGE).orElseThrow());

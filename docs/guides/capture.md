@@ -106,6 +106,7 @@ On the PC that has them:
 | 2026-12-31 | same | The kill card waits for "SLAYER QUEST COMPLETE!", 0.95 s after "Boss slain!" in the sidebar | Left alone: quest times end at the chat line, and an earlier end would beat every old best by a second |
 | 2027-01-01 | 3 silent captures, 25 minutes, alpha 52: menus | The purse card said "Purse/h 3.5M" for 50,000 coins after 50 s | An hourly rate after 10 minutes, as on the activity card |
 | 2027-01-01 | 2026-12-31 played again through today's code | Purse gain +2.2M, the old card said −19.6M: the 21.3M order and the bank are left out. "Kills not counting" 0 times (was 3) | Yesterday's fixes hold |
+| 2027-01-01 | every recording of Marc's since 2026-12-14, all 2,839 patterns run over them | 616 texts no test could prove are there. Five patterns missed their real line: SkyBlock level-up (heading and level are two messages), the second Mineshaft line, your Catacombs level in the tab list of a run, "You need a tool with", "Request join for Hub mini…" | Fixed. The list is `proven.tsv`, and the recording guide no longer asks for these |
 
 ## For developers
 
