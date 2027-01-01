@@ -567,7 +567,7 @@ subject to prerequisites. Other rows are alternatives to the original gear.
 ## More damage (`items.damage`)
 
 `/sbu damage` (also `dps`, `dmg`) opens one page with every upgrade that raises your damage as a whole: gear, enchantments, another weapon or set,
-attributes, Accessory Power, powers and tuning, pets, essence shop perks and skills. Each line says how many percent more
+attributes, Accessory Power, powers and tuning, pets and their items, essence shop perks and skills. Each line says how many percent more
 damage it brings and what it costs, the most for the coins first; what is free stands on top, what needs a level first at the end.
 A need nobody has seen yet, such as a floor, says "Check …". What lies in your wardrobe or storage is free.
 How it is worked out, with sources and limits: [damage-page.md](research/damage-page.md).
@@ -575,7 +575,10 @@ How it is worked out, with sources and limits: [damage-page.md](research/damage-
 - **For what:** the two buttons at the top choose melee, arrows or abilities, and the fight (anything, Catacombs, a slayer, Kuudra, dragons, Diana,
   sea creatures). `/sbu damage voidgloom` or `/sbu damage arrows` does the same.
 - **For better numbers** names the one menu to open next. **Counted with** shows the stats behind the list, to compare with your own menu.
-- **With your purse:** how far your coins go down the list, and what all of that brings together.
+- **Pets** compares items on the pet you have out. Open every page of /pets before /equipment. Check what the new item
+  replaces, especially on a pet still earning XP. No refund is assumed. Items in your inventory or known storage are free.
+  A suggested pet shows what an item would add after you switch. Stay alive checks Defense and relics too.
+- **With your purse** counts one item for the current pet at most. Pet swaps and their follow-up items stay separate.
 - A line says what to buy, puts it on the [shopping list](#shopping-list-itemsshopping_list) or searches for it when you press the button. Nothing is sent by itself.
 - Without a market the order is by damage alone. The page works things out when you open it, never while you play.
 

@@ -3396,6 +3396,8 @@
             "Open /equipment with nothing in your hand",
             "Hold your weapon, type /sbu damage",
             "Compare Counted with to your stats",
+            "Check a pet item and what it replaces in Pets",
+            "Switch pets, reopen /pets and compare again",
             "Click the fight at the top, pick another",
             "Click three lines and read the side",
             "Click Stay alive at the top and read it too"
@@ -3403,7 +3405,8 @@
           "judge": [
             "Counted with is close to your own stats",
             "The first lines are what you would buy next",
-            "Nothing you own already is in the list",
+            "Pet items in storage or inventory show as free",
+            "Tier Boost raises rarity just once",
             "The fight changes the order",
             "Stay alive counts with your own Health and Defense"
           ],

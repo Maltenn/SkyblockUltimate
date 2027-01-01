@@ -81,7 +81,9 @@ public final class DamageUpgrades implements Feature {
         private List<SkyblockItem> armor = List.of();
         private PetReading pet;
         private Rarity tier;
-        private final PetScore pets = new PetScore();
+        private final Map<String, List<Pet>> pages = new TreeMap<>();
+        private String pageCount = "";
+        private Pet active;
         private Menu read;
     }
 
@@ -227,6 +229,7 @@ public final class DamageUpgrades implements Feature {
         // Chat and the Pets menu name a pet without its rarity, the tab list with it.
         if (tier == null && gear.pet != null && seen.name().equals(gear.pet.name())) tier = gear.tier;
         if (gear.pet != null && seen.name().equals(gear.pet.name()) && seen.level() == gear.pet.level() && tier == gear.tier) return;
+        if (gear.pet == null || !seen.name().equals(gear.pet.name()) || seen.dismissed()) gear.active = null;
         gear.pet = seen;
         gear.tier = tier;
         version++;
@@ -237,31 +240,57 @@ public final class DamageUpgrades implements Feature {
         var seen = gear.pet;
         if (seen == null) return Optional.empty();
         if (seen.dismissed()) return Optional.of(Pet.NONE);
-        if (gear.tier != null) return Optional.of(Pet.named(seen.name(), gear.tier, seen.level()));
-        var plain = Pet.named(seen.name(), Rarity.COMMON, seen.level());
+        var plain = Pet.named(seen.name(), gear.tier == null ? Rarity.COMMON : gear.tier, seen.level());
         var mine = owned();
-        if (mine.isEmpty()) return Optional.empty();
-        var known = mine.get().stream().filter(pet -> pet.type().equals(plain.type())).findFirst()
-                .map(pet -> new Pet(pet.type(), pet.tier(), seen.level()));
-        // Not among the pets that matter: then it gives nothing, whatever its rarity. One that matters is on a page not read yet.
-        return known.isPresent() || DamagePets.matters(plain.type()) ? known : Optional.of(plain);
+        var matches = mine.orElse(List.of()).stream().filter(pet -> pet.type().equals(plain.type()))
+                .filter(pet -> gear.tier == null || pet.effective() == gear.tier || pet.tier() == gear.tier).toList();
+        var exact = matches.stream().filter(pet -> pet.level() == seen.level()).toList();
+        if (!exact.isEmpty()) matches = exact;
+        // An active flag can distinguish even two identical levels and rarities.
+        if (gear.active != null && matches.contains(gear.active)) matches = List.of(gear.active);
+        if (matches.size() == 1) {
+            Pet pet = matches.getFirst();
+            return Optional.of(new Pet(pet.type(), pet.tier(), seen.level(), pet.item()));
+        }
+        if (!matches.isEmpty() && matches.stream().map(Pet::effective).distinct().count() == 1) {
+            return Optional.of(new Pet(plain.type(), matches.getFirst().effective(), seen.level()));
+        }
+        return gear.tier != null || mine.isPresent() && !DamagePets.matters(plain.type()) ? Optional.of(plain) : Optional.empty();
     }
 
-    /** The best copy of every pet that matters for damage. A page adds to the others until all were open. */
+    /** Keep distinct copies, including pets whose only useful stat comes from an item. */
     private void pets(MenuContents contents) {
         var menu = contents.menu().orElse(null);
         // A search shows any pets on any page.
         if (menu == null || menu == gear.read || !menu.type().equals("pets") || menu.title().contains("\"")
                 || values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         gear.read = menu;
-        gear.pets.read(menu, contents.items());
-        var best = new TreeMap<String, Pet>();
-        if (gear.pets.pagesLeft()) owned().orElse(List.of()).forEach(pet -> best.put(pet.type(), pet));
-        gear.pets.copies().forEach((type, copy) -> {
-            var pet = new Pet(type, copy.tier(), copy.level());
-            if (DamagePets.known(pet)) best.put(type, pet);
+        int end = menu.title().indexOf(')');
+        String count = end > 0 ? menu.title().substring(menu.title().indexOf('/') + 1, end) : "1";
+        if (!count.equals(gear.pageCount)) gear.pages.clear();
+        gear.pageCount = count;
+        var page = new ArrayList<Pet>();
+        var previous = gear.active;
+        if (gear.pages.getOrDefault(menu.title(), List.of()).stream().anyMatch(pet -> pet.equals(previous))) gear.active = null;
+        for (var stack : contents.items()) stack.pet().ifPresent(info -> {
+            int level = info.level().orElseGet(() -> PetScore.Copy.of(info, false).level());
+            var pet = new Pet(info.type(), info.tier(), level, info.heldItem().orElse(""));
+            page.add(pet);
+            if (info.active().orElse(false)) {
+                pet(PetReading.identity(pet.name(), level, false));
+                gear.tier = pet.effective();
+                gear.active = pet;
+            }
         });
-        String label = best.values().stream().map(Pet::encode).collect(Collectors.joining(","));
+        if (!java.util.Objects.equals(previous, gear.active)) version++;
+        gear.pages.put(menu.title(), page);
+        var all = new ArrayList<Pet>();
+        gear.pages.values().forEach(all::addAll);
+        if (!count.equals(Integer.toString(gear.pages.size()))) {
+            var read = all.stream().map(Pet::type).collect(Collectors.toSet());
+            owned().orElse(List.of()).stream().filter(pet -> !read.contains(pet.type())).forEach(all::add);
+        }
+        String label = all.stream().map(Pet::encode).distinct().sorted().collect(Collectors.joining(","));
         if (label.equals(tracker.label("pets").orElse(null))) return;
         tracker.setLabel("pets", label);
         version++;

@@ -284,7 +284,7 @@ final class DamagePage implements RankedPage {
 
     @Override
     public List<Action> actions(String id) {
-        var pet = step(id).filter(step -> step.source() == Source.PETS && step.coins().isPresent() && valuation == Valuation.MARKET);
+        var pet = step(id).filter(step -> step.source() == Source.PETS && step.swap() && step.coins().isPresent() && valuation == Valuation.MARKET);
         if (pet.isPresent()) {
             String type = pet.get().icon();
             return List.of(auctions(CompactorReading.words(type.substring(0, type.indexOf(';'))), "ahs ", "Search auctions").asMain());

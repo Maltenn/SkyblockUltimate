@@ -31,7 +31,7 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
                    Style style, DamageTarget target, int catacombs, Pets pets, Set<String> home) {
     /**
      * @param out the pet that is out, empty when unknown
-     * @param menu the best copy of each kind the table knows, from the Pets menu, empty when it was never read
+     * @param menu distinct copies from the Pets menu, empty when it was never read
      * @param bank coins in the bank, for the one pet that counts them
      */
     record Pets(Optional<Pet> out, Optional<List<Pet>> menu, double bank) {
@@ -143,8 +143,15 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
             // The menu counted the pet that was out then.
             var then = Pet.decode(body.get().pet());
             if (then.isPresent() && pets.out().isPresent() && !then.equals(pets.out())) {
-                DamagePets.stats(then.get()).forEach((stat, amount) -> stats.merge(stat, -amount, Double::sum));
-                merge(stats, DamagePets.stats(pets.out().get()));
+                var before = then.get();
+                var now = pets.out().get();
+                // A legacy snapshot may already include this item. On the same pet assume it stayed put.
+                if (before.type().equals(now.type()) && before.effective() == now.effective()) {
+                    if (before.item().equals(Pet.UNKNOWN)) before = new Pet(now.type(), now.tier(), before.level(), now.item());
+                    if (now.item().equals(Pet.UNKNOWN)) now = new Pet(before.type(), before.tier(), now.level(), before.item());
+                }
+                DamagePets.stats(before).forEach((stat, amount) -> stats.merge(stat, -amount, Double::sum));
+                merge(stats, DamagePets.stats(now));
             }
         } else {
             merge(stats, DamageStats.base());
@@ -220,6 +227,10 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         more.forEach((stat, amount) -> into.merge(stat, amount, Double::sum));
     }
 
+    boolean oldItemUnknown() {
+        return body.flatMap(seen -> Pet.decode(seen.pet())).filter(pet -> !pet.type().isEmpty() && pet.item().equals(Pet.UNKNOWN)).isPresent();
+    }
+
     /** What the player can open to make the numbers exact, the one that matters most first. */
     List<String> unread() {
         var out = new ArrayList<String>();
@@ -229,6 +240,10 @@ record DamageInput(SkyblockItem weapon, List<SkyblockItem> armor, Optional<List<
         if (accessories.power() <= 0 || accessories.chosen().isEmpty()) out.add("Open your Accessory Bag and its Thaumaturgy");
         if (pets.menu().isEmpty()) out.add("Open every page of your Pets menu");
         else if (pets.out().isEmpty()) out.add("Take out your pet, open every Pets page");
+        else if (pets.out().filter(pet -> !pet.type().isEmpty() && pet.item().equals(Pet.UNKNOWN)).isPresent()) {
+            out.add("Open /pets to check your pet item");
+        }
+        if (oldItemUnknown()) out.add("Open /equipment again with your pet out");
         if (!skills.containsKey("combat")) out.add("Open your skills");
         return out;
     }

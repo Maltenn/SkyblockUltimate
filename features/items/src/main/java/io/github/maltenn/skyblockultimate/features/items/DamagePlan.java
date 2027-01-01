@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.features.items.DamageModel.Style;
+import io.github.maltenn.skyblockultimate.features.items.DamagePets.Pet;
 import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -801,6 +802,23 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
             // Without the pet that is out nobody knows what goes away.
             if (player.pets().out().isEmpty()) return;
             var out = player.pets().out().get();
+            if (!out.type().isEmpty()) {
+                for (var choice : items(out)) {
+                    var more = new ArrayList<String>();
+                    if (out.item().equals(Pet.UNKNOWN)) more.add("Check your pet item in /pets. It is unknown");
+                    else if (!out.item().isEmpty()) more.add("Replaces " + DamagePetItem.name(out.item(), prices));
+                    if (player.oldItemUnknown()) more.add("Pet item unknown in saved stats");
+                    if (choice.item().effect().equals("attack_speed")) more.add("Estimate. Hits land on whole ticks");
+                    if (choice.item().effect().equals("tier") || out.item().equals(DamagePetItem.BOOST)) {
+                        more.add("New rarity: " + word(choice.next().effective().name().toLowerCase(Locale.ROOT)));
+                        String open = DamagePets.open(choice.next(), alive);
+                        if (!open.isEmpty()) more.add("Not counted: " + open);
+                    }
+                    String id = choice.item().id();
+                    add(Source.PETS, "item/" + id, id, choice.item().name(), "Pet item for " + out.name(),
+                            pet(choice.next()), choice.coins(), choice.free() ? Map.of() : Map.of(id, 1L), more, false, Set.of("pet item"));
+                }
+            }
             var mine = player.pets().owned().stream().filter(pet -> !pet.equals(out))
                     .max(Comparator.comparingDouble(pet -> goal.gain(pet(pet))));
             double best = 0;
@@ -817,6 +835,7 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
             raise.stream().filter(pet -> pet.level() < pet.cap()).max(Comparator.comparingDouble(pet -> goal.gain(pet(pet.top()))))
                     .ifPresent(pet -> level(pet, goal.gain(pet(pet.top()))));
             var found = new ArrayList<Step>();
+            var marketPets = new HashMap<String, Pet>();
             for (var pet : DamagePets.all()) {
                 boolean owned = pet.key().equals(out.key())
                         || player.pets().owned().stream().anyMatch(have -> have.type().equals(pet.type()) && have.tier().compareTo(pet.tier()) >= 0);
@@ -825,7 +844,7 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
                 var more = new ArrayList<String>();
                 if (pet.type().equals("GOLDEN_DRAGON")) more.add(player.bank() > 0 ? "Counted with the " + Format.coins(player.bank()) + " in your bank"
                         : "The coins in your bank would add more");
-                more.addAll(notCounted(pet, out));
+                marketPets.put(pet.key(), pet);
                 String name = word(pet.tier().name().toLowerCase(Locale.ROOT)) + " " + pet.name();
                 var grown = positive(prices.lowestBin(pet.key() + "+" + pet.cap()));
                 if (!market || grown.isPresent()) {
@@ -839,14 +858,59 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
                 found.add(new Step("swap/pet/" + pet.key() + "/young", Source.PETS, Kind.LATER, pet.key(), name,
                         "Pet, level it yourself", percent, pet(pet), young, Map.of(), more));
             }
+            // Only compare items for the handful of market pets that made the list.
+            int first = steps.size();
             ladder(found);
+            for (int i = first; i < steps.size(); i++) {
+                var step = steps.get(i);
+                var more = new ArrayList<>(step.more());
+                more.addAll(notCounted(marketPets.get(step.icon()), out));
+                steps.set(i, new Step(step.id(), step.source(), step.kind(), step.icon(), step.name(), step.place(),
+                        step.percent(), step.stats(), step.coins(), step.parts(), more));
+            }
+        }
+
+        private record Choice(DamagePetItem item, Pet next, double gain, OptionalDouble coins) {
+            boolean free() {
+                return coins.orElse(-1) == 0;
+            }
+
+            double value() {
+                return gain * 1e6 / Math.max(1, coins.orElseThrow());
+            }
+        }
+
+        /** Compare replacements against this copy, including its item. A swap is a separate decision. */
+        private List<Choice> items(Pet current) {
+            double base = goal.outcome(pet(current));
+            if (base <= 0) return List.of();
+            var choices = new ArrayList<Choice>();
+            for (var item : DamagePetItem.ITEMS.values()) {
+                if (item.id().equals(current.item())) continue;
+                var next = current.holding(item.id());
+                if (item.effect().equals("tier") && next.effective() == next.tier()) continue;
+                double gain = (goal.outcome(pet(next)) / base - 1) * 100;
+                if (gain < LEAST) continue;
+                var coins = player.home().contains(item.id()) ? OptionalDouble.of(0)
+                        : market ? positive(PartPrice.of(item.id(), prices).coins()) : OptionalDouble.empty();
+                var choice = new Choice(item, next, gain, coins);
+                if (coins.isEmpty() || choice.free() || choice.value() >= MissingUpgrades.POOR) choices.add(choice);
+            }
+            var picks = new ArrayList<Choice>();
+            double free = choices.stream().filter(Choice::free).mapToDouble(Choice::gain).max().orElse(0);
+            choices.stream().filter(Choice::free).max(Comparator.comparingDouble(Choice::gain)).ifPresent(picks::add);
+            choices.stream().filter(c -> c.gain() > free && c.coins().isPresent())
+                    .max(Comparator.comparingDouble(Choice::value)).ifPresent(picks::add);
+            double beat = picks.stream().mapToDouble(Choice::gain).max().orElse(0);
+            choices.stream().filter(c -> c.gain() > beat).max(Comparator.comparingDouble(Choice::gain)).ifPresent(picks::add);
+            return picks;
         }
 
         private void level(DamagePets.Pet pet, double percent) {
             if (percent < LEAST) return;
             steps.add(new Step("pet/" + pet.key(), Source.PETS, Kind.PLAY, pet.key(), pet.name() + " to level " + pet.cap(),
                     "Pet, yours is " + pet.level(), percent, pet(pet.top()), OptionalDouble.empty(), Map.of(),
-                    notCounted(pet, player.pets().out().orElse(DamagePets.Pet.NONE))));
+                    notCounted(pet.top(), player.pets().out().orElse(DamagePets.Pet.NONE))));
         }
 
         /** A perk that is left out may turn the order around, on either side, so it is said. */
@@ -854,10 +918,35 @@ record DamagePlan(DamageModel model, PlayerGoal goal, List<Step> steps, int poor
             var lines = new ArrayList<String>();
             String its = DamagePets.open(pet, alive);
             if (!its.isEmpty()) lines.add("Not counted: " + its);
-            String old = pet.key().equals(out.key()) ? "" : DamagePets.open(out, alive);
+            String old = pet.type().equals(out.type()) && pet.effective() == out.effective() ? "" : DamagePets.open(out, alive);
             if (!old.isEmpty()) lines.add("Your " + out.name() + " also has " + old + ", not counted");
-            lines.add("Pet items are left out");
+            if (!out.type().isEmpty() && !out.equals(pet)) lines.add("Current pet: " + held(out));
+            if (player.oldItemUnknown()) lines.add("Pet item unknown in saved stats");
+            lines.add(pet.name() + ": " + held(pet));
+            // These gains start AFTER the swap or leveling. Keep them out of the purse and the swap's price.
+            var choices = items(pet);
+            if (!choices.isEmpty() && !pet.item().isEmpty() && !pet.item().equals(Pet.UNKNOWN)) {
+                lines.add("Changing items replaces " + held(pet));
+            }
+            for (var choice : choices) {
+                String cost = choice.free() ? " (owned)" : choice.coins().isPresent() ? " (" + Format.coins(choice.coins().getAsDouble()) + ")"
+                        : market ? " (no price)" : "";
+                String loss = "";
+                if (alive) {
+                    double before = model.outcome(pet(pet));
+                    double after = model.outcome(pet(choice.next()));
+                    if (before > 0 && after < before * (1 - DEARLY / 100)) {
+                        loss = ", -" + UpgradeWorth.percent(100 * (1 - after / before)) + "% damage";
+                    }
+                }
+                lines.add("Then " + choice.item().name() + cost + ": +" + UpgradeWorth.percent(choice.gain()) + "%" + loss);
+            }
             return lines;
+        }
+
+        private String held(Pet pet) {
+            if (pet.item().equals(Pet.UNKNOWN)) return "pet item unknown";
+            return pet.item().isEmpty() ? "no pet item" : DamagePetItem.name(pet.item(), prices);
         }
 
         private static OptionalDouble positive(OptionalDouble price) {

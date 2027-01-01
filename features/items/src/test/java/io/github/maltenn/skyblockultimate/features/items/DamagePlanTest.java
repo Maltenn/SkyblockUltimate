@@ -363,6 +363,132 @@ class DamagePlanTest {
 
     // Staying alive
 
+    private static DamageInput reading(String now, String then, double chance, double speed, DamageModel.Style style,
+                                       DamageTarget target, Set<String> home) {
+        var one = with(now, 0);
+        var body = new DamageStats.Body(Map.of("strength", 300.0, "crit_damage", 200.0, "crit_chance", chance,
+                "attack_speed", speed, "health", 1000.0, "defense", 400.0, "intelligence", 500.0), 1, then);
+        return new DamageInput(one.weapon(), List.of(), one.equipment(), Optional.of(body), one.attributes(), one.skills(),
+                one.essence(), one.accessories(), one.tuning(), one.points(), style, target, 0, one.pets(), home);
+    }
+
+    @Test
+    void savedStatsLoseOnlyTheOldItemAndPet() {
+        String then = "LION;EPIC;100;ANTIQUE_REMEDIES";
+        for (String now : List.of("LION;EPIC;100;PET_ITEM_SPOOKY_CUPCAKE", "TIGER;EPIC;100;GOLD_CLAWS", then)) {
+            var model = reading(now, then, 60, 0, DamageModel.Style.MELEE, DamageTarget.ENDER, Set.of()).model();
+            assertEquals(now.equals(then) ? 400 : now.startsWith("TIGER") ? 325 : 390, model.stat("strength"), 1e-8);
+            assertEquals(now.startsWith("TIGER") ? 325 : 250, model.stat("crit_damage"), 1e-8);
+        }
+        assertEquals(400, reading(then, "LION;EPIC;100", 60, 0, DamageModel.Style.MELEE, DamageTarget.ENDER, Set.of())
+                .model().stat("strength"), 1e-8);
+        assertEquals(40, with(then, 0).model().stat("strength") - with("LION;EPIC;100;-", 0).model().stat("strength"), 1e-8);
+    }
+
+    @Test
+    void tierBoostAddsAndRemovesOneTierOfPerks() {
+        String base = "SKELETON;EPIC;100;";
+        String boosted = base + "PET_ITEM_TIER_BOOST";
+        prices.lowestBin("PET_ITEM_TIER_BOOST", 100).lowestBin("CROCHET_TIGER_PLUSHIE", 2000);
+        var before = reading(base + "-", base + "-", 100, 0, DamageModel.Style.ARROWS, DamageTarget.CATACOMBS, Set.of());
+        var gain = find(plan(before), "item/PET_ITEM_TIER_BOOST").orElseThrow();
+        assertEquals(50, gain.stats().get("hit"));
+        assertEquals(30, gain.stats().get("strength"));
+        var after = reading(boosted, boosted, 100, 0, DamageModel.Style.ARROWS, DamageTarget.CATACOMBS, Set.of());
+        var loss = find(plan(after), "item/CROCHET_TIGER_PLUSHIE").orElseThrow();
+        assertEquals(-50, loss.stats().get("hit"));
+        assertEquals(-30, loss.stats().get("strength"));
+        assertTrue(loss.more().contains("Replaces Tier Boost"));
+        assertTrue(loss.more().contains("New rarity: Epic"));
+        assertTrue(loss.percent() < 35);
+    }
+
+    @Test
+    void oneItemInThePurseAndTheOtherPetsActualItemInTheSwap() {
+        prices.bazaar("PET_ITEM_BIG_TEETH_COMMON", 100, 90).lowestBin("HEPHAESTUS_PLUSHIE", 500_000);
+        var plan = plan(with("WOLF;RARE;10;PET_ITEM_EXP_SHARE", 0, "TIGER;EPIC;100;-", "TIGER;EPIC;100;GOLD_CLAWS"));
+        var swap = find(plan, "swap/pet/TIGER;3").orElseThrow();
+        assertEquals(74, swap.stats().get("crit_damage"), 1e-8);
+        assertTrue(swap.more().toString().contains("Then "));
+        assertTrue(swap.more().toString().contains("Gold Claws"));
+        var cheap = find(plan, "item/PET_ITEM_BIG_TEETH_COMMON").orElseThrow();
+        assertTrue(cheap.more().contains("Replaces Exp Share"), cheap.toString());
+        assertEquals(100, cheap.coins().orElseThrow());
+        assertTrue(find(plan, "item/HEPHAESTUS_PLUSHIE").isPresent());
+        var purse = plan.affordable(1e9);
+        assertFalse(purse.contains(swap));
+        assertEquals(List.of(cheap), purse.stream().filter(step -> step.source() == DamagePlan.Source.PETS).toList());
+        var unknown = plan(with("WOLF;RARE;10", 0));
+        assertTrue(find(unknown, cheap.id()).orElseThrow().unsure());
+        assertTrue(unknown.affordable(1e9).stream().noneMatch(step -> step.source() == DamagePlan.Source.PETS));
+    }
+
+    @Test
+    void capsOwnedItemsAndNoMarket() {
+        String wolf = "WOLF;EPIC;100;PET_ITEM_LUCKY_CLOVER";
+        String plushie = "CROCHET_TIGER_PLUSHIE";
+        prices.lowestBin(plushie, 1000).lowestBin("PET_ITEM_BIG_TEETH_COMMON", 1);
+        var capped = plan(reading(wolf, wolf, 100, 100, DamageModel.Style.ARROWS, DamageTarget.CATACOMBS, Set.of()));
+        assertTrue(find(capped, "item/" + plushie).isEmpty());
+        assertTrue(find(capped, "item/PET_ITEM_BIG_TEETH_COMMON").isEmpty());
+        var near = reading(wolf, wolf, 100, 85, DamageModel.Style.ARROWS, DamageTarget.CATACOMBS, Set.of(plushie));
+        var free = find(plan(near), "item/" + plushie).orElseThrow();
+        assertEquals(Kind.FREE, free.kind());
+        assertTrue(free.parts().isEmpty());
+        assertTrue(free.more().contains("Replaces Lucky Clover"));
+        assertEquals(100 * (2 / 1.85 - 1), free.percent(), 1e-8);
+        prices.valuation(Valuation.NPC);
+        assertEquals(Kind.FREE, find(plan(near), free.id()).orElseThrow().kind());
+        var restricted = find(plan(with(wolf, 0)), "item/HEPHAESTUS_PLUSHIE").orElseThrow();
+        assertEquals(Kind.UNPRICED, restricted.kind());
+        assertTrue(restricted.coins().isEmpty());
+    }
+
+    @Test
+    void abilityAndDefenseAndThePriceOfGivingUpDamage() {
+        String sheep = "SHEEP;LEGENDARY;100;-";
+        var mage = reading(sheep, sheep, 100, 0, DamageModel.Style.ABILITY, DamageTarget.ENDER, Set.of());
+        prices.lowestBin("PET_ITEM_TEXTBOOK", 2000);
+        assertEquals(100, find(plan(mage), "item/PET_ITEM_TEXTBOOK").orElseThrow().stats().get("intelligence"));
+        assertTrue(find(plan(mage), "item/HEPHAESTUS_PLUSHIE").isEmpty());
+        String tiger = "TIGER;EPIC;100;GOLD_CLAWS";
+        var defense = alive(seen(with(tiger, 0), 1000, 400)).orElseThrow();
+        var scales = find(defense, "item/REINFORCED_SCALES").orElseThrow();
+        assertTrue(scales.coins().isEmpty());
+        assertEquals(Kind.TRADE, scales.kind());
+        assertTrue(scales.damage() < -.5);
+        assertEquals(8, scales.percent(), 1e-8);
+        var whale = alive(seen(with("BLUE_WHALE;LEGENDARY;100;-", 0), 1000, 1000)).orElseThrow();
+        assertTrue(find(whale, "item/HEPHAESTUS_RELIC").isPresent());
+    }
+
+    @Test
+    void paperPlayers() {
+        prices.lowestBin("CROCHET_TIGER_PLUSHIE", 250_000).lowestBin("PET_ITEM_BIG_TEETH_COMMON", 12_000)
+                .lowestBin("PET_ITEM_SPOOKY_CUPCAKE", 60_000).lowestBin("MINOS_RELIC", 20e6)
+                .lowestBin("HEPHAESTUS_RELIC", 70e6).lowestBin("HEPHAESTUS_PLUSHIE", 30e6)
+                .bazaar("FUMING_POTATO_BOOK", 1.3e6, 1.2e6).bazaar("RECOMBOBULATOR_3000", 9e6, 8e6);
+        var early = new DamageInput(item("ASPECT_OF_THE_END", "", "Damage: +100", "Strength: +100", "RARE SWORD"),
+                List.of(), Optional.empty(), Optional.empty(), Optional.empty(), Map.of("combat", 8L, "foraging", 5L), Map.of(),
+                DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageModel.Style.MELEE, DamageTarget.ANYTHING, 0,
+                with("LION;COMMON;12;-", 0).pets(), Set.of());
+        var late = new DamageInput(item("JUJU_SHORTBOW", ",\"modifier\":\"spiritual\",\"hot_potato_count\":10",
+                "Damage: +310", "Strength: +40", "Crit Damage: +110%", "EPIC BOW"), List.of(CHEST), Optional.empty(),
+                Optional.of(new DamageStats.Body(Map.of("strength", 780.0, "crit_damage", 690.0, "crit_chance", 100.0,
+                        "attack_speed", 80.0), 1, "GOLDEN_DRAGON;LEGENDARY;200;-")), Optional.empty(),
+                Map.of("combat", 60L, "foraging", 45L), Map.of(), DamageInput.Accessories.UNKNOWN, Map.of(), 0, DamageModel.Style.ARROWS,
+                DamageTarget.CATACOMBS, 35, with("GOLDEN_DRAGON;LEGENDARY;200;-", 1e9).pets(), Set.of());
+        assertEquals(List.of("Spooky Cupcake", "Hephaestus Plushie", "Lion to level 100", "Combat 9", "Foraging 6"), firstFive(early));
+        assertEquals(List.of("Enchantment Table", "Big Teeth", "Hephaestus Plushie", "5 Fuming Potato Books", "Recombobulator"),
+                firstFive(with("TIGER;EPIC;85;PET_ITEM_EXP_SHARE", 0)));
+        assertEquals(List.of("Enchantment Table", "Spooky Cupcake", "5 Fuming Potato Books", "Recombobulator", "Hephaestus Relic"),
+                firstFive(late));
+    }
+
+    private List<String> firstFive(DamageInput one) {
+        return plan(one).steps().stream().limit(5).map(Step::name).toList();
+    }
+
     private static DamageInput seen(DamageInput one, double health, double defense) {
         var body = Optional.of(new DamageStats.Body(Map.of("strength", 300.0, "crit_damage", 200.0, "crit_chance", 50.0,
                 "health", health, "defense", defense), 1, one.pets().out().map(DamagePets.Pet::encode).orElse("")));
