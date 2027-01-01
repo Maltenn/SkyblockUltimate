@@ -36,7 +36,7 @@ public final class FishingUpgrades implements Feature {
     @Override
     public void activate(FeatureContext context) {
         EquipmentReading.READING.join(context);
-        stats = new StatReading(context);
+        stats = StatReading.join(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         upgrades = ItemValue.upgrades(context);

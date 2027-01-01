@@ -71,6 +71,8 @@ public final class ItemCompare implements Feature {
     private ItemUpgrades upgrades;
     private InstantSource clock;
     private Pin pin;
+    private StatReading stats;
+    private long read;
     private Map<Integer, SkyblockItem> worn;
     private Map<Integer, SkyblockItem> inventory = Map.of();
     /** The last comparison: the game asks again every frame of a hover. */
@@ -88,6 +90,7 @@ public final class ItemCompare implements Feature {
         clock = context.service(InstantSource.class);
         pin = PINS.open(context);
         EquipmentReading.READING.join(context);
+        stats = StatReading.join(context);
         context.on(WornSnapshot.class, event -> {
             worn = event.slots();
             last = null;
@@ -137,7 +140,9 @@ public final class ItemCompare implements Feature {
         var slot = equipment(item);
         boolean had = pin.item != null;
         boolean changed = had != pinned();
-        if (changed || item != last || slot != lastSlot || valuation != prices.valuation()) {
+        long version = stats.version();
+        if (changed || item != last || slot != lastSlot || valuation != prices.valuation() || read != version) {
+            read = version;
             last = item;
             lastSlot = slot;
             valuation = prices.valuation();
@@ -174,7 +179,9 @@ public final class ItemCompare implements Feature {
             var old = other.item().get();
             out.add(GearDiff.row("Compared with", GearDiff.span(old.name() + (other.pinned() ? " (pinned)" : ""),
                     GearFacts.color(old))));
-            out.addAll(GearDiff.lines(item, old, new GearDiff.Setting(other.enchants(), dungeon, sets(old, kind))));
+            var caps = dungeon || !other.enchants() || other.pinned() && !equipped(old, kind, slot)
+                    ? StatCaps.NONE : StatReading.applicable(stats.caps(old), item);
+            out.addAll(GearDiff.lines(item, old, new GearDiff.Setting(other.enchants(), dungeon, sets(old, kind), caps)));
         }
         if (other.item().isPresent() && settings.get(PRICE) && prices.valuation() != Valuation.NPC) {
             var cost = price(item, true);
@@ -183,6 +190,15 @@ public final class ItemCompare implements Feature {
         }
         out.add(hint("Shift: pin this one"));
         return List.copyOf(out);
+    }
+
+    /** A pin can be a different copy of the same item, even another weapon in the hotbar. */
+    private boolean equipped(SkyblockItem pin, String kind, WornSlot slot) {
+        if (slot != null) return GearFacts.worn(slot).filter(piece -> GearFacts.same(piece, pin)).isPresent();
+        var armor = GearFacts.armorSlot(kind);
+        var piece = armor.isEmpty() ? values.get(SkyblockValues.HELD_ITEM).orElse(null)
+                : worn == null ? null : worn.get(armor.getAsInt());
+        return piece != null && GearFacts.same(piece, pin);
     }
 
     private static LoreLine hint(String text) {

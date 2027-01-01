@@ -330,11 +330,15 @@ tooltip says what the item changes, instead of what it is. Name, rarity line and
   could mislead: another job, two different weapons, an enchantment the tables do not know, a tool's fortune for
   one crop or block, equipment seen without its enchantments, inside a dungeon. For another armor piece or tool it
   reads **Without bonuses**, because no table weighs set bonuses and passive text.
+  After a look at `/equipment`, both sums skip gains above your caps and losses that only use up the excess.
+  At 115 Crit Chance, losing 20 costs just 5. One gray line names the limits that mattered, even if the
+  whole sum disappears. The stat rows still show the full differences. With no fresh reading every point counts.
+  A pinned piece must be the one worn or held for caps to apply.
 - **Price** (`items.compare.price`): the auction's own price, else what copies like it cost, against the same for yours.
   Not shown on Ironman. A difference below 2% is "about the same".
 
-The comparison is worked out once per hovered item and again only after a change of worn gear, inventory, island or
-prices. Code: `ItemCompare` picks the other item, `GearFacts` reads the lore, `GearDiff` writes the lines,
+The comparison is worked out once per hovered item and again only after a change of worn gear, inventory, island,
+prices or the stats reading (including when it expires). Code: `ItemCompare` picks the other item, `GearFacts` reads the lore, `GearDiff` writes the lines,
 `UpgradeWorth.changes` makes the sum, and the experimental `Tooltips.compare` puts it into the tooltip.
 
 Limits: percentages use the totals of a finished player. Passive text without a header and the damage of abilities are

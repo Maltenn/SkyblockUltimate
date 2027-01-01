@@ -384,6 +384,29 @@ class StatCapsTest {
     }
 
     @Test
+    void comparisonAndWetBooksUseTheSameRoomOnTheLastFishingIsland() {
+        var game = game("backwater_bayou");
+        var faster = rod("Fishing Speed: +85", "Sea Creature Chance: +15%");
+        // Before fishing, 213 − 15 for a hotspot = 198. All 5 fit under 350, 5 / 400 = 1.25%.
+        stats(game, "213", "110");
+        var tips = game.services().tooltips();
+        assertEquals("Overall: +1.3% speed", tips.comparison(faster).get(1).plain());
+        bobber = Optional.of(new Vec3(3, 62, 0));
+        game.ticks(120);
+        // Bayou cap 200 leaves 2 of the 5, or 2 / 400 = 0.5%, just as for five Wet Books.
+        var wet = steps(StatCaps.of(Map.of("fishing_speed", 198.0), 200)).stream()
+                .filter(step -> step.label().equals("5 Wet Books")).findFirst().orElseThrow();
+        assertEquals("+0.5% speed", wet.gain().orElseThrow().text());
+        assertEquals("Overall: " + wet.gain().orElseThrow().text(), tips.comparison(faster).get(1).plain());
+        // 215 − 15 = 200 speed and 110 − 10 = 100 chance. Both gains disappear into one explanation.
+        stats(game, "215", "110");
+        var both = tips.comparison(rod("Fishing Speed: +85", "Sea Creature Chance: +17%"));
+        assertEquals("Fishing Speed counts to 200, Sea Creature Chance counts to 100", both.get(1).plain());
+        assertEquals("Fishing Speed: 85 +5", both.get(2).plain());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
     void whatPassesIsNoReasonToLeaveSomethingOut() {
         var game = game("crimson_isle");
         stats(game, "360", "40");

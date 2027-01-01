@@ -242,14 +242,7 @@ final class UpgradeWorth {
             }
             Use use = uses.get(stat);
             if (use == null || amount == 0) return;
-            var room = caps.rooms().get(stat);
-            if (room == null) {
-                asked |= caps.unread() && (stat.equals("fishing_speed") || stat.equals("sea_creature_chance"));
-                add(use, amount);
-                return;
-            }
-            double counts = room.counts(amount);
-            if (counts < amount) past.add(stat);
+            double counts = effective(stat, amount);
             if (counts != 0) add(use, counts);
         }
 
@@ -289,6 +282,17 @@ final class UpgradeWorth {
         }
     }
 
+    private double effective(String stat, double amount) {
+        var room = caps.rooms().get(stat);
+        if (room == null) {
+            asked |= caps.unread() && (stat.equals("fishing_speed") || stat.equals("sea_creature_chance"));
+            return amount;
+        }
+        double counts = room.counts(amount);
+        if (counts != amount) past.add(stat);
+        return counts;
+    }
+
     /** What another set of stats does to each outcome of the job, losses too, what counts most first. */
     List<Change> changes(Map<String, Double> more) {
         var raw = new HashMap<String, Double>();
@@ -298,7 +302,7 @@ final class UpgradeWorth {
             for (String name : all ? COMBAT_STATS : List.of(stat.getKey())) {
                 Use use = uses.get(name);
                 if (use == null) continue;
-                double percent = all ? stat.getValue() : stat.getValue() * 100 / use.total();
+                double percent = all ? stat.getValue() : effective(name, stat.getValue()) * 100 / use.total();
                 raw.merge(use.outcome(), percent, Double::sum);
                 weighted.merge(use.outcome(), percent * use.weight(), Double::sum);
             }
