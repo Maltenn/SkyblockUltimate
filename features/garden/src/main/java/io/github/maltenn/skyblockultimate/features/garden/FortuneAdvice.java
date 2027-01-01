@@ -16,12 +16,9 @@ final class FortuneAdvice {
         String step() { return label + " +" + FortuneCards.number(gain); }
     }
 
-    /** What Anita gives for a Gold medal, docs/game/guides/jacobs-contests.md. */
-    private static final int GOLD_TICKETS = 16;
-
-    /** @param ticketPrice coins to buy a Jacob's Ticket, @param ticketSale what selling one brings */
+    /** @param ticketPrice coins to buy a Jacob's Ticket, @param goldSale what a Gold medal brings through Anita's trades */
     static List<Candidate> rank(double plotGain, long compost, OptionalDouble plotCoins, FortuneSnapshot.Anita offer,
-                                OptionalDouble ticketPrice, OptionalDouble ticketSale) {
+                                OptionalDouble ticketPrice, OptionalDouble goldSale) {
         var options = new ArrayList<Candidate>(2);
         if (plotGain > 0 && (compost > 0 || plotCoins.orElse(0) > 0)) {
             options.add(new Candidate("Plot", plotGain, positive(plotCoins),
@@ -30,9 +27,9 @@ final class FortuneAdvice {
         long gold = offer == null || !offer.medals().endsWith(" Gold") ? 0 : GardenTab.number(offer.medals()
                 .substring(0, offer.medals().length() - " Gold".length())).orElse(0);
         if (offer != null && offer.tickets() + gold > 0 && offer.gain() > 0) {
-            // The medals are not free: Anita gives tickets for them instead.
+            // The medals are not free: Anita gives chips or tickets for them instead.
             var coins = positive(ticketPrice).isPresent() ? OptionalDouble.of(ticketPrice.getAsDouble() * offer.tickets()
-                    + gold * GOLD_TICKETS * ticketSale.orElse(0)) : OptionalDouble.empty();
+                    + gold * goldSale.orElse(0)) : OptionalDouble.empty();
             var parts = new ArrayList<String>();
             if (!offer.medals().isEmpty()) parts.add(offer.medals());
             if (offer.tickets() > 0) parts.add(offer.tickets() + " " + Plural.of(offer.tickets(), "ticket"));

@@ -244,6 +244,16 @@ What changes a number of ours, and more of Hypixel's item list compared. Nothing
 - Left open: Hypixel's list names a Tier XII of the Pufferfish, Salmon, Sponge, Squid and Tropical Fish Minion. Neither the recipes nor the wikis know a way to get one, so ours end at XI.
 - Read without a fault: net worth with upgrades (1788), Kat's materials and the Collections page (1794), Kuudra teammates (1796), the resource pack answer (1799).
 
+## Round 21, 2027-01-01
+
+What a currency is worth. Nothing is tried live.
+
+- **Gold medals (#1808):** the Farming Fortune advice counted one as 16 tickets. The sums of the contests guide (PR 1809) were checked again with the Bazaar of 17:00 UTC: sold at once and after tax a Mechamind Chip brings
+  812,000 coins, half an Overdrive Chip 778,000, 16 tickets 402,000. The guide's payback times follow from its own prices. Its Auction House prices rest on 30 minutes of sales and stay out of the mod.
+  The advice takes the best of the three now. It cannot know whether Jeff's quest Gearing Up, which the chips need, is done.
+- **The same fault elsewhere:** Brass already counts at the best purchase after fees everywhere. Accessories, recipes and shops show a currency as its own amount, never as free. No fault.
+- Read without a fault: the page of all runs and island chests in net worth (1803), real sizes in the tour (1804), the address of the online service (1761), menus outside SkyBlock (1801).
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
