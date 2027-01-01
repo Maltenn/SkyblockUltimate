@@ -2,7 +2,7 @@
 # https://github.com/SkyblockerMod/Skyblocker, LGPL-3.0-or-later, Copyright the Skyblocker contributors
 # (greenhouse_crops.LICENSE.txt), files garden/GreenhouseCrops.java, garden/SkyShardsLayout.java and
 # item/HeadTextures.java in src/main/java/de/hysky/skyblocker/skyblock, commit 16ca5535bb84e8c6d62ef0f654106486cb6c78bf. Not checked live by us.
-# Changed: our own format, SkyBlock item ids added, block states instead of block names.
+# Changed: our own format, SkyBlock item ids added, two names as Hypixel writes them, block states instead of block names.
 # number: ours, saved in layouts, never reuse one. shards: place in the list of SkyShards, -1 if it has none.
 number,name,item,stand,size,shards,look
 1,Ashwreath,ASHWREATH,ashwreath,1,17,5890f50780fdecedaa85aa40bf3399e9439ee68594c6d022688165608171681d
@@ -23,7 +23,7 @@ number,name,item,stand,size,shards,look
 16,Blastberry,BLASTBERRY,blastberry,1,32,bacae0e87ffeadb750260c2e6531004d69d14473376cb22577fafe70569349f3
 17,Cheesebite,CHEESEBITE,cheesebite,1,33,411f19c783959807338e2bf7080b1e34abb8c452464c0dce5bdf434cdc250717
 18,Chloronite,CHLORONITE,chloronite,1,34,98056b960ff385c20cffc3d1524500fcd3bf8c31b6dcafd8520f41dfa749dd28
-19,Do Not Eat Shroom,DO_NOT_EAT_SHROOM,donoteatshroom,1,35,3f22178e2e72d6929a6ef9199795a93cfbad999bbee0aba235b277d0b18e0e94
+19,Do-not-eat-shroom,DO_NOT_EAT_SHROOM,donoteatshroom,1,35,3f22178e2e72d6929a6ef9199795a93cfbad999bbee0aba235b277d0b18e0e94
 20,Fleshtrap,FLESHTRAP,fleshtrap,1,36,c7f45f6cb2e4bbf45c5537c4dc3055a323021d62db7d91cc60beb02956401fb9
 21,Magic Jellybean,MAGIC_JELLYBEAN,magicjellybean,1,37,c526a56b80f56a6870f891d1d46fa7f8c71494cad24e94326da84b3829417b81
 22,Noctilume,NOCTILUME,noctilume,2,38,b1b18493d50ff8972f7ef359893d9063fdc54cb822c679002957c294fc8b0005
@@ -38,7 +38,7 @@ number,name,item,stand,size,shards,look
 31,Thunderling,THUNDERLING,thunderling,1,47,63650fc953438755b13b6d0b72e77e43d183cf8d911f8fe12ca4d66168308d46
 32,Turtlellini,TURTLELLINI,turtlellini,1,48,1d1bd06a6738d0da5053eae49a1362b89489d1ac004c222504536f7bcd07679d
 33,Zombud,ZOMBUD,zombud,1,49,b2c4994b7a1c45231b623b8245c117382b267c8856c57cffa2d808c241027a51
-34,All In Aloe,ALL_IN_ALOE,allinaloe,1,50,241163612258d30dc6ef63b21f61ba89c622e5dcebd99fd36a3b507e80cdc725
+34,All-in Aloe,ALL_IN_ALOE,allinaloe,1,50,241163612258d30dc6ef63b21f61ba89c622e5dcebd99fd36a3b507e80cdc725
 35,Devourer,DEVOURER,devourer,1,51,4100d3b81c8dd0af22af3b42c97045bd844438d2f0297b0f267a46bd35ffb33f
 36,Glasscorn,GLASSCORN,glasscorn,2,52,297de27338b9f876e570d1cc01fe1beccfc940467c5c97c467e93e79c81c25ee
 37,Godseed,GODSEED,godseed,3,53,9d6bdd07abe3f398720e5f010648c2c194a2ba0f5ef3e27013b0670336eb4f3c

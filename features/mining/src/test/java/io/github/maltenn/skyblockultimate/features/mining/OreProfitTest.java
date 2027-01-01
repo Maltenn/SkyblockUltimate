@@ -73,6 +73,9 @@ class OreProfitTest {
             assertEquals(Ore.find(ore.enchanted), Ore.find("Enchanted " + ore.label));
         }
         assertEquals(331776, Ore.find("CONCENTRATED_STONE").units());
+        assertEquals(new Ore.Form(Ore.REDSTONE, 1), Ore.find("Redstone Dust"));
+        assertEquals(new Ore.Form(Ore.REDSTONE, 160), Ore.find("Enchanted Redstone Dust"));
+        assertEquals(new Ore.Form(Ore.LAPIS, 25600), Ore.find("Enchanted Lapis Lazuli Block"));
         assertEquals(25600, Ore.find("Enchanted Gold Block").units());
     }
 

@@ -490,6 +490,9 @@ Read the last one before picking up anything the other side started.
 - **A currency costs what it could bring:** count medals, Brass and the like at the best trade that always sells, after tax (`AnitaPlan.goldSale`, `VisitorQuote.best`), never as free.
 - **Pet items on More damage (#1802, 2027-01-01):** they count in saved stats, swaps and leveling ([how](docs/research/damage-page.md#pet-items)). An item nobody has seen is `Pet.UNKNOWN`, never "none". Rebuild the table with `node tools/pets/build_damage_pet_items.mjs`.
 
+- **Recording guide in plain words (PR 1813, 2027-01-01):** a new chat, menu title, sidebar, tab list or action bar pattern needs its key in `recording-hints.tsv` (domain), in at most 40 characters, or on
+  a `never` line; `RecordingHintsTest` in `bench` says which one is missing. An item matched by its name needs the name of Hypixel's own item list ("Redstone Dust", not "Redstone").
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

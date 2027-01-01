@@ -22,7 +22,7 @@ final class PickupDisplay {
     static Panel preview() {
         return new Panel(List.of(
                 new PickupBook.Row("ENCHANTED_DIAMOND", "Enchanted Diamond", 160, 230400, true, 0),
-                new PickupBook.Row("ZOMBIE_HEART", "Zombie Heart", 1, 21000, false, 0),
+                new PickupBook.Row("ZOMBIE_HEART", "Zombie's Heart", 1, 21000, false, 0),
                 new PickupBook.Row("ROTTEN_FLESH", "Rotten Flesh", -12, -24, false, 0)),
                 true, 4100000, 9800000, false);
     }
