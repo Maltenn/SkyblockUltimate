@@ -74,14 +74,15 @@ final class ToolParts {
             for (Part part : ALL) {
                 if (slot.equals(part.slot()) && id.equals(part.id())) old = part;
             }
-            if (old == null) return;
+            // Its effect has no score: a perk level, Cold or fuel. Nobody can say that stats are better.
+            if (old == null || old.stats().isEmpty()) return;
         }
         boolean market = prices.valuation() == Valuation.MARKET;
         Missing best = null;
         for (Part part : ALL) {
             if (!slot.equals(part.slot()) || part == old || part.stats().isEmpty()) continue;
             var change = part.stats();
-            if (old != null && !old.stats().isEmpty()) {
+            if (old != null) {
                 var delta = new HashMap<>(change);
                 old.stats().forEach((stat, amount) -> delta.merge(stat, -amount, Double::sum));
                 change = delta;

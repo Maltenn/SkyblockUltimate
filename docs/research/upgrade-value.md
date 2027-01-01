@@ -78,6 +78,7 @@ in the item descriptions. The listed Heart of the Mountain tier never filters a 
 For example, Titanium over Mithril adds 75 Mining Speed and 10 Mining Fortune. At the mining job's estimates that
 counts as 0.75 + 10/21 percentage points before caps. Sunny Side over Starfall gains 40 Fortune but loses 25 Speed.
 Only Starfall's permanent stats count. Fuel, ability cooldown, powder, extra perk levels and Cold have no score.
+A drill that holds such a module (Blue Cheese, Spicy, Pesto, plain Goblin Omelette, Tungsten Regulator) gets no advice for that slot.
 Compare the finished part with one Forge recipe using Bazaar prices and typical BIN prices. Charge every ingredient,
 including any predecessor, unless a separate copy of that predecessor is in the inventory. If the only copy is
 mounted, quote the finished part alone. No recovery credit or removal fee is assumed. Missing input prices rule out

@@ -206,6 +206,9 @@ class ItemEstimateTest {
         assertEquals(.6, weights.share("something new"));
         assertEquals(1, weights.freeLevel("HYPERION", "telekinesis"));
         assertEquals(6, weights.freeLevel("stonk_pickaxe", "EFFICIENCY"));
+        // Every Advanced Gardening Hoe is made with Replenish.
+        assertEquals(1, weights.freeLevel("ADVANCED_GARDENING_HOE", "replenish"));
+        assertEquals(5, weights.freeLevel("DRAGON_SHORTBOW", "aiming"));
         assertEquals(3, ValueWeights.parse(List.of("weight\tx\t2", "free\tA\tb\tc", "other")).skipped());
     }
 }
