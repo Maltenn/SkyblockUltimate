@@ -52,6 +52,36 @@ Terminator in the hand (it divides Crit Chance by four).
   Lion's bonus after a hit taken not at all.
 - **What does less than 0.01% for a million coins** is left out, the same line as in Missing upgrades.
 
+## Pet items
+
+Open every page of /pets. The menu supplies the held item ID from PetInfo. We keep distinct copies, including
+pets whose only counted benefit comes from the item. An active flag can tell two Tigers of the same level apart.
+Without that flag, match type, rarity when known and level, allowing for a pet that leveled since the menu.
+Ambiguous items stay unknown. Read /pets before /equipment so the saved stats include the right pet and item.
+
+- Flat bonuses apply in full. Iron and Gold Claws, Remedies, Textbook and relics multiply only the pet's own
+  stats at its level. For example, Antique Remedies adds 40 Strength to a level 100 Lion with 50 Strength.
+  Its Primal Force perk is separate. We have no evidence that relics scale perks.
+- Tier Boost uses the next rarity's stats and perks only if that row exists, up to Mythic. Removing it goes
+  back to the base row. ItemReader takes the base tier from petInfo, as does PetScore for XP. The menu lore
+  can already show the raised rarity (RarityRulesTest, Epic Rabbit with Legendary lore).
+  SkyHanni PetData and Skyblocker Pet also check for a higher tier. Confirm the level and rarity live.
+- The model uses the normal Attack Speed factor for +35 and +50, capped at 100 for melee and shortbows.
+  At 85, +35 gives an estimated 200 / 185 minus one, about 8.1%. Actual hits fall on ticks. Ordinary bows
+  and abilities get nothing. Crit Chance caps at 100 after the weapon adjustment.
+- The Pets tab compares the best loose item you have, the most gain for the coins above that, and the strongest
+  remaining improvement. The purse allows one replacement and skips swaps. The details of a suggested pet show
+  separate gains measured **after** that switch or level gain. A market pet has an unknown item, so its estimate
+  uses only the pet. A known item on an owned pet goes with it.
+- Replacing an item gets no refund in the estimate. Keep the XP or other benefits of the named old item in mind,
+  especially Exp Share and Growth Boosts. Defense scales and relics can help on Stay alive. Shelmets give True
+  Defense and knockback immunity, neither of which increases the effective health used here.
+- A saved pet is type, base tier and level separated by semicolons, with an optional fourth field for the ID
+  or a dash for an empty slot. The same encoding sits inside the version 1 body. A three-field pet has an unknown
+  item. For the same type and effective tier with one unknown reading, assume the item stayed put so it cannot
+  be added twice. Refresh the stats after checking /pets. A bad pet entry leaves its neighbors and body stats
+  readable. Older builds skip four-field pets and keep the body totals without adjusting that pet.
+
 ## Staying alive
 
 Added 2026-12-31 for #1731. The last tab asks the same steps another question: how much more effective health, Health × (1 + Defense / 100), in percent.
@@ -97,9 +127,28 @@ is fixed now:
 - A pet that is out but lies on a page of the Pets menu never opened counted as nothing. Now nothing is said about pets until it is read.
 - A power stone above the player's Combat level stood under "For coins".
 
+### Three checks with pet items, 2027-01-01
+
+DamagePlanTest.paperPlayers uses fixed example prices in coins. Big Teeth costs 12k, Spooky Cupcake 60k,
+Crochet Tiger Plushie 250k, Hephaestus Plushie 30m, Minos Relic 20m, Hephaestus Relic 70m, Fuming Potato
+Books 1.3m each and a Recombobulator 9m. The two pet items on a list are alternatives.
+
+| Player | First | Second | Third | Fourth | Fifth |
+| --- | --- | --- | --- | --- | --- |
+| Early, Aspect of the End, level 12 Common Lion | Spooky Cupcake 13.89% | Hephaestus Plushie 50% | Lion to level 100 30.10% | Combat 9 3.25% | Foraging 6 0.93% |
+| Middle, melee, level 85 Epic Tiger with Exp Share | Enchantment Table 166.95% | Big Teeth 4.66% | Hephaestus Plushie 50% | 5 Fuming Potato Books 9.86% | Recombobulator 7.59% |
+| Late, Juju Shortbow in Catacombs, level 200 Golden Dragon, 1b bank | Enchantment Table 7.95% | Spooky Cupcake 3.06% | 5 Fuming Potato Books 4.23% | Recombobulator 2.77% | Hephaestus Relic 13.95% |
+
+Hand check. The Lion's owner gains 30 / 216 from the cupcake. The Tiger's owner gets
+5 × 1.725 / (100 + 49.25 × 1.725) from Big Teeth for just 12k, at the cost of Exp Share.
+The large free table gain bundles the missing enchants on a bare sword. The archer is already at 100 Crit
+Chance and 80 Attack Speed. The cupcake adds 30 / 980. The relic adds 25 Strength and only 20 usable
+Attack Speed, giving (1005 / 980) × (200 / 180) minus one. It beats the plushie for raw gain but costs
+more per percent than the books and Recombobulator.
+
 ## Not counted
 
-Potions, set bonuses, pet items, the perks of cakes and mixins, what an ability does by itself beyond its scaling, swapping weapons as a mage, and the
+Potions, set bonuses, other pet item effects such as Speed and XP, the perks of cakes and mixins, an ability beyond its scaling, swapping weapons as a mage, and the
 stats dungeons add. The numbers are for the order, not for a claim about one hit. Whether pet perks add up with other bonuses or multiply is only known
 for the Ender Dragon (they add up); all are counted that way, which is the careful reading.
 
@@ -109,4 +158,7 @@ for the Ender Dragon (they add up); all are counted that way, which is the caref
 - Accessory Power: 29.97 × ln(1 + 0.0019 × AP)^1.2, checked against our own recordings; one Tuning Point for every ten.
 - Attributes: `damage_attributes.tsv`, from the shards' own text.
 - Pets: NotEnoughUpdates-REPO `constants/petnums.json` (MIT), perks typed from the pets' text in `tools/pets/build_damage_pets.py`.
+- Pet items from NotEnoughUpdates-REPO (MIT), commit 31a2df0261a91e70e323c96c43b9824da6f6b935,
+  `items/<id>.json`. Run `node tools/pets/build_damage_pet_items.mjs` to check every ID against Hypixel's
+  item list and rebuild the table. A changed effect stops the build before writing. No new live text patterns.
 - Stats menus: live recording of 2026-12-14.

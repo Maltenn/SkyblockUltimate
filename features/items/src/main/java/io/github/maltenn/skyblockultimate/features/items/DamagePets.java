@@ -14,7 +14,26 @@ import java.util.Optional;
 /** What the pets that matter for damage or effective health give. The table and its limits: docs/research/damage-page.md. */
 final class DamagePets {
     /** One pet of the player's. An empty type stands for no pet at all. */
-    record Pet(String type, Rarity tier, int level) {
+    record Pet(String type, Rarity tier, int level, String item) {
+        /** Unknown on old saves, tab-only sightings and market pets. Empty means a confirmed bare pet. */
+        static final String UNKNOWN = "?";
+
+        Pet(String type, Rarity tier, int level) {
+            this(type, tier, level, UNKNOWN);
+        }
+
+        Pet holding(String id) {
+            return new Pet(type, tier, level, id);
+        }
+
+        Rarity effective() {
+            if (item.equals(DamagePetItem.BOOST) && tier.compareTo(Rarity.MYTHIC) < 0) {
+                Rarity next = Rarity.values()[tier.ordinal() + 1];
+                if (Data.ROWS.containsKey(new Pet(type, next, 0))) return next;
+            }
+            return tier;
+        }
+
         static final Pet NONE = new Pet("", Rarity.COMMON, 0);
 
         static Pet named(String name, Rarity tier, int level) {
@@ -26,7 +45,7 @@ final class DamagePets {
         }
 
         Pet top() {
-            return new Pet(type, tier, cap());
+            return new Pet(type, tier, cap(), item);
         }
 
         /** From level 1 to this one. */
@@ -43,13 +62,17 @@ final class DamagePets {
         }
 
         String encode() {
-            return type + ";" + tier + ";" + level;
+            return type + ";" + tier + ";" + level + (item.equals(UNKNOWN) ? "" : ";" + (item.isEmpty() ? "-" : item));
         }
 
         static Optional<Pet> decode(String text) {
-            String[] c = text.split(";");
-            if (c.length != 3 || !c[2].matches("\\d{1,3}")) return Optional.empty();
-            return Rarity.parse(c[1]).map(tier -> new Pet(c[0], tier, Integer.parseInt(c[2])));
+            if (text.equals(";COMMON;0")) return Optional.of(NONE);
+            String[] c = text.split(";", -1);
+            if (c.length < 3 || c.length > 4 || !c[0].matches("[A-Z0-9_]+") || !c[2].matches("\\d{1,3}")) return Optional.empty();
+            if (c.length == 4 && !c[3].matches("-|[A-Z0-9_]+")) return Optional.empty();
+            String item = c.length == 3 ? UNKNOWN : c[3].equals("-") ? "" : c[3];
+            return Rarity.parse(c[1]).map(tier -> new Pet(c[0], tier, Integer.parseInt(c[2]), item))
+                    .filter(pet -> pet.level > 0 && pet.level <= pet.cap());
         }
     }
 
@@ -94,7 +117,7 @@ final class DamagePets {
     }
 
     private static Optional<Row> row(Pet pet) {
-        return Optional.ofNullable(Data.ROWS.get(new Pet(pet.type(), pet.tier(), 0)));
+        return Optional.ofNullable(Data.ROWS.get(new Pet(pet.type(), pet.effective(), 0)));
     }
 
     /** What a pet may do on top of the numbers here, empty when all of it is counted. */
@@ -122,6 +145,8 @@ final class DamagePets {
         var out = new HashMap<String, Double>();
         double grown = grown(pet);
         row(pet).ifPresent(row -> row.stats().forEach((stat, amount) -> out.put(stat, amount * grown)));
+        var item = DamagePetItem.ITEMS.get(pet.item());
+        if (item != null) item.apply(out);
         return out;
     }
 
