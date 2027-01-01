@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
@@ -90,6 +92,7 @@ public final class KatUpgrade implements Feature {
     /** After two weeks it is no news any more. */
     private static final long FORGET = 14 * 86_400;
 
+    private Trackers trackers;
     private Tracker tracker;
     private Tracker trackerForList;
     private ValuePublisher<String> waiting;
@@ -110,7 +113,7 @@ public final class KatUpgrade implements Feature {
     private MenuItem icon;
     private PetScorePlan route;
     private Map<String, PetScore.Copy> planned;
-    private CraftPlanBook book;
+    private CraftAccess.Inputs access;
     private long plannedVersion;
     private Valuation valuation;
     private int target;
@@ -150,7 +153,9 @@ public final class KatUpgrade implements Feature {
         SCORES.open(context);
         var session = SessionCard.of(context);
         trackerForList = UpgradeList.tracker(context);
-        tracker = context.service(Trackers.class).tracker(context.featureId());
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(context.featureId());
+        ProgressReading.READING.join(context);
         waiting = context.own(values.publish(WAITING));
         free = context.own(values.publish(FREE));
         planCoins = context.own(values.publish(PLAN_COINS));
@@ -162,6 +167,8 @@ public final class KatUpgrade implements Feature {
             read = null;
             resetPlan();
         }));
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> resetPlan()));
+        context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> resetPlan()));
         context.on(PricesUpdated.class, ignored -> resetPlan());
         context.own(values.observe(ExpShare.TAMING, ignored -> resetPlan()));
         // A manual removal and re-entry can leave identical text but no longer belong to Kat.
@@ -188,6 +195,7 @@ public final class KatUpgrade implements Feature {
             remember("free\t");
         }));
         context.on(MenuChanged.class, change -> {
+            if (route != null) refreshPlan(SCORES.of(values));
             // The next pet goes in through her menu, and it may be one of the same kind.
             if (change.menu().filter(menu -> menu.type().equals("pet_sitter")).isPresent()) {
                 TOLD.of(values).clear();
@@ -308,21 +316,21 @@ public final class KatUpgrade implements Feature {
             return;
         }
         int gap = reward.next() - reward.score();
-        var known = CraftSteps.observations(values);
+        var known = CraftAccess.Inputs.read(values);
         if (route != null && planned == score.copies() && target == gap && plannedVersion == recipes.version()
-                && valuation == prices.valuation() && book == known) return;
+                && valuation == prices.valuation() && known.equals(access)) return;
         planned = score.copies();
         target = gap;
         plannedVersion = recipes.version();
         valuation = prices.valuation();
-        book = known;
+        access = known;
         icon = null;
         long limit = switch (settings.get(SCORE_TIME)) {
             case "hour" -> 3600;
             case "day" -> 86_400;
             default -> Long.MAX_VALUE;
         };
-        route = PetScorePlan.find(score, gap, new PetRoute.Search(prices, recipes, table(), known,
+        route = PetScorePlan.find(score, gap, new PetRoute.Search(prices, recipes, table(), known.build(trackers),
                 values.get(ExpShare.TAMING).orElse(Long.MAX_VALUE), limit));
         missing.set((long) gap);
         if (route.complete()) {
@@ -337,7 +345,7 @@ public final class KatUpgrade implements Feature {
     private List<MenuLine> score(MenuItem item) {
         var score = SCORES.of(values);
         if (item == icon && (route == null || plannedVersion == recipes.version()
-                && valuation == prices.valuation())) return iconLines;
+                && valuation == prices.valuation() && CraftAccess.Inputs.read(values).equals(access))) return iconLines;
         var reward = PetScore.reward(item);
         if (reward == null || reward.next() == 0) return List.of();
         var found = new ArrayList<MenuLine>();

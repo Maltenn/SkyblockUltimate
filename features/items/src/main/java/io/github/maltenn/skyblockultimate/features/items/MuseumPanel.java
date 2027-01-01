@@ -38,6 +38,10 @@ final class MuseumPanel {
                     + (way.market() ? "" : " §7· " + from(way)) : "§fmissing";
             lore.add("§7" + label(piece, prices) + ": " + state);
         }
+        row.lacking().values().stream().map(Way::check).filter(s -> !s.isEmpty()).distinct()
+                .forEach(need -> lore.add("§7Check " + need));
+        row.lacking().values().stream().filter(way -> !way.blocked().isEmpty()).findFirst()
+                .ifPresent(way -> lore.add("§7" + way.hint()));
         if (!row.owned() && Double.isFinite(row.rate())) lore.add("§7Coins per XP: §f" + Format.coins(row.rate()));
         return new PanelPart(Optional.of(new ItemTip(row.entry().pieces().getFirst(), "§f" + row.name(), lore)),
                 click(row, prices));
@@ -45,12 +49,13 @@ final class MuseumPanel {
 
     private static Optional<MenuButton> click(MuseumRanking.Row row, Prices prices) {
         if (row.owned() || row.entry().bound()) return Optional.empty();
-        var first = row.lacking().entrySet().iterator().next();
+        var first = row.lacking().entrySet().stream().filter(e -> e.getValue().needsRecipe()).findFirst()
+                .orElseGet(() -> row.lacking().entrySet().iterator().next());
         Way way = first.getValue();
         if (!way.seller().isEmpty()) return !leads(way.seller()) ? Optional.empty()
                 : Optional.of(new MenuButton("museum_seller", "Show the way", "minecraft:compass",
                         "sbu area " + way.seller(), MenuButtons.State.NORMAL, false));
-        if (way.craft()) return Optional.of(new MenuButton("museum_recipe", "Show the recipe", "minecraft:crafting_table",
+        if (way.craft() || way.needsRecipe()) return Optional.of(new MenuButton("museum_recipe", "Show the recipe", "minecraft:crafting_table",
                 "sbu recipe " + label(first.getKey(), prices), MenuButtons.State.NORMAL, false));
         if (prices.valuation() == Valuation.NPC) return Optional.empty();
         return Optional.of(new MenuButton("museum_search", "Search auctions", "minecraft:paper",
@@ -67,6 +72,8 @@ final class MuseumPanel {
                     row.xp() + (row.cost().isEmpty() ? "" : " · " + row.cost()));
             body.add(line);
             parts.put(line, part(row, prices));
+            row.lacking().values().stream().filter(Way::needsRecipe).findFirst().ifPresent(way ->
+                    body.add(Ui.hint(way.hint())));
             dear |= row.dear(resale);
             if (row.entry().pieces().size() == 1) {
                 for (Way way : row.lacking().values()) {

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -115,7 +116,7 @@ class TamingCapTest {
     private PetRoute.Search search(CraftPlanBook book) {
         var recipes = game.services().recipes();
         return new PetRoute.Search(game.prices(), recipes, KatTable.of(recipes.byKind(RecipeKind.KAT_UPGRADE)),
-                book, Long.MAX_VALUE, Long.MAX_VALUE);
+                new CraftAccess(PlayerProgress.NONE, book), Long.MAX_VALUE, Long.MAX_VALUE);
     }
 
     @Test
@@ -174,6 +175,26 @@ class TamingCapTest {
         assertTrue(text.contains("500"), text);
         assertFalse(text.contains("Kat"), text);
         assertTrue(search.forGeorge("SLUG", Rarity.MYTHIC, Set.of("SLUG;6"), "").coins().isEmpty());
+    }
+
+    @Test
+    void georgeTracksCollectionsWithoutTheRecipeBook() {
+        CraftUnlockTest.withoutRecipeBook(game);
+        game.prices().bazaar("ROTTEN_FLESH", 1, .5).bazaar("EGG", 36, 20).lowestBin("ZOMBIE;0", 500);
+        var contents = george("  Common Zombie");
+        assertTrue(panel(contents).contains("Craft"));
+        CraftUnlockTest.category(game, "Combat");
+        assertTrue(panel(contents).contains("500"), panel(contents));
+        game.prices().valuation(Valuation.NPC).npc("ROTTEN_FLESH", 1).npc("EGG", 5);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(panel(george("  Common Zombie")).contains("Needs Rotten Flesh III"));
+        var size = game.services().menuPanels().update(george("  Common Zombie"), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()), 120);
+        assertTrue(size.width() <= 120);
+        game.warp("mini2", "hub", "Apple", FIRST).ticks(2);
+        assertTrue(panel(george("  Common Zombie")).contains("Needs Rotten Flesh III"));
+        profile(2);
+        assertTrue(panel(george("  Common Zombie")).contains("Craft"));
     }
 
     @Test

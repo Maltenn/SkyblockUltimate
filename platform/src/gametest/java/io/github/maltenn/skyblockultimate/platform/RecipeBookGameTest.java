@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.features.items.MuseumFixture;
 import io.github.maltenn.skyblockultimate.platform.compat.RecipeStacks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
@@ -81,6 +83,7 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             check.accept("recipe key reads custom id", hyperion());
             click(52);
             check.accept("recipe returns to same chest", context.computeOnClient(c -> c.gui.screen() == parent));
+            museumRecipe();
             crafting();
         } finally {
             context.runOnClient(c -> {
@@ -90,6 +93,37 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             });
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(5);
+        }
+    }
+
+    private void museumRecipe() {
+        var chest = context.computeOnClient(c -> c.player.containerMenu);
+        var fixture = context.computeOnClient(c -> MuseumFixture.install(mod.services().menuPanels(),
+                mod.kernel().services().get(Prices.class)));
+        try {
+            context.waitTicks(12);
+            double[] point = context.computeOnClient(c -> {
+                var card = mod.menuExtras().panelBounds().orElseThrow();
+                double scale = c.getWindow().getGuiScale();
+                for (int y = 0; y < card.height(); y++) {
+                    var button = mod.services().menuPanels().partAt(20, y).flatMap(part -> part.click());
+                    if (button.isPresent() && button.get().id().equals("museum_recipe")) {
+                        return new double[] {(card.x() + 20) * scale, (card.y() + y + 3) * scale};
+                    }
+                }
+                throw new AssertionError("Missing Museum recipe button");
+            });
+            context.getInput().setCursorPos(point[0], point[1]);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(6);
+            check.accept("unpriced Museum row opens the recipe book", context.computeOnClient(c ->
+                    c.gui.screen() instanceof ClientMenuScreen && !chest.getSlot(13).getItem().isEmpty()));
+        } finally {
+            context.runOnClient(c -> {
+                fixture.close();
+                if (c.gui.screen() instanceof ClientMenuScreen book) book.onClose();
+            });
         }
     }
 

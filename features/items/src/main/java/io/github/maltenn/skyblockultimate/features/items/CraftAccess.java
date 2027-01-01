@@ -9,7 +9,22 @@ import java.util.*;
 
 /** One suggestion list. Direct observations take precedence over inferred requirements. */
 final class CraftAccess {
+    /** The book is replaced after a reading. Decode saved pages only when building a new list. */
+    record Inputs(PlayerProgress progress, CraftPlanBook book, String profile) {
+        static Inputs read(Values values) {
+            return new Inputs(values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE),
+                    CraftSteps.observations(values), values.get(SkyblockValues.PROFILE_ID).orElse(null));
+        }
+
+        CraftAccess build(Trackers trackers) {
+            var access = new CraftAccess(progress, book);
+            if (profile != null && book.size() == 0) access.restore(trackers);
+            return access;
+        }
+    }
+
     private final PlayerProgress progress;
+    private CraftPlanBook pages;
     private final Set<String> families = new HashSet<>();
     private final Set<String> open = new HashSet<>();
     private final Set<String> shut = new HashSet<>();
@@ -17,6 +32,11 @@ final class CraftAccess {
 
     CraftAccess(PlayerProgress progress) {
         this.progress = progress;
+    }
+
+    CraftAccess(PlayerProgress progress, CraftPlanBook pages) {
+        this(progress);
+        observe(pages);
     }
 
     CraftAccess(Values values, Trackers trackers, CraftedMinions crafted, MinionStock stock) {
@@ -32,8 +52,18 @@ final class CraftAccess {
         trackers.tracker(Id.of("items.bingo_minions")).label(BingoMinions.HAD).ifPresent(ids -> {
             for (String id : ids.split(",")) carried(id);
         });
-        var pages = CraftSteps.observations(values);
-        if (pages.size() == 0) pages = CraftPlanBook.decode(trackers.tracker(CraftSteps.RECIPES)::label);
+        var current = CraftSteps.observations(values);
+        if (current.size() == 0) restore(trackers);
+        else observe(current);
+    }
+
+    private void restore(Trackers trackers) {
+        var saved = CraftPlanBook.decode(trackers.tracker(CraftSteps.RECIPES)::label);
+        if (saved.size() > 0) observe(saved);
+    }
+
+    private void observe(CraftPlanBook pages) {
+        this.pages = pages;
         for (var page : pages.seen()) {
             page.item().id().ifPresent(id -> (page.locked() ? shut : open).add(id.toUpperCase(Locale.ROOT)));
         }
@@ -59,6 +89,16 @@ final class CraftAccess {
 
     boolean locked(String key) {
         return shut.contains(key) && !proven(key) || AccessoryNeed.worst(needs(key)) == AccessoryNeed.State.MISSING;
+    }
+
+    boolean petLocked(String key, String name) {
+        return locked(key) || !proven(key) && pages != null
+                && (pages.lock(name + " Pet").isPresent() || pages.lock(name).isPresent());
+    }
+
+    String missing(String key) {
+        return needs(key).stream().filter(n -> n.state() == AccessoryNeed.State.MISSING)
+                .map(AccessoryNeed::text).findFirst().orElseGet(() -> check(key));
     }
 
     String check(String key) {

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -503,7 +504,23 @@ class KatUpgradeTest {
     private PetRoute.Search search(CraftPlanBook book, long taming, long seconds) {
         var recipes = game.services().recipes();
         return new PetRoute.Search(game.prices(), recipes, KatTable.of(recipes.byKind(RecipeKind.KAT_UPGRADE)),
-                book, taming, seconds);
+                new CraftAccess(PlayerProgress.NONE, book), taming, seconds);
+    }
+
+    @Test void scoreRepricesTheSamePetsWhenProgressChanges() {
+        CraftUnlockTest.withoutRecipeBook(game);
+        game.prices().bazaar("ROTTEN_FLESH", 1, .5).bazaar("EGG", 36, 20).lowestBin("ZOMBIE;0", 500);
+        var values = game.session().values();
+        var pets = new SkyblockItem[]{pet("LION", "LEGENDARY", 0), pet("BEE", "EPIC", 0)};
+        assertTrue(pets("Pets", 9, pets).toString().contains("Craft Zombie"));
+        assertEquals(100L, values.get(KatUpgrade.PLAN_COINS).orElseThrow());
+        CraftUnlockTest.category(game, "Combat");
+        assertEquals(500L, values.get(KatUpgrade.PLAN_COINS).orElseThrow());
+        warp(2);
+        assertEquals(500L, values.get(KatUpgrade.PLAN_COINS).orElseThrow());
+        game.warp("mini3", "hub", "Pear", CraftUnlockTest.OTHER).ticks(2);
+        assertTrue(values.get(KatUpgrade.PLAN_COINS).isEmpty());
+        assertTrue(pets("Pets", 9, pets).toString().contains("Craft Zombie"));
     }
 
     @Test void craftingLockNearTieAndKatSteps() {

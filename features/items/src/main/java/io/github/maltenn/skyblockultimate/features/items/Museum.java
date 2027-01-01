@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.*;
@@ -33,6 +34,7 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
     private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
 
     private ValuePublisher<String> cheapest;
+    private MenuPanels panels;
     private Prices prices;
     private CraftCosts crafts;
     private Recipes recipes;
@@ -43,6 +45,11 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
     private String title;
     private final List<MuseumRanking.Row> ranked = new ArrayList<>();
     private String openCategory;
+    private Trackers trackers;
+    private CraftAccess.Inputs inputs;
+    private MuseumRanking ranking;
+    private long version;
+    private Valuation valuation;
 
     @Override
     public void activate(FeatureContext ctx) {
@@ -62,13 +69,19 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
         }
         storage = () -> StorageStore.lookUp(ctx);
         values = ctx.service(Values.class);
+        trackers = ctx.service(Trackers.class);
+        ProgressReading.READING.join(ctx);
         settings.get(GUARD);
         ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), this));
         cheapest = ctx.own(values.publish(ValueKey.of("items.museum_cheapest", String.class)));
         MuseumReading.LISTENER.open(ctx, this);
         MuseumReading.READING.join(ctx);
+        ctx.own(values.observe(PlayerProgress.VALUE, ignored -> refresh()));
+        ctx.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> refresh()));
+        ctx.on(MenuChanged.class, ignored -> refresh());
         ctx.own(ctx.service(Tooltips.class).add(ctx.featureId(), this::tooltip));
-        ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
+        panels = ctx.service(MenuPanels.class);
+        ctx.own(panels.add(ctx.featureId(), contents ->
                 settings.get(PANEL) && contents.menu().filter(menu -> menu.title().equals(title)).isPresent()
                         ? panel : Element.EMPTY, element -> Optional.ofNullable(parts.get(element))));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (button, menu) ->
@@ -82,12 +95,17 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
     public void switched(String profile) {
         asked = profile == null ? new HashSet<>() : ASKED.of(values, profile);
         ranked.clear();
+        inputs = null;
+        ranking = null;
+        panel = Element.EMPTY;
+        parts.clear();
         cheapest.clear();
     }
 
     @Override
     public void changed() {
-        if (!ranked.isEmpty()) display();
+        ranking = null;
+        if (!ranked.isEmpty()) rank(openCategory);
     }
 
     @Override
@@ -146,7 +164,27 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
         return () -> { };
     }
 
+    private void refresh() {
+        if (ranked.isEmpty() || reading() == null) return;
+        if (stale(CraftAccess.Inputs.read(values))) {
+            rank(openCategory);
+            panels.refresh();
+        }
+    }
+
+    private boolean stale(CraftAccess.Inputs next) {
+        return ranking == null || prices.valuation() != valuation || crafts != null && version != crafts.version()
+                || !next.equals(inputs);
+    }
+
     private void rank(String category) {
+        var next = CraftAccess.Inputs.read(values);
+        if (stale(next)) {
+            inputs = next;
+            ranking = new MuseumRanking(prices, crafts, recipes, next.build(trackers));
+            valuation = prices.valuation();
+            version = crafts == null ? 0 : crafts.version();
+        }
         var museum = reading();
         var chains = museum.catalog();
         Set<String> owned = new HashSet<>();
@@ -165,7 +203,7 @@ public final class Museum implements Feature, ItemGuard.Guard, MuseumReading.Lis
         for (String id : museum.book().observed()) {
             if (!museum.missing(id)) continue;
             var entry = chains.entries.get(id);
-            if (entry != null) ranked.add(MuseumRanking.row(entry, prices, crafts, recipes, owned, bound));
+            if (entry != null) ranked.add(ranking.row(entry, owned, bound));
         }
         ranked.sort(MuseumRanking.order(settings.get(SORT), settings.get(OWNED), settings.get(RESALE)));
         openCategory = category;

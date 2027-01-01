@@ -187,6 +187,54 @@ class MuseumTest {
         assertTrue(sell(false).isEmpty(), "asked once");
     }
 
+    private List<PanelPart> coalPanel() {
+        game.menuInTwoParts(1, "Museum ➜ Weapons", List.of(
+                new SlotItem(10, "minecraft:gray_dye", null, 1, GameText.of("Sword"), List.of()),
+                new SlotItem(11, "minecraft:gray_dye", null, 1, GameText.of("Enchanted Coal"), List.of())));
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var size = panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()), 120);
+        assertTrue(size.width() <= 120);
+        var found = new LinkedHashSet<PanelPart>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(20, y).ifPresent(found::add);
+        return List.copyOf(found);
+    }
+
+    @Test void cheapestFollowsProgressAndProfileWithoutRecipeBook(@TempDir Path folder) {
+        catalog = List.of(MuseumChainsTest.item("ENCHANTED_COAL", null, null), MuseumChainsTest.item("X", null, null));
+        start(folder);
+        CraftUnlockTest.withoutRecipeBook(game);
+        var cheapest = ValueKey.of("items.museum_cheapest", String.class);
+        var values = game.session().values();
+        game.prices().name("ENCHANTED_COAL", "Enchanted Coal").bazaar("COAL", .5, .4)
+                .lowestBin("ENCHANTED_COAL", 300);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        var unread = coalPanel().getFirst();
+        assertTrue(unread.tip().orElseThrow().lore().contains("§7Check Coal III"));
+        assertTrue(values.get(cheapest).orElseThrow().startsWith("Enchanted Coal"));
+        CraftUnlockTest.mining(game);
+        assertTrue(values.get(cheapest).orElseThrow().startsWith("Sword"));
+        var bought = coalPanel().getLast();
+        assertEquals("ahs Enchanted Coal", bought.click().orElseThrow().command());
+        assertTrue(bought.tip().orElseThrow().lore().contains("§7Cheaper once unlocked: Coal III"));
+        game.warp("mini9", "garden", "Apple", CraftUnlockTest.APPLE).ticks(2);
+        assertEquals("ahs Enchanted Coal", coalPanel().getLast().click().orElseThrow().command());
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        var locked = coalPanel().getFirst();
+        assertEquals("sbu recipe Enchanted Coal", locked.click().orElseThrow().command());
+        assertTrue(locked.tip().orElseThrow().lore().contains("§7Needs Coal III"));
+        assertTrue(values.get(cheapest).isEmpty());
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.MARKET);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        profile(2);
+        assertTrue(coalPanel().getFirst().tip().orElseThrow().lore().contains("§7Check Coal III"));
+        CraftUnlockTest.mining(game, "Coal III");
+        assertFalse(coalPanel().getFirst().tip().orElseThrow().lore().toString().contains("Coal III"));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
     @Test void rowsSearchTheAuctionHouse(@TempDir Path folder) {
         start(folder);
         page(false);

@@ -18,7 +18,11 @@ class CraftUnlockTest {
     static final String OTHER = "00000000-0000-0000-0000-000000000002";
 
     static void mining(ReplayHarness game, String... names) {
-        game.accept(new Facts.MenuOpened(2, GameText.of("Mining Collections"), 54));
+        category(game, "Mining", names);
+    }
+
+    static void category(ReplayHarness game, String category, String... names) {
+        game.accept(new Facts.MenuOpened(2, GameText.of(category + " Collections"), 54));
         var slots = new ArrayList<SlotItem>();
         slots.add(new SlotItem(49, "minecraft:barrier", null, 1, GameText.of("Back"), List.of()));
         for (String name : names) {
@@ -27,6 +31,13 @@ class CraftUnlockTest {
         }
         game.accept(new Facts.MenuContents(2, slots));
         game.accept(new Facts.MenuClosed(2));
+    }
+
+    static void withoutRecipeBook(ReplayHarness game) {
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                "items.recipe_book.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2);
     }
 
     static void page(ReplayHarness game, String key, boolean locked) {
