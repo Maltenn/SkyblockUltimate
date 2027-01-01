@@ -186,7 +186,7 @@ A hundred pests are 7.4M before vinyls, rare crops and the crops you break on th
    Wheat, carrot, potato, pumpkin, melon, cocoa, wart, cactus, Brown Mushroom and the flowers lay at the NPC price or up to 7% below it after tax. Sell those to the NPC.
 3. **Kill pests at once.** From four alive you lose Fortune, and at eight no new ones come. Cooldown gear matters as much as Fortune ([garden.md](garden.md)).
 4. Kill them with your Farming Fortune gear on: it decides how much each one drops *(ours)*.
-5. Join Jacob's contests with the same crop ([jacobs-contests.md](jacobs-contests.md)).
+5. Join Jacob's contests with the same crop. A Gold place pays 1.2M to 1.7M in tickets and medals on top of the crops ([what a medal is worth](jacobs-contests.md#what-a-medal-is-worth)).
 
 ## Income beside your play
 
