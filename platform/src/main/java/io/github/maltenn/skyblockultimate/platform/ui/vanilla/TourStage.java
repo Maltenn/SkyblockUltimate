@@ -276,7 +276,7 @@ public final class TourStage {
                 }
             }
             if (smaller) {
-                out.text("Smaller here than in play", 6, h - 12, TextStyle.CAPTION, 0xFFC8CCE0, TextShadow.QUIET);
+                out.text("Smaller here than in play", 6, h - 76, TextStyle.CAPTION, 0xFFC8CCE0, TextShadow.QUIET);
             }
         } finally {
             out.end();
