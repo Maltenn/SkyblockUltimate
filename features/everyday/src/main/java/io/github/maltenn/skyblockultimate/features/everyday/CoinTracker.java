@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +50,9 @@ public final class CoinTracker implements Feature {
     static final String BOUGHT = "bought";
     public static final Setting<Boolean> PURCHASES = Setting.toggle("everyday.coin_tracker.purchases", false);
 
+    /** Before that one payout makes a wild hourly rate: 50,000 coins after 50 seconds read 3.5M/h. */
+    private static final Duration RATE_AFTER = Duration.ofMinutes(DoingNow.ENOUGH_MINUTES);
+
     private final BankMoves bank = new BankMoves();
     private final BankMoves trades = new BankMoves();
     private boolean skipNext;
@@ -69,7 +73,8 @@ public final class CoinTracker implements Feature {
         Runnable publish = () -> {
             boolean all = settings.get(PURCHASES);
             session.set(Math.round(tracker.session(NET) + (all ? 0 : tracker.session(BOUGHT))));
-            perHour.set(Math.round(tracker.perHour(NET) + (all ? 0 : tracker.perHour(BOUGHT))));
+            perHour.set(tracker.activeTime().compareTo(RATE_AFTER) < 0 ? 0
+                    : Math.round(tracker.perHour(NET) + (all ? 0 : tracker.perHour(BOUGHT))));
             total.set(Math.round(tracker.total(NET) + (all ? 0 : tracker.total(BOUGHT))));
         };
         context.own(tracker.onReset(publish));

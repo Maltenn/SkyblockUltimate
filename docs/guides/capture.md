@@ -101,6 +101,11 @@ On the PC that has them:
 | 2026-12-31 | same, the `particles` lines | A Dominus swipe is drawn with `flame` alone; a Revenant spawn with `witch`, `enchant`, `entity_effect` and one `explosion_emitter`, a miniboss with `explosion` | Calm Crimson armor hides only flames now; Calm boss spawns already had them all |
 | 2026-12-31 | same evening, 18:38 to 21:14 UTC, 451 quests | A buy order for 21.3M took the coins card from −3.2M/h to −8.9M/h; Marc read it as his slayer profit | What you buy no longer counts there, and it says "Purse/h" |
 | 2026-12-31 | same | 453 Revenant Viscera crafted from the sacks (173, 173 and 107 at once) counted as drops, about 16.6M in "Combat … /h" | A craft with several ingredients is recognized in the sack message |
+| 2026-12-31 | the rest of that evening, 19:24 to 21:17 UTC, 288 slayer quests | The activity card came back for 10 s every minute while the player stood still: its minutes counted as news | Only coins wake it |
+| 2026-12-31 | same | The boss alert comes 48 ms after the sidebar says "Slay the boss!", 0.85 s before the chat line | Nothing to do |
+| 2026-12-31 | same | The kill card waits for "SLAYER QUEST COMPLETE!", 0.95 s after "Boss slain!" in the sidebar | Left alone: quest times end at the chat line, and an earlier end would beat every old best by a second |
+| 2027-01-01 | 3 silent captures, 25 minutes, alpha 52: menus | The purse card said "Purse/h 3.5M" for 50,000 coins after 50 s | An hourly rate after 10 minutes, as on the activity card |
+| 2027-01-01 | 2026-12-31 played again through today's code | Purse gain +2.2M, the old card said −19.6M: the 21.3M order and the bank are left out. "Kills not counting" 0 times (was 3) | Yesterday's fixes hold |
 
 ## For developers
 
