@@ -1,11 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.item.CraftUnlocks;
 import io.github.maltenn.skyblockultimate.api.item.ForgeTime;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -33,8 +35,8 @@ import java.util.regex.Pattern;
 record ForgeAdvice(List<Job> best, Job longRun, long idle) {
     /** @param need the Heart of the Mountain tier it asks for while the player's own is not known, else 0
      *  @param auction whether it sells at the Auction House, where the price is an offer and not a sale */
-    record Job(String name, double profit, long seconds, long need, boolean auction) {
-        Job(String name, double profit, long seconds, long need) { this(name, profit, seconds, need, false); }
+    record Job(String name, double profit, long seconds, long need, boolean auction, String collection) {
+        Job(String name, double profit, long seconds, long need) { this(name, profit, seconds, need, false, ""); }
 
         /** @param wait seconds the finished job lies in its slot */
         double hourly(long wait) { return profit * 3600 / (seconds + wait); }
@@ -77,6 +79,11 @@ record ForgeAdvice(List<Job> best, Job longRun, long idle) {
         return of(recipes, prices, new SaleFees(true, 1 - kept, 0), tier, speed, 0, List.of());
     }
 
+    static ForgeAdvice of(Collection<Recipe> recipes, Prices prices, SaleFees fees, OptionalLong tier, double speed, long wait,
+                          Collection<String> running) {
+        return of(recipes, prices, fees, tier, speed, wait, running, PlayerProgress.NONE);
+    }
+
     /**
      * @param fees what the player's sales cost
      * @param tier the player's Heart of the Mountain tier, empty while unknown
@@ -85,7 +92,7 @@ record ForgeAdvice(List<Job> best, Job longRun, long idle) {
      * @param running names of what is in the Forge now, finished or not
      */
     static ForgeAdvice of(Collection<Recipe> recipes, Prices prices, SaleFees fees, OptionalLong tier, double speed, long wait,
-                          Collection<String> running) {
+                          Collection<String> running, PlayerProgress progress) {
         record Found(Job job, String output) {}
         List<Found> found = new ArrayList<>();
         boolean npc = prices.valuation() == Valuation.NPC;
@@ -95,6 +102,14 @@ record ForgeAdvice(List<Job> best, Job longRun, long idle) {
             long need = recipe.requirement().map(ForgeAdvice::tier).orElse(0L);
             if (tier.isPresent() && need > tier.getAsLong()) continue;
             String id = recipe.outputs().getFirst().key();
+            String collection = "";
+            var unlock = CraftUnlocks.collection(id);
+            if (unlock.isPresent()) {
+                var required = unlock.get();
+                var now = progress.collection(required.collection(), required.category());
+                if (now.isEmpty()) collection = required.text();
+                else if (!required.met(now.get())) continue;
+            }
             boolean auction = !npc && prices.bazaarSell(id).isEmpty();
             if (auction && !AUCTIONS.containsKey(id)) continue;
             var profit = profit(recipe, prices, fees, auction);
@@ -102,7 +117,7 @@ record ForgeAdvice(List<Job> best, Job longRun, long idle) {
             String name = prices.nameForId(id).orElseGet(() -> MiningTab.titleCase(id.replace('_', ' ')));
             if (auction && running.stream().filter(name::equalsIgnoreCase).count() >= AUCTIONS.get(id)) continue;
             found.add(new Found(new Job(name, profit.getAsDouble(), ForgeTime.seconds(time, speed),
-                    tier.isPresent() ? 0 : need, auction), id));
+                    tier.isPresent() ? 0 : need, auction, collection), id));
         }
         // The books are unpacked one by one, so only the leading jobs ask for theirs.
         found.sort(Comparator.comparingDouble((Found f) -> f.job.hourly(wait)).reversed());

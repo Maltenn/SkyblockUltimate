@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.CraftUnlocks.Unlock;
 import io.github.maltenn.skyblockultimate.api.item.ItemNeed;
 import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
@@ -25,12 +26,11 @@ record AccessoryNeed(String text, State state, String progress, double share) {
             "enderman", "Enderman", "blaze", "Blaze", "vampire", "Vampire");
 
     /** @param collection name, category page, tier and amount */
-    static AccessoryNeed collection(AccessoryChains.Unlock need, PlayerProgress progress) {
-        String text = need.collection() + " " + CollectionProgress.roman(need.tier());
+    static AccessoryNeed collection(Unlock need, PlayerProgress progress) {
+        String text = need.text();
         var now = progress.collection(need.collection(), need.category());
         if (now.isEmpty()) return new AccessoryNeed(text, State.UNKNOWN, "Open " + need.category() + " Collections", -1);
-        // The menu's tier decides: a co-op's rounded amounts can be a little short of a tier it already has.
-        if (now.get().tier() >= need.tier() || now.get().amount() >= need.amount()) return new AccessoryNeed(text, State.MET, "", 1);
+        if (need.met(now.get())) return new AccessoryNeed(text, State.MET, "", 1);
         return new AccessoryNeed(text, State.MISSING, Format.shortNumber(now.get().amount()) + " of " + Format.shortNumber(need.amount()),
                 Math.clamp((double) now.get().amount() / need.amount(), 0, 1));
     }

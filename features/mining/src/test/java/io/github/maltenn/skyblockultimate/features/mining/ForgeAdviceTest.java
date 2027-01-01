@@ -15,9 +15,11 @@ import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -25,8 +27,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -219,6 +223,88 @@ class ForgeAdviceTest {
         }
         assertEquals(Optional.of("Refined Titanium"), values.get(Forge.BEST));
         assertEquals(List.of(), game.errors());
+    }
+
+    private ForgeAdvice withProgress(PlayerProgress progress, Recipe... recipes) {
+        return ForgeAdvice.of(List.of(recipes), prices, new SaleFees(true, 0.1, 0), OptionalLong.of(7),
+                1, 0, List.of(), progress);
+    }
+
+    @Test
+    void bothRankingsSkipLockedJobsBeforeChoosingTheLeaders() {
+        prices.bazaar("ORE", 1, 1);
+        var plate = job("TUNGSTEN_PLATE", 3, 0, "Needs HotM 7", "ORE", 1);
+        var key = job("UMBER_KEY", 1, 0, null, "ORE", 1);
+        var husk = job("FRIGID_HUSK", 1, 0, null, "ORE", 1);
+        var bar = job("BAR", 1, 0, null, "ORE", 1);
+        product("TUNGSTEN_PLATE", 10_000, 9000);
+        product("UMBER_KEY", 5000, 9000);
+        product("FRIGID_HUSK", 4000, 9000);
+        product("BAR", 100, 9000);
+        var low = new PlayerProgress(Map.of("Tungsten", new PlayerProgress.Collection(5, 49_999)), Set.of("Mining"), Map.of());
+        assertEquals(ForgeAdvice.NONE, withProgress(low, plate, key, husk));
+        var advice = withProgress(low, plate, key, husk, bar);
+        assertEquals(List.of("Bar"), names(advice));
+        assertEquals(advice.best().getFirst(), advice.longRun());
+        assertEquals("", advice.longRun().collection());
+        var unread = withProgress(PlayerProgress.NONE, plate).longRun();
+        assertEquals("Tungsten VI", unread.collection());
+        assertEquals(0, unread.need());
+        for (var reached : List.of(new PlayerProgress.Collection(6, 49_999), new PlayerProgress.Collection(7, 100_000),
+                new PlayerProgress.Collection(5, 50_000))) {
+            var progress = new PlayerProgress(Map.of("Tungsten", reached), Set.of(), Map.of());
+            var allowed = withProgress(progress, plate, bar);
+            assertEquals(List.of("Tungsten Plate", "Bar"), names(allowed));
+            assertEquals("", allowed.longRun().collection());
+        }
+    }
+
+    @Test
+    void miningAloneFollowsTheOpenSlotAcrossCollectionReadsAndProfiles(@TempDir Path folder) throws InterruptedException {
+        var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        Values values = game.kernel().services().get(Values.class);
+        for (int i = 0; i < 2000 && game.kernel().services().get(Recipes.class).size() == 0; i++) {
+            game.ticks(1);
+            Thread.sleep(5);
+        }
+        game.prices().bazaar("GLACITE_AMALGAMATION", 1, 1).bazaar("REFINED_TUNGSTEN", 1, 1)
+                .bazaar("TUNGSTEN_PLATE", 2e6, 1e6)
+                .bazaarBook("TUNGSTEN_PLATE", new BazaarBook(List.of(), List.of(), 9000, 10, Instant.EPOCH));
+        game.warp("mini1A", MiningTab.DWARVEN_MINES, "Apple", ID);
+        tab(game, "1) EMPTY");
+        values.publish(HudWidget.EXPANDED).set(true);
+        String card = MiningTest.plain(Forge.content(values));
+        assertTrue(card.contains("Next: Tungsten Plate"), card);
+        assertEquals(2, card.split("HotM 7, Tungsten VI", -1).length - 1, card);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Mining Collections"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(tungsten("Tungsten V"))));
+        assertTrue(values.get(Forge.JOBS).isEmpty());
+        assertTrue(values.get(Forge.BEST).isEmpty());
+        assertTrue(values.get(Forge.BEST_HOUR).isEmpty());
+        assertEquals(5, values.get(PlayerProgress.VALUE).orElseThrow().collections().get("Tungsten").tier());
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Mining Collections"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(tungsten("Tungsten VI"))));
+        assertEquals(List.of(), game.errors());
+        assertEquals(6, values.get(PlayerProgress.VALUE).orElseThrow().collections().get("Tungsten").tier());
+        game.accept(new Facts.MenuClosed(2));
+        assertEquals(Optional.of("Tungsten Plate"), values.get(Forge.BEST));
+        var jobs = values.get(Forge.JOBS).orElseThrow();
+        assertEquals(jobs.best().getFirst().hourly(jobs.idle()), values.get(Forge.BEST_HOUR).orElseThrow());
+        game.warp("mini2B", "hub", "Apple", ID);
+        assertEquals(Optional.of("Tungsten Plate"), values.get(Forge.BEST));
+        assertFalse(MiningTest.plain(Forge.content(values)).contains("Tungsten VI"));
+        game.warp("mini3C", MiningTab.DWARVEN_MINES, "Pear", "00000000-0000-0000-0000-000000000002");
+        assertTrue(values.get(Forge.JOBS).isEmpty());
+        assertTrue(values.get(Forge.BEST).isEmpty());
+        assertTrue(values.get(Forge.BEST_HOUR).isEmpty());
+        tab(game, "1) EMPTY");
+        assertTrue(MiningTest.plain(Forge.content(values)).contains("HotM 7, Tungsten VI"));
+        assertEquals(List.of(), game.errors());
+    }
+
+    private static SlotItem tungsten(String name) {
+        return new SlotItem(11, "minecraft:stone", "TUNGSTEN", 1, GameText.of(name), List.of());
     }
 
     private static void tab(ReplayHarness game, String... rows) {

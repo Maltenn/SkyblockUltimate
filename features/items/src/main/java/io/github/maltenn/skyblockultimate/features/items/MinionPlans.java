@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.CraftUnlocks.Unlock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
@@ -167,7 +168,7 @@ final class MinionPlans {
         var unlock = MinionFacts.unlock(minion.id()).orElse(null);
         if (unlock == null) return null;
         if (!unlock.slayer()) {
-            return AccessoryNeed.collection(new AccessoryChains.Unlock(unlock.name(), unlock.category(), unlock.tier(), unlock.amount()), progress);
+            return AccessoryNeed.collection(new Unlock(unlock.name(), unlock.category(), unlock.tier(), unlock.amount()), progress);
         }
         return AccessoryNeed.use(new io.github.maltenn.skyblockultimate.api.item.ItemNeed("SLAYER", unlock.name(), unlock.tier()),
                 progress, java.util.OptionalLong.empty());
