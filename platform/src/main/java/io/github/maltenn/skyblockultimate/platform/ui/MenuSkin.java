@@ -113,7 +113,7 @@ public final class MenuSkin {
 
     private static Mode modeOf(Screen screen) {
         if (screen instanceof AbstractContainerScreen<?>) {
-            return ContainerStyle.tints() ? Mode.CONTAINER : Mode.NONE;
+            return ContainerStyle.tints(screen) ? Mode.CONTAINER : Mode.NONE;
         }
         if (!VanillaSkin.knows(screen) || !VanillaSkin.enabled(screen)) {
             return Mode.NONE;

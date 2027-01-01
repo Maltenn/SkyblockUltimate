@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
+import io.github.maltenn.skyblockultimate.platform.menu.SkyblockMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ServerArt;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -311,9 +312,10 @@ public final class ContainerStyle {
     }
 
     /** Whether the windows the game draws itself (furnace, anvil and the like) take our colours now. */
-    static boolean tints() {
+    static boolean tints(Screen screen) {
         ContainerStyle style = instance;
         return style != null && !style.failed && style.enabled()
+                && !SkyblockMenus.theirs(screen) && !ServerArt.in(screen.getTitle())
                 && style.kernel.settings().get(Appearance.SURFACE_CONTAINERS);
     }
 
@@ -434,6 +436,9 @@ public final class ContainerStyle {
     private boolean drawBackground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
         boolean chest = screen instanceof ContainerScreen;
         if (!(chest || screen instanceof InventoryScreen) || !(screen instanceof Frame frame) || !enabled()) {
+            return false;
+        }
+        if (!forcedSkyblock && SkyblockMenus.theirs(screen)) {
             return false;
         }
         widgets.clear();
