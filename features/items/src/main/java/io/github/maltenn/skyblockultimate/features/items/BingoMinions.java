@@ -6,7 +6,10 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.*;
@@ -41,7 +44,9 @@ public final class BingoMinions implements Feature {
     private long catalogue;
 
     @Override public void activate(FeatureContext context) {
+        ProgressReading.READING.join(context);
         values = context.service(Values.class);
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> dirty = true));
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         recipes = context.service(Recipes.class);
@@ -64,6 +69,8 @@ public final class BingoMinions implements Feature {
         }));
         // The total stands on every page, so the pages after the first do not change the number above.
         context.on(MenuChanged.class, event -> {
+            if (event.contentsArrived() && event.menu().filter(m -> SupercraftReading.matches(m,
+                    TextPattern::compiled)).isPresent()) dirty = true;
             if (event.menu().filter(menu -> menu.type().equals("crafted_minions")).isEmpty()) return;
             crafted = null;
             dirty = true;
@@ -97,6 +104,7 @@ public final class BingoMinions implements Feature {
         if (crafted == null) crafted = new MinionBook(trackers.tracker(Id.of("items.minion_helper"))).crafted();
         var stock = MinionStock.of(prices, settings.get(SACKS) ? values.get(SackStock.STOCK).orElse(null) : null,
                 match -> inventory.slots().values().stream().anyMatch(match));
+        var access = new CraftAccess(values, trackers, crafted, stock);
         var found = new ArrayList<MinionUpgrades.Upgrade>();
         var upgrades = new MinionUpgrades(recipes, prices, "insta_buy", stock);
         boolean seen = false;
@@ -108,8 +116,12 @@ public final class BingoMinions implements Feature {
                 seen |= had.add(minion.key(tier));
             }
             int tier = carried + 1;
-            if (tier > minion.tiers() || carried == 0 && LOCKED.contains(minion.id()) || known(minion, tier)) continue;
+            if (tier > minion.tiers() || known(minion, tier)) continue;
             if (!started(minion, tier, stock)) continue;
+            String key = minion.key(tier);
+            if (access.locked(key)) continue;
+            if (carried == 0 && LOCKED.contains(minion.id()) && !access.proven(key)
+                    && (access.needs(key).isEmpty() || AccessoryNeed.worst(access.needs(key)) != AccessoryNeed.State.MET)) continue;
             upgrades.upgrade(minion.name(), tier).filter(u -> u.ready() && u.where().isEmpty()).ifPresent(found::add);
         }
         if (seen) tracker.setLabel(HAD, String.join(",", new TreeSet<>(had)));
@@ -121,7 +133,9 @@ public final class BingoMinions implements Feature {
         // A new tier of a minion in the hand costs no slot, and names keep the order still.
         found.sort(Comparator.comparingInt((MinionUpgrades.Upgrade u) -> -u.tier()).thenComparing(MinionUpgrades.Upgrade::minion));
         var first = found.getFirst();
-        next.set(first.minion() + " " + Format.roman(first.tier()) + (found.size() > 1 ? " +" + (found.size() - 1) : ""));
+        String check = access.check(CraftAccess.key(first.minion(), first.tier()));
+        next.set(first.minion() + " " + Format.roman(first.tier())
+                + (check.isEmpty() ? "" : " (" + check + ")") + (found.size() > 1 ? " +" + (found.size() - 1) : ""));
         count.set((long) found.size());
     }
 

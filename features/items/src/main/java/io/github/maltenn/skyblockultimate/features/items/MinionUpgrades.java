@@ -61,11 +61,17 @@ final class MinionUpgrades {
     private final Map<String, Double> units = new HashMap<>();
     private final Map<String, Optional<Upgrade>> known = new HashMap<>();
 
+    private final CraftAccess access;
     private Map<String, Integer> lastNext;
     private int lastCrafts;
     private Path lastPath;
 
     MinionUpgrades(Recipes recipes, Prices prices, String source, MinionStock stock) {
+        this(recipes, prices, source, stock, null);
+    }
+
+    MinionUpgrades(Recipes recipes, Prices prices, String source, MinionStock stock, CraftAccess access) {
+        this.access = access;
         this.recipes = recipes;
         this.prices = prices;
         this.source = source;
@@ -164,6 +170,7 @@ final class MinionUpgrades {
     private Optional<Upgrade> plan(String name, int tier, MinionStock pool) {
         var minion = MinionTable.find(name).orElse(null);
         if (minion == null || tier > minion.tiers()) return Optional.empty();
+        if (access != null && access.locked(minion.key(tier))) return Optional.empty();
         String below = minion.key(tier - 1);
         Upgrade best = null;
         MinionStock spent = null;

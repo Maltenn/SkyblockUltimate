@@ -246,6 +246,46 @@ class RecipeBookModelTest {
         assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@profit @forge bla").contains("@profit @forge Blade"));
     }
 
+    @Test void progressFollowsTheOpenListAndItsPartsAcrossProfiles() {
+        game.warp("mini1", "hub", "Apple", CraftUnlockTest.APPLE);
+        var more = new RecipeRegistry(Runnable::run);
+        var gem = new RecipeStack("GEM", 1, 0);
+        more.load(() -> List.of(row("COAL_GENERATOR_1", RecipeKind.CRAFTING, 0, gem),
+                row("SVEN_GENERATOR_1", RecipeKind.CRAFTING, 0, gem),
+                row("BLADE", RecipeKind.CRAFTING, 0, new RecipeStack("COAL_GENERATOR_1", 1, 0))));
+        details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
+                match -> false, game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class));
+        sacks(1);
+        var request = RecipeBookCommand.run("@now");
+        var index = RecipeBookSearch.index(more, game.prices());
+        menu = new RecipeBookModel(index, request, index.find(request), details, settings,
+                game.services().waypoints(), viewed::add, () -> {}, () -> {}, () -> Instant.EPOCH, () -> {});
+        assertEquals(2, listed());
+        CraftUnlockTest.mining(game);
+        menu.tick();
+        assertEquals(1, listed());
+        assertTrue(RecipeBookNow.list(List.of("BLADE"), details, RecipeBookNow.Sort.NAME, RecipeBookNow.Reach.PARTS).isEmpty());
+        CraftUnlockTest.page(game, "COAL_GENERATOR_1", false);
+        assertTrue(RecipeBookNow.list(List.of("BLADE"), details, RecipeBookNow.Sort.NAME, RecipeBookNow.Reach.PARTS).containsKey("BLADE"));
+        CraftUnlockTest.page(game, "COAL_GENERATOR_1", true);
+        CraftUnlockTest.wolf(game, 3);
+        menu.tick();
+        assertEquals("Nothing to craft now", slot(22).name());
+        CraftUnlockTest.page(game, "OTHER", false);
+        CraftUnlockTest.wolf(game, 4);
+        CraftUnlockTest.mining(game, "Coal I");
+        menu.tick();
+        assertEquals(2, listed());
+        assertTrue(RecipeBookNow.list(List.of("BLADE"), details, RecipeBookNow.Sort.NAME, RecipeBookNow.Reach.PARTS).containsKey("BLADE"));
+        game.warp("mini2", "hub", "Pear", CraftUnlockTest.OTHER);
+        CraftUnlockTest.mining(game, "Coal");
+        menu.tick();
+        assertEquals(1, listed());
+        game.warp("mini3", "hub", "Apple", CraftUnlockTest.APPLE);
+        menu.tick();
+        assertEquals(2, listed());
+    }
+
     @Test void aNewMinionTierGoesFirstAndALockedRecipeIsLeftOut() {
         var trackers = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
@@ -257,6 +297,9 @@ class RecipeBookModelTest {
                 row("ACACIA_GENERATOR_1", RecipeKind.CRAFTING, 0, gem), row("ACACIA_GENERATOR_2", RecipeKind.CRAFTING, 0, gem)));
         details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
                 match -> false, trackers);
+        game.accept(new Facts.MenuOpened(3, io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Foraging Collections"), 54));
+        game.accept(new Facts.MenuContents(3, List.of(new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(
+                49, "minecraft:barrier", null, 1, io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Back"), List.of()))));
         var minions = new MinionBook(trackers.tracker(Id.of("items.minion_helper")));
         minions.merge(new CraftedMinions.Page(1, 1, Map.of(10, new CraftedMinions.Icon("Acacia Minion",
                 new TreeSet<>(Set.of(1)), new TreeSet<>(Set.of(1, 2, 3))))));

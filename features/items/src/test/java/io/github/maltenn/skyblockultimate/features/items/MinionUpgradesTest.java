@@ -187,13 +187,14 @@ class MinionUpgradesTest {
         var market = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
         assertTrue(market.coins().isPresent());
         var bought = market.buy().entrySet().iterator().next();
-        String card = MinionCards.hover(icon, Optional.of(market), 0, id -> id, true).toString();
+        var access = new CraftAccess(io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress.NONE);
+        String card = MinionCards.hover(icon, Optional.of(market), 0, id -> id, true, access).toString();
         assertTrue(card.contains(Ui.row("Buy", bought.getKey() + " ×" + bought.getValue()).toString()), card);
         prices.valuation(Valuation.NPC);
         var own = upgrades().upgrade("Diamond Minion", 2).orElseThrow();
         assertTrue(own.coins().isEmpty());
         var missing = own.buy().entrySet().iterator().next();
-        card = MinionCards.hover(icon, Optional.of(own), 0, id -> id, true).toString();
+        card = MinionCards.hover(icon, Optional.of(own), 0, id -> id, true, access).toString();
         assertTrue(card.contains(Ui.row("Needs", missing.getKey() + " ×" + missing.getValue()).toString()), card);
         assertFalse(card.contains(Ui.row("Buy", missing.getKey() + " ×" + missing.getValue()).toString()), card);
     }

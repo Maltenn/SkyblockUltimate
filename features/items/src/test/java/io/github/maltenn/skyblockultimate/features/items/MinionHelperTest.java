@@ -188,6 +188,65 @@ class MinionHelperTest {
     }
 
     @Test
+    void lockedTiersLeaveTheRankingAndSlotTotalAndShowProgressOnHover() {
+        game.kernel().settings().set(Setting.toggle("items.recipe_book.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(2); // SharedReading hands over on the following tick.
+        game.prices().bazaar("COAL", 1, 1).bazaar("WOOD_PICKAXE", 1, 1);
+        game.kernel().settings().set(ROWS, 1L);
+        var head = icon(4, "Crafted Minions", "Crafted minions: 4/798");
+        var coal = icon(7, "Coal Minion", "✖ Tier I");
+        var snow = icon(8, "Snow Minion", "✔ Tier I", "✖ Tier II");
+        String title = "(1/1) Crafted Minions";
+        var menu = open(title, head, coal, snow);
+        assertTrue(draw(menu, 7).contains("Check Coal I"), draw(menu, 7));
+        assertTrue(draw(menu, -1).contains("Coal Minion I"), draw(menu, -1));
+        open("Mining Collections", icon(10, "Coal", "Progress to Coal I: 50%", "25/50"));
+        menu = open(title, head, coal, snow);
+        var panel = draw(menu, -1);
+        assertTrue(panel.contains("Snow Minion II") && panel.contains("1 recipe locked"), panel);
+        assertEquals(320, values.get(SLOT_COST).orElseThrow());
+        assertTrue(draw(menu, 7).contains("25 of 50"), draw(menu, 7));
+        assertTrue(game.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()), 120).width() <= 120);
+        CraftUnlockTest.mining(game, "Coal I");
+        menu = open(title, head, coal, snow);
+        assertFalse(draw(menu, -1).contains("locked"));
+        assertTrue(values.get(SLOT_COST).orElseThrow() < 320);
+        profile(2);
+        CraftUnlockTest.mining(game);
+        menu = open(title, head, coal);
+        assertTrue(values.get(SLOT_COST).isEmpty());
+        assertTrue(draw(menu, 7).contains("0 of 50"));
+        menu = open(title, head, icon(7, "Coal Minion", "✖ Tier I", "✔ Tier II"));
+        assertTrue(draw(menu, -1).contains("Coal Minion I"));
+    }
+
+    @Test
+    void aBoughtMinionOpensNothingAndAnOpenPageDoes() {
+        CraftUnlockTest.mining(game);
+        CraftUnlockTest.carry(game, "COAL_GENERATOR_5");
+        var coal = icon(7, "Coal Minion", "✖ Tier I");
+        String title = "(1/1) Crafted Minions";
+        assertTrue(draw(open(title, coal), 7).contains("locked"));
+        CraftUnlockTest.page(game, "COAL_GENERATOR_1", false);
+        game.accept(new Facts.MenuClosed(1));
+        assertFalse(draw(open(title, coal), 7).contains("locked"));
+    }
+
+    @Test
+    void slayerLevelChangesWhileThePanelIsOpen() {
+        var menu = open("(1/1) Crafted Minions", icon(7, "Sven Minion", "✖ Tier I"));
+        assertTrue(draw(menu, 7).contains("Check Wolf Slayer 4"), draw(menu, 7));
+        CraftUnlockTest.wolf(game, 3);
+        assertTrue(draw(menu, -1).contains("1 recipe locked"));
+        assertTrue(draw(menu, 7).contains("You have 3"));
+        CraftUnlockTest.wolf(game, 4);
+        assertFalse(draw(menu, -1).contains("locked"));
+        assertFalse(draw(menu, 7).contains("Wolf Slayer"));
+    }
+
+    @Test
     void theMenusOwnTotalCountsFromTheFirstPage() {
         var menu = open("(1/3) Crafted Minions", icon(4, "Crafted Minions", "Crafted minions: 668/798"),
                 icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));

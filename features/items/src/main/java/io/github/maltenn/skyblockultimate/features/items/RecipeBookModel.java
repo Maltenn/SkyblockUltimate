@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import java.util.*;
@@ -50,6 +52,9 @@ final class RecipeBookModel implements ClientMenus.Model {
     /** What {@link #now} was made for. */
     private RecipeBookCommand listed;
     private ForgeTime listedTime;
+    private PlayerProgress progress;
+    private String profile, mode;
+
     private List<String> listedKeys;
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
     /** Whether "Can craft now" also lists what needs parts made first. Only a view: it crafts and sends nothing. */
@@ -113,6 +118,17 @@ final class RecipeBookModel implements ClientMenus.Model {
         }
     }
 
+    private boolean accessChanged() {
+        var values = details.values();
+        return progress != values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE)
+                || !Objects.equals(profile, values.get(SkyblockValues.PROFILE_ID).orElse(null))
+                || !Objects.equals(mode, values.get(SkyblockValues.PROFILE_MODE).orElse(null));
+    }
+
+    @Override public void tick() {
+        if (page.key == null && page.request.now() && accessChanged()) render();
+    }
+
     @Override public int rows() { return 6; }
     @Override public String title() { return page.key == null ? "Recipe book"
             : RecipeBookSearch.mob(page.key).isPresent() ? "Mob drops" : page.sources ? "Sources" : "Recipe details"; }
@@ -145,6 +161,9 @@ final class RecipeBookModel implements ClientMenus.Model {
 
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
     private List<String> craftable(RecipeBookCommand request, ForgeTime time) {
+        progress = details.values().get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE);
+        profile = details.values().get(SkyblockValues.PROFILE_ID).orElse(null);
+        mode = details.values().get(SkyblockValues.PROFILE_MODE).orElse(null);
         listedTime = time;
         listed = request;
         // With margins of a few percent, prices of an hour ago say nothing about what pays now.
@@ -162,7 +181,7 @@ final class RecipeBookModel implements ClientMenus.Model {
     /** A list of what can be crafted now may have been made again since, with other rows. */
     private void relist() {
         var time = ForgeTime.of(details.values());
-        if (time.equals(listedTime) && page.request.equals(listed) && page.keys == listedKeys) return;
+        if (time.equals(listedTime) && page.request.equals(listed) && page.keys == listedKeys && (!page.request.now() || !accessChanged())) return;
         var keys = craftable(page.request, time);
         page = new Page(page.request, keys, null, Math.min(page.number, Math.max(0, (keys.size() - 1) / PAGE)), false);
     }

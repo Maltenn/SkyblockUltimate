@@ -3639,7 +3639,10 @@ Hold Shift to see what to buy (**Buy**; **Needs** while the upgrade has no price
   share of materials you hold.
 
 **Slot cost** is the cheapest set of crafts up to your next minion slot, using each held item once.
-It appears once every page has been read, because the count is too low before that.
+It appears after every page has been read and enough priced crafts remain to reach the slot.
+Both the ranking and the total skip recipes this profile is known to lack. The panel counts them once.
+Hover a minion to see the required collection or Slayer level and your progress. An unread requirement
+stays beside the suggestion. Crafting any tier proves access to that minion on this profile. Carrying one does not, since it can be bought.
 The panel ranks upgrades across pages, with unpriced entries last. A **+** on the
 unique count means some pages have yet to be seen this session. Previously seen ticks still
 count. The [slot ladder](game/economy-minions.md) covers crafts alone, from five slots at zero
@@ -3813,8 +3816,10 @@ recipe asks for. The [Bingo card](everyday.md#bingo-card-everydaybingo) shows th
 Minion II +1”; there is no card, title or sound of its own. Values: `items.bingo_minion`, `items.bingo_minion_crafts`.
 
 Known tiers are the ones in the Crafted Minions menu (read by the Minion helper) and every one you carried since. A
-minion placed before either was seen can be named once more. First tiers from slayers and the Inferno Minion are left out.
-Whether a collection has unlocked the recipe is not read, so an early suggestion can still be locked.
+minion placed before either was seen can be named once more. Known missing collections and Slayer levels rule out a suggestion.
+An unread collection appears in parentheses. For special first tiers such as Sven, the helper waits for
+proof from a recipe page or a known requirement you meet (Wolf Slayer 4 for Sven). With no entry for
+that first tier, a Slayer level alone cannot open it.
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
@@ -5632,8 +5637,11 @@ verify unlocks, open Forge slots or stale sack counts. Reopen the page to refres
 **Can craft now.** The button on the list page, or `/sbu recipe @now`, shows every crafting recipe your inventory and
 sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
 by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
-`@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
-may still be locked. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
+`@now minion`. The list skips recipes and intermediate crafts that need a collection tier or Slayer level
+you lack. Materials already on hand still count. Open a collection category to check it. An absent collection
+on a fully read page counts as unstarted. Unread categories and levels leave recipes in the list.
+A remembered open recipe page or any tier of a minion you crafted outweighs the table (on Bingo, where nobody trades, also one you carried).
+A page that said "Recipe not unlocked!" keeps an unproven recipe out. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
 Iron"). Profit then compares with selling the materials that really go in. One more click, **With the Forge too**, also lists what
 the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts

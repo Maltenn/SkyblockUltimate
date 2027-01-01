@@ -25,6 +25,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -98,6 +100,8 @@ public final class MinionHelper implements Feature {
     private Settings settings;
     private Values values;
     private Tracker tracker;
+    private Trackers trackers;
+    private CraftAccess access;
     private InstantSource clock;
     private Triggers triggers;
     private Alerts alerts;
@@ -133,7 +137,9 @@ public final class MinionHelper implements Feature {
         owner = context.featureId();
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        tracker = context.service(Trackers.class).tracker(owner);
+        ProgressReading.READING.join(context);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(owner);
         clock = context.service(InstantSource.class);
         new OpenedMinions(context, this::home);
         triggers = context.service(Triggers.class);
@@ -171,6 +177,12 @@ public final class MinionHelper implements Feature {
         for (Setting<?> s : List.of(PRICE, SACKS)) {
             context.own(settings.onChange(s, ignored -> reprice()));
         }
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> {
+            if (page != null) reprice();
+        }));
+        context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> {
+            if (page != null) reprice();
+        }));
         context.own(values.observe(SackStock.STOCK, ignored -> {
             if (menu != null) reprice();
         }));
@@ -193,6 +205,7 @@ public final class MinionHelper implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent() && book != null && book.pending()) {
                 book = book.attach(tracker);
+                upgrades = null;
                 told = TOLD.of(values, id.get());
                 update(status);
                 progress();
@@ -262,7 +275,11 @@ public final class MinionHelper implements Feature {
         requirement = null;
         if (menu != null && menu.type().equals("crafted_minions")) {
             page = CraftedMinions.read(menu);
+            var before = book.crafted().icons();
             book.merge(page);
+            // A changed icon only affects access when it first proves a family was crafted.
+            if (upgrades != null && page.icons().values().stream().anyMatch(icon -> icon.highest() > 0
+                    && (!before.containsKey(icon.name()) || before.get(icon.name()).highest() == 0))) upgrades = null;
             progress();
         } else if (menu != null && menu.type().equals("minion")) {
             reading = MinionMenuReading.read(menu).orElse(null);
@@ -318,7 +335,8 @@ public final class MinionHelper implements Feature {
             // The minion's own menu already leaves out what is in the inventory.
             var stock = MinionStock.of(prices, settings.get(SACKS) ? values.get(SackStock.STOCK).orElse(null) : null,
                     reading == null ? inventory : null);
-            upgrades = new MinionUpgrades(recipes, prices, settings.get(PRICE), stock);
+            access = page == null ? null : new CraftAccess(values, trackers, book.crafted(), stock);
+            upgrades = new MinionUpgrades(recipes, prices, settings.get(PRICE), stock, access);
         }
         return upgrades;
     }
@@ -348,15 +366,18 @@ public final class MinionHelper implements Feature {
         }
         var data = crafted();
         var next = MinionCards.open(data);
-        var slot = data.nextSlot().map(s -> upgrades().path(next, s.remaining()));
+        var plans = upgrades();
+        int total = next.size();
+        next.entrySet().removeIf(e -> access.locked(CraftAccess.key(e.getKey(), e.getValue())));
+        var slot = data.nextSlot().map(s -> plans.path(next, s.remaining()));
         if (data.complete() && slot.filter(MinionUpgrades.Path::complete).isPresent()) slotCost.set(slot.get().coins());
         else slotCost.clear();
         if (settings.get(CHEAPEST)) {
             var all = new ArrayList<MinionUpgrades.Upgrade>();
-            next.forEach((name, tier) -> upgrades().upgrade(name, tier).ifPresent(all::add));
+            next.forEach((name, tier) -> plans.upgrade(name, tier).ifPresent(all::add));
             int rows = settings.get(ROWS).intValue();
             show(MinionCards.overview(data, all.stream().sorted(MinionUpgrades.CHEAPEST).limit(rows).toList(),
-                    slot, next.size() - all.size()));
+                    slot, next.size() - all.size(), total - next.size(), access));
         }
         hover = panels.addHover(owner, (view, item, shift) -> {
             if (!view.equals(menu) || !matches(item)) return Element.EMPTY;
@@ -368,7 +389,7 @@ public final class MinionHelper implements Feature {
         var icon = book.crafted().icons().getOrDefault(item.name(), page.icons().get(item.slot()));
         int tier = icon.next().orElse(0);
         return MinionCards.hover(icon, tier == 0 ? Optional.empty() : upgrades().upgrade(icon.name(), tier),
-                values.get(SkyblockValues.PURSE).orElse(Long.MAX_VALUE), names, details);
+                values.get(SkyblockValues.PURSE).orElse(Long.MAX_VALUE), names, details, access);
     }
 
     private void show(Element element) {
