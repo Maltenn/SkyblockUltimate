@@ -1,0 +1,149 @@
+# What the recording guide asks for (/sbu guide), one step per line, easy ones first:
+# kind <tab> area <tab> what to do <tab> more about it <tab> pattern keys that tick it off
+# kind: step; maybe (luck, an event, another profile, or it costs something); never (no recording can tick the key).
+# "what to do" has at most 40 characters, so that the panel shows it whole. A new pattern needs a line here (RecordingHintsTest in bench).
+step	Magma Boss	Fight the Magma Boss to its end	Stay from the first hit to the end: each phase shows its own lines in the sidebar (damage soaked, small magmas, reforming, last 10M health)	sidebar.combat.magma_bar sidebar.combat.magma_boss sidebar.combat.magma_soaked sidebar.combat.magma_magmas sidebar.combat.magma_forming sidebar.combat.magma_health sidebar.combat.magma_last
+step	Menus	Type /bags, then click the Quiver		menu.your_bags menu.quiver
+step	Menus	Open Storage, an Ender Chest, a backpack	Type /storage, then open one Ender Chest page and one backpack	menu.quicknav.storage menu.ender_chest menu.quicknav.ender_chest menu.everyday.cake_ender_page menu.backpack menu.quicknav.backpack menu.everyday.cake_backpack
+step	Your island	Open any chest		menu.storage_chest menu.everyday.cake_chest
+step	Dungeon Hub	Open the Salvage Items menu	You don't have to salvage anything	menu.salvage menu.salvage_button
+step	Menus	Open any Mining or other sack	Open your Sack of Sacks, or any single sack	menu.sack
+step	Menus	Type /effects		menu.effects
+step	Menus	Open the Crafting Table and Quick Craft	SkyBlock Menu > Crafting Table, then the quick crafting page inside it	menu.craft_item menu.quick_crafting
+step	Menus	Type /cf		menu.chocolate_factory
+step	Menus	Type /cf with an upgrade left to buy	Type /cf with an upgrade still to buy. "Minions" looks wrong, but opening the Chocolate Factory ticks it	menu.enchanted_clock.activity lore.chocolate_factory.place lore.chocolate_factory.next_rate lore.chocolate_factory.prestige_needs
+step	Menus	Open Collections, then Rift Collections	Any menu with "Rift" in its title works: Collections > Rift Collections	menu.protection_excluded
+step	Menus	Bazaar: open a category, then a group	Open the Bazaar, pick a category, then a group of items	menu.bazaar.section
+step	Menus	Search the Auctions Browser	In the Auctions Browser, search for anything	menu.quicknav.auction_search
+step	Menus	/ah, Create Auction: BIN and normal	/ah > Create Auction. Switch between BIN and normal auction, then close it. List nothing	menu.create_bin_auction menu.create_auction
+step	Menus	/ah: Manage Auctions, Your Bids, an item	In the Auction House open Manage Auctions, Your Bids and any auction	menu.manage_auctions menu.your_bids menu.auction_view
+step	Menus	Type /viewstash	Only opens while something is in your stash	menu.stash
+step	Menus	Type /hotm		menu.heart_of_the_mountain
+step	Menus	/desk: Crop Milestones and Toolkit	/desk > Garden Milestones > Crop Milestones. Then /desk > Farming Toolkit	menu.crop_milestones menu.garden.toolkit
+step	Menus	/chapters: an island, then a chapter	Type /chapters, pick an island, then a chapter. We have never seen that last page, so "Chapter I" may not tick	menu.world.chapters menu.world.chapter
+step	Menus	/quests, then Completed Quests	Type /quests, then click Completed Quests	menu.world.quest_log menu.world.quests_completed
+step	Menus	SkyBlock Leveling: open Defeat Slayers	SkyBlock Menu > your SkyBlock Level > Ways to Level Up > Slaying Tasks > Defeat Slayers. For the second line, open a page of one-time tasks you haven't finished, such as Miscellaneous > Abiphone Contacts	menu.xp_task lore.progress.task_open
+maybe	Menus	Boss Collections, one boss never killed	Collections > Boss Collections. Skip it if you have killed every boss	lore.progress.boss_none
+step	Menus	Type /pets, then Exp Sharing	/pets > Exp Sharing	menu.exp_sharing
+step	Your island	Open the Experimentation Table	Open the table on your island	menu.experiment.table
+step	Your island	Open a Brewing Stand	Only the opening counts for the tick. Staying until the brew ends helps the recording too	menu.brewing_stand
+step	Hub	Talk to Kat	Talk to Kat in the Hub	menu.pet_sitter
+step	Hub	Talk to Maxwell, then Stats Tuning	Maxwell in the Hub, then Stats Tuning in his menu	menu.thaumaturgy menu.stats_tuning
+step	Gold Mine	Talk to the Lift Operator	Talk to the Lift Operator in the Gold Mine or Deep Caverns	menu.lift
+step	Dwarven Mines	Emissary: open Commission Milestones	Open your commissions at an emissary, then the milestones page	menu.commission_milestones
+step	Crimson Isle	Talk to Master Tao at the Dojo	Talk to Master Tao at the Dojo on the Crimson Isle	menu.combat.dojo_menu
+maybe	Hub	Elizabeth: open an active City Project	Elizabeth in the Community Center > City Projects > the active project. Open it once before and once after you contribute. Some lines only come with a finished project or one that costs Bits	fame.projects.project fame.projects.open fame.projects.ready fame.projects.completed fame.projects.contribute fame.projects.soon fame.projects.time fame.projects.bits fame.projects.cost_header fame.projects.material
+maybe	Menus	Open your New Year Cake Bag	Open your New Year Cake Bag, if you own one	menu.everyday.cake_bag_title
+maybe	Menus	Use your Enchanted Clock on anything	Use your Enchanted Clock, then spend a charge on anything	menu.enchanted_clock chat.enchanted_clock.used
+step	Anywhere	Summon a pet, then put it away	Summon any pet, then put it away	chat.pet.summon chat.pet.despawn
+step	Anywhere	Let an Autopet rule change your pet	Do whatever sets off one of your Autopet rules	chat.pet.autopet
+step	Anywhere	Equip an unnamed and a named loadout	Equip a loadout with its default name, then one you renamed	chat.loadout.equipped chat.loadout.renamed
+step	Dungeons	Enter a dungeon room with secrets	The count shows above the hotbar	actionbar.room_secrets
+step	Mining	Hold a drill and mine	The fuel shows above the hotbar	actionbar.drill_fuel
+maybe	Anywhere	A lone number with an icon on the hotbar	Shows above the hotbar now and then. It ticks by itself	actionbar.bare_stat
+step	Anywhere	Use an ability that costs mana	Use any ability that costs mana and watch above the hotbar	actionbar.ability_used
+step	Anywhere	Use an ability before it is ready	Use an ability again before it is ready	chat.deployable.refused chat.fold.ability
+step	Anywhere	Fight in armor that builds stacks	Fight in armor that builds stacks, such as Crimson or Aurora	actionbar.armor_stack
+step	Anywhere	Right-click a Ragnarock		actionbar.ragnarock
+step	Anywhere	Sell to an NPC shop, then buy it back	Sell any item to an NPC shop, then buy it back in the same shop	chat.npc.sold chat.npc.buyback
+step	Anywhere	Get an item while your inventory is full	The item goes to your stash. The reminder about it comes a little later	chat.stash.added chat.stash.count chat.stash.types chat.stash.pickup
+step	Anywhere	Pick something up from your stash		chat.stash.from
+step	Anywhere	Fill your inventory or see a death	Any death message, or "Your inventory is full!". A full inventory is the cheap way	chat.keep.warning
+step	Your island	Pick up a minion, then place it again	Pick up one of your minions, then place it again	chat.minion.picked_up
+step	Hub	Sell an auction and collect the coins	Sell something on the Auction House, then collect the coins	chat.auction.sold chat.auction.collected
+maybe	Hub	Bid on an auction and get outbid	Bid on a normal auction. The second line comes when somebody bids more	chat.auction.bid_placed chat.auction.outbid
+step	Anywhere	Type /warp hub right after a warp	Type a command such as /warp hub the moment you arrive on an island	chat.command.too_early
+step	Anywhere	Wait for an Abiphone contact to call	Wait for any Abiphone contact to call you	chat.phone.ring chat.abiphone.other
+step	Anywhere	Level up skill, SkyBlock and collection	Level up a skill, your SkyBlock level and a collection	chat.level_up.skill chat.level_up.skyblock chat.level_up.collection
+step	Anywhere	Level up something with an unlock	These are reward lines under a level up. They need one that unlocks a place, an enchantment, a recipe or a trade	chat.level_up.unlock chat.level_up.recipe
+step	Anywhere	Get any rare drop	Any line that says RARE DROP!, PET DROP! or better	chat.keep.rare_drop
+step	Anywhere	Gather something that goes into a sack	The [Sacks] line in chat counts. Sack messages must be on in the SkyBlock settings	chat.sacks.summary
+step	Anywhere	Talk to any NPC		chat.channel.npc chat.world.guide_npc
+step	Anywhere	See a public and a party or guild line		chat.channel.public chat.format.prefix
+step	Hub	Do one slayer quest from start to finish	Do one slayer quest from start to finish, at any tier	chat.world.guide_slayer_started sidebar.city.fight chat.world.guide_slayer_done
+step	Anywhere	Finish a step of any NPC quest		chat.world.quest_objective_done chat.world.quest_objective_name
+maybe	Spider's Den	Talk to Ike before you talk to Michael	Talk to Ike in the Spider's Den before you have talked to Michael. Skip it if Ike already opens his menu	chat.world.guide_ike_not_yet
+step	Your island	Finish and claim an experiment	Finish a game at the Experimentation Table and claim it	chat.experiment.claimed chat.experiment.drop
+step	Garden	Claim old contests at Jacob	The ticket, medal, Bits, book and Overclocker lines each need a contest that paid them	chat.garden.contest_claim_open chat.garden.contest_claim_contest chat.garden.contest_claim_ticket chat.garden.contest_claim_medal chat.garden.contest_claim_bits chat.garden.contest_claim_book chat.garden.contest_claim_overclocker chat.garden.contest_claim_rewards
+step	Tab list	Turn on the Skills widget in /tab	One line each: a skill with a percentage, one with XP numbers such as 22,922/75k, and one at its maximum	tab.profile.skill_nopercent tab.profile.skill tab.world.guide_skill tab.profile.skill_max
+step	Tab list	Put your pet away with the Pet widget on	Turn on the Pet widget in /tab	tab.pet.none
+maybe	Hub	Buy a New Year Cake as a BIN	Buy a New Year Cake as a BIN on the Auction House	chat.everyday.cake_purchased
+maybe	Anywhere	Find a Cake Soul (luck)	Luck only. Skip it	chat.cake_soul
+step	With others	See party, guild, officer, co-op chat	Have a message sent in each channel you have	chat.channel.party chat.channel.coop chat.channel.guild chat.channel.officer
+step	With others	Send and get a message, and a /boop	Get one private message, send one back, and have your friend /boop you	chat.channel.private_from chat.channel.private_to chat.party.booped
+step	With others	Get two party invites, skip the first	Let your friend invite you. Ignore the first invite until it expires (60 seconds), accept the second	chat.keep.party_invite chat.party.invited chat.party.invite_expired chat.party.you_joined
+step	With others	Send or get a trade request		chat.keep.trade_request
+step	With others	Join a party of two or more	Join a party that already has two or more people	chat.party.partying_with
+step	With others	In a party: one joins, one leaves	Be in a party while someone joins and someone leaves	chat.party.member_joined chat.party.member_left
+step	With others	Type /p list in a party	Type /p list while in a party	chat.party.list_header chat.party.list_row
+step	With others	/p promote, /p demote, /p transfer	Use /p promote, /p demote and /p transfer in a party	chat.party.leader_promoted chat.party.role_changed chat.party.transferred
+step	With others	Friend logs off, returns; /p kickoffline	Your friend logs off and comes back. Then they log off again and you type /p kickoffline	chat.party.disconnected chat.party.rejoined chat.party.member_offline
+step	With others	The leader types /p disband		chat.party.disbanded_by
+step	With others	Queue a party in the Party Finder	Queue a party in the Party Finder, let someone join, then take it off the list	chat.party.finder_queued chat.party.finder_joined chat.party.finder_delisted
+step	With others	Get a friend request and guild invite	Get a friend request and a guild invite	chat.keep.friend_request chat.keep.guild_invite
+step	With others	Open a trade with /trade <name>	Open a trade with your friend: /trade <name>	menu.player_trade
+step	With others	Write a Hollows place in party chat	In party chat, one of you types a line like this: Jungle Temple x512 y70 z512	chat.mining.coords_share
+step	Crystal Hollows	Find and open a treasure chest	Break Hard Stone in the Crystal Hollows until a chest appears, then open it	chat.mining.chest_found chat.mining.chest_opened chat.filter.chest_picked chat.mining.chest_reward
+step	Crystal Hollows	Open a structure's chest, click it again	Open a fixed chest inside a Crystal Hollows structure, then click it again	chat.mining.chest_loot chat.filter.chest_looted
+step	Crystal Hollows	Hit a gemstone with a weak pickaxe		chat.filter.tool_power
+step	Mining	Use Pickobulus where nothing can break	Use Pickobulus where there is nothing to mine	chat.mining.pickobulus_none
+step	Crystal Hollows	Walk into the Magma Fields		sidebar.mining.heat
+step	Mines of Divan	Dig finds up with a Metal Detector	Use a Metal Detector in the Mines of Divan and dig up a few finds	actionbar.treasure_distance chat.mining.metal_found chat.mining.metal_pickup
+step	Mines of Divan	Bring a Keeper the tools they want	Bring a Keeper in the Mines of Divan the tools they want	chat.mining.crystal_keeper
+step	Crystal Hollows	Talk to Yolkar, a Keeper or the Guardian	Talk to King Yolkar, a Keeper or the Kalhuiki Door Guardian. One is enough	chat.mining.structure_npc
+step	Mining	Talk to Golden Dragon, Odawa or Xalx	Talk to the Golden Dragon, Odawa or Xalx. One is enough	chat.mining.hollows_npc
+step	Crystal Hollows	Give Professor Robot an automaton part	Give Professor Robot one automaton part	chat.mining.professor_part
+step	Crystal Hollows	Get any crystal		chat.mining.crystal_found_header chat.mining.crystal_found_name chat.mining.crystal_explore
+step	Crystal Hollows	Place a crystal in the Nucleus		chat.mining.crystal_placed
+step	Crystal Hollows	Finish a Nucleus run, all five crystals	Finish a Nucleus run with all five crystals	chat.mining.nucleus_bundle chat.mining.nucleus_vault
+step	Glacite Tunnels	Enter a Mineshaft, corpse widget on	Enter a Glacite Mineshaft. For the second, turn on the Frozen Corpses widget in /tab	sidebar.mineshaft_layout tab.mining.corpse_status
+step	Glacite Tunnels	Loot a corpse in a Mineshaft		chat.mining.corpse_loot chat.mining.corpse_end chat.mining.corpse_reward
+maybe	Glacite Tunnels	Keep a corpse key by luck	Luck only: open key corpses with the Resourceful perk	chat.mining.corpse_key_saved
+step	Dungeon Hub	Open a finished run at Croesus	Open a finished run at Croesus. Any floor works	menu.dungeon_rewards
+step	Dungeon Hub	Talk to Mort, then Catacombs Profile		menu.catacombs_profile
+step	Dungeon Hub	Open the Catacombs Gate	Right-click the gate at the entrance to the Catacombs	menu.dungeon.catacombs_gate
+step	Dungeons	Start any dungeon run	Get ready at Mort so that the countdown begins	chat.dungeon.countdown chat.dungeon.ready
+step	Dungeons	Beat any floor boss	Beat any floor boss. Floor 1 is enough	chat.dungeon.boss_death chat.channel.speaker
+step	Dungeons	Finish a run and see the Team Score		chat.dungeon.team_score
+step	Dungeons	Three Weirdos: solve it, fail one puzzle	Solve the Three Weirdos puzzle. The fail line needs a wrong chest, or any failed puzzle	chat.dungeon.weirdos.solved chat.dungeon.weirdos.failed chat.dungeon.weirdos.npc
+step	Dungeons	Floor 7: open the "starts with" terminal	Open that terminal in phase 3 of Floor 7	menu.terminal_starts_with
+step	Dungeon Hub	Start one of the races	Start one of the races in the Dungeon Hub	actionbar.race
+step	Crimson Isle	Vesuvius: open an unopened Kuudra run	Talk to Vesuvius on the Crimson Isle with an unopened Kuudra run, then open the run	menu.vesuvius menu.kuudra_rewards
+step	Kuudra	Open the perk shop during a fight	Open the perk shop during a Kuudra fight	menu.combat.kuudra_perks.title
+step	Kuudra	Beat Kuudra at any tier		chat.world.guide_kuudra_down
+step	Crimson Isle	Play one Dojo test to its end	Play one Dojo test to its end. Winning isn't needed	sidebar.combat.dojo_area chat.combat.dojo_start chat.combat.dojo_test chat.combat.dojo_end sidebar.combat.dojo_challenge sidebar.combat.dojo_difficulty sidebar.combat.dojo_points sidebar.combat.dojo_time
+step	Crimson Isle	Walk into or out of the Dojo	Walk into the Dojo or out of it	chat.combat.dojo_protection
+maybe	The End	Sacrifice cheap dragon armor	Sacrifice dragon armor at the Draconic Altar in The End. This destroys the piece, so use a cheap one. Bonus loot is luck	chat.combat.sacrifice chat.combat.sacrifice_bonus
+step	Foraging	Be there during a foraging contest	Be on the island while Agatha's or Miria's foraging contest runs	sidebar.foraging.contest tab.foraging.contest
+step	Foraging	Cut trees through one whole contest	Cut trees through one whole contest and stay until the results	chat.foraging.contest_bracket chat.foraging.contest_keep chat.foraging.contest_points chat.foraging.contest_place
+step	Foraging	Beat your own best in a contest		chat.foraging.contest_best chat.foraging.contest_collection chat.foraging.contest_sweep chat.foraging.contest_record
+step	Foraging	Finish a contest below your best		chat.foraging.contest_previous
+step	Galatea	Coral: open the Fish Family menu	Open Coral's Fish Family menu on Galatea	menu.coral_fish
+step	The Park	Start a song at Melody's harp	Melody's Plateau in the Park, then start any song	menu.harp
+step	Fishing	Catch anything		chat.fishing.loot
+step	Fishing	Place a Chum Bucket and walk far away	Place the bucket and walk far away from it	chat.fishing.chum_returned chat.fishing.chumcap_returned
+maybe	Fishing	Eat a Moby-Duck (it is used up)	Eat a Moby-Duck: Collector's Edition. It is used up, so only if you wanted to anyway	chat.fishing.moby_consumed
+maybe	Fishing	See anybody's dye drop in chat	Wait. Another player's dye drop in chat counts	chat.fishing.dye_drop chat.drop.dye_lootshared
+maybe	Anywhere	Get drops in an Archfiend Helmet (risky)	Get drops while wearing a High Class Archfiend Helmet. It can delete the drop, so skip this unless you wear it anyway	chat.drop.helmet_doubled chat.drop.helmet_deleted chat.drop.helmet_dye
+maybe	Hub	Diana: use the spade on a burrow	Only while Diana's Mythological Ritual runs	chat.filter.spade
+step	The Rift	Enter the Rift	Enter the Rift and watch above the hotbar	actionbar.rift_time
+step	The Rift	Gunther's race: finish one, leave one	Do Gunther's race in the West Village (-69 71 -62). Finish once, then start again and walk away	sidebar.world.rift_race_area chat.world.rift_race_start chat.world.rift_race_finish chat.world.rift_race_cancel
+step	The Rift	Enter the Mirrorverse		sidebar.rift.mirrorverse
+step	The Rift	Fight the Sun Gecko with a modifier	Fight the Sun Gecko in the Time Chamber on the Mountaintop (38 89 20). Pick at least one modifier first	chat.rift.gecko_modifiers chat.rift.gecko_modifier menu.rift.gecko_modifiers actionbar.rift_combo sidebar.rift.big_damage chat.rift.gecko_divider
+step	Tia's quest	Do Tia's nine relays in order	Do the nine relays one after the other	chat.tia.relay_1 chat.tia.relay_2 chat.tia.relay_3 chat.tia.relay_4 chat.tia.relay_5 chat.tia.relay_6 chat.tia.relay_7 chat.tia.relay_8 chat.tia.relay_9 chat.tia.finished
+step	Tia's quest	Right-click a relay		menu.network_relay
+maybe	Hoppity's Hunt	Find eggs and answer Hoppity's call	Hoppity's Hunt (spring): find eggs, and answer when Hoppity calls. Rabbit the Fish is luck	chat.everyday.hoppity_new chat.everyday.hoppity_crushed menu.hoppity.meal_egg chat.hoppity.rabbit_the_fish chat.abiphone.hoppity chat.abiphone.hoppity_pickup
+maybe	Hoppity's Hunt	Accept Hoppity's offer in your Garden	Accept Hoppity's offer when he visits your Garden	chat.everyday.hoppity_visitor
+maybe	Diaz as mayor	Open Richard's menu at /warp stonks	While Diaz is mayor with Stock Exchange: Richard at /warp stonks. A bid starts at 2M coins, so open the menu only, unless you want to bid	menu.stonks.title chat.stonks.placed chat.stonks.raised
+maybe	New Year	Take a cake from the Baker	New Year Celebration: take the cake from the Baker	menu.everyday.baker_title chat.everyday.cake_claimed
+maybe	December	Advent Calendar and lobby presents	December only: open the Advent Calendar, and collect presents in Hypixel's lobbies	menu.advent.title chat.lobby.present chat.lobby.present_again chat.lobby.presents_all
+maybe	Century event	Open the Raffle, use cake and Fruit Bowl	Century event (June): open the Raffle of the Century, and use a Fruit Bowl and a cake slice on other players	menu.raffle.tasks_title menu.raffle.previous_title chat.fruit_bowl.asked chat.fruit_bowl.duplicate chat.fruit_bowl.added chat.fruit_bowl.complete chat.century.cake_full
+maybe	Bingo profile	Open the Bingo card, finish a goal	Bingo profile only, while a Bingo runs	menu.bingo.title chat.bingo.goal_complete
+maybe	Stranded profile	Open Island NPCs	Stranded profile only	menu.island_npcs
+maybe	Year of the Witch	Open the Witches Stew menu	Year of the Witch only	menu.witches_stew
+maybe	Alpha server	Join Hypixel's Alpha test server	Only on Hypixel's Alpha test server	sidebar.footer_alpha
+maybe	Anywhere	Die with a Piggy Bank (costs coins)	Costs coins. Don't do this one on purpose	chat.piggy.damage
+never		A button, name or line inside a menu; the guide reads menu titles		menu.npc_shop menu.sell_all menu.visitor_offer_button menu.quick_craft_click menu.quick_craft_empty menu.calendar.day menu.calendar.timer menu.bazaar.button menu.bazaar.back menu.combat.kuudra_perks.perk menu.world.guide_skill menu.combat.dojo_test_item menu.combat.dojo_rank menu.enchanted_clock.status menu.enchanted_clock.cooldown menu.pet.active menu.bingo.row menu.bingo.column menu.bingo.diagonal menu.advent.day menu.profile.skill menu.profile.skill_counter menu.profile.skill_max menu.profile.skill_total
+never		Text you only see when you point at a chat line		chat.sacks.hover_row chat.sacks.hover_more chat.sacks.hover_header
+never		Half a sentence of the Three Weirdos		chat.dungeon.weirdos.clause.self_holds chat.dungeon.weirdos.clause.self_not chat.dungeon.weirdos.clause.other_holds chat.dungeon.weirdos.clause.other_not chat.dungeon.weirdos.clause.none_hold chat.dungeon.weirdos.clause.other_truthful chat.dungeon.weirdos.clause.other_lying chat.dungeon.weirdos.clause.both_truthful chat.dungeon.weirdos.clause.all_truthful chat.dungeon.weirdos.clause.some_liar chat.dungeon.weirdos.clause.one_truthful chat.dungeon.weirdos.clause.self_truthful
+never		Part of a title or line the guide gets in another form		sidebar.guest_title sidebar.plain_title tab.mining.crystal_status chat.party.name_in_list

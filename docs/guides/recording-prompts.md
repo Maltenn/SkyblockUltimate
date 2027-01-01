@@ -1,6 +1,8 @@
 # What each recording prompt wants you to do
 
-<!-- Written 2027-01-01 from the checklist in RecordingGuide.java and Hints.java, for one player: 50 of 494 already captured. -->
+**For versions up to alpha 52.** After that the checklist says itself what to do, in the words of this page: prompts that one action ticks are one line, and the 199 that could never tick are gone. What you ticked off before stays ticked.
+
+<!-- Written 2027-01-01 from the checklist in RecordingGuide.java and Hints.java as they were then, for one player: 50 of 494 already captured. -->
 
 Most prompts quote one example of a game message. You never type it: you do the thing that makes the game show it, and the line ticks by itself. On Marc's checklist of January 1, 2027 (50 done, 444 left), 245 can be ticked. The other 199 can never tick, because the recorder doesn't look where that text appears. Skip those.
 
@@ -233,7 +235,6 @@ The recorder only reads menu titles, chat, the action bar, the sidebar and the t
 | Half of a Three Weirdos line | "It is in my chest", "Mira is truthful", "Evan is a liar", "Both of them tell the truth", "I am truthful" and the seven like them |
 | Pieces of other lines | Sidebar "SKYBLOCK" and "SKYBLOCK GUEST", tab list "✔ Placed", a player's name on its own |
 
-## Keeping this page right
+## Later versions
 
-The list comes from the pattern catalogue, so new features add prompts that are not here. Why the 199 never tick: `RecordingGuide.accept` routes facts by the start of a key (`sidebar.`, `tab.`, `menu.`, `actionbar.`, `chat.`, City Projects, `lore.progress.` and `lore.chocolate_factory.`), and `menu.` is matched against titles only. Keys such as `item.lore.*`, `garden.level.*` or `tag.*` have no route, and `Hints.of` words every unknown key as a chat message.
-
+This page stays as it is, for the old wording. What the checklist says now is in `domain/src/main/resources/skyblockultimate/recording-hints.tsv`, one step per line; how it works: [game-state.md](../game-state.md#guided-recording-sbu-guide).

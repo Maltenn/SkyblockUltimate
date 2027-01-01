@@ -56,15 +56,47 @@ class RecordingGuideTest {
     }
 
     @Test
-    void listsEveryPatternNotYetVerifiedWithAHint() {
+    void listsWhatIsNotYetVerifiedWithAHint() {
         RecordingGuide guide = new RecordingGuide(catalog, List.of());
-        long unverified = catalog.entries().stream().filter(e -> e.confidence() != Confidence.VERIFIED
-                && !e.declared().key().value().equals("sidebar.area")).count();
-        assertEquals(unverified, guide.total());
         assertTrue(guide.items().stream().noneMatch(i -> i.key().value().equals("menu.skyblock_menu")),
                 "verified patterns are not on the list");
         assertTrue(guide.items().stream().allMatch(i -> !i.hint().isBlank() && !i.area().isBlank()));
-        assertEquals("Type /ah (or talk to an Auction Master)", item(guide, "menu.auction_house").hint());
+        assertEquals("Type /bags, then click the Quiver", item(guide, "menu.your_bags").hint());
+    }
+
+    @Test
+    void whatNoRecordingCanTickIsNotAskedForButStaysSaved() {
+        catalog.unverified(TextPattern.of("item.test.damage", "Damage", "Damage"), TextPattern.of("chat.test", "Hi", "Hi"));
+        // The progress file of an older version: one key that left the list, one that is still on it.
+        RecordingGuide guide = new RecordingGuide(catalog, List.of(Id.of("item.test.damage"), Id.of("menu.your_bags")));
+        assertTrue(catalog.contains(Id.of("menu.sell_all")));
+        List<String> keys = guide.items().stream().map(i -> i.key().value()).toList();
+        assertTrue(keys.contains("chat.test"));
+        assertFalse(keys.contains("item.test.damage"), "item lore has no route");
+        assertFalse(keys.contains("menu.sell_all"), "a button is no menu title");
+        assertTrue(item(guide, "menu.your_bags").done());
+        assertTrue(guide.seen().containsAll(List.of(Id.of("item.test.damage"), Id.of("menu.your_bags"))));
+    }
+
+    @Test
+    void oneActionIsOneStep() {
+        PatternCatalog boss = new PatternCatalog();
+        boss.unverified(TextPattern.of("sidebar.combat.magma_boss", "Boss: \\d+%", "Boss: 45%"),
+                TextPattern.of("sidebar.combat.magma_soaked", "Damage Soaked:", "Damage Soaked:"),
+                TextPattern.of("menu.your_bags", "Your Bags", "Your Bags"),
+                TextPattern.of("menu.bingo.title", "Bingo Card", "Bingo Card"),
+                TextPattern.of("chat.test", "Hi", "Hi"));
+        RecordingGuide guide = new RecordingGuide(boss, List.of());
+        assertEquals(List.of("Magma Boss", "Menus", "Chat", "Bingo profile"),
+                guide.steps().stream().map(RecordingGuide.Step::area).toList(), "file order, unknown ones, optional ones");
+        List<RecordingGuide.Step> steps = new ArrayList<>();
+        guide.accept(new Facts.Scoreboard(text("SKYBLOCK"), List.of(text("Boss: 45%"))), item -> steps.add(guide.step(item)));
+        assertEquals(1, steps.getFirst().seen());
+        assertEquals(2, steps.getFirst().parts());
+        assertFalse(steps.getFirst().done());
+        assertEquals("Magma Boss", guide.steps().get(2).area(), "a step that is half done makes room for new ones");
+        guide.accept(new Facts.Scoreboard(text("SKYBLOCK"), List.of(text("Damage Soaked:"))), item -> steps.add(guide.step(item)));
+        assertTrue(steps.getLast().done());
     }
 
     @Test
