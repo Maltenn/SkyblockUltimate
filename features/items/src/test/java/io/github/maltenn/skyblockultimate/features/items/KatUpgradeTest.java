@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -81,14 +82,177 @@ class KatUpgradeTest {
                         || s.contains(" becomes ") || s.startsWith("Upgrade,") || s.endsWith(" Pet Score")).toList();
     }
 
+    private final Set<PanelPart> hits = new java.util.LinkedHashSet<>();
+
     private String panel(String type, String title, SkyblockItem... items) {
         var panels = game.services().menuPanels();
         panels.refresh();
-        panels.update(new MenuContents(Optional.of(new Menu(type, title, Optional.empty(), 54, List.of())), List.of(items)),
+        var size = panels.update(new MenuContents(Optional.of(new Menu(type, title, Optional.empty(), 54, List.of())), List.of(items)),
                 Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        hits.clear();
+        for (float y = 0; y < size.height(); y++) {
+            for (float x = 0; x < size.width(); x += 4) panels.partAt(x, y).ifPresent(hits::add);
+        }
         var canvas = new TextCanvas(320, 300);
         panels.drawList().replay(canvas);
         return canvas.toString();
+    }
+
+    private String sitter(SkyblockItem... pets) {
+        var slots = new TreeMap<Integer, SkyblockItem>();
+        for (var pet : pets) slots.put(slots.size(), pet);
+        game.kernel().events().post(new InventorySnapshot(slots));
+        return panel("pet_sitter", "Pet Sitter");
+    }
+
+    private PanelPart fishRow() {
+        return fishRow(0);
+    }
+
+    private PanelPart fishRow(int which) {
+        return hits.stream().filter(hit -> hit.card().isPresent()
+                && hit.card().get().show(false).toString().contains("Flying Fish")).skip(which).findFirst().orElseThrow();
+    }
+
+    private void clickFish() {
+        click(fishRow());
+    }
+
+    private static int marks(String card) {
+        return card.split("✓", -1).length - 1;
+    }
+
+    private static void click(PanelPart row) {
+        assertTrue(row.click().isEmpty() && row.press().isEmpty());
+        row.local().orElseThrow().run();
+    }
+
+    @Test void fullAmountOnTheRealListAndOnlyTheRestToBuy() {
+        sack(12);
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        sitter(fish);
+        String hover = fishRow().card().orElseThrow().show(false).toString();
+        for (String text : List.of("12 in sacks", "64", "498.5k", "7d", "add to the shopping list"))
+            assertTrue(hover.contains(text), hover);
+        clickFish();
+        assertEquals("ENCHANTED_RAW_FISH:64", settings.get(ShoppingList.ITEMS));
+        game.ticks(21);
+        var values = game.session().values();
+        assertEquals(52, values.get(ShoppingList.UNITS).orElseThrow());
+        var card = values.get(ShoppingList.CARD).orElseThrow().normal().toString();
+        assertTrue(card.contains("52"), card);
+        settings.set(KatUpgrade.PETS_PANEL, true);
+        assertTrue(panel("pets", "Pets", fish).contains("✓"));
+        clickFish();
+        assertEquals("", settings.get(ShoppingList.ITEMS));
+        assertFalse(sitter(fish).contains("✓"));
+    }
+
+    @Test void sharedFishAndTypedAmountsSurviveRepricingAndWarp() {
+        var first = pet("FLYING_FISH", "EPIC", 0);
+        var second = pet("FLYING_FISH", "EPIC", 18_608_500);
+        settings.set(ShoppingList.ITEMS, "Enchanted Raw Fish:90");
+        assertEquals(0, marks(sitter(first, second)));
+        clickFish();
+        game.prices().bazaar("ENCHANTED_RAW_FISH", 500, 400);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(1, marks(sitter(first, second)));
+        click(fishRow(1));
+        assertEquals("Enchanted Raw Fish:218", settings.get(ShoppingList.ITEMS));
+        warp(2);
+        assertEquals(2, marks(sitter(first, second)));
+        click(fishRow(1));
+        assertEquals("Enchanted Raw Fish:154", settings.get(ShoppingList.ITEMS));
+        assertEquals(1, marks(sitter(first, second)));
+        clickFish();
+        assertEquals("Enchanted Raw Fish:90", settings.get(ShoppingList.ITEMS));
+    }
+
+    @Test void aPetThatGainedLevelsKeepsItsMark() {
+        sitter(pet("FLYING_FISH", "EPIC", 0));
+        clickFish();
+        assertEquals(1, marks(sitter(pet("FLYING_FISH", "EPIC", 18_608_500))));
+        clickFish();
+        assertEquals("", settings.get(ShoppingList.ITEMS));
+    }
+
+    @Test void latePricesKeepTheSameRowAndManualRemovalClearsIt() {
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        game.prices().bazaar("ENCHANTED_RAW_FISH", 0, 0);
+        assertTrue(sitter(fish).contains("+ items"));
+        clickFish();
+        game.prices().bazaar("ENCHANTED_RAW_FISH", 1000, 900);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        String priced = sitter(fish);
+        assertTrue(priced.contains("✓") && !priced.contains("+ items"), priced);
+        settings.set(ShoppingList.ITEMS, "");
+        settings.set(ShoppingList.ITEMS, "ENCHANTED_RAW_FISH:64");
+        assertFalse(sitter(fish).contains("✓"));
+    }
+
+    @Test void sharesFollowTheSavedProfile(@TempDir Path saved) {
+        start(saved);
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        sitter(fish);
+        clickFish();
+        game.services().flush();
+        healthy();
+        start(saved);
+        assertTrue(sitter(fish).contains("✓"));
+        game.warp("mini3", "hub", "Pear", "00000000-0000-0000-0000-000000000002").ticks(2);
+        settings.set(ShoppingList.ITEMS, "ENCHANTED_RAW_FISH:64");
+        assertFalse(sitter(fish).contains("✓"));
+        warp(4);
+        assertTrue(sitter(fish).contains("✓"));
+        clickFish();
+        assertEquals("", settings.get(ShoppingList.ITEMS));
+    }
+
+    @Test void noClickWhenRefusedCoinsOnlyOrDisabled() {
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        game.prices().valuation(Valuation.NPC);
+        sitter(fish);
+        clickFish();
+        settings.set(UpgradeList.ENABLED, false);
+        assertFalse(sitter(fish).contains("✓"));
+        assertTrue(fishRow().local().isEmpty());
+        settings.set(UpgradeList.ENABLED, true);
+        skills("Taming XIX");
+        sitter(fish, pet("LION", "COMMON", 0), pet("FLYING_FISH", "EPIC", 0, ",\"heldItem\":\"PET_ITEM_TIER_BOOST\"", KAT));
+        assertTrue(hits.stream().noneMatch(hit -> hit.local().isPresent()));
+    }
+
+    @Test void noRoomLeavesTheWholeListAlone() {
+        String full = String.join("; ", java.util.stream.IntStream.range(0, 24).mapToObj(i -> "Item " + i).toList());
+        settings.set(ShoppingList.ITEMS, full);
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        sitter(fish);
+        clickFish();
+        assertTrue(sitter(fish).contains("holds 24 items"));
+        assertEquals(full, settings.get(ShoppingList.ITEMS));
+    }
+
+    @Test void gearOnlyGetsTheRemainderAndPunctuationRoundTrips() {
+        var tracker = game.services().trackers().tracker(io.github.maltenn.skyblockultimate.api.Id.of("shopping_list"));
+        var needs = Map.of("PET;3", 1L, "INK_SACK:4", 4L);
+        var gear = Map.of("INK_SACK:4", 4L);
+        var list = new UpgradeList(tracker, game.prices(), "");
+        String almost = String.join("; ", java.util.stream.IntStream.range(0, 23).mapToObj(i -> "Item " + i).toList());
+        settings.set(ShoppingList.ITEMS, almost);
+        assertFalse(new UpgradeList(tracker, game.prices(), almost).buy(settings, "step", needs, false));
+        assertEquals(almost, settings.get(ShoppingList.ITEMS));
+        settings.set(ShoppingList.ITEMS, "");
+        assertTrue(list.buy(settings, "step", needs, false));
+        String text = settings.get(ShoppingList.ITEMS);
+        assertEquals(1, ShoppingListBook.amount(text, "PET;3", ""));
+        list = new UpgradeList(tracker, game.prices(), text);
+        assertFalse(list.allot(gear));
+        assertTrue(list.buy(settings, null, gear, false));
+        list = new UpgradeList(tracker, game.prices(), settings.get(ShoppingList.ITEMS));
+        assertTrue(list.allot(gear));
+        assertTrue(list.listed("step", needs));
+        assertTrue(list.buy(settings, "step", needs, true));
+        assertEquals("INK_SACK%3A4:4", settings.get(ShoppingList.ITEMS));
     }
 
     @Test void costTimeAndProfitOfAFreshPet() {

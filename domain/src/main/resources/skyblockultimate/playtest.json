@@ -3209,6 +3209,7 @@
             "Hold Shift over a pet Kat can upgrade",
             "Hover a level 100 pet with a growth boost or Exp Share",
             "Start /sbu record, carry two such pets to Kat, open her menu",
+            "Hover a row with materials, click it, check the shopping list, then click again",
             "Put one in, read her price, take it back",
             "If a pet finishes there: answer her call, pick it up"
           ],
@@ -3216,12 +3217,14 @@
             "Coins, items and time match what Kat asks",
             "Level after the upgrade is right, if you go through with it",
             "The list beside Kat has the pets you carry",
+            "The check mark and materials come and go together. Sacks count once and no pet is listed",
             "Her call in a run is on the card after it, Kat is done",
             "Useless items have a note, and a ! on the pet you have out",
             "Note anything Kat takes that the tooltip leaves out"
           ],
           "enable": [
             "items.kat_upgrade",
+            "items.shopping_list",
             "items.pet_item_fit",
             "items.exp_share"
           ],

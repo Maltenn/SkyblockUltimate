@@ -13,9 +13,9 @@ import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -25,7 +25,6 @@ import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -48,7 +47,6 @@ final class GearUpgrades {
     private static final Set<String> HAND = Set.of("SWORD", "LONGSWORD", "BOW", "GAUNTLET", "PICKAXE", "DRILL", "AXE",
             "SHOVEL", "FARMING TOOL", "FISHING ROD", "WAND", "VACUUM");
     private static final Set<String> WEAPONS = Set.of("SWORD", "LONGSWORD", "BOW");
-    private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
 
     /** @param order the least gain per coin of it and everything the piece needs before it */
     record Row(SkyblockItem piece, String slot, Missing step, double order) {
@@ -83,6 +81,7 @@ final class GearUpgrades {
 
     private enum Button { OPEN, MORE }
 
+    private final Tracker tracker;
     private final Prices prices;
     private final ItemUpgrades upgrades;
     private final StatReading stats;
@@ -106,6 +105,7 @@ final class GearUpgrades {
     private boolean full;
 
     GearUpgrades(FeatureContext context, Prices prices, ItemUpgrades upgrades, StatReading stats) {
+        tracker = UpgradeList.tracker(context);
         this.stats = stats;
         this.prices = prices;
         this.upgrades = upgrades;
@@ -276,7 +276,7 @@ final class GearUpgrades {
         // One visit does both. Only while a slot is unread: with no equipment worn, it adds nothing.
         if (plan.unread()) body.add(Ui.hint(UpgradeAudit.UNREAD));
         else if (equipment.unread() > 0) body.add(Ui.hint("Open /equipment to add yours"));
-        if (full) body.add(Ui.hint("The shopping list holds " + ShoppingListBook.MOST + " items"));
+        if (full) body.add(Ui.hint(UpgradeList.FULL));
         return Ui.card(Ui.header("Gear upgrades", chip), body);
     }
 
@@ -304,7 +304,7 @@ final class GearUpgrades {
     }
 
     private boolean buyable(Row row) {
-        return !row.step().parts().isEmpty() && settings.get(BUY_LIST);
+        return !row.step().parts().isEmpty() && settings.get(UpgradeList.ENABLED);
     }
 
     private static String key(Row row) {
@@ -321,25 +321,13 @@ final class GearUpgrades {
      * click on such a row has to take the part off, not add it a second time.
      */
     private Set<String> allot(List<Row> rows) {
-        String text = settings.get(ShoppingList.ITEMS);
-        Map<String, Long> left = new HashMap<>();
+        var allocation = new UpgradeList(tracker, prices, list);
         Set<String> found = new HashSet<>();
         for (boolean known : new boolean[] {true, false}) {
             for (Row row : rows) {
                 var needs = row.step().parts();
                 if (needs.isEmpty() || state.bought.contains(key(row)) != known || found.contains(key(row))) continue;
-                boolean complete = true;
-                for (var part : needs.entrySet()) {
-                    long have = left.computeIfAbsent(part.getKey(),
-                            id -> ShoppingListBook.amount(text, id, ShoppingListBook.name(prices, id)));
-                    if (have < part.getValue()) {
-                        complete = false;
-                        break;
-                    }
-                }
-                if (!complete) continue;
-                needs.forEach((id, count) -> left.put(id, left.get(id) - count));
-                found.add(key(row));
+                if (allocation.allot(needs)) found.add(key(row));
             }
         }
         for (Row row : rows) state.bought.remove(key(row));
@@ -349,21 +337,15 @@ final class GearUpgrades {
 
     /** On the shopping list or off it again. Two pieces that need the same part add up. */
     private void buy(Row row) {
+        if (!buyable(row) || !settings.get(ShoppingList.ITEMS).equals(list)) return;
         boolean off = listed(row);
-        var next = Optional.of(settings.get(ShoppingList.ITEMS));
-        // Publish once, only if the entire recipe fits.
-        for (var part : row.step().parts().entrySet()) {
-            next = ShoppingListBook.adjust(next.orElseThrow(), part.getKey(),
-                    ShoppingListBook.name(prices, part.getKey()), off ? -part.getValue() : part.getValue());
-            if (next.isEmpty()) break;
-        }
-        if (next.isPresent()) {
+        boolean changed = new UpgradeList(tracker, prices, list).buy(settings, null, row.step().parts(), off);
+        if (changed) {
             if (off) state.bought.remove(key(row));
             else state.bought.add(key(row));
-            settings.set(ShoppingList.ITEMS, next.get());
         }
         redraw();
-        full = next.isEmpty();
+        full = !changed;
     }
 
     private Element detail(Row row) {

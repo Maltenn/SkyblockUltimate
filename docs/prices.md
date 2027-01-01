@@ -1592,6 +1592,11 @@ until the upgrade is done. A step shorter than a day counts as one day. Pets wit
 their cost, then losses, then those she would refuse. **Best upgrades in Pets menu** (off, Menu value is on that
 side) shows the same list for the pages looked at in this visit.
 
+Hover a row in either list to see the materials, known sack counts, Kat's fee and the wait.
+Click to put all the materials on the [shopping list](#shopping-list-itemsshopping_list). A ✓ means
+another click takes that pet's share off. Coins-only steps, Tier Boost pets and steps above your
+known Taming level have no click. Turning off Shopping list hides the marks and disables the click.
+
 Where the steps come from: the recipe catalogue (NotEnoughUpdates-REPO). A pet must also say `Can be upgraded at Kat
 in The Hub!`. In the live recording that line and the catalogue agree on every pet of three pages (`KatUpgradeTest`).
 The Rock is left out: since patch 0.28 Kat takes Andesite Chunks for it and the catalogue has the old coins.
@@ -4211,6 +4216,11 @@ Search settings for **Shopping list** and set **What you want to get** to e.g. `
 Names or IDs work, separated by commas or semicolons. Amounts include finished items you
 already own. The list is saved per profile and holds 24 items.
 
+[Kat](#pet-upgrades-at-kat-itemskat_upgrade) and Gear upgrades add a whole recipe or leave the list
+alone if it won't fit. Kat adds the full material counts, leaving out the pet and her fee. The list
+deducts inventory and sacks once. Each Kat row's share is saved with the profile, so taking one off
+leaves the amounts you typed or added for another pet or gear. Gear rows count only the remainder.
+
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
 once. **Items with a recipe** (`make`) set to **Always craft** takes the recipe also where buying is cheaper. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
@@ -4281,7 +4291,7 @@ On Stranded only your island, the Garden and fishing count, and an NPC only if i
 **Not checked live.** Places and drop chances come from the sources named in the files. More than 100 rare materials have no source we may
 use, and those say so. No ore has a time: nothing in the mod counts ores an hour.
 
-**Not done yet.** Kat upgrades (another feature), museum counts and special yield bonuses. REI and JEI have their own
+**Not done yet.** Museum counts and special yield bonuses. REI and JEI have their own
 favourites, so their recipe screens get no button.
 
 ### Craft first, locks and amounts

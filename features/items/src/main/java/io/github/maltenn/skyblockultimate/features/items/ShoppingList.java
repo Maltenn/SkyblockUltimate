@@ -108,7 +108,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         prices = context.service(Prices.class);
         costs = context.service(CraftCosts.class);
         clock = context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("shopping_list"));
+        tracker = UpgradeList.tracker(context);
         targets = context.own(values.publish(TARGETS));
         ready = context.own(values.publish(READY));
         count = context.own(values.publish(COUNT));
@@ -148,6 +148,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                     if (profile == null) pending = settings.get(ITEMS);
                     else {
                         ShoppingListBook.save(tracker, settings.get(ITEMS));
+                        new UpgradeList(tracker, prices, settings.get(ITEMS)).save();
                         SYNCED.of(values).text = settings.get(ITEMS);
                     }
                 }

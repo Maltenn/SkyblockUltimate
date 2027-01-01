@@ -34,7 +34,7 @@ import java.util.OptionalLong;
 record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration time, OptionalDouble cost, int level,
                int levelAfter, OptionalLong taming, boolean boosted, OptionalDouble profit, OptionalDouble alternative, boolean rough) {
     /** @param stored how many lie in the sacks, empty when unknown */
-    record Need(String name, long count, OptionalLong stored) {
+    record Need(String id, String name, long count, OptionalLong stored) {
         boolean covered() {
             return stored.orElse(0) >= count;
         }
@@ -57,7 +57,7 @@ record KatPlan(String type, Rarity to, long coins, List<Need> needs, Duration ti
         for (RecipeStack part : step.materials()) {
             String name = prices.nameForId(part.key()).orElseGet(() -> Part.name(part.key()));
             var stored = sacks.flatMap(stock -> stock.forItem(part.key())).map(SackStock.Entry::amount);
-            needs.add(new Need(name, part.count(), stored.map(OptionalLong::of).orElseGet(OptionalLong::empty)));
+            needs.add(new Need(part.key(), name, part.count(), stored.map(OptionalLong::of).orElseGet(OptionalLong::empty)));
             var price = material(prices, part.key());
             cost = cost.isPresent() && price.isPresent()
                     ? OptionalDouble.of(cost.getAsDouble() + price.getAsDouble() * part.count()) : OptionalDouble.empty();

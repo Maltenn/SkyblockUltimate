@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
@@ -43,7 +44,10 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -87,6 +91,7 @@ public final class KatUpgrade implements Feature {
     private static final long FORGET = 14 * 86_400;
 
     private Tracker tracker;
+    private Tracker trackerForList;
     private ValuePublisher<String> waiting;
     private ValuePublisher<Boolean> free;
     private Recipes recipes;
@@ -111,6 +116,15 @@ public final class KatUpgrade implements Feature {
     private int target;
     private List<MenuLine> iconLines = List.of();
 
+    private MenuPanels panels;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
+    private List<SkyblockItem> collection = List.of();
+    private record Inputs(List<SkyblockItem> pets, long version, Valuation valuation, double claim,
+                          Optional<SackStock> sacks, long rows, boolean enabled, String list) {}
+    private Inputs inputs;
+    private Element card;
+    private boolean full;
+
     private record Cached(SkyblockItem item, Instant until, List<TooltipLine> lines) {}
     private Cached last;
 
@@ -121,8 +135,12 @@ public final class KatUpgrade implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        panels = context.service(MenuPanels.class);
+        full = false;
+        parts.clear();
         table = null;
         last = null;
+        collection = List.of();
         carried = List.of();
         pages.clear();
         read = null;
@@ -131,6 +149,7 @@ public final class KatUpgrade implements Feature {
         TOLD.open(context);
         SCORES.open(context);
         var session = SessionCard.of(context);
+        trackerForList = UpgradeList.tracker(context);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         waiting = context.own(values.publish(WAITING));
         free = context.own(values.publish(FREE));
@@ -145,6 +164,11 @@ public final class KatUpgrade implements Feature {
         }));
         context.on(PricesUpdated.class, ignored -> resetPlan());
         context.own(values.observe(ExpShare.TAMING, ignored -> resetPlan()));
+        // A manual removal and re-entry can leave identical text but no longer belong to Kat.
+        context.own(settings.onChange(ShoppingList.ITEMS, ignored -> {
+            inputs = null;
+            full = false;
+        }));
         context.own(settings.onChange(SCORE_TIME, ignored -> resetPlan()));
         context.own(settings.onChange(SCORE, ignored -> resetPlan()));
         resetPlan();
@@ -182,7 +206,7 @@ public final class KatUpgrade implements Feature {
         context.own(context.service(Tooltips.class).addMenu(context.featureId(), (menu, item) ->
                 menu.type().equals("pets") && item.name().equals(PetScore.ICON) && settings.get(SCORE)
                         ? score(item) : List.of()));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+        context.own(panels.add(context.featureId(), this::panel, element -> Optional.ofNullable(parts.get(element))));
     }
 
     /** What is known of her: {@code done} and a pet, {@code free} after it was collected, or nothing. */
@@ -266,6 +290,8 @@ public final class KatUpgrade implements Feature {
     }
 
     private void resetPlan() {
+        inputs = null;
+        full = false;
         last = null;
         route = null;
         icon = null;
@@ -367,8 +393,30 @@ public final class KatUpgrade implements Feature {
     }
 
     private record Row(SkyblockItem item, KatPlan plan) {
-        Element render() {
-            String label = Part.name(plan.type()) + " → " + plan.tier();
+        /** Without the level: a pet gains levels while its materials are collected, and they stay the same. */
+        String key() {
+            return plan.type() + "/" + plan.to();
+        }
+
+        Map<String, Long> materials() {
+            var amounts = new LinkedHashMap<String, Long>();
+            for (var need : plan.needs()) amounts.merge(need.id(), need.count(), Math::addExact);
+            return amounts;
+        }
+
+        Element detail(boolean buyable, boolean listed) {
+            var body = new ArrayList<Element>();
+            body.add(Ui.row("Kat", Format.coins(plan.coins()) + " coins · " + plan.duration()));
+            for (var need : plan.needs()) {
+                String stored = need.stored().isPresent() ? " · " + ShoppingListCard.count(need.stored().getAsLong()) + " in sacks" : "";
+                body.add(Ui.itemRow(need.id(), need.name(), "×" + ShoppingListCard.count(need.count()) + stored));
+            }
+            if (buyable) body.add(Ui.hint(listed ? "Click: take off the shopping list" : "Click: add to the shopping list"));
+            return Ui.card(Ui.header(item.iconId(), Part.name(plan.type()) + " → " + plan.tier(), Element.EMPTY), body);
+        }
+
+        Element render(boolean listed) {
+            String label = Part.name(plan.type()) + " → " + plan.tier() + (listed ? " ✓" : "");
             if (plan.boosted()) return Ui.itemRow(item.iconId(), label, "Tier Boost on", Tone.WARNING);
             if (plan.taming().isPresent()) {
                 return Ui.itemRow(item.iconId(), label, "Taming " + plan.taming().getAsLong(), Tone.WARNING);
@@ -398,6 +446,7 @@ public final class KatUpgrade implements Feature {
             here = upgradable(contents.items());
             if (!search) {
                 pages.put(menu.title(), here);
+                collection = List.of();
                 var score = SCORES.of(values);
                 score.read(menu, contents.items());
                 last = null;
@@ -405,10 +454,23 @@ public final class KatUpgrade implements Feature {
             }
         }
         if (!settings.get(PETS_PANEL)) return Element.EMPTY;
-        return card(search ? here : pages.values().stream().flatMap(List::stream).toList());
+        if (!search && collection.isEmpty()) collection = pages.values().stream().flatMap(List::stream).toList();
+        return card(search ? here : collection);
     }
 
     private Element card(List<SkyblockItem> pets) {
+        boolean enabled = settings.get(UpgradeList.ENABLED);
+        var current = new Inputs(pets, recipes.version(), prices.valuation(), AuctionFees.claimRate(values),
+                values.get(SackStock.STOCK), settings.get(ROWS), enabled, enabled ? settings.get(ShoppingList.ITEMS) : "");
+        if (current.equals(inputs)) return card;
+        if (inputs != null) full = false;
+        inputs = current;
+        parts.clear();
+        card = draw(pets);
+        return card;
+    }
+
+    private Element draw(List<SkyblockItem> pets) {
         var seen = new HashSet<KatPlan>();
         var rows = new ArrayList<Row>();
         for (var item : pets) {
@@ -417,9 +479,30 @@ public final class KatUpgrade implements Feature {
         }
         if (rows.isEmpty()) return Element.EMPTY;
         rows.sort(Comparator.comparing(Row::plan, KatPlan.BEST));
-        long limit = Ui.shown(rows.size(), settings.get(ROWS).intValue());
+        int limit = Ui.shown(rows.size(), (int) inputs.rows());
         var shown = new ArrayList<Element>();
-        rows.stream().limit(limit).map(Row::render).forEach(shown::add);
+        var allocation = new UpgradeList(trackerForList, prices, inputs.list());
+        var equal = new HashMap<String, Integer>();
+        for (var row : rows.subList(0, limit)) {
+            var needs = row.materials();
+            boolean buyable = inputs.enabled() && !row.plan().blocked() && !needs.isEmpty();
+            // Two pets of one kind and rarity are the first and the second of it, each with a share of its own.
+            String key = buyable ? row.key() + "/" + equal.merge(row.key(), 1, Integer::sum) : "";
+            boolean listed = buyable && allocation.listed(key, needs);
+            Element line = row.render(listed);
+            shown.add(line);
+            if (row.plan().blocked()) continue;
+            Optional<Runnable> click = buyable ? Optional.of(() -> {
+                if (!settings.get(UpgradeList.ENABLED) || !parts.containsKey(line) || inputs == null
+                        || !settings.get(ShoppingList.ITEMS).equals(inputs.list())) return;
+                full = !allocation.buy(settings, key, needs, listed);
+                inputs = null;
+                panels.refresh();
+            }) : Optional.empty();
+            parts.put(line, new PanelPart(Optional.empty(), Optional.empty(), click,
+                    Optional.of(shift -> row.detail(buyable, listed))));
+        }
+        if (full && inputs.enabled()) shown.add(Ui.hint(UpgradeList.FULL));
         if (rows.size() > limit) shown.add(Ui.hint("+" + (rows.size() - limit) + " more"));
         return Ui.card(Ui.header("Kat"), shown);
     }
