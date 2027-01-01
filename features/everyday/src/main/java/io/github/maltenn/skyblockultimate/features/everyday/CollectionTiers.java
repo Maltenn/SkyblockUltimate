@@ -172,7 +172,8 @@ public final class CollectionTiers implements Feature, ModCommands.Command {
         flush();
         var read = CollectionMenus.read(menu, clock.millis());
         if (!read.isEmpty()) {
-            read.forEach(book::put);
+            String category = menu.type().equals("collection_category") ? menu.titleDetail().orElse("") : "";
+            read.forEach(entry -> book.put(entry, category));
             if (menu.type().equals("collection")) live.opened = read.getFirst().id();
             dirty = true;
             save();

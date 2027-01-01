@@ -14,7 +14,14 @@ import java.util.Map;
 import java.util.Optional;
 
 /** The known collections of one profile, and which item counts for which of them. */
-final class TierBook {
+public final class TierBook {
+    public String category(String id) { return categories.getOrDefault(id, ""); }
+
+    void put(CollectionProgress read, String category) {
+        put(read);
+        if (!category.isBlank() && entries.containsKey(read.id())) categories.put(read.id(), category);
+    }
+
     /** A stack of an item is worth {@code count} of a collection: 160 for an enchanted form. */
     record Share(String id, long count) {}
 
@@ -24,6 +31,8 @@ final class TierBook {
             "BROWN_MUSHROOM", "MUSHROOM_COLLECTION");
 
     private final Map<String, CollectionProgress> entries = new LinkedHashMap<>();
+    private final Collection<CollectionProgress> readings = java.util.Collections.unmodifiableCollection(entries.values());
+    private final Map<String, String> categories = new HashMap<>();
     private final Map<String, Optional<Share>> shares = new HashMap<>();
     private long recipeVersion = -1;
 
@@ -48,8 +57,8 @@ final class TierBook {
         return entries.get(id);
     }
 
-    Collection<CollectionProgress> all() {
-        return entries.values();
+    public Collection<CollectionProgress> all() {
+        return readings;
     }
 
     CollectionProgress add(String id, double delta) {
@@ -60,7 +69,7 @@ final class TierBook {
     }
 
     /** Unfinished collections, the closest to their next tier first. */
-    List<CollectionProgress> closest() {
+    public List<CollectionProgress> closest() {
         return entries.values().stream().filter(CollectionProgress::unfinished)
                 .sorted(Comparator.comparingDouble(CollectionProgress::share).reversed().thenComparing(CollectionProgress::name)).toList();
     }
@@ -110,14 +119,19 @@ final class TierBook {
                     .append(Math.round(e.have())).append('\t').append(Math.round(e.error())).append('\t');
             for (int i = 0; i < e.goals().size(); i++) out.append(i == 0 ? "" : ",").append(e.goals().get(i));
             out.append('\t').append(e.reward()).append('\t').append(e.readAt()).append('\t').append(e.counted()).append('\n');
+            // Older readers skip metadata lines and still load every nine-field reading.
+            String category = category(e.id());
+            if (!category.isEmpty()) out.append("category\t").append(e.id()).append('\t').append(category).append('\n');
         }
         return out.toString();
     }
 
-    static TierBook decode(String saved) {
+    public static TierBook decode(String saved) {
         var book = new TierBook();
         for (String line : saved.split("\n")) {
             String[] part = line.split("\t", -1);
+            if (part.length == 3 && part[0].equals("category") && book.entries.containsKey(part[1]))
+                book.categories.put(part[1], part[2]);
             if (part.length != 9 || book.entries.size() >= MAX) continue;
             try {
                 var goals = new ArrayList<Long>();

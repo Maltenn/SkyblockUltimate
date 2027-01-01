@@ -106,11 +106,20 @@ classes. Items and pets show their own SkyBlock pictures, slayers and classes th
 profiles your own head. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
 accessories. Inventory keeps the hotbar at the bottom.
 
-**Museum, Bestiary, Garden and Minions** have their tabs along the bottom. They show what those features saved for the profile
+**Museum, Bestiary, Garden, Minions and Collections** have their tabs along the bottom. They show what those features saved for the profile
 from menus and the tab list, read when you open the viewer: donations by category, maxed mobs by area with the kills left
 of the closest ones, garden level, plots, visitors and crop milestones, unique crafts and the tiers still missing. Counts
 cover the pages you have opened, and the entries say so. Another profile shows these pages as of the last time you opened
 the viewer on it, with one line per entry.
+
+**Collections** shows progress toward tiers. The **Collection log** on Overview tracks drops (`/sbu log`).
+Open a category in `/collection` to see how many are maxed and hover for the eight closest next tiers.
+The totals cover only saved readings. Undiscovered items without a goal are left out. Older readings and
+individual pages count even before the category is known. Reopen the category to group them.
+The remaining slots show the closest open collections across all categories, ranked by fraction of the
+next goal reached, then name. Hover for the amount, how much is left and the first known reward.
+A `~` marks counted or rounded amounts. The time on a group is its most recent menu reading.
+Reopen the viewer to refresh from the last save. Turning off Collection progress leaves that save available.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
 example `/sbu pv alpha-Apple`. Two profiles of one name, such as those of two accounts in one co-op, are `Apple` for the

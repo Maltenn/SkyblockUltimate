@@ -21,7 +21,7 @@ final class ProfileIcons {
             Map.entry("sword", "iron_sword"), Map.entry("bow", "bow"), Map.entry("pickaxe", "iron_pickaxe"),
             Map.entry("axe", "iron_axe"), Map.entry("hoe", "iron_hoe"), Map.entry("pet", "player_head"),
             Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
-            Map.entry("bestiary", "writable_book"), Map.entry("garden", "sunflower"), Map.entry("minions", "COBBLESTONE_GENERATOR_1|minecraft:cobblestone"),
+            Map.entry("collections", "bookshelf"), Map.entry("bestiary", "writable_book"), Map.entry("garden", "sunflower"), Map.entry("minions", "COBBLESTONE_GENERATOR_1|minecraft:cobblestone"),
             Map.entry("plots", "grass_block"), Map.entry("wheat", "wheat"), Map.entry("carrot", "carrot"), Map.entry("potato", "potato"),
             Map.entry("pumpkin", "pumpkin"), Map.entry("sugar_cane", "sugar_cane"), Map.entry("melon", "melon_slice"),
             Map.entry("cactus", "cactus"), Map.entry("cocoa_beans", "cocoa_beans"), Map.entry("mushroom", "red_mushroom"),
@@ -37,6 +37,10 @@ final class ProfileIcons {
             Map.entry("accessories", "MENU_ACCESSORY_BAG"), Map.entry("pets", "bone"), Map.entry("storage", "chest"),
             Map.entry("museum", "MUSEUM_PORTAL|minecraft:item_frame"), Map.entry("quiver", "MENU_QUIVER"), Map.entry("fishing_bag", "MENU_FISHING_BAG"),
             Map.entry("potion_bag", "MENU_POTION_BAG"), Map.entry("essence", "ESSENCE_WITHER"), Map.entry("shards", "prismarine_shard"), Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "MENU_ACCESSORY_BAG"));
+
+    static String collectionCategory(String name) {
+        return ICONS.containsKey(name.toLowerCase(Locale.ROOT)) ? name : "collections";
+    }
 
     /** The item's own picture, with a plain one by its type for while the item list is not there. */
     static String of(String skyblockId, String type) {
