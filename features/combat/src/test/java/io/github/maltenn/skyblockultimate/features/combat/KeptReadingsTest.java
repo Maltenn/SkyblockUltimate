@@ -226,7 +226,8 @@ class KeptReadingsTest {
     void coinsReadAsBefore() {
         for (double value : new double[]{0, 1, 999, 1_000, 1_001, 1_010, 1_100, 9_999, 10_001, 154_340, 999_990, 999_991,
                 999_999, 1_000_000, 1_000_001, 1_050_000, 1_500_000, 2_999_999, 12_345_678, 1_234_567_890d, 12.5, 1234.5}) {
-            int scale = value >= 1_000_000 ? 6 : value >= 1_000 ? 3 : 0;
+            // What rounds up to 1000k is 1M.
+            int scale = value > 999_990 ? 6 : value >= 1_000 ? 3 : 0;
             assertEquals(BigDecimal.valueOf(value).movePointLeft(scale).setScale(2, RoundingMode.CEILING)
                     .stripTrailingZeros().toPlainString() + (scale == 6 ? "M" : scale == 3 ? "k" : ""),
                     KeyCard.compact(value));

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static io.github.maltenn.skyblockultimate.features.items.ExperimentProfit.*;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -12,9 +13,7 @@ final class ExperimentCard {
     private ExperimentCard() {}
 
     static String number(long n) {
-        if (Math.abs(n) < 1000) return Long.toString(n);
-        int i = Math.abs(n) >= 1_000_000_000 ? 3 : Math.abs(n) >= 1_000_000 ? 2 : 1;
-        return String.format(Locale.ROOT, "%.1f", n / Math.pow(1000, i)).replace(".0", "") + " kMB".charAt(i);
+        return ShortNumber.of(n);
     }
 
     static String label(RewardPricer.Priced line) {

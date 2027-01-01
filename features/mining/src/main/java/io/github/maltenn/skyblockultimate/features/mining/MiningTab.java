@@ -132,7 +132,9 @@ final class MiningTab {
     /** {@code 1.2M}, {@code 38k}, {@code 512}. */
     static String compact(long n) {
         long a = Math.abs(n);
-        if (a >= 1_000_000) {
+        // What rounds up to 1000k is 1M.
+        if (a >= 999_950_000) return tenths(n, (a + 50_000_000) / 100_000_000, "B");
+        if (a >= 999_500) {
             return tenths(n, (a + 50_000) / 100_000, "M");
         }
         if (a >= 10_000) {

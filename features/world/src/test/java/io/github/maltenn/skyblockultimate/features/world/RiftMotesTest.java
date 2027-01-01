@@ -111,6 +111,14 @@ class RiftMotesTest {
     }
 
     @Test
+    void almostAMillionIsNotAThousandThousand() {
+        var display = new MotesDisplay();
+        assertEquals("1M", display.compact(999_999));
+        assertEquals("999.9k", display.compact(999_900));
+        assertEquals("1k", display.compact(1000));
+    }
+
+    @Test
     void learnsOnlyAtGrubberAndRemembersAcrossVisits() {
         open("Storage");
         assertEquals("Motes: 200 (2 × 100)", lines(metal).getFirst());

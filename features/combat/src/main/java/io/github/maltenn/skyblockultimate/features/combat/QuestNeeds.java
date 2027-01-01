@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.combat.QuestNeeds.Stat
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -176,8 +177,7 @@ final class QuestNeeds {
     }
 
     private static String coins(double coins) {
-        return coins < 1_000 ? Math.round(coins) + " coins"
-                : coins < 1_000_000 ? Math.round(coins / 1_000) + "k coins"
-                : String.format(Locale.ROOT, "%.1fM coins", coins / 1_000_000);
+        long whole = Math.round(coins);
+        return ShortNumber.of(whole) + (whole == 1 ? " coin" : " coins");
     }
 }

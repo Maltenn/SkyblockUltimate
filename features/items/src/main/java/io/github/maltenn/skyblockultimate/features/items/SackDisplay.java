@@ -44,7 +44,7 @@ final class SackDisplay {
     private static String amount(double magnitude) {
         double scaled = magnitude;
         int unit = 0;
-        while (scaled >= 1000 && unit < 4) {
+        while (scaled >= 999.995 && unit < 4) { // two decimals, never "1000k"
             scaled /= 1000;
             unit++;
         }
