@@ -1,3 +1,0 @@
-- Played before matches official party UUIDs to listed Hollow players at KUUDRA DOWN. Check a live party and a late join.
-- Keep names in private companion labels. Only a revision number travels through values. /sbu runs forget clears both histories of names.
-- The finder hover shows both activities. Chat favors the matching one. See [Run history](../dungeons.md#run-history-dungeonsrun_log-1457).

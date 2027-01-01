@@ -17,6 +17,15 @@ weight	art	0.60
 weight	parts	0.90
 weight	other	0.60
 # Enchantments an item has when it is made, up to this level: already in the clean price.
+# The items: "enchantments" in Hypixel's own item list, https://api.hypixel.net/v2/resources/skyblock/items (read 2027-01-01).
 # free	item id, or * for all	enchantment	level
 free	*	telekinesis	1
 free	STONK_PICKAXE	efficiency	6
+free	ADVANCED_GARDENING_AXE	replenish	1
+free	ADVANCED_GARDENING_HOE	replenish	1
+free	ASPECT_OF_THE_JERRY_SIGNATURE	sharpness	10
+free	DRAGON_SHORTBOW	aiming	5
+free	PUFFERFISH_HAT_CELEBRATION	thorns	4
+free	ROOKIE_AXE	efficiency	1
+free	SALMON_HAT_CELEBRATION	respiration	5
+free	SPRING_BOOTS	feather_falling	20

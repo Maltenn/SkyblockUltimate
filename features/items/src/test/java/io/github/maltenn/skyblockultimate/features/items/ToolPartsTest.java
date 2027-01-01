@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.features.items.MissingUpgrades.Missing
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -107,7 +108,11 @@ class ToolPartsTest {
         var equipped = item("DRILL", ",\"drill_part_upgrade_module\":\"goblin_omelette_spicy\","
                 + "\"drill_part_fuel_tank\":\"mithril_fuel_tank\"");
         assertTrue(steps(equipped, "Fuel tank").isEmpty());
-        assertEquals(1, steps(equipped, "Seasoning").size());
+        // What these do has no score, so stats are not called an upgrade for them.
+        for (String module : List.of("GOBLIN_OMELETTE", "GOBLIN_OMELETTE_SPICY", "GOBLIN_OMELETTE_BLUE_CHEESE", "TUNGSTEN_KEYCHAIN")) {
+            var worn = item("DRILL", ",\"drill_part_upgrade_module\":\"" + module.toLowerCase(Locale.ROOT) + "\"");
+            for (String name : List.of("Seasoning", "Omelette", "module")) assertTrue(steps(worn, name).isEmpty(), module);
+        }
         var seasoned = item("DRILL", ",\"drill_module\":\"STARFALL_SEASONING\"");
         assertEquals(40 / 21.0 - .25, steps(seasoned, "Sunny").getFirst().gain().orElseThrow().percent(), 1e-8);
         assertTrue(steps(item("DRILL", ",\"drill_module\":\"unknown\""), "Sunny").isEmpty());
