@@ -19,10 +19,13 @@ import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.NoticeSample;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.hud.CardSample;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.MomentMotion;
 import io.github.maltenn.skyblockultimate.core.hud.MomentStage;
 import io.github.maltenn.skyblockultimate.core.hud.Season;
 import io.github.maltenn.skyblockultimate.core.hud.SeasonEdge;
+import io.github.maltenn.skyblockultimate.core.item.MenuScaleMath;
 import io.github.maltenn.skyblockultimate.core.preset.Presets;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
@@ -88,12 +91,13 @@ import net.minecraft.world.item.Items;
 /**
  * The setup tour's sample screen (docs/style-builder.md): a SkyBlock moment with made-up numbers,
  * drawn by the same painters as the real thing and read from the same settings, so a changed option
- * shows here exactly as it will in play. Each part of the tour lights its own samples and dims the
- * rest. Client thread only.
+ * shows here exactly as it will in play. Everything stands in its real size at the player's GUI scale (Marc, 2027-01-01):
+ * a part too large for the stage runs over its edge instead of shrinking. Each part of the tour lights its own samples
+ * and dims the rest. Client thread only.
  */
 public final class TourStage {
-    /** The narrowest screen the samples are laid out for; a smaller stage is scaled down from it. */
-    private static final float LEAST_WIDTH = 312;
+    /** The narrowest stage the samples are laid out for; only on a smaller one are they drawn smaller than in play. */
+    private static final float LEAST_WIDTH = 262;
     private static final float LEAST_HEIGHT = 230;
     private static final int GOLD = 0xFFFFAA00;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
@@ -140,6 +144,11 @@ public final class TourStage {
     private float w;
     private float h;
     private float all;
+    /** Of the last frame: how large one pixel of the samples is, and where the parts stood, for the game test. */
+    private float shrunk = 1;
+    /** Whether something had no room in its real size. */
+    private boolean smaller;
+    private final Map<String, Rect> drawn = new HashMap<>();
     /** The chat of this part reaches over the hotbar, so the health and mana above it stay out. */
     private boolean chatOver;
 
@@ -160,6 +169,9 @@ public final class TourStage {
         graphics = target;
         theme = VanillaStyle.theme();
         float scale = Math.min(1, Math.min(area.width() / LEAST_WIDTH, area.height() / LEAST_HEIGHT));
+        shrunk = scale;
+        smaller = scale < 1;
+        drawn.clear();
         w = (float) Math.floor(area.width() / scale);
         h = (float) Math.floor(area.height() / scale);
         all = graphics.guiWidth() / scale;
@@ -195,7 +207,7 @@ public final class TourStage {
                         board(h);
                     }
                     veil();
-                    cards(Math.min(w > 420 && h > 300 ? 1.5f : 1, Math.max(1, (h - 70) / 110 / cardSize())));
+                    cards(1);
                 }
                 case "inventory" -> {
                     cards(1);
@@ -206,9 +218,7 @@ public final class TourStage {
                 case "bars" -> {
                     cards(1);
                     veil();
-                    float widest = Math.max(1.25f, Math.max(Sizes.of(Sizes.HOTBAR),
-                            Math.max(Sizes.of(Sizes.XP_BAR), Sizes.of(Sizes.STAT_BARS))));
-                    hotbar(Math.min(2.5f, (w - 16) / 190 / widest), true);
+                    hotbar(1, true);
                 }
                 case "tab" -> {
                     hotbar(1, false);
@@ -265,6 +275,9 @@ public final class TourStage {
                     cards(1, w < 330 ? 2 : 3);
                 }
             }
+            if (smaller) {
+                out.text("Smaller here than in play", 6, h - 76, TextStyle.CAPTION, 0xFFC8CCE0, TextShadow.QUIET);
+            }
         } finally {
             out.end();
             graphics.pose().popMatrix();
@@ -308,7 +321,21 @@ public final class TourStage {
     }
 
     private float cardSize() {
-        return settings.get(Appearance.CARD_SIZE) / 100f;
+        return settings.get(Appearance.CARD_SIZE) / 100f * hudSize();
+    }
+
+    /** What the HUD layout does to all cards and pop-ups at this GUI scale. */
+    private float hudSize() {
+        return HudSpace.of(w, h, Minecraft.getInstance().getWindow().getGuiScale(), host.layout()).factor();
+    }
+
+    /** Where a part stood in the last frame, in GUI pixels, or {@link Rect#EMPTY}. */
+    public Rect drawn(String what) {
+        return drawn.getOrDefault(what, Rect.EMPTY);
+    }
+
+    private void note(String what, float x, float y, float width, float height) {
+        drawn.put(what, new Rect(x * shrunk, y * shrunk, width * shrunk, height * shrunk));
     }
 
     private void cards(float zoom, int count) {
@@ -324,6 +351,7 @@ public final class TourStage {
             DrawList list = new DrawList();
             Size size = CardSample.docked(cards, List.of(CARDS).subList(0, count), look, shadow(), theme,
                     MEASURE, 122, list);
+            note("cards", 8, 8, size.width() * scale, size.height() * scale);
             out.pushTransform(8, 8, scale);
             list.replay(out);
             if (settings.get(Appearance.SEASON) && look != CardLook.BARE) {
@@ -497,11 +525,13 @@ public final class TourStage {
 
     /** The hotbar at the bottom centre with the stats above it. */
     private void hotbar(float scale, boolean moving) {
+        out.pushClip(0, 0, w, h);
         out.pushTransform(Math.round(w / 2 - 91 * scale), Math.round(h - 60 * scale), scale);
         // From here the hotbar's own corner is at 0, 38 of a 182 by 60 box. What stands over a larger part moves up.
         float bar = Sizes.of(Sizes.HOTBAR);
         float xp = Sizes.of(Sizes.XP_BAR);
         float stats = Sizes.of(Sizes.STAT_BARS);
+        note("hotbar", w / 2 - 91 * bar * scale, h - 22 * bar * scale, 182 * bar * scale, 22 * bar * scale);
         out.pushTransform(91 - 91 * bar, 60 - 60 * bar, bar);
         if ("slab".equals(settings.get(VanillaStyle.HOTBAR))) {
             HotbarSlab.slab(out, theme, 0, 38, 9);
@@ -526,6 +556,7 @@ public final class TourStage {
             out.popTransform();
         }
         out.popTransform();
+        out.popClip();
     }
 
     /** The experience bar in a 182 by 60 box; {@code beside} our health and mana the level stands on their line. */
@@ -582,11 +613,16 @@ public final class TourStage {
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         Size size = CardSample.record((Element.Box) grid, Id.of("everyday.inventory_hud"),
                 CardLook.of(settings.get(Appearance.CARD_LOOK)), shadow(), theme, MEASURE, list);
-        float scale = Math.min(Sizes.of(Sizes.INVENTORY), (w - 16) / size.width());
+        float scale = Sizes.of(Sizes.INVENTORY) * hudSize();
         boolean beside = w / 2 + 91 + size.width() * scale + 8 <= w;
-        out.pushTransform(Math.round(w - 8 - size.width() * scale), Math.round(h - (beside ? 8 : 64) - size.height() * scale), scale);
+        float x = Math.round(w - 8 - size.width() * scale);
+        float y = Math.round(h - (beside ? 8 : 64) - size.height() * scale);
+        note("inventory", x, y, size.width() * scale, size.height() * scale);
+        out.pushClip(0, 0, w, h);
+        out.pushTransform(x, y, scale);
         list.replay(out);
         out.popTransform();
+        out.popClip();
         out.withEdge(null);
     }
 
@@ -627,6 +663,7 @@ public final class TourStage {
                 graphics.pose().scale(scale);
                 if (TabListStyle.sample(graphics, settings.get(VanillaStyle.TAB_DESIGN), (int) (w / scale), (int) (h / scale),
                         theme)) {
+                    smaller = scale < Sizes.of(Sizes.TAB_LIST);
                     return;
                 }
             } finally {
@@ -646,6 +683,7 @@ public final class TourStage {
         }
         int wide = 4 * column + 15;
         float scale = Math.min(1, (w - 8) / wide);
+        smaller = scale < 1;
         out.pushTransform(Math.round((w - wide * scale) / 2), 10 * scale, scale);
         out.fillRect(-1, -1, wide + 2, 182, 0, 0x80000000);
         for (int c = 0; c < 4; c++) {
@@ -722,7 +760,7 @@ public final class TourStage {
         sizesSeen = sizes;
         double at = still() ? 0 : now() - roundAt;
         boolean wide = w / 2 + 91 + 190 <= w;
-        float news = Sizes.of(Sizes.NOTICES);
+        float news = Sizes.of(Sizes.NOTICES) * hudSize();
         float edge = w - 8;
         float top = wide ? 8 : 48;
         // From its corner at the top right, also while it only slides in there.
@@ -751,7 +789,10 @@ public final class TourStage {
                 : CardSample.plain(element, theme, MEASURE, false, drop);
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
         // Under the boss bars.
-        float scale = Math.min(Sizes.of(Sizes.NEW_DROP), (w - 8) / size.width());
+        float scale = Sizes.of(Sizes.NEW_DROP) * hudSize();
+        if (scale == hudSize() && element instanceof Element.Reveal) {
+            scale = HudRuntime.doorSize(1, h * shrunk / hudSize(), Minecraft.getInstance().getWindow().getGuiScale() * hudSize()) * hudSize();
+        }
         out.pushTransform(Math.round((w - size.width() * scale) / 2), Math.round(8 + 38 * Sizes.of(Sizes.BOSS_BARS)), scale);
         drop.replay(out, null, now(), at);
         out.popTransform();
@@ -1021,7 +1062,10 @@ public final class TourStage {
         float x = Math.round((w - 176 - (side ? 86 : 0)) / 2);
         float y = side ? 10 : 30;
         float wide = side ? 262 : 176;
-        float size = Math.min(settings.get(Sizes.MENUS).floatValue(), (w - 8) / wide);
+        // No larger than the game makes a chest on this screen.
+        Minecraft client = Minecraft.getInstance();
+        float size = (float) MenuScaleMath.fit(settings.get(Sizes.MENUS), client.getWindow().getGuiScaledWidth(),
+                client.getWindow().getGuiScaledHeight(), 176, 168, 4);
         float middle = x + wide / 2;
         float edge = side ? y : y - 20;
         out.pushTransform(middle * (1 - size), edge * (1 - size), size);

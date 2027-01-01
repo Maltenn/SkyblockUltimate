@@ -150,6 +150,11 @@ public final class WelcomeScreen extends SheetScreen {
         return look;
     }
 
+    /** Where the stage drew a part, in GUI pixels, for the game test. */
+    public Rect drawn(String what) {
+        return stage.drawn(what);
+    }
+
     /** What the motion part's stage shows now, for the game test. */
     public String motionScene() {
         return stage.motionScene();

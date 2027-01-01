@@ -1590,8 +1590,18 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (!(slot.content instanceof Element.Reveal) || pixels <= 0) {
             return slot.entry;
         }
-        float most = space.screen().height() / 4 / Element.Reveal.HEIGHT;
-        return size <= most ? slot.entry : slot.entry.sharing(Math.min(size, Math.max(1, (float) Math.floor(most * pixels)) / pixels));
+        float fits = doorSize(size, space.screen().height(), pixels);
+        return fits == size ? slot.entry : slot.entry.sharing(fits);
+    }
+
+    /**
+     * The size a drop's door takes that the player gave no size of its own.
+     *
+     * @param pixels of the window, for one of the door's
+     */
+    public static float doorSize(float size, float screenHeight, float pixels) {
+        float most = screenHeight / 4 / Element.Reveal.HEIGHT;
+        return size <= most ? size : Math.min(size, Math.max(1, (float) Math.floor(most * pixels)) / pixels);
     }
 
     /** Finds the cards of the docked columns and how wide the columns are. */
