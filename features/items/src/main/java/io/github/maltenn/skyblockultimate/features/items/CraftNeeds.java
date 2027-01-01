@@ -18,12 +18,16 @@ final class CraftNeeds {
 
     /** @param mountain the player's Heart of the Mountain tier, empty while nobody has seen it */
     static List<AccessoryNeed> of(Recipe recipe, PlayerProgress progress, OptionalLong mountain) {
-        var needs = new ArrayList<AccessoryNeed>();
-        String output = recipe.outputs().getFirst().key();
-        CraftUnlocks.collection(output).ifPresent(need -> needs.add(AccessoryNeed.collection(need, progress)));
-        CraftUnlocks.slayer(output).ifPresent(need -> needs.add(AccessoryNeed.use(need, progress, mountain)));
+        var needs = new ArrayList<>(of(recipe.outputs().getFirst().key(), progress));
         recipe.requirement().filter(text -> text.startsWith(HOTM)).ifPresent(text -> needs.add(AccessoryNeed.mountain(
                 Integer.parseInt(text.substring(HOTM.length()).replaceFirst("\\D.*", "")), mountain)));
+        return needs;
+    }
+
+    static List<AccessoryNeed> of(String output, PlayerProgress progress) {
+        var needs = new ArrayList<AccessoryNeed>();
+        CraftUnlocks.collection(output).ifPresent(need -> needs.add(AccessoryNeed.collection(need, progress)));
+        CraftUnlocks.slayer(output).ifPresent(need -> needs.add(AccessoryNeed.use(need, progress, OptionalLong.empty())));
         return needs;
     }
 }

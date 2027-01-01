@@ -125,7 +125,8 @@ final class MinionCards {
     }
 
     /** @param slot the cheapest crafts up to the next minion slot, if one is left */
-    static Element overview(CraftedMinions data, List<Upgrade> cheapest, Optional<Path> slot, long unknown) {
+    static Element overview(CraftedMinions data, List<Upgrade> cheapest, Optional<Path> slot, long unknown,
+                            int locked, CraftAccess access) {
         int unique = data.uniqueCrafts();
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Next slot", data.nextSlot()
@@ -137,23 +138,34 @@ final class MinionCards {
         if (!known.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
         for (var u : known) {
             String label = u.minion() + " " + Format.roman(u.tier());
+            String check = access.check(CraftAccess.key(u.minion(), u.tier()));
+            if (!check.isEmpty()) label += " (" + check + ")";
             if (u.ready()) rows.add(Ui.row(label, "Ready", Tone.SUCCESS));
             else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0
                     ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
+        if (locked > 0) rows.add(Ui.hint(locked + (locked == 1 ? " recipe locked" : " recipes locked")));
         if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
         return Ui.card(Ui.header("Unique crafts", Ui.value(unique + (data.counted() ? "" : "+"))), rows);
     }
 
     static Element hover(CraftedMinions.Icon icon, Optional<Upgrade> upgrade, long purse,
-                         Function<String, String> names, boolean details) {
+                         Function<String, String> names, boolean details, CraftAccess access) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Crafted", ranges(icon)));
         int tier = icon.next().orElse(0);
         upgrade.ifPresent(u -> materials(rows, u, names, purse, details));
         if (tier > 1) MinionTable.find(icon.name()).ifPresent(m ->
                 stats(rows, m.stats(tier - 1), m.stats(tier), details));
-        if (tier != 0 && upgrade.isEmpty()) rows.add(Ui.hint(tier == 12 ? "Tier XII is an NPC exchange" : "No recipe"));
+        String key = CraftAccess.key(icon.name(), tier);
+        boolean locked = access.locked(key);
+        if (locked) rows.add(Ui.hint("Recipe locked"));
+        for (var need : access.needs(key)) {
+            if (need.state() == AccessoryNeed.State.MET) continue;
+            rows.add(Ui.hint((need.state() == AccessoryNeed.State.UNKNOWN ? "Check " : "Needs ") + need.text()));
+            if (!need.progress().isEmpty()) rows.add(Ui.hint(need.progress()));
+        }
+        if (!locked && tier != 0 && upgrade.isEmpty()) rows.add(Ui.hint(tier == 12 ? "Tier XII is an NPC exchange" : "No recipe"));
         return Ui.card(Ui.header(icon.name(), tier == 0 ? Ui.value("Complete", Tone.SUCCESS)
                 : Ui.value("Next " + Format.roman(tier))), rows);
     }

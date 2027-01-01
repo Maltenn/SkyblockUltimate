@@ -92,16 +92,27 @@ final class RecipeBookNow {
         double claim = AuctionFees.claimRate(details.values());
         long purse = details.values().get(SkyblockValues.PURSE).orElse(0L);
         var stock = MinionStock.of(prices, details.values().get(SackStock.STOCK).orElse(null), details.inventory());
-        Set<String> locked = new HashSet<>();
+        var known = CraftedMinions.EMPTY;
         Set<String> crafted = null;
         if (details.trackers() != null && details.values().get(SkyblockValues.PROFILE_ID).isPresent()) {
-            locked = CraftPlanBook.decode(details.trackers().tracker(CraftSteps.RECIPES)::label).locked();
-            crafted = tiers(new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted());
+            known = new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted();
+            crafted = tiers(known);
+        }
+        var access = new CraftAccess(details.values(), details.trackers(), known, stock);
+        // Parts can lie outside the search results. Include their keys before the first plan.
+        var locked = new HashSet<String>();
+        if (reach != Reach.READY) {
+            for (var recipe : details.recipes().all()) {
+                if (recipe.kind() != RecipeKind.CRAFTING && !(reach == Reach.FORGE && recipe.kind() == RecipeKind.FORGE)) continue;
+                String id = recipe.outputs().getFirst().key().toUpperCase(Locale.ROOT);
+                if (access.locked(id)) locked.add(id);
+            }
         }
         var search = reach == Reach.READY ? null
                 : new RecipeSteps(details.recipes(), stock::get, locked, reach == Reach.FORGE);
         var rows = new ArrayList<Map.Entry<String, Row>>();
         for (String key : keys) {
+            if (access.locked(key.toUpperCase(Locale.ROOT))) continue;
             Row best = null;
             for (var recipe : details.recipes().producing(key)) {
                 if (recipe.kind() != RecipeKind.CRAFTING
@@ -130,7 +141,7 @@ final class RecipeBookNow {
                 var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc, first, time);
                 if (best == null || worth(row) > worth(best)) best = row;
             }
-            if (best != null && !locked.contains(key.toUpperCase(Locale.ROOT))) rows.add(Map.entry(key, best));
+            if (best != null) rows.add(Map.entry(key, best));
         }
         var byProfit = Comparator.comparingDouble((Map.Entry<String, Row> e) -> worth(e.getValue())).reversed();
         if (sort == Sort.PROFIT) rows.sort(byProfit);

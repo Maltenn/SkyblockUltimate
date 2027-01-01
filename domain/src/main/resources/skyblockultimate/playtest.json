@@ -1898,7 +1898,8 @@
             "Each press takes items once, no more than fits",
             "A recipe material comes in the missing amount",
             "The loss line looks right and right click is never stopped",
-            "The list holds only what you can craft"
+            "The list holds only what you can craft",
+            "After reading Collections, locked crafts stay out"
           ],
           "features": [
             "item-sack-key",
