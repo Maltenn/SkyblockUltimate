@@ -261,6 +261,7 @@ class SackPinsTest {
         assertEquals(0.0, values.get(VALUE).orElseThrow());
         settings.set(FILL, "none");
         assertTrue(SackPins.content(values).toString().contains("Pick items"));
+        assertFalse(SackPins.content(values).toString().contains("0 coins"), "nothing read is not worth nothing");
         settings.set(ITEMS, "Coal,Unknown:bad");
         assertEquals(1L, values.get(UNRESOLVED).orElseThrow());
         assertTrue(SackPins.content(values).toString().contains("1 entry not understood"));

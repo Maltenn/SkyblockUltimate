@@ -930,6 +930,6 @@ public final class DianaBurrows implements Feature {
         reader.get(CAST_FROM).ifPresent(place -> rows.add(Ui.row("New burrow",
                 place.equals(SpadeAdvice.HERE) ? "Cast here" : "Cast from " + placeName(place), Tone.SUCCESS)));
         if (!hint.isEmpty()) rows.add(Ui.hint(hint));
-        return Ui.card("Burrows", rows.toArray(Element[]::new));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card("Burrows", rows.toArray(Element[]::new));
     }
 }

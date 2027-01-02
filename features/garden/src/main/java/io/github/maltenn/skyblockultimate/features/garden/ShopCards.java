@@ -130,6 +130,6 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
                     .ifPresent(name -> rows.add(Ui.row(per(u), coins(rate) + DOT + name))));
         }
         values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet value", coins(n))));
-        return Ui.card(Ui.header("Garden shops"), rows);
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Garden shops"), rows);
     }
 }

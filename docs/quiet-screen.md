@@ -80,7 +80,7 @@ useless". Small notices were off already, but only the cards at the top right li
 
 Every activity was played in a test game with all defaults on, and compared with Marc's recordings. What came out of it:
 
-- **No made-up card.** A card without its value returns `Element.EMPTY`, never a sample number (`orElse(4.2)`): a sample in a warning colour looks like an
+- **No made-up card.** A card without its value returns `Element.EMPTY`, never its title alone (checked after every feature test), never a sample number (`orElse(4.2)`): a sample in a warning colour looks like an
   alarm and holds the card up. The Fire pillar card stood through whole Blaze quests like that. Samples belong in `.preview(...)`. `IdleCardsTest` in
   `bench` warps to every island, with and without a slayer quest, and expects no card.
 - **Not what the scoreboard above says.** The dungeon card lost the floor and the time, the Watcher takes one row, Kuudra's supplies say no "Recover supplies". The rest is on the details key.

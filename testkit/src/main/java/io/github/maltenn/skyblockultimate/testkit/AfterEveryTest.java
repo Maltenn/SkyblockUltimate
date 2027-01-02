@@ -4,16 +4,20 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -25,10 +29,11 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Eight checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Nine checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
+ * <li>No card on screen, the ones a player has to add included, may show its name and nothing else.
  * <li>A warp to the same kind of place, which restarts every feature: nothing may be announced again,
  * nothing may fail, and no count named "this session" in names.tsv may be less than before.
  * <li>The same with the profile lines last, as the live server sends them: {@link LateProfile}.
@@ -54,6 +59,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             "diana.crown_session", "world.rift_lost_session", "world.rift_gained_session", "world.vermin_session",
             "trade.session_count", "great_spook.fears", "foraging.sweep_style_misses", "foraging.sweep_swings_session",
             "foraging.sweep_throws", "combat.trevor_session_pelts", "skyblock_xp.session");
+    /** Its name is the whole news. */
+    private static final String IN_WATER = "everyday.in_water";
+    private static final Painter NO_PAINT = (Painter) Proxy.newProxyInstance(AfterEveryTest.class.getClassLoader(),
+            new Class<?>[] {Painter.class}, (self, method, args) -> method.getReturnType() == float.class ? 0f : null);
     private static final ThreadLocal<List<ReplayHarness>> BUILT = new ThreadLocal<>();
 
     static void built(ReplayHarness harness) {
@@ -94,6 +103,7 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         }
         // What was already on its way when the test ended.
         game.ticks(SETTLE_TICKS);
+        namesAlone(game);
         // Another profile may be told the same: compare within the current one.
         int known = game.said().size();
         List<String> before = game.said().subList(game.profileFrom(), known);
@@ -252,6 +262,21 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         running.forEach(on -> game.kernel().settings().set(on, true));
         game.kernel().features().refresh();
         game.ticks(SETTLE_TICKS);
+    }
+
+    /** A card with nothing to say returns {@code Element.EMPTY}, or it stands there as a title over nothing. */
+    private static void namesAlone(ReplayHarness game) {
+        game.showEveryCard();
+        game.hud().frame(NO_PAINT, HudSpace.of(960, 540, 2, game.hud().layout()), Map.of(), null);
+        List<String> empty = game.hud().drawnRects().keySet().stream().filter(id -> {
+            String text = game.hud().text(id).strip().toLowerCase(Locale.ROOT);
+            return !text.isEmpty() && !id.value().equals(IN_WATER)
+                    && !id.value().startsWith("custom.") && game.hud().name(id).toLowerCase(Locale.ROOT).endsWith(text);
+        }).map(Id::value).toList();
+        game.hud().setEveryCard(false);
+        if (!empty.isEmpty()) {
+            throw new AssertionError("Cards with a title and nothing under it (return Element.EMPTY): " + empty);
+        }
     }
 
     private static void fail(ReplayHarness game, String when) {

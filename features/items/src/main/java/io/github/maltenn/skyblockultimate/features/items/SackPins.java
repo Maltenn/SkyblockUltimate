@@ -295,7 +295,7 @@ public final class SackPins implements Feature {
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : partial && total == 0 ? "No price" : Format.coins(total) + (partial ? "+" : "") + sourceLabel());
+        render(rows, off || resolved == 0 ? "" : partial && total == 0 ? "No price" : Format.coins(total) + (partial ? "+" : "") + sourceLabel());
         if (deltas.isEmpty()) return;
         List<News> news = new ArrayList<>();
         for (var row : rows) {
