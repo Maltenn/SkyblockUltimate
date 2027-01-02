@@ -160,6 +160,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 135 | farm-visitor-unlocks | The visitor shopping list leaves out crafts the player has not unlocked and names the need. features/garden. Brief: farm-visitor-unlocks.md | #1834 | done: PR #1835 |
 | 136 | shopping-unlocks | The shopping list leaves out crafts the player has not unlocked. features/items. Brief: shopping-unlocks.md | #1836 | done: PR #1838 |
 | 137 | craft-cost-unlocks | The craft cost tooltip names the lock instead of a saving or profit on a craft the player has not unlocked. features/items. Brief: craft-cost-unlocks.md | #1837 | done: PR #1841 |
+| 138 | outbid-copy | The outbid line compares the top bid with copies like the one you bid on (Recombobulator, stars, pets, books), never "over" when upgrades are not counted. features/everyday. Brief: outbid-copy.md | #1842 | codex |
 
 ## Milestones
 
@@ -226,6 +227,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-01 22:30: started outbid-copy (#1842, Codex): our outbid line priced a recombobulated, starred or pet auction like the cheapest plain copy. Found in the open points of the value audit. Nothing to harvest.
 - 2027-01-01 20:16: PR #1841 merged: craft-cost-unlocks (#1837, Codex), the craft cost tooltip keeps the cost of a craft the player has not unlocked, names the missing collection or Slayer level (also of a crafted part) and leaves out savings, sale profit and the trigger. The review found nothing wrong in the code. Local gate 17,019 tests and all GitHub checks with the game test green, not checked on Hypixel. Nothing started. Looked at the last two lists with craft prices: no item of the Diana gear advice needs an unlock, and only a few minor foods in the SkyBlock XP list do (low value). No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 19:26: PR #1838 merged: shopping-unlocks (#1836, Codex), the shopping list buys a locked item or part finished where coins can, keeps the materials where they cannot (also on Ironman) and names what is missing. The review fixed one thing: a goal that is cheapest to buy anyway kept a Locked line on the HUD. Local gate 17,013 tests and all GitHub checks with the game test green, not checked on Hypixel. Started craft-cost-unlocks (#1837, Codex, from the batch branch of PR #1838): the craft cost tooltip still shows savings and profit, and fires its trigger, for crafts the player has not unlocked. No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
 - 2027-01-01 18:44: nothing to harvest. Started shopping-unlocks (#1836, Codex): the shopping list can name materials to buy for a craft whose collection or Slayer level the player lacks, and says Locked only after that recipe's page was opened. SkyOcean's craft helper does not look at unlocks either. No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
@@ -1513,3 +1515,4 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-visitor-unlocks | Visitor crafting plans leave out crafts that are not unlocked | own | done | med | S | done | PR #1835 (#1834). Gap named in docs/garden.md. SkyHanni's Supercraft button looks at sacks only. Live check pending. |
 | shopping-unlocks | The shopping list leaves out crafts that are not unlocked | own | done | med | S | done | PR #1838 (#1836). Found in our own code: `ShoppingListPlan` compares buying and crafting without the player's progress. Live check pending. |
 | craft-cost-unlocks | The craft cost tooltip knows what is unlocked | own | done | med | S | done | PR #1841 (#1837). Found in our own code: `CraftCost` shows savings and profit without the player's progress. Skyblocker's tooltip is a price only. Live check pending. |
+| outbid-copy | The outbid line compares with copies like the one you bid on | own | partial | med | S | codex | #1842. Gap named in docs/audits/2026-12-30/value.md. |
