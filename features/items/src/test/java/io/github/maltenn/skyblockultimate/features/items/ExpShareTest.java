@@ -208,6 +208,10 @@ class ExpShareTest {
         menu("Your Skills", "Taming XXIV");
         assertEquals(29.8, values.get(RATE).orElseThrow());
         assertEquals("14.8%", view().rate(view().rows().getLast().tenths()));
+        game.accept(new Facts.Chat(GameText.of("  SKILL LEVEL UP Farming XXIV➜XXV"), false));
+        assertEquals(29.8, values.get(RATE).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of("  SKILL LEVEL UP Taming XXIV➜XXV"), false));
+        assertEquals(30.0, values.get(RATE).orElseThrow(), "the level counts before the menu is opened again");
         menu("Your Skills", "Taming LX");
         assertEquals(37.0, values.get(RATE).orElseThrow());
         attrs.set(attribute(true));

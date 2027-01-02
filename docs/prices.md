@@ -5645,7 +5645,7 @@ by new minion tiers (for minions whose tiers the Crafted Minions menu has shown)
 you lack. Materials already on hand still count. Open a collection category to check it. An absent collection
 on a fully read page counts as unstarted. Unread categories and levels leave recipes in the list.
 A remembered open recipe page or any tier of a minion you crafted outweighs the table (on Bingo, where nobody trades, also one you carried).
-A page that said "Recipe not unlocked!" keeps an unproven recipe out. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
+A page that said "Recipe not unlocked!" keeps an unproven recipe out. The level or tier it needs lifts that by itself, also from the level-up line in chat. **Only what is ready** beside the sort button switches to **With parts to craft first**: then missing
 parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
 Iron"). Profit then compares with selling the materials that really go in. One more click, **With the Forge too**, also lists what
 the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts

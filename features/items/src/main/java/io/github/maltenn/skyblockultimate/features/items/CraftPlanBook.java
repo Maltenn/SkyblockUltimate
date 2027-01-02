@@ -3,7 +3,9 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.skyblock.CollectionProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.features.items.CraftPlanUnlocks.Unlock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -135,6 +137,32 @@ final class CraftPlanBook {
                     .orElseThrow().getKey());
         }
         return old == null || !old.recipe().equals(saved.recipe());
+    }
+
+    /**
+     * What a page said holds until the player gets there. A page locked while every known need was already met stays:
+     * then the page knows something the table does not.
+     *
+     * @return whether something is open now
+     */
+    boolean reached(PlayerProgress before, PlayerProgress now) {
+        boolean changed = unlocks.values().removeIf(u -> u.percent().orElse(100) < 100
+                && Optional.ofNullable(now.collections().get(u.collection()))
+                        .filter(c -> c.tier() >= CollectionProgress.number(u.tier())).isPresent());
+        for (var entry : recipes.entrySet()) {
+            var r = entry.getValue().recipe();
+            String id = r.item().id().orElse("").toUpperCase(Locale.ROOT);
+            if (!r.locked() || met(id, before) || !met(id, now)) continue;
+            entry.setValue(new Saved(new Recipe(r.item(), r.output(), r.materials(), false, r.forge(), r.coins()),
+                    entry.getValue().seen(), entry.getValue().owned()));
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static boolean met(String id, PlayerProgress progress) {
+        var needs = CraftNeeds.of(id, progress);
+        return !needs.isEmpty() && AccessoryNeed.worst(needs) == AccessoryNeed.State.MET;
     }
 
     void replace(String collection, List<Unlock> rewards) {

@@ -24,8 +24,10 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -136,6 +138,8 @@ public final class ExpShare implements Feature {
                 else save(data.learn(menu));
             });
         });
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), PayoutPatterns.SKILL_UP,
+                match -> save(data.risen(match.group("what")))));
         context.on(SkillXpGained.class, this::earn);
         context.scheduler().every(100, () -> {
             if (earned) refresh();

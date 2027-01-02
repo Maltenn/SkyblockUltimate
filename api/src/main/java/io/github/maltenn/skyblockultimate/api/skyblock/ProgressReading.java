@@ -40,6 +40,8 @@ public final class ProgressReading implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SlayerLevelPatterns.LEVEL, this::slayer));
         context.own(chat.on(context.featureId(), SlayerLevelPatterns.UP, this::slayer));
+        // The recipe is open from this line on, long before anybody looks at the menu again.
+        context.own(chat.on(context.featureId(), PayoutPatterns.COLLECTION_UP, match -> risen(match.group("what"))));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }
 
@@ -100,6 +102,17 @@ public final class ProgressReading implements Feature {
             }
         }
         if (changed) save();
+    }
+
+    private void risen(String what) {
+        var step = PayoutPatterns.LEVEL_STEP.compiled().matcher(what);
+        if (profile == null || !step.matches()) return;
+        String to = step.group("to");
+        int tier = Character.isDigit(to.charAt(0)) ? (int) number(to) : CollectionProgress.number(to);
+        var known = collections.get(step.group("name"));
+        if (known != null && known.tier() >= tier) return;
+        collections.put(step.group("name"), new Collection(tier, known == null ? 0 : known.amount()));
+        save();
     }
 
     private void slayer(TextMatch match) {

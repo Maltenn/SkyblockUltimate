@@ -265,6 +265,60 @@ class CraftStepsTest {
         assertTrue(panel().contains("Unlock"), panel());
     }
 
+    private CraftAccess access() {
+        return CraftAccess.Inputs.read(values).build(game.kernel().services().get(
+                io.github.maltenn.skyblockultimate.api.track.Trackers.class));
+    }
+
+    /** The page was read before the level: until now only opening it again brought the recipe back. */
+    @Test
+    void aLevelReachedLaterOpensALockedPage() {
+        String id = "RED_CLAW_ARTIFACT";
+        profile(1);
+        game.prices().name(id, "Red Claw Artifact");
+        Runnable locked = () -> open("Red Claw Artifact Recipe", slot(10, "Ice", "ICE", 4, List.of()),
+                slot(23, "Crafting Table", null, 1, List.of()), slot(25, "Red Claw Artifact", id, 1, List.of()),
+                slot(32, "Supercraft", null, 1, List.of(HAVE, "Recipe not unlocked!")));
+        chat("Wolf Slayer LVL 1 - Next LVL in 123,456 XP!");
+        locked.run();
+        game.accept(new Facts.MenuClosed(1));
+        assertTrue(access().locked(id));
+        chat("Wolf Slayer LVL 9 - Next LVL in 123,456 XP!");
+        assertFalse(access().locked(id));
+        // Locked although the level is there: the page knows better than our table.
+        locked.run();
+        assertTrue(access().locked(id));
+        chat("Zombie Slayer LVL 2 - Next LVL in 123,456 XP!");
+        assertTrue(access().locked(id));
+    }
+
+    @Test
+    void aTierOnTheCategoryPageEndsAnOlderPercentage() {
+        var book = new CraftPlanBook();
+        book.replace("Ice", List.of(new CraftPlanUnlocks.Unlock(SCYTHE, "Ice", "X", java.util.OptionalDouble.of(70.8), false, "", false)));
+        for (int tier : List.of(9, 10)) {
+            var now = new io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress(Map.of("Ice",
+                    new io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress.Collection(tier, 0)), java.util.Set.of(), Map.of());
+            assertEquals(tier == 10, book.reached(now, now));
+            assertEquals(tier == 9, book.lock(SCYTHE).isPresent());
+        }
+    }
+
+    /** "COLLECTION LEVEL UP" opens the recipe, not the next look at the menu. */
+    @Test
+    void aCollectionThatLevelsUpCountsAtOnce() {
+        var progress = io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress.VALUE;
+        profile(1);
+        chat("  COLLECTION LEVEL UP Ice IX➜X");
+        assertEquals(10, values.get(progress).orElseThrow().collections().get("Ice").tier());
+        chat("  COLLECTION LEVEL UP Ice III➜IV");
+        assertEquals(10, values.get(progress).orElseThrow().collections().get("Ice").tier(), "a tier never falls");
+        profile(2);
+        assertFalse(values.get(progress).orElseThrow().collections().containsKey("Ice"));
+        profile(1);
+        assertEquals(10, values.get(progress).orElseThrow().collections().get("Ice").tier());
+    }
+
     @Test
     void chatWaitsForStockAndOnlyAlertsOnce() {
         profile(1);
