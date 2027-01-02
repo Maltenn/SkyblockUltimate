@@ -501,6 +501,12 @@ Read the last one before picking up anything the other side started.
 - **Proven by recordings (#1816, 2027-01-01):** `proven.tsv` (domain) lists pattern keys that are in recordings on Marc's PC; `/sbu guide` does not ask for them. Look there, and search all recordings, before
   you call a text missing. Still in none: a page inside an unfinished chapter, Crop Diagnostics with crops, a played Harp song, a dungeon run with a party. A proven key does not prove a special form of its text.
 
+- **What the player has unlocked (2027-01-01):** before advising a craft ask `CraftAccess` (one per list) in `features/items`, and join `ProgressReading.READING` yourself, or it is empty while the recipe book is off.
+  Needs are in `api.item.CraftUnlocks`. What was not read yet leaves a suggestion in; only a whole category page proves a collection unstarted. A carried minion proves access only on Bingo. A list that leaves out a
+  locked craft replaces it before ranking. Still to see live: "Needs Wheat XI" on a visitor's offer after reading Farming Collections. Anything remembered as locked must end with the level-up line in chat, not with the next look at a menu.
+- **Proven where? (#1830, 2027-01-01):** `proven.tsv` says in its second column where a text was seen; compare that with the place our reader looks (the HotM tier was looked for in lore, but stands in an item name).
+  Which perks belong to a mining job stands only in `HotmTree.Job` ([how](docs/mining.md#the-tree-for-a-job)).
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

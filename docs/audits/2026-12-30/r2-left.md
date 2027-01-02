@@ -275,6 +275,17 @@ How the mod writes times, in every card and message. Nothing is tried live.
 - 47 game texts that Marc's recordings prove left the list of unproven texts. Rows that ask for a special form of a proven text stay.
 - Read without a fault: 1814, 1816, 1819, 1821, 1823, 1826.
 
+## Round 24, 2027-01-02
+
+What the mod remembers as locked, and when it forgets it. Nothing is tried live.
+
+- **A craft stayed hidden after its unlock:** a recipe page seen with "Recipe not unlocked!" kept the craft out of every list until that same page was opened again. Now the Slayer level or collection tier
+  it was waiting for opens it. A page that was locked although the needs were met stays locked: it knows better than our table.
+- **Collection level-ups in chat were not read:** after "COLLECTION LEVEL UP Ice IX➜X" all crafts still said what they need until the Collections menu was opened. Now the tier counts at once.
+- **Taming level-ups too:** the Exp Sharing card used the level of the last look at Your Skills.
+- No fault: the other features that read skill levels (they also read the tab list, or need the XP of the menu). The Heart of the Mountain tier after a tier-up still waits for the menu: no recording shows its chat line.
+- Read without another fault: 1827, 1831, 1832, 1835.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

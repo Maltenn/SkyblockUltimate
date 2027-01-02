@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -84,16 +85,23 @@ record ExpShareReading(List<Pet> pets, long readAt, int taming, boolean kuudra) 
         return index == items.size() ? result : new PetInfo[3];
     }
 
+    ExpShareReading taming(int level) {
+        return level >= 0 && level <= 60 ? new ExpShareReading(pets, readAt, level, kuudra) : this;
+    }
+
+    /** "Taming XLIX➜L" in chat, before anybody opens the menu again. */
+    ExpShareReading risen(String what) {
+        var step = PayoutPatterns.LEVEL_STEP.compiled().matcher(what);
+        return step.matches() && step.group("name").equals("Taming") ? taming(SlotText.level(step.group("to"))) : this;
+    }
+
     ExpShareReading learn(Menu menu) {
         if (menu.type().equals("your_skills")) {
             for (MenuItem cell : menu.items()) {
                 String name = cell.name().strip();
                 if (!name.startsWith("Taming ")) continue;
                 var match = ItemPatterns.LEVELLED.compiled().matcher(name);
-                if (match.matches()) {
-                    int n = SlotText.level(match.group("level"));
-                    if (n >= 0 && n <= 60) return new ExpShareReading(pets, readAt, n, kuudra);
-                }
+                if (match.matches()) return taming(SlotText.level(match.group("level")));
             }
         } else if (!kuudra && menu.type().equals("pets")) {
             for (MenuItem cell : menu.items()) {

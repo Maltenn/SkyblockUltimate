@@ -21,7 +21,9 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -110,6 +112,8 @@ final class CraftSteps implements Tooltips.ShiftProvider {
     private final Runnable onRead;
     private String profile;
     private CraftPlanBook book = new CraftPlanBook();
+    /** What the book's locks were last compared with; null until the profile's saved progress is there. */
+    private PlayerProgress progress;
     /** The opened recipes by item key, made again after each reading. */
     private Map<String, List<Recipe>> own;
     private Map<Integer, SkyblockItem> inventory;
@@ -182,7 +186,9 @@ final class CraftSteps implements Tooltips.ShiftProvider {
             sacksKnown = stock.isPresent();
             stockChanged(before && sacksKnown);
         }));
+        ProgressReading.READING.join(context);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
+        context.own(values.observe(PlayerProgress.VALUE, now -> progressed(now.orElse(null))));
         context.on(ProfileChanged.class, e -> {
             if (e.previous().isPresent()) reset();
             refresh(false);
@@ -244,7 +250,18 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         previous = List.of();
         kept = new Kept();
         book = new CraftPlanBook();
+        progress = null;
         own = null;
+    }
+
+    /** A collection or Slayer level read now opens what an older page called locked. */
+    private void progressed(PlayerProgress now) {
+        var before = progress;
+        progress = now;
+        if (profile == null || before == null || now == null || !book.reached(before, now)) return;
+        save();
+        refresh(false);
+        onRead.run();
     }
 
     private void identify(String id) {
@@ -253,6 +270,7 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         profile = id;
         if (id != null) kept = KEPT.of(values, id);
         if (id != null && settings.get(ShoppingList.REMEMBER)) restore();
+        progress = id == null ? null : values.get(PlayerProgress.VALUE).orElse(null);
         refresh(false);
     }
 
