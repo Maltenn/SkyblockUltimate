@@ -79,7 +79,7 @@ class RagnarockTest {
 
     private void cleared() {
         for (var key : List.of(Ragnarock.PHASE, Ragnarock.SECONDS_LEFT, Ragnarock.STRENGTH,
-                Ragnarock.CASTS, Ragnarock.CANCELS, Ragnarock.READY_SECONDS)) {
+                Ragnarock.READY_SECONDS)) {
             assertTrue(values.get(key).isEmpty(), key.toString());
         }
         assertEquals(Element.EMPTY, Ragnarock.content(values));
@@ -223,6 +223,7 @@ class RagnarockTest {
         location("hub");
         advance(4000);
         cleared();
+        assertEquals(1L, values.get(Ragnarock.CASTS).orElseThrow());
         assertTrue(game.alerts().isEmpty());
     }
 

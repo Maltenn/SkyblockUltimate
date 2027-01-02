@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -77,7 +78,9 @@ public final class MetalDetector implements Feature {
     private boolean announced;
     private boolean allTools;
     private long started;
-    private long finds;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] finds;
     private ValuePublisher<String> state, hint;
     private ValuePublisher<Long> readings, spots, x, y, z, foundSession, lastSeconds;
     private ValuePublisher<Double> distance, error;
@@ -103,6 +106,8 @@ public final class MetalDetector implements Feature {
         y = ctx.own(values.publish(Y));
         z = ctx.own(values.publish(Z));
         foundSession = ctx.own(values.publish(FOUND_SESSION));
+        finds = COUNTS.of(values);
+        if (finds[0] > 0) foundSession.set(finds[0]);
         lastSeconds = ctx.own(values.publish(LAST_SECONDS));
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
         shapes.style(MARK);
@@ -113,7 +118,11 @@ public final class MetalDetector implements Feature {
         ctx.own(values.observe(SkyblockValues.AREA, area -> {
             if (area.filter(a -> !a.isBlank() && !MiningPatterns.DIVAN.compiled().matcher(a.strip()).matches()).isPresent()) reset();
         }));
-        ctx.own(triggers.listen(Id.of("mining.metal_reset"), ignored -> reset()));
+        ctx.own(triggers.listen(Id.of("mining.metal_reset"), ignored -> {
+            finds[0] = 0;
+            foundSession.clear();
+            reset();
+        }));
         ctx.own(ctx.service(ChatPatterns.class).on(ctx.featureId(), MetalPatterns.FOUND, ignored -> found()));
         for (var toggle : List.of(WAYPOINT, BEAM, CANDIDATES)) {
             ctx.own(settings.onChange(toggle, ignored -> draw()));
@@ -128,8 +137,6 @@ public final class MetalDetector implements Feature {
         anchor = null;
         centre = null;
         consecutive = 0;
-        finds = 0;
-        foundSession.clear();
         lastSeconds.clear();
         clearSearch();
     }
@@ -274,7 +281,7 @@ public final class MetalDetector implements Feature {
         }
         if (count > 0 && settings.get(CHAT)) context.service(Alerts.class).chat("Treasure found in " + seconds + "s");
         clearSearch();
-        foundSession.set(++finds);
+        foundSession.set(++finds[0]);
         lastSeconds.set(seconds);
         triggers.fire(Id.of("mining.metal_found"), Map.of("seconds", seconds, "readings", count));
     }

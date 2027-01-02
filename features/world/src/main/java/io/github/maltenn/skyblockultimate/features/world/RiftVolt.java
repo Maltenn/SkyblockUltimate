@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -97,7 +98,10 @@ public final class RiftVolt implements Feature {
     private ValuePublisher<Long> nearby, inRange, strikes;
     private ValuePublisher<String> state;
     private ValuePublisher<Double> distance, seconds;
-    private long count, radius;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] count;
+    private long radius;
     private boolean present, near;
     private final List<Shape.Line> ring = new ArrayList<>(32);
     private Vec3 ringHead;
@@ -122,6 +126,8 @@ public final class RiftVolt implements Feature {
         inRange = context.own(values.publish(IN_RANGE));
         seconds = context.own(values.publish(SECONDS));
         strikes = context.own(values.publish(STRIKES));
+        count = COUNTS.of(values);
+        if (count[0] > 0) strikes.set(count[0]);
         context.own(this::close);
         load();
         refresh();
@@ -166,7 +172,6 @@ public final class RiftVolt implements Feature {
 
     private void load() {
         watch.restore(tracker.label("volt_learned").orElse(""));
-        count = 0;
         present = false;
         clear();
         shapes.set(List.of());
@@ -224,7 +229,7 @@ public final class RiftVolt implements Feature {
         Vec3 source = event.relative() ? mobs.player().orElseThrow().add(offset.x(), offset.y(), offset.z()) : offset;
         watch.strike(source, event.atMillis()).ifPresent(hit -> {
             boolean inside = hit.volt().distance() <= radius;
-            if (inside) strikes.set(++count);
+            if (inside) strikes.set(++count[0]);
             triggers.fire(STRIKE, Map.of("distance", hit.volt().distance(), "inside", inside));
             if (hit.learned()) triggers.fire(LEARNED, Map.of("texture", hit.texture(), "votes", (long) hit.votes()));
             save();
@@ -244,7 +249,6 @@ public final class RiftVolt implements Feature {
         distance.clear();
         inRange.clear();
         seconds.clear();
-        strikes.clear();
     }
 
     private void publish(List<Volt> volts) {
@@ -268,7 +272,7 @@ public final class RiftVolt implements Feature {
         inRange.set(charging);
         if (countdown == null) seconds.clear();
         else seconds.set(tenth(countdown.chargeLeftSeconds().getAsDouble()));
-        strikes.set(count);
+        strikes.set(count[0]);
     }
 
     private void draw(Volt volt, List<Shape> markers, List<Shape.Label> words) {
@@ -325,7 +329,7 @@ public final class RiftVolt implements Feature {
         List<Element> rows = new ArrayList<>();
         reader.get(DISTANCE).ifPresent(d -> rows.add(Ui.row("Distance", Math.round(d) + " m")));
         reader.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Strikes in", time(s), tone)));
-        reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Strikes today", n.toString())));
+        reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("This session", n.toString())));
         return Ui.card(Ui.header("Volt", Ui.value(Character.toUpperCase(mood.charAt(0)) + mood.substring(1), tone)), rows);
     }
 }

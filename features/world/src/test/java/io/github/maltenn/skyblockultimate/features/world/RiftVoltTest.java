@@ -146,7 +146,7 @@ class RiftVoltTest {
         assertEquals(2, sounds.size());
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
         for (var key : List.of(RiftVolt.STATE, RiftVolt.DISTANCE, RiftVolt.NEARBY, RiftVolt.SECONDS,
-                RiftVolt.IN_RANGE, RiftVolt.STRIKES)) assertTrue(values.get(key).isEmpty());
+                RiftVolt.IN_RANGE)) assertTrue(values.get(key).isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
 

@@ -126,6 +126,7 @@ class BestiaryTest {
         assertEquals("Ghost", values.get(FAMILY).orElseThrow());
         assertTrue(values.get(BestiaryCard.CARD).isEmpty());
         settings.set(Setting.toggle("combat.ghosts.enabled", true), false);
+        game.kernel().features().refresh();
         assertTrue(values.get(BestiaryCard.CARD).isPresent());
     }
 

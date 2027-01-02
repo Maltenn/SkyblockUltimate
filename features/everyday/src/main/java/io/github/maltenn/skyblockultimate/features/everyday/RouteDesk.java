@@ -19,8 +19,6 @@ final class RouteDesk {
     private final InstantSource clock;
     private final BiConsumer<String, Delivery> output;
     private final Map<String, Window> windows = new LinkedHashMap<>();
-    private long routed;
-    private String lastRoute;
 
     RouteDesk(InstantSource clock, BiConsumer<String, Delivery> output) {
         this.clock = clock;
@@ -35,8 +33,6 @@ final class RouteDesk {
         window.text = text;
         window.destination = destination;
         window.pending++;
-        routed++;
-        lastRoute = destination;
         sendIfDue(category, window, now);
     }
 
@@ -51,13 +47,5 @@ final class RouteDesk {
         window.pending = 0;
         window.next = now + 1000;
         output.accept(category, new Delivery(window.destination, text));
-    }
-
-    long routed() {
-        return routed;
-    }
-
-    String lastRoute() {
-        return lastRoute;
     }
 }

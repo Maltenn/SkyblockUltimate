@@ -279,6 +279,7 @@ class FireFreezeTest {
         zombie();
         location("hub");
         cleared();
+        assertEquals(1L, values.get(CASTS).orElseThrow());
     }
 
     @Test
@@ -297,7 +298,7 @@ class FireFreezeTest {
     private void cleared() {
         advance(1000);
         for (var key : List.of(PHASE, LANDS_TENTHS, IN_CIRCLE, FROZEN, FROZEN_TENTHS, READY_SECONDS,
-                CONFIRMED, CASTS, PROFESSOR_TENTHS)) assertTrue(values.get(key).isEmpty(), key.toString());
+                CONFIRMED, PROFESSOR_TENTHS)) assertTrue(values.get(key).isEmpty(), key.toString());
         assertEquals(Element.EMPTY, content(values));
         assertTrue(shapes().isEmpty());
         assertTrue(cues.isEmpty());

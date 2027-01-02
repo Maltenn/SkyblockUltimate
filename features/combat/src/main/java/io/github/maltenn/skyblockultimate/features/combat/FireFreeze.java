@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -102,7 +103,10 @@ public final class FireFreeze implements Feature {
     private ValuePublisher<Boolean> confirmed;
     private ValuePublisher<Long> lands, inside, frozen, shortest, ready, casts, professor;
     private Set<String> immune = Set.of();
-    private long castCount, castAt, trackedUntil, missedUntil;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] castCount;
+    private long castAt, trackedUntil, missedUntil;
     private boolean hasCast;
 
     @Override
@@ -124,6 +128,8 @@ public final class FireFreeze implements Feature {
         shortest = context.own(values.publish(FROZEN_TENTHS));
         ready = context.own(values.publish(READY_SECONDS));
         casts = context.own(values.publish(CASTS));
+        castCount = COUNTS.of(values);
+        if (castCount[0] > 0) casts.set(castCount[0]);
         professor = context.own(values.publish(PROFESSOR_TENTHS));
 
         // Check the previous cooldown before normal listeners record this cast.
@@ -164,11 +170,11 @@ public final class FireFreeze implements Feature {
         otherRings.clear();
         cue.clear();
         hasCast = false;
-        castCount = castAt = trackedUntil = missedUntil = 0;
+        castAt = trackedUntil = missedUntil = 0;
         stopTasks();
         ring = List.of();
         draw(List.of());
-        for (var p : List.of(card, phase, confirmed, lands, inside, frozen, shortest, ready, casts, professor)) p.clear();
+        for (var p : List.of(card, phase, confirmed, lands, inside, frozen, shortest, ready, professor)) p.clear();
     }
 
     private long professorDelay() { return Math.round(settings.get(PROFESSOR_SECONDS) * 10) * 100; }
@@ -195,7 +201,7 @@ public final class FireFreeze implements Feature {
         if (circle.pending() && CrateSpot.distance(circle.centre(), sound.position()) <= FreezeSounds.OWN) {
             // The first sound right after the click, then the falling ones, then the anvil.
             if (circle.heard()) {
-                castCount++;
+                castCount[0]++;
                 triggers.fire(Id.of("combat.fire_freeze_cast"), Map.of("confirmed", true, "island", island()));
             }
             circle.impactAt(sound.atMillis() + (charge ? FreezeSounds.left(sound.pitch()) : 0));
@@ -269,7 +275,7 @@ public final class FireFreeze implements Feature {
             if (feet.isEmpty() || !start(feet.get(), now)) return;
         }
         if (!circle.confirm(now, settings.get(CONFIRM_MS))) return;
-        castCount++;
+        castCount[0]++;
         if (pending) refresh();
         else tick();
         triggers.fire(Id.of("combat.fire_freeze_cast"), Map.of("confirmed", true, "island", island()));
@@ -352,7 +358,7 @@ public final class FireFreeze implements Feature {
         } else phase.clear();
         if (hasCast) {
             confirmed.set(circle.confirmed());
-            casts.set(castCount);
+            casts.set(castCount[0]);
         }
         if (circle.pending()) {
             lands.set(tenths(impact));

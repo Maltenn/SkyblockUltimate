@@ -212,7 +212,7 @@ public final class RareRewards implements Feature {
         if (settings.get(SHOW_VALUE) && worth.isPresent()) {
             text += " · " + ChestProfitCard.number(worth.getAsDouble());
         }
-        if (own && count > 1) text += " · " + ordinal(count) + " today";
+        if (own && count > 1) text += " · " + ordinal(count) + " this session";
         String words = text;
         Runnable alert = () -> {
             if (mode.equals("line")) {

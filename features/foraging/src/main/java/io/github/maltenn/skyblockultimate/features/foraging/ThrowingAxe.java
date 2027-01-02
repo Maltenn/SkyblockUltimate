@@ -128,6 +128,7 @@ public final class ThrowingAxe implements Feature {
         });
         context.on(BlockChanged.class, this::changed);
         context.own(triggers.listen(Id.of("foraging.sweep_swing"), this::swing));
+        context.own(tracker.onReset(() -> throwsSession.set((long) tracker.session("throws"))));
         profile();
         context.scheduler().every(1, this::update);
     }

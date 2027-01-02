@@ -38,7 +38,9 @@ public final class PrecisionTarget implements Feature {
 
     private final PrecisionSpot spot = new PrecisionSpot();
     private final PrecisionUptime block = new PrecisionUptime();
-    private final PrecisionUptime session = new PrecisionUptime();
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<PrecisionUptime> SESSIONS = new AcrossWarps<>(PrecisionUptime::new);
+    private PrecisionUptime session = new PrecisionUptime();
     private Values values;
     private Settings settings;
     private PlayerPosition player;
@@ -60,6 +62,7 @@ public final class PrecisionTarget implements Feature {
         if (!particles.available() || !player.targetAvailable()) return;
         context.own(particles.watch(PrecisionSpot.TYPES));
         values = context.service(Values.class);
+        session = SESSIONS.of(values);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);

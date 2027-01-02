@@ -18,6 +18,8 @@ public final class StreamerMode implements Feature {
     public static final Setting<String> DEBUG = Setting.choice(KEY + "debug", "coords", "coords", "hide", "off");
     public static final Setting<Boolean> COORDS = Setting.toggle(KEY + "chat_coords", true);
     public static final Setting<Boolean> BOSS = Setting.toggle(KEY + "boss_bar", false);
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
     static final ValueKey<Long> MASKED = ValueKey.of("privacy.masked", Long.class);
 
     @Override
@@ -26,14 +28,15 @@ public final class StreamerMode implements Feature {
         var masks = context.service(DisplayMasks.class);
         var values = context.service(Values.class);
         var ids = new StreamerIds(RandomGenerator.getDefault().nextLong());
-        long baseline = masks.masked();
+        var counted = COUNTS.of(values);
+        long baseline = masks.masked() - counted[0];
         context.own(values.publish(DisplayMasks.STREAMER)).set(true);
         var count = context.own(values.publish(MASKED));
-        count.set(0L);
+        count.set(counted[0]);
         class Session implements AutoCloseable {
             StreamerMasks current;
             Subscription blocks = () -> {};
-            long last;
+            long last = counted[0];
 
             void update() {
                 current = new StreamerMasks(ids, new StreamerMasks.Style(settings.get(LOBBY), settings.get(COORDS), true));
@@ -46,7 +49,7 @@ public final class StreamerMode implements Feature {
             void tick() {
                 long now = masks.masked() - baseline;
                 if (now != last) count.set(now);
-                last = now;
+                counted[0] = last = now;
             }
 
             @Override public void close() { blocks.close(); }

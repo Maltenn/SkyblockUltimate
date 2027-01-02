@@ -298,6 +298,21 @@ What stops working when the player switches another feature off. Nothing is trie
 - Left open: Sludge crowds (off by default) hides Sludges during a Sludge Slayer commission when Commissions is off too.
 - Read without another fault: 1838, 1841.
 
+## Round 26, 2027-01-02
+
+Numbers that say "this session" but started over with every island change, which starts each feature again. Nothing is tried live.
+
+- **A dozen counts began at zero after every warp:** Ragnarok and Fire Freeze casts, lines hidden and moved by the chat filter, Discord messages, names masked by streamer mode, game questions, wrong farming tools, floor drops,
+  plants, stopped Huntraps, Metal Detector chests, Volt strikes and the time on the precision spot. They now run until the game closes.
+- **Names that promised the wrong time:** a rare dungeon reward said "2nd today" and the Volt card "Strikes today", both counted the session. Six values in the widget editor said "this session" and count something else (rare catches in
+  all, capsules of this tool, tokens of this game and others).
+- **Old numbers on screen:** runs this session stayed from the last profile until the next run, and Throwing Axe throws stayed after `/sbu tracker reset`.
+- `AfterEveryTest` now checks after every feature test that no value named "this session" in `names.tsv` is smaller after a warp.
+- **The memory limit measured next to nothing:** `LongSessionTest` ran after other tests that had loaded the same lists, and saw 3 MB. Run first, the mod keeps 30 MB, 7 more than on 2026-12-25. Nothing grows during play; about 200 pull
+  requests of new features and lists came in between, and no single one stands out. The test now always runs first, with a limit of 32 MB instead of 26.
+- Left as it is: session XP is empty after a warp until the first XP, since it belongs to the skill trained last.
+- Real days were looked at too (midnight New York, UTC or the SkyBlock day): every feature follows its guide. Read without a fault: 1844.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

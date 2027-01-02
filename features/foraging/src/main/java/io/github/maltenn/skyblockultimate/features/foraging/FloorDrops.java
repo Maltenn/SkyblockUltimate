@@ -73,7 +73,9 @@ public final class FloorDrops implements Feature {
     private ValuePublisher<Long> nearby;
     private ValuePublisher<Double> distance;
     private ValuePublisher<Long> found;
-    private long pickups;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] pickups;
     private int color;
 
     @Override
@@ -82,7 +84,8 @@ public final class FloorDrops implements Feature {
         nearby = context.own(values.publish(NEARBY));
         distance = context.own(values.publish(DISTANCE));
         found = context.own(values.publish(FOUND));
-        found.set(0L);
+        pickups = COUNTS.of(values);
+        found.set(pickups[0]);
         var particles = context.service(Particles.class);
         boolean available = particles.available();
         context.own(values.publish(AVAILABLE)).set(available);
@@ -123,7 +126,7 @@ public final class FloorDrops implements Feature {
         context.on(BlockMined.class, event -> remove(event.position()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), ShardLines.FLOOR, match -> {
             player.feet().ifPresent(feet -> spots.removeNearest(feet, 4));
-            found.set(++pickups);
+            found.set(++pickups[0]);
             refresh();
             triggers.fire(Id.of("foraging.floor_drop_found"), Map.of("shard", match.group("name")));
             if (!Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals(SAFARI)) return;

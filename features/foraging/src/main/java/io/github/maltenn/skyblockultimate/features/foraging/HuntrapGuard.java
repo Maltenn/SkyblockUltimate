@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -38,7 +39,9 @@ public final class HuntrapGuard implements Feature, ItemGuard.Guard {
     private Set<String> allowed;
     private ValuePublisher<Long> blocked;
     private ValuePublisher<String> last;
-    private long count;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] count;
 
     @Override
     public void activate(FeatureContext context) {
@@ -48,7 +51,8 @@ public final class HuntrapGuard implements Feature, ItemGuard.Guard {
         Values values = context.service(Values.class);
         blocked = context.own(values.publish(BLOCKED));
         last = context.own(values.publish(LAST));
-        blocked.set(count);
+        count = COUNTS.of(values);
+        blocked.set(count[0]);
         readAllowList(settings.get(ALLOW));
         context.own(settings.onChange(ALLOW, this::readAllowList));
         context.own(context.service(ItemGuard.class).add(context.featureId(), this));
@@ -79,9 +83,9 @@ public final class HuntrapGuard implements Feature, ItemGuard.Guard {
         String trap = item.name();
         String id = ItemGuard.MENU_ICON_ID.equals(item.id()) ? "" : item.id();
         String tier = TrapRead.tier(id).orElse("");
-        blocked.set(++count);
+        blocked.set(++count[0]);
         last.set(trap);
-        triggers.fire(STOPPED, Map.of("trap", trap, "id", id, "tier", tier, "count", count));
+        triggers.fire(STOPPED, Map.of("trap", trap, "id", id, "tier", tier, "count", count[0]));
         return () -> triggers.fire(CONFIRMED, Map.of("trap", trap, "id", id, "tier", tier));
     }
 }

@@ -274,6 +274,7 @@ public final class ChatFilters implements Feature {
     public static final Setting<Long> ROUTE_TOAST_SECONDS =
             Setting.wholeNumber("everyday.chat_filter.route_toast_seconds", 4, 1, 15);
 
+    private static final AcrossWarps<FilterCounts> COUNTS = new AcrossWarps<>(FilterCounts::new);
     public static final ValueKey<Long> ROUTED = ValueKey.of("chat_filter.routed", Long.class);
     public static final ValueKey<String> LAST_ROUTE = ValueKey.of("chat_filter.last_route", String.class);
     public static final ValueKey<Long> HIDDEN = ValueKey.of("chat_filter.hidden", Long.class);
@@ -328,6 +329,7 @@ public final class ChatFilters implements Feature {
         var clock = context.service(InstantSource.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
+        FilterCounts counts = COUNTS.of(values);
         RouteDesk desk = new RouteDesk(context.service(InstantSource.class), (category, delivery) -> {
             if (delivery.destination().equals("action_bar")) {
                 alerts.asked(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
@@ -339,7 +341,6 @@ public final class ChatFilters implements Feature {
         });
         context.scheduler().every(5, desk::flush);
         Prices prices = context.service(Prices.class);
-        FilterCounts counts = new FilterCounts();
         Party party = context.service(Party.class);
         RadioSignal radio = new RadioSignal();
         FilterMemory memory = new FilterMemory(REMINDED.of(values));
@@ -368,7 +369,10 @@ public final class ChatFilters implements Feature {
                 last = category;
                 String destination = settings.get(category.route());
                 // The prompt names nothing. Routed, it would take the place of the find it belongs to.
-                if (!destination.equals("hide") && !pickup && !memory.silent()) desk.route(category.id(), destination, line);
+                if (!destination.equals("hide") && !pickup && !memory.silent()) {
+                    counts.route(destination);
+                    desk.route(category.id(), destination, line);
+                }
                 return ChatFilter.Decision.HIDE;
             }
 
@@ -386,7 +390,10 @@ public final class ChatFilters implements Feature {
             if (match(line, settings, island).filter(BLANK_LINES::equals).isEmpty()) return ChatFilter.Decision.KEEP;
             counts.hide(BLANK_LINES.id(), line);
             String destination = settings.get(BLANK_LINES.route());
-            if (!destination.equals("hide")) desk.route(BLANK_LINES.id(), destination, line);
+            if (!destination.equals("hide")) {
+                counts.route(destination);
+                desk.route(BLANK_LINES.id(), destination, line);
+            }
             return ChatFilter.Decision.HIDE;
         })));
 
@@ -401,6 +408,7 @@ public final class ChatFilters implements Feature {
             var key = ValueKey.of("chat_filter.hidden_" + category.id(), Long.class);
             publishers.put(category.id(), context.own(values.publish(key)));
         }
+        counts.again();
         context.scheduler().every(20, () -> {
             // Settings and gates can change even if no chat arrived.
             boolean quiet = settings.get(PRESET).equals("quiet");
@@ -417,8 +425,8 @@ public final class ChatFilters implements Feature {
             lastCategory.set(counts.lastCategory());
             lastLine.set(counts.lastLine());
             hidden.set(counts.total());
-            routed.set(desk.routed());
-            if (desk.lastRoute() != null) lastRoute.set(desk.lastRoute());
+            routed.set(counts.routed());
+            if (counts.lastRoute() != null) lastRoute.set(counts.lastRoute());
         });
 
         Hud hud = context.service(Hud.class);

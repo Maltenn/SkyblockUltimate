@@ -69,7 +69,9 @@ public final class Plants implements Feature {
     private PlantSpots spots;
     private final Set<Vec3> seen = new HashSet<>();
     private final Map<PlantKind, Integer> colors = new EnumMap<>(PlantKind.class);
-    private long pickups;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> PICKUPS = new AcrossWarps<>(() -> new long[1]);
+    private long[] pickups;
 
     @Override
     public void activate(FeatureContext context) {
@@ -82,7 +84,8 @@ public final class Plants implements Feature {
         picked = context.own(values.publish(PICKED));
         available = context.own(values.publish(AVAILABLE));
         counts = context.own(values.publish(COUNTS));
-        picked.set(0L);
+        pickups = PICKUPS.of(values);
+        picked.set(pickups[0]);
         card = context.own(values.publish(PlantCard.KEY));
         context.own(context.service(Hud.class).add(PlantCard.widget()));
         mobs = context.service(Mobs.class);
@@ -177,7 +180,7 @@ public final class Plants implements Feature {
 
     private void refresh() {
         for (var pick : spots.expire(clock.millis())) {
-            picked.set(++pickups);
+            picked.set(++pickups[0]);
             var fields = new HashMap<String, Object>();
             fields.put("kind", pick.kind().display());
             pick.amount().ifPresent(n -> fields.put("amount", (long) n));
@@ -231,7 +234,7 @@ public final class Plants implements Feature {
             var rows = new ArrayList<PlantCard.Row>();
             nearest.forEach((kind, pos) -> rows.add(new PlantCard.Row(kind.display(),
                     totals.get(kind) + (totals.get(kind) == 1 ? " plant · " : " plants · ") + CritterCard.direction(here, pos, look))));
-            card.set(new PlantCard(marks.size(), List.copyOf(rows), pickups));
+            card.set(new PlantCard(marks.size(), List.copyOf(rows), pickups[0]));
         } else card.clear();
         for (var spot : marks) {
             if (seen.add(spot.corner())) announce(spot);

@@ -1521,7 +1521,7 @@ The independent `ghost_logs` and `axe_trail` switches default on. Only `axe_trai
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
 `plant_distance` is the nearest distance to one decimal and absent with no marks.
-`plants_picked_session` counts confirmed picks since activation. `plants_available` reports
+`plants_picked_session` counts confirmed picks this session. `plants_available` reports
 placed scan support and `plant_counts_available` reports count support, false with unknown
 Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
 count when known). `plant_picked` carries kind and amount when the count drop is known.
@@ -2291,7 +2291,7 @@ Enable `mining.weight` and open [the source menus](mining.md#mining-weight-minin
 
 ## For developers
 
-While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses since activation. Both values clear on stop.
+While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses this session. Both values clear on stop.
 
 Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback through the shared routes.
 

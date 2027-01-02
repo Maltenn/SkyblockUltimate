@@ -139,7 +139,7 @@ class RareRewardsTest {
         settings.set(OWN, "line");
         chat("Necron's Handle");
         game.ticks(ARRIVES);
-        assertEquals("Necron's Handle · Obsidian · 2nd today", values.get(LINE).orElseThrow());
+        assertEquals("Necron's Handle · Obsidian · 2nd this session", values.get(LINE).orElseThrow());
         now = now.plusMillis(501);
         chat("   Shadow Fury");
         assertEquals(2, rewards.size());
@@ -166,7 +166,7 @@ class RareRewardsTest {
         assertEquals(3, rewards.size());
         assertEquals(7L, rewards.getLast().get("value"));
         game.ticks(ARRIVES);
-        assertTrue(game.alerts().contains("title New Item · Obsidian · 2nd today"));
+        assertTrue(game.alerts().contains("title New Item · Obsidian · 2nd this session"));
     }
 
     @Test
