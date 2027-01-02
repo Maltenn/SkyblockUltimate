@@ -105,7 +105,7 @@ Since 0.28 Enderman pets drop as Common only, so the Mythic one means paying Kat
 | Mining | Silverfish +30 (Legendary) | Cole +60 and his Mining Fiesta +25, Compact X +10, Seasoned Mineman up to +15, Dwarven Training up to +10 |
 | Combat | Wolf +30 everywhere. **+50 against one kind:** Ghoul (zombies), Tarantula (spiders), Hound (wolves), Mythic Enderman (Endermen), Wisp (blazes) | First slayer kills up to +38, slayer weapons +15 to +45, Champion up to +10, Essence Shop training on its own island, weather +5 or +10 |
 | Fishing | Squid +30 (Legendary) | Marina +50, Moby-Duck: Collector's Edition +30 for an hour and +1 for good, Expertise up to +20 |
-| Foraging | Ocelot +30 | Heart of the Forest up to +15, Moonglade reforge +1 to +6 |
+| Foraging | Ocelot +30 (Epic is enough) | Heart of the Forest up to +15, Moonglade reforge +1 to +6 |
 | Enchanting | Guardian +30 (Epic up) | [enchanting.md](enchanting.md) |
 | Alchemy | Witch +5 | Spider Slayer VIII +5, Witch's Artifact +1.5 |
 | Carpentry | none | Paint Drying Simulator +3.5 for good, Celestial Mason Jar +3 |

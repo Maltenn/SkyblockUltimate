@@ -296,7 +296,7 @@ Values are for level 100, Legendary unless noted, from the item data of 2026-12-
 | --- | --- | --- | --- |
 | Skill XP: Farming | Rabbit | Rabbit | +30 Farming Wisdom |
 | Skill XP: Mining | Silverfish | Silverfish | +30 Mining Wisdom, +150 Mining Speed, Haste III |
-| Skill XP: Foraging | Ocelot | Ocelot | +30 Foraging Wisdom |
+| Skill XP: Foraging | Ocelot, Epic | the same | +30 Foraging Wisdom at level 100. Legendary gives no more Wisdom, only needs more pet XP |
 | Skill XP: Fishing | Squid | Squid | +30 Fishing Wisdom |
 | Skill XP: Combat | Wolf | Ghoul, Hound, Tarantula or Mythic Enderman against their own mob type (+50); Iron Golem on mining islands (+40) | Wolf gives +30 Combat Wisdom everywhere |
 | Skill XP: Enchanting | Guardian | Mythic Guardian | +30 Enchanting Wisdom; Mythic adds +7% ultra-rare books |

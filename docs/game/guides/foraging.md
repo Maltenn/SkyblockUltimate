@@ -85,7 +85,7 @@ Extra Sweep does nothing until it reaches the next step, because there are no pa
 - **Every Park log gives 6 XP,** whatever the tree. Foraging XII is about 3,740 logs without boosts *(ours)*. Pick the trees that stand closest together.
 - **Treecapitator:** 32 Enchanted Jungle Logs and a Spruce Axe (Jungle Log VII to craft, no level to use). +25 Sweep and, in the Park,
   +100 Foraging Fortune. The logs cost about 110,000 coins, a finished one 210,000 at auction. It stays the best axe for the Park.
-- **For faster XP** use a Booster Cookie, a God Potion and an Ocelot pet (up to +30 Foraging Wisdom).
+- **For faster XP** use a Booster Cookie, a God Potion and an Ocelot pet (up to +30 Foraging Wisdom). **Epic is enough:** Epic and Legendary give the same +30 at level 100 *(both read in live auctions, 2027-01-02)*, and Epic needs less pet XP.
 - The wolves in the caves beside the Park paths hit hard at this stage. They are for [slayers](slayers.md).
 
 ## Stage 2: Moonglade Marsh (Foraging XII)
