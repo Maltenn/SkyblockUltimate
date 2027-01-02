@@ -73,6 +73,7 @@ An NPC pays **2,500** each (5,000 before 0.27.3), so a strong Arachne with your 
 | Tarantula Slayer | **Tier V:** Combat XXV, Spider Slayer VII | 12M to 15M; 23M; "90M" maxed with pet levelling | SkyCofl, 189 h and 12-20; [T 5:14] one hour with 2B gear; [T 5:21] claim | After 0.28. Tier IV loses money below about 70 Magic Find |
 | Sven Slayer | **Tier V:** Combat XXV, Wolf Slayer VII | about 21M | SkyCofl, 169 h | Old boss. Since 0.28 Tier V is the one that pays, Tier IV about breaks even without Magic Find |
 | Revenant Slayer | Tier V | 7M to 12M | SkyCofl, 12-20 and 191 h | **Before the fee.** At the normal price even Tier V loses money below about 145 Magic Find without the meter ([178 real ones](#checked-with-178-real-revenant-v)) |
+| **Crimson Isle minibosses** | Combat XXII, 250,000 damage a hit or two | no rate found; **2.6M a round of five**, 0.77M of it sure; Ashfang alone 0.75M a kill | our sum, 2027-01-02 | After 0.28. Each is back 2 to 5 minutes after its death. Half is a 2% drop, see [the sums](crimson-isle.md#what-one-kill-is-worth-ours) |
 | Cactus | farming gear | 26M to 30M | SkyCofl, 41 h; NEC | Partly old prices. On 12-31 the NPC paid as much as the Bazaar |
 | Sugar Cane, Mushroom | farming gear | about 12M each | SkyCofl, 54 h and 225 h | Bazaar, and only **Red** Mushroom ([crops today](#farming-after-the-cut)) |
 | Wheat | farming gear | 5M | SkyCofl, 71 h | NEC's 19M is from before the cut |
@@ -172,7 +173,7 @@ Level 10 takes 24 Packmaster Shards, about 53M to 56M. Voidgloom minibosses pay 
 - **Ghosts are worth about 1,300 coins each** without Magic Find, 2,600 at 100 and 3,800 at 200 *(ours)*: mostly Plasma (215,000) and Sorrow (85,000). A Volta brings only 1,111 at an NPC.
   MCW reckons with 5,400 kills an hour, which would be 14M to 20M. At 1,500 kills it is 4M to 6M. Count yours first.
 - **XYZ shards do not bring 60M an hour now.** One sold for 43,000 at once, so 34M are 800 shards an hour and 60M are 1,400. Players bought about 31,000 in the whole week: a few hours of that would feed the market for a day *(ours)*.
-- **A kill count beats a rate from a list.** Per kill, without Magic Find *(ours, 12-31)*: Automaton 10,800, Zealot 2,800 (counted over 420 kills, and an eye ignores Magic Find), Ghost 1,300.
+- **A kill count beats a rate from a list.** Per kill, without Magic Find *(ours, 12-31)*: Ashfang 751,000 and the other Crimson Isle bosses 322,000 to 611,000 ([sums of 01-02](crimson-isle.md#what-one-kill-is-worth-ours)), Automaton 10,800, Zealot 2,800 (counted over 420 kills, and an eye ignores Magic Find), Ghost 1,300.
 - **Kuudra and dungeons need a party.** Finding one takes real time, and one bad player costs the run. [T] calls the party finder terrible for beginners, so look for a steady group early.
 
 ## Farming after the cut
