@@ -358,16 +358,18 @@ final class CraftSteps implements Tooltips.ShiftProvider {
             var recipe = open.recipe();
             if (recipe.locked()) {
                 book.unlock(recipe.item().name()).map(CraftPlanUnlocks.Unlock::label)
-                        .ifPresent(label -> unlock.add(Ui.row("Unlock", label)));
+                        .ifPresent(label -> unlock.add(Ui.line("Locked · " + label)));
             }
             var checked = planner.presets(recipe, PinList.parse(settings.get(ShoppingList.AMOUNTS)));
             for (var amount : checked.rows()) {
-                amounts.add(Ui.row("×" + amount.crafts(), amount.status(), amount.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
+                boolean blocked = recipe.locked() && amount.ready();
+                amounts.add(Ui.row("×" + amount.crafts(), blocked ? "Locked" : amount.status(),
+                        amount.ready() && !blocked ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             int unread = checked.errors();
             if (unread > 0) amounts.add(Ui.hint(unread + (unread == 1 ? " amount" : " amounts") + " not read"));
         }
-        extras = new ShoppingListPanel.Extras(unlock, amounts, name -> book.lock(name), settings.get(ShoppingList.COST),
+        extras = new ShoppingListPanel.Extras(unlock, amounts, settings.get(ShoppingList.COST),
                 settings.get(ShoppingList.CLICK) ? bazaar : null);
     }
 

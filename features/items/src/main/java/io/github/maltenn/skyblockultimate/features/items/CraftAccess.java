@@ -91,6 +91,14 @@ final class CraftAccess {
         return shut.contains(key) && !proven(key) || AccessoryNeed.worst(needs(key)) == AccessoryNeed.State.MISSING;
     }
 
+    /** Shopping also knows the exact percentage from a collection reward, sometimes only by name. */
+    Optional<String> lock(String key, String name) {
+        if (proven(key)) return Optional.empty();
+        var label = pages == null ? Optional.<String>empty() : pages.lock(name);
+        if (label.isEmpty() && !locked(key)) return Optional.empty();
+        return label.filter(s -> !s.isEmpty()).or(() -> Optional.of(missing(key)));
+    }
+
     boolean petLocked(String key, String name) {
         return locked(key) || !proven(key) && pages != null
                 && (pages.lock(name + " Pet").isPresent() || pages.lock(name).isPresent());

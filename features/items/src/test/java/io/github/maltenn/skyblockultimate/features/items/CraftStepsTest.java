@@ -261,8 +261,10 @@ class CraftStepsTest {
         assertEquals(0, values.get(TARGETS_READY).orElseThrow());
         game.ticks(21);
         assertTrue(card().contains("Locked · Ice X · 70.8%"), card());
+        settings.set(AMOUNTS, "1");
+        assertFalse(panel().contains("Ready"), panel());
         settings.set(ITEMS, "");
-        assertTrue(panel().contains("Unlock"), panel());
+        assertTrue(panel().contains("Locked · Ice X · 70.8%"), panel());
     }
 
     @Test

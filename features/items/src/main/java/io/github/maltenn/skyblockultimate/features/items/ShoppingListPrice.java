@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /** @param shop what a shop asks in another currency, when coins do not buy it */
 record ShoppingListPrice(Route route, double instant, double order, boolean approximate, Optional<ShopOffer> shop) {
-    enum Route { BAZAAR, AUCTION, FORGE, GATHER }
+    enum Route { BAZAAR, AUCTION, SHOP, FORGE, GATHER }
 
     double unit(boolean orders) {
         return orders ? order : instant;
@@ -37,6 +37,17 @@ record ShoppingListPrice(Route route, double instant, double order, boolean appr
         var shop = npc || route == Route.GATHER ? ShopOffer.find(recipes, prices, key) : Optional.<ShopOffer>empty();
         if (npc) return new ShoppingListPrice(route, -1, -1, false, shop);
         return new ShoppingListPrice(route, buy, order, route == Route.BAZAAR && bid < 0, shop);
+    }
+
+    /** A coin-only shop is a fallback for a locked recipe without a market quote. */
+    ShoppingListPrice withShop(Recipes recipes, String key, boolean orders) {
+        if (unit(orders) > 0) return this;
+        double best = Double.POSITIVE_INFINITY;
+        for (var r : recipes.producing(key)) {
+            if (r.kind() != RecipeKind.NPC_SHOP || !r.inputs().isEmpty() || r.coins() <= 0 || r.outputs().size() != 1) continue;
+            best = Math.min(best, (double) r.coins() / r.outputs().getFirst().count());
+        }
+        return Double.isFinite(best) ? new ShoppingListPrice(Route.SHOP, best, best, false, Optional.empty()) : this;
     }
 
     private static double valid(double value) {

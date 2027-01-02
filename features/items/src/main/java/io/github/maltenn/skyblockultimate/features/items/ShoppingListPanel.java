@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 final class ShoppingListPanel {
@@ -13,11 +12,10 @@ final class ShoppingListPanel {
      *
      * @param unlock how the open recipe is unlocked, empty when it is
      * @param below the amounts the player wants checked
-     * @param lock see {@link ShoppingListCard#build}
      */
-    record Extras(List<Element> unlock, List<Element> below, Function<String, Optional<String>> lock, boolean cost,
+    record Extras(List<Element> unlock, List<Element> below, boolean cost,
                   BazaarClick bazaar) {
-        static final Extras NONE = new Extras(List.of(), List.of(), name -> Optional.empty(), true, null);
+        static final Extras NONE = new Extras(List.of(), List.of(), true, null);
     }
 
     private final ShoppingListPlan.Inputs inputs;
@@ -72,9 +70,9 @@ final class ShoppingListPanel {
         if (!cacheKey.equals(cached) || toggle != drawn || extras != with) {
             if (extras.bazaar() != null) extras.bazaar().clear();
             var goal = new ShoppingListBook.Goal(key, multiplier);
-            var plan = placed.apply(inputs.plan(new ShoppingListBook(List.of(goal), List.of())));
+            var plan = placed.apply(inputs.plan(new ShoppingListBook(List.of(goal), List.of()), false));
             var rows = new ArrayList<Element>(extras.unlock());
-            rows.addAll(ShoppingListCard.steps(plan, extras.unlock().isEmpty() ? extras.lock() : name -> Optional.empty(), 2));
+            rows.addAll(ShoppingListCard.steps(plan, 2, !extras.unlock().isEmpty()));
             rows.addAll(ShoppingListCard.rows(plan, extras.below().isEmpty() ? 6 : 3, currency -> OptionalLong.empty(),
                     extras.cost(), extras.bazaar()));
             if (rows.isEmpty()) rows.add(Ui.line(plan.errors().isEmpty() ? "In stock" : plan.errors().getFirst()));
