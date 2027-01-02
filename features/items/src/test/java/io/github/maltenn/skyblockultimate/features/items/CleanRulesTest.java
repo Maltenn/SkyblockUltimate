@@ -42,6 +42,7 @@ class CleanRulesTest {
     private final Set<String> salvageable = new LinkedHashSet<>();
     private Set<String> bag;
     private boolean coop;
+    private ItemUpgrades.Binding binding;
     private int played = 20;
     private MuseumNeeds needs;
     private static final long MIN_GAIN = 5;
@@ -50,6 +51,7 @@ class CleanRulesTest {
         @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
         @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
         @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+        @Override public Optional<Binding> soulbound(String id) { return Optional.ofNullable(binding); }
         @Override public boolean salvageable(String id) { return salvageable.contains(id); }
         @Override public Optional<Boolean> auctionable(String id) { return id.equals("NO_AUCTION") ? Optional.of(false) : Optional.empty(); }
         @Override public OptionalInt defaultColor(String id) { return id.startsWith("FAIRY") || !id.endsWith("_BOOTS") ? OptionalInt.empty() : OptionalInt.of(0x112233); }
@@ -113,6 +115,51 @@ class CleanRulesTest {
 
     private void is(Group group, String reason, Verdict verdict) {
         assertEquals(group + ": " + reason, verdict.group() + ": " + verdict.reason());
+    }
+
+    @Test
+    void onlyPlainSparePiecesWithABetterCertainReturnGoToTheAltar() {
+        String id = "ENDER_GAUNTLET";
+        var piece = plain(id, "GAUNTLET");
+        prices.npc(id, 5000);
+        assertEquals(KEEP, judge(piece).group());
+        prices.bazaar("ESSENCE_DRAGON", 8000, 4000);
+        assertEquals(ALTAR, judge(piece).group());
+        assertEquals(11850, judge(piece).coins());
+        assertEquals(KEEP, judge(gear(piece.words(), "worn", in(Kind.CARRIED, "Worn", 1))).group());
+        said.put(piece.row(), Said.KEEP);
+        assertEquals(KEEP, judge(piece).group());
+        said.put(piece.row(), Said.SPARE);
+        assertNotEquals(ALTAR, judge(gear(item(id, "GAUNTLET", 1, false, Map.of()), id)).group());
+        assertNotEquals(ALTAR, judge(gear(item(id, "GAUNTLET", 0, false, Map.of("edition", 1)), id)).group());
+        binding = ItemUpgrades.Binding.SOLO;
+        assertEquals(KEEP, judge(piece).group());
+        binding = ItemUpgrades.Binding.COOP;
+        assertEquals(ALTAR, judge(piece).group());
+        var entry = new MuseumEntry(id, "ARMOR", "NOVICE", 5, Optional.empty(), Optional.empty(), List.of(), false, false);
+        needs = new MuseumNeeds(Set.of(id), new MuseumChains(List.of(entry)));
+        assertEquals(DONATE, judge(piece).group());
+        needs = null;
+        binding = null;
+        prices.bazaar("ESSENCE_DRAGON", 8000, 1680); // Above the NPC before tax only.
+        assertEquals(KEEP, judge(piece).group());
+        prices.bazaar("ESSENCE_DRAGON", 8000, 4000).valuation(Valuation.NPC);
+        assertEquals(KEEP, judge(piece).group());
+    }
+
+    @Test
+    void comparesWithTheNetListingAndProtectsWeakPrices() {
+        prices.bazaar("ESSENCE_DRAGON", 5000, 4000);
+        firm("WISE_DRAGON_HELMET", 500000);
+        is(CHECK, "For mage", judge(plain("WISE_DRAGON_HELMET", "HELMET")));
+        firm("OLD_DRAGON_HELMET", 500000);
+        assertEquals(LIST, judge(plain("OLD_DRAGON_HELMET", "HELMET")).group());
+        firm("END_STONE_BOW", 11900);
+        assertEquals(ALTAR, judge(plain("END_STONE_BOW", "BOW")).group());
+        prices.lowestBin("OBSIDIAN_CHESTPLATE", 5000);
+        assertEquals(CHECK, judge(plain("OBSIDIAN_CHESTPLATE", "CHESTPLATE")).group());
+        firm("OBSIDIAN_CHESTPLATE", 5000);
+        assertEquals(ALTAR, judge(plain("OBSIDIAN_CHESTPLATE", "CHESTPLATE")).group());
     }
 
     @Test

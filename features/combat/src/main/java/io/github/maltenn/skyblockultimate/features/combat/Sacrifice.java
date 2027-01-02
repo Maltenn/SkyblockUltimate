@@ -6,8 +6,11 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
+import io.github.maltenn.skyblockultimate.api.price.DraconicAltar;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -93,7 +96,16 @@ public final class Sacrifice implements Feature {
             hovered = null;
             before();
         });
-        context.own(settings.onChange(TOOLTIP, ignored -> hovered = null));
+        context.own(values.observe(BazaarTax.PERCENT, ignored -> {
+            hovered = null;
+            before();
+        }));
+        var tooltip = context.own(values.publish(DraconicAltar.TOOLTIP));
+        tooltip.set(settings.get(TOOLTIP));
+        context.own(settings.onChange(TOOLTIP, enabled -> {
+            hovered = null;
+            tooltip.set(enabled);
+        }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         WarpMemory.onProfile(context, this::publish, this::reset);
         context.scheduler().every(20, () -> {
@@ -112,7 +124,7 @@ public final class Sacrifice implements Feature {
     }
 
     private Optional<AltarEstimate> estimate(SkyblockItem item) {
-        return Optional.ofNullable(AltarEstimate.of(item, book.average(item.name().strip()), prices));
+        return Optional.ofNullable(AltarEstimate.of(item, book.average(item.name().strip()), prices, SaleFees.of(values)));
     }
 
     /** The piece in the hand beside the altar. */

@@ -88,6 +88,20 @@ class SellMethodTest {
     }
 
     @Test
+    void comparesOnlyAltarPiecesOnMarketProfiles() {
+        harness.prices().npc("ENDER_GAUNTLET", 5000).npc("OTHER", 5000).bazaar("ESSENCE_DRAGON", 5000, 4000);
+        var tips = harness.services().tooltips();
+        var piece = stack("ENDER_GAUNTLET", 1);
+        assertEquals("Draconic Altar: " + Format.coins(11850) + " after tax vs NPC " + Format.coins(5000),
+                tips.lines(piece).getLast().text());
+        assertTrue(tips.lines(stack("OTHER", 1)).stream().noneMatch(line -> line.text().contains("Altar")));
+        harness.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        harness.kernel().events().post(new io.github.maltenn.skyblockultimate.api.price.PricesUpdated(
+                io.github.maltenn.skyblockultimate.api.price.PricesUpdated.Source.VALUATION));
+        assertTrue(tips.lines(piece).stream().noneMatch(line -> line.text().contains("Altar")));
+    }
+
+    @Test
     void instantNpcAndNpcOnly() {
         harness.prices().bazaar("GEM", 101, 100);
         assertEquals(new TooltipLine("Best sale: Instant sell 98.8", TooltipLine.GRAY), lines(1).getLast());

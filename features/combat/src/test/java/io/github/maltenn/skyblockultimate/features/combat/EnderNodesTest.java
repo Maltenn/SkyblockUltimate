@@ -92,6 +92,42 @@ class EnderNodesTest {
         chat(PROFILE);
     }
 
+    @Test
+    void gauntletUsesOnlyGuaranteedProceedsAtTheTimeOfEachDrop() {
+        enter();
+        String found = "ENDER NODE! You found Ender Gauntlet!";
+        game.prices().name("ENDER_GAUNTLET", "Ender Gauntlet").bazaar("ESSENCE_DRAGON", 9000, 4000);
+        chat(found); // No price for the piece itself.
+        assertEquals(11850L, values.get(PROFIT).orElseThrow());
+        assertFalse(values.get(UNPRICED).orElseThrow());
+        game.prices().npc("ENDER_GAUNTLET", 5000);
+        chat(found);
+        assertEquals(11850L, events.get("ender_nodes.mined").getLast().get("value"));
+        chat(PEARLS);
+        now = 30000;
+        game.ticks(10);
+        assertEquals(24300L, values.get(PROFIT).orElseThrow());
+        assertEquals(2916000L, values.get(PROFIT_PER_HOUR).orElseThrow());
+        location("hub");
+        enter();
+        assertTrue(NodeCard.content(values).toString().contains("incl. altar"));
+        game.prices().bazaar("ESSENCE_DRAGON", 9000, 1000);
+        chat(found);
+        assertEquals(29300L, values.get(PROFIT).orElseThrow());
+        assertEquals(5000L, events.get("ender_nodes.mined").getLast().get("value"));
+    }
+
+    @Test
+    void missingEssenceAndIronmanKeepTheNpcPrice() {
+        enter();
+        game.prices().name("ENDER_GAUNTLET", "Ender Gauntlet").npc("ENDER_GAUNTLET", 5000);
+        chat("ENDER NODE! You found Ender Gauntlet!");
+        game.prices().bazaar("ESSENCE_DRAGON", 9000, 4000).valuation(Valuation.NPC);
+        chat("ENDER NODE! You found Ender Gauntlet!");
+        assertEquals(10000L, values.get(PROFIT).orElseThrow());
+        assertFalse(NodeCard.content(values).toString().contains("altar"));
+    }
+
     private void packet(String type, Vec3 p) {
         game.kernel().events().post(new ParticleSent(type, p, new Vec3(3, 2, 1), 50, true, now));
     }
