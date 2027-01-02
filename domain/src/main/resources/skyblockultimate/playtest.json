@@ -1099,6 +1099,7 @@
             "Over- or underpriced is marked",
             "Slot labels in the Browser stay readable, no overlap",
             "The bid shows in Your auctions with you as leader",
+            "If outbid, check which copies the BIN line names",
             "Overpriced BIN: the buy button says how much too much"
           ],
           "features": [

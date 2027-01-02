@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.fact;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
 import java.util.List;
 import java.util.Objects;
@@ -14,10 +15,16 @@ import java.util.Objects;
  * @param count stack size
  * @param name display name
  * @param lore lore lines, top to bottom
+ * @param auctionItem live bid slot only, omitted from recordings to keep custom data private
  * @param glint whether the item shows the enchantment glint (Hypixel marks done terminal items this way)
  */
 public record SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
-        boolean glint, PetIdentity pet) {
+        boolean glint, PetIdentity pet, SkyblockItem auctionItem) {
+    public SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
+            boolean glint, PetIdentity pet) {
+        this(slot, itemId, skyblockId, count, name, lore, glint, pet, null);
+    }
+
     public SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
             boolean glint) {
         this(slot, itemId, skyblockId, count, name, lore, glint, null);

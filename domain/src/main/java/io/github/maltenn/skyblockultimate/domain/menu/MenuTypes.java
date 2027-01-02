@@ -278,6 +278,13 @@ public final class MenuTypes {
         return CHEST.pattern().compiled().matcher(title.strip()).matches();
     }
 
+    private static final List<Type> BID_MENUS = ALL.stream()
+            .filter(type -> type.id().equals("auction_view") || type.id().equals("your_bids")).toList();
+
+    public static boolean isBidMenu(String title) {
+        return BID_MENUS.stream().anyMatch(type -> type.pattern().compiled().matcher(title.strip()).matches());
+    }
+
     private MenuTypes() {
     }
 

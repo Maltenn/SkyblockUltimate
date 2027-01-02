@@ -27,6 +27,15 @@ class FactCodecTest {
     }
 
     @Test
+    void liveAuctionDataStaysOutOfRecordings() {
+        var item = io.github.maltenn.skyblockultimate.domain.item.ItemReader.shown("Private", List.of());
+        var slot = new SlotItem(13, "minecraft:stone", "STONE", 1, GameText.of("Stone"), List.of(), false, null, item);
+        var line = FactCodec.encode(new TimedFact(2, new Facts.MenuContents(3, List.of(slot))));
+        assertEquals(false, line.contains("Private"));
+        assertEquals(null, ((Facts.MenuContents) FactCodec.decode(line).fact()).items().getFirst().auctionItem());
+    }
+
+    @Test
     void menuGlintSurvivesReplay() {
         var stone = new SlotItem(10, "minecraft:stone", null, 1, GameText.of("Stone"), List.of(), true);
         var current = new TimedFact(2, new Facts.MenuContents(3, List.of(stone)));

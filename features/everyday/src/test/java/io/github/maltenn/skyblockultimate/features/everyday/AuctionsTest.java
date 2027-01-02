@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.InFight;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -134,6 +135,189 @@ class AuctionsTest {
         chat(OUT.replace("Hyperion", "Hyperion ✪✪✪✪✪"));
         assertEquals(1L, value("outbid"));
         assertTrue(game.alerts().stream().noneMatch(line -> line.startsWith("chat ")), game.alerts().toString());
+    }
+
+    private SlotItem slot(int index, String name, Map<String, Object> data) {
+        var lore = List.of("Your bid: 1,000,000 coins", "Top bid: 1,000,000 coins", "Ends in: 11m");
+        var item = ItemReader.read(data, name, lore, 1).orElseThrow();
+        return new SlotItem(index, "minecraft:stone", item.id(), 1, GameText.of(name),
+                lore.stream().map(GameText::of).toList(), false, null, item);
+    }
+
+    private void page(String title, SlotItem... slots) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slots)));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void compare(String name, String expected) {
+        int before = game.alerts().size();
+        chat(OUT.replace("Hyperion", name));
+        var lines = game.alerts().stream().skip(before).filter(line -> line.contains("top bid")).toList();
+        assertEquals(expected.isEmpty() ? List.of() : List.of(
+                "chat [SBU] Alex bid 100,000 more · top bid 1,100,000 · " + expected), lines, name);
+        assertEquals(name, value("last_outbid_item"));
+    }
+
+    @Test
+    void pricesArriveAfterTheMenuAndCanChangeBeforeChat() {
+        page("BIN Auction View", slot(13, "Hyperion", Map.of("id", "HYPERION", "rarity_upgrades", 1)));
+        game.prices().lowestBin("HYPERION", 500_000).lowestBin("HYPERION+RECOMB", 1_000_000);
+        compare("Hyperion", "10% over lowest recombobulated BIN");
+        page("Auction View", slot(13, "Orb", Map.of("id", "ORB", "rarity_upgrades", 1)));
+        game.prices().lowestBin("ORB+RECOMB", 1_000_000);
+        page("Your Bids", slot(13, "Orb", Map.of("id", "ORB", "rarity_upgrades", 1)));
+        game.prices().lowestBin("ORB+RECOMB", 2_000_000);
+        compare("Orb", "45% under lowest recombobulated BIN");
+    }
+
+    @Test
+    void starsUseOnlyCoveredStepsAndOtherUpgradesKeepOnlyUnder() {
+        game.prices().lowestBin("HYPERION", 800_000).lowestBin("HYPERION+5STAR", 1_000_000)
+                .lowestBin("HYPERION+10STAR", 2_000_000);
+        for (int stars : List.of(5, 7, 10)) {
+            String name = "Hyperion " + "✪".repeat(stars);
+            page("Your Bids", slot(13, name, Map.of("id", "HYPERION", "upgrade_level", stars)));
+            compare(name, stars == 5 ? "10% over lowest BIN (5+ stars)" : stars == 7 ? "" : "45% under lowest BIN (10 stars)");
+        }
+        game.prices().bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 400_000, 300_000);
+        page("Your Bids", slot(11, "Recomb", Map.of("id", "HYPERION", "rarity_upgrades", 1)),
+                slot(12, "Wise", Map.of("id", "HYPERION", "enchantments", Map.of("ultimate_wise", 5))),
+                slot(13, "Gem", Map.of("id", "HYPERION", "gems", Map.of("RUBY_0", "PERFECT"))),
+                slot(14, "Seven", Map.of("id", "HYPERION", "upgrade_level", 7)));
+        compare("Recomb", "");
+        compare("Wise", "");
+        compare("Gem", "");
+        game.prices().lowestBin("HYPERION", 2_000_000).lowestBin("HYPERION+5STAR", 2_200_000);
+        advance(31);
+        for (String name : List.of("Wise", "Recomb")) {
+            chat(BID.replace("Hyperion", name));
+            compare(name, "45% under lowest BIN (any copy)");
+        }
+        compare("Seven", "50% under lowest BIN (5+ stars)");
+    }
+
+    @Test
+    void specialCopiesAreNeverPricedByTheirSharedId() {
+        page("Your Bids", slot(10, "[Lvl 100] Lion", Map.of("id", "PET", "petInfo",
+                        Map.of("type", "LION", "tier", "LEGENDARY", "skin", "LION_WHITE"))),
+                slot(11, "Book", Map.of("id", "ENCHANTED_BOOK", "enchantments", Map.of("sharpness", 7))),
+                slot(12, "Cake", Map.of("id", "NEW_YEAR_CAKE", "new_years_cake", 441)),
+                slot(13, "Rune", Map.of("id", "RUNE", "runes", Map.of("snow", 3))),
+                slot(14, "Potion", Map.of("id", "POTION", "potion", "speed", "potion_level", 2)),
+                slot(15, "[Lvl 1] Lion", Map.of("id", "PET", "petInfo", Map.of("type", "LION", "tier", "RARE"))));
+        game.prices().lowestBin("PET", 10).lowestBin("ENCHANTED_BOOK", 20).lowestBin("LION;4", 500_000)
+                .lowestBin("LION;4@LION_WHITE+100", 2_000_000).lowestBin("LION;2", 1_000_000)
+                .lowestBin("ENCHANTMENT_SHARPNESS_7", 1_000_000).lowestBin("NEW_YEAR_CAKE;441", 1_000_000)
+                .lowestBin("SNOW_RUNE;3", 1_000_000).lowestBin("POTION_SPEED;2", 1_000_000);
+        compare("[Lvl 100] Lion", "45% under lowest BIN (legendary, level 100+, same skin)");
+        compare("[Lvl 1] Lion", "10% over lowest BIN (rare)");
+        compare("Cake", "10% over lowest BIN (year 441)");
+        for (String name : List.of("Book", "Rune", "Potion")) compare(name, "10% over lowest BIN");
+    }
+
+    @Test
+    void aPartialMarketCannotCallAnUpgradedCopyExpensive() {
+        var pet = Map.<String, Object>of("id", "PET", "petInfo",
+                Map.of("type", "LION", "tier", "LEGENDARY", "skin", "LION_WHITE"));
+        page("Your Bids", slot(11, "[Lvl 100] Lion", pet),
+                slot(12, "Fabled", Map.of("id", "HYPERION", "modifier", "fabled")),
+                slot(13, "Mixed", Map.of("id", "HYPERION", "upgrade_level", 5, "rarity_upgrades", 1)),
+                slot(14, "Clean", Map.of("id", "HYPERION")));
+        game.prices().lowestBin("LION;4", 1_000_000).lowestBin("HYPERION", 900_000)
+                .lowestBin("HYPERION+5STAR", 1_000_000);
+        compare("[Lvl 100] Lion", "");
+        compare("Fabled", "");
+        compare("Mixed", "");
+        compare("Clean", "22% over lowest BIN");
+        advance(31);
+        game.prices().lowestBin("HYPERION+5STAR+RECOMB", 2_000_000);
+        chat(BID.replace("Hyperion", "Mixed"));
+        compare("Mixed", "45% under lowest BIN (5+ stars, recombobulated)");
+    }
+
+    @Test
+    void mixedCopiesStayQuietOverWarpUntilANewAuction() {
+        chat(FIRST);
+        game.prices().lowestBin("HYPERION", 1_000_000).lowestBin("HYPERION+RECOMB", 2_000_000);
+        var plain = slot(11, "Hyperion", Map.of("id", "HYPERION"));
+        var better = slot(12, "Hyperion", Map.of("id", "HYPERION", "rarity_upgrades", 1));
+        page("Your Bids", plain, better);
+        assertEquals(1, stored().lines().count());
+        game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        compare("Hyperion", "");
+        advance(661);
+        page("Your Bids", better);
+        compare("Hyperion", "45% under lowest recombobulated BIN");
+    }
+
+    @Test
+    void lookingAtOthersBeforeTheBidDoesNotMixTheCopies() {
+        game.prices().lowestBin("HYPERION", 1_000_000).lowestBin("HYPERION+RECOMB", 2_000_000);
+        for (Map<String, Object> data : List.<Map<String, Object>>of(Map.of("id", "HYPERION"),
+                Map.of("id", "HYPERION", "upgrade_level", 3), Map.of("id", "HYPERION", "rarity_upgrades", 1))) {
+            var lore = List.of("Top bid: 900,000 coins", "Bidder: [VIP] Sky", "Ends in: 11m");
+            var item = ItemReader.read(data, "Hyperion", lore, 1).orElseThrow();
+            page("Auction View", new SlotItem(13, "minecraft:stone", "HYPERION", 1, GameText.of("Hyperion"),
+                    lore.stream().map(GameText::of).toList(), false, null, item));
+        }
+        chat(BID);
+        compare("Hyperion", "45% under lowest recombobulated BIN");
+    }
+
+    @Test
+    void anExtraThatOnlyLaterHasAPriceIsStillTheSameCopy() {
+        var early = new BidCopy("HYPERION", 0, false, 1, "", false, 7);
+        var late = new BidCopy("HYPERION", 0, false, 1, "", true, 7);
+        assertEquals(late, early.and(late));
+        assertEquals(late, late.and(early));
+        assertEquals(BidCopy.MIXED, early.and(new BidCopy("HYPERION", 0, false, 1, "", false, 8)));
+        assertEquals(BidCopy.MIXED, BidCopy.MIXED.and(early));
+    }
+
+    @Test
+    void independentCopyRowsFollowTheirProfileAndLeaveEightFieldsReadable() {
+        chat(FIRST);
+        var data = Map.<String, Object>of("id", "HYPERION", "rarity_upgrades", 1, "seller", "PrivateSeller");
+        page("Your Bids", slot(12, "One", data), slot(13, "Two", data));
+        var tracker = game.services().trackers().tracker(Id.of("auctions"));
+        var copies = tracker.label("bid_copies").orElseThrow();
+        assertFalse(copies.contains("PrivateSeller") || copies.contains("Your Bids"));
+        for (String line : stored().lines().toList()) assertEquals(8, line.split("\t").length);
+        var old = new java.util.HashMap<String, AuctionBid>();
+        AuctionBid.restore(stored(), old);
+        assertEquals(1_000_000, old.get("Two").mine);
+        tracker.setLabel("bid_copies", "bad row\n" + copies.lines().toList().getLast());
+        tracker.setLabel("bids", "bad row\n" + stored());
+        chat(SECOND);
+        assertTrue(tracker.label("bid_copies").isEmpty());
+        chat(FIRST);
+        game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        game.prices().lowestBin("HYPERION", 1_000_000).lowestBin("HYPERION+RECOMB", 90_000_000)
+                .averageBin("HYPERION+RECOMB", 2_000_000, 2_000_000);
+        compare("Two", "45% under the usual price (recombobulated)");
+        assertEquals(2, stored().lines().count());
+        advance(1261);
+        assertTrue(tracker.label("bid_copies").isEmpty());
+    }
+
+    @Test
+    void oldAndChatOnlyBidsKeepPlainPricesButSkipGenericKeys() {
+        chat(FIRST);
+        var tracker = game.services().trackers().tracker(Id.of("auctions"));
+        String prefix = "0\t1000000\t1000000\t" + now.getEpochSecond() + "\tLEADING\tfalse\t";
+        tracker.setLabel("bids", prefix + "HYPERION\tHyperion\n" + prefix + "PET\tLion\n" + prefix + "ENCHANTED_BOOK\tBook");
+        chat(SECOND);
+        chat(FIRST);
+        game.prices().lowestBin("HYPERION", 1_000_000).lowestBin("PET", 1_000_000).lowestBin("ENCHANTED_BOOK", 1_000_000)
+                .name("HYPERION", "Sword").name("PET", "Wolf");
+        compare("Hyperion", "10% over lowest BIN");
+        compare("Lion", "");
+        compare("Book", "");
+        chat(BID.replace("Hyperion", "Wolf"));
+        compare("Wolf", "");
+        chat(BID.replace("Hyperion", "Sword"));
+        compare("Sword", "10% over lowest BIN");
     }
 
     @Test
