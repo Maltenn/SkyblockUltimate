@@ -1,11 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.DraconicAltar;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Map;
 import java.util.OptionalDouble;
-import java.util.Set;
 
 /**
  * What the Draconic Altar gives for a piece, before it is gone.
@@ -14,54 +15,27 @@ import java.util.Set;
  * @param bonus what one sacrifice adds on average through the bonus loot, empty where its odds are unknown
  */
 record AltarEstimate(long essence, OptionalDouble net, OptionalDouble bonus) {
-    // Amounts and bonus odds: Hypixel SkyBlock Wiki, Draconic Altar (docs/game/guides/dragons-and-the-end.md).
-    // UNVERIFIED, no reference mod holds them. Live lines seen by SkyHanni agree for Ender pieces (3) and dragon helmets (25).
-    private static final Map<String, Integer> PIECES = Map.of("HELMET", 25, "CHESTPLATE", 40, "LEGGINGS", 35, "BOOTS", 20);
-    private static final Set<String> KINDS = Set.of("OLD", "WISE", "YOUNG", "STRONG", "UNSTABLE", "PROTECTOR",
-            "SUPERIOR", "HOLY");
-    private static final Set<String> SMALL = Set.of("END_HELMET", "END_CHESTPLATE", "END_LEGGINGS", "END_BOOTS",
-            "ENDER_NECKLACE", "ENDER_CLOAK", "ENDER_BELT", "ENDER_GAUNTLET", "ENDER_MONOCLE", "END_STONE_BOW",
-            "OBSIDIAN_CHESTPLATE");
+    // Bonus odds from the Hypixel SkyBlock Wiki, Draconic Altar.
     private static final double CHANCE = 0.45;
 
-    static long essence(String id) {
-        if (SMALL.contains(id)) return 3;
-        if (id.equals("ASPECT_OF_THE_DRAGON")) return 60;
-        String kind = kind(id);
-        if (kind == null) return 0;
-        int amount = PIECES.get(id.substring(id.lastIndexOf('_') + 1));
-        return switch (kind) {
-            case "SUPERIOR" -> amount * 2;
-            case "HOLY" -> amount + 10;
-            default -> amount;
-        };
-    }
-
-    private static String kind(String id) {
-        int split = id.indexOf("_DRAGON_");
-        if (split < 0 || !KINDS.contains(id.substring(0, split)) || !PIECES.containsKey(id.substring(split + 8)))
-            return null;
-        return id.substring(0, split);
-    }
-
     /** Empty for anything the altar is not known to take. */
-    static AltarEstimate of(SkyblockItem item, OptionalDouble own, Prices prices) {
-        long essence = essence(item.id());
+    static AltarEstimate of(SkyblockItem item, OptionalDouble own, Prices prices, SaleFees fees) {
+        long essence = DraconicAltar.essence(item.id());
         if (essence == 0) return null;
         // What the altar gave you for this very piece is better than any table.
         if (own.isPresent()) essence = Math.round(own.getAsDouble());
-        var unit = prices.worthOf("ESSENCE_DRAGON");
+        double proceeds = DraconicAltar.proceeds(essence, prices, fees);
         var sale = prices.worth(item);
         // A recombobulated or starred piece gives the same essence, but its copies cost more than plain ones.
         var like = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.usualBin(prices.upgradedKey(item));
         if (like.orElse(0) > sale.orElse(0)) sale = like;
-        var net = unit.isPresent() && sale.isPresent()
-                ? OptionalDouble.of(essence * unit.getAsDouble() - sale.getAsDouble()) : OptionalDouble.empty();
+        var net = proceeds > 0 && sale.isPresent()
+                ? OptionalDouble.of(proceeds - sale.getAsDouble()) : OptionalDouble.empty();
         return new AltarEstimate(essence, net, bonus(item.id(), prices));
     }
 
     private static OptionalDouble bonus(String id, Prices prices) {
-        String kind = kind(id);
+        String kind = DraconicAltar.kind(id);
         boolean sword = id.equals("ASPECT_OF_THE_DRAGON");
         if (kind == null && !sword) return OptionalDouble.empty();
         double total = 0;

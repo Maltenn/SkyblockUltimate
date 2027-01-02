@@ -15,7 +15,7 @@ import java.util.List;
 
 final class NodeCard {
     record Row(String name, long count, double coins, boolean missing) {}
-    record View(List<Row> drops, long unpriced) {}
+    record View(List<Row> drops, long unpriced, boolean altar) {}
     static final ValueKey<View> CARD = ValueKey.of("ender_nodes.card", View.class);
 
     private NodeCard() {}
@@ -29,7 +29,7 @@ final class NodeCard {
                 .preview(EnderNodes.PROFIT_PER_HOUR, 124000L)
                 .preview(EnderNodes.NEAR, 2L).preview(EnderNodes.NEAREST, 8.0)
                 .preview(CARD, new View(List.of(new Row("Enchanted Obsidian", 12, 32000, false),
-                        new Row("Enchanted Ender Pearl", 40, 10000, false)), 0)).build();
+                        new Row("Enchanted Ender Pearl", 40, 10000, false)), 0, false)).build();
     }
 
     private static String number(long n) { return ShortNumber.of(n); }
@@ -43,7 +43,7 @@ final class NodeCard {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Mined", number(mined)
                 + hourly(Math.round(values.get(EnderNodes.PER_HOUR).orElse(0.0)))));
-        values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
+        values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row(view.altar ? "Profit incl. altar" : "Profit",
                 "+" + number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.SUCCESS)));
         long nests = values.get(EnderNodes.NESTS).orElse(0L);
         if (nests > 0) rows.add(Ui.row("Nests", number(nests)));

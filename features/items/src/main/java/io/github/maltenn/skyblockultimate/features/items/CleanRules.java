@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.estimate.UpgradeParts;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.DraconicAltar;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -26,7 +27,8 @@ import java.util.function.Function;
  */
 final class CleanRules {
     enum Group {
-        LIST("List on the Auction House"), BAZAAR("Sell on the Bazaar"), NPC("Sell to an NPC"), DONATE("Donate to the Museum"),
+        LIST("List on the Auction House"), BAZAAR("Sell on the Bazaar"), NPC("Sell to an NPC"),
+        ALTAR("Sacrifice at the Draconic Altar"), DONATE("Donate to the Museum"),
         SALVAGE("Salvage"), CHECK("Your call"), KEEP("Keep");
 
         final String label;
@@ -35,7 +37,7 @@ final class CleanRules {
 
         /** Has a reason to go. */
         boolean out() { return ordinal() < CHECK.ordinal(); }
-        boolean coins() { return this == LIST || this == BAZAAR || this == NPC; }
+        boolean coins() { return this == LIST || this == BAZAAR || this == NPC || this == ALTAR; }
     }
 
     /**
@@ -115,7 +117,16 @@ final class CleanRules {
         if (!keep.isEmpty()) return keep(held, keep);
         if (held.bound() || known.upgrades().soulbound(held.id()).isPresent()) {
             // Donating a bound piece costs nothing. Selling it is not possible.
-            return museum(held).filter(verdict -> spare || !worked(held) && doubt(held).isEmpty()).orElseGet(() -> keep(held, "Soulbound"));
+            var donation = museum(held).filter(verdict -> spare || !worked(held) && doubt(held).isEmpty());
+            if (donation.isPresent()) return donation.get();
+            // The End guide confirms native co-op binding for Ender armor and equipment.
+            // Never infer altar eligibility from a Soulbound line alone.
+            if (DraconicAltar.enderGear(held.id()) && held.item().isPresent()
+                    && known.upgrades().soulbound(held.id()).orElse(null) == ItemUpgrades.Binding.COOP) {
+                var altar = altar(held, held.item().get(), spareReason(held, held.item().get(), spare), 0);
+                if (altar.isPresent()) return altar.get();
+            }
+            return keep(held, "Soulbound");
         }
         if (held.id().equals(Kit.PET)) return pet(held, spare);
         String doubt = spare ? "" : doubt(held);
@@ -210,13 +221,14 @@ final class CleanRules {
         var item = held.item().get();
         var sale = sale(held, item);
         if (!spare && doubt.isEmpty()) doubt = personal(held, item);
-        boolean two = twice(held, item);
         if (!doubt.isEmpty()) return sale.to(npc ? Group.KEEP : Group.CHECK, doubt);
         var museum = museum(held);
         if (museum.isPresent()) return museum.get();
-        long watched = known.age().apply(held).watched();
-        String why = spare ? "You don't need it" : two ? "You have another one"
-                : watched >= WATCHED ? "Not used in " + watched + " days of playing" : "";
+        String why = spareReason(held, item, spare);
+        if (sale.group() != Group.CHECK) {
+            var altar = altar(held, item, why, sale.coins());
+            if (altar.isPresent()) return altar.get();
+        }
         var salvage = salvage(item, npc || sale.coins() <= 0 ? sale.coins() : Math.max(sale.coins(), usual(item)), sale.coins(), why);
         if (salvage.isPresent()) return salvage.get();
         if (npc) return sale.to(Group.KEEP, "Can't be bought back");
@@ -227,6 +239,29 @@ final class CleanRules {
         var facts = new ArrayList<>(sale.facts());
         facts.add(new String[] {"Museum", "Missing there. Donated, it can't be sold"});
         return new Verdict(Group.LIST, why, sale.coins(), facts);
+    }
+
+    private String spareReason(Held held, SkyblockItem item, boolean spare) {
+        if (spare) return "You don't need it";
+        if (twice(held, item)) return "You have another one";
+        long watched = known.age().apply(held).watched();
+        return watched >= WATCHED ? "Not used in " + watched + " days of playing" : "";
+    }
+
+    /** A spare flag alone cannot waive protections for an irreversible sacrifice. */
+    private Optional<Verdict> altar(Held held, SkyblockItem item, String why, double listing) {
+        if (npc || why.isEmpty() || DraconicAltar.essence(item.id()) == 0 || held.count() != 1
+                || item.attribute("donated_museum").isPresent() || !item.unlockedGemSlots().isEmpty()
+                || item.reforge().isPresent() || !item.enchantments().isEmpty()
+                || !inUse(held, false).isEmpty() || !doubt(held).isEmpty() || !personal(held, item).isEmpty()
+                || known.needs() != null && known.needs().wants(item)) return Optional.empty();
+        // Only the small pieces have an NPC fallback when no listing is known.
+        if (listing <= 0 && !DraconicAltar.small(item.id())) return Optional.empty();
+        double sale = Math.max(listing, known.prices().npcSell(item.id()).orElse(0));
+        double coins = DraconicAltar.proceeds(item.id(), known.prices(), known.fees());
+        if (!Double.isFinite(sale) || sale <= 0 || coins <= sale) return Optional.empty();
+        return Optional.of(new Verdict(Group.ALTAR, why, coins, List.of(
+                fact("Dragon Essence after tax", coins), fact("Sold instead", sale))));
     }
 
     /** Its lowest BIN could be far too low: what was put into it is not known. So it stays the player's call. */

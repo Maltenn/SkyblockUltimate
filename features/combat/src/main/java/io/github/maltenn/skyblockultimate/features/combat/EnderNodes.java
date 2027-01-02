@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.price.DraconicAltar;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
@@ -252,7 +254,7 @@ public final class EnderNodes implements Feature {
         if (!tracking()) return;
         var drop = NodeLoot.read(match);
         tracker.count("nodes", 1);
-        var coins = drop.value(name -> prices.idForName(name).map(prices::worthOf).orElse(OptionalDouble.empty()));
+        var coins = drop.value(this::dropPrice);
         if (drop.nest()) {
             tracker.count("nests", 1);
             if (clock.millis() >= nestUntil) put.clear();
@@ -265,6 +267,19 @@ public final class EnderNodes implements Feature {
                 "value", coins.isPresent() ? Math.round(coins.getAsDouble()) : -1L,
                 "session", (long) tracker.session("nodes")));
         if (drop.nest()) triggers.fire(Id.of("ender_nodes.nest"), Map.of("session", (long) tracker.session("nests")));
+    }
+
+    private OptionalDouble dropPrice(String name) {
+        var id = prices.idForName(name);
+        if (id.isEmpty()) return OptionalDouble.empty();
+        String key = id.get();
+        var sale = prices.worthOf(key);
+        long essence = DraconicAltar.essence(key);
+        if (essence == 0) return sale;
+        double altar = DraconicAltar.proceeds(essence, prices, SaleFees.of(values));
+        if (altar <= 0 || altar <= sale.orElse(0)) return sale;
+        tracker.count("altar", 1);
+        return OptionalDouble.of(altar);
     }
 
     private void add(String name, long amount, OptionalDouble coins) {
@@ -364,7 +379,7 @@ public final class EnderNodes implements Feature {
             var rows = top();
             if (rows.isEmpty()) drops.clear();
             else set(drops, DROPS, rows.stream().map(r -> r.name() + " " + r.count()).collect(Collectors.joining(" · ")));
-            if (settings.get(HUD) && lastMined > 0) set(card, NodeCard.CARD, new NodeCard.View(rows, missing));
+            if (settings.get(HUD) && lastMined > 0) set(card, NodeCard.CARD, new NodeCard.View(rows, missing, tracker.session("altar") > 0));
             else card.clear();
         };
     }

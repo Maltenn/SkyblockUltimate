@@ -10,7 +10,10 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
+import io.github.maltenn.skyblockultimate.api.price.DraconicAltar;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -52,6 +55,9 @@ public final class SellMethod implements Feature {
     private Settings settings;
     private Prices prices;
     private BazaarTax tax;
+    private Values values;
+    private SkyblockItem hovered;
+    private List<TooltipLine> cached;
     private ValuePublisher<String> best;
     private ValuePublisher<Long> gain;
     private ValuePublisher<Long> amount;
@@ -64,7 +70,12 @@ public final class SellMethod implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         tax = context.service(BazaarTax.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        hovered = null;
+        context.on(PricesUpdated.class, ignored -> hovered = null);
+        context.own(values.observe(DraconicAltar.TOOLTIP, ignored -> hovered = null));
+        context.own(settings.onChange(NPC_ONLY, ignored -> hovered = null));
+        context.own(settings.onChange(PriceTooltips.STACK, ignored -> hovered = null));
         best = context.own(values.publish(BEST));
         gain = context.own(values.publish(GAIN));
         amount = context.own(values.publish(AMOUNT));
@@ -101,9 +112,27 @@ public final class SellMethod implements Feature {
         if (!settings.get(TOOLTIP)) {
             return List.of();
         }
+        if (!DraconicAltar.small(item.id())) return saleLines(item, false);
+        if (!item.equals(hovered)) {
+            cached = saleLines(item, true);
+            hovered = item;
+        }
+        return cached;
+    }
+
+    private List<TooltipLine> saleLines(SkyblockItem item, boolean small) {
         long count = settings.get(PriceTooltips.STACK) ? Math.max(1, item.count()) : 1;
         OptionalDouble npc = prices.npcSell(item.id());
         Optional<SellQuote> result = quote(new Product(item.id(), prices.priceKey(item)), count, npc);
+        if (small && npc.isPresent() && result.map(q -> q.best().equals(SellQuote.NPC)).orElse(true)) {
+            var fees = SaleFees.of(values);
+            double altar = DraconicAltar.proceeds(item.id(), prices, fees);
+            if (altar > npc.getAsDouble() && altar > fees.afterBin(prices.lowestBin(item.id()).orElse(0))) {
+                if (values.get(DraconicAltar.TOOLTIP).orElse(false)) return List.of();
+                return List.of(new TooltipLine("Draconic Altar: " + Format.coins(altar * count)
+                        + " after tax vs NPC " + Format.coins(npc.getAsDouble() * count), TooltipLine.GREEN));
+            }
+        }
         if (result.isEmpty()) {
             if (npc.isPresent() && settings.get(NPC_ONLY)) {
                 return List.of(new TooltipLine("Best sale: NPC " + Format.coins(npc.getAsDouble() * count), TooltipLine.GREEN));
@@ -135,6 +164,7 @@ public final class SellMethod implements Feature {
     }
 
     private Optional<SellQuote> refresh() {
+        hovered = null;
         Optional<SellQuote> result = product.flatMap(item -> {
             carried = inventory.values().stream().filter(stack -> prices.priceKey(stack).equals(item.key()))
                     .mapToLong(SkyblockItem::count).sum();

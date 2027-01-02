@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.SaleFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -62,8 +63,8 @@ class SacrificeTest {
         var plain = item("WISE_DRAGON_HELMET", "Wise Dragon Helmet");
         var better = new SkyblockItem(plain.id(), plain.uuid(), plain.name(), plain.lore(), 1, plain.rarity(), plain.type(),
                 true, plain.reforge(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
-        assertEquals(150, AltarEstimate.of(plain, OptionalDouble.empty(), prices).net().orElseThrow());
-        assertEquals(-8_750, AltarEstimate.of(better, OptionalDouble.empty(), prices).net().orElseThrow());
+        assertEquals(150, AltarEstimate.of(plain, OptionalDouble.empty(), prices, SaleFees.NONE).net().orElseThrow());
+        assertEquals(-8_750, AltarEstimate.of(better, OptionalDouble.empty(), prices, SaleFees.NONE).net().orElseThrow());
     }
 
     @Test void estimateBeforeThePieceIsGone() {
@@ -77,18 +78,18 @@ class SacrificeTest {
         hand.set(item("ASPECT_OF_THE_END", "Aspect of the End"));
         assertTrue(values.get(BEFORE).isEmpty());
         hand.set(item("WISE_DRAGON_HELMET", "Wise Dragon Helmet"));
-        // 25 essence at 10 less a sale at 400. Without fragment prices nothing is said about a bonus.
+        // 25 essence at 10 after Bazaar tax, less a sale at 400. Without fragment prices nothing is said about a bonus.
         String text = values.get(BEFORE).orElseThrow().toString();
-        assertTrue(text.contains("25 essence · −150"), text);
+        assertTrue(text.contains("25 essence · −153"), text);
         assertFalse(text.contains("bonus"), text);
         assertTrue(values.get(RECENT).orElseThrow());
         game.prices().lowestBin("WISE_FRAGMENT", 100).lowestBin("RITUAL_RESIDUE", 0).lowestBin("SUMMONING_EYE", 0)
                 .lowestBin("DRAGON_HORN", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         // 45% of 82% of 17.5 fragments at 100.
-        assertTrue(values.get(BEFORE).orElseThrow().toString().contains("+496"), values.get(BEFORE).toString());
+        assertTrue(values.get(BEFORE).orElseThrow().toString().contains("+493"), values.get(BEFORE).toString());
         var lines = game.services().tooltips().lines(item("WISE_DRAGON_HELMET", "Wise Dragon Helmet"));
-        assertEquals(List.of("Draconic Altar: 25 essence · −150", "With an average bonus: +496"),
+        assertEquals(List.of("Draconic Altar: 25 essence · −153", "With an average bonus: +493"),
                 lines.stream().map(TooltipLine::text).toList());
         // Your own altar knows better than the table.
         chat(WISE.replace("25", "35"));
@@ -104,13 +105,6 @@ class SacrificeTest {
         assertTrue(values.get(BEFORE).isEmpty());
         game.kernel().settings().set(TOOLTIP, false);
         assertEquals(List.of(), game.services().tooltips().lines(item("END_BOOTS", "Ender Boots")));
-    }
-
-    @Test void altarAmountsByKind() {
-        assertEquals(List.of(25L, 40L, 80L, 45L, 60L, 3L, 0L, 0L), java.util.stream.Stream.of("OLD_DRAGON_HELMET",
-                "YOUNG_DRAGON_CHESTPLATE", "SUPERIOR_DRAGON_CHESTPLATE", "HOLY_DRAGON_LEGGINGS",
-                "ASPECT_OF_THE_DRAGON", "ENDER_MONOCLE", "FROZEN_DRAGON_HELMET", "ENDER_DRAGON_SWORD")
-                .map(AltarEstimate::essence).toList());
     }
 
     private static SkyblockItem item(String id, String name) {

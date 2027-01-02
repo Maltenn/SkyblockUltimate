@@ -264,7 +264,8 @@ public final class CleanOut implements Feature {
         // In the Rift the player carries other things, and what they left behind stays as it was.
         places.look(!inRift(), inRift());
         watch();
-        var now = List.of(places.version(), store.version(), edits, recipes.version(), prices.valuation(), days.version(),
+        var fees = SaleFees.of(values);
+        var now = List.of(places.version(), store.version(), edits, recipes.version(), prices.valuation(), days.version(), fees,
                 shopping(), kits(), settings.get(ItemLocks.LOCKED), inventory,
                 values.get(MuseumNeeds.KEY).map(System::identityHashCode).orElse(0), coop());
         if (now.equals(seen)) return;
@@ -277,7 +278,7 @@ public final class CleanOut implements Feature {
         var reserved = new CleanReserved(settings, prices, recipes, KitBook.load(kits()).kits(), shopping(), slots, inventory, all);
         var bag = values.get(KeptItems.ACCESSORIES).filter(kept -> kept.unread() == 0)
                 .map(kept -> kept.items().stream().map(KeptItems.Item::id).collect(Collectors.toSet())).orElse(null);
-        var rules = new CleanRules(new CleanRules.Known(prices, upgrades, SaleFees.of(values), settings.get(BulkSell.MIN_GAIN_PERCENT),
+        var rules = new CleanRules(new CleanRules.Known(prices, upgrades, fees, settings.get(BulkSell.MIN_GAIN_PERCENT),
                 DungeonSalvage.rules(settings), settings.get(Museum.RESALE), values.get(MuseumNeeds.KEY).orElse(null), bag, coop(),
                 held -> Optional.ofNullable(said.get(held.row())), reserved::of, this::age), all);
         lines = all.stream().map(held -> new Line(held, rules.judge(held)))
@@ -293,7 +294,7 @@ public final class CleanOut implements Feature {
     boolean shown(Line line) {
         var group = line.verdict.group();
         double coins = line.verdict.coins();
-        return group == CleanRules.Group.DONATE || group == CleanRules.Group.SALVAGE || coins >= settings.get(MIN_VALUE)
+        return group == CleanRules.Group.ALTAR || group == CleanRules.Group.DONATE || group == CleanRules.Group.SALVAGE || coins >= settings.get(MIN_VALUE)
                 || said.containsKey(line.held.row()) || coins <= 0 && (group == CleanRules.Group.CHECK || line.held.gear());
     }
 

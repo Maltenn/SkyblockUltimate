@@ -1334,7 +1334,9 @@ known prices. Turn on `npc_only` to also show an NPC payout alone, without a com
 - **Instant** sells into the highest buy order.
 - **Offer** estimates proceeds if you list at the lowest sell offer and it fills. A fill
   is uncertain. A flat or crossed book gives the same estimate as instant selling.
-- **NPC** pays the item list price without Bazaar tax.
+- **NPC** pays the item list price without Bazaar tax. For small altar pieces the tooltip compares that
+  payout with the guaranteed Dragon Essence after tax. When the altar wins, one line shows both amounts.
+  The detailed sacrifice tooltip takes its place in The End when enabled.
 
 Both Bazaar estimates deduct `tax_percent` in hundredths of a percent (0–300, default 125
 for 1.25%). If the highest offer proceeds beat instant selling by less than
@@ -2791,13 +2793,20 @@ opens the list editor, which also takes an item by name. Tags are words to searc
 ## Clean out (`items.clean_out`)
 
 `/sbu clean` lists everything the mod remembers you own, by value, with one verdict and a short reason (#1711): **List on the
-Auction House**, **Sell on the Bazaar**, **Sell to an NPC**, **Donate to the Museum** or **Salvage** under *Can go*, everything
+Auction House**, **Sell on the Bazaar**, **Sell to an NPC**, **Sacrifice at the Draconic Altar**, **Donate to the Museum** or **Salvage** under *Can go*, everything
 doubtful under *Your call*, the rest under *Keep*. The title adds up the coins after fees and the slots of *Can go* alone.
 Nothing is moved, sold or clicked for you, and there is no card.
 
 **Where it looks** is what [Storage search](#storage-search-946) remembers: backpacks, Ender Chest, sacks, island chests, the
 inventory, wardrobe and bags. Each place says when it was last seen. Rift Storage is left out. `items.clean_out.min_value`
-(50,000) moves smaller sums into one line.
+(50,000) moves smaller sums into one line. Altar advice stays visible even below this amount.
+
+**Draconic Altar** compares guaranteed Dragon Essence at instant sell after tax with a sale after fees.
+Only a plain spare with known upgrades can qualify. A weak listing, a Museum need, a collector's piece or
+recent use blocks the advice even after "Don't need it". The [End guide](game/guides/dragons-and-the-end.md)
+confirms the exception for naturally co-op soulbound Ender armor and equipment. The item list must confirm
+that binding. Other bound gear keeps its usual protection. Without an essence quote or on an NPC profile,
+the altar adds nothing. The page counts the winning amount once. Sacrificing destroys the item.
 
 **Verdicts reuse what the mod already says elsewhere**: `ListingPrice` and `SaleFees` for the Auction House, `SellQuote` (with
 `items.bulk_sell.min_gain_percent`) for the Bazaar or an NPC, `SalvageVerdict` with the salvage settings, and what the Museum menu

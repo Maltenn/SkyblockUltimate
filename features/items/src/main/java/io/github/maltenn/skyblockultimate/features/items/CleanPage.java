@@ -135,6 +135,9 @@ final class CleanPage implements RankedPage {
             body.add(Ui.row(where(spot), right.isEmpty() ? "Now" : right, old(spot) ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (held.spots().stream().anyMatch(this::old)) AccessoryDetails.note(body, "Seen a while ago. It may have moved since.");
+        if (verdict.group() == Group.ALTAR) {
+            AccessoryDetails.note(body, "Sacrificing destroys this piece. Only guaranteed essence counts.");
+        }
         if (verdict.group() == Group.DONATE) {
             AccessoryDetails.note(body, "It becomes soulbound. You can take it back later and keep the progress.");
         }

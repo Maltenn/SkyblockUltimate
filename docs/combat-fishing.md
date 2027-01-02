@@ -811,10 +811,12 @@ in the dragon profit slot. The first row shows the gear, essence and signed net 
 warning colour for a loss. Hold HUD details for session and all-time totals, the five most
 frequently sacrificed names in each period and bonus counts. A warp closes the card and the
 bonus window. Within 12 blocks of the altar the card shows the piece in your hand before it is gone:
-its essence, that essence's price less what the piece sells for, and the same with an average bonus. In The End its tooltip
+its essence, the instant sell proceeds after Bazaar tax less what the piece sells for, and the same with an average bonus. In The End its tooltip
 says so too (`estimate` and `tooltip`, both on). The amounts and odds are the wiki's
 ([table](game/guides/dragons-and-the-end.md#the-draconic-altar-and-dragon-essence)); once you sacrificed a
 piece, your own average replaces them. The bonus is left out for Ender pieces, whose odds nobody lists, and while one of its prices is missing.
+The sacrifice tooltip takes priority over Sell method while active. Ender Nodes and Clean out use the same
+guaranteed amounts from `DraconicAltar`. Personal averages and bonus estimates stay with this tracker.
 The tracker saves totals and the last result per profile. A restart or profile
 switch starts a fresh session without firing old triggers.
 
@@ -1865,6 +1867,10 @@ the 32-block range limit even for long-distance packets. Range and expiry refres
   Each line counts one node and either a Nest or the named quantity. The first 64 names get
   separate counters per profile, then extras share Other. The card ranks up to three by session
   value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
+  For a Gauntlet the higher of its normal worth and three Dragon Essence at instant sell after tax
+  counts toward loot, hourly profit and `ender_nodes.mined`. **Profit incl. altar** marks sessions that used
+  essence. No bonus is assumed. Missing essence prices and NPC profiles leave ordinary worth alone.
+  Changing prices never revalue old drops.
   Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
 - Mite Gel from the Endermites of a Nest counts for three minutes after it, picked up or straight into the sack. What goes from
   your bag into a sack was counted already and does not count again.

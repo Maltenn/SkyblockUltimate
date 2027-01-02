@@ -140,6 +140,18 @@ class CleanOutTest {
     }
 
     @Test
+    void countsOnlyTheSpareGauntletOnceAfterTax() {
+        game.prices().npc("ENDER_GAUNTLET", 5000).bazaar("ESSENCE_DRAGON", 6000, 4000);
+        store(KitsTest.stack("ENDER_GAUNTLET", "Ender Gauntlet", 1, "first", "GAUNTLET"),
+                KitsTest.stack("ENDER_GAUNTLET", "Ender Gauntlet", 1, "second", "GAUNTLET"));
+        look();
+        assertEquals(List.of("Sacrifice at the Draconic Altar|Ender Gauntlet|You have another one"), rows(0));
+        assertEquals(Format.coins(11850) + " coins · 1 slot", page.facts());
+        press(0, 0, "Keep");
+        assertEquals("", page.facts());
+    }
+
+    @Test
     void sortsABackpackAndAddsUpOnlyWhatCanGo() {
         store(SWORD, coal(64), coal(64), KitsTest.stack("ROTTEN_THING", "Rotten Thing", 64, null, "", "Words"));
         look();
