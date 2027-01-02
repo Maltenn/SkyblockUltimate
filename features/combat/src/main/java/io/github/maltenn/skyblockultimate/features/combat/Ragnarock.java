@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -58,6 +59,9 @@ public final class Ragnarock implements Feature {
     private static final ValueKey<Card> CARD = ValueKey.of("combat.ragnarock_card", Card.class);
 
     private final RagnarockCast cast = new RagnarockCast();
+    /** Casts and cancels before this island: "this session" runs until the game closes. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[2]);
+    private long[] earlier;
     private Values values;
     private Settings settings;
     private InstantSource clock;
@@ -89,6 +93,9 @@ public final class Ragnarock implements Feature {
         ready = context.own(values.publish(READY_SECONDS));
         casts = context.own(values.publish(CASTS));
         cancels = context.own(values.publish(CANCELS));
+        earlier = COUNTS.of(values);
+        context.own(this::keepCounts);
+        countCasts();
         context.on(AbilityUsed.class, this::used);
         // The bar's own words are the exact edges; the mana line and the timer remain for a bar we cannot read.
         context.on(io.github.maltenn.skyblockultimate.api.skyblock.RagnarockCast.class, event -> bar(event.state()));
@@ -134,15 +141,28 @@ public final class Ragnarock implements Feature {
         configure();
     }
 
-    private void reset() {
+    private void keepCounts() {
+        earlier[0] += cast.casts();
+        earlier[1] += cast.cancels();
         cast.clear();
+    }
+
+    private void countCasts() {
+        long all = earlier[0] + cast.casts();
+        if (all == 0) return;
+        casts.set(all);
+        cancels.set(earlier[1] + cast.cancels());
+    }
+
+    private void reset() {
+        keepCounts();
         reading = null;
         lastAxe = held().orElse(null);
         itemId = AXE;
         trackedUntil = 0;
         stopTicking();
         stopReadyRefresh();
-        for (var publisher : List.of(card, phase, strength, seconds, ready, casts, cancels)) publisher.clear();
+        for (var publisher : List.of(card, phase, strength, seconds, ready)) publisher.clear();
     }
 
     private void configure() {
@@ -274,8 +294,7 @@ public final class Ragnarock implements Feature {
         boolean idle = cast.phase() == Phase.IDLE;
         if (cast.casts() > 0) {
             phase.set(cast.phase().name().toLowerCase(Locale.ROOT));
-            casts.set(cast.casts());
-            cancels.set(cast.cancels());
+            countCasts();
             if (cast.strength() < 0) strength.clear();
             else strength.set(cast.strength());
             if (idle) seconds.clear();
@@ -305,7 +324,8 @@ public final class Ragnarock implements Feature {
             String cooldown = left == 0 ? "" : (fallback ? "~" : "") + left + "s";
             float meter = cast.phase() == Phase.CANCELLED ? 0 : cast.progress(now);
             var next = new Card(cast.phase(), meter, cast.phase() == Phase.ACTIVE ? cast.secondsLeft(now) : 0,
-                    gainText(), hit, cooldown, cast.casts(), cast.cancels());
+                    gainText(), hit, cooldown,
+                    earlier[0] + cast.casts(), earlier[1] + cast.cancels());
             if (!next.equals(values.get(CARD).orElse(null))) card.set(next);
         }
         return left;

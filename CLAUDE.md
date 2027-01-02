@@ -508,6 +508,9 @@ Read the last one before picking up anything the other side started.
 - **Proven where? (#1830, 2027-01-01):** `proven.tsv` says in its second column where a text was seen; compare that with the place our reader looks (the HotM tier was looked for in lore, but stands in an item name).
   Which perks belong to a mining job stands only in `HotmTree.Job` ([how](docs/mining.md#the-tree-for-a-job)).
 
+- **Two small rules (round 26, 2027-01-02):** what a name calls "this session" counts on through warps, with a `Tracker` or `AcrossWarps`, never a plain field (`AfterEveryTest` checks it). A bid is compared with
+  copies like it through `BidCopy`; `MenuItem.auctionItem` holds the live item on bid pages only and is never recorded.
+
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
 

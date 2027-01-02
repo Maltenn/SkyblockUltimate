@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -56,7 +57,8 @@ public final class FarmingTool implements Feature {
     private ToolCheck check;
     private Instant wrongSince;
     private Instant lastWarning;
-    private long warnings;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
 
     @Override
     public void activate(FeatureContext context) {
@@ -73,6 +75,8 @@ public final class FarmingTool implements Feature {
         var source = context.own(values.publish(SOURCE));
         var total = context.own(values.publish(WRONG_SESSION));
         var hint = context.own(values.publish(GENERIC_HINT));
+        var warnings = COUNTS.of(values);
+        if (warnings[0] > 0) total.set(warnings[0]);
 
         Runnable publish = () -> {
             Instant now = clock.instant();
@@ -85,7 +89,6 @@ public final class FarmingTool implements Feature {
                 held.clear();
                 needed.clear();
                 source.clear();
-                total.clear();
                 hint.clear();
                 return;
             }
@@ -112,9 +115,9 @@ public final class FarmingTool implements Feature {
             boolean due = warn && (lastWarning == null || !now.isBefore(lastWarning.plusSeconds(settings.get(REPEAT_SECONDS))));
             if (due) {
                 lastWarning = now;
-                warnings++;
+                warnings[0]++;
             }
-            total.set(warnings);
+            total.set(warnings[0]);
             if (result.wrong()) {
                 if (wrongSince == null) wrongSince = now;
             } else {
@@ -134,7 +137,6 @@ public final class FarmingTool implements Feature {
             check = new ToolCheck();
             check.hold(values.get(SkyblockValues.HELD_ITEM));
             check.fist(SunsGrasp.active(values));
-            warnings = 0;
             publish.run();
         };
         reset.run();

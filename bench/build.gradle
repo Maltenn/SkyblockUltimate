@@ -36,6 +36,8 @@ tasks.named('test') {
         jvmArgs '-XX:TieredStopAtLevel=1'
     }
     systemProperty 'sbu.recordings', project(':testkit').file('src/test/resources/recordings/live')
+    // LongSessionTest measures what the mod keeps: after another test most of it is there already.
+    systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$OrderAnnotation'
     inputs.dir project(':testkit').file('src/test/resources/recordings/live')
 }
 

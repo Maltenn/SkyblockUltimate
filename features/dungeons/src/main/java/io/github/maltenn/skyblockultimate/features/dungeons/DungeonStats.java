@@ -102,6 +102,7 @@ public final class DungeonStats implements Feature {
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
         context.own(tracker.onReset(() -> runs.set(0L)));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> runs.set(Math.round(tracker.session("runs")))));
 
         context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
         sidebar(context.service(SkyblockState.class).sidebar());

@@ -10,7 +10,7 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | Step | What happens | Fails with |
 | --- | --- | --- |
 | 1 | The test's last scene is played for 5 more seconds | |
-| 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
+| 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]`, `Session counts lost by a warp: ...` or `Failed after a warp: ...` |
 | 3 | The warp three more times: twice with the profile lines first, once with them 48 ticks after the tab list, sidebar and items, as the live server sends them | `Another result when the profile id comes after the tab list, sidebar and items: [...]` |
 | 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
 | 5 | The save is sound again. Every feature stops, as at the start of a warp, and everything the mod keeps in static fields is followed | `Held after a warp: [Spooky.KEPT > kept > book > ...]` |
@@ -133,8 +133,8 @@ Unit tests reach 92 % of `core` and 96 % of `domain`.
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
 
 - **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
-  second half may not keep more memory than the first. The whole mod may not keep more than 26 MB
-  there either (23 MB on 2026-12-25). `./gradlew :bench:longSession -Phours=8` plays longer and
+  second half may not keep more memory than the first. The whole mod may not keep more than 32 MB
+  there either (23 MB on 2026-12-25, 30 MB on 2027-01-02); the test runs first, or it would measure next to nothing. `./gradlew :bench:longSession -Phours=8` plays longer and
   prints memory, tick time and file sizes per hour, and the classes that grew most.
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.

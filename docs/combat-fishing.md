@@ -5295,7 +5295,7 @@ All names below use the `world.` prefix.
 - `crux_tier_likely` (`kind`, `tier`) is an estimate. `crux_tier_up` (`kind`, `tier`, `left_next`)
   and `crux_maxed` (`kinds`) require a change from a previously synced book.
 - `volt_nearby`, `volt_nearest_state`, `volt_nearest_distance`, `volt_charging_in_range`,
-  `volt_strike_seconds` and `volt_strikes_session` clear when no Volt is nearby. Distance
+  `volt_strike_seconds` clear when no Volt is nearby, `volt_strikes_session` stays. Distance
   and seconds use one decimal. The counter counts matching sounds heard inside the radius
   during this session. Thunder and impact may both count for one bolt.
 - `volt_charging` (`distance`, `seconds`, `guessed`) fires once per charge inside the radius.

@@ -170,7 +170,7 @@ class FarmingToolTest {
 
     private void assertClear() {
         for (var key : List.of(FarmingTool.STATE, FarmingTool.CROP, FarmingTool.CROP_ICON,
-                FarmingTool.HELD_CROP, FarmingTool.NEEDED, FarmingTool.SOURCE, FarmingTool.WRONG_SESSION)) {
+                FarmingTool.HELD_CROP, FarmingTool.NEEDED, FarmingTool.SOURCE)) {
             assertTrue(values.get(key).isEmpty(), key.toString());
         }
     }

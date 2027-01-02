@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -67,7 +68,10 @@ public final class ChatConfirm implements Feature {
     private ValuePublisher<Long> left, session;
     private PromptKeys.Handle keys;
     private PromptAnswer answer;
-    private long count, lastSeconds;
+    /** "This session" runs until the game closes, and every warp starts the feature again. */
+    private static final AcrossWarps<long[]> COUNTS = new AcrossWarps<>(() -> new long[1]);
+    private long[] counted;
+    private long lastSeconds;
     private boolean reminded;
 
     @Override
@@ -84,7 +88,8 @@ public final class ChatConfirm implements Feature {
         left = context.own(values.publish(SECONDS_LEFT));
         session = context.own(values.publish(SESSION));
         open.set(false);
-        session.set(0L);
+        counted = COUNTS.of(values);
+        session.set(counted[0]);
 
         // GameSession dispatches keyed matches immediately before the same line with hover.
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -200,7 +205,7 @@ public final class ChatConfirm implements Feature {
         choices.set(labels);
         lastSeconds = state.secondsLeft(now);
         left.set(lastSeconds);
-        session.set(++count);
+        session.set(++counted[0]);
         open.set(true);
         triggers.fire(Id.of("chat_prompt.shown"), Map.of("kind", prompt.kind().id(), "subject", prompt.subject(),
                 "choices", labels, "replaced", result == PromptState.Result.REPLACED));

@@ -925,7 +925,7 @@ The rows are from the lanes, each measured alone; the features that landed on ma
   Nothing may ask all features for their settings while the game starts: `/sbu diagnostics` did, and now reads them at its
   first use, which can take about 0.15 s. One HTTP client is made by the first download, for all.
 - **Memory.** Bundled and downloaded tables are read row by row into packed arrays, never through a whole JSON tree: the
-  Bazaar needs a heap of 9 MB to read instead of 69. `LongSessionTest` holds what the mod keeps to 26 MB and its growth to 2 MB.
+  Bazaar needs a heap of 9 MB to read instead of 69. `LongSessionTest` holds what the mod keeps to 32 MB (26 at first; 30 on 2027-01-02) and its growth to 2 MB.
 - **Drawing.** `:bench` does not see `platform/`; measure it with `-PsbuMarks=world` (frames and ticks), `-PsbuMarks=`
   (marks, reads) and `-PsbuCost` (bytes, elements and vertices per screen). Compare runs with the same flags only. Marks
   out of view are not handed to the game (`ShapeSight`). `-PsbuMarks=pictures` compares

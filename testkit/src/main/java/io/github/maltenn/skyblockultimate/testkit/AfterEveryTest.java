@@ -6,6 +6,9 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -13,8 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.locks.LockSupport;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -25,7 +30,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  *
  * <ol>
  * <li>A warp to the same kind of place, which restarts every feature: nothing may be announced again,
- * and nothing may fail.
+ * nothing may fail, and no count named "this session" in names.tsv may be less than before.
  * <li>The same with the profile lines last, as the live server sends them: {@link LateProfile}.
  * <li>The warp with every saved label damaged: nothing may fail.
  * <li>With every feature stopped, nothing that is kept may still hold one: {@link KeptStates}.
@@ -41,6 +46,14 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
     /** Long enough for checks that run every few seconds. */
     private static final int SETTLE_TICKS = 100;
     private static final int RESET_TICKS = 20;
+    private static final Set<String> SESSION_COUNTS = sessionCounts();
+    /** Of the skill trained last, which nobody knows before the first XP. */
+    private static final String LAST_SKILL = "skill.session_xp";
+    /** Counted for a profile only, so a test that never names one loses them. On Hypixel the id always comes. */
+    private static final Set<String> NEED_PROFILE = Set.of("diana.rare_kills_session", "diana.rare_own_session",
+            "diana.crown_session", "world.rift_lost_session", "world.rift_gained_session", "world.vermin_session",
+            "trade.session_count", "great_spook.fears", "foraging.sweep_style_misses", "foraging.sweep_swings_session",
+            "foraging.sweep_throws", "combat.trevor_session_pelts", "skyblock_xp.session");
     private static final ThreadLocal<List<ReplayHarness>> BUILT = new ThreadLocal<>();
 
     static void built(ReplayHarness harness) {
@@ -84,7 +97,12 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         // Another profile may be told the same: compare within the current one.
         int known = game.said().size();
         List<String> before = game.said().subList(game.profileFrom(), known);
+        Map<String, Object> counted = values(game);
+        String profile = game.services().trackers().profile();
         warp(game);
+        if (profile.equals(game.services().trackers().profile())) {
+            keepsSessions(counted, values(game), game.scene().profileKnown());
+        }
         List<String> all = game.said();
         List<String> again = all.subList(known, all.size()).stream().filter(before::contains).distinct().toList();
         if (!again.isEmpty()) {
@@ -112,6 +130,28 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         for (int round = 0, rounds = SettingEnds.rounds(game); round < rounds; round++) {
             SettingEnds.turn(game, round);
             fail(game, "with every setting at an end, round " + round);
+        }
+    }
+
+    /** The values whose name in names.tsv says that they count "this session". */
+    private static Set<String> sessionCounts() {
+        try (var in = AfterEveryTest.class.getResourceAsStream("/skyblockultimate/studio/names.tsv")) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(line -> line.contains("this session"))
+                    .map(line -> line.substring(0, line.indexOf('\t'))).collect(Collectors.toUnmodifiableSet());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** A session runs until the game closes: what a value named so has counted may not be less after a warp. */
+    private static void keepsSessions(Map<String, Object> before, Map<String, Object> after, boolean profileKnown) {
+        List<String> lost = before.entrySet().stream()
+                .filter(e -> SESSION_COUNTS.contains(e.getKey()) && e.getValue() instanceof Long old && old > 0
+                        && !(after.get(e.getKey()) instanceof Long now && now >= old)
+                        && !e.getKey().equals(LAST_SKILL) && (profileKnown || !NEED_PROFILE.contains(e.getKey())))
+                .map(e -> e.getKey() + " = " + e.getValue() + " before, now " + after.get(e.getKey())).toList();
+        if (!lost.isEmpty()) {
+            throw new AssertionError("Session counts lost by a warp (Tracker or AcrossWarps, and the test names its profile): " + lost);
         }
     }
 

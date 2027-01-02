@@ -405,8 +405,8 @@ after `repeat_seconds` (30 by default, 5–600).
 
 Rules can read `garden.tool_state` (`ok`, `wrong`, `generic`, `no_tool`), `garden.tool_crop`,
 `garden.tool_crop_icon`, `garden.tool_held_crop`, `garden.tool_needed`, `garden.tool_source`
-and `garden.tool_wrong_session` (warning count). Values clear after 20 seconds without
-Farming XP or crop observations. Island, server and profile changes reset the session.
+and `garden.tool_wrong_session` (warning count, kept until the game closes). The others clear after 20 seconds without
+Farming XP or crop observations. Island, server and profile changes reset them.
 `garden.tool_wrong` carries `crop`, `held`, `needed` and `source`. Going from a wrong or missing
 tool to the matching one fires `garden.tool_fixed` with `crop` and `seconds` spent wrong.
 

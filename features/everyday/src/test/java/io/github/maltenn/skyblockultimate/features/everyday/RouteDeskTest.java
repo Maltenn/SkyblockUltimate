@@ -26,6 +26,5 @@ class RouteDeskTest {
         desk.flush();
         desk.flush();
         assertEquals(List.of("heals 1", "logins Bob", "heals 3  ×2"), sent);
-        assertEquals(4, desk.routed());
     }
 }

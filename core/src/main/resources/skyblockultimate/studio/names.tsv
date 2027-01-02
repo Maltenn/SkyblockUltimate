@@ -132,7 +132,7 @@ carnival.score	Score now
 carnival.tickets_claimed_today	You got today's tickets
 carnival.time_left	Game time left in seconds
 carnival.tokens	Carnival Tokens
-carnival.tokens_earned	Carnival Tokens this session
+carnival.tokens_earned	Carnival Tokens from this game
 carnival.tokens_per_game	Tokens you get per game
 carry.left	Carries left to do
 carry.open	Carry orders not finished
@@ -228,7 +228,7 @@ combat.damage_best	Best hit ever
 combat.damage_biggest	Best hit this session
 combat.damage_crit_percent	Critical hits in %
 combat.damage_dps	Damage per second
-combat.damage_hits	Hits this session
+combat.damage_hits	Hits in the last 5 seconds
 combat.damage_last	Last hit
 combat.damage_session	Damage this session
 combat.dojo_belt	Your belt
@@ -993,7 +993,7 @@ fishing.bait_type	Bait you use
 fishing.bait_used	Bait used this session
 fishing.barn_at_cap	You have the most sea creatures
 fishing.barn_cap	Most sea creatures you can have
-fishing.barn_cycles	Clears this session
+fishing.barn_cycles	Clears since you came here
 fishing.barn_despawn_seconds	Time until your oldest creature leaves
 fishing.barn_last_cleared	Sea creatures cleared last time
 fishing.barn_last_cycle_seconds	Time of the last round
@@ -1094,7 +1094,7 @@ fishing.profit_per_hour	Profit per hour before costs
 fishing.profit_total	Profit in total before costs
 fishing.puddle_hops	Catches at this puddle
 fishing.puddle_seconds	Time at this puddle
-fishing.rare_catches	Rare catches this session
+fishing.rare_catches	Rare catches in all
 fishing.rare_despawn_seconds	Time until the rare creature leaves
 fishing.rare_nearby	Rare creatures near you
 fishing.rare_nearest	Nearest rare creature
@@ -1707,7 +1707,7 @@ garden.spray_pests	Pests this spray attracts
 garden.spray_target	Pest you want
 garden.sprayed_plots	Sprayed plots
 garden.stored_compost	Compost to collect
-garden.tool_capsules	Tool capsules this session
+garden.tool_capsules	Capsules this tool dropped
 garden.tool_crop	Crop in front of you
 garden.tool_generic_hint	~A better tool is known
 garden.tool_held_crop	Crop your tool is for
@@ -2158,7 +2158,7 @@ items.supercraft_targets_ready	Listed items ready to craft
 items.superpairs_best	Best pair left
 items.superpairs_clicks_left	Clicks left
 items.superpairs_collected	Pairs found
-items.superpairs_games	Games this session
+items.superpairs_games	Games played at this level
 items.superpairs_known_pairs	Pairs you know
 items.superpairs_match_ready	You know a pair
 items.superpairs_seen_once	Tiles seen without a partner

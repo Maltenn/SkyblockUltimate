@@ -3997,7 +3997,7 @@ sound or title reminders. Check display hook health in `/sbu status` before goin
 
 Readers, rules, server values, logs, stored history and recordings retain original data.
 `privacy.streamer` is true while active. `privacy.masked` counts masked cache misses
-since activation, published at most once per second. Repeated frames reuse decisions
+this session, published at most once per second. Repeated frames reuse decisions
 (64 lines per surface, 16 for chat). Refresh or eviction can count a line again.
 Disabled hooks skip text extraction. A missing hook or inconsistent style offsets
 can leave original text visible.
