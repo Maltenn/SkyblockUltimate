@@ -317,3 +317,15 @@ Numbers that say "this session" but started over with every island change, which
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there
 ([testing.md](../../testing.md#the-game-test)).
+
+## Round 27, 2027-01-02
+
+What stays on screen when a player walks away, and what is missing when a feature is switched on while playing. Nothing is tried live.
+
+- PR 1846, 1847 (guides) and the open PR 1849 (Ender pieces at the Draconic Altar, head b74f51d64) read, no fault.
+- **Cards that said nothing:** "Garden shops", once added, stood on every island as a title with nothing under it until a shop was opened. Diana's "Burrows" did the same while the
+  ritual is on and nothing is found, for players whose burrow marks show no names. "Pinned items" said "0 coins" before any sack was read. `AfterEveryTest` now draws every card after
+  each feature test and stops on a title alone.
+- Every feature test was played again and then left for the Hub, the private island, the Crimson Isle and a lobby, with every card on: no card of the old place stays.
+- Every feature switched off and on without a warp, and 192 values compared: what does not come back is memory that switching off ends on purpose, comes back with the next
+  line of the sidebar or tab list, or was missing only because the test names no profile.

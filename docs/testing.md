@@ -9,7 +9,7 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 
 | Step | What happens | Fails with |
 | --- | --- | --- |
-| 1 | The test's last scene is played for 5 more seconds | |
+| 1 | The test's last scene is played for 5 more seconds, and every card that has something to draw is drawn once, also those a player has to add | `Cards with a title and nothing under it (return Element.EMPTY): [...]` |
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]`, `Session counts lost by a warp: ...` or `Failed after a warp: ...` |
 | 3 | The warp three more times: twice with the profile lines first, once with them 48 ticks after the tab list, sidebar and items, as the live server sends them | `Another result when the profile id comes after the tab list, sidebar and items: [...]` |
 | 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
