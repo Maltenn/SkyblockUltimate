@@ -1,14 +1,15 @@
 # Dragons and The End: Zealots, Summoning Eyes, dragon loot and the End Stone Protector
 
 > **Topic:** getting to The End, farming Summoning Eyes, when to place them and when to sell them, dragon loot rules, the End Stone Protector, Ender Nodes and the Draconic Altar · **Area file:** [combat-slayers.md](../combat-slayers.md) (a short summary, and the chat and tab texts a mod reads) · Related guides: [slayers.md](slayers.md) (Voidgloom Seraph), [pets.md](pets.md), [gear-progression.md](gear-progression.md), [fairy-souls.md](fairy-souls.md), [npc-quests.md](npc-quests.md), [magic-find-pet-growth.md](magic-find-pet-growth.md)
-> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch The End.
-> **Fact-checked:** 2026-12-25, second reader
+> **Checked:** 2027-01-02 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch The End.
+> **Fact-checked:** 2026-12-25, second reader. The prices and sums of 2027-01-02 come from one reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for The End, not read line by line: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (rev 807306).
 > - MCW pages, by their own names: [The End](https://hypixelskyblock.minecraft.wiki/w/The_End) (rev 902300), [Dragon's Nest](https://hypixelskyblock.minecraft.wiki/w/Dragon%27s_Nest) (902280), [Ender Dragon](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon) (904346; its loot part says it needs confirmation, but quotes Hypixel staff of 2026-12-23), [Ender Dragon Pet](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon_Pet) (904357), [Summoning Eye](https://hypixelskyblock.minecraft.wiki/w/Summoning_Eye) (901622), [Zealot](https://hypixelskyblock.minecraft.wiki/w/Zealot) (899300), Special Zealot (899811), Zealot Bruiser (899207), [Pity](https://hypixelskyblock.minecraft.wiki/w/Pity) (900411), [End Stone Protector](https://hypixelskyblock.minecraft.wiki/w/End_Stone_Protector) (901782), Enderman (899115), Endermite (895957), Voidling Fanatic (895963), Voidling Extremist (895964), Void Sepulture (791346), Ender Node (881053), [Draconic Altar](https://hypixelskyblock.minecraft.wiki/w/Draconic_Altar) (880722), Dragon Essence (891710), Lone Adventurer (893845), Enderman Pet (902935), Nest Endermite (895965), Voidgloom Seraph (900305), Gazer Shard (881423), Guber (881671).
 > - Fandom, older, for tactics and disputes: Dragon Fights Guide (rev 615842, 2026-02-07), Ender Dragon (620171), Zealot (613290), Zealot Bruiser (621096), Ender Nodes (624684), Voidling Fanatic (624655), Voidling Extremist (596732), End Stone Protector (614041) and its Strategies (600476), Dragon's Nest (493918), Void Sepulture (449650), Lone Adventurer (616648).
 > - Item stats, recipes and drops: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, commit d4765041, 2026-12-24). Places: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) (MIT, commit cf1cf3a, 2026-12-22).
-> - Prices: Summoning Eye from [sky.coflnet.com](https://sky.coflnet.com), 2026-12-24 at 23:55 UTC. Dragon armor and Aspect of the Dragons from [gear-progression.md](gear-progression.md) (2026-12-24). Not reached: YouTube, and all other End prices.
+> - Read for the sums on 2027-01-02: Ender Nodes (881053), Draconic Altar (880722), Crystal Fragment (901466), Ender Crystal (881047), Ender Dragon, Zealot, Enderman and End Stone Protector (as above), Seer (899287), Obsidian Defender (899262), Tyzzo (905813), Summoning Eye (907025, only wording changed).
+> - Prices, **2027-01-02**: Bazaar goods at what selling at once paid, middle of 32 readings from 2026-12-21 to 2027-01-02 (MCW `Module:Bazaar/data.json`, page history), less 1.25% tax. Auction House goods at the lowest offer, middle of 21 readings of the same days (MCW `Module:AuctionHouse/data.json`), less 2% fees; offers, not sales. Checked against [Hypixel's Bazaar and auctions](https://api.hypixel.net/) of 2027-01-02. Not reached: YouTube and SkyCofl; a search found no counted session for nodes, crystals or the altar.
 >
 > *(ours)* marks our own sums and advice. "M" is million, "k" is thousand.
 
@@ -21,10 +22,11 @@ eight eyes on the altar call an Ender Dragon. You need Combat XII and a weapon t
 2. **Wear Ender Armor and the four Ender equipment pieces.** They cost nothing but kills, and all their stats are doubled here.
 3. **Farm Zealots in the Dragon's Nest.** 1 in 420 kills brings a Special Zealot, which always drops a Summoning Eye. Since October 2026 a pity rule (a guarantee after a dry streak) gives you one after 400 kills without.
 4. **Use a Legendary Enderman pet** (+25% Special Zealots). Once you hold Combat XX and enough damage, move to the Zealot Bruisers: better odds and far less competition.
-5. **Sell the eyes.** An eye is worth about 1.2M coins. Placing it in a dragon normally loses most of that money.
-6. **Join other people's dragons.** Hit the dragon once and you get loot. Damage alone can win helmet, leggings and boots.
+5. **Sell the eyes.** An eye is worth about 1.2M coins. Placing it in a dragon normally loses more than half of that money.
+6. **Join other people's dragons and shoot the crystals.** Each crystal you break is a Crystal Fragment worth about **236,000 coins**. Hit the dragon too: damage alone can win helmet, leggings and boots.
 7. **If you do place eyes, place as few as your damage rank needs:** 1 if you are sure to be first, 2 if you are second, 3 if you are third, 4 if you are not in the top three.
-8. **Hit the End Stone Protector** when it rises. Kill 100 Zealots in that lobby first.
+8. **Hit the End Stone Protector** when it rises. The first place is worth about 0.6M and needs no Zealot kills; for every other place kill up to 100 Zealots in that lobby first.
+9. **Carry spare Ender pieces to the Draconic Altar,** not to an NPC: about 21,000 coins each instead of 5,000.
 
 ## Getting there and getting around
 
@@ -72,7 +74,7 @@ eight eyes on the altar call an Ender Dragon. You need Combat XII and a weapon t
 
 - **Special Zealot:** you hear a Wither sound, see a title, and chat says that a special Zealot has spawned nearby. The eye is always yours, even if somebody else kills it; only the Attribute Shard goes to the killer. If your inventory is full it goes to the stash. The eye itself ignores Magic Find.
 - **Kill it before a dragon dies.** Special Zealots should survive that since 0.19.3 (2023), but MCW's Zealot page still says they vanish. Do not test it with your eye.
-- 2% of Zealots carry an Ender Chest. Those drop one more item: 2 Enchanted Ender Pearls, Enchanted End Stone, Enchanted Obsidian, a Crystal Fragment or an Enchanted Eye of Ender.
+- 2% of Zealots carry an Ender Chest. Those drop one more item: 2 Enchanted Ender Pearls (41%), Enchanted End Stone (24%), Enchanted Obsidian (16%), a **Crystal Fragment (12%)** or an Enchanted Eye of Ender (7%). The fragment makes such a Zealot worth about 30,000 coins: **always take the one with the chest first** *(ours)*.
 
 ### Your real odds
 
@@ -99,18 +101,32 @@ After 400 kills of Zealots and Bruisers together without a Special Zealot, the n
 5. **Bruisers at Combat XX:** from the Void Slate by pad. They count for the same pity. Whether they count for the Protector is not written anywhere we read.
 6. **Stop when a dragon is up.** The gate closes, no waves come while the egg is gone, and dragon Zealots attack on sight.
 
-### What it earns (eye price of 2026-12-24)
+### What it earns (prices of 2027-01-02)
 
-An eye cost 1.23M to buy at once and brought 1.18M when sold at once. With the pet at level 100 *(ours, eyes only)*:
+An eye brings 1.18M when sold at once, after tax. With the pet at level 100 *(ours)*:
 
-| Your kills per hour | Eyes per hour | Coins per hour |
-| --- | --- | --- |
-| 300 | 1.3 | 1.5M |
-| 600 | 2.6 | 3.0M |
-| 1,000 | 4.3 | 5.0M |
-| 1,500 | 6.4 | 7.6M |
+| Your kills per hour | Eyes per hour | Eyes alone | With chests, pearls and coins |
+| --- | --- | --- | --- |
+| 300 | 1.3 | 1.5M | 1.7M |
+| 600 | 2.6 | 3.0M | 3.5M |
+| 1,000 | 4.3 | 5.1M | 5.8M |
+| 1,500 | 6.4 | 7.6M | 8.6M |
 
 Count your own kills for ten minutes before you compare this with other methods in [making-money.md](making-money.md). Use a sell offer when you are not in a hurry.
+
+### What one kill is worth *(ours)*
+
+| Kill | No Magic Find | 100 Magic Find | 200 Magic Find | What pays |
+| --- | --- | --- | --- | --- |
+| **Zealot,** Legendary Enderman pet | **5,800** | 6,400 | 7,100 | 5,100 is the eye, which ignores Magic Find |
+| Zealot, no pet | 5,300 | 5,900 | 6,600 | the same |
+| **Enderman** (upper island) | **2,700** | **5,400** | **8,100** | five Ender pieces at 2.5% each, through the [altar](#the-draconic-altar-and-dragon-essence) |
+| Seer | 900 | 1,700 | 2,600 | Cloak, Monocle, End Stone Bow |
+| Obsidian Defender | 700 | 1,300 | 2,000 | Belt, Obsidian Chestplate |
+
+- **You cannot one-hit a Zealot yet?** Endermen have a third of its health (4,500 against 13,000) and bring half of its money. They are a real start, not only a way to get your armor.
+- **At about 150 Magic Find an Enderman is worth as much as a Zealot** with the pet, at 130 without. We know of no count of Endermen per hour, so try ten minutes of each.
+- This counts one altar trip per full inventory, and the price of Dragon Essence. It was mostly between 3,900 and 5,300 coins in those twelve days, once 2,450. At 3,900 an Ender piece is still worth 18,000.
 
 ## Dragons
 
@@ -119,7 +135,7 @@ Count your own kills for ten minutes before you compare this with other methods 
 1. Wait for the Dragon Egg. It comes back about a minute after the last dragon died.
 2. Players put **8 Summoning Eyes** into the altar in the middle of the Nest (-668 9 -276). You can take your eye back until the eighth is in.
 3. Everybody near the egg is thrown far away. Chat names the dragon. The gate closes and Gregory at the gate sells a bow (500 coins) and 20 arrows (240).
-4. **Shoot the crystals first.** Six appear, each at one of 12 places on the spikes. A crystal within 32 blocks of the dragon heals it by 0.3% of its health per second. Breaking one gives you a Crystal Fragment and counts as 1,000 damage. They come back after 1 to 2 minutes, at most three times.
+4. **Shoot the crystals first.** Six appear, each at one of 12 places on the spikes. A crystal within 32 blocks of the dragon heals it by 0.3% of its health per second. Breaking one gives you a Crystal Fragment (236,000 coins) and counts as 1,000 damage. They come back after 1 to 2 minutes, at most three times.
 5. Late in a long fight the dragon calls hostile Zealots.
 6. **If you die,** you have to break the gate open. It takes 1,000,000 damage. The Nest scroll, a Rat pet or an Armadillo pet gets you past it.
 
@@ -193,9 +209,28 @@ The fewest own eyes that are always enough, even if your damage is far behind th
 
 **With 4 eyes and enough quality,** one dragon that is not Superior and not Young gives you, without Magic Find *(ours)*: a piece of armor 61%, an Aspect of the Dragons 12%, a Claw 7%, an Epic pet 0.5%, a Legendary pet 0.1%, only fragments and pearls 19%. An Unstable adds the scroll to the end of the list.
 
+### What a dragon pays *(ours, prices of 2027-01-02)*
+
+The average of all seven kinds, without Magic Find and without crystals, in millions of coins. Your own eyes would have brought 1.18M each; the Remnant you get back sells for about 0.07M.
+
+| You are | 0 eyes | 1 | 2 | 3 | 4 | 8 | Cheapest loss with eyes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1st | **0.55** | 0.95 | 1.25 | 1.55 | 1.85 | 3.00 | 1 eye: 0.7M worse than none |
+| 2nd, half of the first place's damage | **0.38** | 0.55 | 1.22 | 1.52 | 1.82 | 2.97 | 1 eye: 0.9M worse |
+| 3rd, 30% | **0.13** | 0.39 | 0.61 | 1.49 | 1.79 | 2.94 | 1 eye: 0.9M worse |
+| 6th to 8th, 10% | **0.06** | 0.12 | 0.39 | 0.61 | 1.75 | 2.90 | 1 eye: 1.1M worse |
+| 13th or lower | **0.05** | 0.11 | 0.18 | 0.54 | 1.34 | 2.89 | 1 eye: 1.1M worse |
+
+- **Own eyes lose money in every place and number, up to about 300 Magic Find.** Four eyes at the 6th place cost 4.5M after selling the Remnants and bring 1.75M. At 100 Magic Find it is 2.9M, still a loss of 1.6M.
+- **Very high Magic Find turns it around.** At 300, four eyes at the 6th place win 0.2M more than none, and at 400 about 1.1M a dragon. In first or second place 2 or 3 eyes are then the best number. Few players get there ([magic-find-pet-growth.md](magic-find-pet-growth.md)), and it is still an average with rare pets in it.
+- **Half of those 1.75M is rare luck:** the two pets together 0.8M, which most players never see. Armor is 0.3M to 0.6M, the Claw 0.25M, the Aspect 0.12M.
+- Once you have the quality you need, **each further eye adds only 0.3M** (0.5M at 100 Magic Find).
+- **Crystals beat everything else for a guest.** Three of them are 0.7M, more than the average loot of the first place without eyes. So at the start of a fight shoot crystals, then the dragon. Six stand there at once and everybody wants them: know the spikes, and have the shortbow in your hand when the eighth eye goes in. In a long fight they come back.
+- **Worth most:** Wise and Strong armor (0.8M to 1.2M a piece for Wise, 0.55M to 0.9M for Strong), Superior (0.9M to 1.8M), and from a Superior Power VII (about 90M, 1%) and the Dragon Horn (about 1M, 30%). The Dragon Claw fell from 3.9M to 2.3M since 12-28; the table uses 3.7M. Nobody pays much for a Dragon Scale: 5,000 at once, 60,000 to 100,000 with an offer. Tyzzo wants one for his Abiphone contact.
+
 ### Is an eye worth more in the altar?
 
-**No, for almost everybody.** Four eyes cost about 4.9M. An Unstable piece is worth about 0.4M (the set 1.6M) and an Aspect of the Dragons about 1.2M. Armor and Aspect together return about **0.4M per dragon** on average, plus a few fragments and a rare Claw *(ours, prices of 2026-12-24)*. MCW says the same: summoning usually loses coins.
+**No, below about 300 Magic Find.** The table above says it for every place. MCW says the same: summoning usually loses coins.
 
 Place eyes when:
 
@@ -225,10 +260,12 @@ It has 5M health, 150 Defense and 1,200 damage, and gives 2,325 Combat XP. It ch
 | --- | --- | --- |
 | Tier Boost Core | 250 | 0.2% |
 | Protection VII book | 240 | 1% (added 2026-12-07) |
-| End Stone Protector Shard | 240 | 100% (Fandom reported a bug with it in January) |
+| End Stone Protector Shard | 240 | 100%, worth about 160,000 (Fandom reported a bug with it in January) |
 | Enchanted End Stone | none | 10, 7, 4, then 2 or 1 by place |
-| Crystal Fragment | none | 2 for the first place, 1 for places 2 to 5 |
+| Crystal Fragment | none | 2 for the first place, 1 for places 2 to 5, worth 236,000 each |
 
+- **What it pays:** the first place about **0.63M for sure** (2 fragments and the shard), the second to fifth 0.4M with enough quality, 0.24M without. Protection VII (about 72M at 1%) and the Core (about 130M at 0.2%) come on top: up to 1M on average if you are the only one who may roll *(ours, prices of 2027-01-02)*.
+- **The first place needs no Zealot kills:** 200, and always 50 for the damage, are 250 (one MCW page asks for *more* than 250 for the Core). So a strong player can change lobbies and look at the tab list for Awakening *(ours; MCW gives the same tip for the fragments)*. The second place needs at most 65 kills for the shard, the third 90, and 50 fewer with the same damage as the first.
 - **With 100 Zealot kills the first three places always have 250.** The fourth needs half of the first place's damage, the fifth 80% of it, the sixth to eighth must match it *(ours)*.
 - Only one player per boss can win a Core, and probably the book too.
 - **The Golem pet and the End Stone Rose are gone since 0.28.** Older guides list them as the main reason to come.
@@ -264,8 +301,17 @@ An Ender Node is a purple clay block with purple particles. There are always 18 
 | Magical Rune | none | 2.6% |
 | Shrimp the Fish | 0.1% | 0.18% |
 
-- **Use a Stonk for the items.** It stops the Endermites, and every other chance goes up by about half: the Gauntlet to 5.0% and 4.4%. The Pearl Dealer sells it for 499,999 coins. It also keeps Endermites away while you mine plain End Stone.
-- **Use another pickaxe for Mite Gel.** Each Nest Endermite drops one Mite Gel and one Enchanted End Stone. They hit hard, so not with starter armor. A Legendary Endermite pet can add one more per node, more often with more Mining Fortune (since 0.28).
+**What one node is worth** *(ours, prices of 2027-01-02, a Gauntlet through the altar)*
+
+| Node | With a Stonk | Another pickaxe, Endermites killed | Mostly from |
+| --- | --- | --- | --- |
+| **Obsidian** | **18,000** | 14,500 | Titanic Bottle (10,700), Grand Bottles (3,800), Enchanted Obsidian (1,500) |
+| End Stone | 2,600 | **3,800** | Mite Gel without a Stonk, the Gauntlet with one |
+
+- **Mine Obsidian nodes and walk past the End Stone ones.** One Obsidian node pays as much as five to seven of the others. 100 in an hour would be 1.8M; nobody we read has counted how many you find. More than half of it is one drop in 53, so a short try says little.
+- **Use a Stonk for Obsidian.** It stops the Endermites, and every other chance goes up by about half: the Gauntlet to 5.0% and 4.4%, the Titanic Bottle to 1.9%. The Pearl Dealer sells it for 499,999 coins; the Auction House mostly asks 600,000 or more. It also keeps Endermites away while you mine plain End Stone.
+- **Use another pickaxe for Mite Gel.** Each Nest Endermite drops one Mite Gel (about 1,750 on the Bazaar, 2,000 at an NPC) and one Enchanted End Stone. They hit hard, so not with starter armor. A Legendary Endermite pet can add one more per node, more often with more Mining Fortune (since 0.28).
+- The Shulker and the Geode of the End Stone nodes sell for next to nothing.
 - 160 End Stone or Obsidian make one enchanted block. The Pearl Dealer sells both raw, 10 and 50 coins, 640 a day.
 
 ## The Draconic Altar and Dragon Essence
@@ -281,19 +327,43 @@ Tyzzo's altar in the Void Slate destroys an item for Dragon Essence. There is a 
 | Any Ender piece, or an Ender Monocle | 3 | mostly 2 to 6 Enchanted Ender Pearls; Eye 1% for armor and equipment |
 | End Stone Bow, Obsidian Chestplate | 3 | mostly enchanted blocks, Eye about 1% |
 
-- **An eye is not a reason to sacrifice.** With the 45% it is about 2.2% per dragon piece, 1 in 46 *(ours)*.
-- **Spare Ender pieces, End Stone Bows and Obsidian Chestplates belong in the altar** *(ours)*. An NPC pays 5,000 coins for each since 0.27.3. The altar gives 3 essence, the same value again as an average share of an eye (about 5,300 coins), and pearls or blocks. That average hides much luck: take the 5,000 if you need coins now.
+**What a sacrifice is worth against selling** *(ours, prices of 2027-01-02: essence 5,000 after tax, Ritual Residue 1.2M, Horn 1.0M)*
+
+| Piece | Altar, for sure | Altar, average with bonus | Sold instead |
+| --- | --- | --- | --- |
+| **Any Ender piece** | 15,000 | **21,000** | 5,000 at an NPC |
+| **End Stone Bow, Obsidian Chestplate** | 15,000 | **21,000 and 25,000** | 5,000 at an NPC; offers stand at 28,000 to 50,000, few sell |
+| Ender Monocle | 15,000 | 21,000 | **24,000** at once on the Bazaar, 70,000 with an offer |
+| Unstable, Young, Old or Protector piece | 100,000 to 200,000 | 230,000 to 330,000 | **390,000 to 870,000** |
+| Strong, Wise piece | 100,000 to 200,000 | 240,000 to 390,000 | **540,000 to 1.2M** |
+| Superior piece | 200,000 to 400,000 | 410,000 to 610,000 | **0.9M to 1.8M** |
+| Aspect of the Dragons | 300,000 | 510,000 | **1M to 1.7M** |
+
+- **Every spare Ender piece, End Stone Bow and Obsidian Chestplate belongs in the altar.** The essence alone pays three times the NPC price, without any luck. (Until 2027-01-02 this guide said to take the NPC's 5,000 if you need coins. That left out the price of the essence.)
+- **Sell dragon pieces.** All of them bring more on the Auction House. Sacrifice one only if it does not sell.
+- **An eye is not a reason to sacrifice.** With the 45% it is about 2.2% per dragon piece, 1 in 46.
 - **Ritual Residue** and Mite Gel make the Draconic Talisman, Ring and Artifact (+2%, +3%, +5% damage to dragons), the Dragonfade Cloak and the Dragonfuse Glove.
 
 **Tyzzo's shop: what to buy** *(order is ours)*
 
 | Perk | Total essence | Gives |
 | --- | --- | --- |
-| 1. One Punch I to III | 600 | +1,500 on the first hit against Endermen, before your Crit Damage |
-| 2. Zealuck I to III | 1,900 | +6% Special Zealots (V: 6,900 for +10%) |
-| 3. Ender Training I, II | 1,500 | +5 Combat Wisdom in The End (III: 5,000 more for +7) |
-| 4. Dragon Piper | 5,000 | 5% of your eyes drop recombobulated |
+| 1. One Punch I to III | 600 (3M) | +1,500 on the first hit against Endermen, before your Crit Damage |
+| 2. Ender Training I, II | 1,500 (8M) | +5 Combat Wisdom in The End (III: 5,000 more for +7) |
+| 3. Zealuck I, later II and III | 150 (0.8M), 1,900 in all (10M) | +2%, +6% Special Zealots (V: 6,900 for +10%) |
+| Hardly ever: Dragon Piper | 5,000 (27M) | 5% of your eyes drop recombobulated, which only helps if you place them |
 | Later: Rageborn, Infused Dragon, Two-Headed Strike, Unbridled Rage | 3,375 to 18,000 | dragon Ferocity, Ender Dragon pet, reforge and Berserk bonuses |
+
+**Zealuck pays back slowly,** because the pity already gives most eyes. At 600 Zealots an hour with the pet *(ours, essence at 5,400 to buy)*:
+
+| Step | Kills per eye | More per hour | Cost | Hours until it pays |
+| --- | --- | --- | --- | --- |
+| Legendary Enderman pet, level 100 | 258 to 234 | 0.28M | 35M to 40M, sold again later for about the same | a loan, not a cost |
+| Zealuck I | 234 to 232 | 0.03M | 0.8M | 28 |
+| Zealuck II, III | 232 to 227 | 0.06M | 9.5M | 160 |
+| Zealuck IV, V | 227 to 223 | 0.06M | 27M | 450 |
+
+Selling your essence is better than Zealuck beyond I for most players. Buying Dragon Essence on the Bazaar needs Catacombs 20; selling it does not (MCW Essence, 881080, names only the purchase).
 
 ## Bestiary
 
@@ -330,10 +400,14 @@ The first tiers are quick: 10 dragon tiers need 25 kills, 10 Zealot tiers need 3
 - **Quest ideas (Lucas):** "Dressed for the void" (all 8 Ender pieces), "First eye", "Seven dragons" (one hit on each kind), "Earthquake" (100 Zealots and a Protector in one lobby).
 - **Weather timer:** xx:35 to xx:55, with a note when it is a Voidstorm.
 
+- **Altar against NPC:** the altar card knows the 3 essence of an Ender piece. The Ender Nodes card still values a Gauntlet as a sale; through the altar it is worth four times as much. Advice to sell spare Ender pieces should say "altar".
+- **Crystals:** a dragon fight could show how many of the six stand and which is nearest. It is the best money for a guest.
+
 ## Open questions
 
 1. **"One major item per dragon":** MCW says so, but marks the loot part as needing confirmation.
 2. **Old Zealot bonuses:** is the two-hit bonus still there? One hit per kill is faster either way.
 3. **Voidling Fanatic health:** 750,000 (MCW, December) or 1.5M (Fandom, May). No patch note for a change was found.
-4. **Prices:** none read for the Ender Dragon pets, Claw, Horn, Scale, fragments, Mite Gel or Dragon Essence, so altar and node profits have no numbers here.
-5. **Kills per hour** at each gear level are not measured, and no video was read. The mod's own Zealot tracker can give real numbers.
+4. **Prices** were read by one reader, from offers and instant sales. The pets sell rarely, so their share of a dragon's value is the least sure.
+5. **Kills, nodes and crystals per hour** are not measured at any gear level, and no video was read. The mod's own Zealot, Ender Node and dragon trackers can give real numbers.
+6. **Three essence per Ender piece:** from one wiki. One sacrifice settles it.

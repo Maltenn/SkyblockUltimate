@@ -58,7 +58,9 @@
 | Flint | a Flint Shovel, Spider's Den | about 21M | SkyCofl, 28 h; NEC | Rests on the Enchanted Flint price: 3,333 on 12-31, so 21M is 6,400 an hour. The market takes far more (28 million sold in a week) |
 | Water fishing | a rod | 4.4M | NEC | **Do not trust it.** 0.28 cut the Hub's coin treasures, see below |
 | Dungeon F4 | Catacombs 9 | about 3M | SkyCofl, 54 h | Low floors are for levels, not income |
-| Zealots | one-hit kills | 3M at 600 kills | our sum with a level 100 Enderman; eye still 1.19M on 12-31 | [dragons-and-the-end.md](dragons-and-the-end.md) |
+| Zealots | one-hit kills | 3.5M at 600 kills | our sum with a level 100 Enderman, 2027-01-02 | [dragons-and-the-end.md](dragons-and-the-end.md) |
+| Endermen | Combat XII, 4,500 damage | no rate found; 2,700 coins a kill, 5,400 at 100 Magic Find | our sum, 2027-01-02 | Only through the [altar](dragons-and-the-end.md#the-draconic-altar-and-dragon-essence): an NPC pays a quarter for the Ender pieces |
+| Obsidian Ender Nodes | Combat XII, a Stonk | no rate found; 18,000 coins a node | our sum, 2027-01-02 | More than half is one bottle in 53 nodes ([nodes](dragons-and-the-end.md#ender-nodes-end-stone-and-obsidian)) |
 
 **Arachne:** she drops Soul String every time: 5 or 6 for the best damage dealers of the weak form, 30 to 32 of the strong one, and 12 more if you placed the crystal.
 An NPC pays **2,500** each (5,000 before 0.27.3), so a strong Arachne with your own crystal is up to 110,000 coins *(ours)*, minus the crystal. The Bazaar may pay more. MCW names both the top four and the top six.
@@ -253,7 +255,7 @@ A hundred pests are 7.4M before vinyls, rare crops and the crops you break on th
 | Bundle of Magma Arrows | 50,000 | 32,000 | 0.27.3 |
 | Gabagool Distillate | 5,000 | 2,500 | 0.27.3 |
 | Twilight Arrow Poison | 650 | 320 | 0.27.3 |
-| Ender Armor pieces | 10,000 | 5,000 | 0.27.3 |
+| Ender Armor pieces (the altar pays [four times as much](dragons-and-the-end.md#the-draconic-altar-and-dragon-essence)) | 10,000 | 5,000 | 0.27.3 |
 | Scorched Books, Hazmat Enderman | 1 | 10,000 | 0.27.3 |
 | Enderman Cortex Rewriter | 80,000 | 100,000 | 0.27.3 |
 | Iron Ingot / Emerald | 2 / 4 | 3 / 6 | 0.28 |
