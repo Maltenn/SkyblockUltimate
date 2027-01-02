@@ -118,7 +118,7 @@ Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal an
 | **Fishing Outpost** | Fisherman Gerald, 71.5 67 -32.5, after Enid | 9 tasks, at least 2,060 Fishing XP with Enid's and Marvin's rewards (Fishing VI), 2,400 coins after costs, 38 SkyBlock XP, a Dolphin Pet, the ship to the Backwater Bayou | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
 | **Golemforge, Chapter I** | Golemsmith Gabriel, -10.5 71 -244.5, through the Coal Mine | 7 tasks, 700 Mining XP, a Copper Golem Pet, the Golemforge travel scroll (+15 SkyBlock XP), the Iron Mine | [mining-chapters.md](mining-chapters.md) |
 
-- **Fishing first** *(ours)*. It needs almost nothing and it pays coins. You must wear the full Angler set for its last chapter: eight pieces, 100 coins each, at the Fishing Merchant. Buy them before you fish. It also asks for Taming I at Kat (Pet Care, 10.5 72 -53.5), so keep a pet summoned while you play.
+- **Fishing first** *(ours)*. It needs almost nothing and it pays coins. You must wear the full Angler set for its last chapter: eight pieces, 100 coins each, at the Fishing Merchant. He sells nothing until you have caught a fish and talked to Enid again *(MCW 907793)*, so do her quest first, then buy them. It also asks for Taming I at Kat (Pet Care, 10.5 72 -53.5), so keep a pet summoned while you play.
 - **Golemforge second.** With the two Hub quests you reach 900 Mining XP. Mining V needs 1,175, and the copper you mine covers the rest. Mining V opens reforging.
 - **A bank is there too:** Banker John at 17.5 70 -257.5.
 - Iron comes after Chapter I and gold after Chapter II. The Deep Caverns open after Chapter III, the Dwarven Mines after four more chapters there. **No Mining level or enchanted items are needed for that any more.**
@@ -141,7 +141,7 @@ A second cookie comes with the Safety First quest at Level 10, once per profile.
 | Buy | From | Coins | Notes |
 | --- | --- | --- | --- |
 | Wooden tools for minions | Lumber Merchant, by the Lumber Jack | 5 each | Or craft them |
-| Angler set, Diamond Sword, Beginner Fishing Sack | Fishing Merchant, 95.5 68 -46.5 | 800, 50 and 100 | All three are chapter tasks |
+| Angler set, Diamond Sword, Beginner Fishing Sack | Fishing Merchant, 95.5 68 -46.5, after Enid's quest | 800, 50 and 100 | All three are chapter tasks |
 | Beginner sacks (Agronomy, Foraging, Combat) | The merchant of each skill | 250 each | Only for the skill you do now. **Skip the Mining one:** Golemforge Chapter II gives it |
 | Bow and Flint Arrows | Weaponsmith, -50.5 69 -85.5 | 25, and 5 each | Not needed yet |
 | Artisanal Shortbow | Weaponsmith | 600 | Needs Combat IV |

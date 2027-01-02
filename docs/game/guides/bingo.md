@@ -177,7 +177,7 @@ MCW's lists for 26 of them, SkyHanni's monthly tips for August 2025 to March 202
 | Love Is All Around | 9 | A Mediocre Ring of Love | Steps 1 to 3 of [Romero and Juliette](npc-quests.md#romero-and-juliette): a Yellow Rock, 15 Poppies (bring 16) and 64 Emeralds |
 | Sea Summoner, Emerald Treasure | 7 each | 30% Sea Creature Chance; an Emerald dungeon chest | Angler gear plus cakes and a beacon on another player's island; 230 points on Floor I, then buy the chest, within two days from Croesus |
 | A Lost Cause | 7 | Get the last hit on a Lost Adventurer | Any dungeon floor, the party may do the rest. Needs Combat XV |
-| Trapper, Brewing IV, Runic mob, Lynx, Fetchur, Emerald Ring, Lapis or Angler Armor | 4 to 8 | One small action | Do them on the way. Angler Armor is sold by the Fishing Merchant |
+| Trapper, Brewing IV, Runic mob, Lynx, Fetchur, Emerald Ring, Lapis or Angler Armor | 4 to 8 | One small action | Do them on the way. Angler Armor is sold by the Fishing Merchant, once Enid's one-fish quest is done |
 | Hard Worker, Exterminator, Podium Position, I Am Speed | 6, 9, 8, 8 | A Tier XI minion (once XII); 2,500 to 15,000 kills; a Bronze or Silver medal; 200 or 250 Speed | Pick the Tier XI minion on day one |
 | Divan's Chance | 5 | A whole Nucleus run | HotM 4 and five crystals: [crystal-hollows.md](crystal-hollows.md). Go with others |
 

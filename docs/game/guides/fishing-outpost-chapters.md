@@ -37,7 +37,7 @@ The Outpost lies on both sides of a small bridge, a short walk from the Village.
 | --- | --- | --- |
 | Fisherman Gerald | 71.5 67 -32.5 | the chapter list (ISLAND GUIDE) |
 | Angler Angus | 88.5 68 -48.5 | 16 Fish Bait and the bait guide (`/bait`) |
-| Fishing Merchant | 95.5 68 -46.5 | sword, sack, Angler set |
+| Fishing Merchant | 95.5 68 -46.5 | sword, sack, Angler set. His shop opens only after you caught a fish and talked to Enid again (MCW 907793, 2027-01-01) |
 | Angler Marvin | 102.5 68 -36.5 | the Hub Fishing Challenge and its rewards |
 | Gavin | 99.5 64 -56.5, four blocks below the Merchant's floor | the list of Hub sea creatures (SEA CREATURE GUIDE, also `/scg`) |
 | Captain Baha | 112.5 68 -31.5, beside the Ship | the Ship |
