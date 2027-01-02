@@ -6,8 +6,11 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
 import java.util.*;
 
 @RegisterFeature(id = "items.craft_cost")
@@ -41,8 +44,17 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     private CraftCostLines.View view;
     private BazaarTax tax;
     private Values values;
+    private Trackers trackers;
+    private CraftAccess.Inputs inputs;
+    private CraftAccess access;
+    private boolean checkAccess;
 
     @Override public void activate(FeatureContext context) {
+        ProgressReading.READING.join(context);
+        trackers = context.service(Trackers.class);
+        inputs = null;
+        access = null;
+        checkAccess = true;
         graph = context.service(CraftCosts.class);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
@@ -54,6 +66,15 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         saving = context.own(values.publish(SAVING));
         profit = context.own(values.publish(GAIN));
         reset();
+        var clock = context.service(InstantSource.class);
+        context.on(MenuChanged.class, event -> {
+            if (event.contentsArrived()) event.menu().ifPresent(menu ->
+                    CraftSteps.observePage(menu, values, prices, trackers, clock));
+            checkAccess = true;
+        });
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> checkAccess = true));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> checkAccess = true));
+        context.own(values.observe(CraftSteps.SAVED_RECIPES, ignored -> checkAccess = true));
         context.on(ServerChanged.class, ignored -> reset());
         context.on(GameContextChanged.class, ignored -> reset());
         context.on(PricesUpdated.class, ignored -> update++);
@@ -82,6 +103,16 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     }
 
     @Override public List<TooltipLine> lines(SkyblockItem stack, boolean shift) {
+        if (checkAccess) {
+            checkAccess = false;
+            var next = CraftAccess.Inputs.read(values);
+            if (!next.equals(inputs)) {
+                inputs = next;
+                access = null;
+                states.clear();
+                stamp = -1;
+            }
+        }
         long current = graph.version();
         if (stamp != current) {
             stamp = current;
@@ -108,11 +139,50 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
         if (key.equals("POTION")) return CraftCostLines.View.EMPTY;
         var recipe = graph.production(key);
         if (recipe.isEmpty()) return CraftCostLines.View.EMPTY;
+        var quote = recipe.get();
+        var lock = lock(quote);
         var direct = graph.direct(key);
-        double buy = direct.isPresent() ? direct.get().unitCost() : 0;
-        double net = settings.get(PROFIT) && prices.valuation() != Valuation.NPC ? sale(key, request.count) : 0;
-        return CraftCostLines.build(recipe.get(), request.count, buy, net, settings.get(MIN_SAVING),
-                id -> ShoppingListBook.name(prices, id), ForgeTime.of(values));
+        // Production can break a price tie in favor of crafting. The same cost at a shop needs no unlock.
+        if (!lock.isEmpty() && direct.isPresent() && direct.get().route() == CraftQuote.Route.NPC_SHOP
+                && direct.get().unitCost() == quote.unitCost()) {
+            quote = direct.get();
+            lock = "";
+        }
+        double buy = lock.isEmpty() && direct.isPresent() ? direct.get().unitCost() : 0;
+        double net = lock.isEmpty() && settings.get(PROFIT) && prices.valuation() != Valuation.NPC ? sale(key, request.count) : 0;
+        return CraftCostLines.build(quote, request.count, buy, net, settings.get(MIN_SAVING),
+                id -> ShoppingListBook.name(prices, id), ForgeTime.of(values), lock);
+    }
+
+    private String lock(CraftQuote quote) {
+        if (quote.route() != CraftQuote.Route.CRAFT) return "";
+        // AcrossWarps still holds the last book until the server identifies this profile.
+        if (access == null) access = inputs.profile() == null ? new CraftAccess(inputs.progress()) : inputs.build(trackers);
+        var own = access.lock(quote.key(), ShoppingListBook.name(prices, quote.key()));
+        if (own.isPresent()) return label("Locked", own.get());
+        return partLock(quote, settings.get(DEPTH).intValue(), new HashSet<>());
+    }
+
+    private String partLock(CraftQuote quote, int depth, Set<String> path) {
+        if (depth <= 1 || !path.add(quote.key())) return "";
+        for (var part : quote.parts()) {
+            if (part.route() != CraftQuote.Route.CRAFT || path.contains(part.key())) continue;
+            String name = ShoppingListBook.name(prices, part.key());
+            var reason = access.lock(part.key(), name);
+            if (reason.isPresent()) return label(name + " locked", reason.get());
+            if (depth <= 2) continue;
+            // A fresh root search can take a cheaper path outside the parent's depth or through an ancestor.
+            var child = graph.production(part.key()).orElse(null);
+            if (child == null || child.route() != CraftQuote.Route.CRAFT || child.unitCost() != part.unitCost()) continue;
+            String nested = partLock(child, depth - 1, path);
+            if (!nested.isEmpty()) return nested;
+        }
+        path.remove(quote.key());
+        return "";
+    }
+
+    private static String label(String prefix, String reason) {
+        return reason.isEmpty() ? prefix : prefix + " · " + reason;
     }
 
     private double sale(String key, int count) {
