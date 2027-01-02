@@ -286,6 +286,18 @@ What the mod remembers as locked, and when it forgets it. Nothing is tried live.
 - No fault: the other features that read skill levels (they also read the tab list, or need the XP of the menu). The Heart of the Mountain tier after a tier-up still waits for the menu: no recording shows its chat line.
 - Read without another fault: 1827, 1831, 1832, 1835.
 
+## Round 25, 2027-01-02
+
+What stops working when the player switches another feature off. Nothing is tried live.
+
+- **Craft cost kept a craft locked after the unlock** when the Shopping list was off: only the list compared a seen page with new levels. The page itself now remembers that it waits for a level or tier,
+  and every list checks that for itself. It also holds for a level reached while the list was off.
+- **Trophy fish quests of the Crimson Isle did not count** with the Fishing tracker off. The quest card now reads the catch from chat itself.
+- All values that one feature publishes and another one reads were listed by script, about 350 pairs. No feature that is off by default is needed by one that is on. Left as it is: the rope from the sacks
+  needs Glacite cold (documented), and a list whose every reader is off stops ([rules](../2026-12-27/r23-switched-off.md#left-as-it-is)).
+- Left open: Sludge crowds (off by default) hides Sludges during a Sludge Slayer commission when Commissions is off too.
+- Read without another fault: 1838, 1841.
+
 ## Game test
 
 It downloaded live prices, so a changed price could turn every pull request red, and did. Now nothing is downloaded there

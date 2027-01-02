@@ -217,8 +217,8 @@ class KeptReadingsTest {
             int progress = step;
             if (step > 15) book.quests.computeIfPresent("Digested Mushrooms", (name, q) -> q.advance(progress / 3, 20));
             boolean stock = step % 7 != 0;
-            assertEquals(FactionQuestCard.render(book, step % 2 == 0, step % 11 != 0, false, stock),
-                    kept.draw(book, step % 2 == 0, step % 11 != 0, false, stock), "step " + step);
+            assertEquals(FactionQuestCard.render(book, step % 2 == 0, step % 11 != 0, stock),
+                    kept.draw(book, step % 2 == 0, step % 11 != 0, stock), "step " + step);
         }
     }
 

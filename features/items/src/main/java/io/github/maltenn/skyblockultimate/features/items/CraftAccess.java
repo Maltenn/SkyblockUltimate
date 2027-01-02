@@ -62,8 +62,8 @@ final class CraftAccess {
         if (saved.size() > 0) observe(saved);
     }
 
-    private void observe(CraftPlanBook pages) {
-        this.pages = pages;
+    private void observe(CraftPlanBook seen) {
+        pages = seen.after(progress);
         for (var page : pages.seen()) {
             page.item().id().ifPresent(id -> (page.locked() ? shut : open).add(id.toUpperCase(Locale.ROOT)));
         }

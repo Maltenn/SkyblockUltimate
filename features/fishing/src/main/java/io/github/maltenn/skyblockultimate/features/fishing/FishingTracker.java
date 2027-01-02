@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.Plural;
@@ -150,16 +151,7 @@ public final class FishingTracker implements Feature {
     static final List<TextPattern> COMMON_CATCHES = commonPatterns();
     static final int GROUP = 8;
 
-    /** Source: SkyHanni TrophyFishMessages.kt, Feesh TrophyCatchPublisher.kt (any icon before the title, the
-     * " x2" suffix of a double catch); OBSERVED. The examples without an icon are ours. */
-    static final TextPattern TROPHY = TextPattern.anchored("chat.fishing.trophy_fish", "TROPHY FISH!",
-            "(?:\\S )?TROPHY FISH! You caught (?:an? )?(?<fish>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) "
-                    + "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)(?: x(?<count>\\d{1,3}))?[!.]",
-            "\uE02A TROPHY FISH! You caught Blobfish BRONZE!", "\uE02A TROPHY FISH! You caught Lavahorse SILVER!",
-            "\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!",
-            "\uE02A TROPHY FISH! You caught Steaming-Hot Flounder GOLD!",
-            "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!",
-            "TROPHY FISH! You caught a Moldfin SILVER.", "TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
+    static final TextPattern TROPHY = FishingPatterns.TROPHY;
 
     static int trophyCount(TextMatch match) {
         String count = match.group("count");

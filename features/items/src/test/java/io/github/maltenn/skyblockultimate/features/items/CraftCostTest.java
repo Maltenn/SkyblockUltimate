@@ -135,6 +135,18 @@ class CraftCostTest {
         assertTrue(feature.lines(block, false).getFirst().text().contains("saves"));
     }
 
+    /** Shopping list off: nobody kept the page's lock up to date, so it stayed after the unlock. */
+    @Test void aLevelReachedLaterOpensThePageWithShoppingOff() {
+        profile(1);
+        update(1800);
+        diamond("VI");
+        page(true);
+        assertEquals("Locked · Diamond VII", feature.lines(block, false).getLast().text());
+        game.accept(new Facts.Chat(GameText.of("  COLLECTION LEVEL UP Diamond VI➜VII"), false));
+        assertTrue(feature.lines(block, false).getFirst().text().contains("saves"));
+        assertEquals(1, feature.lines(block, false).stream().filter(l -> l.text().startsWith("Craft and sell")).count());
+    }
+
     private void category(String name) {
         var back = new MenuItem(49, "minecraft:arrow", Optional.empty(), 1, "Go Back", List.of());
         menu(new Menu("collection_category", name + " Collections", Optional.of(name), 54, List.of(back)));

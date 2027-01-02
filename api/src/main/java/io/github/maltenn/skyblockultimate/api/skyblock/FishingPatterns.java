@@ -52,4 +52,15 @@ public final class FishingPatterns {
             "\uE025 GOOD CATCH! You caught an Ember Shard x2!", "♪ MUSICAL CATCH! You caught a Music Disc - Cat!",
             "\uE025 GOOD JUNK CATCH! You caught a Rusty Coin!",
             "You caught x4 Carrot King Shards!", "You caught x2 Loch Emperor Shards!");
+
+    /** Source: SkyHanni TrophyFishMessages.kt, Feesh TrophyCatchPublisher.kt (any icon before the title, the
+     * " x2" suffix of a double catch); OBSERVED. The examples without an icon are ours. */
+    public static final TextPattern TROPHY = TextPattern.anchored("chat.fishing.trophy_fish", "TROPHY FISH!",
+            "(?:\\S )?TROPHY FISH! You caught (?:an? )?(?<fish>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) "
+                    + "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)(?: x(?<count>\\d{1,3}))?[!.]",
+            "\uE02A TROPHY FISH! You caught Blobfish BRONZE!", "\uE02A TROPHY FISH! You caught Lavahorse SILVER!",
+            "\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!",
+            "\uE02A TROPHY FISH! You caught Steaming-Hot Flounder GOLD!",
+            "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!",
+            "TROPHY FISH! You caught a Moldfin SILVER.", "TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
 }

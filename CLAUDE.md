@@ -504,6 +504,7 @@ Read the last one before picking up anything the other side started.
 - **What the player has unlocked (2027-01-01):** before advising a craft ask `CraftAccess` (one per list) in `features/items`, and join `ProgressReading.READING` yourself, or it is empty while the recipe book is off.
   Needs are in `api.item.CraftUnlocks`. What was not read yet leaves a suggestion in; only a whole category page proves a collection unstarted. A carried minion proves access only on Bingo. A list that leaves out a
   locked craft replaces it before ranking. Still to see live: "Needs Wheat XI" on a visitor's offer after reading Farming Collections. Anything remembered as locked must end with the level-up line in chat, not with the next look at a menu.
+  Shopping list and craft cost use it too: a locked craft is bought after stock is used, except for a goal the player set; a price shown for it claims no saving and no profit.
 - **Proven where? (#1830, 2027-01-01):** `proven.tsv` says in its second column where a text was seen; compare that with the place our reader looks (the HotM tier was looked for in lore, but stands in an item name).
   Which perks belong to a mining job stands only in `HotmTree.Job` ([how](docs/mining.md#the-tree-for-a-job)).
 
