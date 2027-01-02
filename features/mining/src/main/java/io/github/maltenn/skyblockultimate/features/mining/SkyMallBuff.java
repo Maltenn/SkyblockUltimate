@@ -40,7 +40,7 @@ final class SkyMallBuff {
 
     static String label(String text) {
         String tidy = text.strip().replaceAll("\\s+", " ").replaceFirst("(?i)^Gain ", "")
-                .replaceFirst("\\.$", "").strip();
+                .replaceFirst("(?i) chance to find ", " ").replaceFirst("\\.$", "").strip();
         if (tidy.length() <= 32) return tidy;
         int end = Character.isHighSurrogate(tidy.charAt(30)) ? 30 : 31;
         return tidy.substring(0, end).stripTrailing() + "…";

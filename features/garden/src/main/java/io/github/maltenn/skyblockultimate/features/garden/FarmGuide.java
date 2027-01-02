@@ -496,6 +496,6 @@ public final class FarmGuide implements Feature {
 
     // The card shows displacement from target. Rules receive the correction to apply.
     private static String angle(double value, double correction) {
-        return value + "°" + (correction == 0 ? "" : String.format(Locale.ROOT, " · %+.1f° off", -correction).replace('-', '−'));
+        return (value + "°" + (correction == 0 ? "" : String.format(Locale.ROOT, " · %+.1f° off", -correction))).replace('-', '−');
     }
 }

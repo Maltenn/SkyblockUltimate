@@ -553,7 +553,7 @@ public final class SweepStats implements Feature {
     static Element content(ValueReader r) {
         View card = r.get(VIEW).orElse(new View(true, false, null, ""));
         if (!card.enabled()) return Element.EMPTY;
-        if (r.get(SWEEP).isEmpty()) return Ui.card(Ui.hint("Turn on Sweep under Stats in /tablist"));
+        if (r.get(SWEEP).isEmpty()) return Ui.card(Ui.hint("Turn on Sweep under Stats in /tab"));
         if (card.axeOnly() && card.recent() == null && !axe(r)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double amount = r.get(SWEEP).orElseThrow();
@@ -576,7 +576,7 @@ public final class SweepStats implements Feature {
         r.get(EXPECTED_MANGROVE).ifPresent(n -> expected.add("Mangrove " + mark(confidence, "mangrove") + fmt(n)));
         // Out of reach at first: no "0" beside every Galatea reading.
         r.get(EXPECTED_HELIX).filter(n -> n > 0).ifPresent(n -> expected.add("Helix " + mark(confidence, "helix") + fmt(n)));
-        rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.NEUTRAL));
+        rows.addAll(Ui.rowLines("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.NEUTRAL));
         if (!card.classic().isEmpty()) rows.add(Ui.row("Other trees", card.classic().substring("Other trees ".length())));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
         if (Set.of("fig", "mangrove", "helix").contains(type)) {

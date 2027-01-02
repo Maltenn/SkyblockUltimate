@@ -61,6 +61,8 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             "foraging.sweep_throws", "combat.trevor_session_pelts", "skyblock_xp.session");
     /** Its name is the whole news. */
     private static final String IN_WATER = "everyday.in_water";
+    /** Of a screen 960 wide. Cards of the player's own text come close to it. */
+    private static final float WIDEST_CARD = 400;
     private static final Painter NO_PAINT = (Painter) Proxy.newProxyInstance(AfterEveryTest.class.getClassLoader(),
             new Class<?>[] {Painter.class}, (self, method, args) -> method.getReturnType() == float.class ? 0f : null);
     private static final ThreadLocal<List<ReplayHarness>> BUILT = new ThreadLocal<>();
@@ -273,7 +275,13 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             return !text.isEmpty() && !id.value().equals(IN_WATER)
                     && !id.value().startsWith("custom.") && game.hud().name(id).toLowerCase(Locale.ROOT).endsWith(text);
         }).map(Id::value).toList();
+        // Nothing else keeps a card on the screen: one long row makes the whole card that wide.
+        List<String> wide = game.hud().drawnRects().entrySet().stream().filter(card -> card.getValue().width() > WIDEST_CARD)
+                .map(card -> card.getKey().value() + " " + card.getValue().width()).toList();
         game.hud().setEveryCard(false);
+        if (!wide.isEmpty()) {
+            throw new AssertionError("Cards wider than " + WIDEST_CARD + " (split a long list with Ui.rowLines): " + wide);
+        }
         if (!empty.isEmpty()) {
             throw new AssertionError("Cards with a title and nothing under it (return Element.EMPTY): " + empty);
         }

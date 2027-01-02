@@ -182,8 +182,8 @@ public final class Deployables implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(ACTIVE).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(ACTIVE, "Plasmaflux 42s · SOS Flare 2m 10s")
-                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.NEUTRAL),
-                        new Row(DeployableKind.SOS, "2m 10s", 130f / 180, Tone.NEUTRAL)),
+                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s left", .7f, Tone.NEUTRAL),
+                        new Row(DeployableKind.SOS, "2m 10s left", 130f / 180, Tone.NEUTRAL)),
                         "+125% mana regen", List.of("Radiant covered by Plasmaflux"))).build()));
     }
 
@@ -477,7 +477,7 @@ public final class Deployables implements Feature {
                 String time = time(seconds, winner.estimated);
                 summary.add(winner.kind.label + (time.isEmpty() ? "" : " " + time));
                 Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : Tone.NEUTRAL;
-                rows.add(new Row(winner.kind, time, fraction(winner, seconds), tone));
+                rows.add(new Row(winner.kind, time.isEmpty() ? "" : time + " left", fraction(winner, seconds), tone));
             }
         }
         for (Instance instance : instances.values()) {
@@ -492,7 +492,7 @@ public final class Deployables implements Feature {
                 }
                 // Somebody else's is not yours to act on once you have walked away.
                 if (instance.own && instance.reached) {
-                    rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
+                    rows.add(new Row(instance.kind, "Out of range", fraction(instance, seconds), Tone.DANGER));
                 }
             } else if (!instance.selected && settings.get(SHOW_COVERED)) {
                 var winner = winners.get(instance.kind.category).kind;
@@ -646,7 +646,7 @@ public final class Deployables implements Feature {
         Element render() {
             List<Element> elements = new ArrayList<>();
             for (var row : rows) {
-                elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time.isEmpty() ? "" : row.time + " left", row.tone.text())));
+                elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time, row.tone.text())));
                 if (row.fraction >= 0) {
                     elements.add(HealthLabel.meter(row.fraction, row.tone));
                 }

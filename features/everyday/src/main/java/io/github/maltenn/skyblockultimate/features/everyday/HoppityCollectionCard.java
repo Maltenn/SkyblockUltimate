@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
@@ -31,7 +32,7 @@ record HoppityCollectionCard(Element compact, Element details) {
         for (Outcome outcome : Outcome.values()) {
             long count = year.count(outcome);
             if (count > 0) result.add(count + " " + (outcome == Outcome.DUPLICATE
-                    ? "dupes" : outcome.name().toLowerCase(Locale.ROOT)));
+                    ? Plural.of(count, "dupe") : outcome.name().toLowerCase(Locale.ROOT)));
         }
         return result.toString();
     }
@@ -60,7 +61,7 @@ record HoppityCollectionCard(Element compact, Element details) {
         for (Rarity rarity : Rarity.values()) {
             long fresh = year.outcomes.getOrDefault(rarity + "/NEW", 0L);
             long dupes = year.outcomes.getOrDefault(rarity + "/DUPLICATE", 0L);
-            if (fresh + dupes > 0) rows.add(Ui.row(RabbitFind.title(rarity), fresh + " new · " + dupes + " dupes"));
+            if (fresh + dupes > 0) rows.add(Ui.row(RabbitFind.title(rarity), fresh + " new · " + dupes + " " + Plural.of(dupes, "dupe")));
         }
         year.sources.forEach((source, count) -> rows.add(Ui.row(RabbitFind.title(source), count.toString())));
         year.eggs.forEach((meal, count) -> rows.add(Ui.row(RabbitFind.title(meal) + " eggs", count.toString())));

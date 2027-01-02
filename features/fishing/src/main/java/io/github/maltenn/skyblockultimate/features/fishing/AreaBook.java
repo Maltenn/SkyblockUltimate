@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.features.fishing.AreaCatalog.Area;
 import io.github.maltenn.skyblockultimate.features.fishing.AreaCatalog.Drop;
@@ -115,7 +116,8 @@ record AreaBook(Tracker tracker) {
         String drops = area.drops().stream().max(Comparator.comparingDouble(this::sources))
                 .map(this::summary).orElse("");
         String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
-                + " · 1 per " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
+                + " · 1 per " + Math.round(average(s.key()).orElse(0)) + " "
+                + Plural.of(Math.round(average(s.key()).orElse(0)), "catch", "catches")).orElse("");
         // Water without rare creatures of its own only counts catches.
         if (text.length() == 0 && tracker.total("catches") == 0) hint = "Counts start with your next catch";
         return new Rows(text.toString(), warning, drops, hint);

@@ -94,7 +94,7 @@ final class KuudraProfitCard {
         if (salvage.coins() == null || salvage.coins() > line.coins()) {
             if (!value.isEmpty()) value += " · ";
             value += "salvage " + (salvage.estimate() ? "~" : "") + (salvage.coins() == null
-                    ? salvage.essence() + " essence" : amount(salvage.coins()));
+                    ? ShortNumber.grouped(salvage.essence()) + " essence" : amount(salvage.coins()));
         }
         rows.add(Ui.row(name, value));
     }

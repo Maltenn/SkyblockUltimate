@@ -346,7 +346,7 @@ public final class FishingAreas implements Feature {
         var rows = view.rows();
         List<Element> lines = new ArrayList<>();
         if (rows.since().isEmpty()) lines.add(Ui.row("Catches", Long.toString(view.catches())));
-        else lines.add(Ui.row("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
+        else lines.addAll(Ui.rowLines("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
         if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.amount(view.coins(), view.partial())
                 + Ui.perHour(view.coinRate(), FishingProfit.compact(view.coinRate()))));
         if (!rows.drops().isEmpty()) {

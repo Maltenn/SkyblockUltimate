@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import static io.github.maltenn.skyblockultimate.features.items.ExperimentCard.*;
 import static io.github.maltenn.skyblockultimate.features.items.ExperimentPatterns.*;
 
@@ -328,7 +329,7 @@ public final class ExperimentProfit implements Feature {
         if (!seen.add(name)) return;
         triggers.fire(Id.of("items.experiment_rare_seen"), Map.of("name", name, "tier", tier.id(),
                 "dry_attempts", dry.attempts()));
-        if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward on the board: " + name + " · " + dry.attempts() + " attempts since the last");
+        if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward on the board: " + name + " · " + dry.attempts() + " " + Plural.of(dry.attempts(), "attempt") + " since the last");
     }
 
     private static final class Claim {
@@ -461,7 +462,7 @@ public final class ExperimentProfit implements Feature {
             triggers.fire(Id.of("items.experiment_dry_ended"), Map.of("name", end.name(), "tier", end.tier().id(),
                     "attempts", end.attempts(), "xp", end.xp()));
             if (settings.get(RARE_ALERT)) alerts.chat("Ultra-rare reward: " + end.name() + " · after "
-                    + end.attempts() + " attempts · " + number(end.xp()) + " XP");
+                    + end.attempts() + " " + Plural.of(end.attempts(), "attempt") + " · " + number(end.xp()) + " XP");
         });
         long threshold = settings.get(ALERT_VALUE);
         if (threshold > 0) for (var line : quote.lines()) {
@@ -476,11 +477,14 @@ public final class ExperimentProfit implements Feature {
     private void summary(RewardScreen.Reading reading, RewardPricer.Quote quote, boolean ended) {
         String title = reading.task().label()
                 + (reading.tier() == SuperpairsTier.UNKNOWN ? "" : " " + reading.tier().label());
-        var text = new StringJoiner(" · ").add(title).add(quote.npc() ? total(quote) : "+" + number(quote.loot()));
+        var text = new StringJoiner(" · ").add(title);
+        // Nothing won had a price: "+0" would call it worthless.
+        if (quote.loot() != 0) text.add(quote.npc() ? total(quote) : "+" + total(quote));
+        else if (quote.unpriced()) text.add("no price");
         var hoverText = new StringJoiner("\n");
         var lines = quote.lines().stream().sorted(Comparator.comparingLong(RewardPricer.Priced::value).reversed()).toList();
         for (int i = 0; i < lines.size(); i++) {
-            String row = label(lines.get(i)) + " " + value(lines.get(i));
+            String row = (label(lines.get(i)) + " " + value(lines.get(i))).strip();
             if (i < 2) text.add(row);
             hoverText.add(row);
         }

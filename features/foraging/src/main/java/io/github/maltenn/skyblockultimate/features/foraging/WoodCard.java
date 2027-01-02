@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -61,7 +62,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 .limit(view.rows).forEach(row -> {
                     var keys = WoodRate.KEYS.get(row.wood.type());
                     long hourly = reader.get(keys.live()).orElseGet(() -> reader.get(keys.rate()).orElse(0L));
-                    lines.add(Ui.itemColumns(row.wood.icon(), row.wood.name(), Ui.value(number(row.count) + " logs"),
+                    lines.add(Ui.itemColumns(row.wood.icon(), row.wood.name(), Ui.value(number(row.count) + " " + Plural.of(row.count, "log")),
                             Ui.value(hourly == 0 ? "" : number(hourly) + "/h")));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)

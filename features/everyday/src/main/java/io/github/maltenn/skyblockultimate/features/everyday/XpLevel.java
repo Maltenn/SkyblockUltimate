@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -68,6 +69,6 @@ final class XpLevel {
     Optional<String> nextUnlock() {
         var next = UNLOCKS.higherEntry(level);
         if (level < 0 || next == null || progress.isEmpty()) return Optional.empty();
-        return Optional.of(next.getValue() + " in " + ((next.getKey() - level) * 100 - progress.getAsLong()) + " XP");
+        return Optional.of(next.getValue() + " in " + String.format(Locale.ROOT, "%,d", (next.getKey() - level) * 100 - progress.getAsLong()) + " XP");
     }
 }

@@ -68,7 +68,7 @@ final class KeyCard {
         if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Reputation", rep(p), Tone.WARNING));
         if (p.faction() == null) rows.add(Ui.row("Faction", "Open your Emissary"));
         else if (!p.offer().materialsRead()) rows.add(Ui.hint("Open your Emissary for your prices"));
-        else if (p.repShort() == null) rows.add(Ui.hint("Turn on Reputation in /widget"));
+        else if (p.repShort() == null) rows.add(Ui.hint("Turn on Reputation in /tab"));
         if (sacksUnknown(p)) rows.add(Ui.hint("Open your sacks once to count them"));
         return Ui.card(header, rows);
     }

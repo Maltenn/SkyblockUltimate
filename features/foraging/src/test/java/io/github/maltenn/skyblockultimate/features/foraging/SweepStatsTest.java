@@ -164,7 +164,7 @@ class SweepStatsTest {
         var changed = listen("changed");
         assertTrue(values.get(SweepStats.SWEEP).isEmpty());
         assertTrue(values.get(SweepStats.EXPECTED_FIG).isEmpty());
-        assertTrue(rows().contains(Ui.hint("Turn on Sweep under Stats in /tablist")));
+        assertTrue(rows().contains(Ui.hint("Turn on Sweep under Stats in /tab")));
         tab("100.5");
         assertEquals("tab", values.get(SweepStats.SOURCE).orElseThrow());
         assertEquals(SweepCurve.expected("fig", 100.5).orElseThrow(), values.get(SweepStats.EXPECTED_FIG).orElseThrow());

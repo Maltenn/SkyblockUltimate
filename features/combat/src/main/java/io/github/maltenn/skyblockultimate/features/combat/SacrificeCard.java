@@ -18,7 +18,7 @@ record SacrificeCard(Element content, Element details) {
     /** The piece in your hand at the altar, before it is gone. */
     static Element before(String name, AltarEstimate estimate, boolean show) {
         var average = estimate.average();
-        var first = Ui.row(name, estimate.essence() + " essence" + coins(estimate.net(), show),
+        var first = Ui.row(name, ShortNumber.grouped(estimate.essence()) + " essence" + coins(estimate.net(), show),
                 show && average.orElse(estimate.net().orElse(0)) < 0 ? Tone.WARNING : Tone.NEUTRAL);
         return Ui.card(Ui.header("Altar"), !show || average.isEmpty() ? List.of(first)
                 : List.of(first, Ui.row("With an average bonus", signed(average.getAsDouble()))));
@@ -37,12 +37,12 @@ record SacrificeCard(Element content, Element details) {
     }
 
     private static String summary(SacrificeBook.Stats stats, boolean show) {
-        return "×" + stats.count() + " · " + stats.essence() + " essence" + coins(stats.net(), show);
+        return "×" + stats.count() + " · " + ShortNumber.grouped(stats.essence()) + " essence" + coins(stats.net(), show);
     }
 
     static SacrificeCard build(SacrificeBook book, boolean show) {
         var last = book.lastNet();
-        var result = Ui.row(book.last(), book.lastEssence() + " essence" + coins(last, show),
+        var result = Ui.row(book.last(), ShortNumber.grouped(book.lastEssence()) + " essence" + coins(last, show),
                 show && last.orElse(0) < 0 ? Tone.DANGER : Tone.NEUTRAL);
         var missing = show && !book.missing().isEmpty() ? Ui.row("No price", book.missing()) : Element.EMPTY;
         var details = new ArrayList<Element>();

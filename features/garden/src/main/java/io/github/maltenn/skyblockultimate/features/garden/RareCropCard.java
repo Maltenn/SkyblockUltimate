@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -27,13 +28,13 @@ final class RareCropCard {
         for (Row row : panel.crops()) {
             lines.add(counts(row.name(), row));
             if (row.name().equals(panel.last()) && row.since().millis() >= 60000) {
-                lines.add(Ui.row("Since last", GardenHud.compact(row.since().breaks()) + " breaks · "
+                lines.add(Ui.row("Since last", GardenHud.compact(row.since().breaks()) + " " + Plural.of(row.since().breaks(), "break") + " · "
                         + row.since().millis() / 60000 + "m ago"));
             }
         }
         panel.tiers().forEach(row -> lines.add(counts(tier(row.name()), row)));
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
-            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks"));
+            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " " + Plural.of(panel.crops().getFirst().average(), "break")));
         }
         if (hourly > 0) lines.add(Ui.row("Armor drops/h", "~" + (hourly < 10 ? hourly : Math.round(hourly))));
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));

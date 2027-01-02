@@ -513,6 +513,7 @@ Read the last one before picking up anything the other side started.
 
 - **Small pieces at the Draconic Altar (#1848, 2027-01-02):** what an Ender piece is surely worth there comes from the experimental `api.price.DraconicAltar`, after tax. Before advice to sell one to an NPC, ask it.
 - **A card never shows its title alone (round 27):** without rows it returns `Element.EMPTY`. `AfterEveryTest` draws every card after each feature test and stops on one.
+  Also on one wider than 400 (round 28): a list as a value is `Ui.rowLines`. Counted words are `Plural.of`, big numbers in full `ShortNumber.grouped`; the tab menu is `/tab` in our words.
 
 - **Sprint key (Marc, 2026-12-28):** `everyday.sprint` sets Minecraft's own Sprint: Toggle option and shows a tiny figure beside the hotbar
   ([why it is no auto-sprint](docs/everyday.md#sprint-key-everydaysprint)). Never press a movement key for the player, also not to put a toggle back.
