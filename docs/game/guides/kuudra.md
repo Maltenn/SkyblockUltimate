@@ -37,7 +37,7 @@ A run is free; a **Kuudra Key** opens the better of the two reward chests. You n
 | Infernal | 12,000 | 100 | 3,000,000 + 80 | 2,400,000 | 5 | 15 s |
 
 - Reputation in **either** faction counts. Collection points are stated for Basic (1) and Infernal (5); the three between are the obvious reading.
-- Every key also takes **2 Nether Stars**. The material is Enchanted Red Sand (Barbarian) or Enchanted Mycelium (Mage), about 2,000 coins each on 2026-12-24, so the coins and stars are the real cost.
+- Every key also takes **2 Nether Stars**. Stars are on the Bazaar for about 14,000 coins each (2027-01-02). The material is Enchanted Red Sand (Barbarian) or Enchanted Mycelium (Mage), about 2,000 each. So the coins are the real cost.
 - **You need a key only for the paid chest.** The run itself and the free chest cost nothing.
 - Minibosses drop Basic and Hot keys, and Crimson Isle lava fishing can give a key of any tier. Do not craft four keys into a higher one; the reasons and the discount steps are in [crimson-isle.md](crimson-isle.md#tiers-and-keys).
 - **Where to start a run:** Crag in the Forgotten Skull (-371 114 -1042) or in the Dungeon Hub (-47 121 -24). There is a Party Finder per tier.
@@ -224,7 +224,7 @@ A paid chest holds the essence, the teeth, the **Kraken Shards**, and **two rand
 
 ## Is the paid chest worth the key?
 
-Our sums, with Bazaar sell prices: Crimson Essence 1,142 (2026-12-23), Teeth 7,175 (2026-12-17), Tentacle 2.92M (2026-12-24), Heavy Pearl 380,000 (2026-12-22). They leave out the shards, books, armor and jackpots, the pet's extra essence, **and the 2 Nether Stars** (no price read).
+Our sums, with Bazaar sell prices: Crimson Essence 1,142 (2026-12-23), Teeth 7,175 (2026-12-17), Tentacle 2.92M (2026-12-24), Heavy Pearl 380,000 (2026-12-22). They leave out the shards, books, armor and jackpots, the pet's extra essence, **and the 2 Nether Stars** (about 29,000 coins on 2027-01-02).
 
 | Tier | Sure part | Average with tentacles, extra essence, teeth and pearls | Key at 12,000 reputation, without stars |
 | --- | --- | --- | --- |
@@ -324,4 +324,4 @@ None of these changes what to do next.
 1. **Kuudra's health:** the 300M for the lair is one undated source, and no page gives the number of hits before it. A recording of the boss bar would settle both.
 2. **How long Fresh Tools lasts:** the Minecraft Wiki says 5 seconds, the chat line known from the Odin mod says 10.
 3. **Party size:** the Forgotten Skull page says 2 to 4 players, SkyKings says 4.
-4. **Not found:** entry gear for a first Basic clear, dated run times per tier, which Vitality book Infernal players use now, a Nether Star price, and whether Auto Revive works in the lair.
+4. **Not found:** entry gear for a first Basic clear, dated run times per tier, which Vitality book Infernal players use now, and whether Auto Revive works in the lair.
