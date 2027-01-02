@@ -256,11 +256,9 @@ class CrimsonQuestsTest {
         var profile = values.publish(SkyblockValues.PROFILE_ID);
         profile.set("first");
         tab("Mage", "900", FIVE);
-        var total = values.publish(TOTAL);
-        var last = values.publish(LAST);
-        total.set(60L);
-        last.set("Slugfish BRONZE");
-        total.set(62L);
+        game.accept(new Facts.Chat(GameText.of("\uE02A TROPHY FISH! You caught Blobfish BRONZE!"), false));
+        assertEquals(0, get(QUESTS_READY));
+        game.accept(new Facts.Chat(GameText.of("\uE02A TROPHY FISH! You caught Slugfish BRONZE!"), false));
         assertEquals(1, get(QUESTS_READY));
         profile.set("second");
         tab("Mage", "7100", " ✔ Rescue Mission");

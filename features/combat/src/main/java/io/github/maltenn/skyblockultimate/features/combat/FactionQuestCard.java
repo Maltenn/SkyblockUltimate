@@ -19,8 +19,8 @@ final class FactionQuestCard {
 
     private static String number(long value) { return SlayerTracker.grouped(value); }
 
-    static Element render(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean fishing, boolean stock) {
-        return new FactionQuestCard().draw(book, hideClaimed, daily, fishing, stock);
+    static Element render(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean stock) {
+        return new FactionQuestCard().draw(book, hideClaimed, daily, stock);
     }
 
     /** What still gives reputation today. */
@@ -60,7 +60,7 @@ final class FactionQuestCard {
         return Element.row(4, Ui.chip(q.category().name(), Tone.NEUTRAL), Ui.line(requirement), status);
     }
 
-    Element draw(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean fishing, boolean stock) {
+    Element draw(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean stock) {
         if (book.faction == null) return Element.EMPTY;
         var summary = new ArrayList<Element>();
         Long rep = book.rep();
@@ -92,8 +92,7 @@ final class FactionQuestCard {
                 if (hideClaimed && q.state() == CLAIMED) continue;
                 boolean known = switch (q.category()) {
                     case Fetch -> stock;
-                    case Fishing -> fishing;
-                    case Miniboss, Kuudra -> true;
+                    case Fishing, Miniboss, Kuudra -> true;
                     default -> false;
                 };
                 quests.add(questRows.computeIfAbsent(new Row(q, known), FactionQuestCard::row));

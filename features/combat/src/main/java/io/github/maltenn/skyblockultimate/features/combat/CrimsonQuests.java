@@ -59,8 +59,6 @@ public final class CrimsonQuests implements Feature {
     private static final ValueKey<String> GUSHER = ValueKey.of("fishing.gusher_window", String.class);
     private static final ValueKey<Long> GUSHER_SECONDS = ValueKey.of("fishing.gusher_seconds", Long.class);
     private static final ValueKey<String> BAIT = ValueKey.of("fishing.bait_type", String.class);
-    static final ValueKey<Long> TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
-    static final ValueKey<String> LAST = ValueKey.of("fishing.trophy_last", String.class);
 
     /** A quest that got ready in Kuudra's Hollow, where there is no board. */
     private static final class Finished {
@@ -117,7 +115,6 @@ public final class CrimsonQuests implements Feature {
     private final FactionQuestCard card = new FactionQuestCard();
     private boolean isle, hollow, active, questsSeen, profileKnown;
     private KeyFaction baseline;
-    private Long total;
     private InventorySnapshot inventory;
     private List<String> previousLines;
     private TabList lastTab;
@@ -199,11 +196,13 @@ public final class CrimsonQuests implements Feature {
         });
         context.on(InventorySnapshot.class, this::inventory);
         context.own(values.observe(SackStock.STOCK, ignored -> stock(true)));
-        context.own(values.observe(TOTAL, value -> trophy(value.orElse(null))));
         context.own(values.observe(KuudraSupplies.PHASE, ignored -> run()));
         context.own(values.observe(KuudraHealth.TIER, ignored -> run()));
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
         var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), FishingPatterns.TROPHY, m -> {
+            if (isle && questsSeen) change(() -> book.caught(m.group("fish") + " " + m.group("tier")));
+        }));
         context.own(chat.on(context.featureId(), RescuePatterns.DONE, m -> {
             if (isle && questsSeen) change(() -> book.completed(m.group("type")));
         }));
@@ -254,7 +253,6 @@ public final class CrimsonQuests implements Feature {
         lastTab = null;
         baseline = null;
         inventory = null;
-        total = values.get(TOTAL).orElse(null);
         if (timer != null) timer.close();
         timer = null;
         for (var publisher : List.of(
@@ -381,15 +379,6 @@ public final class CrimsonQuests implements Feature {
             }
         }
         help.clear();
-    }
-
-    private void trophy(Long next) {
-        Long old = total;
-        total = next;
-        if (!isle || !questsSeen) return;
-        if (old != null && next != null && next > old)
-            values.get(LAST).ifPresent(fish -> change(() -> book.caught(fish)));
-        else if (old == null || next == null) card();
     }
 
     private void run() {
@@ -569,7 +558,7 @@ public final class CrimsonQuests implements Feature {
             return;
         }
         var content = card.draw(book, settings.get(HIDE_CLAIMED), settings.get(DAILY_ROWS),
-                total != null && values.get(LAST).isPresent(), inventory != null);
+                inventory != null);
         set(questsCardOut, content.equals(Element.EMPTY) ? null : content);
     }
 }

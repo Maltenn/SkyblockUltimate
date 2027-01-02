@@ -39,7 +39,12 @@ final class CraftPlanBook {
             this(item, output, materials, locked, false, 0);
         }
     }
-    record Saved(Recipe recipe, long seen, Map<Item, Long> owned) {}
+    /** @param waiting locked while a level or tier it needs was not there yet: reaching that opens it */
+    record Saved(Recipe recipe, long seen, Map<Item, Long> owned, boolean waiting) {
+        Saved(Recipe recipe, long seen, Map<Item, Long> owned) {
+            this(recipe, seen, owned, false);
+        }
+    }
 
     private final Map<String, Saved> recipes = new LinkedHashMap<>();
     private final Map<String, Unlock> unlocks = new LinkedHashMap<>();
@@ -143,21 +148,29 @@ final class CraftPlanBook {
      * What a page said holds until the player gets there. A page locked while every known need was already met stays:
      * then the page knows something the table does not.
      *
-     * @return whether something is open now
+     * @return whether something changed, also what a page waits for
      */
-    boolean reached(PlayerProgress before, PlayerProgress now) {
+    boolean reached(PlayerProgress now) {
         boolean changed = unlocks.values().removeIf(u -> u.percent().orElse(100) < 100
                 && Optional.ofNullable(now.collections().get(u.collection()))
                         .filter(c -> c.tier() >= CollectionProgress.number(u.tier())).isPresent());
         for (var entry : recipes.entrySet()) {
-            var r = entry.getValue().recipe();
-            String id = r.item().id().orElse("").toUpperCase(Locale.ROOT);
-            if (!r.locked() || met(id, before) || !met(id, now)) continue;
-            entry.setValue(new Saved(new Recipe(r.item(), r.output(), r.materials(), false, r.forge(), r.coins()),
-                    entry.getValue().seen(), entry.getValue().owned()));
+            var page = entry.getValue();
+            var r = page.recipe();
+            if (!r.locked()) continue;
+            boolean met = met(r.item().id().orElse("").toUpperCase(Locale.ROOT), now);
+            if (met != page.waiting()) continue;
+            if (met) r = new Recipe(r.item(), r.output(), r.materials(), false, r.forge(), r.coins());
+            entry.setValue(new Saved(r, page.seen(), page.owned(), !met));
             changed = true;
         }
         return changed;
+    }
+
+    /** This book, or a copy with what the player has reached since. */
+    CraftPlanBook after(PlayerProgress now) {
+        var copy = observations();
+        return copy.reached(now) ? copy : this;
     }
 
     private static boolean met(String id, PlayerProgress progress) {
@@ -237,7 +250,7 @@ final class CraftPlanBook {
         for (var saved : recipes.values()) {
             var r = saved.recipe();
             var fields = new ArrayList<>(List.of(r.item().name(), r.item().id().orElse(""),
-                    "" + r.output(), "" + r.locked(), "" + saved.seen(), "" + r.materials().size()));
+                    "" + r.output(), saved.waiting() ? "waiting" : "" + r.locked(), "" + saved.seen(), "" + r.materials().size()));
             for (var m : r.materials()) {
                 fields.addAll(List.of(m.item().name(), m.item().id().orElse(""), "" + m.perCraft(),
                         "" + m.derived(), "" + saved.owned().getOrDefault(m.item(), -1L)));
@@ -258,7 +271,9 @@ final class CraftPlanBook {
         read(labels, "recipe", RECIPES, fields -> {
             var item = fields.item();
             int output = Math.toIntExact(fields.number(1));
-            boolean locked = fields.flag();
+            String lock = fields.text();
+            boolean waiting = lock.equals("waiting");
+            boolean locked = waiting || Fields.flag(lock);
             long seen = fields.number(0);
             long size = fields.number(1);
             var materials = new ArrayList<Material>();
@@ -270,7 +285,7 @@ final class CraftPlanBook {
                 if (have >= 0) owned.put(input, have);
             }
             fields.end();
-            book.save(new Saved(new Recipe(item, output, List.copyOf(materials), locked), seen, Map.copyOf(owned)));
+            book.save(new Saved(new Recipe(item, output, List.copyOf(materials), locked), seen, Map.copyOf(owned), waiting));
         });
         read(labels, "unlock", UNLOCKS, fields -> {
             String name = fields.text(), collection = fields.text(), tier = fields.text();
@@ -319,7 +334,11 @@ final class CraftPlanBook {
         }
 
         boolean flag() {
-            return switch (text()) {
+            return flag(text());
+        }
+
+        static boolean flag(String text) {
+            return switch (text) {
                 case "true" -> true;
                 case "false" -> false;
                 default -> throw new IllegalArgumentException();

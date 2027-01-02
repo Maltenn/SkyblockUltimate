@@ -112,8 +112,6 @@ final class CraftSteps implements Tooltips.ShiftProvider {
     private final Runnable onRead;
     private String profile;
     private CraftPlanBook book = new CraftPlanBook();
-    /** What the book's locks were last compared with; null until the profile's saved progress is there. */
-    private PlayerProgress progress;
     /** The opened recipes by item key, made again after each reading. */
     private Map<String, List<Recipe>> own;
     private Map<Integer, SkyblockItem> inventory;
@@ -250,15 +248,12 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         previous = List.of();
         kept = new Kept();
         book = new CraftPlanBook();
-        progress = null;
         own = null;
     }
 
     /** A collection or Slayer level read now opens what an older page called locked. */
     private void progressed(PlayerProgress now) {
-        var before = progress;
-        progress = now;
-        if (profile == null || before == null || now == null || !book.reached(before, now)) return;
+        if (profile == null || now == null || !book.reached(now)) return;
         save();
         refresh(false);
         onRead.run();
@@ -270,7 +265,7 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         profile = id;
         if (id != null) kept = KEPT.of(values, id);
         if (id != null && settings.get(ShoppingList.REMEMBER)) restore();
-        progress = id == null ? null : values.get(PlayerProgress.VALUE).orElse(null);
+        progressed(values.get(PlayerProgress.VALUE).orElse(null));
         refresh(false);
     }
 
@@ -294,7 +289,9 @@ final class CraftSteps implements Tooltips.ShiftProvider {
             var kept = KEPT.of(values, id);
             var next = kept.observations.size() == 0
                     ? CraftPlanBook.decode(trackers.tracker(RECIPES)::label) : kept.observations.observations();
-            if (next.save(page) || kept.observations.size() == 0) kept.observations = next;
+            boolean changed = next.save(page);
+            values.get(PlayerProgress.VALUE).ifPresent(next::reached);
+            if (changed || kept.observations.size() == 0) kept.observations = next;
         }));
     }
 
@@ -319,6 +316,7 @@ final class CraftSteps implements Tooltips.ShiftProvider {
             capture(next, prices, clock).ifPresent(page -> {
                 open = page;
                 boolean changed = book.save(open);
+                values.get(PlayerProgress.VALUE).ifPresent(book::reached);
                 save();
                 var r = page.recipe();
                 if (changed) triggers.fire(SAVED, Map.of("item", r.item().name(), "ingredients", r.materials().size(),

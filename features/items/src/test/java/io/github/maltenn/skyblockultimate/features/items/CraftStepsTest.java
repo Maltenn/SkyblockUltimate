@@ -301,9 +301,32 @@ class CraftStepsTest {
         for (int tier : List.of(9, 10)) {
             var now = new io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress(Map.of("Ice",
                     new io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress.Collection(tier, 0)), java.util.Set.of(), Map.of());
-            assertEquals(tier == 10, book.reached(now, now));
+            assertEquals(tier == 10, book.reached(now));
             assertEquals(tier == 9, book.lock(SCYTHE).isPresent());
         }
+    }
+
+    /** Reached while the list was off: the saved page still says what it waited for. */
+    @Test
+    void aSavedLockRemembersThatItWaits() {
+        var item = new CraftPlanBook.Item("Red Claw Artifact", java.util.Optional.of("RED_CLAW_ARTIFACT"));
+        var page = new CraftPlanBook.Saved(new CraftPlanBook.Recipe(item, 1,
+                List.of(new CraftPlanBook.Material(item, 1, false)), true), 1, Map.of());
+        for (boolean early : List.of(true, false)) {
+            var book = new CraftPlanBook();
+            book.save(page);
+            assertTrue(book.reached(wolf(early ? 1 : 9)) == early);
+            var saved = book.encode();
+            var later = CraftPlanBook.decode(key -> java.util.Optional.ofNullable(saved.get(key)));
+            assertTrue(later.lockedId("RED_CLAW_ARTIFACT"));
+            assertSame(later, later.after(wolf(early ? 1 : 9)));
+            assertEquals(!early, later.after(wolf(9)).lockedId("RED_CLAW_ARTIFACT"));
+            assertTrue(later.lockedId("RED_CLAW_ARTIFACT"), "a copy changed, not the shared book");
+        }
+    }
+
+    private static io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress wolf(int level) {
+        return new io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress(Map.of(), java.util.Set.of(), Map.of("Wolf", level));
     }
 
     /** "COLLECTION LEVEL UP" opens the recipe, not the next look at the menu. */
