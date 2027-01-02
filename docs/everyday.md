@@ -1219,9 +1219,17 @@ establishes the lead. A named bidder alone leaves it uncertain.
 In a run or slayer fight an outbid, a sale and a listing that ran out [wait](settings-search.md#news-that-can-wait) and come on
 one card after it. What you collected or bid on again meanwhile is left out. The end of an auction you lead is always on time.
 
-Hypixel's own chat line names the bidder, so ours stays out of chat until it can add something:
-with your bid and the lowest BIN known, one line gives the increase, the top bid and how it
-compares. Leading close to the end shows a pop-up notice without a sound.
+When someone outbids you, one chat line gives the increase, the new top bid and how it compares
+with the current lowest BIN. Your Bids and both Auction View pages remember which copy you saw.
+The line names the closest priced group, such as recombobulated copies, 5+ or 10 stars, or a pet's
+rarity, skin and level group. Books, runes and potions use their kind and level, cakes their year.
+One unusually high listing gives way to the usual price.
+
+If the price misses an upgrade, the line can still say **under** a cheaper group. It skips **over**
+and stays silent when two copies with the same name differ. Older saves and chat alone can still
+match ordinary items by ID or name. A generic pet or book price never counts.
+
+Leading close to the end shows a pop-up notice without a sound.
 The sound changes to a warning under two minutes. Repeated messages for one item and bidder
 within five seconds count once. Further changes during the title cooldown still update
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.

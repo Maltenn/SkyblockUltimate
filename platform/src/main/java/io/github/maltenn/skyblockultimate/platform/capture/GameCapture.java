@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
+import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -55,6 +56,7 @@ public final class GameCapture {
             Comparator.comparingInt(PlayerScoreEntry::value).reversed()
                     .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
 
+    private final ItemBridge bidItems = new ItemBridge();
     private final FactQueue queue;
     private List<String> gameHover = List.of();
 
@@ -276,6 +278,7 @@ public final class GameCapture {
     }
 
     private Facts.MenuContents readMenu(Minecraft client, AbstractContainerScreen<?> screen) {
+        boolean bids = MenuTypes.isBidMenu(GameTexts.title(screen.getTitle()));
         List<SlotItem> items = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
             ItemStack stack = slot.getItem();
@@ -295,7 +298,8 @@ public final class GameCapture {
                     read.id(),
                     stack.getCount(),
                     GameTexts.of(stack.getHoverName()),
-                    read.lines(), stack.hasFoil(), read.pet()));
+                    read.lines(), stack.hasFoil(), read.pet(),
+                    bids && read.id() != null ? bidItems.read(stack).orElse(null) : null));
         }
         return new Facts.MenuContents(screen.getMenu().containerId, items);
     }

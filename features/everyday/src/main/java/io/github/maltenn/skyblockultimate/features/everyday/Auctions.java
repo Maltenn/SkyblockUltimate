@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
-import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -47,6 +47,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /** Local auction notices. The server's clickable message stays intact. */
@@ -129,6 +130,7 @@ public final class Auctions implements Feature {
     private Values values;
     private Alerts alerts;
     private Prices prices;
+    private ItemUpgrades costs;
     private Settings settings;
     private Triggers triggers;
     private Tracker tracker;
@@ -150,6 +152,11 @@ public final class Auctions implements Feature {
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         prices = context.service(Prices.class);
+        try {
+            costs = context.service(ItemUpgrades.class);
+        } catch (IllegalStateException unavailable) {
+            // The upgrade catalogue is optional in replays.
+        }
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("auctions"));
@@ -210,6 +217,7 @@ public final class Auctions implements Feature {
         lastItem.clear();
         lastBy.clear();
         AuctionBid.restore(tracker.label("bids").orElse(""), bids);
+        AuctionBid.restoreCopies(tracker.label("bid_copies").orElse(""), bids);
         listings.restore(tracker.label("listings").orElse(""));
         claims.restore(tracker.label("to_collect").orElse(""));
         update(false);
@@ -267,15 +275,9 @@ public final class Auctions implements Feature {
         alerts.notice(Ui.COIN, "Outbid on " + item, 3);
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
-            String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
-            double lowest = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
-            // One absurd listing would make every bid look cheap.
-            double bin = key.isEmpty() ? 0 : prices.usualBin(key).orElse(0);
-            long percent = bin > 0 ? Math.round((bid.top / bin - 1) * 100) : 0;
-            // The price is of the cheapest copy: a starred one costs more, so "over" says nothing about it.
-            if (bin > 0 && Double.isFinite(bin) && (percent <= 0 || item.indexOf('✪') < 0)) {
-                alerts.chat(bidder + " bid " + coins(by) + " more · top bid " + coins(bid.top) + " · " + Math.abs(percent)
-                        + (percent < 0 ? "% under" : "% over") + (bin < lowest ? " the usual price" : " lowest BIN"));
+            String comparison = BidCopy.comparison(bid, prices);
+            if (!comparison.isEmpty()) {
+                alerts.chat(bidder + " bid " + coins(by) + " more · top bid " + coins(bid.top) + " · " + comparison);
             }
         }
         alerts.sound(bid.end > 0 && bid.slack == 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);
@@ -332,7 +334,13 @@ public final class Auctions implements Feature {
             if (item.isEmpty() || slot.slot() >= menu.slots()) continue;
             AuctionBid bid = bids.get(item);
             if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
+            // Looking around before a bid: the auction looked at last is the one a bid goes to.
+            boolean browsing = bid.state == State.VIEWED && bid.mine == 0;
             if (!bid.read(slot, menu.type(), now)) continue;
+            if (bid.state != State.ENDED && bid.state != State.EXPIRED && slot.auctionItem().isPresent()) {
+                BidCopy copy = BidCopy.read(slot.auctionItem().get(), prices, costs);
+                bid.copy = bid.copy == null || browsing ? copy : bid.copy.and(copy);
+            }
             changed = true;
             // Read in a menu: the player knows how this bid stands.
             alerts.settled("outbid/" + item);
@@ -417,8 +425,13 @@ public final class Auctions implements Feature {
                 changed = true;
             }
         }
-        if (changed) tracker.setLabel("bids", bids.values().stream().map(AuctionBid::encode)
-                .collect(Collectors.joining("\n")));
+        if (changed) {
+            tracker.setLabel("bids", bids.values().stream().map(AuctionBid::encode).collect(Collectors.joining("\n")));
+            String copies = bids.values().stream().filter(bid -> bid.copy != null).map(AuctionBid::encodeCopy)
+                    .collect(Collectors.joining("\n"));
+            if (copies.isEmpty()) tracker.removeLabel("bid_copies");
+            else tracker.setLabel("bid_copies", copies);
+        }
         if (lost.isEmpty()) beaten.clear();
         else beaten.set(new AllBeaten(List.copyOf(lost)));
         leading.set(leaders);

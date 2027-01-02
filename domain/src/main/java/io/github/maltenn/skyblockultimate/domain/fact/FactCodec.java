@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.domain.fact;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import com.google.gson.ExclusionStrategy;
+import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -50,7 +53,16 @@ public final class FactCodec {
         register("dungeon_map", Facts.DungeonMap.class);
     }
 
-    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping()
+            .setExclusionStrategies(new ExclusionStrategy() {
+                @Override public boolean shouldSkipField(FieldAttributes field) {
+                    return field.getDeclaredClass() == SkyblockItem.class;
+                }
+
+                @Override public boolean shouldSkipClass(Class<?> type) {
+                    return false;
+                }
+            }).create();
 
     private FactCodec() {
     }

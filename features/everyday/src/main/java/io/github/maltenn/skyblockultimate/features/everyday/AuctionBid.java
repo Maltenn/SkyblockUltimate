@@ -47,6 +47,7 @@ final class AuctionBid {
 
     final String item;
     String id = "";
+    BidCopy copy;
     long end, slack, mine, top, seen;
     State state = State.VIEWED;
     boolean warned;
@@ -147,16 +148,20 @@ final class AuctionBid {
             state = State.VIEWED;
             mine = top = 0;
             id = "";
+            copy = null;
             warned = false;
         }
         seen = now;
-        id = slot.skyblockId().orElse(id);
+        String nextId = slot.skyblockId().orElse(id);
+        if (!id.isEmpty() && !id.equals(nextId)) copy = BidCopy.MIXED;
+        id = nextId;
         if (price > 0) top = price;
         if (own > 0) mine = own;
         if (status == State.EXPIRED || status == State.ENDED) {
             if (end == 0 || end + slack > now) end = now;
             slack = 0;
             state = status;
+            copy = null;
             return true;
         }
         if (deadline > 0) {
@@ -172,6 +177,31 @@ final class AuctionBid {
         else if (!active() && (menu.equals("your_bids") || own > 0)) state = State.UNKNOWN;
         if (state == State.LEADING && price > 0) mine = price;
         return true;
+    }
+
+    // Keep the original eight fields intact. Bind the extra facts to this revision in case an older
+    // client has since replaced a bid of the same name without updating the second label.
+    String encodeCopy() {
+        return java.util.Objects.hash(encode(), copy) + "\t" + copy.key() + "\t" + copy.stars() + "\t" + copy.recombobulated()
+                + "\t" + copy.count() + "\t" + copy.tier() + "\t" + copy.extra() + "\t" + copy.signature() + "\t" + item;
+    }
+
+    static void restoreCopies(String snapshot, Map<String, AuctionBid> bids) {
+        for (String line : snapshot.lines().toList()) {
+            String[] f = line.split("\t", 9);
+            if (f.length != 9) continue;
+            AuctionBid bid = bids.get(f[8]);
+            if (bid == null) continue;
+            try {
+                BidCopy copy = new BidCopy(f[1], Integer.parseInt(f[2]), Boolean.parseBoolean(f[3]),
+                        Integer.parseInt(f[4]), f[5], Boolean.parseBoolean(f[6]), Integer.parseInt(f[7]));
+                if (copy.count() <= 0 || copy.stars() < 0 || copy.stars() > 10) continue;
+                bid.copy = copy;
+                if (!bid.encodeCopy().equals(line)) bid.copy = null;
+            } catch (NumberFormatException ignored) {
+                // One damaged copy cannot cost the player a bid.
+            }
+        }
     }
 
     String encode() {
