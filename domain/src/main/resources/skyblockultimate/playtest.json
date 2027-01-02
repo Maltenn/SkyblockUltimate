@@ -679,7 +679,8 @@
           "title": "Craft cost and sale profit",
           "todo": [
             "Hover Enchanted Diamond Block and Super Compactor 3000",
-            "Hold Shift on each",
+            "Hold Shift on each after reading Mining Collections",
+            "Check a locked craft or part keeps cost, drops gains",
             "Hover a non-craftable item with no shop recipe",
             "Record pets, enchanted books, runes and shards",
             "Optional on Ironman, try shop and market-only crafts"

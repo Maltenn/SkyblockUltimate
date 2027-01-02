@@ -7,7 +7,9 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -41,6 +43,160 @@ class CraftCostTest {
     private void update(double sell) {
         game.prices().bazaar("ENCHANTED_DIAMOND", 10, 8).bazaar(KEY, 2000, sell);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+    }
+
+    private void profile(int id) {
+        game.warp("mini" + id, "hub", id == 1 ? "Apple" : "Pear", "00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void menu(Menu menu) {
+        game.kernel().events().post(new MenuChanged(Optional.of(menu), Optional.empty()));
+    }
+
+    private void diamond(String tier) {
+        var icon = new MenuItem(11, "minecraft:diamond", Optional.of("DIAMOND"), 1, "Diamond " + tier, List.of());
+        menu(new Menu("collection_category", "Mining Collections", Optional.of("Mining"), 54, List.of(icon)));
+    }
+
+    @Test void sameStackReadsProgressAloneAndRestartsProfitQuietly() {
+        profile(1);
+        var pair = stack(KEY, 2);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CraftCost.PROFITABLE, events::add);
+        var values = game.session().values();
+        update(1800);
+        feature.lines(pair, false);
+        assertEquals(800, values.get(CraftCost.SAVING).orElseThrow());
+        assertEquals(355, values.get(CraftCost.GAIN).orElseThrow());
+        diamond("VI");
+        var locked = feature.lines(pair, false);
+        assertEquals(List.of("Craft cost 3.2k", "Locked · Diamond VII"), locked.stream().map(TooltipLine::text).toList());
+        assertEquals(TooltipLine.GRAY, locked.getLast().rgb());
+        assertSame(locked, feature.lines(pair, false));
+        assertEquals("320× Enchanted Diamond · instant buy", feature.lines(pair, true).getLast().text());
+        assertEquals(3200, values.get(CraftCost.LAST).orElseThrow());
+        assertTrue(values.get(CraftCost.SAVING).isEmpty());
+        assertTrue(values.get(CraftCost.GAIN).isEmpty());
+        update(1600);
+        feature.lines(pair, false);
+        update(1800);
+        feature.lines(pair, false);
+        diamond("VII");
+        var open = feature.lines(pair, false);
+        assertEquals("Craft and sell: +355", open.getLast().text());
+        assertEquals(800, values.get(CraftCost.SAVING).orElseThrow());
+        assertEquals(355, values.get(CraftCost.GAIN).orElseThrow());
+        assertTrue(events.isEmpty());
+        update(1600);
+        feature.lines(pair, false);
+        update(1800);
+        feature.lines(pair, false);
+        assertEquals(1, events.size());
+        diamond("VIII");
+        assertEquals(open, feature.lines(pair, false));
+    }
+
+    @Test void completeCategorySurvivesWarpButDoesNotFollowAnotherProfile() {
+        profile(1);
+        update(1800);
+        var open = feature.lines(block, false);
+        category("Mining");
+        assertEquals("Locked · Diamond VII", feature.lines(block, false).getLast().text());
+        profile(1);
+        assertEquals("Locked · Diamond VII", feature.lines(block, false).getLast().text());
+        profile(2);
+        assertEquals(open, feature.lines(block, false));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void page(boolean locked) {
+        menu(new Menu("unknown", "Enchanted Diamond Block Recipe", Optional.empty(), 54, List.of(
+                new MenuItem(10, "item", Optional.of("ENCHANTED_DIAMOND"), 32, "Enchanted Diamond", List.of()),
+                new MenuItem(23, "item", Optional.empty(), 1, "Crafting Table", List.of()),
+                new MenuItem(25, "item", Optional.of(KEY), 1, "Enchanted Diamond Block", List.of()),
+                new MenuItem(32, "item", Optional.empty(), 1, "Supercraft", locked ? List.of("Recipe not unlocked!") : List.of()))));
+    }
+
+    @Test void seenPageWinsBothWaysWithShoppingAndRecipeBookOff() {
+        profile(1);
+        update(1800);
+        diamond("VI");
+        assertEquals("Locked · Diamond VII", feature.lines(block, false).getLast().text());
+        page(false);
+        assertTrue(feature.lines(block, false).getFirst().text().contains("saves"));
+        diamond("VII");
+        page(true);
+        assertEquals("Locked", feature.lines(block, false).getLast().text());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        assertTrue(feature.lines(block, false).getFirst().text().contains("saves"));
+        profile(2);
+        assertTrue(feature.lines(block, false).getFirst().text().contains("saves"));
+    }
+
+    private void category(String name) {
+        var back = new MenuItem(49, "minecraft:arrow", Optional.empty(), 1, "Go Back", List.of());
+        menu(new Menu("collection_category", name + " Collections", Optional.of(name), 54, List.of(back)));
+    }
+
+    @Test void onlyCraftedPartsCountThroughTwoLevelsAndDiamondUnpackingCycle() {
+        profile(1);
+        game.prices().bazaar("DIAMOND", 1, 1).bazaar("GOLD_BONZO_HEAD", 100, 90)
+                .bazaar("DIAMOND_BONZO_HEAD", 10000000, 9000000);
+        var head = stack("DIAMOND_BONZO_HEAD", 1);
+        diamond("II");
+        page(false);
+        String reason = "Enchanted Diamond locked · Diamond III";
+        assertEquals(reason, feature.lines(block, false).getLast().text());
+        assertEquals(reason, feature.lines(head, false).getLast().text());
+        assertTrue(game.session().values().get(CraftCost.GAIN).isEmpty());
+        game.prices().bazaar("ENCHANTED_DIAMOND", 500, 400);
+        game.kernel().settings().set(CraftCost.DEPTH, 2L);
+        assertTrue(feature.lines(head, false).getLast().text().startsWith("Craft and sell"));
+        game.kernel().settings().set(CraftCost.DEPTH, 3L);
+        assertEquals(reason, feature.lines(head, false).getLast().text());
+        game.prices().bazaar("ENCHANTED_DIAMOND", 10, 9);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(feature.lines(head, false).getLast().text().startsWith("Craft and sell"));
+        assertTrue(feature.lines(stack("DIAMOND", 1), false).isEmpty());
+    }
+
+    @Test void slayerLevelChangesWhileHovered() {
+        profile(1);
+        var phone = stack("AATROX_BATPHONE", 1);
+        for (String key : List.of("ENCHANTED_COBBLESTONE", "ENCHANTED_REDSTONE", "ENCHANTED_IRON"))
+            game.prices().bazaar(key, 10, 8);
+        game.prices().bazaar("AATROX_BATPHONE", 100000, 90000);
+        var unread = feature.lines(phone, false);
+        assertTrue(unread.getFirst().text().contains("saves"));
+        game.accept(new Facts.Chat(GameText.of("Zombie Slayer LVL 2 - Next LVL in 123,456 XP!"), false));
+        assertEquals("Locked · Zombie Slayer 3", feature.lines(phone, false).getLast().text());
+        game.accept(new Facts.Chat(GameText.of("LVL UP! ➜ Zombie Slayer LVL 3"), false));
+        assertEquals(unread, feature.lines(phone, false));
+    }
+
+    @Test void forgeNeedsCollectionAndIronmanShopNeedsNone() {
+        profile(1);
+        category("Mining");
+        game.prices().bazaar("ENCHANTED_TUNGSTEN", 100, 90);
+        var forge = feature.lines(stack("REFINED_TUNGSTEN", 1), true);
+        assertEquals("Locked · Tungsten III", forge.get(1).text());
+        assertTrue(forge.stream().anyMatch(line -> line.text().startsWith("Forge time")));
+        game.prices().valuation(Valuation.NPC);
+        var gold = feature.lines(stack("ENCHANTED_GOLD", 1), false);
+        assertEquals(2, gold.size());
+        assertEquals("Locked · Gold Ingot III", gold.getLast().text());
+        // The bottle is sold too, but the cheaper quote crafts it.
+        var bottle = feature.lines(stack("EXP_BOTTLE", 1), false);
+        assertEquals("Locked · Lapis Lazuli II", bottle.getLast().text());
+        category("Fishing");
+        var bait = feature.lines(stack("MINNOW_BAIT", 1), true);
+        assertTrue(bait.stream().anyMatch(line -> line.text().equals("NPC shop")));
+        assertFalse(bait.stream().anyMatch(line -> line.text().contains("Locked")));
+        // The catalogue lists the locked nine-ice craft before the equally cheap shop.
+        var shop = feature.lines(stack("PACKED_ICE", 1), true);
+        assertEquals(List.of("Craft cost 9", "NPC shop"), shop.stream().map(TooltipLine::text).toList());
     }
 
     @Test void sameHoverFollowsQuickForgeAndColeWithoutPriceChanges() {
@@ -173,7 +329,7 @@ class CraftCostTest {
                 new CraftQuote.Part("PUMPKIN_GUTS", 0.01, CraftQuote.Route.INSTANT_BUY, 5));
         var quote = new CraftQuote("ENCHANTED_PUFFERFISH", 5, CraftQuote.Route.CRAFT, Optional.empty(), parts, false,
                 Optional.empty(), Optional.empty());
-        var lines = CraftCostLines.build(quote, 1, 0, 0, 0, id -> ShoppingListBook.name(game.prices(), id), ForgeTime.NORMAL).shift();
+        var lines = CraftCostLines.build(quote, 1, 0, 0, 0, id -> ShoppingListBook.name(game.prices(), id), ForgeTime.NORMAL, "").shift();
         assertEquals(List.of("160× Pufferfish · instant buy", "<0.1× Pumpkin Guts · instant buy"),
                 lines.stream().skip(1).map(line -> line.text()).toList());
     }

@@ -269,6 +269,22 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         return values.get(SkyblockValues.PROFILE_ID).map(id -> KEPT.of(values, id)).orElseGet(() -> KEPT.of(values)).observations;
     }
 
+    /** With the list off, keep recipe observations in session memory only. */
+    static void observePage(Menu menu, Values values, Prices prices, Trackers trackers, InstantSource clock) {
+        if (values.get(SAVED_RECIPES).isPresent() || !SupercraftReading.matches(menu, TextPattern::compiled)) return;
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> capture(menu, prices, clock).ifPresent(page -> {
+            var kept = KEPT.of(values, id);
+            var next = kept.observations.size() == 0
+                    ? CraftPlanBook.decode(trackers.tracker(RECIPES)::label) : kept.observations.observations();
+            if (next.save(page) || kept.observations.size() == 0) kept.observations = next;
+        }));
+    }
+
+    private static Optional<CraftPlanBook.Saved> capture(Menu menu, Prices prices, InstantSource clock) {
+        return SupercraftReading.read(menu, prices::idForName, TextPattern::compiled)
+                .map(reading -> CraftPlanBook.capture(menu, reading, clock.millis()));
+    }
+
     private void save() {
         kept.observations = book.observations();
         if (profile != null && settings.get(ShoppingList.REMEMBER)) book.encode().forEach(tracker::setLabel);
@@ -282,11 +298,12 @@ final class CraftSteps implements Tooltips.ShiftProvider {
         tiers = List.of();
         if (next != null && SupercraftReading.matches(next, TextPattern::compiled)) {
             menu = next;
-            SupercraftReading.read(next, prices::idForName, TextPattern::compiled).ifPresent(r -> {
-                open = CraftPlanBook.capture(next, r, clock.millis());
+            capture(next, prices, clock).ifPresent(page -> {
+                open = page;
                 boolean changed = book.save(open);
                 save();
-                if (changed) triggers.fire(SAVED, Map.of("item", r.item(), "ingredients", r.ingredients().size(),
+                var r = page.recipe();
+                if (changed) triggers.fire(SAVED, Map.of("item", r.item().name(), "ingredients", r.materials().size(),
                         "locked", r.locked()));
             });
         } else if (next != null && next.type().equals("collection")) {

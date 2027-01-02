@@ -5730,6 +5730,20 @@ confirmation from viewed menus. The optional Hub playtest covers both viewers se
 
 ## Craft cost (#932, `items.craft_cost`)
 
+Shift keeps the price and ingredient details even when this profile cannot make the item.
+`Locked · Mushroom III` names the missing collection or Slayer level. A locked recipe page
+with no known requirement says `Locked`. A page you opened takes precedence over the table.
+For a crafted ingredient the line names the part, for example `Bat locked · Mushroom III`.
+The check follows crafted parts down to the price search depth, including Forge collection
+requirements. Bought parts and a top-level NPC purchase need no unlock.
+
+While locked, the tooltip omits savings and sale profit. `items.craft_cost_last` keeps the cost,
+while `items.craft_cost_saving` and `items.craft_cost_profit` clear. Unlocking starts a quiet
+baseline for `items.craft_cost_profitable`. An unread collection or Slayer level leaves the
+quote unchanged. A complete category page counts an absent collection as unstarted.
+Craft cost reads progress even with Recipe book and Shopping list off. With Shopping list off,
+new recipe page observations last in memory across warps on the same profile.
+
 **Craft and sell** compares production cost with the proceeds from selling a freshly crafted copy.
 With a bare listing it uses `usualClean`. Otherwise it takes the lower of the lowest BIN and the three-day
 median (one-day fallback), or the listing alone without history. Savings compare production with

@@ -16,7 +16,7 @@ final class CraftCostLines {
     }
 
     static View build(CraftQuote quote, int count, double buy, double proceeds, long threshold,
-                      UnaryOperator<String> names, ForgeTime forge) {
+                      UnaryOperator<String> names, ForgeTime forge, String lock) {
         double cost = quote.unitCost() * count;
         double saving = buy * count - cost;
         double profit = proceeds - cost;
@@ -25,6 +25,7 @@ final class CraftCostLines {
         if (saving > 0 && cost * 100 <= buy * count * (100 - threshold))
             text += " · saves " + Format.coins(saving);
         lines.add(new TooltipLine(text, TooltipLine.AQUA, true));
+        if (!lock.isEmpty()) detail(lines, lock);
         if (profit > 0) lines.add(new TooltipLine("Craft and sell: +" + Format.coins(profit), TooltipLine.GREEN, true));
         var normal = List.copyOf(lines);
         if (quote.rough()) detail(lines, "Rough: some prices are missing");
