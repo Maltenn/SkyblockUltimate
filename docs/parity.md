@@ -161,6 +161,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 136 | shopping-unlocks | The shopping list leaves out crafts the player has not unlocked. features/items. Brief: shopping-unlocks.md | #1836 | done: PR #1838 |
 | 137 | craft-cost-unlocks | The craft cost tooltip names the lock instead of a saving or profit on a craft the player has not unlocked. features/items. Brief: craft-cost-unlocks.md | #1837 | done: PR #1841 |
 | 138 | outbid-copy | The outbid line compares the top bid with copies like the one you bid on (Recombobulator, stars, pets, books), never "over" when upgrades are not counted. features/everyday. Brief: outbid-copy.md | #1842 | done: PR #1844 |
+| 139 | altar-worth | Spare Ender pieces at the Draconic Altar: the Ender Nodes card counts a Gauntlet by its sure essence, Clean out and the sell method name the altar when it pays more than a sale. api, features/combat, features/items. Brief: altar-worth.md | #1848 | codex, 2027-01-02 03:44 |
+| 140 | dragon-crystals | How many of the six Ender Crystals stand in a dragon fight and which is nearest (a guest's best money, guide of 2027-01-02). features/combat |  | blocked: no recording holds a dragon fight, so how the game sends the crystals is unproven |
 
 ## Milestones
 
@@ -227,6 +229,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2027-01-02 03:50: nothing to harvest. Started altar-worth (#1848, Codex): the new guide to The End found that the Ender Nodes card counts an Ender Gauntlet at the NPC's 5,000 coins while the altar gives about 15,000 in essence, and that no advice of ours names the altar. Its other idea, a crystal counter for dragon fights, is blocked until a fight is recorded.
 - 2027-01-01 23:15: PR #1844 merged: outbid-copy (#1842, Codex), the outbid line compares with copies like the one you bid on and never says "over" when upgrades are not in that price. The review fixed two things: looking at several auctions of one item before bidding silenced the line, and so did prices that loaded between two looks at the same bid. Local gate 17,032 tests and all GitHub checks with the full game test green. Nothing started: the open points of the audits of December 30 and 31 are fixed, need a recording or are very small; the five todo rows still wait.
 - 2027-01-01 22:30: started outbid-copy (#1842, Codex): our outbid line priced a recombobulated, starred or pet auction like the cheapest plain copy. Found in the open points of the value audit. Nothing to harvest.
 - 2027-01-01 20:16: PR #1841 merged: craft-cost-unlocks (#1837, Codex), the craft cost tooltip keeps the cost of a craft the player has not unlocked, names the missing collection or Slayer level (also of a crafted part) and leaves out savings, sale profit and the trigger. The review found nothing wrong in the code. Local gate 17,019 tests and all GitHub checks with the game test green, not checked on Hypixel. Nothing started. Looked at the last two lists with craft prices: no item of the Diana gear advice needs an unlock, and only a few minor foods in the SkyBlock XP list do (low value). No other row ready: the rest waits for a recording, the online service, Marc or Lucas.
