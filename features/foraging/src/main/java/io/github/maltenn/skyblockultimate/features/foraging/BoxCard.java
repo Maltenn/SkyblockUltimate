@@ -50,7 +50,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         lines.add(Ui.row("Spare", card.surplus));
         long ready = reader.get(READY).orElse(0L);
         if (ready > 0) lines.add(Ui.row("Ready to level", number(ready) + (ready == 1 ? " shard" : " shards"), Tone.SUCCESS));
-        lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
+        lines.add(Ui.row("Oldest read", minutes < 1 ? "Just now" : (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
         if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page" : " pages") + " not read yet" : "Not every page read"));
         if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Old count · reopen the box", Tone.WARNING));
         return Ui.card(card.header(), lines);

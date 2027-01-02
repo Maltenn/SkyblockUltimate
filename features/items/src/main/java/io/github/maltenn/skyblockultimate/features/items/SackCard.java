@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import static io.github.maltenn.skyblockultimate.features.items.SackContents.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -116,7 +117,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
 
     static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known, String source) {
         String read = known == 0 ? "Not read yet" : "Read " + age(oldest) + " ago";
-        return new SackCard(coins(total, source), Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
+        return new SackCard(coins(total, source), Format.shortNumber(total.count()) + " " + Plural.of(total.count(), "item") + " · " + total.kinds() + " " + Plural.of(total.kinds(), "kind"),
                 rows, total.full() == 0 ? read : total.full() + " full · " + read.toLowerCase(Locale.ROOT));
     }
 

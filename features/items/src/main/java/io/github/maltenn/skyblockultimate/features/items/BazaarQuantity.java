@@ -324,7 +324,7 @@ public final class BazaarQuantity implements Feature {
         }
         prices.bazaarUpdated().map(time -> Duration.between(time, clock.instant()))
                 .filter(age -> age.compareTo(Duration.ofMinutes(5)) > 0)
-                .ifPresent(age -> rows.add(Ui.hint("Prices " + age.toMinutes() + "m old")));
+                .ifPresent(age -> rows.add(Ui.hint(age.toMinutes() < 1 ? "Prices just read" : "Prices " + age.toMinutes() + "m old")));
         return Ui.card(Ui.header(null, "Amount", Ui.value(label.equals("instant") ? "instant buy" : "buy order")), rows);
     }
 

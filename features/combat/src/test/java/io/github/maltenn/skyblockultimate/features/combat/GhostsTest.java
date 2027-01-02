@@ -112,13 +112,13 @@ class GhostsTest {
         assertEquals(3L, values.get(KILLS).orElseThrow());
         assertEquals(450, tracker.session("combat_xp"));
         assertEquals("xp", values.get(SOURCE).orElseThrow());
-        assertTrue(content(values).toString().contains("add Bestiary to /widget"));
+        assertTrue(content(values).toString().contains("add Bestiary in /tab"));
         tab("Ghost 25: MAX");
         xp("Combat");
         assertEquals("MAX", values.get(LEVEL).orElseThrow());
         assertTrue(values.get(COUNT).isEmpty());
         assertEquals(4L, values.get(KILLS).orElseThrow());
-        assertFalse(content(values).toString().contains("/widget"));
+        assertFalse(content(values).toString().contains("/tab"));
     }
 
     @Test

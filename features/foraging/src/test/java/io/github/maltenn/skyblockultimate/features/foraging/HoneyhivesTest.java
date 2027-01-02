@@ -135,7 +135,7 @@ class HoneyhivesTest {
         assertEquals("click", loot.getFirst().get("matched"));
         assertEquals(4, loot.getFirst().get("x"));
         assertTrue(marks().contains(new Shape.Outline(Box.block(4, 64, 0), 0xFFAAAAAA, false, false)));
-        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("in 60m")));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("in 1h")));
         assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
         assertEquals(3600L, values.get(Honeyhives.NEXT).orElseThrow());
         String card = HiveCard.render(values).toString();

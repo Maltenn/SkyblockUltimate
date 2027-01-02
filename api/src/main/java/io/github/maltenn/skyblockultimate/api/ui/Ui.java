@@ -33,6 +33,8 @@ public final class Ui {
     public static final float HEADER_GAP = ROW_GAP;
     /** Smallest space between a label and its value ({@code hud_label_gap}). */
     public static final float LABEL_GAP = 8;
+    /** Characters before {@link #rowLines} starts the next line. */
+    private static final int LIST_LINE = 36;
     /** Between a title, its icon and its number. */
     private static final float HEADER_PARTS_GAP = 4;
     public static final float METER_HEIGHT = 3;
@@ -297,6 +299,26 @@ public final class Ui {
     /** A label and a value in the colour of its state (for example a warning when something is low). */
     public static Element row(String label, String value, Tone tone) {
         return row(label, valueSpan(value, valueColor(tone)));
+    }
+
+    /**
+     * A label with a list such as {@code "Squid 42 · Night Squid 12"} as its value. A long list goes on in the
+     * next line, because a card is as wide as its widest row and nothing limits it to the screen.
+     */
+    @Experimental
+    public static List<Element> rowLines(String label, String list, Tone tone) {
+        var rows = new ArrayList<Element>();
+        var line = new StringBuilder();
+        for (String part : list.split(" · ")) {
+            if (!line.isEmpty() && line.length() + 3 + part.length() > LIST_LINE) {
+                rows.add(row(rows.isEmpty() ? label : "", line.toString(), tone));
+                line.setLength(0);
+            }
+            if (!line.isEmpty()) line.append(" · ");
+            line.append(part);
+        }
+        rows.add(row(rows.isEmpty() ? label : "", line.toString(), tone));
+        return rows;
     }
 
     /**

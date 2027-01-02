@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -52,16 +53,16 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
         odds.rares().forEach((kind, chance) -> {
             var streak = expanded ? streaks.get(kind) : null;
             body.add(Ui.row(kind == RareKind.INQUISITOR ? "Inquisitor" : kind.word,
-                    (expanded ? DianaRateMath.odds(chance) : "1 in " + Math.round(1 / chance))
+                    (expanded ? DianaRateMath.odds(chance) : DianaRateMath.oneIn(chance))
                             + (streak == null ? "" : streak.text()),
                     streak != null && streak.probability() < 0.1 ? Tone.WARNING : Tone.NEUTRAL));
         });
         if (expanded) {
-            odds.kills().forEach((reward, chance) -> body.add(Ui.row(
+            odds.kills().forEach((reward, chance) -> body.addAll(Ui.rowLines(
                     reward == DianaMagicReward.LOOTING ? "Looting VII" : reward.title,
                     DianaRateMath.odds(chance) + " per kill · loot share "
-                            + DianaRateMath.percent(DianaRateMath.share(chance)))));
-            body.add(Ui.hint(hint()));
+                            + DianaRateMath.percent(DianaRateMath.share(chance)), Tone.NEUTRAL)));
+            for (String part : hint().split(" · ")) body.add(Ui.hint(part));
         }
         // Keep the unlocked creatures together when the HUD folds the card.
         return Ui.card(header, List.of(new Element.Flow(false, body, Ui.ROW_GAP, Align.STRETCH)));

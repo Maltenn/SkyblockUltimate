@@ -403,9 +403,11 @@ public final class CrimsonMinibosses implements Feature {
                 case ALIVE -> Ui.row(row.name, "Alive", Tone.SUCCESS);
                 case SPAWNING -> Ui.row(row.name, "Spawning", Tone.WARNING);
                 case WAITING -> {
-                    String window = (row.learned ? "" : "~") + duration(row.earliest);
-                    if (row.latest != row.earliest) window += "–" + duration(row.latest);
-                    yield Ui.row(row.name, "in " + window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
+                    String about = row.learned ? "" : "~";
+                    String window = row.latest == row.earliest ? "in " + about + duration(row.earliest)
+                            : row.earliest == 0 ? "within " + about + duration(row.latest)
+                            : "in " + about + duration(row.earliest) + "–" + duration(row.latest);
+                    yield Ui.row(row.name, window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
                 }
                 // Not a warning tone: it would hold the card up until somebody finds the boss.
                 case DUE -> Ui.row(row.name, "Probably alive", Tone.NEUTRAL);

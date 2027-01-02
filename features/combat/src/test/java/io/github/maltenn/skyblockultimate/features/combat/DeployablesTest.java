@@ -389,7 +389,7 @@ class DeployablesTest {
         read(-45, flare(7, WARNING, 1, 80));
         advance(5);
         assertEquals(List.of("Out of Warning Flare range"), lines);
-        assertTrue(hud().contains("out of range"));
+        assertTrue(hud().contains("Out of range"));
     }
 
     @Test
@@ -579,7 +579,7 @@ class DeployablesTest {
         click("PLASMAFLUX_POWER_ORB");
         read(0, tag(3, "Plasmaflux 60s"));
         read(-25, tag(3, "Plasmaflux 59s"));
-        assertTrue(hud().contains("out of range"), hud());
+        assertTrue(hud().contains("Out of range"), hud());
     }
 
     @Test
@@ -822,7 +822,7 @@ class DeployablesTest {
         assertEquals(2, game.alerts().size());
         warp();
         read(-30, hole(10, " 8s", "Me", 2));
-        assertFalse(hud().contains("out of range"), hud());
+        assertFalse(hud().contains("Out of range"), hud());
         read(-10, hole(10, " 8s", "Me", 2));
         advance(1);
         assertTrue(own());

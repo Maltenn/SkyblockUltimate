@@ -270,7 +270,7 @@ public final class BazaarFill implements Feature {
         long age = Math.max(0, now - bestAt);
         if (bestAt > 0) priceAge.set(age / 60000);
         else priceAge.clear();
-        String chip = bestAt > 0 ? "Prices " + OrderCard.age(age) + " old" : "No prices yet";
+        String chip = bestAt > 0 ? age < 60000 ? "Prices just read" : "Prices " + OrderCard.age(age) + " old" : "No prices yet";
         long oldest = book.orders.stream().mapToLong(o -> o.seenAt).min().orElse(book.lastSync);
         String hint = oldest <= 0 ? "Not read yet · open Manage Orders"
                 : "Read " + OrderCard.ago(now - oldest) + (now - oldest > OrderBook.HOUR ? " · open Manage Orders" : "");

@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.Plural;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -365,7 +366,7 @@ public final class SeaCreatureSpecies implements Feature {
         var shares = values.get(HudWidget.EXPANDED).orElse(false) ? values.get(SHARES).orElse(null) : null;
         if (shares == null) rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
         else for (Share each : shares.rows()) rows.add(Ui.columns(each.name(), Ui.value(Long.toString(each.count())), Ui.value(each.percent() + "%")));
-        rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
+        rows.addAll(Ui.rowLines("Caught by area", values.get(CATEGORIES).orElse(""), Tone.NEUTRAL));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
             rows.add(Ui.row("Longest without", text + " " + Plural.of(gap, "catch", "catches")));

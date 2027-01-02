@@ -329,3 +329,16 @@ What stays on screen when a player walks away, and what is missing when a featur
 - Every feature test was played again and then left for the Hub, the private island, the Crimson Isle and a lobby, with every card on: no card of the old place stays.
 - Every feature switched off and on without a warp, and 192 values compared: what does not come back is memory that switching off ends on purpose, comes back with the next
   line of the sidebar or tab list, or was missing only because the test names no profile.
+
+## Round 28, 2027-01-02
+
+Every sentence the mod says and every card it draws in all feature tests was written to a list and read as a player would: about 1,500 messages and 2,300 cards. Nothing is tried live.
+
+- **Cards far too wide:** nothing keeps a card on the screen, its widest row decides. The fishing areas card put the count of every rare creature into one row, 609 of 960 wide; the fishing
+  tracker (Top earners), the sea creature card (Caught by area), Sweep and the details of the Diana odds did the same. Lists now go on in the next line (new experimental `Ui.rowLines`), and
+  `AfterEveryTest` stops on a card wider than 400. The widest left is about 390 (`world.diana_mobs`).
+- **Wrong or odd words:** "Radiant out of range left", "1 per 1 catches", "1 kinds", "1 spots learned", "after 1 attempts", "341m left" for bait, "All ready in 0m" with every hive ready, "Prices 0m old",
+  "in ~0s–5m" for a boss that can come any moment, "+0" for an experiment whose reward has no price, "1250 essence" and "3980 XP" without a comma, a plain hyphen before the farming angles, and
+  spaces that center a line in the game's chat on the chat filter's card. Sky Mall cut its text off in the middle of "Golden and Diamond Goblins".
+- The mod named three commands for the same tab menu; it is `/tab` everywhere now.
+- Left as it is: raw ids such as `MAGMA_CORE` in the lists come from tests without the item list; "0s–30s" for the Broodmother; the alert text for a bite is cut at 24 characters by design.

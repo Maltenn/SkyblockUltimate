@@ -334,7 +334,8 @@ public final class ChatFilters implements Feature {
             if (delivery.destination().equals("action_bar")) {
                 alerts.asked(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
             } else {
-                alerts.toast(label(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
+                // The game centres a banner line with spaces.
+                alerts.toast(label(category), delivery.text().strip().replaceAll("\\s{2,}", " "), settings.get(ROUTE_TOAST_SECONDS));
             }
             triggers.fire(ROUTED.id(), Map.of("category", category, "destination", delivery.destination(),
                     "line", delivery.text()));

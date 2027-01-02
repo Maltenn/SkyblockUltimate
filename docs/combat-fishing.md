@@ -1897,7 +1897,7 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
   sets the baseline. Readings elsewhere in the mines update only the baseline.
 - Missing, MAX or over 60 seconds old? Each positive Combat XP gain up to 10,000 estimates
   one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
-  to count only numeric changes. Add Bestiary in `/widget` for exact counts.
+  to count only numeric changes. Add Bestiary in `/tab` for exact counts.
 - Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
   Find enter the average. `sack_loot` adds other positive sack rows;
   what a sack compacts counts once, as the raw item. Prices use Bazaar instant
@@ -1924,7 +1924,7 @@ The tracker reads both `1,187` and `1.187` as 1187 kills.
 
 ### Bestiary (#654, `combat.bestiary`)
 
-Add Bestiary in `/widget` for a card showing the latest family gaining kills, its tier,
+Add Bestiary in `/tab` for a card showing the latest family gaining kills, its tier,
 kills left to the next tier and max, pace and estimated time to tier. Only server counts
 give credit. Two tab readings at most 60 seconds apart establish a gain. Pace needs three
 kills and 30 seconds, uses up to five minutes per family and resets after a 90-second gap.
@@ -2442,7 +2442,7 @@ Each gain restarts the first loss countdown. After two consecutive losses the
 measured gap predicts later losses for that symbol this session. The count always
 comes from the bar. Three missing bars end the fight.
 
-Add Ferocity to Stats in `/widget`. If Stats lacks that line, the first active
+Add Ferocity to Stats in `/tab`. If Stats lacks that line, the first active
 stack card gives a hint. The last value held steady without stacks for 30 seconds
 becomes the baseline. Only increases above it show as a bonus.
 

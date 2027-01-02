@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -327,7 +328,7 @@ public final class FishingTracker implements Feature {
         List<Element> rows = new ArrayList<>();
         values.get(FishingBait.LEFT).ifPresent(count -> {
             String label = count == 0 ? "No Bait" : values.get(FishingBait.TYPE).orElse("") + " " + count
-                    + values.get(FishingBait.MINUTES).map(m -> " · " + (long) Math.ceil(m) + "m left").orElse("");
+                    + values.get(FishingBait.MINUTES).map(m -> " · " + SkyblockCalendar.countdown((long) Math.ceil(m) * 60) + " left").orElse("");
             rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(TOP).ifPresent(t -> {
@@ -335,10 +336,10 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Profit", FishingProfit.amount(values.get(NET).or(() -> values.get(PROFIT)).orElse(0L),
                     values.get(UNPRICED).orElse(0L) > 0 || values.get(COSTS_UNPRICED).orElse(0L) > 0)
                     + Ui.perHour(hourly, FishingProfit.compact(hourly))));
-            rows.add(Ui.row("Top earners", t));
+            rows.addAll(Ui.rowLines("Top earners", t, Tone.NEUTRAL));
         });
         costs(values, rows);
-        values.get(GROUPS).ifPresent(kinds -> rows.add(Ui.row("By kind", kinds)));
+        values.get(GROUPS).ifPresent(kinds -> rows.addAll(Ui.rowLines("By kind", kinds, Tone.NEUTRAL)));
         values.get(BAIT_LOSS).ifPresent(bait -> rows.add(Ui.row("Bait at a loss", bait, Tone.WARNING)));
         long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),

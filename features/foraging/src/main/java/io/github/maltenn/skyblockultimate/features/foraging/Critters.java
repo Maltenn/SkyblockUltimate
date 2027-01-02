@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.Plural;
 import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -535,7 +536,7 @@ public final class Critters implements Feature {
     }
 
     private String hint(long caught, long learned) {
-        if (caught == 0) return learned == 0 ? "" : learned + " spots learned";
+        if (caught == 0) return learned == 0 ? "" : learned + " " + Plural.of(learned, "spot") + " learned";
         StringBuilder hint = new StringBuilder("Caught " + caught);
         for (var kind : CritterKind.values()) {
             long number = (long) tracker.session("caught_" + kind.id());

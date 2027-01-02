@@ -41,7 +41,7 @@ final class StackCard {
             String extra = v.bonus() > 0 ? " · +" + number(v.bonus()) + " from stacks" : "";
             rows.add(Ui.row("Ferocity", number(v.ferocity()) + extra, v.bonus() > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         }
-        if (v.hint()) rows.add(Ui.hint("Add Ferocity to the Stats widget in /widget"));
+        if (v.hint()) rows.add(Ui.hint("Add Ferocity to the Stats widget in /tab"));
         // The normal HUD keeps two lines: Ferocity, or the next loss (a warning goes first) once stacks drop.
         if (set != null) rows.add(Ui.row("Next loss in", v.tenths() / 10 + "." + v.tenths() % 10 + "s",
                 v.decaying() ? Tone.WARNING : Tone.NEUTRAL));

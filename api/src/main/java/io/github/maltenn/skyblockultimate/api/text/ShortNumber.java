@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.api.text;
 
+import java.util.Locale;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 /**
@@ -35,5 +36,10 @@ public final class ShortNumber {
         text.append(tenths / 10);
         if (tenths % 10 != 0) text.append('.').append(tenths % 10);
         return text.append(UNITS[unit]).toString();
+    }
+
+    /** Every digit, with a comma between the thousands: {@code 1,250}. */
+    public static String grouped(long value) {
+        return String.format(Locale.ROOT, "%,d", value).replace('-', '−');
     }
 }

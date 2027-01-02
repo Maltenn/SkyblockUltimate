@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -145,7 +146,7 @@ public final class Sacrifice implements Feature {
         hovered = item;
         lines = settings.get(TOOLTIP) ? estimate(item).map(known -> {
             var all = new ArrayList<TooltipLine>();
-            all.add(new TooltipLine("Draconic Altar: " + known.essence() + " essence"
+            all.add(new TooltipLine("Draconic Altar: " + ShortNumber.grouped(known.essence()) + " essence"
                     + (known.net().isPresent() ? " · " + SacrificeCard.signed(known.net().getAsDouble()) : ""),
                     TooltipLine.GRAY));
             known.average().ifPresent(coins -> all.add(new TooltipLine("With an average bonus: "
