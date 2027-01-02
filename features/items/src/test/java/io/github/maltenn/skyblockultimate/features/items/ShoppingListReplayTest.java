@@ -165,6 +165,86 @@ class ShoppingListReplayTest {
         assertEquals(10, values.get(UNITS).orElseThrow());
     }
 
+    private void wheatTier(String tier) {
+        var icon = new MenuItem(11, "minecraft:wheat", Optional.of("WHEAT"), 1, "Wheat " + tier, List.of(), false);
+        var category = new Menu("collection_category", "Farming Collections", Optional.of("Farming"), 54, List.of(icon));
+        game.kernel().events().post(new MenuChanged(Optional.of(category), Optional.empty()));
+        game.ticks(21);
+    }
+
+    @Test void shoppingReadsProgressAloneAndUnlockingIsQuiet() {
+        profile(1);
+        var values = game.session().values();
+        set("Enchanted Wheat");
+        held(1);
+        wheatTier("III");
+        held(160);
+        assertEquals(0, values.get(READY).orElseThrow());
+        assertTrue(values.get(CARD).orElseThrow().normal().toString().contains("Locked · Wheat IV"));
+        wheatTier("IV");
+        assertEquals(1, values.get(READY).orElseThrow());
+        assertTrue(lines.isEmpty(), lines.toString());
+        assertTrue(events.isEmpty());
+        held(159);
+        held(160);
+        assertEquals(1, events.size());
+    }
+
+    @Test void progressRepricesAcrossWarpsAndProfiles() {
+        profile(1);
+        game.prices().bazaar("ENCHANTED_WHEAT", 500, 490);
+        set("Enchanted Wheat");
+        var values = game.session().values();
+        assertEquals(160, values.get(UNITS).orElseThrow());
+        wheatTier("III");
+        assertEquals(1, values.get(UNITS).orElseThrow());
+        assertEquals(500, values.get(TOTAL).orElseThrow());
+        assertEquals("Enchanted Wheat", values.get(NEXT).orElseThrow());
+        location("hub");
+        game.ticks(21);
+        assertEquals(1, values.get(UNITS).orElseThrow());
+        profile(2);
+        set("Enchanted Wheat");
+        assertEquals(160, values.get(UNITS).orElseThrow());
+        profile(1);
+        assertEquals(1, values.get(UNITS).orElseThrow());
+        game.prices().valuation(Valuation.NPC);
+        game.ticks(21);
+        assertEquals(160, values.get(UNITS).orElseThrow());
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(events.isEmpty());
+    }
+
+    @Test void collectionReadingUpdatesTheOpenRecipeAndAnObservedPageWins() {
+        profile(1);
+        game.prices().bazaar("ENCHANTED_WHEAT", 500, 490);
+        set("Enchanted Wheat");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Bundle Recipe"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(10, "Enchanted Wheat", "ENCHANTED_WHEAT"),
+                slot(23, "Crafting Table", null), slot(25, "Bundle", "BUNDLE"), slot(32, "Supercraft", null))));
+        game.ticks(21);
+        assertTrue(panelText().contains("160"), panelText());
+        wheatTier("III");
+        assertTrue(panelText().contains("Enchanted Wheat"), panelText());
+        assertFalse(panelText().contains("160"), panelText());
+        game.accept(new Facts.MenuOpened(2, GameText.of("Enchanted Wheat Recipe"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(slot(10, "Wheat", "WHEAT"),
+                slot(23, "Crafting Table", null), slot(25, "Enchanted Wheat", "ENCHANTED_WHEAT"),
+                slot(32, "Supercraft", null))));
+        game.ticks(21);
+        assertEquals(160, game.session().values().get(UNITS).orElseThrow());
+        assertTrue(events.isEmpty());
+    }
+
+    private String panelText() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(200, 100);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
     @Test void stockAndIslandBaseline() {
         profile(1);
         var done = new ArrayList<Map<String, Object>>();

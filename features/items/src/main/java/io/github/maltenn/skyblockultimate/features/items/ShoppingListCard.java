@@ -12,18 +12,17 @@ record ShoppingListCard(Element normal, Element details) {
 
     static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode,
                                   Function<String, OptionalLong> balance) {
-        return build(plan, limit, islands, mode, balance, name -> Optional.empty(), true);
+        return build(plan, limit, islands, mode, balance, true);
     }
 
     /**
      * @param balance how much of a shop currency the player has, by its id
-     * @param lock what keeps the recipe of an item locked, by the item's name
      * @param cost whether to say what it costs
      */
     static ShoppingListCard build(ShoppingListPlan plan, int limit, String islands, String mode,
-                                  Function<String, OptionalLong> balance, Function<String, Optional<String>> lock, boolean cost) {
+                                  Function<String, OptionalLong> balance, boolean cost) {
         if (!allowed(islands, mode)) return null;
-        var rows = steps(plan, lock, 3);
+        var rows = steps(plan, 3, false);
         rows.addAll(rows(plan, limit, balance, cost, null));
         if (rows.isEmpty()) return null;
         if (plan.progress() > 0) rows.add(Ui.meter((float) plan.progress()));
@@ -33,6 +32,7 @@ record ShoppingListCard(Element normal, Element details) {
             String status = target.done() ? "Done" : target.ready() ? "Ready" : target.left() + " left";
             if (target.saving() > 0) status = "Buy it finished · saves " + Format.coins(target.saving());
             details.add(Ui.row(target.name(), status));
+            target.lock().ifPresent(reason -> details.add(Ui.hint(locked(reason))));
             target.details().forEach(line -> details.add(Ui.hint(line)));
         }
         if (cost) prices(details, plan.instant(), plan.order(), approximate(plan));
@@ -95,14 +95,17 @@ record ShoppingListCard(Element normal, Element details) {
         return rows(plan, limit, currency -> OptionalLong.empty(), true, null);
     }
 
+    private static String locked(String reason) {
+        return reason.isEmpty() ? "Locked" : "Locked · " + reason;
+    }
+
     /** What can be made right now, parts before what they are for, and which targets are still locked. */
-    static List<Element> steps(ShoppingListPlan plan, Function<String, Optional<String>> lock, int limit) {
+    static List<Element> steps(ShoppingListPlan plan, int limit, boolean unlockShown) {
         var rows = new ArrayList<Element>();
         var said = new HashSet<String>();
         for (var target : plan.targets()) {
-            var locked = target.steps().stream().flatMap(step -> lock.apply(step.name()).stream()).findFirst();
-            if (locked.isPresent()) {
-                rows.add(Ui.row(target.name(), locked.get().isEmpty() ? "Locked" : "Locked · " + locked.get()));
+            if (target.lock().isPresent()) {
+                if (!unlockShown) rows.add(Ui.line(target.name() + " · " + locked(target.lock().get())));
                 continue;
             }
             for (var step : target.steps()) {
@@ -126,6 +129,7 @@ record ShoppingListCard(Element normal, Element details) {
             var shop = leaf.price().shop();
             String chip = shop.isPresent() ? shop.get().text(leaf.units()) : !leaf.place().isEmpty() ? leaf.place() : switch (leaf.price().route()) {
                 case AUCTION -> "AH";
+                case SHOP -> "Shop";
                 case FORGE -> "Forge";
                 case GATHER -> "Gather";
                 case BAZAAR -> "";

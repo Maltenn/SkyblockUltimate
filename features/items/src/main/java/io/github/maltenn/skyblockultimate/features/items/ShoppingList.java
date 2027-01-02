@@ -100,6 +100,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
     private boolean baseline = true;
 
     @Override public void activate(FeatureContext context) {
+        ProgressReading.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
@@ -183,6 +184,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         for (var balance : ShopOffer.BALANCES.values()) context.own(values.observe(balance, ignored -> {
             if (previous != null && previous.shops()) dirty = true;
         }));
+        context.own(values.observe(PlayerProgress.VALUE, ignored -> dirty = true));
+        context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> dirty = baseline = true));
         context.own(values.observe(ForgeTime.QUICK, ignored -> dirty = true));
         context.own(values.observe(ForgeTime.MOLTEN, ignored -> dirty = true));
         context.own(values.observe(StorageStock.STOCK, ignored -> dirty = true));
@@ -382,7 +385,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
                     SackCard.age(Math.max(0, now - entry.get().readMillis())));
         }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
                 key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key),
-                settings.get(MAKE).equals("craft"), ForgeTime.of(values));
+                settings.get(MAKE).equals("craft"), ForgeTime.of(values),
+                new CraftAccess(values.get(PlayerProgress.VALUE).orElse(PlayerProgress.NONE), steps.book()));
         var plan = sources.placed(inputs.plan(book));
         if (plan.targets().isEmpty()) {
             clear();
@@ -391,6 +395,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         }
         panel = new ShoppingListPanel(inputs, plan, sources::placed,
                 plan.npc() && !plan.leaves().isEmpty() ? where : Element.EMPTY);
+        panels.refresh();
         sign.update(plan, settings.get(SIGN));
         if (settings.get(SIGN) && !plan.leaves().isEmpty()) offer.set(sign);
         else offer.clear();
@@ -403,7 +408,7 @@ public final class ShoppingList implements Feature, ModCommands.Command {
         if (plan.leaves().isEmpty()) next.clear(); else next.set(plan.leaves().getFirst().name());
         var view = ShoppingListCard.build(plan, settings.get(ROWS).intValue(), settings.get(ISLANDS),
                 values.get(SkyblockValues.ISLAND).orElse(""),
-                currency -> ShopOffer.balance(values, currency), name -> steps.book().lock(name), settings.get(COST));
+                currency -> ShopOffer.balance(values, currency), settings.get(COST));
         steps.needs(plan);
         if (view == null) card.clear(); else card.set(view);
         transitions(plan, inputs);

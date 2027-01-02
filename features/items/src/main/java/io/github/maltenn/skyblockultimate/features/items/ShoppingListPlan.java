@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.PlayerProgress;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.util.*;
 import java.util.function.Function;
@@ -17,8 +18,9 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
      */
     record Step(String key, String name, long batches, boolean forge, boolean now) {}
 
-    record Target(Goal goal, String name, RecipePlan plan, List<String> details, double saving, List<Step> steps) {
-        boolean ready() { return plan.rawMissing().isEmpty(); }
+    record Target(Goal goal, String name, RecipePlan plan, List<String> details, double saving, List<Step> steps,
+                  Optional<String> lock) {
+        boolean ready() { return lock.isEmpty() && plan.rawMissing().isEmpty(); }
         boolean done() { return ready() && plan.crafts().isEmpty() && left() == 0; }
         long left() { return goal.amount() - plan.reserved().getOrDefault(goal.key(), 0L); }
     }
@@ -84,18 +86,18 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
     }
 
     record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
-                  boolean orders, int depth, Function<String, String> stored, boolean craft, ForgeTime forge) {
+                  boolean orders, int depth, Function<String, String> stored, boolean craft, ForgeTime forge, CraftAccess access) {
         /** @param craft make whatever has a recipe, also where buying it finished is cheaper */
         Inputs {}
 
         Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
-               boolean orders, int depth, Function<String, String> stored) {
-            this(recipes, prices, costs, stock, orders, depth, stored, false, ForgeTime.NORMAL);
+               boolean orders, int depth, Function<String, String> stored, boolean craft, ForgeTime forge) {
+            this(recipes, prices, costs, stock, orders, depth, stored, craft, forge, new CraftAccess(PlayerProgress.NONE));
         }
 
-        /** Without a price of its own the search has to take the recipe. */
-        private boolean made(String key) {
-            return craft && recipes.producing(key).stream().anyMatch(r -> KINDS.contains(r.kind()) && !r.inputs().isEmpty());
+        Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
+               boolean orders, int depth, Function<String, String> stored) {
+            this(recipes, prices, costs, stock, orders, depth, stored, false, ForgeTime.NORMAL);
         }
 
         private static List<Step> steps(RecipePlan plan, Map<String, Recipe> makers, Map<String, String> outputs, Prices prices) {
@@ -117,42 +119,96 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
             this(recipes, prices, costs, stock, orders, depth, key -> "");
         }
 
+        /** Shared by all goals. A price is read only after RecipePlan has used the available stock. */
+        private final class Routes {
+            final boolean npc = prices.valuation() == Valuation.NPC;
+            final Map<String, ShoppingListPrice> quotes = new HashMap<>();
+            final Map<String, String> outputs = new HashMap<>();
+            final Map<String, Recipe> makers = new HashMap<>();
+            final Map<String, String> locks = new HashMap<>();
+            final Set<String> craftable = new HashSet<>();
+
+            private ShoppingListPrice read(String key) {
+                for (var r : recipes.producing(key)) {
+                    outputs.put(r.id(), key);
+                    makers.put(r.id(), r);
+                    if (KINDS.contains(r.kind()) && !r.inputs().isEmpty()) craftable.add(key);
+                }
+                var price = ShoppingListPrice.read(prices, recipes, key);
+                if (!craftable.contains(key)) return price;
+                access.lock(key, name(prices, key)).ifPresent(reason -> locks.put(key, reason));
+                return !npc && locks.containsKey(key) ? price.withShop(recipes, key, orders) : price;
+            }
+
+            double unit(String key) {
+                return quotes.computeIfAbsent(key, this::read).unit(orders);
+            }
+
+            RecipePlan.Comparison compare(Goal goal, Pool pool, Set<String> excluded) {
+                var available = new ShoppingRecipes(recipes, key -> {
+                    if (npc || craft && key.equals(goal.key()) || unit(key) <= 0 || !locks.containsKey(key)) return false;
+                    excluded.add(key);
+                    return true;
+                });
+                return RecipePlan.compare(available, goal.key(), goal.amount(), pool, key -> {
+                    double price = unit(key);
+                    boolean force = craft && craftable.contains(key)
+                            && (key.equals(goal.key()) || !locks.containsKey(key));
+                    return force ? -1 : price;
+                }, depth, KINDS);
+            }
+
+            /** Compare against the same stock before reserving it. Only name a lock on the cheaper route. */
+            Optional<String> cheaper(Goal goal, Pool pool, Set<String> excluded, double cost) {
+                if (excluded.isEmpty() || cost <= 0) return Optional.empty();
+                var alternative = RecipePlan.compare(recipes, goal.key(), goal.amount(), pool, key -> {
+                    double price = unit(key);
+                    return craft && craftable.contains(key) ? -1 : price;
+                }, depth, KINDS).plan();
+                if (alternative.craftCost() < 0 || alternative.craftCost() >= cost) return Optional.empty();
+                return alternative.crafts().keySet().stream().map(outputs::get).filter(excluded::contains)
+                        .map(locks::get).filter(s -> !s.isEmpty()).findFirst();
+            }
+
+            Optional<String> lock(Goal goal, RecipePlan plan) {
+                if (plan.reserved().getOrDefault(goal.key(), 0L) == goal.amount()) return Optional.empty();
+                if (locks.containsKey(goal.key())) return Optional.of(locks.get(goal.key()));
+                return plan.crafts().keySet().stream().map(outputs::get).map(locks::get).filter(Objects::nonNull).findFirst();
+            }
+        }
+
         ShoppingListPlan plan(ShoppingListBook book) {
+            return plan(book, true);
+        }
+
+        ShoppingListPlan plan(ShoppingListBook book, boolean hudDetails) {
             var pool = new Pool(stock);
-            var quotes = new HashMap<String, ShoppingListPrice>();
-            var outputs = new HashMap<String, String>();
-            var makers = new HashMap<String, Recipe>();
+            var routes = new Routes();
             var missing = new LinkedHashMap<String, Long>();
             var targets = new ArrayList<Target>();
             var errors = new ArrayList<>(book.errors());
-            boolean npc = prices.valuation() == Valuation.NPC;
             double reserved = 0;
             long units = 0;
             for (var goal : book.goals()) {
                 String label = name(prices, goal.key());
                 try {
-                    var comparison = RecipePlan.compare(recipes, goal.key(), goal.amount(), pool,
-                            id -> {
-                                double unit = quotes.computeIfAbsent(id, k -> {
-                                    for (var r : recipes.producing(k)) {
-                                        outputs.put(r.id(), k);
-                                        makers.put(r.id(), r);
-                                    }
-                                    return ShoppingListPrice.read(prices, recipes, k);
-                                }).unit(orders);
-                                return made(id) ? -1 : unit;
-                            }, depth, KINDS);
+                    var excluded = new HashSet<String>();
+                    var comparison = routes.compare(goal, pool, excluded);
                     RecipePlan plan = comparison.plan();
                     if (comparison.overflow() && plan.craftCost() < 0) throw new ArithmeticException();
                     long next = units;
                     for (long n : plan.rawMissing().values()) next = Math.addExact(next, n);
                     var details = new ArrayList<String>();
-                    plan.crafts().forEach((id, batches) -> details.add(step(makers.get(id), batches,
-                            name(prices, outputs.getOrDefault(id, id)), forge)));
+                    plan.crafts().forEach((id, batches) -> details.add(step(routes.makers.get(id), batches,
+                            name(prices, routes.outputs.getOrDefault(id, id)), forge)));
                     plan.rawMissing().forEach((id, count) -> details.add(count + "× " + name(prices, id)));
+                    var cheaper = hudDetails ? routes.cheaper(goal, pool, excluded, plan.craftCost()) : Optional.<String>empty();
+                    cheaper.ifPresent(reason -> details.add("Cheaper once unlocked: " + reason));
+                    // A goal that is best bought anyway needs no word about its recipe on the HUD.
+                    boolean bought = hudDetails && plan.rawMissing().containsKey(goal.key()) && cheaper.isEmpty();
                     double saving = -1;
-                    if (!npc && comparison.productionCost() > 0 && plan.rawMissing().containsKey(goal.key())) {
-                        var route = quotes.get(goal.key()).route() == ShoppingListPrice.Route.AUCTION
+                    if (!routes.npc && comparison.productionCost() > 0 && plan.rawMissing().containsKey(goal.key())) {
+                        var route = routes.quotes.get(goal.key()).route() == ShoppingListPrice.Route.AUCTION
                                 ? CraftQuote.Route.AUCTION
                                 : orders ? CraftQuote.Route.BUY_ORDER : CraftQuote.Route.INSTANT_BUY;
                         // CraftCosts may use a different buy mode or an unadjusted order price.
@@ -164,7 +220,8 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                         saving = comparison.productionCost() - paid;
                     }
                     targets.add(new Target(goal, label, plan, List.copyOf(details), saving,
-                            steps(plan, makers, outputs, prices)));
+                            steps(plan, routes.makers, routes.outputs, prices),
+                            bought ? Optional.empty() : routes.lock(goal, plan)));
                     units = next;
                     plan.reserved().forEach(pool::reserve);
                     for (long count : plan.reserved().values()) reserved += count;
@@ -175,11 +232,11 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
             }
             var leaves = new ArrayList<Leaf>();
             missing.forEach((id, count) -> leaves.add(new Leaf(id, name(prices, id), count,
-                    stock.apply(id), quotes.get(id), stored.apply(id))));
+                    stock.apply(id), routes.quotes.get(id), stored.apply(id))));
             leaves.sort(Comparator.comparingDouble((Leaf l) -> l.total(orders)).reversed().thenComparing(Leaf::name));
             return new ShoppingListPlan(List.copyOf(targets), List.copyOf(leaves), List.copyOf(errors), units,
                     reserved > 0 ? reserved / (reserved + units) : 0,
-                    errors.isEmpty() ? total(leaves, false) : -1, errors.isEmpty() ? total(leaves, true) : -1, orders, npc);
+                    errors.isEmpty() ? total(leaves, false) : -1, errors.isEmpty() ? total(leaves, true) : -1, orders, routes.npc);
         }
 
         private static double total(List<Leaf> leaves, boolean orders) {

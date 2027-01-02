@@ -13551,6 +13551,7 @@
           "judge": [
             "Only missing items show. Wheat shrinks as you collect",
             "The recipe panel shows the whole tree, not only Hay Bales",
+            "A locked part with a price replaces its ingredients",
             "The Bazaar page shows Need and both prices",
             "Tab offers the needed amount. You still press Done",
             "No line or trigger after the warp",

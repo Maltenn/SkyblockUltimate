@@ -4254,7 +4254,7 @@ The core NEU catalogue works without REI or JEI. For each goal in order, `Recipe
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
 once. **Items with a recipe** (`make`) set to **Always craft** takes the recipe also where buying is cheaper. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
 the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
-Ready means no materials are missing. Done means the finished items are in hand.
+Ready means all materials are in hand and no required step is known to be locked. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
 An item no coins buy shows what a shop asks instead, such as Bits, Brass, Motes, North Stars or Purple Candy (`ShopOffer`,
@@ -4326,7 +4326,16 @@ favourites, so their recipe screens get no button.
 ### Craft first, locks and amounts
 
 **Craft first** and **Forge first** name the parts you can make right now, parts before what they are for. **Locked · Ice X · 70.8%**
-stands on an item whose recipe your collections do not have yet.
+shows the progress read from a collection reward. Otherwise the list can say **Locked · Mushroom III** from this
+profile's collection or Slayer level and the shared recipe requirements. An opened recipe wins either way.
+An unread requirement leaves the route alone. The list reads progress even with the Recipe book switched off.
+
+After using stock, the list buys a locked item or part finished at any depth, including Forge steps. It uses
+the Bazaar or Auction House price, falling back to a coin shop. If that makes the plan more expensive,
+hold the HUD details key for **Cheaper once unlocked: Mushroom III**. A goal that is cheapest to buy anyway says nothing about its lock on the HUD. Without a price, or on Ironman, Stranded
+or Bingo, the materials stay on the list so you can work toward the recipe. **Always craft** keeps a locked
+goal's recipe too, but still buys locked parts when possible. Learning or lifting a lock alone never sends
+a ready alert or fires the shopping list's ready trigger.
 Open a recipe once to teach this profile its ingredients, output and lock state (menus with the Supercraft button and at least one
 ingredient). An item without a recipe in the bundled catalogue (NotEnoughUpdates-REPO, MIT) is planned from the recipe you opened.
 The book holds 150 recipes and 400 unlocks (`remember`, off for memory only). Open collection menus to learn which tiers unlock
